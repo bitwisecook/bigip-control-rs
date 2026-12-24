@@ -15,14 +15,14 @@ import java.util.Map;
 /**
  * gtm/pool/https.
  *
- * <p>Kind <code>gtm/pool/https</code>. Access: refer.
+ * <p>Kind <code>gtm/pool/https</code>. Access: read.
  */
 public final class PoolHttps extends TypedObject {
     /** The kind. */
     public static final String KIND = "gtm/pool/https";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind.
@@ -42,5 +42,14 @@ public final class PoolHttps extends TypedObject {
      */
     public static Map<String, PoolHttps> allIn(View view) {
         return all(view, KIND, PoolHttps::new);
+    }
+
+    /**
+     * members.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PoolHttpsMembers> members() {
+        return readParts(PoolHttpsMembers.KIND, PoolHttpsMembers::new);
     }
 }

@@ -869,12 +869,17 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members structure 1 clear_members {} {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolAMembers {}}
         }
     }
     PoolAMembers {
-        kind gtm/pool/a/members access refer
+        kind gtm/pool/a/members access read
         fields {
+            member_order {member-order integer 1 clear_member_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
+            enabled {enabled flag 1 clear_enabled {} {}}
+            description {description text 1 clear_description {} {}}
+            monitor {monitor text 1 clear_monitor {} {}}
         }
     }
     PoolAaaa {
@@ -911,12 +916,17 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members structure 1 clear_members {} {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolAaaaMembers {}}
         }
     }
     PoolAaaaMembers {
-        kind gtm/pool/aaaa/members access refer
+        kind gtm/pool/aaaa/members access read
         fields {
+            member_order {member-order integer 1 clear_member_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
+            enabled {enabled flag 1 clear_enabled {} {}}
+            description {description text 1 clear_description {} {}}
+            monitor {monitor text 1 clear_monitor {} {}}
         }
     }
     PoolCname {
@@ -944,22 +954,31 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members structure 1 clear_members {} {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolCnameMembers {}}
         }
     }
     PoolCnameMembers {
-        kind gtm/pool/cname/members access refer
+        kind gtm/pool/cname/members access read
         fields {
+            member_order {member-order integer 1 clear_member_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
+            enabled {enabled flag 1 clear_enabled {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     PoolHttps {
-        kind gtm/pool/https access refer
+        kind gtm/pool/https access read
         fields {
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolHttpsMembers {}}
         }
     }
     PoolHttpsMembers {
-        kind gtm/pool/https/members access refer
+        kind gtm/pool/https/members access read
         fields {
+            member_order {member-order integer 1 clear_member_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
+            enabled {enabled flag 1 clear_enabled {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     PoolMx {
@@ -988,12 +1007,16 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members structure 1 clear_members {} {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolMxMembers {}}
         }
     }
     PoolMxMembers {
-        kind gtm/pool/mx/members access refer
+        kind gtm/pool/mx/members access read
         fields {
+            member_order {member-order integer 1 clear_member_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
+            enabled {enabled flag 1 clear_enabled {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     PoolNaptr {
@@ -1022,12 +1045,16 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members structure 1 clear_members {} {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolNaptrMembers {}}
         }
     }
     PoolNaptrMembers {
-        kind gtm/pool/naptr/members access refer
+        kind gtm/pool/naptr/members access read
         fields {
+            member_order {member-order integer 1 clear_member_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
+            enabled {enabled flag 1 clear_enabled {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     PoolSrv {
@@ -1056,22 +1083,31 @@
             ttl {ttl integer 1 clear_ttl {} {}}
             type {type text 1 clear_type {} {}}
             verify_member_availability {verify-member-availability text 1 clear_verify_member_availability {} {}}
-            members {members structure 1 clear_members {} {}}
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolSrvMembers {}}
         }
     }
     PoolSrvMembers {
-        kind gtm/pool/srv/members access refer
+        kind gtm/pool/srv/members access read
         fields {
+            member_order {member-order integer 1 clear_member_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
+            enabled {enabled flag 1 clear_enabled {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     PoolSvcb {
-        kind gtm/pool/svcb access refer
+        kind gtm/pool/svcb access read
         fields {
+            members {members parts 1 clear_members ::bigip::model::gtm::PoolSvcbMembers {}}
         }
     }
     PoolSvcbMembers {
-        kind gtm/pool/svcb/members access refer
+        kind gtm/pool/svcb/members access read
         fields {
+            member_order {member-order integer 1 clear_member_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
+            enabled {enabled flag 1 clear_enabled {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     ProberPool {
@@ -1142,13 +1178,15 @@
             prober_preference {prober-preference text 1 clear_prober_preference {} {}}
             product {product text 1 clear_product {} {}}
             virtual_server_discovery {virtual-server-discovery text 1 clear_virtual_server_discovery {} {}}
-            devices {devices structure 1 clear_devices {} {}}
-            virtual_servers {virtual-servers structure 1 clear_virtual_servers {} {}}
+            devices {devices parts 1 clear_devices ::bigip::model::gtm::ServerDevices {}}
+            virtual_servers {virtual-servers parts 1 clear_virtual_servers ::bigip::model::gtm::ServerVirtualServers {}}
         }
     }
     ServerDevices {
-        kind gtm/server/devices access refer
+        kind gtm/server/devices access read
         fields {
+            addresses {addresses text 1 clear_addresses {} {}}
+            description {description text 1 clear_description {} {}}
         }
     }
     ServerVirtualServers {
@@ -1208,6 +1246,14 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipAPools {}}
+        }
+    }
+    WideipAPools {
+        kind gtm/wideip/a/pools access read
+        fields {
+            order {order integer 1 clear_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
         }
     }
     WideipAaaa {
@@ -1232,6 +1278,14 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipAaaaPools {}}
+        }
+    }
+    WideipAaaaPools {
+        kind gtm/wideip/aaaa/pools access read
+        fields {
+            order {order integer 1 clear_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
         }
     }
     WideipCname {
@@ -1256,11 +1310,27 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipCnamePools {}}
+        }
+    }
+    WideipCnamePools {
+        kind gtm/wideip/cname/pools access read
+        fields {
+            order {order integer 1 clear_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
         }
     }
     WideipHttps {
-        kind gtm/wideip/https access refer
+        kind gtm/wideip/https access read
         fields {
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipHttpsPools {}}
+        }
+    }
+    WideipHttpsPools {
+        kind gtm/wideip/https/pools access read
+        fields {
+            order {order integer 1 clear_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
         }
     }
     WideipMx {
@@ -1285,6 +1355,14 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipMxPools {}}
+        }
+    }
+    WideipMxPools {
+        kind gtm/wideip/mx/pools access read
+        fields {
+            order {order integer 1 clear_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
         }
     }
     WideipNaptr {
@@ -1309,6 +1387,14 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipNaptrPools {}}
+        }
+    }
+    WideipNaptrPools {
+        kind gtm/wideip/naptr/pools access read
+        fields {
+            order {order integer 1 clear_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
         }
     }
     WideipSrv {
@@ -1333,11 +1419,27 @@
             type {type text 1 clear_type {} {}}
             undefined {undefined structure 1 clear_undefined {} {}}
             rules {rules links 1 clear_rules {} {}}
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipSrvPools {}}
+        }
+    }
+    WideipSrvPools {
+        kind gtm/wideip/srv/pools access read
+        fields {
+            order {order integer 1 clear_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
         }
     }
     WideipSvcb {
-        kind gtm/wideip/svcb access refer
+        kind gtm/wideip/svcb access read
         fields {
+            pools {pools parts 1 clear_pools ::bigip::model::gtm::WideipSvcbPools {}}
+        }
+    }
+    WideipSvcbPools {
+        kind gtm/wideip/svcb/pools access read
+        fields {
+            order {order integer 1 clear_order {} {}}
+            ratio {ratio integer 1 clear_ratio {} {}}
         }
     }
 }

@@ -8,8 +8,8 @@ import {
   type Outcome, type Preview, type ReadyPreview, type RetryAdvice, type Run, type RunState, type Transaction,
   type Draft, type ObjectStatus, type UnavailableError, defineWorkload, isBigipError,
   type NetworkChange, type Readiness,
-} from "../../index.mjs";
-import type * as sync from "../../sync/index.mjs";
+} from "bigip-control";
+import type * as sync from "bigip-control/sync";
 
 declare const adaptor: Adaptor, device: Device, tx: Transaction, preview: Preview, outcome: Outcome, run: Run;
 declare const syncAdaptor: sync.Adaptor, syncTx: sync.Transaction, syncOutcome: sync.Outcome;

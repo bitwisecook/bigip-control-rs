@@ -11,19 +11,18 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Map;
-import java.util.Optional;
 
 /**
- * Attack signature.
+ * asm/signatures.
  *
- * <p>Kind <code>asm/signatures</code>. Access: manage.
+ * <p>Kind <code>asm/signatures</code>. Access: refer.
  */
 public final class Signatures extends TypedObject {
     /** The kind. */
     public static final String KIND = "asm/signatures";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.MANAGE;
+    public static final Access ACCESS = Access.REFER;
 
     /**
      * Reads an observation of an object of this kind.
@@ -43,118 +42,5 @@ public final class Signatures extends TypedObject {
      */
     public static Map<String, Signatures> allIn(View view) {
         return all(view, KIND, Signatures::new);
-    }
-
-    /**
-     * Name. Only a replacement of the object changes it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> nameValue() {
-        return readText("name");
-    }
-
-    /**
-     * User-defined. The device sets it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<Boolean> userDefined() {
-        return readFlag("user-defined");
-    }
-
-    /**
-     * Apply to.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> signatureType() {
-        return readText("signature-type");
-    }
-
-    /**
-     * Attack type.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> attackType() {
-        return readText("attack-type");
-    }
-
-    /**
-     * Systems. One system on each line. A space in a name is %20. The order has no meaning.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> systems() {
-        return readText("systems");
-    }
-
-    /**
-     * Accuracy.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> accuracy() {
-        return readText("accuracy");
-    }
-
-    /**
-     * Risk.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> risk() {
-        return readText("risk");
-    }
-
-    /**
-     * Description.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> description() {
-        return readText("description");
-    }
-
-    /**
-     * Rule.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> rule() {
-        return readText("rule");
-    }
-
-    /**
-     * Keywords of the rule. BIG-IP reads them from the rule. One keyword on each line: the
-     * comparison, the context, true to match the case, and the value. A space in a value is %20.
-     * The device sets it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> keywords() {
-        return readText("keywords");
-    }
-
-    /**
-     * Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device
-     * sets it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> tag() {
-        return readText("tag");
     }
 }

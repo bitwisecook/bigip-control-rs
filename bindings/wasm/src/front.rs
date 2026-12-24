@@ -484,7 +484,7 @@ impl NativeDevice {
             ..Read::default()
         };
         if let Some(kind) = kind {
-            read.kind = Some(Kind::new(&kind));
+            read.kinds.insert(Kind::new(&kind));
         } else if read.names.is_empty() {
             return Err(thrown(&invalid("give a kind or keys")));
         }

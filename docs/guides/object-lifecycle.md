@@ -49,6 +49,26 @@ removes `no-tlsv1.3` from a profile without a cipher group. The run is then
 `refused`, with the message `01b40001:3`, and nothing changes. Set
 `cipher-group` in the same transaction, or keep `no-tlsv1.3`.
 
+A new server SSL profile encrypts, but it does not check the certificate of the
+server, because `peer-cert-mode` is `ignore`. For the check, set these fields in one
+transaction:
+
+- `peer-cert-mode` to `require`
+- `ca-file` to the file with the certificate authorities that you trust
+- `authenticate-name` to the name that the certificate of the server must have
+- `server-name` to the name that the BIG-IP sends to the server, if the server
+  selects its certificate by name
+
+The BIG-IP refuses every server if `peer-cert-mode` is `require` and `ca-file` is
+`none`. The name matches if it is in the subject alternative names or in the common
+name of the certificate, also when the alternative names have only another name. With
+`peer-cert-mode ignore`, the BIG-IP does not check the name.
+
+Keep `untrusted-cert-response-control` and `expire-cert-response-control` at `drop`.
+With `ignore`, the BIG-IP continues with an untrusted or an expired certificate. An
+untrusted certificate that it accepts also has no check of its name, so the preview
+then has the warning `bigip.preview.unchecked-name`.
+
 ## Fences and before-images
 
 `cooperative_fence()` derives an identity from the object and its
@@ -141,6 +161,10 @@ the device no longer shows an object or an entry that the reverted run made. The
 message names each one. The state is still `committed` or `satisfied`. Another
 writer removed the entry, or BIG-IP keeps it under another name: then remove it
 yourself.
+
+While BIG-IP still works on a commit, it can hold the read of its transaction for
+about 60 seconds, so `adaptor.recover()` can take a minute or more. If the run is
+then still in doubt, call it again later.
 
 Keep the original diagnostic, even if compensation also has an error.
 [Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)

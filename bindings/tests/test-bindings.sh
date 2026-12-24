@@ -50,7 +50,8 @@ refused_java() {
 }
 
 refused_js() {
-    cp -R bindings/js "$2"
+    mkdir "$2"
+    cp -R bindings/js/{package.json,dist,test} "$2"
     python3 tools/node_binding.py "$1" "$2/native"
     released node --expose-gc "$2/test/adaptor/refused.fixture.mjs"
 }
@@ -205,11 +206,11 @@ for language in "$@"; do
         js)
             python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             BIGIP_NATIVE_REQUIRED=1 node --test \
-                bindings/js/test/adaptor/{baseline,call,claim,connection,device,errors,options,recovery,runtime,sync,transaction,view,workload}.test.mjs >&2
+                bindings/js/test/adaptor/*.test.mjs >&2
             python3 bindings/tests/test_node_providers.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
-            node --test bindings/js/test/model/kinds.test.mjs >&2
-            python3 bindings/tests/test_abi_version.py bindings/js adaptor/native.mjs -- node --input-type=module --eval \
-                'import { FixtureDevice } from "./adaptor/index.mjs";
+            node --test bindings/js/test/{browser.test.mjs,model/kinds.test.mjs} >&2
+            python3 bindings/tests/test_abi_version.py bindings/js dist/adaptor/native.mjs -- node --input-type=module --eval \
+                'import { FixtureDevice } from "bigip-control";
                 try { FixtureDevice.withPool("/Common/web", []); } catch (error) { throw `${error.code}: ${error}`; }' >&2
             python3 bindings/tests/test_errors.py js -- node bindings/js/test/adaptor/errors.fixture.mjs >&2
             for entry in async sync; do

@@ -125,6 +125,20 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: Frequency of server authentication.
+     *
+     * @param value the value. Null is refused: call <code>clearAuthenticate</code>
+     */
+    public void setAuthenticate(String value) {
+        change("authenticate", value, "clearAuthenticate");
+    }
+
+    /** Clears <code>authenticate</code>: the field takes its default. */
+    public void clearAuthenticate() {
+        clearField("authenticate");
+    }
+
+    /**
      * Sets: Options.
      *
      * @param value the value. Null is refused: call <code>clearOptions</code>
@@ -136,6 +150,104 @@ public final class ProfileServerSslEdit extends Edit {
     /** Clears <code>options</code>: the field takes its default. */
     public void clearOptions() {
         clearField("options");
+    }
+
+    /**
+     * Sets: Certificate chain depth.
+     *
+     * @param value the value
+     */
+    public void setAuthenticateDepth(long value) {
+        change("authenticate-depth", Value.of(value));
+    }
+
+    /** Clears <code>authenticate-depth</code>: the field takes its default. */
+    public void clearAuthenticateDepth() {
+        clearField("authenticate-depth");
+    }
+
+    /**
+     * Sets: Name in the certificate of the server.
+     *
+     * @param value the value. Null is refused: call <code>clearAuthenticateName</code>
+     */
+    public void setAuthenticateName(String value) {
+        change("authenticate-name", value, "clearAuthenticateName");
+    }
+
+    /** Clears <code>authenticate-name</code>: the field takes its default. */
+    public void clearAuthenticateName() {
+        clearField("authenticate-name");
+    }
+
+    /**
+     * Sets: Trusted certificate authorities.
+     *
+     * @param value the value. Null is refused: call <code>clearCaFile</code>
+     */
+    public void setCaFile(String value) {
+        change("ca-file", value, "clearCaFile");
+    }
+
+    /** Clears <code>ca-file</code>: the field takes its default. */
+    public void clearCaFile() {
+        clearField("ca-file");
+    }
+
+    /**
+     * Sets: Expired server certificate. Default: <code>drop</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearExpireCertResponseControl</code>
+     */
+    public void setExpireCertResponseControl(String value) {
+        change("expire-cert-response-control", value, "clearExpireCertResponseControl");
+    }
+
+    /** Clears <code>expire-cert-response-control</code>: the field takes its default. */
+    public void clearExpireCertResponseControl() {
+        clearField("expire-cert-response-control");
+    }
+
+    /**
+     * Sets: Server certificate. Default: <code>ignore</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearPeerCertMode</code>
+     */
+    public void setPeerCertMode(String value) {
+        change("peer-cert-mode", value, "clearPeerCertMode");
+    }
+
+    /** Clears <code>peer-cert-mode</code>: the field takes its default. */
+    public void clearPeerCertMode() {
+        clearField("peer-cert-mode");
+    }
+
+    /**
+     * Sets: Server name.
+     *
+     * @param value the value. Null is refused: call <code>clearServerName</code>
+     */
+    public void setServerName(String value) {
+        change("server-name", value, "clearServerName");
+    }
+
+    /** Clears <code>server-name</code>: the field takes its default. */
+    public void clearServerName() {
+        clearField("server-name");
+    }
+
+    /**
+     * Sets: Untrusted server certificate. Default: <code>drop</code>.
+     *
+     * @param value the value. Null is refused: call <code>clearUntrustedCertResponseControl</code>
+     */
+    public void setUntrustedCertResponseControl(String value) {
+        change("untrusted-cert-response-control", value, "clearUntrustedCertResponseControl");
+    }
+
+    /** Clears <code>untrusted-cert-response-control</code>: the field takes its default. */
+    public void clearUntrustedCertResponseControl() {
+        clearField("untrusted-cert-response-control");
     }
 
     /**
@@ -181,48 +293,6 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
-     * Sets: authenticate.
-     *
-     * @param value the value. Null is refused: call <code>clearAuthenticate</code>
-     */
-    public void setAuthenticate(String value) {
-        change("authenticate", value, "clearAuthenticate");
-    }
-
-    /** Clears <code>authenticate</code>: the field takes its default. */
-    public void clearAuthenticate() {
-        clearField("authenticate");
-    }
-
-    /**
-     * Sets: authenticate-depth.
-     *
-     * @param value the value
-     */
-    public void setAuthenticateDepth(long value) {
-        change("authenticate-depth", Value.of(value));
-    }
-
-    /** Clears <code>authenticate-depth</code>: the field takes its default. */
-    public void clearAuthenticateDepth() {
-        clearField("authenticate-depth");
-    }
-
-    /**
-     * Sets: authenticate-name.
-     *
-     * @param value the value. Null is refused: call <code>clearAuthenticateName</code>
-     */
-    public void setAuthenticateName(String value) {
-        change("authenticate-name", value, "clearAuthenticateName");
-    }
-
-    /** Clears <code>authenticate-name</code>: the field takes its default. */
-    public void clearAuthenticateName() {
-        clearField("authenticate-name");
-    }
-
-    /**
      * Sets: bypass-on-client-cert-fail. Default: <code>disabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearBypassOnClientCertFail</code>
@@ -248,20 +318,6 @@ public final class ProfileServerSslEdit extends Edit {
     /** Clears <code>bypass-on-handshake-alert</code>: the field takes its default. */
     public void clearBypassOnHandshakeAlert() {
         clearField("bypass-on-handshake-alert");
-    }
-
-    /**
-     * Sets: ca-file.
-     *
-     * @param value the value. Null is refused: call <code>clearCaFile</code>
-     */
-    public void setCaFile(String value) {
-        change("ca-file", value, "clearCaFile");
-    }
-
-    /** Clears <code>ca-file</code>: the field takes its default. */
-    public void clearCaFile() {
-        clearField("ca-file");
     }
 
     /**
@@ -318,20 +374,6 @@ public final class ProfileServerSslEdit extends Edit {
     /** Clears <code>description</code>: the field takes its default. */
     public void clearDescription() {
         clearField("description");
-    }
-
-    /**
-     * Sets: expire-cert-response-control. Default: <code>drop</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearExpireCertResponseControl</code>
-     */
-    public void setExpireCertResponseControl(String value) {
-        change("expire-cert-response-control", value, "clearExpireCertResponseControl");
-    }
-
-    /** Clears <code>expire-cert-response-control</code>: the field takes its default. */
-    public void clearExpireCertResponseControl() {
-        clearField("expire-cert-response-control");
     }
 
     /**
@@ -447,20 +489,6 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
-     * Sets: peer-cert-mode. Default: <code>ignore</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearPeerCertMode</code>
-     */
-    public void setPeerCertMode(String value) {
-        change("peer-cert-mode", value, "clearPeerCertMode");
-    }
-
-    /** Clears <code>peer-cert-mode</code>: the field takes its default. */
-    public void clearPeerCertMode() {
-        clearField("peer-cert-mode");
-    }
-
-    /**
      * Sets: proxy-ssl. Default: <code>disabled</code>.
      *
      * @param value the value. Null is refused: call <code>clearProxySsl</code>
@@ -556,20 +584,6 @@ public final class ProfileServerSslEdit extends Edit {
     /** Clears <code>secure-renegotiation</code>: the field takes its default. */
     public void clearSecureRenegotiation() {
         clearField("secure-renegotiation");
-    }
-
-    /**
-     * Sets: server-name.
-     *
-     * @param value the value. Null is refused: call <code>clearServerName</code>
-     */
-    public void setServerName(String value) {
-        change("server-name", value, "clearServerName");
-    }
-
-    /** Clears <code>server-name</code>: the field takes its default. */
-    public void clearServerName() {
-        clearField("server-name");
     }
 
     /**
@@ -696,19 +710,5 @@ public final class ProfileServerSslEdit extends Edit {
     /** Clears <code>unclean-shutdown</code>: the field takes its default. */
     public void clearUncleanShutdown() {
         clearField("unclean-shutdown");
-    }
-
-    /**
-     * Sets: untrusted-cert-response-control. Default: <code>drop</code>.
-     *
-     * @param value the value. Null is refused: call <code>clearUntrustedCertResponseControl</code>
-     */
-    public void setUntrustedCertResponseControl(String value) {
-        change("untrusted-cert-response-control", value, "clearUntrustedCertResponseControl");
-    }
-
-    /** Clears <code>untrusted-cert-response-control</code>: the field takes its default. */
-    public void clearUntrustedCertResponseControl() {
-        clearField("untrusted-cert-response-control");
     }
 }

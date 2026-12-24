@@ -8,9 +8,9 @@
 
 import { readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
-import { nativeAdaptor } from "../../adaptor/native.mjs";
-import { makeError } from "../../adaptor/errors.mjs";
-import { BigipError, InDoubtError, isBigipError, isRetryable } from "../../adaptor/index.mjs";
+import { native } from "../../dist/adaptor/call.mjs";
+import { makeError } from "../../dist/adaptor/errors.mjs";
+import { BigipError, InDoubtError, isBigipError, isRetryable } from "bigip-control/adaptor";
 
 const table = JSON.parse(readFileSync(new URL("../../../tests/errors.json", import.meta.url), "utf8"));
 const cases = new Map(table.cases.map(item => [item.name, item]));
@@ -25,7 +25,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   if (line.trim() === "") continue;
   const tab = line.indexOf("\t");
   const name = line.slice(0, tab);
-  const fields = nativeAdaptor().errorFromRecord(line.slice(tab + 1));
+  const fields = native().errorFromRecord(line.slice(tab + 1));
   if (fields === null) throw new Error(`${name}: the library did not read the record`);
   const error = makeError(fields);
   if (!(error instanceof BigipError) || !isBigipError(error) || !(error instanceof Error)) {
@@ -48,7 +48,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
     code: error.code,
     class: error.class,
     retry: error.retry,
-    retry_after: error.retryAfter,
+    retry_after: error.retryAfterMs === null ? null : error.retryAfterMs / 1000,
     delivery: error.delivery,
     retryable: isRetryable(error),
     in_doubt: error instanceof InDoubtError,

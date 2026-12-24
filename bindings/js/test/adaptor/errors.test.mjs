@@ -7,8 +7,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   BigipError, InvalidError, InvalidRangeError, UnavailableError, UnknownBigipError, isRetryable,
-} from "../../index.mjs";
-import { makeError } from "../../adaptor/errors.mjs";
+} from "bigip-control";
+import { makeError } from "../../dist/adaptor/errors.mjs";
 
 test("an error of a value out of range is an InvalidError and a RangeError", () => {
   const error = makeError({
@@ -37,7 +37,7 @@ test("a word that this version does not know is safe", () => {
   };
   const known = makeError({ record });
   assert.ok(known instanceof UnavailableError && known.retryable());
-  assert.deepEqual(known.attempts, [{ at: 1, class: "unknown", delivery: "maybe-delivered", code: "bigip.new" }]);
+  assert.deepEqual(known.attempts, [{ at: new Date(1), class: "unknown", delivery: "maybe-delivered", code: "bigip.new" }]);
 
   for (const change of [{ class: "new-class" }, { kind: "new-kind" }]) {
     const error = makeError({ record: { ...record, ...change } });

@@ -1610,7 +1610,6 @@
         fields {
             app_service {app-service text 1 clear_app_service {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            null {null text 0 clear_null {} {}}
             sso_name {sso-name text 1 clear_sso_name {} {}}
         }
     }
@@ -1830,7 +1829,6 @@
             restrict_to_single_client_ip {restrict-to-single-client-ip text 1 clear_restrict_to_single_client_ip {} {}}
             scope {scope text 1 clear_scope {} {}}
             secure_cookie {secure-cookie text 1 clear_secure_cookie {} {}}
-            null {null text 0 clear_null {} {}}
             sso_name {sso-name text 1 clear_sso_name {} {}}
             type {type text 1 clear_type {} {}}
             use_http_503_on_error {use-http-503-on-error text 1 clear_use_http_503_on_error {} {}}
@@ -1889,7 +1887,6 @@
         fields {
             active_sync_auth_type {active-sync-auth-type text 1 clear_active_sync_auth_type {} {}}
             active_sync_sso_config {active-sync-sso-config text 1 clear_active_sync_sso_config {} {}}
-            null {null text 0 clear_null {} {}}
             active_sync_url {active-sync-url text 1 clear_active_sync_url {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             auto_discover_auth_type {auto-discover-auth-type text 1 clear_auto_discover_auth_type {} {}}

@@ -388,6 +388,10 @@ impl ShellReply {
     }
 }
 
+/// The part of a file for any [`ShellCarrier`]. Through REST, the shell carries
+/// its input as base64 in a script of at most 120 KiB.
+pub const SHELL_PART: usize = 48 * 1024;
+
 /// Runs one command line in the shell of the device: SSH with a bash login,
 /// SSH with a tmsh login through `run util bash -c`, or shell over REST.
 pub trait ShellCarrier: Send + Sync {
@@ -396,11 +400,34 @@ pub trait ShellCarrier: Send + Sync {
     /// # Errors
     /// A problem with the delivery of the command.
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem>;
+
+    /// Runs a command that changes nothing on the device, one time. A carrier
+    /// can use one login for several of them.
+    ///
+    /// # Errors
+    /// As [`Self::run`].
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.run(call, request)
+    }
+
+    /// The most bytes of a file that one command should carry, as its input or
+    /// its output.
+    fn part_size(&self) -> usize {
+        SHELL_PART
+    }
 }
 
 impl<T: ShellCarrier + ?Sized> ShellCarrier for std::sync::Arc<T> {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         (**self).run(call, request)
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        (**self).read(call, request)
+    }
+
+    fn part_size(&self) -> usize {
+        (**self).part_size()
     }
 }
 

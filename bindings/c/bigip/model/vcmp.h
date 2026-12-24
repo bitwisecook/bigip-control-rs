@@ -233,7 +233,7 @@ static inline bigip_got bigip_vcmp_guest_get_virtual_disk(bigip_vcmp_guest objec
     return bigip_model_text(object.observation, "virtual-disk", value);
 }
 /** vlans. */
-static inline bigip_got bigip_vcmp_guest_get_vlans(bigip_vcmp_guest object, bigip_links *value) {
+static inline bigip_got bigip_vcmp_guest_get_vlans(bigip_vcmp_guest object, bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 

@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `asm`. Access: refer.
  */
-export class Asm extends $kinds.KindObject {
+export class Asm extends $kinds.KindObject<
+  "asm"
+> {
   static readonly KIND: "asm";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class Asm extends $kinds.KindObject {
  *
  * Kind `asm/action-items`. Access: refer.
  */
-export class ActionItems extends $kinds.KindObject {
+export class ActionItems extends $kinds.KindObject<
+  "asm/action-items"
+> {
   static readonly KIND: "asm/action-items";
   static readonly ACCESS: "refer";
 }
@@ -35,7 +39,9 @@ export class ActionItems extends $kinds.KindObject {
  *
  * Kind `asm/advanced-settings`. Access: refer.
  */
-export class AdvancedSettings extends $kinds.KindObject {
+export class AdvancedSettings extends $kinds.KindObject<
+  "asm/advanced-settings"
+> {
   static readonly KIND: "asm/advanced-settings";
   static readonly ACCESS: "refer";
 }
@@ -45,7 +51,9 @@ export class AdvancedSettings extends $kinds.KindObject {
  *
  * Kind `asm/attack-types`. Access: refer.
  */
-export class AttackTypes extends $kinds.KindObject {
+export class AttackTypes extends $kinds.KindObject<
+  "asm/attack-types"
+> {
   static readonly KIND: "asm/attack-types";
   static readonly ACCESS: "refer";
 }
@@ -55,7 +63,9 @@ export class AttackTypes extends $kinds.KindObject {
  *
  * Kind `asm/certificates`. Access: refer.
  */
-export class Certificates extends $kinds.KindObject {
+export class Certificates extends $kinds.KindObject<
+  "asm/certificates"
+> {
   static readonly KIND: "asm/certificates";
   static readonly ACCESS: "refer";
 }
@@ -65,7 +75,9 @@ export class Certificates extends $kinds.KindObject {
  *
  * Kind `asm/device-sync`. Access: refer.
  */
-export class DeviceSync extends $kinds.KindObject {
+export class DeviceSync extends $kinds.KindObject<
+  "asm/device-sync"
+> {
   static readonly KIND: "asm/device-sync";
   static readonly ACCESS: "refer";
 }
@@ -75,7 +87,9 @@ export class DeviceSync extends $kinds.KindObject {
  *
  * Kind `asm/events/bot-defense-events`. Access: refer.
  */
-export class EventsBotDefenseEvents extends $kinds.KindObject {
+export class EventsBotDefenseEvents extends $kinds.KindObject<
+  "asm/events/bot-defense-events"
+> {
   static readonly KIND: "asm/events/bot-defense-events";
   static readonly ACCESS: "refer";
 }
@@ -85,7 +99,9 @@ export class EventsBotDefenseEvents extends $kinds.KindObject {
  *
  * Kind `asm/events/bot-incidents`. Access: refer.
  */
-export class EventsBotIncidents extends $kinds.KindObject {
+export class EventsBotIncidents extends $kinds.KindObject<
+  "asm/events/bot-incidents"
+> {
   static readonly KIND: "asm/events/bot-incidents";
   static readonly ACCESS: "refer";
 }
@@ -95,7 +111,9 @@ export class EventsBotIncidents extends $kinds.KindObject {
  *
  * Kind `asm/events/brute-force-attacks`. Access: refer.
  */
-export class EventsBruteForceAttacks extends $kinds.KindObject {
+export class EventsBruteForceAttacks extends $kinds.KindObject<
+  "asm/events/brute-force-attacks"
+> {
   static readonly KIND: "asm/events/brute-force-attacks";
   static readonly ACCESS: "refer";
 }
@@ -105,7 +123,9 @@ export class EventsBruteForceAttacks extends $kinds.KindObject {
  *
  * Kind `asm/events/incidents`. Access: refer.
  */
-export class EventsIncidents extends $kinds.KindObject {
+export class EventsIncidents extends $kinds.KindObject<
+  "asm/events/incidents"
+> {
   static readonly KIND: "asm/events/incidents";
   static readonly ACCESS: "refer";
 }
@@ -115,7 +135,9 @@ export class EventsIncidents extends $kinds.KindObject {
  *
  * Kind `asm/events/requests`. Access: refer.
  */
-export class EventsRequests extends $kinds.KindObject {
+export class EventsRequests extends $kinds.KindObject<
+  "asm/events/requests"
+> {
   static readonly KIND: "asm/events/requests";
   static readonly ACCESS: "refer";
 }
@@ -125,7 +147,9 @@ export class EventsRequests extends $kinds.KindObject {
  *
  * Kind `asm/file-content-detection-formats`. Access: refer.
  */
-export class FileContentDetectionFormats extends $kinds.KindObject {
+export class FileContentDetectionFormats extends $kinds.KindObject<
+  "asm/file-content-detection-formats"
+> {
   static readonly KIND: "asm/file-content-detection-formats";
   static readonly ACCESS: "refer";
 }
@@ -135,7 +159,9 @@ export class FileContentDetectionFormats extends $kinds.KindObject {
  *
  * Kind `asm/file-transfer/downloads`. Access: refer.
  */
-export class FileTransferDownloads extends $kinds.KindObject {
+export class FileTransferDownloads extends $kinds.KindObject<
+  "asm/file-transfer/downloads"
+> {
   static readonly KIND: "asm/file-transfer/downloads";
   static readonly ACCESS: "refer";
 }
@@ -145,7 +171,9 @@ export class FileTransferDownloads extends $kinds.KindObject {
  *
  * Kind `asm/file-transfer/uploads`. Access: refer.
  */
-export class FileTransferUploads extends $kinds.KindObject {
+export class FileTransferUploads extends $kinds.KindObject<
+  "asm/file-transfer/uploads"
+> {
   static readonly KIND: "asm/file-transfer/uploads";
   static readonly ACCESS: "refer";
 }
@@ -155,7 +183,9 @@ export class FileTransferUploads extends $kinds.KindObject {
  *
  * Kind `asm/http-method`. Access: refer.
  */
-export class HttpMethod extends $kinds.KindObject {
+export class HttpMethod extends $kinds.KindObject<
+  "asm/http-method"
+> {
   static readonly KIND: "asm/http-method";
   static readonly ACCESS: "refer";
 }
@@ -165,7 +195,9 @@ export class HttpMethod extends $kinds.KindObject {
  *
  * Kind `asm/http-methods`. Access: refer.
  */
-export class HttpMethods extends $kinds.KindObject {
+export class HttpMethods extends $kinds.KindObject<
+  "asm/http-methods"
+> {
   static readonly KIND: "asm/http-methods";
   static readonly ACCESS: "refer";
 }
@@ -175,7 +207,9 @@ export class HttpMethods extends $kinds.KindObject {
  *
  * Kind `asm/httpclass-asm`. Access: refer.
  */
-export class HttpclassAsm extends $kinds.KindObject {
+export class HttpclassAsm extends $kinds.KindObject<
+  "asm/httpclass-asm"
+> {
   static readonly KIND: "asm/httpclass-asm";
   static readonly ACCESS: "refer";
 }
@@ -185,7 +219,9 @@ export class HttpclassAsm extends $kinds.KindObject {
  *
  * Kind `asm/incident-types`. Access: refer.
  */
-export class IncidentTypes extends $kinds.KindObject {
+export class IncidentTypes extends $kinds.KindObject<
+  "asm/incident-types"
+> {
   static readonly KIND: "asm/incident-types";
   static readonly ACCESS: "refer";
 }
@@ -195,7 +231,9 @@ export class IncidentTypes extends $kinds.KindObject {
  *
  * Kind `asm/monitors/brute-force-login-pages`. Access: refer.
  */
-export class MonitorsBruteForceLoginPages extends $kinds.KindObject {
+export class MonitorsBruteForceLoginPages extends $kinds.KindObject<
+  "asm/monitors/brute-force-login-pages"
+> {
   static readonly KIND: "asm/monitors/brute-force-login-pages";
   static readonly ACCESS: "refer";
 }
@@ -206,7 +244,9 @@ export class MonitorsBruteForceLoginPages extends $kinds.KindObject {
  * Kind `asm/monitors/policy-builder/central-configuration-addresses`. Access: refer.
  */
 export class MonitorsPolicyBuilderCentralConfigurationAddresses
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "asm/monitors/policy-builder/central-configuration-addresses"
+  > {
   static readonly KIND:
     "asm/monitors/policy-builder/central-configuration-addresses";
   static readonly ACCESS: "refer";
@@ -217,7 +257,9 @@ export class MonitorsPolicyBuilderCentralConfigurationAddresses
  *
  * Kind `asm/owasp/policy-score`. Access: refer.
  */
-export class OwaspPolicyScore extends $kinds.KindObject {
+export class OwaspPolicyScore extends $kinds.KindObject<
+  "asm/owasp/policy-score"
+> {
   static readonly KIND: "asm/owasp/policy-score";
   static readonly ACCESS: "refer";
 }
@@ -227,8 +269,22 @@ export class OwaspPolicyScore extends $kinds.KindObject {
  *
  * Kind `asm/owasp/policy-setting`. Access: refer.
  */
-export class OwaspPolicySetting extends $kinds.KindObject {
+export class OwaspPolicySetting extends $kinds.KindObject<
+  "asm/owasp/policy-setting"
+> {
   static readonly KIND: "asm/owasp/policy-setting";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/access-profiles.
+ *
+ * Kind `asm/policies/access-profiles`. Access: refer.
+ */
+export class PoliciesAccessProfiles extends $kinds.KindObject<
+  "asm/policies/access-profiles"
+> {
+  static readonly KIND: "asm/policies/access-profiles";
   static readonly ACCESS: "refer";
 }
 
@@ -237,7 +293,9 @@ export class OwaspPolicySetting extends $kinds.KindObject {
  *
  * Kind `asm/policies/action-items`. Access: refer.
  */
-export class PoliciesActionItems extends $kinds.KindObject {
+export class PoliciesActionItems extends $kinds.KindObject<
+  "asm/policies/action-items"
+> {
   static readonly KIND: "asm/policies/action-items";
   static readonly ACCESS: "refer";
 }
@@ -247,7 +305,9 @@ export class PoliciesActionItems extends $kinds.KindObject {
  *
  * Kind `asm/policies/audit-logs`. Access: refer.
  */
-export class PoliciesAuditLogs extends $kinds.KindObject {
+export class PoliciesAuditLogs extends $kinds.KindObject<
+  "asm/policies/audit-logs"
+> {
   static readonly KIND: "asm/policies/audit-logs";
   static readonly ACCESS: "refer";
 }
@@ -257,7 +317,9 @@ export class PoliciesAuditLogs extends $kinds.KindObject {
  *
  * Kind `asm/policies/blocking-settings/evasions`. Access: refer.
  */
-export class PoliciesBlockingSettingsEvasions extends $kinds.KindObject {
+export class PoliciesBlockingSettingsEvasions extends $kinds.KindObject<
+  "asm/policies/blocking-settings/evasions"
+> {
   static readonly KIND: "asm/policies/blocking-settings/evasions";
   static readonly ACCESS: "refer";
 }
@@ -267,7 +329,9 @@ export class PoliciesBlockingSettingsEvasions extends $kinds.KindObject {
  *
  * Kind `asm/policies/blocking-settings/http-protocols`. Access: refer.
  */
-export class PoliciesBlockingSettingsHttpProtocols extends $kinds.KindObject {
+export class PoliciesBlockingSettingsHttpProtocols extends $kinds.KindObject<
+  "asm/policies/blocking-settings/http-protocols"
+> {
   static readonly KIND: "asm/policies/blocking-settings/http-protocols";
   static readonly ACCESS: "refer";
 }
@@ -277,7 +341,9 @@ export class PoliciesBlockingSettingsHttpProtocols extends $kinds.KindObject {
  *
  * Kind `asm/policies/blocking-settings/violations`. Access: refer.
  */
-export class PoliciesBlockingSettingsViolations extends $kinds.KindObject {
+export class PoliciesBlockingSettingsViolations extends $kinds.KindObject<
+  "asm/policies/blocking-settings/violations"
+> {
   static readonly KIND: "asm/policies/blocking-settings/violations";
   static readonly ACCESS: "refer";
 }
@@ -288,9 +354,23 @@ export class PoliciesBlockingSettingsViolations extends $kinds.KindObject {
  * Kind `asm/policies/blocking-settings/web-services-securities`. Access: refer.
  */
 export class PoliciesBlockingSettingsWebServicesSecurities
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "asm/policies/blocking-settings/web-services-securities"
+  > {
   static readonly KIND:
     "asm/policies/blocking-settings/web-services-securities";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/brute-force-attack-preventions.
+ *
+ * Kind `asm/policies/brute-force-attack-preventions`. Access: refer.
+ */
+export class PoliciesBruteForceAttackPreventions extends $kinds.KindObject<
+  "asm/policies/brute-force-attack-preventions"
+> {
+  static readonly KIND: "asm/policies/brute-force-attack-preventions";
   static readonly ACCESS: "refer";
 }
 
@@ -299,7 +379,9 @@ export class PoliciesBlockingSettingsWebServicesSecurities
  *
  * Kind `asm/policies/character-sets`. Access: refer.
  */
-export class PoliciesCharacterSets extends $kinds.KindObject {
+export class PoliciesCharacterSets extends $kinds.KindObject<
+  "asm/policies/character-sets"
+> {
   static readonly KIND: "asm/policies/character-sets";
   static readonly ACCESS: "refer";
 }
@@ -309,8 +391,34 @@ export class PoliciesCharacterSets extends $kinds.KindObject {
  *
  * Kind `asm/policies/content-profiles`. Access: refer.
  */
-export class PoliciesContentProfiles extends $kinds.KindObject {
+export class PoliciesContentProfiles extends $kinds.KindObject<
+  "asm/policies/content-profiles"
+> {
   static readonly KIND: "asm/policies/content-profiles";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/csrf-urls.
+ *
+ * Kind `asm/policies/csrf-urls`. Access: refer.
+ */
+export class PoliciesCsrfUrls extends $kinds.KindObject<
+  "asm/policies/csrf-urls"
+> {
+  static readonly KIND: "asm/policies/csrf-urls";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/deception-response-pages.
+ *
+ * Kind `asm/policies/deception-response-pages`. Access: refer.
+ */
+export class PoliciesDeceptionResponsePages extends $kinds.KindObject<
+  "asm/policies/deception-response-pages"
+> {
+  static readonly KIND: "asm/policies/deception-response-pages";
   static readonly ACCESS: "refer";
 }
 
@@ -319,8 +427,22 @@ export class PoliciesContentProfiles extends $kinds.KindObject {
  *
  * Kind `asm/policies/disabled-action-items`. Access: refer.
  */
-export class PoliciesDisabledActionItems extends $kinds.KindObject {
+export class PoliciesDisabledActionItems extends $kinds.KindObject<
+  "asm/policies/disabled-action-items"
+> {
   static readonly KIND: "asm/policies/disabled-action-items";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/disallowed-geolocations.
+ *
+ * Kind `asm/policies/disallowed-geolocations`. Access: refer.
+ */
+export class PoliciesDisallowedGeolocations extends $kinds.KindObject<
+  "asm/policies/disallowed-geolocations"
+> {
+  static readonly KIND: "asm/policies/disallowed-geolocations";
   static readonly ACCESS: "refer";
 }
 
@@ -329,8 +451,22 @@ export class PoliciesDisabledActionItems extends $kinds.KindObject {
  *
  * Kind `asm/policies/extractions`. Access: refer.
  */
-export class PoliciesExtractions extends $kinds.KindObject {
+export class PoliciesExtractions extends $kinds.KindObject<
+  "asm/policies/extractions"
+> {
   static readonly KIND: "asm/policies/extractions";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/flows.
+ *
+ * Kind `asm/policies/flows`. Access: refer.
+ */
+export class PoliciesFlows extends $kinds.KindObject<
+  "asm/policies/flows"
+> {
+  static readonly KIND: "asm/policies/flows";
   static readonly ACCESS: "refer";
 }
 
@@ -339,7 +475,9 @@ export class PoliciesExtractions extends $kinds.KindObject {
  *
  * Kind `asm/policies/graphql-profiles`. Access: refer.
  */
-export class PoliciesGraphqlProfiles extends $kinds.KindObject {
+export class PoliciesGraphqlProfiles extends $kinds.KindObject<
+  "asm/policies/graphql-profiles"
+> {
   static readonly KIND: "asm/policies/graphql-profiles";
   static readonly ACCESS: "refer";
 }
@@ -349,7 +487,9 @@ export class PoliciesGraphqlProfiles extends $kinds.KindObject {
  *
  * Kind `asm/policies/gwt-profiles`. Access: refer.
  */
-export class PoliciesGwtProfiles extends $kinds.KindObject {
+export class PoliciesGwtProfiles extends $kinds.KindObject<
+  "asm/policies/gwt-profiles"
+> {
   static readonly KIND: "asm/policies/gwt-profiles";
   static readonly ACCESS: "refer";
 }
@@ -359,7 +499,9 @@ export class PoliciesGwtProfiles extends $kinds.KindObject {
  *
  * Kind `asm/policies/history-revisions`. Access: refer.
  */
-export class PoliciesHistoryRevisions extends $kinds.KindObject {
+export class PoliciesHistoryRevisions extends $kinds.KindObject<
+  "asm/policies/history-revisions"
+> {
   static readonly KIND: "asm/policies/history-revisions";
   static readonly ACCESS: "refer";
 }
@@ -369,7 +511,9 @@ export class PoliciesHistoryRevisions extends $kinds.KindObject {
  *
  * Kind `asm/policies/idl-files`. Access: refer.
  */
-export class PoliciesIdlFiles extends $kinds.KindObject {
+export class PoliciesIdlFiles extends $kinds.KindObject<
+  "asm/policies/idl-files"
+> {
   static readonly KIND: "asm/policies/idl-files";
   static readonly ACCESS: "refer";
 }
@@ -379,7 +523,9 @@ export class PoliciesIdlFiles extends $kinds.KindObject {
  *
  * Kind `asm/policies/json-profiles`. Access: refer.
  */
-export class PoliciesJsonProfiles extends $kinds.KindObject {
+export class PoliciesJsonProfiles extends $kinds.KindObject<
+  "asm/policies/json-profiles"
+> {
   static readonly KIND: "asm/policies/json-profiles";
   static readonly ACCESS: "refer";
 }
@@ -389,8 +535,46 @@ export class PoliciesJsonProfiles extends $kinds.KindObject {
  *
  * Kind `asm/policies/json-validation-files`. Access: refer.
  */
-export class PoliciesJsonValidationFiles extends $kinds.KindObject {
+export class PoliciesJsonValidationFiles extends $kinds.KindObject<
+  "asm/policies/json-validation-files"
+> {
   static readonly KIND: "asm/policies/json-validation-files";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/login-pages.
+ *
+ * Kind `asm/policies/login-pages`. Access: refer.
+ */
+export class PoliciesLoginPages extends $kinds.KindObject<
+  "asm/policies/login-pages"
+> {
+  static readonly KIND: "asm/policies/login-pages";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/microservices.
+ *
+ * Kind `asm/policies/microservices`. Access: refer.
+ */
+export class PoliciesMicroservices extends $kinds.KindObject<
+  "asm/policies/microservices"
+> {
+  static readonly KIND: "asm/policies/microservices";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/navigation-parameters.
+ *
+ * Kind `asm/policies/navigation-parameters`. Access: refer.
+ */
+export class PoliciesNavigationParameters extends $kinds.KindObject<
+  "asm/policies/navigation-parameters"
+> {
+  static readonly KIND: "asm/policies/navigation-parameters";
   static readonly ACCESS: "refer";
 }
 
@@ -399,7 +583,9 @@ export class PoliciesJsonValidationFiles extends $kinds.KindObject {
  *
  * Kind `asm/policies/open-api-files`. Access: refer.
  */
-export class PoliciesOpenApiFiles extends $kinds.KindObject {
+export class PoliciesOpenApiFiles extends $kinds.KindObject<
+  "asm/policies/open-api-files"
+> {
   static readonly KIND: "asm/policies/open-api-files";
   static readonly ACCESS: "refer";
 }
@@ -409,8 +595,46 @@ export class PoliciesOpenApiFiles extends $kinds.KindObject {
  *
  * Kind `asm/policies/plain-text-profiles`. Access: refer.
  */
-export class PoliciesPlainTextProfiles extends $kinds.KindObject {
+export class PoliciesPlainTextProfiles extends $kinds.KindObject<
+  "asm/policies/plain-text-profiles"
+> {
   static readonly KIND: "asm/policies/plain-text-profiles";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/redirection-protection-domains.
+ *
+ * Kind `asm/policies/redirection-protection-domains`. Access: refer.
+ */
+export class PoliciesRedirectionProtectionDomains extends $kinds.KindObject<
+  "asm/policies/redirection-protection-domains"
+> {
+  static readonly KIND: "asm/policies/redirection-protection-domains";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/response-pages.
+ *
+ * Kind `asm/policies/response-pages`. Access: refer.
+ */
+export class PoliciesResponsePages extends $kinds.KindObject<
+  "asm/policies/response-pages"
+> {
+  static readonly KIND: "asm/policies/response-pages";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/sections.
+ *
+ * Kind `asm/policies/sections`. Access: refer.
+ */
+export class PoliciesSections extends $kinds.KindObject<
+  "asm/policies/sections"
+> {
+  static readonly KIND: "asm/policies/sections";
   static readonly ACCESS: "refer";
 }
 
@@ -419,8 +643,22 @@ export class PoliciesPlainTextProfiles extends $kinds.KindObject {
  *
  * Kind `asm/policies/sensitive-parameters`. Access: refer.
  */
-export class PoliciesSensitiveParameters extends $kinds.KindObject {
+export class PoliciesSensitiveParameters extends $kinds.KindObject<
+  "asm/policies/sensitive-parameters"
+> {
   static readonly KIND: "asm/policies/sensitive-parameters";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/server-technologies.
+ *
+ * Kind `asm/policies/server-technologies`. Access: refer.
+ */
+export class PoliciesServerTechnologies extends $kinds.KindObject<
+  "asm/policies/server-technologies"
+> {
+  static readonly KIND: "asm/policies/server-technologies";
   static readonly ACCESS: "refer";
 }
 
@@ -429,7 +667,9 @@ export class PoliciesSensitiveParameters extends $kinds.KindObject {
  *
  * Kind `asm/policies/session-tracking-statuses`. Access: refer.
  */
-export class PoliciesSessionTrackingStatuses extends $kinds.KindObject {
+export class PoliciesSessionTrackingStatuses extends $kinds.KindObject<
+  "asm/policies/session-tracking-statuses"
+> {
   static readonly KIND: "asm/policies/session-tracking-statuses";
   static readonly ACCESS: "refer";
 }
@@ -439,7 +679,9 @@ export class PoliciesSessionTrackingStatuses extends $kinds.KindObject {
  *
  * Kind `asm/policies/signature-requirements`. Access: refer.
  */
-export class PoliciesSignatureRequirements extends $kinds.KindObject {
+export class PoliciesSignatureRequirements extends $kinds.KindObject<
+  "asm/policies/signature-requirements"
+> {
   static readonly KIND: "asm/policies/signature-requirements";
   static readonly ACCESS: "refer";
 }
@@ -449,8 +691,22 @@ export class PoliciesSignatureRequirements extends $kinds.KindObject {
  *
  * Kind `asm/policies/signatures`. Access: refer.
  */
-export class PoliciesSignatures extends $kinds.KindObject {
+export class PoliciesSignatures extends $kinds.KindObject<
+  "asm/policies/signatures"
+> {
   static readonly KIND: "asm/policies/signatures";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/ssrf-hosts.
+ *
+ * Kind `asm/policies/ssrf-hosts`. Access: refer.
+ */
+export class PoliciesSsrfHosts extends $kinds.KindObject<
+  "asm/policies/ssrf-hosts"
+> {
+  static readonly KIND: "asm/policies/ssrf-hosts";
   static readonly ACCESS: "refer";
 }
 
@@ -459,7 +715,9 @@ export class PoliciesSignatures extends $kinds.KindObject {
  *
  * Kind `asm/policies/suggestions`. Access: refer.
  */
-export class PoliciesSuggestions extends $kinds.KindObject {
+export class PoliciesSuggestions extends $kinds.KindObject<
+  "asm/policies/suggestions"
+> {
   static readonly KIND: "asm/policies/suggestions";
   static readonly ACCESS: "refer";
 }
@@ -469,7 +727,9 @@ export class PoliciesSuggestions extends $kinds.KindObject {
  *
  * Kind `asm/policies/threat-campaigns`. Access: refer.
  */
-export class PoliciesThreatCampaigns extends $kinds.KindObject {
+export class PoliciesThreatCampaigns extends $kinds.KindObject<
+  "asm/policies/threat-campaigns"
+> {
   static readonly KIND: "asm/policies/threat-campaigns";
   static readonly ACCESS: "refer";
 }
@@ -479,7 +739,9 @@ export class PoliciesThreatCampaigns extends $kinds.KindObject {
  *
  * Kind `asm/policies/urls/parameters`. Access: refer.
  */
-export class PoliciesUrlsParameters extends $kinds.KindObject {
+export class PoliciesUrlsParameters extends $kinds.KindObject<
+  "asm/policies/urls/parameters"
+> {
   static readonly KIND: "asm/policies/urls/parameters";
   static readonly ACCESS: "refer";
 }
@@ -489,7 +751,9 @@ export class PoliciesUrlsParameters extends $kinds.KindObject {
  *
  * Kind `asm/policies/vulnerabilities`. Access: refer.
  */
-export class PoliciesVulnerabilities extends $kinds.KindObject {
+export class PoliciesVulnerabilities extends $kinds.KindObject<
+  "asm/policies/vulnerabilities"
+> {
   static readonly KIND: "asm/policies/vulnerabilities";
   static readonly ACCESS: "refer";
 }
@@ -500,9 +764,59 @@ export class PoliciesVulnerabilities extends $kinds.KindObject {
  * Kind `asm/policies/vulnerability-assessment/scanner-sync-statuses`. Access: refer.
  */
 export class PoliciesVulnerabilityAssessmentScannerSyncStatuses
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "asm/policies/vulnerability-assessment/scanner-sync-statuses"
+  > {
   static readonly KIND:
     "asm/policies/vulnerability-assessment/scanner-sync-statuses";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/webhooks.
+ *
+ * Kind `asm/policies/webhooks`. Access: refer.
+ */
+export class PoliciesWebhooks extends $kinds.KindObject<
+  "asm/policies/webhooks"
+> {
+  static readonly KIND: "asm/policies/webhooks";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/websocket-urls.
+ *
+ * Kind `asm/policies/websocket-urls`. Access: refer.
+ */
+export class PoliciesWebsocketUrls extends $kinds.KindObject<
+  "asm/policies/websocket-urls"
+> {
+  static readonly KIND: "asm/policies/websocket-urls";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/whitelist-ips.
+ *
+ * Kind `asm/policies/whitelist-ips`. Access: refer.
+ */
+export class PoliciesWhitelistIps extends $kinds.KindObject<
+  "asm/policies/whitelist-ips"
+> {
+  static readonly KIND: "asm/policies/whitelist-ips";
+  static readonly ACCESS: "refer";
+}
+
+/**
+ * asm/policies/xml-profiles.
+ *
+ * Kind `asm/policies/xml-profiles`. Access: refer.
+ */
+export class PoliciesXmlProfiles extends $kinds.KindObject<
+  "asm/policies/xml-profiles"
+> {
+  static readonly KIND: "asm/policies/xml-profiles";
   static readonly ACCESS: "refer";
 }
 
@@ -511,7 +825,9 @@ export class PoliciesVulnerabilityAssessmentScannerSyncStatuses
  *
  * Kind `asm/policies/xml-validation-files`. Access: refer.
  */
-export class PoliciesXmlValidationFiles extends $kinds.KindObject {
+export class PoliciesXmlValidationFiles extends $kinds.KindObject<
+  "asm/policies/xml-validation-files"
+> {
   static readonly KIND: "asm/policies/xml-validation-files";
   static readonly ACCESS: "refer";
 }
@@ -521,13 +837,15 @@ export class PoliciesXmlValidationFiles extends $kinds.KindObject {
  *
  * Kind `asm/policy`. Access: manage.
  */
-export class Policy extends $kinds.KindObject {
+export class Policy extends $kinds.KindObject<
+  "asm/policy"
+> {
   static readonly KIND: "asm/policy";
   static readonly ACCESS: "manage";
   /** Description. */
   get description(): string | null;
   /** Enforcement mode. */
-  get enforcementMode(): string | null;
+  get enforcementMode(): $kinds.Word<"blocking" | "transparent"> | null;
   /** Application language. Only a replacement of the object changes it. */
   get applicationLanguage(): string | null;
   /** Case-insensitive. Default: `false`. Only a replacement of the object changes it. */
@@ -543,11 +861,13 @@ export class Policy extends $kinds.KindObject {
   /** Changes not applied. The device sets it. */
   get isModified(): boolean | null;
   /** Enforcement readiness period, in days. */
-  get enforcementReadinessPeriod(): bigint | null;
+  get enforcementReadinessPeriod(): number | null;
   /** Mask credit card numbers in the request log. */
   get maskCreditCardNumbersInRequest(): boolean | null;
   /** Handling of path parameters. */
-  get pathParameterHandling(): string | null;
+  get pathParameterHandling():
+    | $kinds.Word<"as-parameters" | "as-url" | "ignore">
+    | null;
   /** Trigger WAF iRule events. */
   get triggerAsmIruleEvent(): string | null;
   /** Trust the XFF header. */
@@ -563,47 +883,13 @@ export class Policy extends $kinds.KindObject {
   /** Database protection. */
   get databaseProtectionEnabled(): boolean | null;
   /** Source of the user for database protection. */
-  get databaseProtectionUserSource(): string | null;
+  get databaseProtectionUserSource(): $kinds.Word<"apm" | "login-pages"> | null;
   /** Inspect file uploads for viruses. */
   get inspectHttpUploads(): boolean | null;
   /** Fully automatic policy building. */
   get fullyAutomaticLearning(): boolean | null;
   /** Learning mode. */
   get learningMode(): string | null;
-  /** Allowed response status codes. One code on each line. The order has no meaning. */
-  get allowedResponseCodes(): string | null;
-  /** Custom XFF headers. One header on each line. The order has no meaning. */
-  get customXffHeaders(): string | null;
-  /** Dynamic session ID in the URL. */
-  get useDynamicSessionIdInUrl(): boolean | null;
-  /** Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. */
-  get dynamicSessionIdInUrl(): string | null;
-  /** Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. */
-  get dynamicSessionIdDescription(): string | null;
-  /** Automatic apply: frequency. */
-  get autoApplyFrequency(): string | null;
-  /** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
-  get autoApplyOnAllDays(): boolean | null;
-  /** Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnMondays(): boolean | null;
-  /** Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnTuesdays(): boolean | null;
-  /** Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnWednesdays(): boolean | null;
-  /** Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnThursdays(): boolean | null;
-  /** Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnFridays(): boolean | null;
-  /** Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnSaturdays(): boolean | null;
-  /** Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnSundays(): boolean | null;
-  /** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
-  get autoApplyAtAllTimes(): boolean | null;
-  /** Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false. */
-  get autoApplyStartTime(): string | null;
-  /** Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false. */
-  get autoApplyEndTime(): string | null;
   /** Minimum accuracy of signatures that are added automatically. */
   get minimumAccuracyForAutoAddedSignatures(): string | null;
   /** Signature staging. */
@@ -623,49 +909,19 @@ export class Policy extends $kinds.KindObject {
   /** Data guard: mask the data. */
   get dataGuardMaskData(): boolean | null;
   /** Data guard: URLs that it applies to. */
-  get dataGuardEnforcementMode(): string | null;
+  get dataGuardEnforcementMode():
+    | $kinds.Word<"ignore-urls-in-list" | "enforce-urls-in-list">
+    | null;
   /** Data guard: last digits of a card number to show. */
-  get dataGuardLastCcnDigitsToExpose(): bigint | null;
+  get dataGuardLastCcnDigitsToExpose(): number | null;
   /** Data guard: last digits of a social security number to show. */
-  get dataGuardLastSsnDigitsToExpose(): bigint | null;
-  /** Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does. */
-  get dataGuardEnforcementUrls(): string | null;
-  /** Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true. */
-  get dataGuardCustomPatternList(): string | null;
-  /** Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true. */
-  get dataGuardFirstCustomCharactersToExpose(): bigint | null;
-  /** Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true. */
-  get dataGuardLastCustomCharactersToExpose(): bigint | null;
-  /** Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true. */
-  get dataGuardExceptionPatternList(): string | null;
+  get dataGuardLastSsnDigitsToExpose(): number | null;
   /** CSRF protection. */
   get csrfProtectionEnabled(): boolean | null;
   /** CSRF token expiration, in seconds. */
-  get csrfExpirationTime(): bigint | null;
+  get csrfExpirationTime(): number | "disabled" | null;
   /** CSRF protection for HTTPS only. */
   get csrfSslOnly(): boolean | null;
-  /** Login enforcement: URLs that need a login. One URL on each line. */
-  get loginEnforcementAuthenticatedUrls(): string | null;
-  /** Login enforcement: expiration time, in seconds. */
-  get loginEnforcementExpirationTime(): bigint | null;
-  /** Data Guard: file formats. The name of one format on each line. The order has no meaning. */
-  get dataGuardFileContentFormats(): string | null;
-  /** Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning. */
-  get logoutUrls(): string | null;
-  /** IP address intelligence. Default: `false`. */
-  get ipIntelligence(): boolean | null;
-  /** IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning. */
-  get ipIntelligenceCategories(): string | null;
-  /** Redirection protection. Default: `false`. */
-  get redirectionProtection(): boolean | null;
-  /** Deception response pages by attack type. */
-  get deceptionByAttackType(): boolean | null;
-  /** Custom deception response pages. */
-  get deceptionCustomResponses(): boolean | null;
-  /** Server technology of the deception response pages. */
-  get deceptionServerTechnology(): string | null;
-  /** Status codes of the deception response pages. One code on each line. The order has no meaning. */
-  get deceptionStatusCodes(): string | null;
   /** URLs. */
   get urls(): $kinds.Parts<PolicyUrl>;
   /** Parameters. */
@@ -682,459 +938,139 @@ export class Policy extends $kinds.KindObject {
   get signatureSets(): $kinds.Parts<PolicySignatureSet>;
   /** Host names. */
   get hostNames(): $kinds.Parts<PolicyHostName>;
-  /** Disallowed geolocations. Each country that is not here is allowed. */
-  get disallowedGeolocations(): $kinds.Parts<PolicyDisallowedGeolocation>;
-  /** Server technologies. */
-  get serverTechnologies(): $kinds.Parts<PolicyServerTechnology>;
-  /** XML profiles. */
-  get xmlProfiles(): $kinds.Parts<PolicyXmlProfile>;
-  /** WebSocket URLs. */
-  get websocketUrls(): $kinds.Parts<PolicyWebsocketUrl>;
-  /** Login pages. */
-  get loginPages(): $kinds.Parts<PolicyLoginPage>;
-  /** Brute force protection. */
-  get bruteForceProtections(): $kinds.Parts<PolicyBruteForce>;
-  /** Navigation parameters. */
-  get navigationParameters(): $kinds.Parts<PolicyNavigationParameter>;
-  /** Flows. */
-  get flows(): $kinds.Parts<PolicyFlow>;
-  /** Parameters of a URL. */
-  get urlParameters(): $kinds.Parts<PolicyUrlParameter>;
-  /** Parameters of a flow. */
-  get flowParameters(): $kinds.Parts<PolicyFlowParameter>;
-  /** Access profiles. */
-  get accessProfiles(): $kinds.Parts<PolicyAccessProfile>;
-  /** IP address exceptions. */
-  get ipExceptions(): $kinds.Parts<PolicyIpException>;
-  /** Redirection domains. */
-  get redirectionDomains(): $kinds.Parts<PolicyRedirectionDomain>;
-  /** CSRF URLs. */
-  get csrfUrls(): $kinds.Parts<PolicyCsrfUrl>;
-  /** SSRF hosts. */
-  get ssrfHosts(): $kinds.Parts<PolicySsrfHost>;
-  /** Webhooks. */
-  get webhooks(): $kinds.Parts<PolicyWebhook>;
-  /** Response pages. */
-  get responsePages(): $kinds.Parts<PolicyResponsePage>;
-  /** Deception response pages. */
-  get deceptionResponsePages(): $kinds.Parts<PolicyDeceptionResponsePage>;
-  /** Microservices. */
-  get microservices(): $kinds.Parts<PolicyMicroservice>;
-  /** Inheritance of the sections. */
-  get sections(): $kinds.Parts<PolicySection>;
 }
 
-/**
- * The changes to one `asm/policy` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy";
+/** The fields of `asm/policy` that an edit can set. */
+export interface PolicyFields {
   /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
+  description?: string;
   /** Enforcement mode. */
-  get enforcementMode(): never;
-  set enforcementMode(value: string);
-  /** Clears `enforcement-mode`. */
-  clearEnforcementMode(): void;
+  enforcementMode?: "blocking" | "transparent";
   /** Application language. Only a replacement of the object changes it. */
-  get applicationLanguage(): never;
-  set applicationLanguage(value: string);
-  /** Clears `application-language`. */
-  clearApplicationLanguage(): void;
+  applicationLanguage?: string;
   /** Case-insensitive. Default: `false`. Only a replacement of the object changes it. */
-  get caseInsensitive(): never;
-  set caseInsensitive(value: boolean);
-  /** Clears `case-insensitive`. */
-  clearCaseInsensitive(): void;
+  caseInsensitive?: boolean;
   /** Differentiate between HTTP/WS and HTTPS/WSS URLs. Default: `false`. */
-  get protocolIndependent(): never;
-  set protocolIndependent(value: boolean);
-  /** Clears `protocol-independent`. */
-  clearProtocolIndependent(): void;
+  protocolIndependent?: boolean;
   /** Passive mode. Default: `false`. */
-  get enablePassiveMode(): never;
-  set enablePassiveMode(value: boolean);
-  /** Clears `enable-passive-mode`. */
-  clearEnablePassiveMode(): void;
+  enablePassiveMode?: boolean;
   /** Policy type. Default: `security`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
+  type?: string;
   /** Enforcement readiness period, in days. */
-  get enforcementReadinessPeriod(): never;
-  set enforcementReadinessPeriod(value: bigint | number);
-  /** Clears `enforcement-readiness-period`. */
-  clearEnforcementReadinessPeriod(): void;
+  enforcementReadinessPeriod?: number | bigint;
   /** Mask credit card numbers in the request log. */
-  get maskCreditCardNumbersInRequest(): never;
-  set maskCreditCardNumbersInRequest(value: boolean);
-  /** Clears `mask-credit-card-numbers-in-request`. */
-  clearMaskCreditCardNumbersInRequest(): void;
+  maskCreditCardNumbersInRequest?: boolean;
   /** Handling of path parameters. */
-  get pathParameterHandling(): never;
-  set pathParameterHandling(value: string);
-  /** Clears `path-parameter-handling`. */
-  clearPathParameterHandling(): void;
+  pathParameterHandling?: "as-parameters" | "as-url" | "ignore";
   /** Trigger WAF iRule events. */
-  get triggerAsmIruleEvent(): never;
-  set triggerAsmIruleEvent(value: string);
-  /** Clears `trigger-asm-irule-event`. */
-  clearTriggerAsmIruleEvent(): void;
+  triggerAsmIruleEvent?: string;
   /** Trust the XFF header. */
-  get trustXff(): never;
-  set trustXff(value: boolean);
-  /** Clears `trust-xff`. */
-  clearTrustXff(): void;
+  trustXff?: boolean;
   /** Event correlation. */
-  get enableEventCorrelation(): never;
-  set enableEventCorrelation(value: boolean);
-  /** Clears `enable-event-correlation`. */
-  clearEnableEventCorrelation(): void;
+  enableEventCorrelation?: boolean;
   /** Behavioural enforcement. */
-  get enableBehavioralEnforcement(): never;
-  set enableBehavioralEnforcement(value: boolean);
-  /** Clears `enable-behavioral-enforcement`. */
-  clearEnableBehavioralEnforcement(): void;
+  enableBehavioralEnforcement?: boolean;
   /** Maximum cookie header length. */
-  get maximumCookieHeaderLength(): never;
-  set maximumCookieHeaderLength(value: string);
-  /** Clears `maximum-cookie-header-length`. */
-  clearMaximumCookieHeaderLength(): void;
+  maximumCookieHeaderLength?: string;
   /** Maximum HTTP header length. */
-  get maximumHttpHeaderLength(): never;
-  set maximumHttpHeaderLength(value: string);
-  /** Clears `maximum-http-header-length`. */
-  clearMaximumHttpHeaderLength(): void;
+  maximumHttpHeaderLength?: string;
   /** Database protection. */
-  get databaseProtectionEnabled(): never;
-  set databaseProtectionEnabled(value: boolean);
-  /** Clears `database-protection-enabled`. */
-  clearDatabaseProtectionEnabled(): void;
+  databaseProtectionEnabled?: boolean;
   /** Source of the user for database protection. */
-  get databaseProtectionUserSource(): never;
-  set databaseProtectionUserSource(value: string);
-  /** Clears `database-protection-user-source`. */
-  clearDatabaseProtectionUserSource(): void;
+  databaseProtectionUserSource?: "apm" | "login-pages";
   /** Inspect file uploads for viruses. */
-  get inspectHttpUploads(): never;
-  set inspectHttpUploads(value: boolean);
-  /** Clears `inspect-http-uploads`. */
-  clearInspectHttpUploads(): void;
+  inspectHttpUploads?: boolean;
   /** Fully automatic policy building. */
-  get fullyAutomaticLearning(): never;
-  set fullyAutomaticLearning(value: boolean);
-  /** Clears `fully-automatic-learning`. */
-  clearFullyAutomaticLearning(): void;
+  fullyAutomaticLearning?: boolean;
   /** Learning mode. */
-  get learningMode(): never;
-  set learningMode(value: string);
-  /** Clears `learning-mode`. */
-  clearLearningMode(): void;
-  /** Allowed response status codes. One code on each line. The order has no meaning. */
-  get allowedResponseCodes(): never;
-  set allowedResponseCodes(value: string);
-  /** Clears `allowed-response-codes`. */
-  clearAllowedResponseCodes(): void;
-  /** Custom XFF headers. One header on each line. The order has no meaning. */
-  get customXffHeaders(): never;
-  set customXffHeaders(value: string);
-  /** Clears `custom-xff-headers`. */
-  clearCustomXffHeaders(): void;
-  /** Dynamic session ID in the URL. */
-  get useDynamicSessionIdInUrl(): never;
-  set useDynamicSessionIdInUrl(value: boolean);
-  /** Clears `use-dynamic-session-id-in-url`. */
-  clearUseDynamicSessionIdInUrl(): void;
-  /** Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. */
-  get dynamicSessionIdInUrl(): never;
-  set dynamicSessionIdInUrl(value: string);
-  /** Clears `dynamic-session-id-in-url`. */
-  clearDynamicSessionIdInUrl(): void;
-  /** Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true. */
-  get dynamicSessionIdDescription(): never;
-  set dynamicSessionIdDescription(value: string);
-  /** Clears `dynamic-session-id-description`. */
-  clearDynamicSessionIdDescription(): void;
-  /** Automatic apply: frequency. */
-  get autoApplyFrequency(): never;
-  set autoApplyFrequency(value: string);
-  /** Clears `auto-apply-frequency`. */
-  clearAutoApplyFrequency(): void;
-  /** Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
-  get autoApplyOnAllDays(): never;
-  set autoApplyOnAllDays(value: boolean);
-  /** Clears `auto-apply-on-all-days`. */
-  clearAutoApplyOnAllDays(): void;
-  /** Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnMondays(): never;
-  set autoApplyOnMondays(value: boolean);
-  /** Clears `auto-apply-on-mondays`. */
-  clearAutoApplyOnMondays(): void;
-  /** Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnTuesdays(): never;
-  set autoApplyOnTuesdays(value: boolean);
-  /** Clears `auto-apply-on-tuesdays`. */
-  clearAutoApplyOnTuesdays(): void;
-  /** Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnWednesdays(): never;
-  set autoApplyOnWednesdays(value: boolean);
-  /** Clears `auto-apply-on-wednesdays`. */
-  clearAutoApplyOnWednesdays(): void;
-  /** Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnThursdays(): never;
-  set autoApplyOnThursdays(value: boolean);
-  /** Clears `auto-apply-on-thursdays`. */
-  clearAutoApplyOnThursdays(): void;
-  /** Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnFridays(): never;
-  set autoApplyOnFridays(value: boolean);
-  /** Clears `auto-apply-on-fridays`. */
-  clearAutoApplyOnFridays(): void;
-  /** Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnSaturdays(): never;
-  set autoApplyOnSaturdays(value: boolean);
-  /** Clears `auto-apply-on-saturdays`. */
-  clearAutoApplyOnSaturdays(): void;
-  /** Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false. */
-  get autoApplyOnSundays(): never;
-  set autoApplyOnSundays(value: boolean);
-  /** Clears `auto-apply-on-sundays`. */
-  clearAutoApplyOnSundays(): void;
-  /** Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled. */
-  get autoApplyAtAllTimes(): never;
-  set autoApplyAtAllTimes(value: boolean);
-  /** Clears `auto-apply-at-all-times`. */
-  clearAutoApplyAtAllTimes(): void;
-  /** Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false. */
-  get autoApplyStartTime(): never;
-  set autoApplyStartTime(value: string);
-  /** Clears `auto-apply-start-time`. */
-  clearAutoApplyStartTime(): void;
-  /** Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false. */
-  get autoApplyEndTime(): never;
-  set autoApplyEndTime(value: string);
-  /** Clears `auto-apply-end-time`. */
-  clearAutoApplyEndTime(): void;
+  learningMode?: string;
   /** Minimum accuracy of signatures that are added automatically. */
-  get minimumAccuracyForAutoAddedSignatures(): never;
-  set minimumAccuracyForAutoAddedSignatures(value: string);
-  /** Clears `minimum-accuracy-for-auto-added-signatures`. */
-  clearMinimumAccuracyForAutoAddedSignatures(): void;
+  minimumAccuracyForAutoAddedSignatures?: string;
   /** Signature staging. */
-  get signatureStaging(): never;
-  set signatureStaging(value: boolean);
-  /** Clears `signature-staging`. */
-  clearSignatureStaging(): void;
+  signatureStaging?: boolean;
   /** Data guard. */
-  get dataGuardEnabled(): never;
-  set dataGuardEnabled(value: boolean);
-  /** Clears `data-guard-enabled`. */
-  clearDataGuardEnabled(): void;
+  dataGuardEnabled?: boolean;
   /** Data guard: credit card numbers. */
-  get dataGuardCreditCardNumbers(): never;
-  set dataGuardCreditCardNumbers(value: boolean);
-  /** Clears `data-guard-credit-card-numbers`. */
-  clearDataGuardCreditCardNumbers(): void;
+  dataGuardCreditCardNumbers?: boolean;
   /** Data guard: US social security numbers. */
-  get dataGuardUsSocialSecurityNumbers(): never;
-  set dataGuardUsSocialSecurityNumbers(value: boolean);
-  /** Clears `data-guard-us-social-security-numbers`. */
-  clearDataGuardUsSocialSecurityNumbers(): void;
+  dataGuardUsSocialSecurityNumbers?: boolean;
   /** Data guard: custom patterns. */
-  get dataGuardCustomPatterns(): never;
-  set dataGuardCustomPatterns(value: boolean);
-  /** Clears `data-guard-custom-patterns`. */
-  clearDataGuardCustomPatterns(): void;
+  dataGuardCustomPatterns?: boolean;
   /** Data guard: exception patterns. */
-  get dataGuardExceptionPatterns(): never;
-  set dataGuardExceptionPatterns(value: boolean);
-  /** Clears `data-guard-exception-patterns`. */
-  clearDataGuardExceptionPatterns(): void;
+  dataGuardExceptionPatterns?: boolean;
   /** Data guard: file content detection. */
-  get dataGuardFileContentDetection(): never;
-  set dataGuardFileContentDetection(value: boolean);
-  /** Clears `data-guard-file-content-detection`. */
-  clearDataGuardFileContentDetection(): void;
+  dataGuardFileContentDetection?: boolean;
   /** Data guard: mask the data. */
-  get dataGuardMaskData(): never;
-  set dataGuardMaskData(value: boolean);
-  /** Clears `data-guard-mask-data`. */
-  clearDataGuardMaskData(): void;
+  dataGuardMaskData?: boolean;
   /** Data guard: URLs that it applies to. */
-  get dataGuardEnforcementMode(): never;
-  set dataGuardEnforcementMode(value: string);
-  /** Clears `data-guard-enforcement-mode`. */
-  clearDataGuardEnforcementMode(): void;
+  dataGuardEnforcementMode?: "ignore-urls-in-list" | "enforce-urls-in-list";
   /** Data guard: last digits of a card number to show. */
-  get dataGuardLastCcnDigitsToExpose(): never;
-  set dataGuardLastCcnDigitsToExpose(value: bigint | number);
-  /** Clears `data-guard-last-ccn-digits-to-expose`. */
-  clearDataGuardLastCcnDigitsToExpose(): void;
+  dataGuardLastCcnDigitsToExpose?: number | bigint;
   /** Data guard: last digits of a social security number to show. */
-  get dataGuardLastSsnDigitsToExpose(): never;
-  set dataGuardLastSsnDigitsToExpose(value: bigint | number);
-  /** Clears `data-guard-last-ssn-digits-to-expose`. */
-  clearDataGuardLastSsnDigitsToExpose(): void;
-  /** Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does. */
-  get dataGuardEnforcementUrls(): never;
-  set dataGuardEnforcementUrls(value: string);
-  /** Clears `data-guard-enforcement-urls`. */
-  clearDataGuardEnforcementUrls(): void;
-  /** Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true. */
-  get dataGuardCustomPatternList(): never;
-  set dataGuardCustomPatternList(value: string);
-  /** Clears `data-guard-custom-pattern-list`. */
-  clearDataGuardCustomPatternList(): void;
-  /** Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true. */
-  get dataGuardFirstCustomCharactersToExpose(): never;
-  set dataGuardFirstCustomCharactersToExpose(value: bigint | number);
-  /** Clears `data-guard-first-custom-characters-to-expose`. */
-  clearDataGuardFirstCustomCharactersToExpose(): void;
-  /** Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true. */
-  get dataGuardLastCustomCharactersToExpose(): never;
-  set dataGuardLastCustomCharactersToExpose(value: bigint | number);
-  /** Clears `data-guard-last-custom-characters-to-expose`. */
-  clearDataGuardLastCustomCharactersToExpose(): void;
-  /** Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true. */
-  get dataGuardExceptionPatternList(): never;
-  set dataGuardExceptionPatternList(value: string);
-  /** Clears `data-guard-exception-pattern-list`. */
-  clearDataGuardExceptionPatternList(): void;
+  dataGuardLastSsnDigitsToExpose?: number | bigint;
   /** CSRF protection. */
-  get csrfProtectionEnabled(): never;
-  set csrfProtectionEnabled(value: boolean);
-  /** Clears `csrf-protection-enabled`. */
-  clearCsrfProtectionEnabled(): void;
+  csrfProtectionEnabled?: boolean;
   /** CSRF token expiration, in seconds. */
-  get csrfExpirationTime(): never;
-  set csrfExpirationTime(value: bigint | number);
-  /** Clears `csrf-expiration-time`. */
-  clearCsrfExpirationTime(): void;
+  csrfExpirationTime?: number | bigint | "disabled";
   /** CSRF protection for HTTPS only. */
-  get csrfSslOnly(): never;
-  set csrfSslOnly(value: boolean);
-  /** Clears `csrf-ssl-only`. */
-  clearCsrfSslOnly(): void;
-  /** Login enforcement: URLs that need a login. One URL on each line. */
-  get loginEnforcementAuthenticatedUrls(): never;
-  set loginEnforcementAuthenticatedUrls(value: string);
-  /** Clears `login-enforcement-authenticated-urls`. */
-  clearLoginEnforcementAuthenticatedUrls(): void;
-  /** Login enforcement: expiration time, in seconds. */
-  get loginEnforcementExpirationTime(): never;
-  set loginEnforcementExpirationTime(value: bigint | number);
-  /** Clears `login-enforcement-expiration-time`. */
-  clearLoginEnforcementExpirationTime(): void;
-  /** Data Guard: file formats. The name of one format on each line. The order has no meaning. */
-  get dataGuardFileContentFormats(): never;
-  set dataGuardFileContentFormats(value: string);
-  /** Clears `data-guard-file-content-formats`. */
-  clearDataGuardFileContentFormats(): void;
-  /** Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning. */
-  get logoutUrls(): never;
-  set logoutUrls(value: string);
-  /** Clears `logout-urls`. */
-  clearLogoutUrls(): void;
-  /** IP address intelligence. Default: `false`. */
-  get ipIntelligence(): never;
-  set ipIntelligence(value: boolean);
-  /** Clears `ip-intelligence`. */
-  clearIpIntelligence(): void;
-  /** IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning. */
-  get ipIntelligenceCategories(): never;
-  set ipIntelligenceCategories(value: string);
-  /** Clears `ip-intelligence-categories`. */
-  clearIpIntelligenceCategories(): void;
-  /** Redirection protection. Default: `false`. */
-  get redirectionProtection(): never;
-  set redirectionProtection(value: boolean);
-  /** Clears `redirection-protection`. */
-  clearRedirectionProtection(): void;
-  /** Deception response pages by attack type. */
-  get deceptionByAttackType(): never;
-  set deceptionByAttackType(value: boolean);
-  /** Clears `deception-by-attack-type`. */
-  clearDeceptionByAttackType(): void;
-  /** Custom deception response pages. */
-  get deceptionCustomResponses(): never;
-  set deceptionCustomResponses(value: boolean);
-  /** Clears `deception-custom-responses`. */
-  clearDeceptionCustomResponses(): void;
-  /** Server technology of the deception response pages. */
-  get deceptionServerTechnology(): never;
-  set deceptionServerTechnology(value: string);
-  /** Clears `deception-server-technology`. */
-  clearDeceptionServerTechnology(): void;
-  /** Status codes of the deception response pages. One code on each line. The order has no meaning. */
-  get deceptionStatusCodes(): never;
-  set deceptionStatusCodes(value: string);
-  /** Clears `deception-status-codes`. */
-  clearDeceptionStatusCodes(): void;
+  csrfSslOnly?: boolean;
+}
+
+/** The parts of `asm/policy` that an edit can set, by name. A part that is not here stays as it is. */
+export interface PolicyParts {
   /** URLs. */
-  get urls(): $kinds.PartsEdit<PolicyUrlEdit>;
+  urls?: Readonly<Record<string, PolicyUrlFields>>;
   /** Parameters. */
-  get parameters(): $kinds.PartsEdit<PolicyParameterEdit>;
+  parameters?: Readonly<Record<string, PolicyParameterFields>>;
   /** Headers. */
-  get headers(): $kinds.PartsEdit<PolicyHeaderEdit>;
+  headers?: Readonly<Record<string, PolicyHeaderFields>>;
   /** Cookies. */
-  get cookies(): $kinds.PartsEdit<PolicyCookieEdit>;
+  cookies?: Readonly<Record<string, PolicyCookieFields>>;
   /** File types. */
-  get filetypes(): $kinds.PartsEdit<PolicyFiletypeEdit>;
+  filetypes?: Readonly<Record<string, PolicyFiletypeFields>>;
   /** Methods. */
-  get methods(): $kinds.PartsEdit<PolicyMethodEdit>;
+  methods?: Readonly<Record<string, PolicyMethodFields>>;
   /** Signature sets. */
-  get signatureSets(): $kinds.PartsEdit<PolicySignatureSetEdit>;
+  signatureSets?: Readonly<Record<string, PolicySignatureSetFields>>;
   /** Host names. */
-  get hostNames(): $kinds.PartsEdit<PolicyHostNameEdit>;
-  /** Disallowed geolocations. Each country that is not here is allowed. */
-  get disallowedGeolocations(): $kinds.PartsEdit<
-    PolicyDisallowedGeolocationEdit
+  hostNames?: Readonly<Record<string, PolicyHostNameFields>>;
+}
+
+/** The changes to one `asm/policy` in a transaction. */
+export class PolicyEdit extends $kinds.KindEdit<
+  "asm/policy",
+  PolicyFields & PolicyParts,
+  keyof PolicyFields
+> {
+  static readonly KIND: "asm/policy";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"asm/policy">,
+    fields?: PolicyFields & PolicyParts,
+  ): PolicyEdit;
+  /** URLs. */
+  get urls(): $kinds.PartsEdit<PolicyUrlEdit, PolicyUrlFields>;
+  /** Parameters. */
+  get parameters(): $kinds.PartsEdit<
+    PolicyParameterEdit,
+    PolicyParameterFields
   >;
-  /** Server technologies. */
-  get serverTechnologies(): $kinds.PartsEdit<PolicyServerTechnologyEdit>;
-  /** XML profiles. */
-  get xmlProfiles(): $kinds.PartsEdit<PolicyXmlProfileEdit>;
-  /** WebSocket URLs. */
-  get websocketUrls(): $kinds.PartsEdit<PolicyWebsocketUrlEdit>;
-  /** Login pages. */
-  get loginPages(): $kinds.PartsEdit<PolicyLoginPageEdit>;
-  /** Brute force protection. */
-  get bruteForceProtections(): $kinds.PartsEdit<PolicyBruteForceEdit>;
-  /** Navigation parameters. */
-  get navigationParameters(): $kinds.PartsEdit<PolicyNavigationParameterEdit>;
-  /** Flows. */
-  get flows(): $kinds.PartsEdit<PolicyFlowEdit>;
-  /** Parameters of a URL. */
-  get urlParameters(): $kinds.PartsEdit<PolicyUrlParameterEdit>;
-  /** Parameters of a flow. */
-  get flowParameters(): $kinds.PartsEdit<PolicyFlowParameterEdit>;
-  /** Access profiles. */
-  get accessProfiles(): $kinds.PartsEdit<PolicyAccessProfileEdit>;
-  /** IP address exceptions. */
-  get ipExceptions(): $kinds.PartsEdit<PolicyIpExceptionEdit>;
-  /** Redirection domains. */
-  get redirectionDomains(): $kinds.PartsEdit<PolicyRedirectionDomainEdit>;
-  /** CSRF URLs. */
-  get csrfUrls(): $kinds.PartsEdit<PolicyCsrfUrlEdit>;
-  /** SSRF hosts. */
-  get ssrfHosts(): $kinds.PartsEdit<PolicySsrfHostEdit>;
-  /** Webhooks. */
-  get webhooks(): $kinds.PartsEdit<PolicyWebhookEdit>;
-  /** Response pages. */
-  get responsePages(): $kinds.PartsEdit<PolicyResponsePageEdit>;
-  /** Deception response pages. */
-  get deceptionResponsePages(): $kinds.PartsEdit<
-    PolicyDeceptionResponsePageEdit
+  /** Headers. */
+  get headers(): $kinds.PartsEdit<PolicyHeaderEdit, PolicyHeaderFields>;
+  /** Cookies. */
+  get cookies(): $kinds.PartsEdit<PolicyCookieEdit, PolicyCookieFields>;
+  /** File types. */
+  get filetypes(): $kinds.PartsEdit<PolicyFiletypeEdit, PolicyFiletypeFields>;
+  /** Methods. */
+  get methods(): $kinds.PartsEdit<PolicyMethodEdit, PolicyMethodFields>;
+  /** Signature sets. */
+  get signatureSets(): $kinds.PartsEdit<
+    PolicySignatureSetEdit,
+    PolicySignatureSetFields
   >;
-  /** Microservices. */
-  get microservices(): $kinds.PartsEdit<PolicyMicroserviceEdit>;
-  /** Inheritance of the sections. */
-  get sections(): $kinds.PartsEdit<PolicySectionEdit>;
+  /** Host names. */
+  get hostNames(): $kinds.PartsEdit<PolicyHostNameEdit, PolicyHostNameFields>;
 }
 
 /**
@@ -1142,7 +1078,9 @@ export class PolicyEdit extends $kinds.KindEdit {
  *
  * Kind `asm/policy-building/disallowed-filetypes`. Access: refer.
  */
-export class PolicyBuildingDisallowedFiletypes extends $kinds.KindObject {
+export class PolicyBuildingDisallowedFiletypes extends $kinds.KindObject<
+  "asm/policy-building/disallowed-filetypes"
+> {
   static readonly KIND: "asm/policy-building/disallowed-filetypes";
   static readonly ACCESS: "refer";
 }
@@ -1152,7 +1090,9 @@ export class PolicyBuildingDisallowedFiletypes extends $kinds.KindObject {
  *
  * Kind `asm/policy-diffs`. Access: refer.
  */
-export class PolicyDiffs extends $kinds.KindObject {
+export class PolicyDiffs extends $kinds.KindObject<
+  "asm/policy-diffs"
+> {
   static readonly KIND: "asm/policy-diffs";
   static readonly ACCESS: "refer";
 }
@@ -1162,7 +1102,9 @@ export class PolicyDiffs extends $kinds.KindObject {
  *
  * Kind `asm/policy-groups`. Access: refer.
  */
-export class PolicyGroups extends $kinds.KindObject {
+export class PolicyGroups extends $kinds.KindObject<
+  "asm/policy-groups"
+> {
   static readonly KIND: "asm/policy-groups";
   static readonly ACCESS: "refer";
 }
@@ -1172,332 +1114,11 @@ export class PolicyGroups extends $kinds.KindObject {
  *
  * Kind `asm/policy-templates`. Access: refer.
  */
-export class PolicyTemplates extends $kinds.KindObject {
+export class PolicyTemplates extends $kinds.KindObject<
+  "asm/policy-templates"
+> {
   static readonly KIND: "asm/policy-templates";
   static readonly ACCESS: "refer";
-}
-
-/**
- * Access profile.
- *
- * Kind `asm/policy/access-profile`. Access: manage.
- */
-export class PolicyAccessProfile extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/access-profile";
-  static readonly ACCESS: "manage";
-  /** Profile name. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-  /** Type. Default: `jwt`. Only a replacement of the object changes it. */
-  get type(): string | null;
-  /** Description. */
-  get description(): string | null;
-  /** Location of the access token. */
-  get locationIn(): string | null;
-  /** Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header. */
-  get locationName(): string | null;
-  /** Enforce the maximum length. Default: `true`. */
-  get enforceMaximumLength(): boolean | null;
-  /** Maximum length. */
-  get maximumLength(): bigint | null;
-  /** Enforce the validity period. Default: `true`. */
-  get enforceValidityPeriod(): boolean | null;
-  /** Verify the digital signature. Default: `true`. */
-  get verifyDigitalSignature(): boolean | null;
-  /** Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c. */
-  get keyFiles(): string | null;
-  /** Extract the user name. Default: `true`. */
-  get usernameExtraction(): boolean | null;
-  /** Claim with the user name. Default: `sub`. */
-  get usernameExtractionClaim(): string | null;
-  /** User name is mandatory. Default: `true`. */
-  get usernameExtractionMandatory(): boolean | null;
-}
-
-/**
- * The changes to one `asm/policy/access-profile` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyAccessProfileEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/access-profile";
-  /** Profile name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
-  /** Type. Default: `jwt`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
-  /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** Location of the access token. */
-  get locationIn(): never;
-  set locationIn(value: string);
-  /** Clears `location-in`. */
-  clearLocationIn(): void;
-  /** Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header. */
-  get locationName(): never;
-  set locationName(value: string);
-  /** Clears `location-name`. */
-  clearLocationName(): void;
-  /** Enforce the maximum length. Default: `true`. */
-  get enforceMaximumLength(): never;
-  set enforceMaximumLength(value: boolean);
-  /** Clears `enforce-maximum-length`. */
-  clearEnforceMaximumLength(): void;
-  /** Maximum length. */
-  get maximumLength(): never;
-  set maximumLength(value: bigint | number);
-  /** Clears `maximum-length`. */
-  clearMaximumLength(): void;
-  /** Enforce the validity period. Default: `true`. */
-  get enforceValidityPeriod(): never;
-  set enforceValidityPeriod(value: boolean);
-  /** Clears `enforce-validity-period`. */
-  clearEnforceValidityPeriod(): void;
-  /** Verify the digital signature. Default: `true`. */
-  get verifyDigitalSignature(): never;
-  set verifyDigitalSignature(value: boolean);
-  /** Clears `verify-digital-signature`. */
-  clearVerifyDigitalSignature(): void;
-  /** Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c. */
-  get keyFiles(): never;
-  set keyFiles(value: string);
-  /** Clears `key-files`. */
-  clearKeyFiles(): void;
-  /** Extract the user name. Default: `true`. */
-  get usernameExtraction(): never;
-  set usernameExtraction(value: boolean);
-  /** Clears `username-extraction`. */
-  clearUsernameExtraction(): void;
-  /** Claim with the user name. Default: `sub`. */
-  get usernameExtractionClaim(): never;
-  set usernameExtractionClaim(value: string);
-  /** Clears `username-extraction-claim`. */
-  clearUsernameExtractionClaim(): void;
-  /** User name is mandatory. Default: `true`. */
-  get usernameExtractionMandatory(): never;
-  set usernameExtractionMandatory(value: boolean);
-  /** Clears `username-extraction-mandatory`. */
-  clearUsernameExtractionMandatory(): void;
-}
-
-/**
- * Brute force protection of a login page.
- *
- * Kind `asm/policy/brute-force`. Access: manage.
- */
-export class PolicyBruteForce extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/brute-force";
-  static readonly ACCESS: "manage";
-  /** Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it. */
-  get url(): string | null;
-  /** Protect all login pages. Only the entry default has it. */
-  get forAllLoginPages(): boolean | null;
-  /** Username: on. */
-  get sameUserEnabled(): boolean | null;
-  /** Username: action. */
-  get sameUserAction(): string | null;
-  /** Username: threshold. */
-  get sameUserThreshold(): bigint | null;
-  /** Device ID: on. */
-  get sameDeviceIdEnabled(): boolean | null;
-  /** Device ID: action. */
-  get sameDeviceIdAction(): string | null;
-  /** Device ID: threshold. */
-  get sameDeviceIdThreshold(): bigint | null;
-  /** IP address: on. */
-  get sameIpEnabled(): boolean | null;
-  /** IP address: action. */
-  get sameIpAction(): string | null;
-  /** IP address: threshold. */
-  get sameIpThreshold(): bigint | null;
-  /** Client-side integrity bypass: on. */
-  get clientSideIntegrityBypassEnabled(): boolean | null;
-  /** Client-side integrity bypass: action. */
-  get clientSideIntegrityBypassAction(): string | null;
-  /** Client-side integrity bypass: threshold. */
-  get clientSideIntegrityBypassThreshold(): bigint | null;
-  /** CAPTCHA bypass: on. */
-  get captchaBypassEnabled(): boolean | null;
-  /** CAPTCHA bypass: action. */
-  get captchaBypassAction(): string | null;
-  /** CAPTCHA bypass: threshold. */
-  get captchaBypassThreshold(): bigint | null;
-  /** Leaked credentials: on. */
-  get leakedCredentialsEnabled(): boolean | null;
-  /** Leaked credentials: action. */
-  get leakedCredentialsAction(): string | null;
-  /** Distributed attack: action. */
-  get distributedAttackAction(): string | null;
-  /** Distributed attack: detect a distributed attack. */
-  get detectDistributedAttack(): boolean | null;
-  /** Distributed attack: failed logins that show an attack. */
-  get failedLoginAttemptsRate(): bigint | null;
-  /** Distributed attack: detect credential stuffing. */
-  get detectCredentialStuffing(): boolean | null;
-  /** Distributed attack: matches that show credential stuffing. */
-  get credentialStuffingMatches(): bigint | null;
-  /** Measurement period, in seconds. */
-  get measurementPeriod(): bigint | null;
-  /** Detection period of a source, in seconds. */
-  get sourceBasedDetectionPeriod(): bigint | null;
-  /** Time until a login is possible again, in seconds. */
-  get reEnableLoginAfter(): bigint | null;
-  /** Duration of the prevention, in seconds. The service gives this number as text. */
-  get preventionDuration(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/brute-force` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyBruteForceEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/brute-force";
-  /** Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it. */
-  get url(): never;
-  set url(value: string);
-  /** Clears `url`. */
-  clearUrl(): void;
-  /** Protect all login pages. Only the entry default has it. */
-  get forAllLoginPages(): never;
-  set forAllLoginPages(value: boolean);
-  /** Clears `for-all-login-pages`. */
-  clearForAllLoginPages(): void;
-  /** Username: on. */
-  get sameUserEnabled(): never;
-  set sameUserEnabled(value: boolean);
-  /** Clears `same-user-enabled`. */
-  clearSameUserEnabled(): void;
-  /** Username: action. */
-  get sameUserAction(): never;
-  set sameUserAction(value: string);
-  /** Clears `same-user-action`. */
-  clearSameUserAction(): void;
-  /** Username: threshold. */
-  get sameUserThreshold(): never;
-  set sameUserThreshold(value: bigint | number);
-  /** Clears `same-user-threshold`. */
-  clearSameUserThreshold(): void;
-  /** Device ID: on. */
-  get sameDeviceIdEnabled(): never;
-  set sameDeviceIdEnabled(value: boolean);
-  /** Clears `same-device-id-enabled`. */
-  clearSameDeviceIdEnabled(): void;
-  /** Device ID: action. */
-  get sameDeviceIdAction(): never;
-  set sameDeviceIdAction(value: string);
-  /** Clears `same-device-id-action`. */
-  clearSameDeviceIdAction(): void;
-  /** Device ID: threshold. */
-  get sameDeviceIdThreshold(): never;
-  set sameDeviceIdThreshold(value: bigint | number);
-  /** Clears `same-device-id-threshold`. */
-  clearSameDeviceIdThreshold(): void;
-  /** IP address: on. */
-  get sameIpEnabled(): never;
-  set sameIpEnabled(value: boolean);
-  /** Clears `same-ip-enabled`. */
-  clearSameIpEnabled(): void;
-  /** IP address: action. */
-  get sameIpAction(): never;
-  set sameIpAction(value: string);
-  /** Clears `same-ip-action`. */
-  clearSameIpAction(): void;
-  /** IP address: threshold. */
-  get sameIpThreshold(): never;
-  set sameIpThreshold(value: bigint | number);
-  /** Clears `same-ip-threshold`. */
-  clearSameIpThreshold(): void;
-  /** Client-side integrity bypass: on. */
-  get clientSideIntegrityBypassEnabled(): never;
-  set clientSideIntegrityBypassEnabled(value: boolean);
-  /** Clears `client-side-integrity-bypass-enabled`. */
-  clearClientSideIntegrityBypassEnabled(): void;
-  /** Client-side integrity bypass: action. */
-  get clientSideIntegrityBypassAction(): never;
-  set clientSideIntegrityBypassAction(value: string);
-  /** Clears `client-side-integrity-bypass-action`. */
-  clearClientSideIntegrityBypassAction(): void;
-  /** Client-side integrity bypass: threshold. */
-  get clientSideIntegrityBypassThreshold(): never;
-  set clientSideIntegrityBypassThreshold(value: bigint | number);
-  /** Clears `client-side-integrity-bypass-threshold`. */
-  clearClientSideIntegrityBypassThreshold(): void;
-  /** CAPTCHA bypass: on. */
-  get captchaBypassEnabled(): never;
-  set captchaBypassEnabled(value: boolean);
-  /** Clears `captcha-bypass-enabled`. */
-  clearCaptchaBypassEnabled(): void;
-  /** CAPTCHA bypass: action. */
-  get captchaBypassAction(): never;
-  set captchaBypassAction(value: string);
-  /** Clears `captcha-bypass-action`. */
-  clearCaptchaBypassAction(): void;
-  /** CAPTCHA bypass: threshold. */
-  get captchaBypassThreshold(): never;
-  set captchaBypassThreshold(value: bigint | number);
-  /** Clears `captcha-bypass-threshold`. */
-  clearCaptchaBypassThreshold(): void;
-  /** Leaked credentials: on. */
-  get leakedCredentialsEnabled(): never;
-  set leakedCredentialsEnabled(value: boolean);
-  /** Clears `leaked-credentials-enabled`. */
-  clearLeakedCredentialsEnabled(): void;
-  /** Leaked credentials: action. */
-  get leakedCredentialsAction(): never;
-  set leakedCredentialsAction(value: string);
-  /** Clears `leaked-credentials-action`. */
-  clearLeakedCredentialsAction(): void;
-  /** Distributed attack: action. */
-  get distributedAttackAction(): never;
-  set distributedAttackAction(value: string);
-  /** Clears `distributed-attack-action`. */
-  clearDistributedAttackAction(): void;
-  /** Distributed attack: detect a distributed attack. */
-  get detectDistributedAttack(): never;
-  set detectDistributedAttack(value: boolean);
-  /** Clears `detect-distributed-attack`. */
-  clearDetectDistributedAttack(): void;
-  /** Distributed attack: failed logins that show an attack. */
-  get failedLoginAttemptsRate(): never;
-  set failedLoginAttemptsRate(value: bigint | number);
-  /** Clears `failed-login-attempts-rate`. */
-  clearFailedLoginAttemptsRate(): void;
-  /** Distributed attack: detect credential stuffing. */
-  get detectCredentialStuffing(): never;
-  set detectCredentialStuffing(value: boolean);
-  /** Clears `detect-credential-stuffing`. */
-  clearDetectCredentialStuffing(): void;
-  /** Distributed attack: matches that show credential stuffing. */
-  get credentialStuffingMatches(): never;
-  set credentialStuffingMatches(value: bigint | number);
-  /** Clears `credential-stuffing-matches`. */
-  clearCredentialStuffingMatches(): void;
-  /** Measurement period, in seconds. */
-  get measurementPeriod(): never;
-  set measurementPeriod(value: bigint | number);
-  /** Clears `measurement-period`. */
-  clearMeasurementPeriod(): void;
-  /** Detection period of a source, in seconds. */
-  get sourceBasedDetectionPeriod(): never;
-  set sourceBasedDetectionPeriod(value: bigint | number);
-  /** Clears `source-based-detection-period`. */
-  clearSourceBasedDetectionPeriod(): void;
-  /** Time until a login is possible again, in seconds. */
-  get reEnableLoginAfter(): never;
-  set reEnableLoginAfter(value: bigint | number);
-  /** Clears `re-enable-login-after`. */
-  clearReEnableLoginAfter(): void;
-  /** Duration of the prevention, in seconds. The service gives this number as text. */
-  get preventionDuration(): never;
-  set preventionDuration(value: string);
-  /** Clears `prevention-duration`. */
-  clearPreventionDuration(): void;
 }
 
 /**
@@ -1505,15 +1126,19 @@ export class PolicyBruteForceEdit extends $kinds.KindEdit {
  *
  * Kind `asm/policy/cookie`. Access: manage.
  */
-export class PolicyCookie extends $kinds.KindObject {
+export class PolicyCookie extends $kinds.KindObject<
+  "asm/policy/cookie"
+> {
   static readonly KIND: "asm/policy/cookie";
   static readonly ACCESS: "manage";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** Cookie name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): string | null;
+  get type(): $kinds.Word<"explicit" | "wildcard"> | null;
   /** Enforcement type. Default: `allow`. */
-  get enforcementType(): string | null;
+  get enforcementType(): $kinds.Word<"allow" | "enforce"> | null;
   /** Staging. */
   get performStaging(): boolean | null;
   /** Check attack signatures. Default: `true`. */
@@ -1530,181 +1155,37 @@ export class PolicyCookie extends $kinds.KindObject {
   get maskValueInLogs(): boolean | null;
 }
 
-/**
- * The changes to one `asm/policy/cookie` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyCookieEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/cookie";
+/** The fields of `asm/policy/cookie` that an edit can set. */
+export interface PolicyCookieFields {
   /** Cookie name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
+  nameValue?: string;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
+  type?: "explicit" | "wildcard";
   /** Enforcement type. Default: `allow`. */
-  get enforcementType(): never;
-  set enforcementType(value: string);
-  /** Clears `enforcement-type`. */
-  clearEnforcementType(): void;
+  enforcementType?: "allow" | "enforce";
   /** Staging. */
-  get performStaging(): never;
-  set performStaging(value: boolean);
-  /** Clears `perform-staging`. */
-  clearPerformStaging(): void;
+  performStaging?: boolean;
   /** Check attack signatures. Default: `true`. */
-  get attackSignaturesCheck(): never;
-  set attackSignaturesCheck(value: boolean);
-  /** Clears `attack-signatures-check`. */
-  clearAttackSignaturesCheck(): void;
+  attackSignaturesCheck?: boolean;
   /** Insert SameSite attribute. */
-  get insertSameSiteAttribute(): never;
-  set insertSameSiteAttribute(value: string);
-  /** Clears `insert-same-site-attribute`. */
-  clearInsertSameSiteAttribute(): void;
+  insertSameSiteAttribute?: string;
   /** Secure. */
-  get securedOverHttpsConnection(): never;
-  set securedOverHttpsConnection(value: boolean);
-  /** Clears `secured-over-https-connection`. */
-  clearSecuredOverHttpsConnection(): void;
+  securedOverHttpsConnection?: boolean;
   /** HttpOnly. Default: `false`. */
-  get accessibleOnlyThroughTheHttpProtocol(): never;
-  set accessibleOnlyThroughTheHttpProtocol(value: boolean);
-  /** Clears `accessible-only-through-the-http-protocol`. */
-  clearAccessibleOnlyThroughTheHttpProtocol(): void;
+  accessibleOnlyThroughTheHttpProtocol?: boolean;
   /** Base64 decoding of the value. */
-  get decodeValueAsBase64(): never;
-  set decodeValueAsBase64(value: string);
-  /** Clears `decode-value-as-base64`. */
-  clearDecodeValueAsBase64(): void;
+  decodeValueAsBase64?: string;
   /** Mask value in logs. */
-  get maskValueInLogs(): never;
-  set maskValueInLogs(value: boolean);
-  /** Clears `mask-value-in-logs`. */
-  clearMaskValueInLogs(): void;
+  maskValueInLogs?: boolean;
 }
 
-/**
- * CSRF URL.
- *
- * Kind `asm/policy/csrf-url`. Access: manage.
- */
-export class PolicyCsrfUrl extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/csrf-url";
-  static readonly ACCESS: "manage";
-  /** Method. Only a replacement of the object changes it. */
-  get method(): string | null;
-  /** URL. Only a replacement of the object changes it. */
-  get url(): string | null;
-  /** Enforcement action. */
-  get enforcementAction(): string | null;
-  /** Required parameters. Default: `ignore`. */
-  get requiredParameters(): string | null;
-  /** Parameters. One parameter on each line. */
-  get parametersList(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/csrf-url` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyCsrfUrlEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/csrf-url";
-  /** Method. Only a replacement of the object changes it. */
-  get method(): never;
-  set method(value: string);
-  /** Clears `method`. */
-  clearMethod(): void;
-  /** URL. Only a replacement of the object changes it. */
-  get url(): never;
-  set url(value: string);
-  /** Clears `url`. */
-  clearUrl(): void;
-  /** Enforcement action. */
-  get enforcementAction(): never;
-  set enforcementAction(value: string);
-  /** Clears `enforcement-action`. */
-  clearEnforcementAction(): void;
-  /** Required parameters. Default: `ignore`. */
-  get requiredParameters(): never;
-  set requiredParameters(value: string);
-  /** Clears `required-parameters`. */
-  clearRequiredParameters(): void;
-  /** Parameters. One parameter on each line. */
-  get parametersList(): never;
-  set parametersList(value: string);
-  /** Clears `parameters-list`. */
-  clearParametersList(): void;
-}
-
-/**
- * Deception response page.
- *
- * Kind `asm/policy/deception-response-page`. Access: manage.
- */
-export class PolicyDeceptionResponsePage extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/deception-response-page";
-  static readonly ACCESS: "manage";
-  /** Status code. Only a replacement of the object changes it. */
-  get statusCode(): string | null;
-  /** Response headers. */
-  get headers(): string | null;
-  /** Response body. */
-  get body(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/deception-response-page` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyDeceptionResponsePageEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/deception-response-page";
-  /** Status code. Only a replacement of the object changes it. */
-  get statusCode(): never;
-  set statusCode(value: string);
-  /** Clears `status-code`. */
-  clearStatusCode(): void;
-  /** Response headers. */
-  get headers(): never;
-  set headers(value: string);
-  /** Clears `headers`. */
-  clearHeaders(): void;
-  /** Response body. */
-  get body(): never;
-  set body(value: string);
-  /** Clears `body`. */
-  clearBody(): void;
-}
-
-/**
- * Disallowed geolocation.
- *
- * Kind `asm/policy/disallowed-geolocation`. Access: manage.
- */
-export class PolicyDisallowedGeolocation extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/disallowed-geolocation";
-  static readonly ACCESS: "manage";
-  /** Country code. The ISO code, such as NZ. Only a replacement of the object changes it. */
-  get countryCode(): string | null;
-  /** Country. The device sets it. */
-  get countryName(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/disallowed-geolocation` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyDisallowedGeolocationEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/disallowed-geolocation";
-  /** Country code. The ISO code, such as NZ. Only a replacement of the object changes it. */
-  get countryCode(): never;
-  set countryCode(value: string);
-  /** Clears `country-code`. */
-  clearCountryCode(): void;
+/** The changes to one `asm/policy/cookie` in a transaction. */
+export class PolicyCookieEdit extends $kinds.KindEdit<
+  "asm/policy/cookie",
+  PolicyCookieFields,
+  keyof PolicyCookieFields
+> {
+  static readonly KIND: "asm/policy/cookie";
 }
 
 /**
@@ -1712,13 +1193,17 @@ export class PolicyDisallowedGeolocationEdit extends $kinds.KindEdit {
  *
  * Kind `asm/policy/filetype`. Access: manage.
  */
-export class PolicyFiletype extends $kinds.KindObject {
+export class PolicyFiletype extends $kinds.KindObject<
+  "asm/policy/filetype"
+> {
   static readonly KIND: "asm/policy/filetype";
   static readonly ACCESS: "manage";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** File type. Only a replacement of the object changes it. */
   get nameValue(): string | null;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): string | null;
+  get type(): $kinds.Word<"explicit" | "wildcard"> | null;
   /** Allowed. Default: `true`. */
   get allowed(): boolean | null;
   /** Staging. */
@@ -1726,291 +1211,60 @@ export class PolicyFiletype extends $kinds.KindObject {
   /** Check URL length. Default: `true`. */
   get checkUrlLength(): boolean | null;
   /** URL length. */
-  get urlLength(): bigint | null;
+  get urlLength(): number | null;
   /** Check request length. Default: `true`. */
   get checkRequestLength(): boolean | null;
   /** Request length. */
-  get requestLength(): bigint | null;
+  get requestLength(): number | null;
   /** Check query string length. Default: `true`. */
   get checkQueryStringLength(): boolean | null;
   /** Query string length. */
-  get queryStringLength(): bigint | null;
+  get queryStringLength(): number | null;
   /** Check POST data length. Default: `true`. */
   get checkPostDataLength(): boolean | null;
   /** POST data length. */
-  get postDataLength(): bigint | null;
+  get postDataLength(): number | null;
   /** Apply response signatures. Default: `false`. */
   get responseCheck(): boolean | null;
 }
 
-/**
- * The changes to one `asm/policy/filetype` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyFiletypeEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/filetype";
+/** The fields of `asm/policy/filetype` that an edit can set. */
+export interface PolicyFiletypeFields {
   /** File type. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
+  nameValue?: string;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
+  type?: "explicit" | "wildcard";
   /** Allowed. Default: `true`. */
-  get allowed(): never;
-  set allowed(value: boolean);
-  /** Clears `allowed`. */
-  clearAllowed(): void;
+  allowed?: boolean;
   /** Staging. */
-  get performStaging(): never;
-  set performStaging(value: boolean);
-  /** Clears `perform-staging`. */
-  clearPerformStaging(): void;
+  performStaging?: boolean;
   /** Check URL length. Default: `true`. */
-  get checkUrlLength(): never;
-  set checkUrlLength(value: boolean);
-  /** Clears `check-url-length`. */
-  clearCheckUrlLength(): void;
+  checkUrlLength?: boolean;
   /** URL length. */
-  get urlLength(): never;
-  set urlLength(value: bigint | number);
-  /** Clears `url-length`. */
-  clearUrlLength(): void;
+  urlLength?: number | bigint;
   /** Check request length. Default: `true`. */
-  get checkRequestLength(): never;
-  set checkRequestLength(value: boolean);
-  /** Clears `check-request-length`. */
-  clearCheckRequestLength(): void;
+  checkRequestLength?: boolean;
   /** Request length. */
-  get requestLength(): never;
-  set requestLength(value: bigint | number);
-  /** Clears `request-length`. */
-  clearRequestLength(): void;
+  requestLength?: number | bigint;
   /** Check query string length. Default: `true`. */
-  get checkQueryStringLength(): never;
-  set checkQueryStringLength(value: boolean);
-  /** Clears `check-query-string-length`. */
-  clearCheckQueryStringLength(): void;
+  checkQueryStringLength?: boolean;
   /** Query string length. */
-  get queryStringLength(): never;
-  set queryStringLength(value: bigint | number);
-  /** Clears `query-string-length`. */
-  clearQueryStringLength(): void;
+  queryStringLength?: number | bigint;
   /** Check POST data length. Default: `true`. */
-  get checkPostDataLength(): never;
-  set checkPostDataLength(value: boolean);
-  /** Clears `check-post-data-length`. */
-  clearCheckPostDataLength(): void;
+  checkPostDataLength?: boolean;
   /** POST data length. */
-  get postDataLength(): never;
-  set postDataLength(value: bigint | number);
-  /** Clears `post-data-length`. */
-  clearPostDataLength(): void;
+  postDataLength?: number | bigint;
   /** Apply response signatures. Default: `false`. */
-  get responseCheck(): never;
-  set responseCheck(value: boolean);
-  /** Clears `response-check`. */
-  clearResponseCheck(): void;
+  responseCheck?: boolean;
 }
 
-/**
- * Flow to a URL.
- *
- * Kind `asm/policy/flow`. Access: manage.
- */
-export class PolicyFlow extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/flow";
-  static readonly ACCESS: "manage";
-  /** From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it. */
-  get fromUrl(): string | null;
-  /** To URL. Only a replacement of the object changes it. */
-  get toUrl(): string | null;
-  /** Method. Only a replacement of the object changes it. */
-  get method(): string | null;
-  /** Allow a query string. Default: `true`. */
-  get allowQueryString(): boolean | null;
-  /** Check the query string. Default: `true`. */
-  get checkQueryString(): boolean | null;
-  /** Allow POST data. */
-  get allowPostData(): boolean | null;
-  /** Check POST data. */
-  get checkPostData(): boolean | null;
-  /** Frame target. */
-  get frameIndex(): bigint | null;
-}
-
-/**
- * The changes to one `asm/policy/flow` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyFlowEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/flow";
-  /** From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it. */
-  get fromUrl(): never;
-  set fromUrl(value: string);
-  /** Clears `from-url`. */
-  clearFromUrl(): void;
-  /** To URL. Only a replacement of the object changes it. */
-  get toUrl(): never;
-  set toUrl(value: string);
-  /** Clears `to-url`. */
-  clearToUrl(): void;
-  /** Method. Only a replacement of the object changes it. */
-  get method(): never;
-  set method(value: string);
-  /** Clears `method`. */
-  clearMethod(): void;
-  /** Allow a query string. Default: `true`. */
-  get allowQueryString(): never;
-  set allowQueryString(value: boolean);
-  /** Clears `allow-query-string`. */
-  clearAllowQueryString(): void;
-  /** Check the query string. Default: `true`. */
-  get checkQueryString(): never;
-  set checkQueryString(value: boolean);
-  /** Clears `check-query-string`. */
-  clearCheckQueryString(): void;
-  /** Allow POST data. */
-  get allowPostData(): never;
-  set allowPostData(value: boolean);
-  /** Clears `allow-post-data`. */
-  clearAllowPostData(): void;
-  /** Check POST data. */
-  get checkPostData(): never;
-  set checkPostData(value: boolean);
-  /** Clears `check-post-data`. */
-  clearCheckPostData(): void;
-  /** Frame target. */
-  get frameIndex(): never;
-  set frameIndex(value: bigint | number);
-  /** Clears `frame-index`. */
-  clearFrameIndex(): void;
-}
-
-/**
- * Parameter of a flow.
- *
- * Kind `asm/policy/flow-parameter`. Access: manage.
- */
-export class PolicyFlowParameter extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/flow-parameter";
-  static readonly ACCESS: "manage";
-  /** From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it. */
-  get fromUrl(): string | null;
-  /** To URL. Only a replacement of the object changes it. */
-  get toUrl(): string | null;
-  /** Method. Only a replacement of the object changes it. */
-  get method(): string | null;
-  /** Parameter name. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-  /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): string | null;
-  /** Mandatory. Only an explicit parameter has it. Default: `false`. */
-  get mandatory(): boolean | null;
-  /** Parameter value type. */
-  get valueType(): string | null;
-  /** Parameter location. Default: `any`. */
-  get parameterLocation(): string | null;
-  /** Staging. */
-  get performStaging(): boolean | null;
-  /** Sensitive parameter. Default: `false`. */
-  get sensitiveParameter(): boolean | null;
-  /** Allow empty value. Default: `true`. */
-  get allowEmptyValue(): boolean | null;
-  /** Allow repeated occurrences. */
-  get allowRepeatedParameterName(): boolean | null;
-  /** Check attack signatures. Default: `true`. */
-  get attackSignaturesCheck(): boolean | null;
-  /** Check maximum length. Default: `false`. */
-  get checkMaxValueLength(): boolean | null;
-  /** Check characters on this parameter name. Only a wildcard has it. Default: `false`. */
-  get checkMetachars(): boolean | null;
-}
-
-/**
- * The changes to one `asm/policy/flow-parameter` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyFlowParameterEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/flow-parameter";
-  /** From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it. */
-  get fromUrl(): never;
-  set fromUrl(value: string);
-  /** Clears `from-url`. */
-  clearFromUrl(): void;
-  /** To URL. Only a replacement of the object changes it. */
-  get toUrl(): never;
-  set toUrl(value: string);
-  /** Clears `to-url`. */
-  clearToUrl(): void;
-  /** Method. Only a replacement of the object changes it. */
-  get method(): never;
-  set method(value: string);
-  /** Clears `method`. */
-  clearMethod(): void;
-  /** Parameter name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
-  /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
-  /** Mandatory. Only an explicit parameter has it. Default: `false`. */
-  get mandatory(): never;
-  set mandatory(value: boolean);
-  /** Clears `mandatory`. */
-  clearMandatory(): void;
-  /** Parameter value type. */
-  get valueType(): never;
-  set valueType(value: string);
-  /** Clears `value-type`. */
-  clearValueType(): void;
-  /** Parameter location. Default: `any`. */
-  get parameterLocation(): never;
-  set parameterLocation(value: string);
-  /** Clears `parameter-location`. */
-  clearParameterLocation(): void;
-  /** Staging. */
-  get performStaging(): never;
-  set performStaging(value: boolean);
-  /** Clears `perform-staging`. */
-  clearPerformStaging(): void;
-  /** Sensitive parameter. Default: `false`. */
-  get sensitiveParameter(): never;
-  set sensitiveParameter(value: boolean);
-  /** Clears `sensitive-parameter`. */
-  clearSensitiveParameter(): void;
-  /** Allow empty value. Default: `true`. */
-  get allowEmptyValue(): never;
-  set allowEmptyValue(value: boolean);
-  /** Clears `allow-empty-value`. */
-  clearAllowEmptyValue(): void;
-  /** Allow repeated occurrences. */
-  get allowRepeatedParameterName(): never;
-  set allowRepeatedParameterName(value: boolean);
-  /** Clears `allow-repeated-parameter-name`. */
-  clearAllowRepeatedParameterName(): void;
-  /** Check attack signatures. Default: `true`. */
-  get attackSignaturesCheck(): never;
-  set attackSignaturesCheck(value: boolean);
-  /** Clears `attack-signatures-check`. */
-  clearAttackSignaturesCheck(): void;
-  /** Check maximum length. Default: `false`. */
-  get checkMaxValueLength(): never;
-  set checkMaxValueLength(value: boolean);
-  /** Clears `check-max-value-length`. */
-  clearCheckMaxValueLength(): void;
-  /** Check characters on this parameter name. Only a wildcard has it. Default: `false`. */
-  get checkMetachars(): never;
-  set checkMetachars(value: boolean);
-  /** Clears `check-metachars`. */
-  clearCheckMetachars(): void;
+/** The changes to one `asm/policy/filetype` in a transaction. */
+export class PolicyFiletypeEdit extends $kinds.KindEdit<
+  "asm/policy/filetype",
+  PolicyFiletypeFields,
+  keyof PolicyFiletypeFields
+> {
+  static readonly KIND: "asm/policy/filetype";
 }
 
 /**
@@ -2018,13 +1272,17 @@ export class PolicyFlowParameterEdit extends $kinds.KindEdit {
  *
  * Kind `asm/policy/header`. Access: manage.
  */
-export class PolicyHeader extends $kinds.KindObject {
+export class PolicyHeader extends $kinds.KindObject<
+  "asm/policy/header"
+> {
   static readonly KIND: "asm/policy/header";
   static readonly ACCESS: "manage";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** Header name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): string | null;
+  get type(): $kinds.Word<"explicit" | "wildcard"> | null;
   /** Mandatory. Default: `false`. */
   get mandatory(): boolean | null;
   /** Check signatures. Default: `true`. */
@@ -2047,72 +1305,41 @@ export class PolicyHeader extends $kinds.KindObject {
   get urlNormalization(): boolean | null;
 }
 
-/**
- * The changes to one `asm/policy/header` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyHeaderEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/header";
+/** The fields of `asm/policy/header` that an edit can set. */
+export interface PolicyHeaderFields {
   /** Header name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
+  nameValue?: string;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
+  type?: "explicit" | "wildcard";
   /** Mandatory. Default: `false`. */
-  get mandatory(): never;
-  set mandatory(value: boolean);
-  /** Clears `mandatory`. */
-  clearMandatory(): void;
+  mandatory?: boolean;
   /** Check signatures. Default: `true`. */
-  get checkSignatures(): never;
-  set checkSignatures(value: boolean);
-  /** Clears `check-signatures`. */
-  clearCheckSignatures(): void;
+  checkSignatures?: boolean;
   /** Allow repeated occurrences. */
-  get allowRepeatedOccurrences(): never;
-  set allowRepeatedOccurrences(value: boolean);
-  /** Clears `allow-repeated-occurrences`. */
-  clearAllowRepeatedOccurrences(): void;
+  allowRepeatedOccurrences?: boolean;
   /** Mask value in logs. Default: `false`. */
-  get maskValueInLogs(): never;
-  set maskValueInLogs(value: boolean);
-  /** Clears `mask-value-in-logs`. */
-  clearMaskValueInLogs(): void;
+  maskValueInLogs?: boolean;
   /** Detect a binary value. */
-  get autoDetectBinaryValue(): never;
-  set autoDetectBinaryValue(value: boolean);
-  /** Clears `auto-detect-binary-value`. */
-  clearAutoDetectBinaryValue(): void;
+  autoDetectBinaryValue?: boolean;
   /** Base64 decoding of the value. */
-  get decodeValueAsBase64(): never;
-  set decodeValueAsBase64(value: string);
-  /** Clears `decode-value-as-base64`. */
-  clearDecodeValueAsBase64(): void;
+  decodeValueAsBase64?: string;
   /** HTML normalisation. */
-  get htmlNormalization(): never;
-  set htmlNormalization(value: boolean);
-  /** Clears `html-normalization`. */
-  clearHtmlNormalization(): void;
+  htmlNormalization?: boolean;
   /** Violations of normalisation. */
-  get normalizationViolations(): never;
-  set normalizationViolations(value: boolean);
-  /** Clears `normalization-violations`. */
-  clearNormalizationViolations(): void;
+  normalizationViolations?: boolean;
   /** Percent decoding. */
-  get percentDecoding(): never;
-  set percentDecoding(value: boolean);
-  /** Clears `percent-decoding`. */
-  clearPercentDecoding(): void;
+  percentDecoding?: boolean;
   /** URL normalisation. */
-  get urlNormalization(): never;
-  set urlNormalization(value: boolean);
-  /** Clears `url-normalization`. */
-  clearUrlNormalization(): void;
+  urlNormalization?: boolean;
+}
+
+/** The changes to one `asm/policy/header` in a transaction. */
+export class PolicyHeaderEdit extends $kinds.KindEdit<
+  "asm/policy/header",
+  PolicyHeaderFields,
+  keyof PolicyHeaderFields
+> {
+  static readonly KIND: "asm/policy/header";
 }
 
 /**
@@ -2120,244 +1347,34 @@ export class PolicyHeaderEdit extends $kinds.KindEdit {
  *
  * Kind `asm/policy/host-name`. Access: manage.
  */
-export class PolicyHostName extends $kinds.KindObject {
+export class PolicyHostName extends $kinds.KindObject<
+  "asm/policy/host-name"
+> {
   static readonly KIND: "asm/policy/host-name";
   static readonly ACCESS: "manage";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** Host name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
   /** Include subdomains. Default: `false`. */
   get includeSubdomains(): boolean | null;
 }
 
-/**
- * The changes to one `asm/policy/host-name` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyHostNameEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/host-name";
+/** The fields of `asm/policy/host-name` that an edit can set. */
+export interface PolicyHostNameFields {
   /** Host name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
+  nameValue?: string;
   /** Include subdomains. Default: `false`. */
-  get includeSubdomains(): never;
-  set includeSubdomains(value: boolean);
-  /** Clears `include-subdomains`. */
-  clearIncludeSubdomains(): void;
+  includeSubdomains?: boolean;
 }
 
-/**
- * IP address exception.
- *
- * Kind `asm/policy/ip-exception`. Access: manage.
- */
-export class PolicyIpException extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/ip-exception";
-  static readonly ACCESS: "manage";
-  /** IP address. Only a replacement of the object changes it. */
-  get address(): string | null;
-  /** Netmask. Only a replacement of the object changes it. */
-  get mask(): string | null;
-  /** Description. */
-  get description(): string | null;
-  /** Block this IP address. Default: `policy-default`. */
-  get blockRequests(): string | null;
-  /** Ignore in anomaly detection. Default: `false`. */
-  get ignoreAnomalies(): boolean | null;
-  /** Ignore the IP address intelligence. Default: `false`. */
-  get ignoreIpReputation(): boolean | null;
-  /** Never learn the traffic. Default: `false`. */
-  get neverLearnRequests(): boolean | null;
-  /** Never log the traffic. Default: `false`. */
-  get neverLogRequests(): boolean | null;
-  /** Policy Builder trusted IP address. Default: `false`. */
-  get trustedByPolicyBuilder(): boolean | null;
-}
-
-/**
- * The changes to one `asm/policy/ip-exception` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyIpExceptionEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/ip-exception";
-  /** IP address. Only a replacement of the object changes it. */
-  get address(): never;
-  set address(value: string);
-  /** Clears `address`. */
-  clearAddress(): void;
-  /** Netmask. Only a replacement of the object changes it. */
-  get mask(): never;
-  set mask(value: string);
-  /** Clears `mask`. */
-  clearMask(): void;
-  /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** Block this IP address. Default: `policy-default`. */
-  get blockRequests(): never;
-  set blockRequests(value: string);
-  /** Clears `block-requests`. */
-  clearBlockRequests(): void;
-  /** Ignore in anomaly detection. Default: `false`. */
-  get ignoreAnomalies(): never;
-  set ignoreAnomalies(value: boolean);
-  /** Clears `ignore-anomalies`. */
-  clearIgnoreAnomalies(): void;
-  /** Ignore the IP address intelligence. Default: `false`. */
-  get ignoreIpReputation(): never;
-  set ignoreIpReputation(value: boolean);
-  /** Clears `ignore-ip-reputation`. */
-  clearIgnoreIpReputation(): void;
-  /** Never learn the traffic. Default: `false`. */
-  get neverLearnRequests(): never;
-  set neverLearnRequests(value: boolean);
-  /** Clears `never-learn-requests`. */
-  clearNeverLearnRequests(): void;
-  /** Never log the traffic. Default: `false`. */
-  get neverLogRequests(): never;
-  set neverLogRequests(value: boolean);
-  /** Clears `never-log-requests`. */
-  clearNeverLogRequests(): void;
-  /** Policy Builder trusted IP address. Default: `false`. */
-  get trustedByPolicyBuilder(): never;
-  set trustedByPolicyBuilder(value: boolean);
-  /** Clears `trusted-by-policy-builder`. */
-  clearTrustedByPolicyBuilder(): void;
-}
-
-/**
- * Login page.
- *
- * Kind `asm/policy/login-page`. Access: manage.
- */
-export class PolicyLoginPage extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/login-page";
-  static readonly ACCESS: "manage";
-  /** Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it. */
-  get url(): string | null;
-  /** Authentication type. */
-  get authenticationType(): string | null;
-  /** Username parameter name. */
-  get usernameParameterName(): string | null;
-  /** Password parameter name. */
-  get passwordParameterName(): string | null;
-  /** Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body. */
-  get usernameRegex(): string | null;
-  /** Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body. */
-  get passwordRegex(): string | null;
-  /** Access validation: text that the response must have. */
-  get responseContains(): string | null;
-  /** Access validation: text that the response must not have. */
-  get responseOmits(): string | null;
-  /** Access validation: status code that the response must have. */
-  get responseHttpStatus(): string | null;
-  /** Access validation: status codes that the response must not have. One code on each line. */
-  get responseHttpStatusOmits(): string | null;
-  /** Access validation: header that the response must have. */
-  get headerContains(): string | null;
-  /** Access validation: match of the header that the response must have. */
-  get headerContainsMatchCondition(): string | null;
-  /** Access validation: header that the response must not have. */
-  get headerOmits(): string | null;
-  /** Access validation: match of the header that the response must not have. */
-  get headerOmitsMatchCondition(): string | null;
-  /** Access validation: domain cookie that the response must have. */
-  get cookieContains(): string | null;
-  /** Access validation: parameter that the page must have. */
-  get parameterContains(): string | null;
-  /** In use. The device sets it. */
-  get isReferenced(): boolean | null;
-}
-
-/**
- * The changes to one `asm/policy/login-page` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyLoginPageEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/login-page";
-  /** Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it. */
-  get url(): never;
-  set url(value: string);
-  /** Clears `url`. */
-  clearUrl(): void;
-  /** Authentication type. */
-  get authenticationType(): never;
-  set authenticationType(value: string);
-  /** Clears `authentication-type`. */
-  clearAuthenticationType(): void;
-  /** Username parameter name. */
-  get usernameParameterName(): never;
-  set usernameParameterName(value: string);
-  /** Clears `username-parameter-name`. */
-  clearUsernameParameterName(): void;
-  /** Password parameter name. */
-  get passwordParameterName(): never;
-  set passwordParameterName(value: string);
-  /** Clears `password-parameter-name`. */
-  clearPasswordParameterName(): void;
-  /** Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body. */
-  get usernameRegex(): never;
-  set usernameRegex(value: string);
-  /** Clears `username-regex`. */
-  clearUsernameRegex(): void;
-  /** Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body. */
-  get passwordRegex(): never;
-  set passwordRegex(value: string);
-  /** Clears `password-regex`. */
-  clearPasswordRegex(): void;
-  /** Access validation: text that the response must have. */
-  get responseContains(): never;
-  set responseContains(value: string);
-  /** Clears `response-contains`. */
-  clearResponseContains(): void;
-  /** Access validation: text that the response must not have. */
-  get responseOmits(): never;
-  set responseOmits(value: string);
-  /** Clears `response-omits`. */
-  clearResponseOmits(): void;
-  /** Access validation: status code that the response must have. */
-  get responseHttpStatus(): never;
-  set responseHttpStatus(value: string);
-  /** Clears `response-http-status`. */
-  clearResponseHttpStatus(): void;
-  /** Access validation: status codes that the response must not have. One code on each line. */
-  get responseHttpStatusOmits(): never;
-  set responseHttpStatusOmits(value: string);
-  /** Clears `response-http-status-omits`. */
-  clearResponseHttpStatusOmits(): void;
-  /** Access validation: header that the response must have. */
-  get headerContains(): never;
-  set headerContains(value: string);
-  /** Clears `header-contains`. */
-  clearHeaderContains(): void;
-  /** Access validation: match of the header that the response must have. */
-  get headerContainsMatchCondition(): never;
-  set headerContainsMatchCondition(value: string);
-  /** Clears `header-contains-match-condition`. */
-  clearHeaderContainsMatchCondition(): void;
-  /** Access validation: header that the response must not have. */
-  get headerOmits(): never;
-  set headerOmits(value: string);
-  /** Clears `header-omits`. */
-  clearHeaderOmits(): void;
-  /** Access validation: match of the header that the response must not have. */
-  get headerOmitsMatchCondition(): never;
-  set headerOmitsMatchCondition(value: string);
-  /** Clears `header-omits-match-condition`. */
-  clearHeaderOmitsMatchCondition(): void;
-  /** Access validation: domain cookie that the response must have. */
-  get cookieContains(): never;
-  set cookieContains(value: string);
-  /** Clears `cookie-contains`. */
-  clearCookieContains(): void;
-  /** Access validation: parameter that the page must have. */
-  get parameterContains(): never;
-  set parameterContains(value: string);
-  /** Clears `parameter-contains`. */
-  clearParameterContains(): void;
+/** The changes to one `asm/policy/host-name` in a transaction. */
+export class PolicyHostNameEdit extends $kinds.KindEdit<
+  "asm/policy/host-name",
+  PolicyHostNameFields,
+  keyof PolicyHostNameFields
+> {
+  static readonly KIND: "asm/policy/host-name";
 }
 
 /**
@@ -2365,151 +1382,34 @@ export class PolicyLoginPageEdit extends $kinds.KindEdit {
  *
  * Kind `asm/policy/method`. Access: manage.
  */
-export class PolicyMethod extends $kinds.KindObject {
+export class PolicyMethod extends $kinds.KindObject<
+  "asm/policy/method"
+> {
   static readonly KIND: "asm/policy/method";
   static readonly ACCESS: "manage";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** Method. Only a replacement of the object changes it. */
   get nameValue(): string | null;
   /** Act as method. Default: `GET`. */
-  get actAsMethod(): string | null;
+  get actAsMethod(): $kinds.Word<"GET" | "POST"> | null;
 }
 
-/**
- * The changes to one `asm/policy/method` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyMethodEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/method";
+/** The fields of `asm/policy/method` that an edit can set. */
+export interface PolicyMethodFields {
   /** Method. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
+  nameValue?: string;
   /** Act as method. Default: `GET`. */
-  get actAsMethod(): never;
-  set actAsMethod(value: string);
-  /** Clears `act-as-method`. */
-  clearActAsMethod(): void;
+  actAsMethod?: "GET" | "POST";
 }
 
-/**
- * Microservice.
- *
- * Kind `asm/policy/microservice`. Access: manage.
- */
-export class PolicyMicroservice extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/microservice";
-  static readonly ACCESS: "manage";
-  /** Host name. Only a replacement of the object changes it. */
-  get hostName(): string | null;
-  /** Type of the host name. Default: `wildcard`. Only a replacement of the object changes it. */
-  get hostNameType(): string | null;
-  /** URL. Only a replacement of the object changes it. */
-  get url(): string | null;
-  /** Type of the URL. Default: `wildcard`. Only a replacement of the object changes it. */
-  get urlType(): string | null;
-  /** Wildcard matches a slash. Only a wildcard URL has it. Default: `true`. */
-  get wildcardIncludesSlash(): boolean | null;
-  /** Description. */
-  get description(): string | null;
-  /** Enforcement mode. Default: `policy-default`. */
-  get enforcementMode(): string | null;
-  /** Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning. */
-  get violationOverrides(): string | null;
-  /** Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning. */
-  get evasionOverrides(): string | null;
-  /** Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning. */
-  get httpProtocolOverrides(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/microservice` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyMicroserviceEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/microservice";
-  /** Host name. Only a replacement of the object changes it. */
-  get hostName(): never;
-  set hostName(value: string);
-  /** Clears `host-name`. */
-  clearHostName(): void;
-  /** Type of the host name. Default: `wildcard`. Only a replacement of the object changes it. */
-  get hostNameType(): never;
-  set hostNameType(value: string);
-  /** Clears `host-name-type`. */
-  clearHostNameType(): void;
-  /** URL. Only a replacement of the object changes it. */
-  get url(): never;
-  set url(value: string);
-  /** Clears `url`. */
-  clearUrl(): void;
-  /** Type of the URL. Default: `wildcard`. Only a replacement of the object changes it. */
-  get urlType(): never;
-  set urlType(value: string);
-  /** Clears `url-type`. */
-  clearUrlType(): void;
-  /** Wildcard matches a slash. Only a wildcard URL has it. Default: `true`. */
-  get wildcardIncludesSlash(): never;
-  set wildcardIncludesSlash(value: boolean);
-  /** Clears `wildcard-includes-slash`. */
-  clearWildcardIncludesSlash(): void;
-  /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** Enforcement mode. Default: `policy-default`. */
-  get enforcementMode(): never;
-  set enforcementMode(value: string);
-  /** Clears `enforcement-mode`. */
-  clearEnforcementMode(): void;
-  /** Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning. */
-  get violationOverrides(): never;
-  set violationOverrides(value: string);
-  /** Clears `violation-overrides`. */
-  clearViolationOverrides(): void;
-  /** Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning. */
-  get evasionOverrides(): never;
-  set evasionOverrides(value: string);
-  /** Clears `evasion-overrides`. */
-  clearEvasionOverrides(): void;
-  /** Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning. */
-  get httpProtocolOverrides(): never;
-  set httpProtocolOverrides(value: string);
-  /** Clears `http-protocol-overrides`. */
-  clearHttpProtocolOverrides(): void;
-}
-
-/**
- * Navigation parameter.
- *
- * Kind `asm/policy/navigation-parameter`. Access: manage.
- */
-export class PolicyNavigationParameter extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/navigation-parameter";
-  static readonly ACCESS: "manage";
-  /** URL. The path of the URL, without the protocol. Only a replacement of the object changes it. */
-  get url(): string | null;
-  /** Navigation parameter. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/navigation-parameter` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyNavigationParameterEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/navigation-parameter";
-  /** URL. The path of the URL, without the protocol. Only a replacement of the object changes it. */
-  get url(): never;
-  set url(value: string);
-  /** Clears `url`. */
-  clearUrl(): void;
-  /** Navigation parameter. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
+/** The changes to one `asm/policy/method` in a transaction. */
+export class PolicyMethodEdit extends $kinds.KindEdit<
+  "asm/policy/method",
+  PolicyMethodFields,
+  keyof PolicyMethodFields
+> {
+  static readonly KIND: "asm/policy/method";
 }
 
 /**
@@ -2517,15 +1417,17 @@ export class PolicyNavigationParameterEdit extends $kinds.KindEdit {
  *
  * Kind `asm/policy/parameter`. Access: manage.
  */
-export class PolicyParameter extends $kinds.KindObject {
+export class PolicyParameter extends $kinds.KindObject<
+  "asm/policy/parameter"
+> {
   static readonly KIND: "asm/policy/parameter";
   static readonly ACCESS: "manage";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** Parameter name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): string | null;
-  /** Mandatory. Only an explicit parameter has it. Default: `false`. */
-  get mandatory(): boolean | null;
+  get type(): $kinds.Word<"explicit" | "wildcard"> | null;
   /** Parameter level. Default: `global`. Only a replacement of the object changes it. */
   get level(): string | null;
   /** Parameter value type. */
@@ -2548,275 +1450,41 @@ export class PolicyParameter extends $kinds.KindObject {
   get checkMetachars(): boolean | null;
 }
 
-/**
- * The changes to one `asm/policy/parameter` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyParameterEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/parameter";
+/** The fields of `asm/policy/parameter` that an edit can set. */
+export interface PolicyParameterFields {
   /** Parameter name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
+  nameValue?: string;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
-  /** Mandatory. Only an explicit parameter has it. Default: `false`. */
-  get mandatory(): never;
-  set mandatory(value: boolean);
-  /** Clears `mandatory`. */
-  clearMandatory(): void;
+  type?: "explicit" | "wildcard";
   /** Parameter level. Default: `global`. Only a replacement of the object changes it. */
-  get level(): never;
-  set level(value: string);
-  /** Clears `level`. */
-  clearLevel(): void;
+  level?: string;
   /** Parameter value type. */
-  get valueType(): never;
-  set valueType(value: string);
-  /** Clears `value-type`. */
-  clearValueType(): void;
+  valueType?: string;
   /** Parameter location. Default: `any`. */
-  get parameterLocation(): never;
-  set parameterLocation(value: string);
-  /** Clears `parameter-location`. */
-  clearParameterLocation(): void;
+  parameterLocation?: string;
   /** Staging. */
-  get performStaging(): never;
-  set performStaging(value: boolean);
-  /** Clears `perform-staging`. */
-  clearPerformStaging(): void;
+  performStaging?: boolean;
   /** Sensitive parameter. Default: `false`. */
-  get sensitiveParameter(): never;
-  set sensitiveParameter(value: boolean);
-  /** Clears `sensitive-parameter`. */
-  clearSensitiveParameter(): void;
+  sensitiveParameter?: boolean;
   /** Allow empty value. Default: `true`. */
-  get allowEmptyValue(): never;
-  set allowEmptyValue(value: boolean);
-  /** Clears `allow-empty-value`. */
-  clearAllowEmptyValue(): void;
+  allowEmptyValue?: boolean;
   /** Allow repeated occurrences. Default: `false`. */
-  get allowRepeatedParameterName(): never;
-  set allowRepeatedParameterName(value: boolean);
-  /** Clears `allow-repeated-parameter-name`. */
-  clearAllowRepeatedParameterName(): void;
+  allowRepeatedParameterName?: boolean;
   /** Check attack signatures. Default: `true`. */
-  get attackSignaturesCheck(): never;
-  set attackSignaturesCheck(value: boolean);
-  /** Clears `attack-signatures-check`. */
-  clearAttackSignaturesCheck(): void;
+  attackSignaturesCheck?: boolean;
   /** Check maximum length. Default: `false`. */
-  get checkMaxValueLength(): never;
-  set checkMaxValueLength(value: boolean);
-  /** Clears `check-max-value-length`. */
-  clearCheckMaxValueLength(): void;
+  checkMaxValueLength?: boolean;
   /** Check characters on this parameter name. Default: `false`. */
-  get checkMetachars(): never;
-  set checkMetachars(value: boolean);
-  /** Clears `check-metachars`. */
-  clearCheckMetachars(): void;
+  checkMetachars?: boolean;
 }
 
-/**
- * Redirection domain.
- *
- * Kind `asm/policy/redirection-domain`. Access: manage.
- */
-export class PolicyRedirectionDomain extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/redirection-domain";
-  static readonly ACCESS: "manage";
-  /** Domain name. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-  /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): string | null;
-  /** Include subdomains. Default: `false`. */
-  get includeSubdomains(): boolean | null;
-}
-
-/**
- * The changes to one `asm/policy/redirection-domain` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyRedirectionDomainEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/redirection-domain";
-  /** Domain name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
-  /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
-  /** Include subdomains. Default: `false`. */
-  get includeSubdomains(): never;
-  set includeSubdomains(value: boolean);
-  /** Clears `include-subdomains`. */
-  clearIncludeSubdomains(): void;
-}
-
-/**
- * Response page.
- *
- * Kind `asm/policy/response-page`. Access: manage.
- */
-export class PolicyResponsePage extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/response-page";
-  static readonly ACCESS: "manage";
-  /** Type. Only a replacement of the object changes it. */
-  get type(): string | null;
-  /** Response type. */
-  get action(): string | null;
-  /** Response headers. */
-  get header(): string | null;
-  /** Response body. */
-  get content(): string | null;
-  /** Redirect URL. */
-  get redirectUrl(): string | null;
-  /** AJAX blocking behaviour. */
-  get ajaxEnabled(): boolean | null;
-  /** AJAX response. */
-  get ajaxAction(): string | null;
-  /** AJAX popup message. */
-  get ajaxPopupMessage(): string | null;
-  /** AJAX custom response. */
-  get ajaxCustomContent(): string | null;
-  /** AJAX redirect URL. */
-  get ajaxRedirectUrl(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/response-page` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyResponsePageEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/response-page";
-  /** Type. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
-  /** Response type. */
-  get action(): never;
-  set action(value: string);
-  /** Clears `action`. */
-  clearAction(): void;
-  /** Response headers. */
-  get header(): never;
-  set header(value: string);
-  /** Clears `header`. */
-  clearHeader(): void;
-  /** Response body. */
-  get content(): never;
-  set content(value: string);
-  /** Clears `content`. */
-  clearContent(): void;
-  /** Redirect URL. */
-  get redirectUrl(): never;
-  set redirectUrl(value: string);
-  /** Clears `redirect-url`. */
-  clearRedirectUrl(): void;
-  /** AJAX blocking behaviour. */
-  get ajaxEnabled(): never;
-  set ajaxEnabled(value: boolean);
-  /** Clears `ajax-enabled`. */
-  clearAjaxEnabled(): void;
-  /** AJAX response. */
-  get ajaxAction(): never;
-  set ajaxAction(value: string);
-  /** Clears `ajax-action`. */
-  clearAjaxAction(): void;
-  /** AJAX popup message. */
-  get ajaxPopupMessage(): never;
-  set ajaxPopupMessage(value: string);
-  /** Clears `ajax-popup-message`. */
-  clearAjaxPopupMessage(): void;
-  /** AJAX custom response. */
-  get ajaxCustomContent(): never;
-  set ajaxCustomContent(value: string);
-  /** Clears `ajax-custom-content`. */
-  clearAjaxCustomContent(): void;
-  /** AJAX redirect URL. */
-  get ajaxRedirectUrl(): never;
-  set ajaxRedirectUrl(value: string);
-  /** Clears `ajax-redirect-url`. */
-  clearAjaxRedirectUrl(): void;
-}
-
-/**
- * Inheritance of a section.
- *
- * Kind `asm/policy/section`. Access: manage.
- */
-export class PolicySection extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/section";
-  static readonly ACCESS: "manage";
-  /** Section. Only a replacement of the object changes it. */
-  get type(): string | null;
-  /** Inheritance. A parent policy sets it. */
-  get parentInheritanceStatus(): string | null;
-  /** Inheritance in the child policy. A child policy sets it. */
-  get childInheritanceStatus(): string | null;
-  /** Comment. Only a child policy has it. */
-  get comment(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/section` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicySectionEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/section";
-  /** Section. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
-  /** Inheritance. A parent policy sets it. */
-  get parentInheritanceStatus(): never;
-  set parentInheritanceStatus(value: string);
-  /** Clears `parent-inheritance-status`. */
-  clearParentInheritanceStatus(): void;
-  /** Inheritance in the child policy. A child policy sets it. */
-  get childInheritanceStatus(): never;
-  set childInheritanceStatus(value: string);
-  /** Clears `child-inheritance-status`. */
-  clearChildInheritanceStatus(): void;
-  /** Comment. Only a child policy has it. */
-  get comment(): never;
-  set comment(value: string);
-  /** Clears `comment`. */
-  clearComment(): void;
-}
-
-/**
- * Server technology of a policy.
- *
- * Kind `asm/policy/server-technology`. Access: manage.
- */
-export class PolicyServerTechnology extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/server-technology";
-  static readonly ACCESS: "manage";
-  /** Server technology. Only a replacement of the object changes it. */
-  get serverTechnology(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/server-technology` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyServerTechnologyEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/server-technology";
-  /** Server technology. Only a replacement of the object changes it. */
-  get serverTechnology(): never;
-  set serverTechnology(value: $kinds.LinkInput);
-  /** Clears `server-technology`. */
-  clearServerTechnology(): void;
+/** The changes to one `asm/policy/parameter` in a transaction. */
+export class PolicyParameterEdit extends $kinds.KindEdit<
+  "asm/policy/parameter",
+  PolicyParameterFields,
+  keyof PolicyParameterFields
+> {
+  static readonly KIND: "asm/policy/parameter";
 }
 
 /**
@@ -2824,11 +1492,17 @@ export class PolicyServerTechnologyEdit extends $kinds.KindEdit {
  *
  * Kind `asm/policy/signature-set`. Access: manage.
  */
-export class PolicySignatureSet extends $kinds.KindObject {
+export class PolicySignatureSet extends $kinds.KindObject<
+  "asm/policy/signature-set"
+> {
   static readonly KIND: "asm/policy/signature-set";
   static readonly ACCESS: "manage";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** Signature set. Only a replacement of the object changes it. */
-  get signatureSet(): string | null;
+  get signatureSet(): SignatureSets | null;
+  /** The full path that `signatureSet` gives, also if the load did not read the object. */
+  get signatureSetName(): string | null;
   /** Alarm. Default: `true`. */
   get alarm(): boolean | null;
   /** Block. Default: `true`. */
@@ -2837,64 +1511,25 @@ export class PolicySignatureSet extends $kinds.KindObject {
   get learn(): boolean | null;
 }
 
-/**
- * The changes to one `asm/policy/signature-set` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicySignatureSetEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/signature-set";
+/** The fields of `asm/policy/signature-set` that an edit can set. */
+export interface PolicySignatureSetFields {
   /** Signature set. Only a replacement of the object changes it. */
-  get signatureSet(): never;
-  set signatureSet(value: $kinds.LinkInput);
-  /** Clears `signature-set`. */
-  clearSignatureSet(): void;
+  signatureSet?: $kinds.LinkInput<"asm/signature-sets">;
   /** Alarm. Default: `true`. */
-  get alarm(): never;
-  set alarm(value: boolean);
-  /** Clears `alarm`. */
-  clearAlarm(): void;
+  alarm?: boolean;
   /** Block. Default: `true`. */
-  get block(): never;
-  set block(value: boolean);
-  /** Clears `block`. */
-  clearBlock(): void;
+  block?: boolean;
   /** Learn. Default: `true`. */
-  get learn(): never;
-  set learn(value: boolean);
-  /** Clears `learn`. */
-  clearLearn(): void;
+  learn?: boolean;
 }
 
-/**
- * SSRF host.
- *
- * Kind `asm/policy/ssrf-host`. Access: manage.
- */
-export class PolicySsrfHost extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/ssrf-host";
-  static readonly ACCESS: "manage";
-  /** Host. Only a replacement of the object changes it. */
-  get host(): string | null;
-  /** Action. */
-  get action(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/ssrf-host` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicySsrfHostEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/ssrf-host";
-  /** Host. Only a replacement of the object changes it. */
-  get host(): never;
-  set host(value: string);
-  /** Clears `host`. */
-  clearHost(): void;
-  /** Action. */
-  get action(): never;
-  set action(value: string);
-  /** Clears `action`. */
-  clearAction(): void;
+/** The changes to one `asm/policy/signature-set` in a transaction. */
+export class PolicySignatureSetEdit extends $kinds.KindEdit<
+  "asm/policy/signature-set",
+  PolicySignatureSetFields,
+  keyof PolicySignatureSetFields
+> {
+  static readonly KIND: "asm/policy/signature-set";
 }
 
 /**
@@ -2902,15 +1537,19 @@ export class PolicySsrfHostEdit extends $kinds.KindEdit {
  *
  * Kind `asm/policy/url`. Access: manage.
  */
-export class PolicyUrl extends $kinds.KindObject {
+export class PolicyUrl extends $kinds.KindObject<
+  "asm/policy/url"
+> {
   static readonly KIND: "asm/policy/url";
   static readonly ACCESS: "manage";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** Protocol. Only a replacement of the object changes it. */
-  get protocol(): string | null;
+  get protocol(): $kinds.Word<"http" | "https"> | null;
   /** URL. Only a replacement of the object changes it. */
   get nameValue(): string | null;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): string | null;
+  get type(): $kinds.Word<"explicit" | "wildcard"> | null;
   /** Method. Default: `*`. */
   get method(): string | null;
   /** Description. */
@@ -2923,670 +1562,37 @@ export class PolicyUrl extends $kinds.KindObject {
   get attackSignaturesCheck(): boolean | null;
   /** Clickjacking protection. Default: `false`. */
   get clickjackingProtection(): boolean | null;
-  /** Refuse an upload of an executable file. */
-  get disallowFileUploadOfExecutables(): boolean | null;
-  /** Body is mandatory. */
-  get mandatoryBody(): boolean | null;
-  /** Override the methods of the policy. */
-  get overrideMethods(): boolean | null;
-  /** Wildcard matches a slash. Only a wildcard has it. */
-  get wildcardIncludesSlash(): boolean | null;
-  /** HTML5 cross-domain requests: enforcement. */
-  get corsEnforcementMode(): string | null;
-  /** Allow rendering in frames. */
-  get renderingInFrames(): string | null;
-  /** Allow rendering in frames of this URL. */
-  get renderingInFramesOnlyFrom(): string | null;
-  /** Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning. */
-  get methodOverrides(): string | null;
-  /** Check characters on this URL. Only a wildcard has it. */
-  get metacharsCheck(): boolean | null;
-  /** Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning. */
-  get metacharOverrides(): string | null;
-  /** Header-based content profiles. One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as * * form-data - disabled. */
-  get contentProfiles(): string | null;
-  /** Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning. */
-  get positionalParameters(): string | null;
-  /** Check flows to this URL. Only an explicit URL has it. */
-  get flowsToThisUrlCheck(): boolean | null;
-  /** Entry point. */
-  get isEntryPoint(): boolean | null;
-  /** URL is a referrer. */
-  get isReferrer(): boolean | null;
-  /** URL can change the domain cookie. */
-  get canChangeDomainCookie(): boolean | null;
-  /** Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning. */
-  get dynamicFlows(): string | null;
-  /** Access profile. */
-  get accessProfile(): string | null;
-  /** HTML5 cross-domain requests: change of the allowed origins. */
-  get corsAllowOriginsMode(): string | null;
-  /** HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning. */
-  get corsAllowedOrigins(): string | null;
-  /** HTML5 cross-domain requests: replace the allowed methods. */
-  get corsCheckAllowedMethods(): boolean | null;
-  /** HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning. */
-  get corsAllowedMethods(): string | null;
-  /** HTML5 cross-domain requests: replace the allowed headers. */
-  get corsCheckAllowedHeaders(): boolean | null;
-  /** HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning. */
-  get corsAllowedHeaders(): string | null;
-  /** HTML5 cross-domain requests: replace the exposed headers. */
-  get corsCheckExposedHeaders(): boolean | null;
-  /** HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning. */
-  get corsExposedHeaders(): string | null;
-  /** HTML5 cross-domain requests: replace the credentials. */
-  get corsCheckCredentials(): boolean | null;
-  /** HTML5 cross-domain requests: allow credentials. */
-  get corsAllowCredentials(): boolean | null;
-  /** HTML5 cross-domain requests: replace the maximum age. */
-  get corsCheckMaximumAge(): boolean | null;
-  /** HTML5 cross-domain requests: maximum age, in seconds. */
-  get corsMaximumAge(): bigint | null;
 }
 
-/**
- * The changes to one `asm/policy/url` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyUrlEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/url";
+/** The fields of `asm/policy/url` that an edit can set. */
+export interface PolicyUrlFields {
   /** Protocol. Only a replacement of the object changes it. */
-  get protocol(): never;
-  set protocol(value: string);
-  /** Clears `protocol`. */
-  clearProtocol(): void;
+  protocol?: "http" | "https";
   /** URL. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
+  nameValue?: string;
   /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
+  type?: "explicit" | "wildcard";
   /** Method. Default: `*`. */
-  get method(): never;
-  set method(value: string);
-  /** Clears `method`. */
-  clearMethod(): void;
+  method?: string;
   /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
+  description?: string;
   /** Allowed. Default: `true`. Only a replacement of the object changes it. */
-  get isAllowed(): never;
-  set isAllowed(value: boolean);
-  /** Clears `is-allowed`. */
-  clearIsAllowed(): void;
+  isAllowed?: boolean;
   /** Staging. */
-  get performStaging(): never;
-  set performStaging(value: boolean);
-  /** Clears `perform-staging`. */
-  clearPerformStaging(): void;
+  performStaging?: boolean;
   /** Check attack signatures. Default: `true`. */
-  get attackSignaturesCheck(): never;
-  set attackSignaturesCheck(value: boolean);
-  /** Clears `attack-signatures-check`. */
-  clearAttackSignaturesCheck(): void;
+  attackSignaturesCheck?: boolean;
   /** Clickjacking protection. Default: `false`. */
-  get clickjackingProtection(): never;
-  set clickjackingProtection(value: boolean);
-  /** Clears `clickjacking-protection`. */
-  clearClickjackingProtection(): void;
-  /** Refuse an upload of an executable file. */
-  get disallowFileUploadOfExecutables(): never;
-  set disallowFileUploadOfExecutables(value: boolean);
-  /** Clears `disallow-file-upload-of-executables`. */
-  clearDisallowFileUploadOfExecutables(): void;
-  /** Body is mandatory. */
-  get mandatoryBody(): never;
-  set mandatoryBody(value: boolean);
-  /** Clears `mandatory-body`. */
-  clearMandatoryBody(): void;
-  /** Override the methods of the policy. */
-  get overrideMethods(): never;
-  set overrideMethods(value: boolean);
-  /** Clears `override-methods`. */
-  clearOverrideMethods(): void;
-  /** Wildcard matches a slash. Only a wildcard has it. */
-  get wildcardIncludesSlash(): never;
-  set wildcardIncludesSlash(value: boolean);
-  /** Clears `wildcard-includes-slash`. */
-  clearWildcardIncludesSlash(): void;
-  /** HTML5 cross-domain requests: enforcement. */
-  get corsEnforcementMode(): never;
-  set corsEnforcementMode(value: string);
-  /** Clears `cors-enforcement-mode`. */
-  clearCorsEnforcementMode(): void;
-  /** Allow rendering in frames. */
-  get renderingInFrames(): never;
-  set renderingInFrames(value: string);
-  /** Clears `rendering-in-frames`. */
-  clearRenderingInFrames(): void;
-  /** Allow rendering in frames of this URL. */
-  get renderingInFramesOnlyFrom(): never;
-  set renderingInFramesOnlyFrom(value: string);
-  /** Clears `rendering-in-frames-only-from`. */
-  clearRenderingInFramesOnlyFrom(): void;
-  /** Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning. */
-  get methodOverrides(): never;
-  set methodOverrides(value: string);
-  /** Clears `method-overrides`. */
-  clearMethodOverrides(): void;
-  /** Check characters on this URL. Only a wildcard has it. */
-  get metacharsCheck(): never;
-  set metacharsCheck(value: boolean);
-  /** Clears `metachars-check`. */
-  clearMetacharsCheck(): void;
-  /** Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning. */
-  get metacharOverrides(): never;
-  set metacharOverrides(value: string);
-  /** Clears `metachar-overrides`. */
-  clearMetacharOverrides(): void;
-  /** Header-based content profiles. One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as * * form-data - disabled. */
-  get contentProfiles(): never;
-  set contentProfiles(value: string);
-  /** Clears `content-profiles`. */
-  clearContentProfiles(): void;
-  /** Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning. */
-  get positionalParameters(): never;
-  set positionalParameters(value: string);
-  /** Clears `positional-parameters`. */
-  clearPositionalParameters(): void;
-  /** Check flows to this URL. Only an explicit URL has it. */
-  get flowsToThisUrlCheck(): never;
-  set flowsToThisUrlCheck(value: boolean);
-  /** Clears `flows-to-this-url-check`. */
-  clearFlowsToThisUrlCheck(): void;
-  /** Entry point. */
-  get isEntryPoint(): never;
-  set isEntryPoint(value: boolean);
-  /** Clears `is-entry-point`. */
-  clearIsEntryPoint(): void;
-  /** URL is a referrer. */
-  get isReferrer(): never;
-  set isReferrer(value: boolean);
-  /** Clears `is-referrer`. */
-  clearIsReferrer(): void;
-  /** URL can change the domain cookie. */
-  get canChangeDomainCookie(): never;
-  set canChangeDomainCookie(value: boolean);
-  /** Clears `can-change-domain-cookie`. */
-  clearCanChangeDomainCookie(): void;
-  /** Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning. */
-  get dynamicFlows(): never;
-  set dynamicFlows(value: string);
-  /** Clears `dynamic-flows`. */
-  clearDynamicFlows(): void;
-  /** Access profile. */
-  get accessProfile(): never;
-  set accessProfile(value: string);
-  /** Clears `access-profile`. */
-  clearAccessProfile(): void;
-  /** HTML5 cross-domain requests: change of the allowed origins. */
-  get corsAllowOriginsMode(): never;
-  set corsAllowOriginsMode(value: string);
-  /** Clears `cors-allow-origins-mode`. */
-  clearCorsAllowOriginsMode(): void;
-  /** HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning. */
-  get corsAllowedOrigins(): never;
-  set corsAllowedOrigins(value: string);
-  /** Clears `cors-allowed-origins`. */
-  clearCorsAllowedOrigins(): void;
-  /** HTML5 cross-domain requests: replace the allowed methods. */
-  get corsCheckAllowedMethods(): never;
-  set corsCheckAllowedMethods(value: boolean);
-  /** Clears `cors-check-allowed-methods`. */
-  clearCorsCheckAllowedMethods(): void;
-  /** HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning. */
-  get corsAllowedMethods(): never;
-  set corsAllowedMethods(value: string);
-  /** Clears `cors-allowed-methods`. */
-  clearCorsAllowedMethods(): void;
-  /** HTML5 cross-domain requests: replace the allowed headers. */
-  get corsCheckAllowedHeaders(): never;
-  set corsCheckAllowedHeaders(value: boolean);
-  /** Clears `cors-check-allowed-headers`. */
-  clearCorsCheckAllowedHeaders(): void;
-  /** HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning. */
-  get corsAllowedHeaders(): never;
-  set corsAllowedHeaders(value: string);
-  /** Clears `cors-allowed-headers`. */
-  clearCorsAllowedHeaders(): void;
-  /** HTML5 cross-domain requests: replace the exposed headers. */
-  get corsCheckExposedHeaders(): never;
-  set corsCheckExposedHeaders(value: boolean);
-  /** Clears `cors-check-exposed-headers`. */
-  clearCorsCheckExposedHeaders(): void;
-  /** HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning. */
-  get corsExposedHeaders(): never;
-  set corsExposedHeaders(value: string);
-  /** Clears `cors-exposed-headers`. */
-  clearCorsExposedHeaders(): void;
-  /** HTML5 cross-domain requests: replace the credentials. */
-  get corsCheckCredentials(): never;
-  set corsCheckCredentials(value: boolean);
-  /** Clears `cors-check-credentials`. */
-  clearCorsCheckCredentials(): void;
-  /** HTML5 cross-domain requests: allow credentials. */
-  get corsAllowCredentials(): never;
-  set corsAllowCredentials(value: boolean);
-  /** Clears `cors-allow-credentials`. */
-  clearCorsAllowCredentials(): void;
-  /** HTML5 cross-domain requests: replace the maximum age. */
-  get corsCheckMaximumAge(): never;
-  set corsCheckMaximumAge(value: boolean);
-  /** Clears `cors-check-maximum-age`. */
-  clearCorsCheckMaximumAge(): void;
-  /** HTML5 cross-domain requests: maximum age, in seconds. */
-  get corsMaximumAge(): never;
-  set corsMaximumAge(value: bigint | number);
-  /** Clears `cors-maximum-age`. */
-  clearCorsMaximumAge(): void;
+  clickjackingProtection?: boolean;
 }
 
-/**
- * Parameter of a URL.
- *
- * Kind `asm/policy/url-parameter`. Access: manage.
- */
-export class PolicyUrlParameter extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/url-parameter";
-  static readonly ACCESS: "manage";
-  /** URL. Only a replacement of the object changes it. */
-  get url(): string | null;
-  /** Parameter name. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-  /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): string | null;
-  /** Mandatory. Only an explicit parameter has it. Default: `false`. */
-  get mandatory(): boolean | null;
-  /** Parameter value type. */
-  get valueType(): string | null;
-  /** Parameter location. Default: `any`. */
-  get parameterLocation(): string | null;
-  /** Staging. */
-  get performStaging(): boolean | null;
-  /** Sensitive parameter. Default: `false`. */
-  get sensitiveParameter(): boolean | null;
-  /** Allow empty value. Default: `true`. */
-  get allowEmptyValue(): boolean | null;
-  /** Allow repeated occurrences. */
-  get allowRepeatedParameterName(): boolean | null;
-  /** Check attack signatures. Default: `true`. */
-  get attackSignaturesCheck(): boolean | null;
-  /** Check maximum length. Default: `false`. */
-  get checkMaxValueLength(): boolean | null;
-  /** Check characters on this parameter name. Only a wildcard has it. Default: `false`. */
-  get checkMetachars(): boolean | null;
-}
-
-/**
- * The changes to one `asm/policy/url-parameter` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyUrlParameterEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/url-parameter";
-  /** URL. Only a replacement of the object changes it. */
-  get url(): never;
-  set url(value: string);
-  /** Clears `url`. */
-  clearUrl(): void;
-  /** Parameter name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
-  /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
-  /** Mandatory. Only an explicit parameter has it. Default: `false`. */
-  get mandatory(): never;
-  set mandatory(value: boolean);
-  /** Clears `mandatory`. */
-  clearMandatory(): void;
-  /** Parameter value type. */
-  get valueType(): never;
-  set valueType(value: string);
-  /** Clears `value-type`. */
-  clearValueType(): void;
-  /** Parameter location. Default: `any`. */
-  get parameterLocation(): never;
-  set parameterLocation(value: string);
-  /** Clears `parameter-location`. */
-  clearParameterLocation(): void;
-  /** Staging. */
-  get performStaging(): never;
-  set performStaging(value: boolean);
-  /** Clears `perform-staging`. */
-  clearPerformStaging(): void;
-  /** Sensitive parameter. Default: `false`. */
-  get sensitiveParameter(): never;
-  set sensitiveParameter(value: boolean);
-  /** Clears `sensitive-parameter`. */
-  clearSensitiveParameter(): void;
-  /** Allow empty value. Default: `true`. */
-  get allowEmptyValue(): never;
-  set allowEmptyValue(value: boolean);
-  /** Clears `allow-empty-value`. */
-  clearAllowEmptyValue(): void;
-  /** Allow repeated occurrences. */
-  get allowRepeatedParameterName(): never;
-  set allowRepeatedParameterName(value: boolean);
-  /** Clears `allow-repeated-parameter-name`. */
-  clearAllowRepeatedParameterName(): void;
-  /** Check attack signatures. Default: `true`. */
-  get attackSignaturesCheck(): never;
-  set attackSignaturesCheck(value: boolean);
-  /** Clears `attack-signatures-check`. */
-  clearAttackSignaturesCheck(): void;
-  /** Check maximum length. Default: `false`. */
-  get checkMaxValueLength(): never;
-  set checkMaxValueLength(value: boolean);
-  /** Clears `check-max-value-length`. */
-  clearCheckMaxValueLength(): void;
-  /** Check characters on this parameter name. Only a wildcard has it. Default: `false`. */
-  get checkMetachars(): never;
-  set checkMetachars(value: boolean);
-  /** Clears `check-metachars`. */
-  clearCheckMetachars(): void;
-}
-
-/**
- * Webhook.
- *
- * Kind `asm/policy/webhook`. Access: manage.
- */
-export class PolicyWebhook extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/webhook";
-  static readonly ACCESS: "manage";
-  /** Name. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-  /** Trigger event. */
-  get triggerEvent(): string | null;
-  /** URL. */
-  get url(): string | null;
-  /** Content type. */
-  get contentType(): string | null;
-  /** Body. */
-  get body(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/webhook` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyWebhookEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/webhook";
-  /** Name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
-  /** Trigger event. */
-  get triggerEvent(): never;
-  set triggerEvent(value: string);
-  /** Clears `trigger-event`. */
-  clearTriggerEvent(): void;
-  /** URL. */
-  get url(): never;
-  set url(value: string);
-  /** Clears `url`. */
-  clearUrl(): void;
-  /** Content type. */
-  get contentType(): never;
-  set contentType(value: string);
-  /** Clears `content-type`. */
-  clearContentType(): void;
-  /** Body. */
-  get body(): never;
-  set body(value: string);
-  /** Clears `body`. */
-  clearBody(): void;
-}
-
-/**
- * WebSocket URL.
- *
- * Kind `asm/policy/websocket-url`. Access: manage.
- */
-export class PolicyWebsocketUrl extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/websocket-url";
-  static readonly ACCESS: "manage";
-  /** Protocol. Only a replacement of the object changes it. */
-  get protocol(): string | null;
-  /** WebSocket URL. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-  /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): string | null;
-  /** Description. */
-  get description(): string | null;
-  /** Allowed. Default: `true`. Only a replacement of the object changes it. */
-  get isAllowed(): boolean | null;
-  /** Staging. */
-  get performStaging(): boolean | null;
-  /** Check attack signatures. */
-  get attackSignaturesCheck(): boolean | null;
-  /** Check the payload of messages. */
-  get checkPayload(): boolean | null;
-  /** Allow plain text messages. Default: `true`. */
-  get allowTextMessage(): boolean | null;
-  /** Allow JSON messages. */
-  get allowJsonMessage(): boolean | null;
-  /** Allow binary messages. */
-  get allowBinaryMessage(): boolean | null;
-  /** Action on an extension that is not supported. */
-  get unsupportedExtensions(): string | null;
-  /** Check the largest size of a message frame. */
-  get checkMessageFrameMaxSize(): boolean | null;
-  /** Largest size of a message frame, in bytes. */
-  get messageFrameMaxSize(): bigint | null;
-  /** Check the largest number of frames of a message. */
-  get checkMessageFrameMaxCount(): boolean | null;
-  /** Largest number of frames of a message. */
-  get messageFrameMaxCount(): bigint | null;
-  /** Check the largest size of a binary message. The service gives it only while allow-binary-message is true. */
-  get checkBinaryMessageMaxSize(): boolean | null;
-  /** Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true. */
-  get binaryMessageMaxSize(): bigint | null;
-  /** Wildcard matches a slash. Only a wildcard has it. */
-  get wildcardIncludesSlash(): boolean | null;
-  /** HTML5 cross-domain requests: enforcement. */
-  get corsEnforcementMode(): string | null;
-  /** HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning. */
-  get corsAllowedOrigins(): string | null;
-  /** Check characters on this URL. Only a wildcard has it. */
-  get metacharsCheck(): boolean | null;
-  /** Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning. */
-  get metacharOverrides(): string | null;
-  /** JSON profile. */
-  get jsonProfile(): string | null;
-  /** Plain text profile. */
-  get plainTextProfile(): string | null;
-}
-
-/**
- * The changes to one `asm/policy/websocket-url` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyWebsocketUrlEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/websocket-url";
-  /** Protocol. Only a replacement of the object changes it. */
-  get protocol(): never;
-  set protocol(value: string);
-  /** Clears `protocol`. */
-  clearProtocol(): void;
-  /** WebSocket URL. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
-  /** Type. Default: `explicit`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
-  /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** Allowed. Default: `true`. Only a replacement of the object changes it. */
-  get isAllowed(): never;
-  set isAllowed(value: boolean);
-  /** Clears `is-allowed`. */
-  clearIsAllowed(): void;
-  /** Staging. */
-  get performStaging(): never;
-  set performStaging(value: boolean);
-  /** Clears `perform-staging`. */
-  clearPerformStaging(): void;
-  /** Check attack signatures. */
-  get attackSignaturesCheck(): never;
-  set attackSignaturesCheck(value: boolean);
-  /** Clears `attack-signatures-check`. */
-  clearAttackSignaturesCheck(): void;
-  /** Check the payload of messages. */
-  get checkPayload(): never;
-  set checkPayload(value: boolean);
-  /** Clears `check-payload`. */
-  clearCheckPayload(): void;
-  /** Allow plain text messages. Default: `true`. */
-  get allowTextMessage(): never;
-  set allowTextMessage(value: boolean);
-  /** Clears `allow-text-message`. */
-  clearAllowTextMessage(): void;
-  /** Allow JSON messages. */
-  get allowJsonMessage(): never;
-  set allowJsonMessage(value: boolean);
-  /** Clears `allow-json-message`. */
-  clearAllowJsonMessage(): void;
-  /** Allow binary messages. */
-  get allowBinaryMessage(): never;
-  set allowBinaryMessage(value: boolean);
-  /** Clears `allow-binary-message`. */
-  clearAllowBinaryMessage(): void;
-  /** Action on an extension that is not supported. */
-  get unsupportedExtensions(): never;
-  set unsupportedExtensions(value: string);
-  /** Clears `unsupported-extensions`. */
-  clearUnsupportedExtensions(): void;
-  /** Check the largest size of a message frame. */
-  get checkMessageFrameMaxSize(): never;
-  set checkMessageFrameMaxSize(value: boolean);
-  /** Clears `check-message-frame-max-size`. */
-  clearCheckMessageFrameMaxSize(): void;
-  /** Largest size of a message frame, in bytes. */
-  get messageFrameMaxSize(): never;
-  set messageFrameMaxSize(value: bigint | number);
-  /** Clears `message-frame-max-size`. */
-  clearMessageFrameMaxSize(): void;
-  /** Check the largest number of frames of a message. */
-  get checkMessageFrameMaxCount(): never;
-  set checkMessageFrameMaxCount(value: boolean);
-  /** Clears `check-message-frame-max-count`. */
-  clearCheckMessageFrameMaxCount(): void;
-  /** Largest number of frames of a message. */
-  get messageFrameMaxCount(): never;
-  set messageFrameMaxCount(value: bigint | number);
-  /** Clears `message-frame-max-count`. */
-  clearMessageFrameMaxCount(): void;
-  /** Check the largest size of a binary message. The service gives it only while allow-binary-message is true. */
-  get checkBinaryMessageMaxSize(): never;
-  set checkBinaryMessageMaxSize(value: boolean);
-  /** Clears `check-binary-message-max-size`. */
-  clearCheckBinaryMessageMaxSize(): void;
-  /** Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true. */
-  get binaryMessageMaxSize(): never;
-  set binaryMessageMaxSize(value: bigint | number);
-  /** Clears `binary-message-max-size`. */
-  clearBinaryMessageMaxSize(): void;
-  /** Wildcard matches a slash. Only a wildcard has it. */
-  get wildcardIncludesSlash(): never;
-  set wildcardIncludesSlash(value: boolean);
-  /** Clears `wildcard-includes-slash`. */
-  clearWildcardIncludesSlash(): void;
-  /** HTML5 cross-domain requests: enforcement. */
-  get corsEnforcementMode(): never;
-  set corsEnforcementMode(value: string);
-  /** Clears `cors-enforcement-mode`. */
-  clearCorsEnforcementMode(): void;
-  /** HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning. */
-  get corsAllowedOrigins(): never;
-  set corsAllowedOrigins(value: string);
-  /** Clears `cors-allowed-origins`. */
-  clearCorsAllowedOrigins(): void;
-  /** Check characters on this URL. Only a wildcard has it. */
-  get metacharsCheck(): never;
-  set metacharsCheck(value: boolean);
-  /** Clears `metachars-check`. */
-  clearMetacharsCheck(): void;
-  /** Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning. */
-  get metacharOverrides(): never;
-  set metacharOverrides(value: string);
-  /** Clears `metachar-overrides`. */
-  clearMetacharOverrides(): void;
-  /** JSON profile. */
-  get jsonProfile(): never;
-  set jsonProfile(value: string);
-  /** Clears `json-profile`. */
-  clearJsonProfile(): void;
-  /** Plain text profile. */
-  get plainTextProfile(): never;
-  set plainTextProfile(value: string);
-  /** Clears `plain-text-profile`. */
-  clearPlainTextProfile(): void;
-}
-
-/**
- * XML profile.
- *
- * Kind `asm/policy/xml-profile`. Access: manage.
- */
-export class PolicyXmlProfile extends $kinds.KindObject {
-  static readonly KIND: "asm/policy/xml-profile";
-  static readonly ACCESS: "manage";
-  /** Profile name. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-  /** Description. */
-  get description(): string | null;
-  /** Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too. */
-  get inspectSoapAttachments(): boolean | null;
-  /** Allow attachments in SOAP messages. */
-  get attachmentsInSoapMessages(): boolean | null;
-}
-
-/**
- * The changes to one `asm/policy/xml-profile` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class PolicyXmlProfileEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/policy/xml-profile";
-  /** Profile name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
-  /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too. */
-  get inspectSoapAttachments(): never;
-  set inspectSoapAttachments(value: boolean);
-  /** Clears `inspect-soap-attachments`. */
-  clearInspectSoapAttachments(): void;
-  /** Allow attachments in SOAP messages. */
-  get attachmentsInSoapMessages(): never;
-  set attachmentsInSoapMessages(value: boolean);
-  /** Clears `attachments-in-soap-messages`. */
-  clearAttachmentsInSoapMessages(): void;
+/** The changes to one `asm/policy/url` in a transaction. */
+export class PolicyUrlEdit extends $kinds.KindEdit<
+  "asm/policy/url",
+  PolicyUrlFields,
+  keyof PolicyUrlFields
+> {
+  static readonly KIND: "asm/policy/url";
 }
 
 /**
@@ -3594,7 +1600,9 @@ export class PolicyXmlProfileEdit extends $kinds.KindEdit {
  *
  * Kind `asm/predefined-policy`. Access: refer.
  */
-export class PredefinedPolicy extends $kinds.KindObject {
+export class PredefinedPolicy extends $kinds.KindObject<
+  "asm/predefined-policy"
+> {
   static readonly KIND: "asm/predefined-policy";
   static readonly ACCESS: "refer";
 }
@@ -3604,7 +1612,9 @@ export class PredefinedPolicy extends $kinds.KindObject {
  *
  * Kind `asm/refinements`. Access: refer.
  */
-export class Refinements extends $kinds.KindObject {
+export class Refinements extends $kinds.KindObject<
+  "asm/refinements"
+> {
   static readonly KIND: "asm/refinements";
   static readonly ACCESS: "refer";
 }
@@ -3614,7 +1624,9 @@ export class Refinements extends $kinds.KindObject {
  *
  * Kind `asm/response-code`. Access: refer.
  */
-export class ResponseCode extends $kinds.KindObject {
+export class ResponseCode extends $kinds.KindObject<
+  "asm/response-code"
+> {
   static readonly KIND: "asm/response-code";
   static readonly ACCESS: "refer";
 }
@@ -3624,7 +1636,9 @@ export class ResponseCode extends $kinds.KindObject {
  *
  * Kind `asm/response-codes`. Access: refer.
  */
-export class ResponseCodes extends $kinds.KindObject {
+export class ResponseCodes extends $kinds.KindObject<
+  "asm/response-codes"
+> {
   static readonly KIND: "asm/response-codes";
   static readonly ACCESS: "refer";
 }
@@ -3634,7 +1648,9 @@ export class ResponseCodes extends $kinds.KindObject {
  *
  * Kind `asm/saved-filters`. Access: refer.
  */
-export class SavedFilters extends $kinds.KindObject {
+export class SavedFilters extends $kinds.KindObject<
+  "asm/saved-filters"
+> {
   static readonly KIND: "asm/saved-filters";
   static readonly ACCESS: "refer";
 }
@@ -3644,7 +1660,9 @@ export class SavedFilters extends $kinds.KindObject {
  *
  * Kind `asm/sections`. Access: refer.
  */
-export class Sections extends $kinds.KindObject {
+export class Sections extends $kinds.KindObject<
+  "asm/sections"
+> {
   static readonly KIND: "asm/sections";
   static readonly ACCESS: "refer";
 }
@@ -3654,127 +1672,23 @@ export class Sections extends $kinds.KindObject {
  *
  * Kind `asm/server-technologies`. Access: refer.
  */
-export class ServerTechnologies extends $kinds.KindObject {
+export class ServerTechnologies extends $kinds.KindObject<
+  "asm/server-technologies"
+> {
   static readonly KIND: "asm/server-technologies";
   static readonly ACCESS: "refer";
 }
 
 /**
- * Signature set.
+ * asm/signature-sets.
  *
- * Kind `asm/signature-sets`. Access: manage.
+ * Kind `asm/signature-sets`. Access: refer.
  */
-export class SignatureSets extends $kinds.KindObject {
+export class SignatureSets extends $kinds.KindObject<
+  "asm/signature-sets"
+> {
   static readonly KIND: "asm/signature-sets";
-  static readonly ACCESS: "manage";
-  /** Name. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-  /** User-defined. The device sets it. */
-  get userDefined(): boolean | null;
-  /** Type. Default: `filter-based`. Only a replacement of the object changes it. */
-  get type(): string | null;
-  /** Default blocking actions: alarm. Default: `true`. */
-  get defaultAlarm(): boolean | null;
-  /** Default blocking actions: block. Default: `true`. */
-  get defaultBlock(): boolean | null;
-  /** Default blocking actions: learn. Default: `true`. */
-  get defaultLearn(): boolean | null;
-  /** Assign to policy by default. */
-  get assignToPolicyByDefault(): boolean | null;
-  /** Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning. */
-  get systems(): string | null;
-  /** Filter: apply to. */
-  get filterSignatureType(): string | null;
-  /** Filter: comparison of the risk. */
-  get filterRisk(): string | null;
-  /** Filter: risk. */
-  get filterRiskValue(): string | null;
-  /** Filter: comparison of the accuracy. */
-  get filterAccuracy(): string | null;
-  /** Filter: accuracy. */
-  get filterAccuracyValue(): string | null;
-  /** Filter: user-defined. */
-  get filterUserDefined(): string | null;
-  /** Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning. */
-  get signatures(): string | null;
-}
-
-/**
- * The changes to one `asm/signature-sets` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class SignatureSetsEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/signature-sets";
-  /** Name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
-  /** Type. Default: `filter-based`. Only a replacement of the object changes it. */
-  get type(): never;
-  set type(value: string);
-  /** Clears `type`. */
-  clearType(): void;
-  /** Default blocking actions: alarm. Default: `true`. */
-  get defaultAlarm(): never;
-  set defaultAlarm(value: boolean);
-  /** Clears `default-alarm`. */
-  clearDefaultAlarm(): void;
-  /** Default blocking actions: block. Default: `true`. */
-  get defaultBlock(): never;
-  set defaultBlock(value: boolean);
-  /** Clears `default-block`. */
-  clearDefaultBlock(): void;
-  /** Default blocking actions: learn. Default: `true`. */
-  get defaultLearn(): never;
-  set defaultLearn(value: boolean);
-  /** Clears `default-learn`. */
-  clearDefaultLearn(): void;
-  /** Assign to policy by default. */
-  get assignToPolicyByDefault(): never;
-  set assignToPolicyByDefault(value: boolean);
-  /** Clears `assign-to-policy-by-default`. */
-  clearAssignToPolicyByDefault(): void;
-  /** Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning. */
-  get systems(): never;
-  set systems(value: string);
-  /** Clears `systems`. */
-  clearSystems(): void;
-  /** Filter: apply to. */
-  get filterSignatureType(): never;
-  set filterSignatureType(value: string);
-  /** Clears `filter-signature-type`. */
-  clearFilterSignatureType(): void;
-  /** Filter: comparison of the risk. */
-  get filterRisk(): never;
-  set filterRisk(value: string);
-  /** Clears `filter-risk`. */
-  clearFilterRisk(): void;
-  /** Filter: risk. */
-  get filterRiskValue(): never;
-  set filterRiskValue(value: string);
-  /** Clears `filter-risk-value`. */
-  clearFilterRiskValue(): void;
-  /** Filter: comparison of the accuracy. */
-  get filterAccuracy(): never;
-  set filterAccuracy(value: string);
-  /** Clears `filter-accuracy`. */
-  clearFilterAccuracy(): void;
-  /** Filter: accuracy. */
-  get filterAccuracyValue(): never;
-  set filterAccuracyValue(value: string);
-  /** Clears `filter-accuracy-value`. */
-  clearFilterAccuracyValue(): void;
-  /** Filter: user-defined. */
-  get filterUserDefined(): never;
-  set filterUserDefined(value: string);
-  /** Clears `filter-user-defined`. */
-  clearFilterUserDefined(): void;
-  /** Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning. */
-  get signatures(): never;
-  set signatures(value: string);
-  /** Clears `signatures`. */
-  clearSignatures(): void;
+  static readonly ACCESS: "refer";
 }
 
 /**
@@ -3782,7 +1696,9 @@ export class SignatureSetsEdit extends $kinds.KindEdit {
  *
  * Kind `asm/signature-statuses`. Access: refer.
  */
-export class SignatureStatuses extends $kinds.KindObject {
+export class SignatureStatuses extends $kinds.KindObject<
+  "asm/signature-statuses"
+> {
   static readonly KIND: "asm/signature-statuses";
   static readonly ACCESS: "refer";
 }
@@ -3792,7 +1708,9 @@ export class SignatureStatuses extends $kinds.KindObject {
  *
  * Kind `asm/signature-system-groups`. Access: refer.
  */
-export class SignatureSystemGroups extends $kinds.KindObject {
+export class SignatureSystemGroups extends $kinds.KindObject<
+  "asm/signature-system-groups"
+> {
   static readonly KIND: "asm/signature-system-groups";
   static readonly ACCESS: "refer";
 }
@@ -3802,89 +1720,23 @@ export class SignatureSystemGroups extends $kinds.KindObject {
  *
  * Kind `asm/signature-systems`. Access: refer.
  */
-export class SignatureSystems extends $kinds.KindObject {
+export class SignatureSystems extends $kinds.KindObject<
+  "asm/signature-systems"
+> {
   static readonly KIND: "asm/signature-systems";
   static readonly ACCESS: "refer";
 }
 
 /**
- * Attack signature.
+ * asm/signatures.
  *
- * Kind `asm/signatures`. Access: manage.
+ * Kind `asm/signatures`. Access: refer.
  */
-export class Signatures extends $kinds.KindObject {
+export class Signatures extends $kinds.KindObject<
+  "asm/signatures"
+> {
   static readonly KIND: "asm/signatures";
-  static readonly ACCESS: "manage";
-  /** Name. Only a replacement of the object changes it. */
-  get nameValue(): string | null;
-  /** User-defined. The device sets it. */
-  get userDefined(): boolean | null;
-  /** Apply to. */
-  get signatureType(): string | null;
-  /** Attack type. */
-  get attackType(): string | null;
-  /** Systems. One system on each line. A space in a name is %20. The order has no meaning. */
-  get systems(): string | null;
-  /** Accuracy. */
-  get accuracy(): string | null;
-  /** Risk. */
-  get risk(): string | null;
-  /** Description. */
-  get description(): string | null;
-  /** Rule. */
-  get rule(): string | null;
-  /** Keywords of the rule. BIG-IP reads them from the rule. One keyword on each line: the comparison, the context, true to match the case, and the value. A space in a value is %20. The device sets it. */
-  get keywords(): string | null;
-  /** Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it. */
-  get tag(): string | null;
-}
-
-/**
- * The changes to one `asm/signatures` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class SignaturesEdit extends $kinds.KindEdit {
-  static readonly KIND: "asm/signatures";
-  /** Name. Only a replacement of the object changes it. */
-  get nameValue(): never;
-  set nameValue(value: string);
-  /** Clears `name`. */
-  clearName(): void;
-  /** Apply to. */
-  get signatureType(): never;
-  set signatureType(value: string);
-  /** Clears `signature-type`. */
-  clearSignatureType(): void;
-  /** Attack type. */
-  get attackType(): never;
-  set attackType(value: string);
-  /** Clears `attack-type`. */
-  clearAttackType(): void;
-  /** Systems. One system on each line. A space in a name is %20. The order has no meaning. */
-  get systems(): never;
-  set systems(value: string);
-  /** Clears `systems`. */
-  clearSystems(): void;
-  /** Accuracy. */
-  get accuracy(): never;
-  set accuracy(value: string);
-  /** Clears `accuracy`. */
-  clearAccuracy(): void;
-  /** Risk. */
-  get risk(): never;
-  set risk(value: string);
-  /** Clears `risk`. */
-  clearRisk(): void;
-  /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
-  /** Rule. */
-  get rule(): never;
-  set rule(value: string);
-  /** Clears `rule`. */
-  clearRule(): void;
+  static readonly ACCESS: "refer";
 }
 
 /**
@@ -3892,7 +1744,9 @@ export class SignaturesEdit extends $kinds.KindEdit {
  *
  * Kind `asm/sub-violations/evasions`. Access: refer.
  */
-export class SubViolationsEvasions extends $kinds.KindObject {
+export class SubViolationsEvasions extends $kinds.KindObject<
+  "asm/sub-violations/evasions"
+> {
   static readonly KIND: "asm/sub-violations/evasions";
   static readonly ACCESS: "refer";
 }
@@ -3902,7 +1756,9 @@ export class SubViolationsEvasions extends $kinds.KindObject {
  *
  * Kind `asm/sub-violations/http-protocols`. Access: refer.
  */
-export class SubViolationsHttpProtocols extends $kinds.KindObject {
+export class SubViolationsHttpProtocols extends $kinds.KindObject<
+  "asm/sub-violations/http-protocols"
+> {
   static readonly KIND: "asm/sub-violations/http-protocols";
   static readonly ACCESS: "refer";
 }
@@ -3912,7 +1768,9 @@ export class SubViolationsHttpProtocols extends $kinds.KindObject {
  *
  * Kind `asm/sub-violations/web-services-securities`. Access: refer.
  */
-export class SubViolationsWebServicesSecurities extends $kinds.KindObject {
+export class SubViolationsWebServicesSecurities extends $kinds.KindObject<
+  "asm/sub-violations/web-services-securities"
+> {
   static readonly KIND: "asm/sub-violations/web-services-securities";
   static readonly ACCESS: "refer";
 }
@@ -3922,7 +1780,9 @@ export class SubViolationsWebServicesSecurities extends $kinds.KindObject {
  *
  * Kind `asm/tags`. Access: refer.
  */
-export class Tags extends $kinds.KindObject {
+export class Tags extends $kinds.KindObject<
+  "asm/tags"
+> {
   static readonly KIND: "asm/tags";
   static readonly ACCESS: "refer";
 }
@@ -3932,7 +1792,9 @@ export class Tags extends $kinds.KindObject {
  *
  * Kind `asm/tasks/api-protection-profile-config`. Access: refer.
  */
-export class TasksApiProtectionProfileConfig extends $kinds.KindObject {
+export class TasksApiProtectionProfileConfig extends $kinds.KindObject<
+  "asm/tasks/api-protection-profile-config"
+> {
   static readonly KIND: "asm/tasks/api-protection-profile-config";
   static readonly ACCESS: "refer";
 }
@@ -3942,7 +1804,9 @@ export class TasksApiProtectionProfileConfig extends $kinds.KindObject {
  *
  * Kind `asm/tasks/apply-policy`. Access: refer.
  */
-export class TasksApplyPolicy extends $kinds.KindObject {
+export class TasksApplyPolicy extends $kinds.KindObject<
+  "asm/tasks/apply-policy"
+> {
   static readonly KIND: "asm/tasks/apply-policy";
   static readonly ACCESS: "refer";
 }
@@ -3952,7 +1816,9 @@ export class TasksApplyPolicy extends $kinds.KindObject {
  *
  * Kind `asm/tasks/apply-server-technologies`. Access: refer.
  */
-export class TasksApplyServerTechnologies extends $kinds.KindObject {
+export class TasksApplyServerTechnologies extends $kinds.KindObject<
+  "asm/tasks/apply-server-technologies"
+> {
   static readonly KIND: "asm/tasks/apply-server-technologies";
   static readonly ACCESS: "refer";
 }
@@ -3962,7 +1828,9 @@ export class TasksApplyServerTechnologies extends $kinds.KindObject {
  *
  * Kind `asm/tasks/associate-idl-files-to-graphql-profile`. Access: refer.
  */
-export class TasksAssociateIdlFilesToGraphqlProfile extends $kinds.KindObject {
+export class TasksAssociateIdlFilesToGraphqlProfile extends $kinds.KindObject<
+  "asm/tasks/associate-idl-files-to-graphql-profile"
+> {
   static readonly KIND: "asm/tasks/associate-idl-files-to-graphql-profile";
   static readonly ACCESS: "refer";
 }
@@ -3973,7 +1841,9 @@ export class TasksAssociateIdlFilesToGraphqlProfile extends $kinds.KindObject {
  * Kind `asm/tasks/associate-json-validation-files-to-json-profile`. Access: refer.
  */
 export class TasksAssociateJsonValidationFilesToJsonProfile
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "asm/tasks/associate-json-validation-files-to-json-profile"
+  > {
   static readonly KIND:
     "asm/tasks/associate-json-validation-files-to-json-profile";
   static readonly ACCESS: "refer";
@@ -3985,7 +1855,9 @@ export class TasksAssociateJsonValidationFilesToJsonProfile
  * Kind `asm/tasks/associate-xml-validation-files-to-xml-profile`. Access: refer.
  */
 export class TasksAssociateXmlValidationFilesToXmlProfile
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "asm/tasks/associate-xml-validation-files-to-xml-profile"
+  > {
   static readonly KIND:
     "asm/tasks/associate-xml-validation-files-to-xml-profile";
   static readonly ACCESS: "refer";
@@ -3996,7 +1868,9 @@ export class TasksAssociateXmlValidationFilesToXmlProfile
  *
  * Kind `asm/tasks/bulk`. Access: refer.
  */
-export class TasksBulk extends $kinds.KindObject {
+export class TasksBulk extends $kinds.KindObject<
+  "asm/tasks/bulk"
+> {
   static readonly KIND: "asm/tasks/bulk";
   static readonly ACCESS: "refer";
 }
@@ -4006,7 +1880,9 @@ export class TasksBulk extends $kinds.KindObject {
  *
  * Kind `asm/tasks/check-signatures`. Access: refer.
  */
-export class TasksCheckSignatures extends $kinds.KindObject {
+export class TasksCheckSignatures extends $kinds.KindObject<
+  "asm/tasks/check-signatures"
+> {
   static readonly KIND: "asm/tasks/check-signatures";
   static readonly ACCESS: "refer";
 }
@@ -4016,7 +1892,9 @@ export class TasksCheckSignatures extends $kinds.KindObject {
  *
  * Kind `asm/tasks/check-threat-campaigns`. Access: refer.
  */
-export class TasksCheckThreatCampaigns extends $kinds.KindObject {
+export class TasksCheckThreatCampaigns extends $kinds.KindObject<
+  "asm/tasks/check-threat-campaigns"
+> {
   static readonly KIND: "asm/tasks/check-threat-campaigns";
   static readonly ACCESS: "refer";
 }
@@ -4026,7 +1904,9 @@ export class TasksCheckThreatCampaigns extends $kinds.KindObject {
  *
  * Kind `asm/tasks/export-data-protection`. Access: refer.
  */
-export class TasksExportDataProtection extends $kinds.KindObject {
+export class TasksExportDataProtection extends $kinds.KindObject<
+  "asm/tasks/export-data-protection"
+> {
   static readonly KIND: "asm/tasks/export-data-protection";
   static readonly ACCESS: "refer";
 }
@@ -4036,7 +1916,9 @@ export class TasksExportDataProtection extends $kinds.KindObject {
  *
  * Kind `asm/tasks/export-policy`. Access: refer.
  */
-export class TasksExportPolicy extends $kinds.KindObject {
+export class TasksExportPolicy extends $kinds.KindObject<
+  "asm/tasks/export-policy"
+> {
   static readonly KIND: "asm/tasks/export-policy";
   static readonly ACCESS: "refer";
 }
@@ -4046,7 +1928,9 @@ export class TasksExportPolicy extends $kinds.KindObject {
  *
  * Kind `asm/tasks/export-policy-template`. Access: refer.
  */
-export class TasksExportPolicyTemplate extends $kinds.KindObject {
+export class TasksExportPolicyTemplate extends $kinds.KindObject<
+  "asm/tasks/export-policy-template"
+> {
   static readonly KIND: "asm/tasks/export-policy-template";
   static readonly ACCESS: "refer";
 }
@@ -4056,7 +1940,9 @@ export class TasksExportPolicyTemplate extends $kinds.KindObject {
  *
  * Kind `asm/tasks/export-requests`. Access: refer.
  */
-export class TasksExportRequests extends $kinds.KindObject {
+export class TasksExportRequests extends $kinds.KindObject<
+  "asm/tasks/export-requests"
+> {
   static readonly KIND: "asm/tasks/export-requests";
   static readonly ACCESS: "refer";
 }
@@ -4066,7 +1952,9 @@ export class TasksExportRequests extends $kinds.KindObject {
  *
  * Kind `asm/tasks/export-signatures`. Access: refer.
  */
-export class TasksExportSignatures extends $kinds.KindObject {
+export class TasksExportSignatures extends $kinds.KindObject<
+  "asm/tasks/export-signatures"
+> {
   static readonly KIND: "asm/tasks/export-signatures";
   static readonly ACCESS: "refer";
 }
@@ -4076,7 +1964,9 @@ export class TasksExportSignatures extends $kinds.KindObject {
  *
  * Kind `asm/tasks/export-suggestions`. Access: refer.
  */
-export class TasksExportSuggestions extends $kinds.KindObject {
+export class TasksExportSuggestions extends $kinds.KindObject<
+  "asm/tasks/export-suggestions"
+> {
   static readonly KIND: "asm/tasks/export-suggestions";
   static readonly ACCESS: "refer";
 }
@@ -4086,7 +1976,9 @@ export class TasksExportSuggestions extends $kinds.KindObject {
  *
  * Kind `asm/tasks/export-to-file`. Access: refer.
  */
-export class TasksExportToFile extends $kinds.KindObject {
+export class TasksExportToFile extends $kinds.KindObject<
+  "asm/tasks/export-to-file"
+> {
   static readonly KIND: "asm/tasks/export-to-file";
   static readonly ACCESS: "refer";
 }
@@ -4097,7 +1989,9 @@ export class TasksExportToFile extends $kinds.KindObject {
  * Kind `asm/tasks/get-vulnerability-assessment-subscriptions`. Access: refer.
  */
 export class TasksGetVulnerabilityAssessmentSubscriptions
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "asm/tasks/get-vulnerability-assessment-subscriptions"
+  > {
   static readonly KIND: "asm/tasks/get-vulnerability-assessment-subscriptions";
   static readonly ACCESS: "refer";
 }
@@ -4107,7 +2001,9 @@ export class TasksGetVulnerabilityAssessmentSubscriptions
  *
  * Kind `asm/tasks/import-certificate`. Access: refer.
  */
-export class TasksImportCertificate extends $kinds.KindObject {
+export class TasksImportCertificate extends $kinds.KindObject<
+  "asm/tasks/import-certificate"
+> {
   static readonly KIND: "asm/tasks/import-certificate";
   static readonly ACCESS: "refer";
 }
@@ -4117,7 +2013,9 @@ export class TasksImportCertificate extends $kinds.KindObject {
  *
  * Kind `asm/tasks/import-data-protection`. Access: refer.
  */
-export class TasksImportDataProtection extends $kinds.KindObject {
+export class TasksImportDataProtection extends $kinds.KindObject<
+  "asm/tasks/import-data-protection"
+> {
   static readonly KIND: "asm/tasks/import-data-protection";
   static readonly ACCESS: "refer";
 }
@@ -4127,7 +2025,9 @@ export class TasksImportDataProtection extends $kinds.KindObject {
  *
  * Kind `asm/tasks/import-open-api`. Access: refer.
  */
-export class TasksImportOpenApi extends $kinds.KindObject {
+export class TasksImportOpenApi extends $kinds.KindObject<
+  "asm/tasks/import-open-api"
+> {
   static readonly KIND: "asm/tasks/import-open-api";
   static readonly ACCESS: "refer";
 }
@@ -4137,7 +2037,9 @@ export class TasksImportOpenApi extends $kinds.KindObject {
  *
  * Kind `asm/tasks/import-policy`. Access: refer.
  */
-export class TasksImportPolicy extends $kinds.KindObject {
+export class TasksImportPolicy extends $kinds.KindObject<
+  "asm/tasks/import-policy"
+> {
   static readonly KIND: "asm/tasks/import-policy";
   static readonly ACCESS: "refer";
 }
@@ -4147,7 +2049,9 @@ export class TasksImportPolicy extends $kinds.KindObject {
  *
  * Kind `asm/tasks/import-policy-template`. Access: refer.
  */
-export class TasksImportPolicyTemplate extends $kinds.KindObject {
+export class TasksImportPolicyTemplate extends $kinds.KindObject<
+  "asm/tasks/import-policy-template"
+> {
   static readonly KIND: "asm/tasks/import-policy-template";
   static readonly ACCESS: "refer";
 }
@@ -4157,7 +2061,9 @@ export class TasksImportPolicyTemplate extends $kinds.KindObject {
  *
  * Kind `asm/tasks/import-vulnerabilities`. Access: refer.
  */
-export class TasksImportVulnerabilities extends $kinds.KindObject {
+export class TasksImportVulnerabilities extends $kinds.KindObject<
+  "asm/tasks/import-vulnerabilities"
+> {
   static readonly KIND: "asm/tasks/import-vulnerabilities";
   static readonly ACCESS: "refer";
 }
@@ -4167,7 +2073,9 @@ export class TasksImportVulnerabilities extends $kinds.KindObject {
  *
  * Kind `asm/tasks/initiate-vulnerability-assessment`. Access: refer.
  */
-export class TasksInitiateVulnerabilityAssessment extends $kinds.KindObject {
+export class TasksInitiateVulnerabilityAssessment extends $kinds.KindObject<
+  "asm/tasks/initiate-vulnerability-assessment"
+> {
   static readonly KIND: "asm/tasks/initiate-vulnerability-assessment";
   static readonly ACCESS: "refer";
 }
@@ -4177,7 +2085,9 @@ export class TasksInitiateVulnerabilityAssessment extends $kinds.KindObject {
  *
  * Kind `asm/tasks/policy-diff`. Access: refer.
  */
-export class TasksPolicyDiff extends $kinds.KindObject {
+export class TasksPolicyDiff extends $kinds.KindObject<
+  "asm/tasks/policy-diff"
+> {
   static readonly KIND: "asm/tasks/policy-diff";
   static readonly ACCESS: "refer";
 }
@@ -4187,7 +2097,9 @@ export class TasksPolicyDiff extends $kinds.KindObject {
  *
  * Kind `asm/tasks/policy-merge`. Access: refer.
  */
-export class TasksPolicyMerge extends $kinds.KindObject {
+export class TasksPolicyMerge extends $kinds.KindObject<
+  "asm/tasks/policy-merge"
+> {
   static readonly KIND: "asm/tasks/policy-merge";
   static readonly ACCESS: "refer";
 }
@@ -4197,7 +2109,9 @@ export class TasksPolicyMerge extends $kinds.KindObject {
  *
  * Kind `asm/tasks/resolve-vulnerabilities`. Access: refer.
  */
-export class TasksResolveVulnerabilities extends $kinds.KindObject {
+export class TasksResolveVulnerabilities extends $kinds.KindObject<
+  "asm/tasks/resolve-vulnerabilities"
+> {
   static readonly KIND: "asm/tasks/resolve-vulnerabilities";
   static readonly ACCESS: "refer";
 }
@@ -4207,7 +2121,9 @@ export class TasksResolveVulnerabilities extends $kinds.KindObject {
  *
  * Kind `asm/tasks/terminate-vulnerability-assessment`. Access: refer.
  */
-export class TasksTerminateVulnerabilityAssessment extends $kinds.KindObject {
+export class TasksTerminateVulnerabilityAssessment extends $kinds.KindObject<
+  "asm/tasks/terminate-vulnerability-assessment"
+> {
   static readonly KIND: "asm/tasks/terminate-vulnerability-assessment";
   static readonly ACCESS: "refer";
 }
@@ -4217,7 +2133,9 @@ export class TasksTerminateVulnerabilityAssessment extends $kinds.KindObject {
  *
  * Kind `asm/tasks/update-enforcer`. Access: refer.
  */
-export class TasksUpdateEnforcer extends $kinds.KindObject {
+export class TasksUpdateEnforcer extends $kinds.KindObject<
+  "asm/tasks/update-enforcer"
+> {
   static readonly KIND: "asm/tasks/update-enforcer";
   static readonly ACCESS: "refer";
 }
@@ -4227,7 +2145,9 @@ export class TasksUpdateEnforcer extends $kinds.KindObject {
  *
  * Kind `asm/tasks/update-signatures`. Access: refer.
  */
-export class TasksUpdateSignatures extends $kinds.KindObject {
+export class TasksUpdateSignatures extends $kinds.KindObject<
+  "asm/tasks/update-signatures"
+> {
   static readonly KIND: "asm/tasks/update-signatures";
   static readonly ACCESS: "refer";
 }
@@ -4237,7 +2157,9 @@ export class TasksUpdateSignatures extends $kinds.KindObject {
  *
  * Kind `asm/tasks/update-threat-campaigns`. Access: refer.
  */
-export class TasksUpdateThreatCampaigns extends $kinds.KindObject {
+export class TasksUpdateThreatCampaigns extends $kinds.KindObject<
+  "asm/tasks/update-threat-campaigns"
+> {
   static readonly KIND: "asm/tasks/update-threat-campaigns";
   static readonly ACCESS: "refer";
 }
@@ -4247,7 +2169,9 @@ export class TasksUpdateThreatCampaigns extends $kinds.KindObject {
  *
  * Kind `asm/threat-campaign-statuses`. Access: refer.
  */
-export class ThreatCampaignStatuses extends $kinds.KindObject {
+export class ThreatCampaignStatuses extends $kinds.KindObject<
+  "asm/threat-campaign-statuses"
+> {
   static readonly KIND: "asm/threat-campaign-statuses";
   static readonly ACCESS: "refer";
 }
@@ -4257,7 +2181,9 @@ export class ThreatCampaignStatuses extends $kinds.KindObject {
  *
  * Kind `asm/threat-campaigns`. Access: refer.
  */
-export class ThreatCampaigns extends $kinds.KindObject {
+export class ThreatCampaigns extends $kinds.KindObject<
+  "asm/threat-campaigns"
+> {
   static readonly KIND: "asm/threat-campaigns";
   static readonly ACCESS: "refer";
 }
@@ -4267,7 +2193,9 @@ export class ThreatCampaigns extends $kinds.KindObject {
  *
  * Kind `asm/violations`. Access: refer.
  */
-export class Violations extends $kinds.KindObject {
+export class Violations extends $kinds.KindObject<
+  "asm/violations"
+> {
   static readonly KIND: "asm/violations";
   static readonly ACCESS: "refer";
 }
@@ -4277,7 +2205,9 @@ export class Violations extends $kinds.KindObject {
  *
  * Kind `asm/virtual-server-profiles`. Access: refer.
  */
-export class VirtualServerProfiles extends $kinds.KindObject {
+export class VirtualServerProfiles extends $kinds.KindObject<
+  "asm/virtual-server-profiles"
+> {
   static readonly KIND: "asm/virtual-server-profiles";
   static readonly ACCESS: "refer";
 }
@@ -4287,7 +2217,9 @@ export class VirtualServerProfiles extends $kinds.KindObject {
  *
  * Kind `asm/webapp-language`. Access: refer.
  */
-export class WebappLanguage extends $kinds.KindObject {
+export class WebappLanguage extends $kinds.KindObject<
+  "asm/webapp-language"
+> {
   static readonly KIND: "asm/webapp-language";
   static readonly ACCESS: "refer";
 }

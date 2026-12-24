@@ -183,6 +183,14 @@ module BigIP
         ACCESS: String
       end
 
+      # asm/policies/access-profiles.
+      #
+      # Kind <tt>asm/policies/access-profiles</tt>. Access: refer.
+      class PoliciesAccessProfiles < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
       # asm/policies/action-items.
       #
       # Kind <tt>asm/policies/action-items</tt>. Access: refer.
@@ -231,6 +239,14 @@ module BigIP
         ACCESS: String
       end
 
+      # asm/policies/brute-force-attack-preventions.
+      #
+      # Kind <tt>asm/policies/brute-force-attack-preventions</tt>. Access: refer.
+      class PoliciesBruteForceAttackPreventions < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
       # asm/policies/character-sets.
       #
       # Kind <tt>asm/policies/character-sets</tt>. Access: refer.
@@ -247,6 +263,22 @@ module BigIP
         ACCESS: String
       end
 
+      # asm/policies/csrf-urls.
+      #
+      # Kind <tt>asm/policies/csrf-urls</tt>. Access: refer.
+      class PoliciesCsrfUrls < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/deception-response-pages.
+      #
+      # Kind <tt>asm/policies/deception-response-pages</tt>. Access: refer.
+      class PoliciesDeceptionResponsePages < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
       # asm/policies/disabled-action-items.
       #
       # Kind <tt>asm/policies/disabled-action-items</tt>. Access: refer.
@@ -255,10 +287,26 @@ module BigIP
         ACCESS: String
       end
 
+      # asm/policies/disallowed-geolocations.
+      #
+      # Kind <tt>asm/policies/disallowed-geolocations</tt>. Access: refer.
+      class PoliciesDisallowedGeolocations < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
       # asm/policies/extractions.
       #
       # Kind <tt>asm/policies/extractions</tt>. Access: refer.
       class PoliciesExtractions < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/flows.
+      #
+      # Kind <tt>asm/policies/flows</tt>. Access: refer.
+      class PoliciesFlows < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -311,6 +359,30 @@ module BigIP
         ACCESS: String
       end
 
+      # asm/policies/login-pages.
+      #
+      # Kind <tt>asm/policies/login-pages</tt>. Access: refer.
+      class PoliciesLoginPages < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/microservices.
+      #
+      # Kind <tt>asm/policies/microservices</tt>. Access: refer.
+      class PoliciesMicroservices < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/navigation-parameters.
+      #
+      # Kind <tt>asm/policies/navigation-parameters</tt>. Access: refer.
+      class PoliciesNavigationParameters < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
       # asm/policies/open-api-files.
       #
       # Kind <tt>asm/policies/open-api-files</tt>. Access: refer.
@@ -327,10 +399,42 @@ module BigIP
         ACCESS: String
       end
 
+      # asm/policies/redirection-protection-domains.
+      #
+      # Kind <tt>asm/policies/redirection-protection-domains</tt>. Access: refer.
+      class PoliciesRedirectionProtectionDomains < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/response-pages.
+      #
+      # Kind <tt>asm/policies/response-pages</tt>. Access: refer.
+      class PoliciesResponsePages < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/sections.
+      #
+      # Kind <tt>asm/policies/sections</tt>. Access: refer.
+      class PoliciesSections < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
       # asm/policies/sensitive-parameters.
       #
       # Kind <tt>asm/policies/sensitive-parameters</tt>. Access: refer.
       class PoliciesSensitiveParameters < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/server-technologies.
+      #
+      # Kind <tt>asm/policies/server-technologies</tt>. Access: refer.
+      class PoliciesServerTechnologies < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -355,6 +459,14 @@ module BigIP
       #
       # Kind <tt>asm/policies/signatures</tt>. Access: refer.
       class PoliciesSignatures < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/ssrf-hosts.
+      #
+      # Kind <tt>asm/policies/ssrf-hosts</tt>. Access: refer.
+      class PoliciesSsrfHosts < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -395,6 +507,38 @@ module BigIP
       #
       # Kind <tt>asm/policies/vulnerability-assessment/scanner-sync-statuses</tt>. Access: refer.
       class PoliciesVulnerabilityAssessmentScannerSyncStatuses < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/webhooks.
+      #
+      # Kind <tt>asm/policies/webhooks</tt>. Access: refer.
+      class PoliciesWebhooks < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/websocket-urls.
+      #
+      # Kind <tt>asm/policies/websocket-urls</tt>. Access: refer.
+      class PoliciesWebsocketUrls < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/whitelist-ips.
+      #
+      # Kind <tt>asm/policies/whitelist-ips</tt>. Access: refer.
+      class PoliciesWhitelistIps < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+      end
+
+      # asm/policies/xml-profiles.
+      #
+      # Kind <tt>asm/policies/xml-profiles</tt>. Access: refer.
+      class PoliciesXmlProfiles < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
@@ -483,57 +627,6 @@ module BigIP
         # Learning mode.
         def learning_mode: () -> String?
 
-        # Allowed response status codes. One code on each line. The order has no meaning.
-        def allowed_response_codes: () -> String?
-
-        # Custom XFF headers. One header on each line. The order has no meaning.
-        def custom_xff_headers: () -> String?
-
-        # Dynamic session ID in the URL.
-        def use_dynamic_session_id_in_url: () -> bool?
-
-        # Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
-        def dynamic_session_id_in_url: () -> String?
-
-        # Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
-        def dynamic_session_id_description: () -> String?
-
-        # Automatic apply: frequency.
-        def auto_apply_frequency: () -> String?
-
-        # Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
-        def auto_apply_on_all_days: () -> bool?
-
-        # Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_mondays: () -> bool?
-
-        # Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_tuesdays: () -> bool?
-
-        # Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_wednesdays: () -> bool?
-
-        # Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_thursdays: () -> bool?
-
-        # Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_fridays: () -> bool?
-
-        # Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_saturdays: () -> bool?
-
-        # Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_sundays: () -> bool?
-
-        # Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
-        def auto_apply_at_all_times: () -> bool?
-
-        # Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
-        def auto_apply_start_time: () -> String?
-
-        # Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
-        def auto_apply_end_time: () -> String?
-
         # Minimum accuracy of signatures that are added automatically.
         def minimum_accuracy_for_auto_added_signatures: () -> String?
 
@@ -570,21 +663,6 @@ module BigIP
         # Data guard: last digits of a social security number to show.
         def data_guard_last_ssn_digits_to_expose: () -> Integer?
 
-        # Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does.
-        def data_guard_enforcement_urls: () -> String?
-
-        # Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true.
-        def data_guard_custom_pattern_list: () -> String?
-
-        # Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
-        def data_guard_first_custom_characters_to_expose: () -> Integer?
-
-        # Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
-        def data_guard_last_custom_characters_to_expose: () -> Integer?
-
-        # Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true.
-        def data_guard_exception_pattern_list: () -> String?
-
         # CSRF protection.
         def csrf_protection_enabled: () -> bool?
 
@@ -593,39 +671,6 @@ module BigIP
 
         # CSRF protection for HTTPS only.
         def csrf_ssl_only: () -> bool?
-
-        # Login enforcement: URLs that need a login. One URL on each line.
-        def login_enforcement_authenticated_urls: () -> String?
-
-        # Login enforcement: expiration time, in seconds.
-        def login_enforcement_expiration_time: () -> Integer?
-
-        # Data Guard: file formats. The name of one format on each line. The order has no meaning.
-        def data_guard_file_content_formats: () -> String?
-
-        # Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning.
-        def logout_urls: () -> String?
-
-        # IP address intelligence. Default: <tt>false</tt>.
-        def ip_intelligence: () -> bool?
-
-        # IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning.
-        def ip_intelligence_categories: () -> String?
-
-        # Redirection protection. Default: <tt>false</tt>.
-        def redirection_protection: () -> bool?
-
-        # Deception response pages by attack type.
-        def deception_by_attack_type: () -> bool?
-
-        # Custom deception response pages.
-        def deception_custom_responses: () -> bool?
-
-        # Server technology of the deception response pages.
-        def deception_server_technology: () -> String?
-
-        # Status codes of the deception response pages. One code on each line. The order has no meaning.
-        def deception_status_codes: () -> String?
 
         # URLs.
         def urls: () -> Hash[String, ::BigIP::Model::Asm::PolicyUrl]
@@ -650,66 +695,6 @@ module BigIP
 
         # Host names.
         def host_names: () -> Hash[String, ::BigIP::Model::Asm::PolicyHostName]
-
-        # Disallowed geolocations. Each country that is not here is allowed.
-        def disallowed_geolocations: () -> Hash[String, ::BigIP::Model::Asm::PolicyDisallowedGeolocation]
-
-        # Server technologies.
-        def server_technologies: () -> Hash[String, ::BigIP::Model::Asm::PolicyServerTechnology]
-
-        # XML profiles.
-        def xml_profiles: () -> Hash[String, ::BigIP::Model::Asm::PolicyXmlProfile]
-
-        # WebSocket URLs.
-        def websocket_urls: () -> Hash[String, ::BigIP::Model::Asm::PolicyWebsocketUrl]
-
-        # Login pages.
-        def login_pages: () -> Hash[String, ::BigIP::Model::Asm::PolicyLoginPage]
-
-        # Brute force protection.
-        def brute_force_protections: () -> Hash[String, ::BigIP::Model::Asm::PolicyBruteForce]
-
-        # Navigation parameters.
-        def navigation_parameters: () -> Hash[String, ::BigIP::Model::Asm::PolicyNavigationParameter]
-
-        # Flows.
-        def flows: () -> Hash[String, ::BigIP::Model::Asm::PolicyFlow]
-
-        # Parameters of a URL.
-        def url_parameters: () -> Hash[String, ::BigIP::Model::Asm::PolicyUrlParameter]
-
-        # Parameters of a flow.
-        def flow_parameters: () -> Hash[String, ::BigIP::Model::Asm::PolicyFlowParameter]
-
-        # Access profiles.
-        def access_profiles: () -> Hash[String, ::BigIP::Model::Asm::PolicyAccessProfile]
-
-        # IP address exceptions.
-        def ip_exceptions: () -> Hash[String, ::BigIP::Model::Asm::PolicyIpException]
-
-        # Redirection domains.
-        def redirection_domains: () -> Hash[String, ::BigIP::Model::Asm::PolicyRedirectionDomain]
-
-        # CSRF URLs.
-        def csrf_urls: () -> Hash[String, ::BigIP::Model::Asm::PolicyCsrfUrl]
-
-        # SSRF hosts.
-        def ssrf_hosts: () -> Hash[String, ::BigIP::Model::Asm::PolicySsrfHost]
-
-        # Webhooks.
-        def webhooks: () -> Hash[String, ::BigIP::Model::Asm::PolicyWebhook]
-
-        # Response pages.
-        def response_pages: () -> Hash[String, ::BigIP::Model::Asm::PolicyResponsePage]
-
-        # Deception response pages.
-        def deception_response_pages: () -> Hash[String, ::BigIP::Model::Asm::PolicyDeceptionResponsePage]
-
-        # Microservices.
-        def microservices: () -> Hash[String, ::BigIP::Model::Asm::PolicyMicroservice]
-
-        # Inheritance of the sections.
-        def sections: () -> Hash[String, ::BigIP::Model::Asm::PolicySection]
       end
 
       # The changes to one <tt>asm/policy</tt> in a transaction. Assign a field to set it, and call its
@@ -822,91 +807,6 @@ module BigIP
         # Clears <tt>learning-mode</tt>.
         def clear_learning_mode: () -> self
 
-        # Allowed response status codes. One code on each line. The order has no meaning.
-        def allowed_response_codes=: (String value) -> String
-        # Clears <tt>allowed-response-codes</tt>.
-        def clear_allowed_response_codes: () -> self
-
-        # Custom XFF headers. One header on each line. The order has no meaning.
-        def custom_xff_headers=: (String value) -> String
-        # Clears <tt>custom-xff-headers</tt>.
-        def clear_custom_xff_headers: () -> self
-
-        # Dynamic session ID in the URL.
-        def use_dynamic_session_id_in_url=: (bool value) -> bool
-        # Clears <tt>use-dynamic-session-id-in-url</tt>.
-        def clear_use_dynamic_session_id_in_url: () -> self
-
-        # Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
-        def dynamic_session_id_in_url=: (String value) -> String
-        # Clears <tt>dynamic-session-id-in-url</tt>.
-        def clear_dynamic_session_id_in_url: () -> self
-
-        # Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
-        def dynamic_session_id_description=: (String value) -> String
-        # Clears <tt>dynamic-session-id-description</tt>.
-        def clear_dynamic_session_id_description: () -> self
-
-        # Automatic apply: frequency.
-        def auto_apply_frequency=: (String value) -> String
-        # Clears <tt>auto-apply-frequency</tt>.
-        def clear_auto_apply_frequency: () -> self
-
-        # Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
-        def auto_apply_on_all_days=: (bool value) -> bool
-        # Clears <tt>auto-apply-on-all-days</tt>.
-        def clear_auto_apply_on_all_days: () -> self
-
-        # Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_mondays=: (bool value) -> bool
-        # Clears <tt>auto-apply-on-mondays</tt>.
-        def clear_auto_apply_on_mondays: () -> self
-
-        # Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_tuesdays=: (bool value) -> bool
-        # Clears <tt>auto-apply-on-tuesdays</tt>.
-        def clear_auto_apply_on_tuesdays: () -> self
-
-        # Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_wednesdays=: (bool value) -> bool
-        # Clears <tt>auto-apply-on-wednesdays</tt>.
-        def clear_auto_apply_on_wednesdays: () -> self
-
-        # Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_thursdays=: (bool value) -> bool
-        # Clears <tt>auto-apply-on-thursdays</tt>.
-        def clear_auto_apply_on_thursdays: () -> self
-
-        # Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_fridays=: (bool value) -> bool
-        # Clears <tt>auto-apply-on-fridays</tt>.
-        def clear_auto_apply_on_fridays: () -> self
-
-        # Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_saturdays=: (bool value) -> bool
-        # Clears <tt>auto-apply-on-saturdays</tt>.
-        def clear_auto_apply_on_saturdays: () -> self
-
-        # Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
-        def auto_apply_on_sundays=: (bool value) -> bool
-        # Clears <tt>auto-apply-on-sundays</tt>.
-        def clear_auto_apply_on_sundays: () -> self
-
-        # Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
-        def auto_apply_at_all_times=: (bool value) -> bool
-        # Clears <tt>auto-apply-at-all-times</tt>.
-        def clear_auto_apply_at_all_times: () -> self
-
-        # Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
-        def auto_apply_start_time=: (String value) -> String
-        # Clears <tt>auto-apply-start-time</tt>.
-        def clear_auto_apply_start_time: () -> self
-
-        # Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
-        def auto_apply_end_time=: (String value) -> String
-        # Clears <tt>auto-apply-end-time</tt>.
-        def clear_auto_apply_end_time: () -> self
-
         # Minimum accuracy of signatures that are added automatically.
         def minimum_accuracy_for_auto_added_signatures=: (String value) -> String
         # Clears <tt>minimum-accuracy-for-auto-added-signatures</tt>.
@@ -967,31 +867,6 @@ module BigIP
         # Clears <tt>data-guard-last-ssn-digits-to-expose</tt>.
         def clear_data_guard_last_ssn_digits_to_expose: () -> self
 
-        # Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does.
-        def data_guard_enforcement_urls=: (String value) -> String
-        # Clears <tt>data-guard-enforcement-urls</tt>.
-        def clear_data_guard_enforcement_urls: () -> self
-
-        # Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true.
-        def data_guard_custom_pattern_list=: (String value) -> String
-        # Clears <tt>data-guard-custom-pattern-list</tt>.
-        def clear_data_guard_custom_pattern_list: () -> self
-
-        # Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
-        def data_guard_first_custom_characters_to_expose=: (Integer value) -> Integer
-        # Clears <tt>data-guard-first-custom-characters-to-expose</tt>.
-        def clear_data_guard_first_custom_characters_to_expose: () -> self
-
-        # Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
-        def data_guard_last_custom_characters_to_expose=: (Integer value) -> Integer
-        # Clears <tt>data-guard-last-custom-characters-to-expose</tt>.
-        def clear_data_guard_last_custom_characters_to_expose: () -> self
-
-        # Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true.
-        def data_guard_exception_pattern_list=: (String value) -> String
-        # Clears <tt>data-guard-exception-pattern-list</tt>.
-        def clear_data_guard_exception_pattern_list: () -> self
-
         # CSRF protection.
         def csrf_protection_enabled=: (bool value) -> bool
         # Clears <tt>csrf-protection-enabled</tt>.
@@ -1006,61 +881,6 @@ module BigIP
         def csrf_ssl_only=: (bool value) -> bool
         # Clears <tt>csrf-ssl-only</tt>.
         def clear_csrf_ssl_only: () -> self
-
-        # Login enforcement: URLs that need a login. One URL on each line.
-        def login_enforcement_authenticated_urls=: (String value) -> String
-        # Clears <tt>login-enforcement-authenticated-urls</tt>.
-        def clear_login_enforcement_authenticated_urls: () -> self
-
-        # Login enforcement: expiration time, in seconds.
-        def login_enforcement_expiration_time=: (Integer value) -> Integer
-        # Clears <tt>login-enforcement-expiration-time</tt>.
-        def clear_login_enforcement_expiration_time: () -> self
-
-        # Data Guard: file formats. The name of one format on each line. The order has no meaning.
-        def data_guard_file_content_formats=: (String value) -> String
-        # Clears <tt>data-guard-file-content-formats</tt>.
-        def clear_data_guard_file_content_formats: () -> self
-
-        # Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning.
-        def logout_urls=: (String value) -> String
-        # Clears <tt>logout-urls</tt>.
-        def clear_logout_urls: () -> self
-
-        # IP address intelligence. Default: <tt>false</tt>.
-        def ip_intelligence=: (bool value) -> bool
-        # Clears <tt>ip-intelligence</tt>.
-        def clear_ip_intelligence: () -> self
-
-        # IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning.
-        def ip_intelligence_categories=: (String value) -> String
-        # Clears <tt>ip-intelligence-categories</tt>.
-        def clear_ip_intelligence_categories: () -> self
-
-        # Redirection protection. Default: <tt>false</tt>.
-        def redirection_protection=: (bool value) -> bool
-        # Clears <tt>redirection-protection</tt>.
-        def clear_redirection_protection: () -> self
-
-        # Deception response pages by attack type.
-        def deception_by_attack_type=: (bool value) -> bool
-        # Clears <tt>deception-by-attack-type</tt>.
-        def clear_deception_by_attack_type: () -> self
-
-        # Custom deception response pages.
-        def deception_custom_responses=: (bool value) -> bool
-        # Clears <tt>deception-custom-responses</tt>.
-        def clear_deception_custom_responses: () -> self
-
-        # Server technology of the deception response pages.
-        def deception_server_technology=: (String value) -> String
-        # Clears <tt>deception-server-technology</tt>.
-        def clear_deception_server_technology: () -> self
-
-        # Status codes of the deception response pages. One code on each line. The order has no meaning.
-        def deception_status_codes=: (String value) -> String
-        # Clears <tt>deception-status-codes</tt>.
-        def clear_deception_status_codes: () -> self
 
         # URLs.
         def urls: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyUrlEdit]
@@ -1085,66 +905,6 @@ module BigIP
 
         # Host names.
         def host_names: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyHostNameEdit]
-
-        # Disallowed geolocations. Each country that is not here is allowed.
-        def disallowed_geolocations: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyDisallowedGeolocationEdit]
-
-        # Server technologies.
-        def server_technologies: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyServerTechnologyEdit]
-
-        # XML profiles.
-        def xml_profiles: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyXmlProfileEdit]
-
-        # WebSocket URLs.
-        def websocket_urls: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyWebsocketUrlEdit]
-
-        # Login pages.
-        def login_pages: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyLoginPageEdit]
-
-        # Brute force protection.
-        def brute_force_protections: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyBruteForceEdit]
-
-        # Navigation parameters.
-        def navigation_parameters: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyNavigationParameterEdit]
-
-        # Flows.
-        def flows: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyFlowEdit]
-
-        # Parameters of a URL.
-        def url_parameters: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyUrlParameterEdit]
-
-        # Parameters of a flow.
-        def flow_parameters: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyFlowParameterEdit]
-
-        # Access profiles.
-        def access_profiles: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyAccessProfileEdit]
-
-        # IP address exceptions.
-        def ip_exceptions: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyIpExceptionEdit]
-
-        # Redirection domains.
-        def redirection_domains: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyRedirectionDomainEdit]
-
-        # CSRF URLs.
-        def csrf_urls: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyCsrfUrlEdit]
-
-        # SSRF hosts.
-        def ssrf_hosts: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicySsrfHostEdit]
-
-        # Webhooks.
-        def webhooks: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyWebhookEdit]
-
-        # Response pages.
-        def response_pages: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyResponsePageEdit]
-
-        # Deception response pages.
-        def deception_response_pages: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyDeceptionResponsePageEdit]
-
-        # Microservices.
-        def microservices: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicyMicroserviceEdit]
-
-        # Inheritance of the sections.
-        def sections: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Asm::PolicySectionEdit]
       end
 
       # asm/policy-building/disallowed-filetypes.
@@ -1177,362 +937,6 @@ module BigIP
       class PolicyTemplates < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
-      end
-
-      # Access profile.
-      #
-      # Kind <tt>asm/policy/access-profile</tt>. Access: manage.
-      class PolicyAccessProfile < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Profile name. Only a replacement of the object changes it.
-        def name_value: () -> String?
-
-        # Type. Default: <tt>jwt</tt>. Only a replacement of the object changes it.
-        def `type`: () -> String?
-
-        # Description.
-        def description: () -> String?
-
-        # Location of the access token.
-        def location_in: () -> String?
-
-        # Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
-        def location_name: () -> String?
-
-        # Enforce the maximum length. Default: <tt>true</tt>.
-        def enforce_maximum_length: () -> bool?
-
-        # Maximum length.
-        def maximum_length: () -> Integer?
-
-        # Enforce the validity period. Default: <tt>true</tt>.
-        def enforce_validity_period: () -> bool?
-
-        # Verify the digital signature. Default: <tt>true</tt>.
-        def verify_digital_signature: () -> bool?
-
-        # Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
-        def key_files: () -> String?
-
-        # Extract the user name. Default: <tt>true</tt>.
-        def username_extraction: () -> bool?
-
-        # Claim with the user name. Default: <tt>sub</tt>.
-        def username_extraction_claim: () -> String?
-
-        # User name is mandatory. Default: <tt>true</tt>.
-        def username_extraction_mandatory: () -> bool?
-      end
-
-      # The changes to one <tt>asm/policy/access-profile</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyAccessProfileEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Profile name. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-
-        # Type. Default: <tt>jwt</tt>. Only a replacement of the object changes it.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
-        def clear_type: () -> self
-
-        # Description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
-        def clear_description: () -> self
-
-        # Location of the access token.
-        def location_in=: (String value) -> String
-        # Clears <tt>location-in</tt>.
-        def clear_location_in: () -> self
-
-        # Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
-        def location_name=: (String value) -> String
-        # Clears <tt>location-name</tt>.
-        def clear_location_name: () -> self
-
-        # Enforce the maximum length. Default: <tt>true</tt>.
-        def enforce_maximum_length=: (bool value) -> bool
-        # Clears <tt>enforce-maximum-length</tt>.
-        def clear_enforce_maximum_length: () -> self
-
-        # Maximum length.
-        def maximum_length=: (Integer value) -> Integer
-        # Clears <tt>maximum-length</tt>.
-        def clear_maximum_length: () -> self
-
-        # Enforce the validity period. Default: <tt>true</tt>.
-        def enforce_validity_period=: (bool value) -> bool
-        # Clears <tt>enforce-validity-period</tt>.
-        def clear_enforce_validity_period: () -> self
-
-        # Verify the digital signature. Default: <tt>true</tt>.
-        def verify_digital_signature=: (bool value) -> bool
-        # Clears <tt>verify-digital-signature</tt>.
-        def clear_verify_digital_signature: () -> self
-
-        # Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
-        def key_files=: (String value) -> String
-        # Clears <tt>key-files</tt>.
-        def clear_key_files: () -> self
-
-        # Extract the user name. Default: <tt>true</tt>.
-        def username_extraction=: (bool value) -> bool
-        # Clears <tt>username-extraction</tt>.
-        def clear_username_extraction: () -> self
-
-        # Claim with the user name. Default: <tt>sub</tt>.
-        def username_extraction_claim=: (String value) -> String
-        # Clears <tt>username-extraction-claim</tt>.
-        def clear_username_extraction_claim: () -> self
-
-        # User name is mandatory. Default: <tt>true</tt>.
-        def username_extraction_mandatory=: (bool value) -> bool
-        # Clears <tt>username-extraction-mandatory</tt>.
-        def clear_username_extraction_mandatory: () -> self
-      end
-
-      # Brute force protection of a login page.
-      #
-      # Kind <tt>asm/policy/brute-force</tt>. Access: manage.
-      class PolicyBruteForce < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it.
-        def url: () -> String?
-
-        # Protect all login pages. Only the entry default has it.
-        def for_all_login_pages: () -> bool?
-
-        # Username: on.
-        def same_user_enabled: () -> bool?
-
-        # Username: action.
-        def same_user_action: () -> String?
-
-        # Username: threshold.
-        def same_user_threshold: () -> Integer?
-
-        # Device ID: on.
-        def same_device_id_enabled: () -> bool?
-
-        # Device ID: action.
-        def same_device_id_action: () -> String?
-
-        # Device ID: threshold.
-        def same_device_id_threshold: () -> Integer?
-
-        # IP address: on.
-        def same_ip_enabled: () -> bool?
-
-        # IP address: action.
-        def same_ip_action: () -> String?
-
-        # IP address: threshold.
-        def same_ip_threshold: () -> Integer?
-
-        # Client-side integrity bypass: on.
-        def client_side_integrity_bypass_enabled: () -> bool?
-
-        # Client-side integrity bypass: action.
-        def client_side_integrity_bypass_action: () -> String?
-
-        # Client-side integrity bypass: threshold.
-        def client_side_integrity_bypass_threshold: () -> Integer?
-
-        # CAPTCHA bypass: on.
-        def captcha_bypass_enabled: () -> bool?
-
-        # CAPTCHA bypass: action.
-        def captcha_bypass_action: () -> String?
-
-        # CAPTCHA bypass: threshold.
-        def captcha_bypass_threshold: () -> Integer?
-
-        # Leaked credentials: on.
-        def leaked_credentials_enabled: () -> bool?
-
-        # Leaked credentials: action.
-        def leaked_credentials_action: () -> String?
-
-        # Distributed attack: action.
-        def distributed_attack_action: () -> String?
-
-        # Distributed attack: detect a distributed attack.
-        def detect_distributed_attack: () -> bool?
-
-        # Distributed attack: failed logins that show an attack.
-        def failed_login_attempts_rate: () -> Integer?
-
-        # Distributed attack: detect credential stuffing.
-        def detect_credential_stuffing: () -> bool?
-
-        # Distributed attack: matches that show credential stuffing.
-        def credential_stuffing_matches: () -> Integer?
-
-        # Measurement period, in seconds.
-        def measurement_period: () -> Integer?
-
-        # Detection period of a source, in seconds.
-        def source_based_detection_period: () -> Integer?
-
-        # Time until a login is possible again, in seconds.
-        def re_enable_login_after: () -> Integer?
-
-        # Duration of the prevention, in seconds. The service gives this number as text.
-        def prevention_duration: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/brute-force</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyBruteForceEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it.
-        def url=: (String value) -> String
-        # Clears <tt>url</tt>.
-        def clear_url: () -> self
-
-        # Protect all login pages. Only the entry default has it.
-        def for_all_login_pages=: (bool value) -> bool
-        # Clears <tt>for-all-login-pages</tt>.
-        def clear_for_all_login_pages: () -> self
-
-        # Username: on.
-        def same_user_enabled=: (bool value) -> bool
-        # Clears <tt>same-user-enabled</tt>.
-        def clear_same_user_enabled: () -> self
-
-        # Username: action.
-        def same_user_action=: (String value) -> String
-        # Clears <tt>same-user-action</tt>.
-        def clear_same_user_action: () -> self
-
-        # Username: threshold.
-        def same_user_threshold=: (Integer value) -> Integer
-        # Clears <tt>same-user-threshold</tt>.
-        def clear_same_user_threshold: () -> self
-
-        # Device ID: on.
-        def same_device_id_enabled=: (bool value) -> bool
-        # Clears <tt>same-device-id-enabled</tt>.
-        def clear_same_device_id_enabled: () -> self
-
-        # Device ID: action.
-        def same_device_id_action=: (String value) -> String
-        # Clears <tt>same-device-id-action</tt>.
-        def clear_same_device_id_action: () -> self
-
-        # Device ID: threshold.
-        def same_device_id_threshold=: (Integer value) -> Integer
-        # Clears <tt>same-device-id-threshold</tt>.
-        def clear_same_device_id_threshold: () -> self
-
-        # IP address: on.
-        def same_ip_enabled=: (bool value) -> bool
-        # Clears <tt>same-ip-enabled</tt>.
-        def clear_same_ip_enabled: () -> self
-
-        # IP address: action.
-        def same_ip_action=: (String value) -> String
-        # Clears <tt>same-ip-action</tt>.
-        def clear_same_ip_action: () -> self
-
-        # IP address: threshold.
-        def same_ip_threshold=: (Integer value) -> Integer
-        # Clears <tt>same-ip-threshold</tt>.
-        def clear_same_ip_threshold: () -> self
-
-        # Client-side integrity bypass: on.
-        def client_side_integrity_bypass_enabled=: (bool value) -> bool
-        # Clears <tt>client-side-integrity-bypass-enabled</tt>.
-        def clear_client_side_integrity_bypass_enabled: () -> self
-
-        # Client-side integrity bypass: action.
-        def client_side_integrity_bypass_action=: (String value) -> String
-        # Clears <tt>client-side-integrity-bypass-action</tt>.
-        def clear_client_side_integrity_bypass_action: () -> self
-
-        # Client-side integrity bypass: threshold.
-        def client_side_integrity_bypass_threshold=: (Integer value) -> Integer
-        # Clears <tt>client-side-integrity-bypass-threshold</tt>.
-        def clear_client_side_integrity_bypass_threshold: () -> self
-
-        # CAPTCHA bypass: on.
-        def captcha_bypass_enabled=: (bool value) -> bool
-        # Clears <tt>captcha-bypass-enabled</tt>.
-        def clear_captcha_bypass_enabled: () -> self
-
-        # CAPTCHA bypass: action.
-        def captcha_bypass_action=: (String value) -> String
-        # Clears <tt>captcha-bypass-action</tt>.
-        def clear_captcha_bypass_action: () -> self
-
-        # CAPTCHA bypass: threshold.
-        def captcha_bypass_threshold=: (Integer value) -> Integer
-        # Clears <tt>captcha-bypass-threshold</tt>.
-        def clear_captcha_bypass_threshold: () -> self
-
-        # Leaked credentials: on.
-        def leaked_credentials_enabled=: (bool value) -> bool
-        # Clears <tt>leaked-credentials-enabled</tt>.
-        def clear_leaked_credentials_enabled: () -> self
-
-        # Leaked credentials: action.
-        def leaked_credentials_action=: (String value) -> String
-        # Clears <tt>leaked-credentials-action</tt>.
-        def clear_leaked_credentials_action: () -> self
-
-        # Distributed attack: action.
-        def distributed_attack_action=: (String value) -> String
-        # Clears <tt>distributed-attack-action</tt>.
-        def clear_distributed_attack_action: () -> self
-
-        # Distributed attack: detect a distributed attack.
-        def detect_distributed_attack=: (bool value) -> bool
-        # Clears <tt>detect-distributed-attack</tt>.
-        def clear_detect_distributed_attack: () -> self
-
-        # Distributed attack: failed logins that show an attack.
-        def failed_login_attempts_rate=: (Integer value) -> Integer
-        # Clears <tt>failed-login-attempts-rate</tt>.
-        def clear_failed_login_attempts_rate: () -> self
-
-        # Distributed attack: detect credential stuffing.
-        def detect_credential_stuffing=: (bool value) -> bool
-        # Clears <tt>detect-credential-stuffing</tt>.
-        def clear_detect_credential_stuffing: () -> self
-
-        # Distributed attack: matches that show credential stuffing.
-        def credential_stuffing_matches=: (Integer value) -> Integer
-        # Clears <tt>credential-stuffing-matches</tt>.
-        def clear_credential_stuffing_matches: () -> self
-
-        # Measurement period, in seconds.
-        def measurement_period=: (Integer value) -> Integer
-        # Clears <tt>measurement-period</tt>.
-        def clear_measurement_period: () -> self
-
-        # Detection period of a source, in seconds.
-        def source_based_detection_period=: (Integer value) -> Integer
-        # Clears <tt>source-based-detection-period</tt>.
-        def clear_source_based_detection_period: () -> self
-
-        # Time until a login is possible again, in seconds.
-        def re_enable_login_after=: (Integer value) -> Integer
-        # Clears <tt>re-enable-login-after</tt>.
-        def clear_re_enable_login_after: () -> self
-
-        # Duration of the prevention, in seconds. The service gives this number as text.
-        def prevention_duration=: (String value) -> String
-        # Clears <tt>prevention-duration</tt>.
-        def clear_prevention_duration: () -> self
       end
 
       # Cookie.
@@ -1627,123 +1031,6 @@ module BigIP
         def mask_value_in_logs=: (bool value) -> bool
         # Clears <tt>mask-value-in-logs</tt>.
         def clear_mask_value_in_logs: () -> self
-      end
-
-      # CSRF URL.
-      #
-      # Kind <tt>asm/policy/csrf-url</tt>. Access: manage.
-      class PolicyCsrfUrl < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Method. Only a replacement of the object changes it.
-        def method_value: () -> String?
-
-        # URL. Only a replacement of the object changes it.
-        def url: () -> String?
-
-        # Enforcement action.
-        def enforcement_action: () -> String?
-
-        # Required parameters. Default: <tt>ignore</tt>.
-        def required_parameters: () -> String?
-
-        # Parameters. One parameter on each line.
-        def parameters_list: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/csrf-url</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyCsrfUrlEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Method. Only a replacement of the object changes it.
-        def method_value=: (String value) -> String
-        # Clears <tt>method</tt>.
-        def clear_method: () -> self
-
-        # URL. Only a replacement of the object changes it.
-        def url=: (String value) -> String
-        # Clears <tt>url</tt>.
-        def clear_url: () -> self
-
-        # Enforcement action.
-        def enforcement_action=: (String value) -> String
-        # Clears <tt>enforcement-action</tt>.
-        def clear_enforcement_action: () -> self
-
-        # Required parameters. Default: <tt>ignore</tt>.
-        def required_parameters=: (String value) -> String
-        # Clears <tt>required-parameters</tt>.
-        def clear_required_parameters: () -> self
-
-        # Parameters. One parameter on each line.
-        def parameters_list=: (String value) -> String
-        # Clears <tt>parameters-list</tt>.
-        def clear_parameters_list: () -> self
-      end
-
-      # Deception response page.
-      #
-      # Kind <tt>asm/policy/deception-response-page</tt>. Access: manage.
-      class PolicyDeceptionResponsePage < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Status code. Only a replacement of the object changes it.
-        def status_code: () -> String?
-
-        # Response headers.
-        def headers: () -> String?
-
-        # Response body.
-        def body: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/deception-response-page</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyDeceptionResponsePageEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Status code. Only a replacement of the object changes it.
-        def status_code=: (String value) -> String
-        # Clears <tt>status-code</tt>.
-        def clear_status_code: () -> self
-
-        # Response headers.
-        def headers=: (String value) -> String
-        # Clears <tt>headers</tt>.
-        def clear_headers: () -> self
-
-        # Response body.
-        def body=: (String value) -> String
-        # Clears <tt>body</tt>.
-        def clear_body: () -> self
-      end
-
-      # Disallowed geolocation.
-      #
-      # Kind <tt>asm/policy/disallowed-geolocation</tt>. Access: manage.
-      class PolicyDisallowedGeolocation < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Country code. The ISO code, such as NZ. Only a replacement of the object changes it.
-        def country_code: () -> String?
-
-        # Country. The device sets it.
-        def country_name: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/disallowed-geolocation</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyDisallowedGeolocationEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Country code. The ISO code, such as NZ. Only a replacement of the object changes it.
-        def country_code=: (String value) -> String
-        # Clears <tt>country-code</tt>.
-        def clear_country_code: () -> self
       end
 
       # File type.
@@ -1862,218 +1149,6 @@ module BigIP
         def response_check=: (bool value) -> bool
         # Clears <tt>response-check</tt>.
         def clear_response_check: () -> self
-      end
-
-      # Flow to a URL.
-      #
-      # Kind <tt>asm/policy/flow</tt>. Access: manage.
-      class PolicyFlow < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
-        def from_url: () -> String?
-
-        # To URL. Only a replacement of the object changes it.
-        def to_url: () -> String?
-
-        # Method. Only a replacement of the object changes it.
-        def method_value: () -> String?
-
-        # Allow a query string. Default: <tt>true</tt>.
-        def allow_query_string: () -> bool?
-
-        # Check the query string. Default: <tt>true</tt>.
-        def check_query_string: () -> bool?
-
-        # Allow POST data.
-        def allow_post_data: () -> bool?
-
-        # Check POST data.
-        def check_post_data: () -> bool?
-
-        # Frame target.
-        def frame_index: () -> Integer?
-      end
-
-      # The changes to one <tt>asm/policy/flow</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyFlowEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
-        def from_url=: (String value) -> String
-        # Clears <tt>from-url</tt>.
-        def clear_from_url: () -> self
-
-        # To URL. Only a replacement of the object changes it.
-        def to_url=: (String value) -> String
-        # Clears <tt>to-url</tt>.
-        def clear_to_url: () -> self
-
-        # Method. Only a replacement of the object changes it.
-        def method_value=: (String value) -> String
-        # Clears <tt>method</tt>.
-        def clear_method: () -> self
-
-        # Allow a query string. Default: <tt>true</tt>.
-        def allow_query_string=: (bool value) -> bool
-        # Clears <tt>allow-query-string</tt>.
-        def clear_allow_query_string: () -> self
-
-        # Check the query string. Default: <tt>true</tt>.
-        def check_query_string=: (bool value) -> bool
-        # Clears <tt>check-query-string</tt>.
-        def clear_check_query_string: () -> self
-
-        # Allow POST data.
-        def allow_post_data=: (bool value) -> bool
-        # Clears <tt>allow-post-data</tt>.
-        def clear_allow_post_data: () -> self
-
-        # Check POST data.
-        def check_post_data=: (bool value) -> bool
-        # Clears <tt>check-post-data</tt>.
-        def clear_check_post_data: () -> self
-
-        # Frame target.
-        def frame_index=: (Integer value) -> Integer
-        # Clears <tt>frame-index</tt>.
-        def clear_frame_index: () -> self
-      end
-
-      # Parameter of a flow.
-      #
-      # Kind <tt>asm/policy/flow-parameter</tt>. Access: manage.
-      class PolicyFlowParameter < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
-        def from_url: () -> String?
-
-        # To URL. Only a replacement of the object changes it.
-        def to_url: () -> String?
-
-        # Method. Only a replacement of the object changes it.
-        def method_value: () -> String?
-
-        # Parameter name. Only a replacement of the object changes it.
-        def name_value: () -> String?
-
-        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type`: () -> String?
-
-        # Mandatory. Only an explicit parameter has it. Default: <tt>false</tt>.
-        def mandatory: () -> bool?
-
-        # Parameter value type.
-        def value_type: () -> String?
-
-        # Parameter location. Default: <tt>any</tt>.
-        def parameter_location: () -> String?
-
-        # Staging.
-        def perform_staging: () -> bool?
-
-        # Sensitive parameter. Default: <tt>false</tt>.
-        def sensitive_parameter: () -> bool?
-
-        # Allow empty value. Default: <tt>true</tt>.
-        def allow_empty_value: () -> bool?
-
-        # Allow repeated occurrences.
-        def allow_repeated_parameter_name: () -> bool?
-
-        # Check attack signatures. Default: <tt>true</tt>.
-        def attack_signatures_check: () -> bool?
-
-        # Check maximum length. Default: <tt>false</tt>.
-        def check_max_value_length: () -> bool?
-
-        # Check characters on this parameter name. Only a wildcard has it. Default: <tt>false</tt>.
-        def check_metachars: () -> bool?
-      end
-
-      # The changes to one <tt>asm/policy/flow-parameter</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyFlowParameterEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
-        def from_url=: (String value) -> String
-        # Clears <tt>from-url</tt>.
-        def clear_from_url: () -> self
-
-        # To URL. Only a replacement of the object changes it.
-        def to_url=: (String value) -> String
-        # Clears <tt>to-url</tt>.
-        def clear_to_url: () -> self
-
-        # Method. Only a replacement of the object changes it.
-        def method_value=: (String value) -> String
-        # Clears <tt>method</tt>.
-        def clear_method: () -> self
-
-        # Parameter name. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-
-        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
-        def clear_type: () -> self
-
-        # Mandatory. Only an explicit parameter has it. Default: <tt>false</tt>.
-        def mandatory=: (bool value) -> bool
-        # Clears <tt>mandatory</tt>.
-        def clear_mandatory: () -> self
-
-        # Parameter value type.
-        def value_type=: (String value) -> String
-        # Clears <tt>value-type</tt>.
-        def clear_value_type: () -> self
-
-        # Parameter location. Default: <tt>any</tt>.
-        def parameter_location=: (String value) -> String
-        # Clears <tt>parameter-location</tt>.
-        def clear_parameter_location: () -> self
-
-        # Staging.
-        def perform_staging=: (bool value) -> bool
-        # Clears <tt>perform-staging</tt>.
-        def clear_perform_staging: () -> self
-
-        # Sensitive parameter. Default: <tt>false</tt>.
-        def sensitive_parameter=: (bool value) -> bool
-        # Clears <tt>sensitive-parameter</tt>.
-        def clear_sensitive_parameter: () -> self
-
-        # Allow empty value. Default: <tt>true</tt>.
-        def allow_empty_value=: (bool value) -> bool
-        # Clears <tt>allow-empty-value</tt>.
-        def clear_allow_empty_value: () -> self
-
-        # Allow repeated occurrences.
-        def allow_repeated_parameter_name=: (bool value) -> bool
-        # Clears <tt>allow-repeated-parameter-name</tt>.
-        def clear_allow_repeated_parameter_name: () -> self
-
-        # Check attack signatures. Default: <tt>true</tt>.
-        def attack_signatures_check=: (bool value) -> bool
-        # Clears <tt>attack-signatures-check</tt>.
-        def clear_attack_signatures_check: () -> self
-
-        # Check maximum length. Default: <tt>false</tt>.
-        def check_max_value_length=: (bool value) -> bool
-        # Clears <tt>check-max-value-length</tt>.
-        def clear_check_max_value_length: () -> self
-
-        # Check characters on this parameter name. Only a wildcard has it. Default: <tt>false</tt>.
-        def check_metachars=: (bool value) -> bool
-        # Clears <tt>check-metachars</tt>.
-        def clear_check_metachars: () -> self
       end
 
       # Header.
@@ -2216,237 +1291,6 @@ module BigIP
         def clear_include_subdomains: () -> self
       end
 
-      # IP address exception.
-      #
-      # Kind <tt>asm/policy/ip-exception</tt>. Access: manage.
-      class PolicyIpException < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # IP address. Only a replacement of the object changes it.
-        def address: () -> String?
-
-        # Netmask. Only a replacement of the object changes it.
-        def mask: () -> String?
-
-        # Description.
-        def description: () -> String?
-
-        # Block this IP address. Default: <tt>policy-default</tt>.
-        def block_requests: () -> String?
-
-        # Ignore in anomaly detection. Default: <tt>false</tt>.
-        def ignore_anomalies: () -> bool?
-
-        # Ignore the IP address intelligence. Default: <tt>false</tt>.
-        def ignore_ip_reputation: () -> bool?
-
-        # Never learn the traffic. Default: <tt>false</tt>.
-        def never_learn_requests: () -> bool?
-
-        # Never log the traffic. Default: <tt>false</tt>.
-        def never_log_requests: () -> bool?
-
-        # Policy Builder trusted IP address. Default: <tt>false</tt>.
-        def trusted_by_policy_builder: () -> bool?
-      end
-
-      # The changes to one <tt>asm/policy/ip-exception</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyIpExceptionEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # IP address. Only a replacement of the object changes it.
-        def address=: (String value) -> String
-        # Clears <tt>address</tt>.
-        def clear_address: () -> self
-
-        # Netmask. Only a replacement of the object changes it.
-        def mask=: (String value) -> String
-        # Clears <tt>mask</tt>.
-        def clear_mask: () -> self
-
-        # Description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
-        def clear_description: () -> self
-
-        # Block this IP address. Default: <tt>policy-default</tt>.
-        def block_requests=: (String value) -> String
-        # Clears <tt>block-requests</tt>.
-        def clear_block_requests: () -> self
-
-        # Ignore in anomaly detection. Default: <tt>false</tt>.
-        def ignore_anomalies=: (bool value) -> bool
-        # Clears <tt>ignore-anomalies</tt>.
-        def clear_ignore_anomalies: () -> self
-
-        # Ignore the IP address intelligence. Default: <tt>false</tt>.
-        def ignore_ip_reputation=: (bool value) -> bool
-        # Clears <tt>ignore-ip-reputation</tt>.
-        def clear_ignore_ip_reputation: () -> self
-
-        # Never learn the traffic. Default: <tt>false</tt>.
-        def never_learn_requests=: (bool value) -> bool
-        # Clears <tt>never-learn-requests</tt>.
-        def clear_never_learn_requests: () -> self
-
-        # Never log the traffic. Default: <tt>false</tt>.
-        def never_log_requests=: (bool value) -> bool
-        # Clears <tt>never-log-requests</tt>.
-        def clear_never_log_requests: () -> self
-
-        # Policy Builder trusted IP address. Default: <tt>false</tt>.
-        def trusted_by_policy_builder=: (bool value) -> bool
-        # Clears <tt>trusted-by-policy-builder</tt>.
-        def clear_trusted_by_policy_builder: () -> self
-      end
-
-      # Login page.
-      #
-      # Kind <tt>asm/policy/login-page</tt>. Access: manage.
-      class PolicyLoginPage < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it.
-        def url: () -> String?
-
-        # Authentication type.
-        def authentication_type: () -> String?
-
-        # Username parameter name.
-        def username_parameter_name: () -> String?
-
-        # Password parameter name.
-        def password_parameter_name: () -> String?
-
-        # Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body.
-        def username_regex: () -> String?
-
-        # Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body.
-        def password_regex: () -> String?
-
-        # Access validation: text that the response must have.
-        def response_contains: () -> String?
-
-        # Access validation: text that the response must not have.
-        def response_omits: () -> String?
-
-        # Access validation: status code that the response must have.
-        def response_http_status: () -> String?
-
-        # Access validation: status codes that the response must not have. One code on each line.
-        def response_http_status_omits: () -> String?
-
-        # Access validation: header that the response must have.
-        def header_contains: () -> String?
-
-        # Access validation: match of the header that the response must have.
-        def header_contains_match_condition: () -> String?
-
-        # Access validation: header that the response must not have.
-        def header_omits: () -> String?
-
-        # Access validation: match of the header that the response must not have.
-        def header_omits_match_condition: () -> String?
-
-        # Access validation: domain cookie that the response must have.
-        def cookie_contains: () -> String?
-
-        # Access validation: parameter that the page must have.
-        def parameter_contains: () -> String?
-
-        # In use. The device sets it.
-        def is_referenced: () -> bool?
-      end
-
-      # The changes to one <tt>asm/policy/login-page</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyLoginPageEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it.
-        def url=: (String value) -> String
-        # Clears <tt>url</tt>.
-        def clear_url: () -> self
-
-        # Authentication type.
-        def authentication_type=: (String value) -> String
-        # Clears <tt>authentication-type</tt>.
-        def clear_authentication_type: () -> self
-
-        # Username parameter name.
-        def username_parameter_name=: (String value) -> String
-        # Clears <tt>username-parameter-name</tt>.
-        def clear_username_parameter_name: () -> self
-
-        # Password parameter name.
-        def password_parameter_name=: (String value) -> String
-        # Clears <tt>password-parameter-name</tt>.
-        def clear_password_parameter_name: () -> self
-
-        # Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body.
-        def username_regex=: (String value) -> String
-        # Clears <tt>username-regex</tt>.
-        def clear_username_regex: () -> self
-
-        # Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body.
-        def password_regex=: (String value) -> String
-        # Clears <tt>password-regex</tt>.
-        def clear_password_regex: () -> self
-
-        # Access validation: text that the response must have.
-        def response_contains=: (String value) -> String
-        # Clears <tt>response-contains</tt>.
-        def clear_response_contains: () -> self
-
-        # Access validation: text that the response must not have.
-        def response_omits=: (String value) -> String
-        # Clears <tt>response-omits</tt>.
-        def clear_response_omits: () -> self
-
-        # Access validation: status code that the response must have.
-        def response_http_status=: (String value) -> String
-        # Clears <tt>response-http-status</tt>.
-        def clear_response_http_status: () -> self
-
-        # Access validation: status codes that the response must not have. One code on each line.
-        def response_http_status_omits=: (String value) -> String
-        # Clears <tt>response-http-status-omits</tt>.
-        def clear_response_http_status_omits: () -> self
-
-        # Access validation: header that the response must have.
-        def header_contains=: (String value) -> String
-        # Clears <tt>header-contains</tt>.
-        def clear_header_contains: () -> self
-
-        # Access validation: match of the header that the response must have.
-        def header_contains_match_condition=: (String value) -> String
-        # Clears <tt>header-contains-match-condition</tt>.
-        def clear_header_contains_match_condition: () -> self
-
-        # Access validation: header that the response must not have.
-        def header_omits=: (String value) -> String
-        # Clears <tt>header-omits</tt>.
-        def clear_header_omits: () -> self
-
-        # Access validation: match of the header that the response must not have.
-        def header_omits_match_condition=: (String value) -> String
-        # Clears <tt>header-omits-match-condition</tt>.
-        def clear_header_omits_match_condition: () -> self
-
-        # Access validation: domain cookie that the response must have.
-        def cookie_contains=: (String value) -> String
-        # Clears <tt>cookie-contains</tt>.
-        def clear_cookie_contains: () -> self
-
-        # Access validation: parameter that the page must have.
-        def parameter_contains=: (String value) -> String
-        # Clears <tt>parameter-contains</tt>.
-        def clear_parameter_contains: () -> self
-      end
-
       # Method.
       #
       # Kind <tt>asm/policy/method</tt>. Access: manage.
@@ -2477,130 +1321,6 @@ module BigIP
         def clear_act_as_method: () -> self
       end
 
-      # Microservice.
-      #
-      # Kind <tt>asm/policy/microservice</tt>. Access: manage.
-      class PolicyMicroservice < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Host name. Only a replacement of the object changes it.
-        def host_name: () -> String?
-
-        # Type of the host name. Default: <tt>wildcard</tt>. Only a replacement of the object changes it.
-        def host_name_type: () -> String?
-
-        # URL. Only a replacement of the object changes it.
-        def url: () -> String?
-
-        # Type of the URL. Default: <tt>wildcard</tt>. Only a replacement of the object changes it.
-        def url_type: () -> String?
-
-        # Wildcard matches a slash. Only a wildcard URL has it. Default: <tt>true</tt>.
-        def wildcard_includes_slash: () -> bool?
-
-        # Description.
-        def description: () -> String?
-
-        # Enforcement mode. Default: <tt>policy-default</tt>.
-        def enforcement_mode: () -> String?
-
-        # Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning.
-        def violation_overrides: () -> String?
-
-        # Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
-        def evasion_overrides: () -> String?
-
-        # Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
-        def http_protocol_overrides: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/microservice</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyMicroserviceEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Host name. Only a replacement of the object changes it.
-        def host_name=: (String value) -> String
-        # Clears <tt>host-name</tt>.
-        def clear_host_name: () -> self
-
-        # Type of the host name. Default: <tt>wildcard</tt>. Only a replacement of the object changes it.
-        def host_name_type=: (String value) -> String
-        # Clears <tt>host-name-type</tt>.
-        def clear_host_name_type: () -> self
-
-        # URL. Only a replacement of the object changes it.
-        def url=: (String value) -> String
-        # Clears <tt>url</tt>.
-        def clear_url: () -> self
-
-        # Type of the URL. Default: <tt>wildcard</tt>. Only a replacement of the object changes it.
-        def url_type=: (String value) -> String
-        # Clears <tt>url-type</tt>.
-        def clear_url_type: () -> self
-
-        # Wildcard matches a slash. Only a wildcard URL has it. Default: <tt>true</tt>.
-        def wildcard_includes_slash=: (bool value) -> bool
-        # Clears <tt>wildcard-includes-slash</tt>.
-        def clear_wildcard_includes_slash: () -> self
-
-        # Description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
-        def clear_description: () -> self
-
-        # Enforcement mode. Default: <tt>policy-default</tt>.
-        def enforcement_mode=: (String value) -> String
-        # Clears <tt>enforcement-mode</tt>.
-        def clear_enforcement_mode: () -> self
-
-        # Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning.
-        def violation_overrides=: (String value) -> String
-        # Clears <tt>violation-overrides</tt>.
-        def clear_violation_overrides: () -> self
-
-        # Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
-        def evasion_overrides=: (String value) -> String
-        # Clears <tt>evasion-overrides</tt>.
-        def clear_evasion_overrides: () -> self
-
-        # Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
-        def http_protocol_overrides=: (String value) -> String
-        # Clears <tt>http-protocol-overrides</tt>.
-        def clear_http_protocol_overrides: () -> self
-      end
-
-      # Navigation parameter.
-      #
-      # Kind <tt>asm/policy/navigation-parameter</tt>. Access: manage.
-      class PolicyNavigationParameter < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # URL. The path of the URL, without the protocol. Only a replacement of the object changes it.
-        def url: () -> String?
-
-        # Navigation parameter. Only a replacement of the object changes it.
-        def name_value: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/navigation-parameter</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyNavigationParameterEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # URL. The path of the URL, without the protocol. Only a replacement of the object changes it.
-        def url=: (String value) -> String
-        # Clears <tt>url</tt>.
-        def clear_url: () -> self
-
-        # Navigation parameter. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-      end
-
       # Parameter.
       #
       # Kind <tt>asm/policy/parameter</tt>. Access: manage.
@@ -2613,9 +1333,6 @@ module BigIP
 
         # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
         def `type`: () -> String?
-
-        # Mandatory. Only an explicit parameter has it. Default: <tt>false</tt>.
-        def mandatory: () -> bool?
 
         # Parameter level. Default: <tt>global</tt>. Only a replacement of the object changes it.
         def level: () -> String?
@@ -2662,11 +1379,6 @@ module BigIP
         def `type=`: (String value) -> String
         # Clears <tt>type</tt>.
         def clear_type: () -> self
-
-        # Mandatory. Only an explicit parameter has it. Default: <tt>false</tt>.
-        def mandatory=: (bool value) -> bool
-        # Clears <tt>mandatory</tt>.
-        def clear_mandatory: () -> self
 
         # Parameter level. Default: <tt>global</tt>. Only a replacement of the object changes it.
         def level=: (String value) -> String
@@ -2719,206 +1431,6 @@ module BigIP
         def clear_check_metachars: () -> self
       end
 
-      # Redirection domain.
-      #
-      # Kind <tt>asm/policy/redirection-domain</tt>. Access: manage.
-      class PolicyRedirectionDomain < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Domain name. Only a replacement of the object changes it.
-        def name_value: () -> String?
-
-        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type`: () -> String?
-
-        # Include subdomains. Default: <tt>false</tt>.
-        def include_subdomains: () -> bool?
-      end
-
-      # The changes to one <tt>asm/policy/redirection-domain</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyRedirectionDomainEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Domain name. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-
-        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
-        def clear_type: () -> self
-
-        # Include subdomains. Default: <tt>false</tt>.
-        def include_subdomains=: (bool value) -> bool
-        # Clears <tt>include-subdomains</tt>.
-        def clear_include_subdomains: () -> self
-      end
-
-      # Response page.
-      #
-      # Kind <tt>asm/policy/response-page</tt>. Access: manage.
-      class PolicyResponsePage < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Type. Only a replacement of the object changes it.
-        def `type`: () -> String?
-
-        # Response type.
-        def action: () -> String?
-
-        # Response headers.
-        def header: () -> String?
-
-        # Response body.
-        def content: () -> String?
-
-        # Redirect URL.
-        def redirect_url: () -> String?
-
-        # AJAX blocking behaviour.
-        def ajax_enabled: () -> bool?
-
-        # AJAX response.
-        def ajax_action: () -> String?
-
-        # AJAX popup message.
-        def ajax_popup_message: () -> String?
-
-        # AJAX custom response.
-        def ajax_custom_content: () -> String?
-
-        # AJAX redirect URL.
-        def ajax_redirect_url: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/response-page</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyResponsePageEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Type. Only a replacement of the object changes it.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
-        def clear_type: () -> self
-
-        # Response type.
-        def action=: (String value) -> String
-        # Clears <tt>action</tt>.
-        def clear_action: () -> self
-
-        # Response headers.
-        def header=: (String value) -> String
-        # Clears <tt>header</tt>.
-        def clear_header: () -> self
-
-        # Response body.
-        def content=: (String value) -> String
-        # Clears <tt>content</tt>.
-        def clear_content: () -> self
-
-        # Redirect URL.
-        def redirect_url=: (String value) -> String
-        # Clears <tt>redirect-url</tt>.
-        def clear_redirect_url: () -> self
-
-        # AJAX blocking behaviour.
-        def ajax_enabled=: (bool value) -> bool
-        # Clears <tt>ajax-enabled</tt>.
-        def clear_ajax_enabled: () -> self
-
-        # AJAX response.
-        def ajax_action=: (String value) -> String
-        # Clears <tt>ajax-action</tt>.
-        def clear_ajax_action: () -> self
-
-        # AJAX popup message.
-        def ajax_popup_message=: (String value) -> String
-        # Clears <tt>ajax-popup-message</tt>.
-        def clear_ajax_popup_message: () -> self
-
-        # AJAX custom response.
-        def ajax_custom_content=: (String value) -> String
-        # Clears <tt>ajax-custom-content</tt>.
-        def clear_ajax_custom_content: () -> self
-
-        # AJAX redirect URL.
-        def ajax_redirect_url=: (String value) -> String
-        # Clears <tt>ajax-redirect-url</tt>.
-        def clear_ajax_redirect_url: () -> self
-      end
-
-      # Inheritance of a section.
-      #
-      # Kind <tt>asm/policy/section</tt>. Access: manage.
-      class PolicySection < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Section. Only a replacement of the object changes it.
-        def `type`: () -> String?
-
-        # Inheritance. A parent policy sets it.
-        def parent_inheritance_status: () -> String?
-
-        # Inheritance in the child policy. A child policy sets it.
-        def child_inheritance_status: () -> String?
-
-        # Comment. Only a child policy has it.
-        def comment: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/section</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicySectionEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Section. Only a replacement of the object changes it.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
-        def clear_type: () -> self
-
-        # Inheritance. A parent policy sets it.
-        def parent_inheritance_status=: (String value) -> String
-        # Clears <tt>parent-inheritance-status</tt>.
-        def clear_parent_inheritance_status: () -> self
-
-        # Inheritance in the child policy. A child policy sets it.
-        def child_inheritance_status=: (String value) -> String
-        # Clears <tt>child-inheritance-status</tt>.
-        def clear_child_inheritance_status: () -> self
-
-        # Comment. Only a child policy has it.
-        def comment=: (String value) -> String
-        # Clears <tt>comment</tt>.
-        def clear_comment: () -> self
-      end
-
-      # Server technology of a policy.
-      #
-      # Kind <tt>asm/policy/server-technology</tt>. Access: manage.
-      class PolicyServerTechnology < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Server technology. Only a replacement of the object changes it.
-        def server_technology: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/server-technology</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyServerTechnologyEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Server technology. Only a replacement of the object changes it.
-        def server_technology=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
-        # Clears <tt>server-technology</tt>.
-        def clear_server_technology: () -> self
-      end
-
       # Signature set of a policy.
       #
       # Kind <tt>asm/policy/signature-set</tt>. Access: manage.
@@ -2965,36 +1477,6 @@ module BigIP
         def clear_learn: () -> self
       end
 
-      # SSRF host.
-      #
-      # Kind <tt>asm/policy/ssrf-host</tt>. Access: manage.
-      class PolicySsrfHost < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Host. Only a replacement of the object changes it.
-        def host: () -> String?
-
-        # Action.
-        def action: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/ssrf-host</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicySsrfHostEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Host. Only a replacement of the object changes it.
-        def host=: (String value) -> String
-        # Clears <tt>host</tt>.
-        def clear_host: () -> self
-
-        # Action.
-        def action=: (String value) -> String
-        # Clears <tt>action</tt>.
-        def clear_action: () -> self
-      end
-
       # URL.
       #
       # Kind <tt>asm/policy/url</tt>. Access: manage.
@@ -3028,96 +1510,6 @@ module BigIP
 
         # Clickjacking protection. Default: <tt>false</tt>.
         def clickjacking_protection: () -> bool?
-
-        # Refuse an upload of an executable file.
-        def disallow_file_upload_of_executables: () -> bool?
-
-        # Body is mandatory.
-        def mandatory_body: () -> bool?
-
-        # Override the methods of the policy.
-        def override_methods: () -> bool?
-
-        # Wildcard matches a slash. Only a wildcard has it.
-        def wildcard_includes_slash: () -> bool?
-
-        # HTML5 cross-domain requests: enforcement.
-        def cors_enforcement_mode: () -> String?
-
-        # Allow rendering in frames.
-        def rendering_in_frames: () -> String?
-
-        # Allow rendering in frames of this URL.
-        def rendering_in_frames_only_from: () -> String?
-
-        # Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning.
-        def method_overrides: () -> String?
-
-        # Check characters on this URL. Only a wildcard has it.
-        def metachars_check: () -> bool?
-
-        # Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
-        def metachar_overrides: () -> String?
-
-        # Header-based content profiles. One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as * * form-data - disabled.
-        def content_profiles: () -> String?
-
-        # Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning.
-        def positional_parameters: () -> String?
-
-        # Check flows to this URL. Only an explicit URL has it.
-        def flows_to_this_url_check: () -> bool?
-
-        # Entry point.
-        def is_entry_point: () -> bool?
-
-        # URL is a referrer.
-        def is_referrer: () -> bool?
-
-        # URL can change the domain cookie.
-        def can_change_domain_cookie: () -> bool?
-
-        # Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
-        def dynamic_flows: () -> String?
-
-        # Access profile.
-        def access_profile: () -> String?
-
-        # HTML5 cross-domain requests: change of the allowed origins.
-        def cors_allow_origins_mode: () -> String?
-
-        # HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
-        def cors_allowed_origins: () -> String?
-
-        # HTML5 cross-domain requests: replace the allowed methods.
-        def cors_check_allowed_methods: () -> bool?
-
-        # HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning.
-        def cors_allowed_methods: () -> String?
-
-        # HTML5 cross-domain requests: replace the allowed headers.
-        def cors_check_allowed_headers: () -> bool?
-
-        # HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning.
-        def cors_allowed_headers: () -> String?
-
-        # HTML5 cross-domain requests: replace the exposed headers.
-        def cors_check_exposed_headers: () -> bool?
-
-        # HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning.
-        def cors_exposed_headers: () -> String?
-
-        # HTML5 cross-domain requests: replace the credentials.
-        def cors_check_credentials: () -> bool?
-
-        # HTML5 cross-domain requests: allow credentials.
-        def cors_allow_credentials: () -> bool?
-
-        # HTML5 cross-domain requests: replace the maximum age.
-        def cors_check_maximum_age: () -> bool?
-
-        # HTML5 cross-domain requests: maximum age, in seconds.
-        def cors_maximum_age: () -> Integer?
       end
 
       # The changes to one <tt>asm/policy/url</tt> in a transaction. Assign a field to set it, and call its
@@ -3169,588 +1561,6 @@ module BigIP
         def clickjacking_protection=: (bool value) -> bool
         # Clears <tt>clickjacking-protection</tt>.
         def clear_clickjacking_protection: () -> self
-
-        # Refuse an upload of an executable file.
-        def disallow_file_upload_of_executables=: (bool value) -> bool
-        # Clears <tt>disallow-file-upload-of-executables</tt>.
-        def clear_disallow_file_upload_of_executables: () -> self
-
-        # Body is mandatory.
-        def mandatory_body=: (bool value) -> bool
-        # Clears <tt>mandatory-body</tt>.
-        def clear_mandatory_body: () -> self
-
-        # Override the methods of the policy.
-        def override_methods=: (bool value) -> bool
-        # Clears <tt>override-methods</tt>.
-        def clear_override_methods: () -> self
-
-        # Wildcard matches a slash. Only a wildcard has it.
-        def wildcard_includes_slash=: (bool value) -> bool
-        # Clears <tt>wildcard-includes-slash</tt>.
-        def clear_wildcard_includes_slash: () -> self
-
-        # HTML5 cross-domain requests: enforcement.
-        def cors_enforcement_mode=: (String value) -> String
-        # Clears <tt>cors-enforcement-mode</tt>.
-        def clear_cors_enforcement_mode: () -> self
-
-        # Allow rendering in frames.
-        def rendering_in_frames=: (String value) -> String
-        # Clears <tt>rendering-in-frames</tt>.
-        def clear_rendering_in_frames: () -> self
-
-        # Allow rendering in frames of this URL.
-        def rendering_in_frames_only_from=: (String value) -> String
-        # Clears <tt>rendering-in-frames-only-from</tt>.
-        def clear_rendering_in_frames_only_from: () -> self
-
-        # Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning.
-        def method_overrides=: (String value) -> String
-        # Clears <tt>method-overrides</tt>.
-        def clear_method_overrides: () -> self
-
-        # Check characters on this URL. Only a wildcard has it.
-        def metachars_check=: (bool value) -> bool
-        # Clears <tt>metachars-check</tt>.
-        def clear_metachars_check: () -> self
-
-        # Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
-        def metachar_overrides=: (String value) -> String
-        # Clears <tt>metachar-overrides</tt>.
-        def clear_metachar_overrides: () -> self
-
-        # Header-based content profiles. One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as * * form-data - disabled.
-        def content_profiles=: (String value) -> String
-        # Clears <tt>content-profiles</tt>.
-        def clear_content_profiles: () -> self
-
-        # Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning.
-        def positional_parameters=: (String value) -> String
-        # Clears <tt>positional-parameters</tt>.
-        def clear_positional_parameters: () -> self
-
-        # Check flows to this URL. Only an explicit URL has it.
-        def flows_to_this_url_check=: (bool value) -> bool
-        # Clears <tt>flows-to-this-url-check</tt>.
-        def clear_flows_to_this_url_check: () -> self
-
-        # Entry point.
-        def is_entry_point=: (bool value) -> bool
-        # Clears <tt>is-entry-point</tt>.
-        def clear_is_entry_point: () -> self
-
-        # URL is a referrer.
-        def is_referrer=: (bool value) -> bool
-        # Clears <tt>is-referrer</tt>.
-        def clear_is_referrer: () -> self
-
-        # URL can change the domain cookie.
-        def can_change_domain_cookie=: (bool value) -> bool
-        # Clears <tt>can-change-domain-cookie</tt>.
-        def clear_can_change_domain_cookie: () -> self
-
-        # Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
-        def dynamic_flows=: (String value) -> String
-        # Clears <tt>dynamic-flows</tt>.
-        def clear_dynamic_flows: () -> self
-
-        # Access profile.
-        def access_profile=: (String value) -> String
-        # Clears <tt>access-profile</tt>.
-        def clear_access_profile: () -> self
-
-        # HTML5 cross-domain requests: change of the allowed origins.
-        def cors_allow_origins_mode=: (String value) -> String
-        # Clears <tt>cors-allow-origins-mode</tt>.
-        def clear_cors_allow_origins_mode: () -> self
-
-        # HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
-        def cors_allowed_origins=: (String value) -> String
-        # Clears <tt>cors-allowed-origins</tt>.
-        def clear_cors_allowed_origins: () -> self
-
-        # HTML5 cross-domain requests: replace the allowed methods.
-        def cors_check_allowed_methods=: (bool value) -> bool
-        # Clears <tt>cors-check-allowed-methods</tt>.
-        def clear_cors_check_allowed_methods: () -> self
-
-        # HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning.
-        def cors_allowed_methods=: (String value) -> String
-        # Clears <tt>cors-allowed-methods</tt>.
-        def clear_cors_allowed_methods: () -> self
-
-        # HTML5 cross-domain requests: replace the allowed headers.
-        def cors_check_allowed_headers=: (bool value) -> bool
-        # Clears <tt>cors-check-allowed-headers</tt>.
-        def clear_cors_check_allowed_headers: () -> self
-
-        # HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning.
-        def cors_allowed_headers=: (String value) -> String
-        # Clears <tt>cors-allowed-headers</tt>.
-        def clear_cors_allowed_headers: () -> self
-
-        # HTML5 cross-domain requests: replace the exposed headers.
-        def cors_check_exposed_headers=: (bool value) -> bool
-        # Clears <tt>cors-check-exposed-headers</tt>.
-        def clear_cors_check_exposed_headers: () -> self
-
-        # HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning.
-        def cors_exposed_headers=: (String value) -> String
-        # Clears <tt>cors-exposed-headers</tt>.
-        def clear_cors_exposed_headers: () -> self
-
-        # HTML5 cross-domain requests: replace the credentials.
-        def cors_check_credentials=: (bool value) -> bool
-        # Clears <tt>cors-check-credentials</tt>.
-        def clear_cors_check_credentials: () -> self
-
-        # HTML5 cross-domain requests: allow credentials.
-        def cors_allow_credentials=: (bool value) -> bool
-        # Clears <tt>cors-allow-credentials</tt>.
-        def clear_cors_allow_credentials: () -> self
-
-        # HTML5 cross-domain requests: replace the maximum age.
-        def cors_check_maximum_age=: (bool value) -> bool
-        # Clears <tt>cors-check-maximum-age</tt>.
-        def clear_cors_check_maximum_age: () -> self
-
-        # HTML5 cross-domain requests: maximum age, in seconds.
-        def cors_maximum_age=: (Integer value) -> Integer
-        # Clears <tt>cors-maximum-age</tt>.
-        def clear_cors_maximum_age: () -> self
-      end
-
-      # Parameter of a URL.
-      #
-      # Kind <tt>asm/policy/url-parameter</tt>. Access: manage.
-      class PolicyUrlParameter < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # URL. Only a replacement of the object changes it.
-        def url: () -> String?
-
-        # Parameter name. Only a replacement of the object changes it.
-        def name_value: () -> String?
-
-        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type`: () -> String?
-
-        # Mandatory. Only an explicit parameter has it. Default: <tt>false</tt>.
-        def mandatory: () -> bool?
-
-        # Parameter value type.
-        def value_type: () -> String?
-
-        # Parameter location. Default: <tt>any</tt>.
-        def parameter_location: () -> String?
-
-        # Staging.
-        def perform_staging: () -> bool?
-
-        # Sensitive parameter. Default: <tt>false</tt>.
-        def sensitive_parameter: () -> bool?
-
-        # Allow empty value. Default: <tt>true</tt>.
-        def allow_empty_value: () -> bool?
-
-        # Allow repeated occurrences.
-        def allow_repeated_parameter_name: () -> bool?
-
-        # Check attack signatures. Default: <tt>true</tt>.
-        def attack_signatures_check: () -> bool?
-
-        # Check maximum length. Default: <tt>false</tt>.
-        def check_max_value_length: () -> bool?
-
-        # Check characters on this parameter name. Only a wildcard has it. Default: <tt>false</tt>.
-        def check_metachars: () -> bool?
-      end
-
-      # The changes to one <tt>asm/policy/url-parameter</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyUrlParameterEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # URL. Only a replacement of the object changes it.
-        def url=: (String value) -> String
-        # Clears <tt>url</tt>.
-        def clear_url: () -> self
-
-        # Parameter name. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-
-        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
-        def clear_type: () -> self
-
-        # Mandatory. Only an explicit parameter has it. Default: <tt>false</tt>.
-        def mandatory=: (bool value) -> bool
-        # Clears <tt>mandatory</tt>.
-        def clear_mandatory: () -> self
-
-        # Parameter value type.
-        def value_type=: (String value) -> String
-        # Clears <tt>value-type</tt>.
-        def clear_value_type: () -> self
-
-        # Parameter location. Default: <tt>any</tt>.
-        def parameter_location=: (String value) -> String
-        # Clears <tt>parameter-location</tt>.
-        def clear_parameter_location: () -> self
-
-        # Staging.
-        def perform_staging=: (bool value) -> bool
-        # Clears <tt>perform-staging</tt>.
-        def clear_perform_staging: () -> self
-
-        # Sensitive parameter. Default: <tt>false</tt>.
-        def sensitive_parameter=: (bool value) -> bool
-        # Clears <tt>sensitive-parameter</tt>.
-        def clear_sensitive_parameter: () -> self
-
-        # Allow empty value. Default: <tt>true</tt>.
-        def allow_empty_value=: (bool value) -> bool
-        # Clears <tt>allow-empty-value</tt>.
-        def clear_allow_empty_value: () -> self
-
-        # Allow repeated occurrences.
-        def allow_repeated_parameter_name=: (bool value) -> bool
-        # Clears <tt>allow-repeated-parameter-name</tt>.
-        def clear_allow_repeated_parameter_name: () -> self
-
-        # Check attack signatures. Default: <tt>true</tt>.
-        def attack_signatures_check=: (bool value) -> bool
-        # Clears <tt>attack-signatures-check</tt>.
-        def clear_attack_signatures_check: () -> self
-
-        # Check maximum length. Default: <tt>false</tt>.
-        def check_max_value_length=: (bool value) -> bool
-        # Clears <tt>check-max-value-length</tt>.
-        def clear_check_max_value_length: () -> self
-
-        # Check characters on this parameter name. Only a wildcard has it. Default: <tt>false</tt>.
-        def check_metachars=: (bool value) -> bool
-        # Clears <tt>check-metachars</tt>.
-        def clear_check_metachars: () -> self
-      end
-
-      # Webhook.
-      #
-      # Kind <tt>asm/policy/webhook</tt>. Access: manage.
-      class PolicyWebhook < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Name. Only a replacement of the object changes it.
-        def name_value: () -> String?
-
-        # Trigger event.
-        def trigger_event: () -> String?
-
-        # URL.
-        def url: () -> String?
-
-        # Content type.
-        def content_type: () -> String?
-
-        # Body.
-        def body: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/webhook</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyWebhookEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Name. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-
-        # Trigger event.
-        def trigger_event=: (String value) -> String
-        # Clears <tt>trigger-event</tt>.
-        def clear_trigger_event: () -> self
-
-        # URL.
-        def url=: (String value) -> String
-        # Clears <tt>url</tt>.
-        def clear_url: () -> self
-
-        # Content type.
-        def content_type=: (String value) -> String
-        # Clears <tt>content-type</tt>.
-        def clear_content_type: () -> self
-
-        # Body.
-        def body=: (String value) -> String
-        # Clears <tt>body</tt>.
-        def clear_body: () -> self
-      end
-
-      # WebSocket URL.
-      #
-      # Kind <tt>asm/policy/websocket-url</tt>. Access: manage.
-      class PolicyWebsocketUrl < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Protocol. Only a replacement of the object changes it.
-        def protocol: () -> String?
-
-        # WebSocket URL. Only a replacement of the object changes it.
-        def name_value: () -> String?
-
-        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type`: () -> String?
-
-        # Description.
-        def description: () -> String?
-
-        # Allowed. Default: <tt>true</tt>. Only a replacement of the object changes it.
-        def is_allowed: () -> bool?
-
-        # Staging.
-        def perform_staging: () -> bool?
-
-        # Check attack signatures.
-        def attack_signatures_check: () -> bool?
-
-        # Check the payload of messages.
-        def check_payload: () -> bool?
-
-        # Allow plain text messages. Default: <tt>true</tt>.
-        def allow_text_message: () -> bool?
-
-        # Allow JSON messages.
-        def allow_json_message: () -> bool?
-
-        # Allow binary messages.
-        def allow_binary_message: () -> bool?
-
-        # Action on an extension that is not supported.
-        def unsupported_extensions: () -> String?
-
-        # Check the largest size of a message frame.
-        def check_message_frame_max_size: () -> bool?
-
-        # Largest size of a message frame, in bytes.
-        def message_frame_max_size: () -> Integer?
-
-        # Check the largest number of frames of a message.
-        def check_message_frame_max_count: () -> bool?
-
-        # Largest number of frames of a message.
-        def message_frame_max_count: () -> Integer?
-
-        # Check the largest size of a binary message. The service gives it only while allow-binary-message is true.
-        def check_binary_message_max_size: () -> bool?
-
-        # Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true.
-        def binary_message_max_size: () -> Integer?
-
-        # Wildcard matches a slash. Only a wildcard has it.
-        def wildcard_includes_slash: () -> bool?
-
-        # HTML5 cross-domain requests: enforcement.
-        def cors_enforcement_mode: () -> String?
-
-        # HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
-        def cors_allowed_origins: () -> String?
-
-        # Check characters on this URL. Only a wildcard has it.
-        def metachars_check: () -> bool?
-
-        # Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
-        def metachar_overrides: () -> String?
-
-        # JSON profile.
-        def json_profile: () -> String?
-
-        # Plain text profile.
-        def plain_text_profile: () -> String?
-      end
-
-      # The changes to one <tt>asm/policy/websocket-url</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyWebsocketUrlEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Protocol. Only a replacement of the object changes it.
-        def protocol=: (String value) -> String
-        # Clears <tt>protocol</tt>.
-        def clear_protocol: () -> self
-
-        # WebSocket URL. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-
-        # Type. Default: <tt>explicit</tt>. Only a replacement of the object changes it.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
-        def clear_type: () -> self
-
-        # Description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
-        def clear_description: () -> self
-
-        # Allowed. Default: <tt>true</tt>. Only a replacement of the object changes it.
-        def is_allowed=: (bool value) -> bool
-        # Clears <tt>is-allowed</tt>.
-        def clear_is_allowed: () -> self
-
-        # Staging.
-        def perform_staging=: (bool value) -> bool
-        # Clears <tt>perform-staging</tt>.
-        def clear_perform_staging: () -> self
-
-        # Check attack signatures.
-        def attack_signatures_check=: (bool value) -> bool
-        # Clears <tt>attack-signatures-check</tt>.
-        def clear_attack_signatures_check: () -> self
-
-        # Check the payload of messages.
-        def check_payload=: (bool value) -> bool
-        # Clears <tt>check-payload</tt>.
-        def clear_check_payload: () -> self
-
-        # Allow plain text messages. Default: <tt>true</tt>.
-        def allow_text_message=: (bool value) -> bool
-        # Clears <tt>allow-text-message</tt>.
-        def clear_allow_text_message: () -> self
-
-        # Allow JSON messages.
-        def allow_json_message=: (bool value) -> bool
-        # Clears <tt>allow-json-message</tt>.
-        def clear_allow_json_message: () -> self
-
-        # Allow binary messages.
-        def allow_binary_message=: (bool value) -> bool
-        # Clears <tt>allow-binary-message</tt>.
-        def clear_allow_binary_message: () -> self
-
-        # Action on an extension that is not supported.
-        def unsupported_extensions=: (String value) -> String
-        # Clears <tt>unsupported-extensions</tt>.
-        def clear_unsupported_extensions: () -> self
-
-        # Check the largest size of a message frame.
-        def check_message_frame_max_size=: (bool value) -> bool
-        # Clears <tt>check-message-frame-max-size</tt>.
-        def clear_check_message_frame_max_size: () -> self
-
-        # Largest size of a message frame, in bytes.
-        def message_frame_max_size=: (Integer value) -> Integer
-        # Clears <tt>message-frame-max-size</tt>.
-        def clear_message_frame_max_size: () -> self
-
-        # Check the largest number of frames of a message.
-        def check_message_frame_max_count=: (bool value) -> bool
-        # Clears <tt>check-message-frame-max-count</tt>.
-        def clear_check_message_frame_max_count: () -> self
-
-        # Largest number of frames of a message.
-        def message_frame_max_count=: (Integer value) -> Integer
-        # Clears <tt>message-frame-max-count</tt>.
-        def clear_message_frame_max_count: () -> self
-
-        # Check the largest size of a binary message. The service gives it only while allow-binary-message is true.
-        def check_binary_message_max_size=: (bool value) -> bool
-        # Clears <tt>check-binary-message-max-size</tt>.
-        def clear_check_binary_message_max_size: () -> self
-
-        # Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true.
-        def binary_message_max_size=: (Integer value) -> Integer
-        # Clears <tt>binary-message-max-size</tt>.
-        def clear_binary_message_max_size: () -> self
-
-        # Wildcard matches a slash. Only a wildcard has it.
-        def wildcard_includes_slash=: (bool value) -> bool
-        # Clears <tt>wildcard-includes-slash</tt>.
-        def clear_wildcard_includes_slash: () -> self
-
-        # HTML5 cross-domain requests: enforcement.
-        def cors_enforcement_mode=: (String value) -> String
-        # Clears <tt>cors-enforcement-mode</tt>.
-        def clear_cors_enforcement_mode: () -> self
-
-        # HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
-        def cors_allowed_origins=: (String value) -> String
-        # Clears <tt>cors-allowed-origins</tt>.
-        def clear_cors_allowed_origins: () -> self
-
-        # Check characters on this URL. Only a wildcard has it.
-        def metachars_check=: (bool value) -> bool
-        # Clears <tt>metachars-check</tt>.
-        def clear_metachars_check: () -> self
-
-        # Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
-        def metachar_overrides=: (String value) -> String
-        # Clears <tt>metachar-overrides</tt>.
-        def clear_metachar_overrides: () -> self
-
-        # JSON profile.
-        def json_profile=: (String value) -> String
-        # Clears <tt>json-profile</tt>.
-        def clear_json_profile: () -> self
-
-        # Plain text profile.
-        def plain_text_profile=: (String value) -> String
-        # Clears <tt>plain-text-profile</tt>.
-        def clear_plain_text_profile: () -> self
-      end
-
-      # XML profile.
-      #
-      # Kind <tt>asm/policy/xml-profile</tt>. Access: manage.
-      class PolicyXmlProfile < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-
-        # Profile name. Only a replacement of the object changes it.
-        def name_value: () -> String?
-
-        # Description.
-        def description: () -> String?
-
-        # Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too.
-        def inspect_soap_attachments: () -> bool?
-
-        # Allow attachments in SOAP messages.
-        def attachments_in_soap_messages: () -> bool?
-      end
-
-      # The changes to one <tt>asm/policy/xml-profile</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class PolicyXmlProfileEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Profile name. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-
-        # Description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
-        def clear_description: () -> self
-
-        # Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too.
-        def inspect_soap_attachments=: (bool value) -> bool
-        # Clears <tt>inspect-soap-attachments</tt>.
-        def clear_inspect_soap_attachments: () -> self
-
-        # Allow attachments in SOAP messages.
-        def attachments_in_soap_messages=: (bool value) -> bool
-        # Clears <tt>attachments-in-soap-messages</tt>.
-        def clear_attachments_in_soap_messages: () -> self
       end
 
       # asm/predefined-policy.
@@ -3809,133 +1619,12 @@ module BigIP
         ACCESS: String
       end
 
-      # Signature set.
+      # asm/signature-sets.
       #
-      # Kind <tt>asm/signature-sets</tt>. Access: manage.
+      # Kind <tt>asm/signature-sets</tt>. Access: refer.
       class SignatureSets < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
-
-        # Name. Only a replacement of the object changes it.
-        def name_value: () -> String?
-
-        # User-defined. The device sets it.
-        def user_defined: () -> bool?
-
-        # Type. Default: <tt>filter-based</tt>. Only a replacement of the object changes it.
-        def `type`: () -> String?
-
-        # Default blocking actions: alarm. Default: <tt>true</tt>.
-        def default_alarm: () -> bool?
-
-        # Default blocking actions: block. Default: <tt>true</tt>.
-        def default_block: () -> bool?
-
-        # Default blocking actions: learn. Default: <tt>true</tt>.
-        def default_learn: () -> bool?
-
-        # Assign to policy by default.
-        def assign_to_policy_by_default: () -> bool?
-
-        # Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning.
-        def systems: () -> String?
-
-        # Filter: apply to.
-        def filter_signature_type: () -> String?
-
-        # Filter: comparison of the risk.
-        def filter_risk: () -> String?
-
-        # Filter: risk.
-        def filter_risk_value: () -> String?
-
-        # Filter: comparison of the accuracy.
-        def filter_accuracy: () -> String?
-
-        # Filter: accuracy.
-        def filter_accuracy_value: () -> String?
-
-        # Filter: user-defined.
-        def filter_user_defined: () -> String?
-
-        # Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
-        def signatures: () -> String?
-      end
-
-      # The changes to one <tt>asm/signature-sets</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class SignatureSetsEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Name. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-
-        # Type. Default: <tt>filter-based</tt>. Only a replacement of the object changes it.
-        def `type=`: (String value) -> String
-        # Clears <tt>type</tt>.
-        def clear_type: () -> self
-
-        # Default blocking actions: alarm. Default: <tt>true</tt>.
-        def default_alarm=: (bool value) -> bool
-        # Clears <tt>default-alarm</tt>.
-        def clear_default_alarm: () -> self
-
-        # Default blocking actions: block. Default: <tt>true</tt>.
-        def default_block=: (bool value) -> bool
-        # Clears <tt>default-block</tt>.
-        def clear_default_block: () -> self
-
-        # Default blocking actions: learn. Default: <tt>true</tt>.
-        def default_learn=: (bool value) -> bool
-        # Clears <tt>default-learn</tt>.
-        def clear_default_learn: () -> self
-
-        # Assign to policy by default.
-        def assign_to_policy_by_default=: (bool value) -> bool
-        # Clears <tt>assign-to-policy-by-default</tt>.
-        def clear_assign_to_policy_by_default: () -> self
-
-        # Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning.
-        def systems=: (String value) -> String
-        # Clears <tt>systems</tt>.
-        def clear_systems: () -> self
-
-        # Filter: apply to.
-        def filter_signature_type=: (String value) -> String
-        # Clears <tt>filter-signature-type</tt>.
-        def clear_filter_signature_type: () -> self
-
-        # Filter: comparison of the risk.
-        def filter_risk=: (String value) -> String
-        # Clears <tt>filter-risk</tt>.
-        def clear_filter_risk: () -> self
-
-        # Filter: risk.
-        def filter_risk_value=: (String value) -> String
-        # Clears <tt>filter-risk-value</tt>.
-        def clear_filter_risk_value: () -> self
-
-        # Filter: comparison of the accuracy.
-        def filter_accuracy=: (String value) -> String
-        # Clears <tt>filter-accuracy</tt>.
-        def clear_filter_accuracy: () -> self
-
-        # Filter: accuracy.
-        def filter_accuracy_value=: (String value) -> String
-        # Clears <tt>filter-accuracy-value</tt>.
-        def clear_filter_accuracy_value: () -> self
-
-        # Filter: user-defined.
-        def filter_user_defined=: (String value) -> String
-        # Clears <tt>filter-user-defined</tt>.
-        def clear_filter_user_defined: () -> self
-
-        # Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
-        def signatures=: (String value) -> String
-        # Clears <tt>signatures</tt>.
-        def clear_signatures: () -> self
       end
 
       # asm/signature-statuses.
@@ -3962,91 +1651,12 @@ module BigIP
         ACCESS: String
       end
 
-      # Attack signature.
+      # asm/signatures.
       #
-      # Kind <tt>asm/signatures</tt>. Access: manage.
+      # Kind <tt>asm/signatures</tt>. Access: refer.
       class Signatures < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
-
-        # Name. Only a replacement of the object changes it.
-        def name_value: () -> String?
-
-        # User-defined. The device sets it.
-        def user_defined: () -> bool?
-
-        # Apply to.
-        def signature_type: () -> String?
-
-        # Attack type.
-        def attack_type: () -> String?
-
-        # Systems. One system on each line. A space in a name is %20. The order has no meaning.
-        def systems: () -> String?
-
-        # Accuracy.
-        def accuracy: () -> String?
-
-        # Risk.
-        def risk: () -> String?
-
-        # Description.
-        def description: () -> String?
-
-        # Rule.
-        def rule: () -> String?
-
-        # Keywords of the rule. BIG-IP reads them from the rule. One keyword on each line: the comparison, the context, true to match the case, and the value. A space in a value is %20. The device sets it.
-        def keywords: () -> String?
-
-        # Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it.
-        def tag: () -> String?
-      end
-
-      # The changes to one <tt>asm/signatures</tt> in a transaction. Assign a field to set it, and call its
-      # <tt>clear_</tt> method to clear it.
-      class SignaturesEdit < ::BigIP::Model::KindEdit
-        KIND: String
-
-        # Name. Only a replacement of the object changes it.
-        def name_value=: (String value) -> String
-        # Clears <tt>name</tt>.
-        def clear_name: () -> self
-
-        # Apply to.
-        def signature_type=: (String value) -> String
-        # Clears <tt>signature-type</tt>.
-        def clear_signature_type: () -> self
-
-        # Attack type.
-        def attack_type=: (String value) -> String
-        # Clears <tt>attack-type</tt>.
-        def clear_attack_type: () -> self
-
-        # Systems. One system on each line. A space in a name is %20. The order has no meaning.
-        def systems=: (String value) -> String
-        # Clears <tt>systems</tt>.
-        def clear_systems: () -> self
-
-        # Accuracy.
-        def accuracy=: (String value) -> String
-        # Clears <tt>accuracy</tt>.
-        def clear_accuracy: () -> self
-
-        # Risk.
-        def risk=: (String value) -> String
-        # Clears <tt>risk</tt>.
-        def clear_risk: () -> self
-
-        # Description.
-        def description=: (String value) -> String
-        # Clears <tt>description</tt>.
-        def clear_description: () -> self
-
-        # Rule.
-        def rule=: (String value) -> String
-        # Clears <tt>rule</tt>.
-        def clear_rule: () -> self
       end
 
       # asm/sub-violations/evasions.

@@ -15,14 +15,14 @@ import java.util.Map;
 /**
  * gtm/wideip/https.
  *
- * <p>Kind <code>gtm/wideip/https</code>. Access: refer.
+ * <p>Kind <code>gtm/wideip/https</code>. Access: read.
  */
 public final class WideipHttps extends TypedObject {
     /** The kind. */
     public static final String KIND = "gtm/wideip/https";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind.
@@ -42,5 +42,14 @@ public final class WideipHttps extends TypedObject {
      */
     public static Map<String, WideipHttps> allIn(View view) {
         return all(view, KIND, WideipHttps::new);
+    }
+
+    /**
+     * pools.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, WideipHttpsPools> pools() {
+        return readParts(WideipHttpsPools.KIND, WideipHttpsPools::new);
     }
 }

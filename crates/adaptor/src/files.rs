@@ -9,15 +9,19 @@
 //! read it, and the areas that each reader of a file accepts. A program never
 //! gives a free path. Each transfer has a digest.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 use base64::Engine as _;
-use bigip_call::{Advice, Call, Class, Delivery, Problem};
+use bigip_call::{Advice, Call, Class, Delivery, Problem, RetryClass};
 use bigip_driver_rest::RestDriver;
+use bigip_driver_tmsh::TmshDriver;
 use bigip_object::catalogue::{Catalogue, Part, Record};
-use bigip_transport::{FileCarrier, HttpExchange, ShellCarrier, ShellRequest, TmshCarrier};
+use bigip_transport::{
+    FileCarrier, HttpExchange, HttpRequest, ShellCarrier, ShellReply, ShellRequest, TmshCarrier,
+    TmshRequest,
+};
 use bigip_transport_shell_over_rest::ShellOverRest;
 use sha2::{Digest as _, Sha256};
 
@@ -144,13 +148,59 @@ impl FileSession {
             permit_save,
         )
     }
+
+    /// Saves the running configuration of the named partitions, once.
+    pub(crate) fn save(
+        &self,
+        call: &Call,
+        access: &Access,
+        partitions: &BTreeSet<Box<str>>,
+    ) -> Result<(), Problem> {
+        if partitions.is_empty() || partitions.contains("Common") {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.save.partitions",
+                "name one partition or more to save, without Common",
+            ));
+        }
+        let grants = &access.grants;
+        let (Some(body), Some(command)) = (
+            grants.rest_save(partitions),
+            grants.save_command(partitions),
+        ) else {
+            let names: Vec<&str> = partitions.iter().map(AsRef::as_ref).collect();
+            return Err(never(Problem::new(
+                Class::Denied,
+                "bigip.access.partition",
+                format!(
+                    "the roles of {} do not permit a save of {}",
+                    access.account.name,
+                    names.join(", ")
+                ),
+            )));
+        };
+        let call = &call.or_within(artefact::LIMIT);
+        if let Some(exchange) = &self.rest {
+            let request = HttpRequest::new("POST", "/mgmt/tm/sys/config").json(&body.to_string());
+            return RestDriver::new(Arc::clone(exchange))
+                .with_classifier(crate::classify)
+                .send_raw(call, &request, RetryClass::Once)
+                .map(|_| ());
+        }
+        let request = TmshRequest {
+            command: Some(command),
+            input: None,
+            secret: false,
+        };
+        TmshDriver::new(Arc::clone(&self.tmsh))
+            .with_classifier(crate::classify)
+            .run(call, &request, RetryClass::Once)
+            .map(|_| ())
+    }
 }
 
 /// The size of a part through REST.
 const REST_PART: usize = 1024 * 1024;
-/// The size of a part through a device shell. Through REST, the shell carries
-/// its input as base64 in a script of at most 120 KiB.
-const SHELL_PART: usize = 48 * 1024;
 
 /// The error of a file operation: the one error taxonomy.
 pub type FileError = Problem;
@@ -767,7 +817,20 @@ impl Transfer {
         call: &Call,
         request: &ShellRequest,
     ) -> Result<String, FileError> {
-        let reply = shell.run(call, request)?.finished()?;
+        Self::shell_text(shell.run(call, request)?)
+    }
+
+    /// Runs a command that only reads.
+    fn read_shell(
+        shell: &dyn ShellCarrier,
+        call: &Call,
+        command: String,
+    ) -> Result<String, FileError> {
+        Self::shell_text(shell.read(call, &ShellRequest::new(command))?)
+    }
+
+    fn shell_text(reply: ShellReply) -> Result<String, FileError> {
+        let reply = reply.finished()?;
         if reply.exit.is_some_and(|code| code != 0) {
             return Err(Problem::new(
                 Class::Invalid,
@@ -795,11 +858,7 @@ impl Transfer {
         call: &Call,
         path: &str,
     ) -> Result<Digest, FileError> {
-        let out = Self::run_shell(
-            shell,
-            call,
-            &ShellRequest::new(format!("sha256sum -- {}", quote(path))),
-        )?;
+        let out = Self::read_shell(shell, call, format!("sha256sum -- {}", quote(path)))?;
         let hex = out.split_whitespace().next().unwrap_or_default();
         Digest::from_hex(hex).map_err(|_| {
             Problem::new(
@@ -860,7 +919,7 @@ impl Transfer {
                     call,
                     &ShellRequest::new(format!("umask 077; : > {path}")),
                 )?;
-                for part in content.chunks(SHELL_PART) {
+                for part in content.chunks(shell.part_size()) {
                     Self::run_shell(
                         &**shell,
                         call,
@@ -927,11 +986,7 @@ impl Transfer {
                     .as_ref()
                     .ok_or_else(|| no_carrier(file, "read"))?;
                 let path = quote(&file.path);
-                let size = Self::run_shell(
-                    &**shell,
-                    call,
-                    &ShellRequest::new(format!("stat -c %s -- {path}")),
-                )?;
+                let size = Self::read_shell(&**shell, call, format!("stat -c %s -- {path}"))?;
                 let size: u64 = size.trim().parse().map_err(|_| {
                     Problem::new(
                         Class::NotFound,
@@ -943,20 +998,18 @@ impl Transfer {
                 if size > limit {
                     return Err(too_large(file, limit));
                 }
+                let bytes = shell.part_size();
                 let mut out = Vec::new();
                 let mut index = 0;
                 while (out.len() as u64) < size {
-                    let text = Self::run_shell(
-                        &**shell,
-                        call,
-                        &ShellRequest::new(format!(
-                            "dd if={path} bs={SHELL_PART} skip={index} count=1 2>/dev/null | base64 -w0"
-                        )),
-                    )?;
+                    let command = format!(
+                        "dd if={path} bs={bytes} skip={index} count=1 2>/dev/null | base64 -w0"
+                    );
+                    let text = Self::read_shell(&**shell, call, command)?;
                     let part = base64::engine::general_purpose::STANDARD
                         .decode(text.trim())
                         .map_err(|_| short(file))?;
-                    let expected = (size - out.len() as u64).min(SHELL_PART as u64);
+                    let expected = (size - out.len() as u64).min(bytes as u64);
                     if (part.len() as u64) < expected {
                         return Err(short(file));
                     }
@@ -1121,11 +1174,8 @@ impl Transfer {
             && let Some(shell) = self.shell()
         {
             let path = quote(&file.path);
-            let out = Self::run_shell(
-                &**shell,
-                call,
-                &ShellRequest::new(format!("stat -c %s -- {path} && sha256sum -- {path}")),
-            )?;
+            let command = format!("stat -c %s -- {path} && sha256sum -- {path}");
+            let out = Self::read_shell(&**shell, call, command)?;
             let mut words = out.split_whitespace();
             let size = words.next().and_then(|w| w.parse().ok());
             let digest = words.next().and_then(|w| Digest::from_hex(w).ok());
@@ -1152,7 +1202,7 @@ impl Transfer {
             .iter()
             .map(|path| format!("[ -e {0} ] || echo {0}", quote(path)))
             .collect();
-        let out = Self::run_shell(&**shell, call, &ShellRequest::new(tests.join("; ")))?;
+        let out = Self::read_shell(&**shell, call, tests.join("; "))?;
         let absent = |path: &&String| out.lines().any(|line| line == path.as_str());
         Ok(Some(paths.iter().filter(absent).cloned().collect()))
     }

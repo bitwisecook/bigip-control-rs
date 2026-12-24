@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `net`. Access: refer.
  */
-export class Net extends $kinds.KindObject {
+export class Net extends $kinds.KindObject<
+  "net"
+> {
   static readonly KIND: "net";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class Net extends $kinds.KindObject {
  *
  * Kind `net/address-list`. Access: refer.
  */
-export class AddressList extends $kinds.KindObject {
+export class AddressList extends $kinds.KindObject<
+  "net/address-list"
+> {
   static readonly KIND: "net/address-list";
   static readonly ACCESS: "refer";
 }
@@ -35,7 +39,9 @@ export class AddressList extends $kinds.KindObject {
  *
  * Kind `net/arp`. Access: read.
  */
-export class Arp extends $kinds.KindObject {
+export class Arp extends $kinds.KindObject<
+  "net/arp"
+> {
   static readonly KIND: "net/arp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -55,7 +61,9 @@ export class Arp extends $kinds.KindObject {
  *
  * Kind `net/bwc/policy`. Access: read.
  */
-export class BwcPolicy extends $kinds.KindObject {
+export class BwcPolicy extends $kinds.KindObject<
+  "net/bwc/policy"
+> {
   static readonly KIND: "net/bwc/policy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -69,15 +77,15 @@ export class BwcPolicy extends $kinds.KindObject {
   /** link-qos. Default: `255`. */
   get linkQos(): string | null;
   /** log-period. Default: `2048`. */
-  get logPeriod(): bigint | null;
+  get logPeriod(): number | null;
   /** log-publisher. */
   get logPublisher(): string | null;
   /** max-rate. Default: `0`. */
-  get maxRate(): bigint | null;
+  get maxRate(): number | null;
   /** max-user-rate. Default: `0`. */
-  get maxUserRate(): bigint | null;
+  get maxUserRate(): number | null;
   /** max-user-rate-pps. Default: `0`. */
-  get maxUserRatePps(): bigint | null;
+  get maxUserRatePps(): number | null;
   /** measure. Default: `disabled`. */
   get measure(): string | null;
   /** tm-partition. */
@@ -91,7 +99,9 @@ export class BwcPolicy extends $kinds.KindObject {
  *
  * Kind `net/bwc/priority-group`. Access: read.
  */
-export class BwcPriorityGroup extends $kinds.KindObject {
+export class BwcPriorityGroup extends $kinds.KindObject<
+  "net/bwc/priority-group"
+> {
   static readonly KIND: "net/bwc/priority-group";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -109,7 +119,9 @@ export class BwcPriorityGroup extends $kinds.KindObject {
  *
  * Kind `net/bwc/priority-group/priority-classes`. Access: refer.
  */
-export class BwcPriorityGroupPriorityClasses extends $kinds.KindObject {
+export class BwcPriorityGroupPriorityClasses extends $kinds.KindObject<
+  "net/bwc/priority-group/priority-classes"
+> {
   static readonly KIND: "net/bwc/priority-group/priority-classes";
   static readonly ACCESS: "refer";
 }
@@ -119,7 +131,9 @@ export class BwcPriorityGroupPriorityClasses extends $kinds.KindObject {
  *
  * Kind `net/bwc/probe`. Access: read.
  */
-export class BwcProbe extends $kinds.KindObject {
+export class BwcProbe extends $kinds.KindObject<
+  "net/bwc/probe"
+> {
   static readonly KIND: "net/bwc/probe";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -135,7 +149,9 @@ export class BwcProbe extends $kinds.KindObject {
  *
  * Kind `net/bwc/traffic-group`. Access: refer.
  */
-export class BwcTrafficGroup extends $kinds.KindObject {
+export class BwcTrafficGroup extends $kinds.KindObject<
+  "net/bwc/traffic-group"
+> {
   static readonly KIND: "net/bwc/traffic-group";
   static readonly ACCESS: "refer";
 }
@@ -145,7 +161,9 @@ export class BwcTrafficGroup extends $kinds.KindObject {
  *
  * Kind `net/clone-stats`. Access: refer.
  */
-export class CloneStats extends $kinds.KindObject {
+export class CloneStats extends $kinds.KindObject<
+  "net/clone-stats"
+> {
   static readonly KIND: "net/clone-stats";
   static readonly ACCESS: "refer";
 }
@@ -155,25 +173,27 @@ export class CloneStats extends $kinds.KindObject {
  *
  * Kind `net/cmetrics`. Access: read.
  */
-export class Cmetrics extends $kinds.KindObject {
+export class Cmetrics extends $kinds.KindObject<
+  "net/cmetrics"
+> {
   static readonly KIND: "net/cmetrics";
   static readonly ACCESS: "read";
   /** bandwidth. */
-  get bandwidth(): bigint | null;
+  get bandwidth(): number | null;
   /** dest-addr. */
   get destAddr(): string | null;
   /** hwaddress. */
   get hwaddress(): string | null;
   /** mtu. */
-  get mtu(): bigint | null;
+  get mtu(): number | null;
   /** rtt. */
-  get rtt(): bigint | null;
+  get rtt(): number | null;
   /** rttvar. */
-  get rttvar(): bigint | null;
+  get rttvar(): number | null;
   /** ssthresh. */
-  get ssthresh(): bigint | null;
+  get ssthresh(): number | null;
   /** tmm. */
-  get tmm(): bigint | null;
+  get tmm(): number | null;
 }
 
 /**
@@ -181,7 +201,9 @@ export class Cmetrics extends $kinds.KindObject {
  *
  * Kind `net/cos/global-settings`. Access: read.
  */
-export class CosGlobalSettings extends $kinds.KindObject {
+export class CosGlobalSettings extends $kinds.KindObject<
+  "net/cos/global-settings"
+> {
   static readonly KIND: "net/cos/global-settings";
   static readonly ACCESS: "read";
   /** default-map-8021p. */
@@ -203,7 +225,9 @@ export class CosGlobalSettings extends $kinds.KindObject {
  *
  * Kind `net/cos/map-8021p`. Access: read.
  */
-export class CosMap8021p extends $kinds.KindObject {
+export class CosMap8021p extends $kinds.KindObject<
+  "net/cos/map-8021p"
+> {
   static readonly KIND: "net/cos/map-8021p";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -211,7 +235,7 @@ export class CosMap8021p extends $kinds.KindObject {
   /** traffic-priority. */
   get trafficPriority(): string | null;
   /** value. Default: `0`. */
-  get value(): bigint | null;
+  get value(): number | null;
 }
 
 /**
@@ -219,7 +243,9 @@ export class CosMap8021p extends $kinds.KindObject {
  *
  * Kind `net/cos/map-dscp`. Access: read.
  */
-export class CosMapDscp extends $kinds.KindObject {
+export class CosMapDscp extends $kinds.KindObject<
+  "net/cos/map-dscp"
+> {
   static readonly KIND: "net/cos/map-dscp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -227,7 +253,7 @@ export class CosMapDscp extends $kinds.KindObject {
   /** traffic-priority. */
   get trafficPriority(): string | null;
   /** value. Default: `0`. */
-  get value(): bigint | null;
+  get value(): number | null;
 }
 
 /**
@@ -235,13 +261,15 @@ export class CosMapDscp extends $kinds.KindObject {
  *
  * Kind `net/cos/traffic-priority`. Access: read.
  */
-export class CosTrafficPriority extends $kinds.KindObject {
+export class CosTrafficPriority extends $kinds.KindObject<
+  "net/cos/traffic-priority"
+> {
   static readonly KIND: "net/cos/traffic-priority";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** weight. */
-  get weight(): bigint | null;
+  get weight(): number | null;
 }
 
 /**
@@ -249,11 +277,13 @@ export class CosTrafficPriority extends $kinds.KindObject {
  *
  * Kind `net/dag-globals`. Access: read.
  */
-export class DagGlobals extends $kinds.KindObject {
+export class DagGlobals extends $kinds.KindObject<
+  "net/dag-globals"
+> {
   static readonly KIND: "net/dag-globals";
   static readonly ACCESS: "read";
   /** dag-ipv6-prefix-len. Default: `128`. */
-  get dagIpv6PrefixLen(): bigint | null;
+  get dagIpv6PrefixLen(): number | null;
   /** icmp-hash. Default: `icmp`. */
   get icmpHash(): string | null;
   /** round-robin-mode. Default: `global`. */
@@ -265,7 +295,9 @@ export class DagGlobals extends $kinds.KindObject {
  *
  * Kind `net/dns-resolver`. Access: read.
  */
-export class DnsResolver extends $kinds.KindObject {
+export class DnsResolver extends $kinds.KindObject<
+  "net/dns-resolver"
+> {
   static readonly KIND: "net/dns-resolver";
   static readonly ACCESS: "read";
   /** answer-default-zones. Default: `no`. */
@@ -273,11 +305,11 @@ export class DnsResolver extends $kinds.KindObject {
   /** app-service. */
   get appService(): string | null;
   /** cache-size. Default: `5767168`. */
-  get cacheSize(): bigint | null;
+  get cacheSize(): number | null;
   /** description. */
   get description(): string | null;
   /** idx. Default: `0`. */
-  get idx(): bigint | null;
+  get idx(): number | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** randomize-query-name-case. Default: `yes`. */
@@ -301,7 +333,9 @@ export class DnsResolver extends $kinds.KindObject {
  *
  * Kind `net/dns-validating-resolver`. Access: refer.
  */
-export class DnsValidatingResolver extends $kinds.KindObject {
+export class DnsValidatingResolver extends $kinds.KindObject<
+  "net/dns-validating-resolver"
+> {
   static readonly KIND: "net/dns-validating-resolver";
   static readonly ACCESS: "refer";
 }
@@ -311,7 +345,9 @@ export class DnsValidatingResolver extends $kinds.KindObject {
  *
  * Kind `net/f5optics`. Access: read.
  */
-export class F5optics extends $kinds.KindObject {
+export class F5optics extends $kinds.KindObject<
+  "net/f5optics"
+> {
   static readonly KIND: "net/f5optics";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -325,7 +361,9 @@ export class F5optics extends $kinds.KindObject {
  *
  * Kind `net/fdb/tunnel`. Access: read.
  */
-export class FdbTunnel extends $kinds.KindObject {
+export class FdbTunnel extends $kinds.KindObject<
+  "net/fdb/tunnel"
+> {
   static readonly KIND: "net/fdb/tunnel";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -341,7 +379,9 @@ export class FdbTunnel extends $kinds.KindObject {
  *
  * Kind `net/fdb/tunnel/records`. Access: refer.
  */
-export class FdbTunnelRecords extends $kinds.KindObject {
+export class FdbTunnelRecords extends $kinds.KindObject<
+  "net/fdb/tunnel/records"
+> {
   static readonly KIND: "net/fdb/tunnel/records";
   static readonly ACCESS: "refer";
 }
@@ -351,7 +391,9 @@ export class FdbTunnelRecords extends $kinds.KindObject {
  *
  * Kind `net/fdb/vlan`. Access: read.
  */
-export class FdbVlan extends $kinds.KindObject {
+export class FdbVlan extends $kinds.KindObject<
+  "net/fdb/vlan"
+> {
   static readonly KIND: "net/fdb/vlan";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -365,7 +407,9 @@ export class FdbVlan extends $kinds.KindObject {
  *
  * Kind `net/ike-evt-stat`. Access: refer.
  */
-export class IkeEvtStat extends $kinds.KindObject {
+export class IkeEvtStat extends $kinds.KindObject<
+  "net/ike-evt-stat"
+> {
   static readonly KIND: "net/ike-evt-stat";
   static readonly ACCESS: "refer";
 }
@@ -375,7 +419,9 @@ export class IkeEvtStat extends $kinds.KindObject {
  *
  * Kind `net/ike-msg-stat`. Access: refer.
  */
-export class IkeMsgStat extends $kinds.KindObject {
+export class IkeMsgStat extends $kinds.KindObject<
+  "net/ike-msg-stat"
+> {
   static readonly KIND: "net/ike-msg-stat";
   static readonly ACCESS: "refer";
 }
@@ -385,7 +431,9 @@ export class IkeMsgStat extends $kinds.KindObject {
  *
  * Kind `net/interface`. Access: read.
  */
-export class Interface extends $kinds.KindObject {
+export class Interface extends $kinds.KindObject<
+  "net/interface"
+> {
   static readonly KIND: "net/interface";
   static readonly ACCESS: "read";
   /** bundle. Default: `not-supported`. */
@@ -407,11 +455,11 @@ export class Interface extends $kinds.KindObject {
   /** if-alias. */
   get ifAlias(): string | null;
   /** if-index. Default: `0`. */
-  get ifIndex(): bigint | null;
+  get ifIndex(): number | null;
   /** lldp-admin. Default: `txonly`. */
   get lldpAdmin(): string | null;
   /** lldp-tlvmap. Default: `130943`. */
-  get lldpTlvmap(): bigint | null;
+  get lldpTlvmap(): number | null;
   /** mac-address. */
   get macAddress(): string | null;
   /** media. Default: `none`. */
@@ -427,7 +475,7 @@ export class Interface extends $kinds.KindObject {
   /** module-description. */
   get moduleDescription(): string | null;
   /** mtu. Default: `1500`. */
-  get mtu(): bigint | null;
+  get mtu(): number | null;
   /** port-fwd-mode. Default: `l3`. */
   get portFwdMode(): string | null;
   /** prefer-port. Default: `sfp`. */
@@ -461,7 +509,9 @@ export class Interface extends $kinds.KindObject {
  *
  * Kind `net/interface-cos`. Access: refer.
  */
-export class InterfaceCos extends $kinds.KindObject {
+export class InterfaceCos extends $kinds.KindObject<
+  "net/interface-cos"
+> {
   static readonly KIND: "net/interface-cos";
   static readonly ACCESS: "refer";
 }
@@ -471,7 +521,9 @@ export class InterfaceCos extends $kinds.KindObject {
  *
  * Kind `net/interface-ddm`. Access: refer.
  */
-export class InterfaceDdm extends $kinds.KindObject {
+export class InterfaceDdm extends $kinds.KindObject<
+  "net/interface-ddm"
+> {
   static readonly KIND: "net/interface-ddm";
   static readonly ACCESS: "refer";
 }
@@ -481,7 +533,9 @@ export class InterfaceDdm extends $kinds.KindObject {
  *
  * Kind `net/ipsec-stat`. Access: refer.
  */
-export class IpsecStat extends $kinds.KindObject {
+export class IpsecStat extends $kinds.KindObject<
+  "net/ipsec-stat"
+> {
   static readonly KIND: "net/ipsec-stat";
   static readonly ACCESS: "refer";
 }
@@ -491,7 +545,9 @@ export class IpsecStat extends $kinds.KindObject {
  *
  * Kind `net/ipsec/access-ipsec`. Access: refer.
  */
-export class IpsecAccessIpsec extends $kinds.KindObject {
+export class IpsecAccessIpsec extends $kinds.KindObject<
+  "net/ipsec/access-ipsec"
+> {
   static readonly KIND: "net/ipsec/access-ipsec";
   static readonly ACCESS: "refer";
 }
@@ -501,21 +557,23 @@ export class IpsecAccessIpsec extends $kinds.KindObject {
  *
  * Kind `net/ipsec/ike-daemon`. Access: read.
  */
-export class IpsecIkeDaemon extends $kinds.KindObject {
+export class IpsecIkeDaemon extends $kinds.KindObject<
+  "net/ipsec/ike-daemon"
+> {
   static readonly KIND: "net/ipsec/ike-daemon";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** isakmp-natt-port. Default: `4500`. */
-  get isakmpNattPort(): bigint | null;
+  get isakmpNattPort(): number | null;
   /** isakmp-port. Default: `500`. */
-  get isakmpPort(): bigint | null;
+  get isakmpPort(): number | null;
   /** log-level. Default: `info`. */
   get logLevel(): string | null;
   /** log-publisher. */
   get logPublisher(): string | null;
   /** natt-keep-alive. Default: `0`. */
-  get nattKeepAlive(): bigint | null;
+  get nattKeepAlive(): number | null;
 }
 
 /**
@@ -523,7 +581,9 @@ export class IpsecIkeDaemon extends $kinds.KindObject {
  *
  * Kind `net/ipsec/ike-peer`. Access: read.
  */
-export class IpsecIkePeer extends $kinds.KindObject {
+export class IpsecIkePeer extends $kinds.KindObject<
+  "net/ipsec/ike-peer"
+> {
   static readonly KIND: "net/ipsec/ike-peer";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -535,19 +595,23 @@ export class IpsecIkePeer extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** dpd-delay. Default: `30`. */
-  get dpdDelay(): bigint | null;
+  get dpdDelay(): number | null;
   /** generate-policy. Default: `off`. */
   get generatePolicy(): string | null;
   /** lifetime. Default: `1440`. */
-  get lifetime(): bigint | null;
+  get lifetime(): number | null;
   /** mode. Default: `main`. */
   get mode(): string | null;
   /** my-cert-file. */
   get myCertFile(): string | null;
   /** my-cert-key-file. */
   get myCertKeyFile(): string | null;
-  /** my-cert-key-passphrase. */
-  get myCertKeyPassphrase(): string | null;
+  /**
+   * my-cert-key-passphrase.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get myCertKeyPassphrase(): never;
   /** my-id-type. Default: `address`. */
   get myIdType(): string | null;
   /** my-id-value. */
@@ -572,8 +636,12 @@ export class IpsecIkePeer extends $kinds.KindObject {
   get phase1HashAlgorithm(): string | null;
   /** phase1-perfect-forward-secrecy. Default: `modp1024`. */
   get phase1PerfectForwardSecrecy(): string | null;
-  /** preshared-key. */
-  get presharedKey(): string | null;
+  /**
+   * preshared-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get presharedKey(): never;
   /** preshared-key-encrypted. */
   get presharedKeyEncrypted(): string | null;
   /** prf. Default: `sha256`. */
@@ -583,7 +651,7 @@ export class IpsecIkePeer extends $kinds.KindObject {
   /** remote-address. */
   get remoteAddress(): string | null;
   /** replay-window-size. Default: `64`. */
-  get replayWindowSize(): bigint | null;
+  get replayWindowSize(): number | null;
   /** state. Default: `enabled`. */
   get state(): string | null;
   /** traffic-selector. */
@@ -599,7 +667,9 @@ export class IpsecIkePeer extends $kinds.KindObject {
  *
  * Kind `net/ipsec/ike-sa`. Access: read.
  */
-export class IpsecIkeSa extends $kinds.KindObject {
+export class IpsecIkeSa extends $kinds.KindObject<
+  "net/ipsec/ike-sa"
+> {
   static readonly KIND: "net/ipsec/ike-sa";
   static readonly ACCESS: "read";
   /** peer-ip. */
@@ -607,7 +677,7 @@ export class IpsecIkeSa extends $kinds.KindObject {
   /** peer-name. */
   get peerName(): string | null;
   /** route-domain. */
-  get routeDomain(): bigint | null;
+  get routeDomain(): number | null;
   /** traffic-selector. */
   get trafficSelector(): string | null;
 }
@@ -617,7 +687,9 @@ export class IpsecIkeSa extends $kinds.KindObject {
  *
  * Kind `net/ipsec/ipsec-policy`. Access: read.
  */
-export class IpsecIpsecPolicy extends $kinds.KindObject {
+export class IpsecIpsecPolicy extends $kinds.KindObject<
+  "net/ipsec/ipsec-policy"
+> {
   static readonly KIND: "net/ipsec/ipsec-policy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -629,9 +701,9 @@ export class IpsecIpsecPolicy extends $kinds.KindObject {
   /** ike-phase2-encrypt-algorithm. Default: `aes-gcm128`. */
   get ikePhase2EncryptAlgorithm(): string | null;
   /** ike-phase2-lifetime. Default: `1440`. */
-  get ikePhase2Lifetime(): bigint | null;
+  get ikePhase2Lifetime(): number | null;
   /** ike-phase2-lifetime-kilobytes. Default: `0`. */
-  get ikePhase2LifetimeKilobytes(): bigint | null;
+  get ikePhase2LifetimeKilobytes(): number | null;
   /** ike-phase2-perfect-forward-secrecy. Default: `none`. */
   get ikePhase2PerfectForwardSecrecy(): string | null;
   /** ipcomp. Default: `none`. */
@@ -653,15 +725,17 @@ export class IpsecIpsecPolicy extends $kinds.KindObject {
  *
  * Kind `net/ipsec/ipsec-sa`. Access: read.
  */
-export class IpsecIpsecSa extends $kinds.KindObject {
+export class IpsecIpsecSa extends $kinds.KindObject<
+  "net/ipsec/ipsec-sa"
+> {
   static readonly KIND: "net/ipsec/ipsec-sa";
   static readonly ACCESS: "read";
   /** dst-addr. */
   get dstAddr(): string | null;
   /** route-domain. */
-  get routeDomain(): bigint | null;
+  get routeDomain(): number | null;
   /** spi. */
-  get spi(): bigint | null;
+  get spi(): number | null;
   /** src-addr. */
   get srcAddr(): string | null;
   /** traffic-selector. */
@@ -673,7 +747,9 @@ export class IpsecIpsecSa extends $kinds.KindObject {
  *
  * Kind `net/ipsec/manual-security-association`. Access: read.
  */
-export class IpsecManualSecurityAssociation extends $kinds.KindObject {
+export class IpsecManualSecurityAssociation extends $kinds.KindObject<
+  "net/ipsec/manual-security-association"
+> {
   static readonly KIND: "net/ipsec/manual-security-association";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -701,7 +777,7 @@ export class IpsecManualSecurityAssociation extends $kinds.KindObject {
   /** source-address. */
   get sourceAddress(): string | null;
   /** spi. */
-  get spi(): bigint | null;
+  get spi(): number | null;
 }
 
 /**
@@ -709,7 +785,9 @@ export class IpsecManualSecurityAssociation extends $kinds.KindObject {
  *
  * Kind `net/ipsec/traffic-selector`. Access: read.
  */
-export class IpsecTrafficSelector extends $kinds.KindObject {
+export class IpsecTrafficSelector extends $kinds.KindObject<
+  "net/ipsec/traffic-selector"
+> {
   static readonly KIND: "net/ipsec/traffic-selector";
   static readonly ACCESS: "read";
   /** action. Default: `protect`. */
@@ -721,21 +799,21 @@ export class IpsecTrafficSelector extends $kinds.KindObject {
   /** destination-address. */
   get destinationAddress(): string | null;
   /** destination-port. */
-  get destinationPort(): bigint | null;
+  get destinationPort(): number | null;
   /** direction. Default: `both`. */
   get direction(): string | null;
   /** ip-protocol. Default: `255`. */
-  get ipProtocol(): bigint | null;
+  get ipProtocol(): number | null;
   /** ipsec-policy. */
   get ipsecPolicy(): string | null;
   /** order. */
-  get order(): bigint | null;
+  get order(): number | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** source-address. */
   get sourceAddress(): string | null;
   /** source-port. */
-  get sourcePort(): bigint | null;
+  get sourcePort(): number | null;
 }
 
 /**
@@ -743,7 +821,9 @@ export class IpsecTrafficSelector extends $kinds.KindObject {
  *
  * Kind `net/ipv6-subscriber-prefix`. Access: refer.
  */
-export class Ipv6SubscriberPrefix extends $kinds.KindObject {
+export class Ipv6SubscriberPrefix extends $kinds.KindObject<
+  "net/ipv6-subscriber-prefix"
+> {
   static readonly KIND: "net/ipv6-subscriber-prefix";
   static readonly ACCESS: "refer";
 }
@@ -753,7 +833,9 @@ export class Ipv6SubscriberPrefix extends $kinds.KindObject {
  *
  * Kind `net/ipv6-subscriber-prefix-length`. Access: refer.
  */
-export class Ipv6SubscriberPrefixLength extends $kinds.KindObject {
+export class Ipv6SubscriberPrefixLength extends $kinds.KindObject<
+  "net/ipv6-subscriber-prefix-length"
+> {
   static readonly KIND: "net/ipv6-subscriber-prefix-length";
   static readonly ACCESS: "refer";
 }
@@ -763,7 +845,9 @@ export class Ipv6SubscriberPrefixLength extends $kinds.KindObject {
  *
  * Kind `net/lacp-globals`. Access: refer.
  */
-export class LacpGlobals extends $kinds.KindObject {
+export class LacpGlobals extends $kinds.KindObject<
+  "net/lacp-globals"
+> {
   static readonly KIND: "net/lacp-globals";
   static readonly ACCESS: "refer";
 }
@@ -773,7 +857,9 @@ export class LacpGlobals extends $kinds.KindObject {
  *
  * Kind `net/lldp-globals`. Access: read.
  */
-export class LldpGlobals extends $kinds.KindObject {
+export class LldpGlobals extends $kinds.KindObject<
+  "net/lldp-globals"
+> {
   static readonly KIND: "net/lldp-globals";
   static readonly ACCESS: "read";
   /** disabled. Default: `false`. */
@@ -781,15 +867,15 @@ export class LldpGlobals extends $kinds.KindObject {
   /** enabled. Default: `false`. */
   get enabled(): boolean | null;
   /** max-neighbors-per-port. Default: `10`. */
-  get maxNeighborsPerPort(): bigint | null;
+  get maxNeighborsPerPort(): number | null;
   /** reinit-delay. Default: `2`. */
-  get reinitDelay(): bigint | null;
+  get reinitDelay(): number | null;
   /** tx-delay. Default: `2`. */
-  get txDelay(): bigint | null;
+  get txDelay(): number | null;
   /** tx-hold. Default: `4`. */
-  get txHold(): bigint | null;
+  get txHold(): number | null;
   /** tx-interval. Default: `30`. */
-  get txInterval(): bigint | null;
+  get txInterval(): number | null;
 }
 
 /**
@@ -797,7 +883,9 @@ export class LldpGlobals extends $kinds.KindObject {
  *
  * Kind `net/lldp-neighbors`. Access: refer.
  */
-export class LldpNeighbors extends $kinds.KindObject {
+export class LldpNeighbors extends $kinds.KindObject<
+  "net/lldp-neighbors"
+> {
   static readonly KIND: "net/lldp-neighbors";
   static readonly ACCESS: "refer";
 }
@@ -807,7 +895,9 @@ export class LldpNeighbors extends $kinds.KindObject {
  *
  * Kind `net/mroute`. Access: read.
  */
-export class Mroute extends $kinds.KindObject {
+export class Mroute extends $kinds.KindObject<
+  "net/mroute"
+> {
   static readonly KIND: "net/mroute";
   static readonly ACCESS: "read";
   /** group. The device sets it. */
@@ -821,17 +911,19 @@ export class Mroute extends $kinds.KindObject {
  *
  * Kind `net/multicast-globals`. Access: read.
  */
-export class MulticastGlobals extends $kinds.KindObject {
+export class MulticastGlobals extends $kinds.KindObject<
+  "net/multicast-globals"
+> {
   static readonly KIND: "net/multicast-globals";
   static readonly ACCESS: "read";
   /** max-pending-packets. Default: `16`. */
-  get maxPendingPackets(): bigint | null;
+  get maxPendingPackets(): number | null;
   /** max-pending-routes. Default: `256`. */
-  get maxPendingRoutes(): bigint | null;
+  get maxPendingRoutes(): number | null;
   /** rate-limit. Default: `enabled`. */
   get rateLimit(): string | null;
   /** route-lookup-timeout. Default: `2`. */
-  get routeLookupTimeout(): bigint | null;
+  get routeLookupTimeout(): number | null;
 }
 
 /**
@@ -839,7 +931,9 @@ export class MulticastGlobals extends $kinds.KindObject {
  *
  * Kind `net/ndp`. Access: read.
  */
-export class Ndp extends $kinds.KindObject {
+export class Ndp extends $kinds.KindObject<
+  "net/ndp"
+> {
   static readonly KIND: "net/ndp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -859,7 +953,9 @@ export class Ndp extends $kinds.KindObject {
  *
  * Kind `net/packet-filter`. Access: read.
  */
-export class PacketFilter extends $kinds.KindObject {
+export class PacketFilter extends $kinds.KindObject<
+  "net/packet-filter"
+> {
   static readonly KIND: "net/packet-filter";
   static readonly ACCESS: "read";
   /** action. */
@@ -873,7 +969,7 @@ export class PacketFilter extends $kinds.KindObject {
   /** logging. Default: `disabled`. */
   get logging(): string | null;
   /** order. Default: `0`. */
-  get order(): bigint | null;
+  get order(): number | null;
   /** rate-class. */
   get rateClass(): string | null;
   /** rule. */
@@ -887,7 +983,9 @@ export class PacketFilter extends $kinds.KindObject {
  *
  * Kind `net/packet-filter-trusted`. Access: read.
  */
-export class PacketFilterTrusted extends $kinds.KindObject {
+export class PacketFilterTrusted extends $kinds.KindObject<
+  "net/packet-filter-trusted"
+> {
   static readonly KIND: "net/packet-filter-trusted";
   static readonly ACCESS: "read";
   /** description. */
@@ -905,7 +1003,9 @@ export class PacketFilterTrusted extends $kinds.KindObject {
  *
  * Kind `net/packet-tester/security`. Access: read.
  */
-export class PacketTesterSecurity extends $kinds.KindObject {
+export class PacketTesterSecurity extends $kinds.KindObject<
+  "net/packet-tester/security"
+> {
   static readonly KIND: "net/packet-tester/security";
   static readonly ACCESS: "read";
   /** ack. Default: `false`. */
@@ -915,7 +1015,7 @@ export class PacketTesterSecurity extends $kinds.KindObject {
   /** dst-addr. */
   get dstAddr(): string | null;
   /** dst-port. */
-  get dstPort(): bigint | null;
+  get dstPort(): number | null;
   /** fin. Default: `false`. */
   get fin(): boolean | null;
   /** protocol. Default: `ip`. */
@@ -927,7 +1027,7 @@ export class PacketTesterSecurity extends $kinds.KindObject {
   /** src-addr. */
   get srcAddr(): string | null;
   /** src-port. */
-  get srcPort(): bigint | null;
+  get srcPort(): number | null;
   /** src-vlan. Default: `unset`. */
   get srcVlan(): string | null;
   /** syn. Default: `false`. */
@@ -935,7 +1035,7 @@ export class PacketTesterSecurity extends $kinds.KindObject {
   /** trigger-log. Default: `disable`. */
   get triggerLog(): string | null;
   /** ttl. Default: `255`. */
-  get ttl(): bigint | null;
+  get ttl(): number | null;
   /** urg. Default: `false`. */
   get urg(): boolean | null;
 }
@@ -945,7 +1045,9 @@ export class PacketTesterSecurity extends $kinds.KindObject {
  *
  * Kind `net/port-list`. Access: refer.
  */
-export class PortList extends $kinds.KindObject {
+export class PortList extends $kinds.KindObject<
+  "net/port-list"
+> {
   static readonly KIND: "net/port-list";
   static readonly ACCESS: "refer";
 }
@@ -955,13 +1057,15 @@ export class PortList extends $kinds.KindObject {
  *
  * Kind `net/port-mirror`. Access: read.
  */
-export class PortMirror extends $kinds.KindObject {
+export class PortMirror extends $kinds.KindObject<
+  "net/port-mirror"
+> {
   static readonly KIND: "net/port-mirror";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** interfaces. */
-  get interfaces(): $kinds.Links | null;
+  get interfaces(): $kinds.Links<Interface>;
 }
 
 /**
@@ -969,15 +1073,17 @@ export class PortMirror extends $kinds.KindObject {
  *
  * Kind `net/rate-shaping/class`. Access: read.
  */
-export class RateShapingClass extends $kinds.KindObject {
+export class RateShapingClass extends $kinds.KindObject<
+  "net/rate-shaping/class"
+> {
   static readonly KIND: "net/rate-shaping/class";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** ceiling. Default: `296`. */
-  get ceiling(): bigint | null;
+  get ceiling(): number | null;
   /** ceiling-percentage. Default: `0`. */
-  get ceilingPercentage(): bigint | null;
+  get ceilingPercentage(): number | null;
   /** description. */
   get description(): string | null;
   /** direction. Default: `any`. */
@@ -985,15 +1091,15 @@ export class RateShapingClass extends $kinds.KindObject {
   /** drop-policy. Default: `tail`. */
   get dropPolicy(): string | null;
   /** max-burst. Default: `0`. */
-  get maxBurst(): bigint | null;
+  get maxBurst(): number | null;
   /** parent. */
   get parentValue(): string | null;
   /** queue. Default: `sfq`. */
   get queue(): string | null;
   /** rate. Default: `0`. */
-  get rate(): bigint | null;
+  get rate(): number | null;
   /** rate-percentage. Default: `0`. */
-  get ratePercentage(): bigint | null;
+  get ratePercentage(): number | null;
   /** shaping-policy. */
   get shapingPolicy(): string | null;
 }
@@ -1003,7 +1109,9 @@ export class RateShapingClass extends $kinds.KindObject {
  *
  * Kind `net/rate-shaping/color-policer`. Access: read.
  */
-export class RateShapingColorPolicer extends $kinds.KindObject {
+export class RateShapingColorPolicer extends $kinds.KindObject<
+  "net/rate-shaping/color-policer"
+> {
   static readonly KIND: "net/rate-shaping/color-policer";
   static readonly ACCESS: "read";
   /** action. Default: `drop-red`. */
@@ -1011,13 +1119,13 @@ export class RateShapingColorPolicer extends $kinds.KindObject {
   /** app-service. */
   get appService(): string | null;
   /** committed-burst-size. */
-  get committedBurstSize(): bigint | null;
+  get committedBurstSize(): number | null;
   /** committed-information-rate. */
-  get committedInformationRate(): bigint | null;
+  get committedInformationRate(): number | null;
   /** description. */
   get description(): string | null;
   /** excess-burst-size. */
-  get excessBurstSize(): bigint | null;
+  get excessBurstSize(): number | null;
 }
 
 /**
@@ -1025,31 +1133,33 @@ export class RateShapingColorPolicer extends $kinds.KindObject {
  *
  * Kind `net/rate-shaping/drop-policy`. Access: read.
  */
-export class RateShapingDropPolicy extends $kinds.KindObject {
+export class RateShapingDropPolicy extends $kinds.KindObject<
+  "net/rate-shaping/drop-policy"
+> {
   static readonly KIND: "net/rate-shaping/drop-policy";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** average-packet-size. Default: `0`. */
-  get averagePacketSize(): bigint | null;
+  get averagePacketSize(): number | null;
   /** description. */
   get description(): string | null;
   /** fred-max-active. Default: `0`. */
-  get fredMaxActive(): bigint | null;
+  get fredMaxActive(): number | null;
   /** fred-max-drop. Default: `0`. */
-  get fredMaxDrop(): bigint | null;
+  get fredMaxDrop(): number | null;
   /** fred-min-drop. Default: `0`. */
-  get fredMinDrop(): bigint | null;
+  get fredMinDrop(): number | null;
   /** inverse-weight. Default: `0`. */
-  get inverseWeight(): bigint | null;
+  get inverseWeight(): number | null;
   /** max-probability. Default: `0`. */
-  get maxProbability(): bigint | null;
+  get maxProbability(): number | null;
   /** max-threshold. Default: `0`. */
-  get maxThreshold(): bigint | null;
+  get maxThreshold(): number | null;
   /** min-threshold. Default: `0`. */
-  get minThreshold(): bigint | null;
+  get minThreshold(): number | null;
   /** red-hard-limit. Default: `0`. */
-  get redHardLimit(): bigint | null;
+  get redHardLimit(): number | null;
   /** type. Default: `tail`. */
   get type(): string | null;
 }
@@ -1059,7 +1169,9 @@ export class RateShapingDropPolicy extends $kinds.KindObject {
  *
  * Kind `net/rate-shaping/queue`. Access: read.
  */
-export class RateShapingQueue extends $kinds.KindObject {
+export class RateShapingQueue extends $kinds.KindObject<
+  "net/rate-shaping/queue"
+> {
   static readonly KIND: "net/rate-shaping/queue";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1067,15 +1179,15 @@ export class RateShapingQueue extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** pfifo-max-size. Default: `0`. */
-  get pfifoMaxSize(): bigint | null;
+  get pfifoMaxSize(): number | null;
   /** pfifo-min-size. Default: `0`. */
-  get pfifoMinSize(): bigint | null;
+  get pfifoMinSize(): number | null;
   /** sfq-bucket-count. Default: `0`. */
-  get sfqBucketCount(): bigint | null;
+  get sfqBucketCount(): number | null;
   /** sfq-bucket-size. Default: `0`. */
-  get sfqBucketSize(): bigint | null;
+  get sfqBucketSize(): number | null;
   /** sfq-perturbation. Default: `10`. */
-  get sfqPerturbation(): bigint | null;
+  get sfqPerturbation(): number | null;
   /** type. */
   get type(): string | null;
 }
@@ -1085,23 +1197,25 @@ export class RateShapingQueue extends $kinds.KindObject {
  *
  * Kind `net/rate-shaping/shaping-policy`. Access: read.
  */
-export class RateShapingShapingPolicy extends $kinds.KindObject {
+export class RateShapingShapingPolicy extends $kinds.KindObject<
+  "net/rate-shaping/shaping-policy"
+> {
   static readonly KIND: "net/rate-shaping/shaping-policy";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** ceiling-percentage. Default: `0`. */
-  get ceilingPercentage(): bigint | null;
+  get ceilingPercentage(): number | null;
   /** description. */
   get description(): string | null;
   /** drop-policy. */
   get dropPolicy(): string | null;
   /** max-burst. Default: `0`. */
-  get maxBurst(): bigint | null;
+  get maxBurst(): number | null;
   /** queue. */
   get queue(): string | null;
   /** rate-percentage. Default: `0`. */
-  get ratePercentage(): bigint | null;
+  get ratePercentage(): number | null;
 }
 
 /**
@@ -1109,7 +1223,9 @@ export class RateShapingShapingPolicy extends $kinds.KindObject {
  *
  * Kind `net/route`. Access: read.
  */
-export class Route extends $kinds.KindObject {
+export class Route extends $kinds.KindObject<
+  "net/route"
+> {
   static readonly KIND: "net/route";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1123,7 +1239,7 @@ export class Route extends $kinds.KindObject {
   /** tm-interface. */
   get tmInterface(): string | null;
   /** mtu. */
-  get mtu(): bigint | null;
+  get mtu(): number | null;
   /** network. */
   get network(): string | null;
   /** tm-partition. */
@@ -1137,7 +1253,9 @@ export class Route extends $kinds.KindObject {
  *
  * Kind `net/route-domain`. Access: read.
  */
-export class RouteDomain extends $kinds.KindObject {
+export class RouteDomain extends $kinds.KindObject<
+  "net/route-domain"
+> {
   static readonly KIND: "net/route-domain";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1145,7 +1263,7 @@ export class RouteDomain extends $kinds.KindObject {
   /** bwc-policy. */
   get bwcPolicy(): string | null;
   /** connection-limit. Default: `0`. */
-  get connectionLimit(): bigint | null;
+  get connectionLimit(): number | null;
   /** description. */
   get description(): string | null;
   /** flow-eviction-policy. */
@@ -1155,7 +1273,7 @@ export class RouteDomain extends $kinds.KindObject {
   /** fw-staged-policy. */
   get fwStagedPolicy(): string | null;
   /** id. */
-  get id(): bigint | null;
+  get id(): number | null;
   /** ip-intelligence-policy. */
   get ipIntelligencePolicy(): string | null;
   /** parent. */
@@ -1169,7 +1287,7 @@ export class RouteDomain extends $kinds.KindObject {
   /** strict. Default: `enabled`. */
   get strict(): string | null;
   /** throughput-capacity. */
-  get throughputCapacity(): bigint | null;
+  get throughputCapacity(): number | null;
   /** fw-active. The device sets it. */
   get fwActive(): string | null;
   /** fw-enforced-policy-rules. */
@@ -1181,7 +1299,7 @@ export class RouteDomain extends $kinds.KindObject {
   /** undefined. */
   get undefined(): string | null;
   /** vlans. */
-  get vlans(): $kinds.Links | null;
+  get vlans(): $kinds.Links<TunnelsTunnel>;
 }
 
 /**
@@ -1189,7 +1307,9 @@ export class RouteDomain extends $kinds.KindObject {
  *
  * Kind `net/route-domain/fw-active`. Access: read.
  */
-export class RouteDomainFwActive extends $kinds.KindObject {
+export class RouteDomainFwActive extends $kinds.KindObject<
+  "net/route-domain/fw-active"
+> {
   static readonly KIND: "net/route-domain/fw-active";
   static readonly ACCESS: "read";
   /** action. Default: `none`. */
@@ -1203,7 +1323,7 @@ export class RouteDomainFwActive extends $kinds.KindObject {
   /** irule. */
   get irule(): string | null;
   /** irule-sample-rate. Default: `1`. */
-  get iruleSampleRate(): bigint | null;
+  get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
   get log(): string | null;
   /** place-after. */
@@ -1227,7 +1347,9 @@ export class RouteDomainFwActive extends $kinds.KindObject {
  *
  * Kind `net/route-domain/fw-enforced-policy-rules`. Access: read.
  */
-export class RouteDomainFwEnforcedPolicyRules extends $kinds.KindObject {
+export class RouteDomainFwEnforcedPolicyRules extends $kinds.KindObject<
+  "net/route-domain/fw-enforced-policy-rules"
+> {
   static readonly KIND: "net/route-domain/fw-enforced-policy-rules";
   static readonly ACCESS: "read";
   /** action. Default: `none`. */
@@ -1241,7 +1363,7 @@ export class RouteDomainFwEnforcedPolicyRules extends $kinds.KindObject {
   /** irule. */
   get irule(): string | null;
   /** irule-sample-rate. Default: `1`. */
-  get iruleSampleRate(): bigint | null;
+  get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
   get log(): string | null;
   /** place-after. */
@@ -1265,7 +1387,9 @@ export class RouteDomainFwEnforcedPolicyRules extends $kinds.KindObject {
  *
  * Kind `net/route-domain/fw-staged-policy-rules`. Access: read.
  */
-export class RouteDomainFwStagedPolicyRules extends $kinds.KindObject {
+export class RouteDomainFwStagedPolicyRules extends $kinds.KindObject<
+  "net/route-domain/fw-staged-policy-rules"
+> {
   static readonly KIND: "net/route-domain/fw-staged-policy-rules";
   static readonly ACCESS: "read";
   /** action. Default: `none`. */
@@ -1279,7 +1403,7 @@ export class RouteDomainFwStagedPolicyRules extends $kinds.KindObject {
   /** irule. */
   get irule(): string | null;
   /** irule-sample-rate. Default: `1`. */
-  get iruleSampleRate(): bigint | null;
+  get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
   get log(): string | null;
   /** place-after. */
@@ -1303,7 +1427,9 @@ export class RouteDomainFwStagedPolicyRules extends $kinds.KindObject {
  *
  * Kind `net/route-domain/security-nat-rules`. Access: read.
  */
-export class RouteDomainSecurityNatRules extends $kinds.KindObject {
+export class RouteDomainSecurityNatRules extends $kinds.KindObject<
+  "net/route-domain/security-nat-rules"
+> {
   static readonly KIND: "net/route-domain/security-nat-rules";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1327,13 +1453,15 @@ export class RouteDomainSecurityNatRules extends $kinds.KindObject {
  *
  * Kind `net/router-advertisement`. Access: read.
  */
-export class RouterAdvertisement extends $kinds.KindObject {
+export class RouterAdvertisement extends $kinds.KindObject<
+  "net/router-advertisement"
+> {
   static readonly KIND: "net/router-advertisement";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** current-hop-limit. */
-  get currentHopLimit(): bigint | null;
+  get currentHopLimit(): number | null;
   /** description. */
   get description(): string | null;
   /** disabled. Default: `false`. */
@@ -1343,11 +1471,11 @@ export class RouterAdvertisement extends $kinds.KindObject {
   /** managed. Default: `false`. */
   get managed(): boolean | null;
   /** max-interval. Default: `600`. */
-  get maxInterval(): bigint | null;
+  get maxInterval(): number | null;
   /** min-interval. Default: `200`. */
-  get minInterval(): bigint | null;
+  get minInterval(): number | null;
   /** mtu. Default: `1500`. */
-  get mtu(): bigint | null;
+  get mtu(): number | null;
   /** no-other-config. Default: `false`. */
   get noOtherConfig(): boolean | null;
   /** other-config. Default: `false`. */
@@ -1355,9 +1483,9 @@ export class RouterAdvertisement extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** reachable-time. Default: `0`. */
-  get reachableTime(): bigint | null;
+  get reachableTime(): number | null;
   /** retransmit-timer. Default: `0`. */
-  get retransmitTimer(): bigint | null;
+  get retransmitTimer(): number | null;
   /** router-lifetime. Default: `65535`. */
   get routerLifetime(): string | null;
   /** unmanaged. Default: `false`. */
@@ -1373,7 +1501,9 @@ export class RouterAdvertisement extends $kinds.KindObject {
  *
  * Kind `net/router-advertisement/prefixes`. Access: read.
  */
-export class RouterAdvertisementPrefixes extends $kinds.KindObject {
+export class RouterAdvertisementPrefixes extends $kinds.KindObject<
+  "net/router-advertisement/prefixes"
+> {
   static readonly KIND: "net/router-advertisement/prefixes";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1389,13 +1519,13 @@ export class RouterAdvertisementPrefixes extends $kinds.KindObject {
   /** on-link. Default: `true`. */
   get onLink(): boolean | null;
   /** preferred-lifetime. Default: `604800`. */
-  get preferredLifetime(): bigint | null;
+  get preferredLifetime(): number | null;
   /** prefix. */
   get prefix(): string | null;
   /** prefix-length. */
-  get prefixLength(): bigint | null;
+  get prefixLength(): number | null;
   /** valid-lifetime. Default: `2592000`. */
-  get validLifetime(): bigint | null;
+  get validLifetime(): number | null;
 }
 
 /**
@@ -1403,7 +1533,9 @@ export class RouterAdvertisementPrefixes extends $kinds.KindObject {
  *
  * Kind `net/routing/access-list`. Access: refer.
  */
-export class RoutingAccessList extends $kinds.KindObject {
+export class RoutingAccessList extends $kinds.KindObject<
+  "net/routing/access-list"
+> {
   static readonly KIND: "net/routing/access-list";
   static readonly ACCESS: "refer";
 }
@@ -1413,7 +1545,9 @@ export class RoutingAccessList extends $kinds.KindObject {
  *
  * Kind `net/routing/access-list/entries`. Access: refer.
  */
-export class RoutingAccessListEntries extends $kinds.KindObject {
+export class RoutingAccessListEntries extends $kinds.KindObject<
+  "net/routing/access-list/entries"
+> {
   static readonly KIND: "net/routing/access-list/entries";
   static readonly ACCESS: "refer";
 }
@@ -1423,7 +1557,9 @@ export class RoutingAccessListEntries extends $kinds.KindObject {
  *
  * Kind `net/routing/as-path`. Access: refer.
  */
-export class RoutingAsPath extends $kinds.KindObject {
+export class RoutingAsPath extends $kinds.KindObject<
+  "net/routing/as-path"
+> {
   static readonly KIND: "net/routing/as-path";
   static readonly ACCESS: "refer";
 }
@@ -1433,7 +1569,9 @@ export class RoutingAsPath extends $kinds.KindObject {
  *
  * Kind `net/routing/as-path/entries`. Access: refer.
  */
-export class RoutingAsPathEntries extends $kinds.KindObject {
+export class RoutingAsPathEntries extends $kinds.KindObject<
+  "net/routing/as-path/entries"
+> {
   static readonly KIND: "net/routing/as-path/entries";
   static readonly ACCESS: "refer";
 }
@@ -1443,7 +1581,9 @@ export class RoutingAsPathEntries extends $kinds.KindObject {
  *
  * Kind `net/routing/bfd`. Access: refer.
  */
-export class RoutingBfd extends $kinds.KindObject {
+export class RoutingBfd extends $kinds.KindObject<
+  "net/routing/bfd"
+> {
   static readonly KIND: "net/routing/bfd";
   static readonly ACCESS: "refer";
 }
@@ -1453,7 +1593,9 @@ export class RoutingBfd extends $kinds.KindObject {
  *
  * Kind `net/routing/bfd/multihop-peer`. Access: refer.
  */
-export class RoutingBfdMultihopPeer extends $kinds.KindObject {
+export class RoutingBfdMultihopPeer extends $kinds.KindObject<
+  "net/routing/bfd/multihop-peer"
+> {
   static readonly KIND: "net/routing/bfd/multihop-peer";
   static readonly ACCESS: "refer";
 }
@@ -1463,7 +1605,9 @@ export class RoutingBfdMultihopPeer extends $kinds.KindObject {
  *
  * Kind `net/routing/bfd/vlan`. Access: refer.
  */
-export class RoutingBfdVlan extends $kinds.KindObject {
+export class RoutingBfdVlan extends $kinds.KindObject<
+  "net/routing/bfd/vlan"
+> {
   static readonly KIND: "net/routing/bfd/vlan";
   static readonly ACCESS: "refer";
 }
@@ -1473,7 +1617,9 @@ export class RoutingBfdVlan extends $kinds.KindObject {
  *
  * Kind `net/routing/bgp`. Access: refer.
  */
-export class RoutingBgp extends $kinds.KindObject {
+export class RoutingBgp extends $kinds.KindObject<
+  "net/routing/bgp"
+> {
   static readonly KIND: "net/routing/bgp";
   static readonly ACCESS: "refer";
 }
@@ -1483,7 +1629,9 @@ export class RoutingBgp extends $kinds.KindObject {
  *
  * Kind `net/routing/bgp/distance`. Access: refer.
  */
-export class RoutingBgpDistance extends $kinds.KindObject {
+export class RoutingBgpDistance extends $kinds.KindObject<
+  "net/routing/bgp/distance"
+> {
   static readonly KIND: "net/routing/bgp/distance";
   static readonly ACCESS: "refer";
 }
@@ -1493,7 +1641,9 @@ export class RoutingBgpDistance extends $kinds.KindObject {
  *
  * Kind `net/routing/bgp/neighbor`. Access: refer.
  */
-export class RoutingBgpNeighbor extends $kinds.KindObject {
+export class RoutingBgpNeighbor extends $kinds.KindObject<
+  "net/routing/bgp/neighbor"
+> {
   static readonly KIND: "net/routing/bgp/neighbor";
   static readonly ACCESS: "refer";
 }
@@ -1503,7 +1653,9 @@ export class RoutingBgpNeighbor extends $kinds.KindObject {
  *
  * Kind `net/routing/bgp/network`. Access: refer.
  */
-export class RoutingBgpNetwork extends $kinds.KindObject {
+export class RoutingBgpNetwork extends $kinds.KindObject<
+  "net/routing/bgp/network"
+> {
   static readonly KIND: "net/routing/bgp/network";
   static readonly ACCESS: "refer";
 }
@@ -1513,7 +1665,9 @@ export class RoutingBgpNetwork extends $kinds.KindObject {
  *
  * Kind `net/routing/bgp/peer-group`. Access: refer.
  */
-export class RoutingBgpPeerGroup extends $kinds.KindObject {
+export class RoutingBgpPeerGroup extends $kinds.KindObject<
+  "net/routing/bgp/peer-group"
+> {
   static readonly KIND: "net/routing/bgp/peer-group";
   static readonly ACCESS: "refer";
 }
@@ -1523,7 +1677,9 @@ export class RoutingBgpPeerGroup extends $kinds.KindObject {
  *
  * Kind `net/routing/community-list`. Access: refer.
  */
-export class RoutingCommunityList extends $kinds.KindObject {
+export class RoutingCommunityList extends $kinds.KindObject<
+  "net/routing/community-list"
+> {
   static readonly KIND: "net/routing/community-list";
   static readonly ACCESS: "refer";
 }
@@ -1533,7 +1689,9 @@ export class RoutingCommunityList extends $kinds.KindObject {
  *
  * Kind `net/routing/community-list/entries`. Access: refer.
  */
-export class RoutingCommunityListEntries extends $kinds.KindObject {
+export class RoutingCommunityListEntries extends $kinds.KindObject<
+  "net/routing/community-list/entries"
+> {
   static readonly KIND: "net/routing/community-list/entries";
   static readonly ACCESS: "refer";
 }
@@ -1543,7 +1701,9 @@ export class RoutingCommunityListEntries extends $kinds.KindObject {
  *
  * Kind `net/routing/debug`. Access: refer.
  */
-export class RoutingDebug extends $kinds.KindObject {
+export class RoutingDebug extends $kinds.KindObject<
+  "net/routing/debug"
+> {
   static readonly KIND: "net/routing/debug";
   static readonly ACCESS: "refer";
 }
@@ -1553,7 +1713,9 @@ export class RoutingDebug extends $kinds.KindObject {
  *
  * Kind `net/routing/extcommunity-list`. Access: refer.
  */
-export class RoutingExtcommunityList extends $kinds.KindObject {
+export class RoutingExtcommunityList extends $kinds.KindObject<
+  "net/routing/extcommunity-list"
+> {
   static readonly KIND: "net/routing/extcommunity-list";
   static readonly ACCESS: "refer";
 }
@@ -1563,7 +1725,9 @@ export class RoutingExtcommunityList extends $kinds.KindObject {
  *
  * Kind `net/routing/extcommunity-list/entries`. Access: refer.
  */
-export class RoutingExtcommunityListEntries extends $kinds.KindObject {
+export class RoutingExtcommunityListEntries extends $kinds.KindObject<
+  "net/routing/extcommunity-list/entries"
+> {
   static readonly KIND: "net/routing/extcommunity-list/entries";
   static readonly ACCESS: "refer";
 }
@@ -1573,7 +1737,9 @@ export class RoutingExtcommunityListEntries extends $kinds.KindObject {
  *
  * Kind `net/routing/prefix-list`. Access: refer.
  */
-export class RoutingPrefixList extends $kinds.KindObject {
+export class RoutingPrefixList extends $kinds.KindObject<
+  "net/routing/prefix-list"
+> {
   static readonly KIND: "net/routing/prefix-list";
   static readonly ACCESS: "refer";
 }
@@ -1583,7 +1749,9 @@ export class RoutingPrefixList extends $kinds.KindObject {
  *
  * Kind `net/routing/prefix-list/entries`. Access: refer.
  */
-export class RoutingPrefixListEntries extends $kinds.KindObject {
+export class RoutingPrefixListEntries extends $kinds.KindObject<
+  "net/routing/prefix-list/entries"
+> {
   static readonly KIND: "net/routing/prefix-list/entries";
   static readonly ACCESS: "refer";
 }
@@ -1593,7 +1761,9 @@ export class RoutingPrefixListEntries extends $kinds.KindObject {
  *
  * Kind `net/routing/profile/bgp`. Access: refer.
  */
-export class RoutingProfileBgp extends $kinds.KindObject {
+export class RoutingProfileBgp extends $kinds.KindObject<
+  "net/routing/profile/bgp"
+> {
   static readonly KIND: "net/routing/profile/bgp";
   static readonly ACCESS: "refer";
 }
@@ -1603,7 +1773,9 @@ export class RoutingProfileBgp extends $kinds.KindObject {
  *
  * Kind `net/routing/route-map`. Access: refer.
  */
-export class RoutingRouteMap extends $kinds.KindObject {
+export class RoutingRouteMap extends $kinds.KindObject<
+  "net/routing/route-map"
+> {
   static readonly KIND: "net/routing/route-map";
   static readonly ACCESS: "refer";
 }
@@ -1613,7 +1785,9 @@ export class RoutingRouteMap extends $kinds.KindObject {
  *
  * Kind `net/routing/route-map/entries`. Access: refer.
  */
-export class RoutingRouteMapEntries extends $kinds.KindObject {
+export class RoutingRouteMapEntries extends $kinds.KindObject<
+  "net/routing/route-map/entries"
+> {
   static readonly KIND: "net/routing/route-map/entries";
   static readonly ACCESS: "refer";
 }
@@ -1623,7 +1797,9 @@ export class RoutingRouteMapEntries extends $kinds.KindObject {
  *
  * Kind `net/rst-cause`. Access: refer.
  */
-export class RstCause extends $kinds.KindObject {
+export class RstCause extends $kinds.KindObject<
+  "net/rst-cause"
+> {
   static readonly KIND: "net/rst-cause";
   static readonly ACCESS: "refer";
 }
@@ -1633,7 +1809,9 @@ export class RstCause extends $kinds.KindObject {
  *
  * Kind `net/self`. Access: read.
  */
-export class Self extends $kinds.KindObject {
+export class Self extends $kinds.KindObject<
+  "net/self"
+> {
   static readonly KIND: "net/self";
   static readonly ACCESS: "read";
   /** address. */
@@ -1659,7 +1837,7 @@ export class Self extends $kinds.KindObject {
   /** traffic-group. */
   get trafficGroup(): string | null;
   /** unit. */
-  get unit(): bigint | null;
+  get unit(): number | null;
   /** vlan. */
   get vlan(): string | null;
   /** fw-active. The device sets it. */
@@ -1677,7 +1855,9 @@ export class Self extends $kinds.KindObject {
  *
  * Kind `net/self-allow`. Access: read.
  */
-export class SelfAllow extends $kinds.KindObject {
+export class SelfAllow extends $kinds.KindObject<
+  "net/self-allow"
+> {
   static readonly KIND: "net/self-allow";
   static readonly ACCESS: "read";
   /** defaults. */
@@ -1689,7 +1869,9 @@ export class SelfAllow extends $kinds.KindObject {
  *
  * Kind `net/self/fw-active`. Access: read.
  */
-export class SelfFwActive extends $kinds.KindObject {
+export class SelfFwActive extends $kinds.KindObject<
+  "net/self/fw-active"
+> {
   static readonly KIND: "net/self/fw-active";
   static readonly ACCESS: "read";
   /** action. Default: `none`. */
@@ -1703,7 +1885,7 @@ export class SelfFwActive extends $kinds.KindObject {
   /** irule. */
   get irule(): string | null;
   /** irule-sample-rate. Default: `1`. */
-  get iruleSampleRate(): bigint | null;
+  get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
   get log(): string | null;
   /** place-after. */
@@ -1727,7 +1909,9 @@ export class SelfFwActive extends $kinds.KindObject {
  *
  * Kind `net/self/fw-enforced-policy-rules`. Access: read.
  */
-export class SelfFwEnforcedPolicyRules extends $kinds.KindObject {
+export class SelfFwEnforcedPolicyRules extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules"
+> {
   static readonly KIND: "net/self/fw-enforced-policy-rules";
   static readonly ACCESS: "read";
   /** action. Default: `none`. */
@@ -1741,7 +1925,7 @@ export class SelfFwEnforcedPolicyRules extends $kinds.KindObject {
   /** irule. */
   get irule(): string | null;
   /** irule-sample-rate. Default: `1`. */
-  get iruleSampleRate(): bigint | null;
+  get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
   get log(): string | null;
   /** place-after. */
@@ -1765,7 +1949,9 @@ export class SelfFwEnforcedPolicyRules extends $kinds.KindObject {
  *
  * Kind `net/self/fw-staged-policy-rules`. Access: read.
  */
-export class SelfFwStagedPolicyRules extends $kinds.KindObject {
+export class SelfFwStagedPolicyRules extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules"
+> {
   static readonly KIND: "net/self/fw-staged-policy-rules";
   static readonly ACCESS: "read";
   /** action. Default: `none`. */
@@ -1779,7 +1965,7 @@ export class SelfFwStagedPolicyRules extends $kinds.KindObject {
   /** irule. */
   get irule(): string | null;
   /** irule-sample-rate. Default: `1`. */
-  get iruleSampleRate(): bigint | null;
+  get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
   get log(): string | null;
   /** place-after. */
@@ -1803,7 +1989,9 @@ export class SelfFwStagedPolicyRules extends $kinds.KindObject {
  *
  * Kind `net/service-policy`. Access: read.
  */
-export class ServicePolicy extends $kinds.KindObject {
+export class ServicePolicy extends $kinds.KindObject<
+  "net/service-policy"
+> {
   static readonly KIND: "net/service-policy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1823,7 +2011,9 @@ export class ServicePolicy extends $kinds.KindObject {
  *
  * Kind `net/sfc-stats`. Access: refer.
  */
-export class SfcStats extends $kinds.KindObject {
+export class SfcStats extends $kinds.KindObject<
+  "net/sfc-stats"
+> {
   static readonly KIND: "net/sfc-stats";
   static readonly ACCESS: "refer";
 }
@@ -1833,7 +2023,9 @@ export class SfcStats extends $kinds.KindObject {
  *
  * Kind `net/sfc/chain`. Access: refer.
  */
-export class SfcChain extends $kinds.KindObject {
+export class SfcChain extends $kinds.KindObject<
+  "net/sfc/chain"
+> {
   static readonly KIND: "net/sfc/chain";
   static readonly ACCESS: "refer";
 }
@@ -1843,7 +2035,9 @@ export class SfcChain extends $kinds.KindObject {
  *
  * Kind `net/sfc/chain/hops`. Access: refer.
  */
-export class SfcChainHops extends $kinds.KindObject {
+export class SfcChainHops extends $kinds.KindObject<
+  "net/sfc/chain/hops"
+> {
   static readonly KIND: "net/sfc/chain/hops";
   static readonly ACCESS: "refer";
 }
@@ -1853,7 +2047,9 @@ export class SfcChainHops extends $kinds.KindObject {
  *
  * Kind `net/sfc/hop`. Access: refer.
  */
-export class SfcHop extends $kinds.KindObject {
+export class SfcHop extends $kinds.KindObject<
+  "net/sfc/hop"
+> {
   static readonly KIND: "net/sfc/hop";
   static readonly ACCESS: "refer";
 }
@@ -1863,7 +2059,9 @@ export class SfcHop extends $kinds.KindObject {
  *
  * Kind `net/sfc/sf`. Access: refer.
  */
-export class SfcSf extends $kinds.KindObject {
+export class SfcSf extends $kinds.KindObject<
+  "net/sfc/sf"
+> {
   static readonly KIND: "net/sfc/sf";
   static readonly ACCESS: "refer";
 }
@@ -1873,7 +2071,9 @@ export class SfcSf extends $kinds.KindObject {
  *
  * Kind `net/stp`. Access: read.
  */
-export class Stp extends $kinds.KindObject {
+export class Stp extends $kinds.KindObject<
+  "net/stp"
+> {
   static readonly KIND: "net/stp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1881,11 +2081,11 @@ export class Stp extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** instance-id. Default: `0`. */
-  get instanceId(): bigint | null;
+  get instanceId(): number | null;
   /** priority. Default: `61440`. */
-  get priority(): bigint | null;
+  get priority(): number | null;
   /** vlans. */
-  get vlans(): $kinds.Links | null;
+  get vlans(): $kinds.Links<Vlan>;
 }
 
 /**
@@ -1893,27 +2093,29 @@ export class Stp extends $kinds.KindObject {
  *
  * Kind `net/stp-globals`. Access: read.
  */
-export class StpGlobals extends $kinds.KindObject {
+export class StpGlobals extends $kinds.KindObject<
+  "net/stp-globals"
+> {
   static readonly KIND: "net/stp-globals";
   static readonly ACCESS: "read";
   /** config-name. */
   get configName(): string | null;
   /** config-revision. Default: `0`. */
-  get configRevision(): bigint | null;
+  get configRevision(): number | null;
   /** description. */
   get description(): string | null;
   /** fwd-delay. Default: `15`. */
-  get fwdDelay(): bigint | null;
+  get fwdDelay(): number | null;
   /** hello-time. Default: `2`. */
-  get helloTime(): bigint | null;
+  get helloTime(): number | null;
   /** max-age. Default: `20`. */
-  get maxAge(): bigint | null;
+  get maxAge(): number | null;
   /** max-hops. Default: `20`. */
-  get maxHops(): bigint | null;
+  get maxHops(): number | null;
   /** mode. Default: `passthru`. */
   get mode(): string | null;
   /** transmit-hold. Default: `6`. */
-  get transmitHold(): bigint | null;
+  get transmitHold(): number | null;
 }
 
 /**
@@ -1921,7 +2123,9 @@ export class StpGlobals extends $kinds.KindObject {
  *
  * Kind `net/timer-policy`. Access: read.
  */
-export class TimerPolicy extends $kinds.KindObject {
+export class TimerPolicy extends $kinds.KindObject<
+  "net/timer-policy"
+> {
   static readonly KIND: "net/timer-policy";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1937,21 +2141,23 @@ export class TimerPolicy extends $kinds.KindObject {
  *
  * Kind `net/trunk`. Access: read.
  */
-export class Trunk extends $kinds.KindObject {
+export class Trunk extends $kinds.KindObject<
+  "net/trunk"
+> {
   static readonly KIND: "net/trunk";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** bandwidth. Default: `0`. */
-  get bandwidth(): bigint | null;
+  get bandwidth(): number | null;
   /** cfg-mbr-count. Default: `0`. */
-  get cfgMbrCount(): bigint | null;
+  get cfgMbrCount(): number | null;
   /** description. */
   get description(): string | null;
   /** distribution-hash. Default: `src-dst-ipport`. */
   get distributionHash(): string | null;
   /** id. Default: `65535`. */
-  get id(): bigint | null;
+  get id(): number | null;
   /** lacp. Default: `disabled`. */
   get lacp(): string | null;
   /** lacp-mode. Default: `active`. */
@@ -1973,9 +2179,9 @@ export class Trunk extends $kinds.KindObject {
   /** type. Default: `normal`. */
   get type(): string | null;
   /** working-mbr-count. Default: `0`. */
-  get workingMbrCount(): bigint | null;
+  get workingMbrCount(): number | null;
   /** interfaces. */
-  get interfaces(): $kinds.Links | null;
+  get interfaces(): $kinds.Links<Interface>;
 }
 
 /**
@@ -1983,7 +2189,9 @@ export class Trunk extends $kinds.KindObject {
  *
  * Kind `net/tunnels/endpoint`. Access: refer.
  */
-export class TunnelsEndpoint extends $kinds.KindObject {
+export class TunnelsEndpoint extends $kinds.KindObject<
+  "net/tunnels/endpoint"
+> {
   static readonly KIND: "net/tunnels/endpoint";
   static readonly ACCESS: "refer";
 }
@@ -1993,7 +2201,9 @@ export class TunnelsEndpoint extends $kinds.KindObject {
  *
  * Kind `net/tunnels/etherip`. Access: read.
  */
-export class TunnelsEtherip extends $kinds.KindObject {
+export class TunnelsEtherip extends $kinds.KindObject<
+  "net/tunnels/etherip"
+> {
   static readonly KIND: "net/tunnels/etherip";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2011,25 +2221,27 @@ export class TunnelsEtherip extends $kinds.KindObject {
  *
  * Kind `net/tunnels/fec`. Access: read.
  */
-export class TunnelsFec extends $kinds.KindObject {
+export class TunnelsFec extends $kinds.KindObject<
+  "net/tunnels/fec"
+> {
   static readonly KIND: "net/tunnels/fec";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** decode-idle-timeout. Default: `1500`. */
-  get decodeIdleTimeout(): bigint | null;
+  get decodeIdleTimeout(): number | null;
   /** decode-max-packets. Default: `512`. */
-  get decodeMaxPackets(): bigint | null;
+  get decodeMaxPackets(): number | null;
   /** decode-queues. Default: `32`. */
-  get decodeQueues(): bigint | null;
+  get decodeQueues(): number | null;
   /** defaults-from. */
   get defaultsFrom(): string | null;
   /** description. */
   get description(): string | null;
   /** encode-max-delay. Default: `500`. */
-  get encodeMaxDelay(): bigint | null;
+  get encodeMaxDelay(): number | null;
   /** keepalive-interval. Default: `5`. */
-  get keepaliveInterval(): bigint | null;
+  get keepaliveInterval(): number | null;
   /** lzo. Default: `enabled`. */
   get lzo(): string | null;
   /** tm-partition. */
@@ -2037,13 +2249,13 @@ export class TunnelsFec extends $kinds.KindObject {
   /** repair-adaptive. Default: `enabled`. */
   get repairAdaptive(): string | null;
   /** repair-packets. Default: `15`. */
-  get repairPackets(): bigint | null;
+  get repairPackets(): number | null;
   /** source-adaptive. Default: `enabled`. */
   get sourceAdaptive(): string | null;
   /** source-packets. Default: `15`. */
-  get sourcePackets(): bigint | null;
+  get sourcePackets(): number | null;
   /** udp-port. Default: `8288`. */
-  get udpPort(): bigint | null;
+  get udpPort(): number | null;
 }
 
 /**
@@ -2051,7 +2263,9 @@ export class TunnelsFec extends $kinds.KindObject {
  *
  * Kind `net/tunnels/fec-stat`. Access: refer.
  */
-export class TunnelsFecStat extends $kinds.KindObject {
+export class TunnelsFecStat extends $kinds.KindObject<
+  "net/tunnels/fec-stat"
+> {
   static readonly KIND: "net/tunnels/fec-stat";
   static readonly ACCESS: "refer";
 }
@@ -2061,7 +2275,9 @@ export class TunnelsFecStat extends $kinds.KindObject {
  *
  * Kind `net/tunnels/geneve`. Access: read.
  */
-export class TunnelsGeneve extends $kinds.KindObject {
+export class TunnelsGeneve extends $kinds.KindObject<
+  "net/tunnels/geneve"
+> {
   static readonly KIND: "net/tunnels/geneve";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2075,7 +2291,7 @@ export class TunnelsGeneve extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `6081`. */
-  get port(): bigint | null;
+  get port(): number | null;
 }
 
 /**
@@ -2083,7 +2299,9 @@ export class TunnelsGeneve extends $kinds.KindObject {
  *
  * Kind `net/tunnels/gre`. Access: read.
  */
-export class TunnelsGre extends $kinds.KindObject {
+export class TunnelsGre extends $kinds.KindObject<
+  "net/tunnels/gre"
+> {
   static readonly KIND: "net/tunnels/gre";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2109,7 +2327,9 @@ export class TunnelsGre extends $kinds.KindObject {
  *
  * Kind `net/tunnels/ipip`. Access: read.
  */
-export class TunnelsIpip extends $kinds.KindObject {
+export class TunnelsIpip extends $kinds.KindObject<
+  "net/tunnels/ipip"
+> {
   static readonly KIND: "net/tunnels/ipip";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2131,7 +2351,9 @@ export class TunnelsIpip extends $kinds.KindObject {
  *
  * Kind `net/tunnels/ipsec`. Access: read.
  */
-export class TunnelsIpsec extends $kinds.KindObject {
+export class TunnelsIpsec extends $kinds.KindObject<
+  "net/tunnels/ipsec"
+> {
   static readonly KIND: "net/tunnels/ipsec";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2151,7 +2373,9 @@ export class TunnelsIpsec extends $kinds.KindObject {
  *
  * Kind `net/tunnels/lw4o6`. Access: read.
  */
-export class TunnelsLw4o6 extends $kinds.KindObject {
+export class TunnelsLw4o6 extends $kinds.KindObject<
+  "net/tunnels/lw4o6"
+> {
   static readonly KIND: "net/tunnels/lw4o6";
   static readonly ACCESS: "read";
   /** all-protocols-pass. Default: `disabled`. */
@@ -2167,7 +2391,7 @@ export class TunnelsLw4o6 extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** psid-length. Default: `0`. */
-  get psidLength(): bigint | null;
+  get psidLength(): number | null;
 }
 
 /**
@@ -2175,7 +2399,9 @@ export class TunnelsLw4o6 extends $kinds.KindObject {
  *
  * Kind `net/tunnels/map`. Access: read.
  */
-export class TunnelsMap extends $kinds.KindObject {
+export class TunnelsMap extends $kinds.KindObject<
+  "net/tunnels/map"
+> {
   static readonly KIND: "net/tunnels/map";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2185,7 +2411,7 @@ export class TunnelsMap extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** ea-bits-length. Default: `32`. */
-  get eaBitsLength(): bigint | null;
+  get eaBitsLength(): number | null;
   /** ip4-prefix. */
   get ip4Prefix(): string | null;
   /** ip6-prefix. */
@@ -2193,7 +2419,7 @@ export class TunnelsMap extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** port-offset. Default: `6`. */
-  get portOffset(): bigint | null;
+  get portOffset(): number | null;
 }
 
 /**
@@ -2201,7 +2427,9 @@ export class TunnelsMap extends $kinds.KindObject {
  *
  * Kind `net/tunnels/ppp`. Access: read.
  */
-export class TunnelsPpp extends $kinds.KindObject {
+export class TunnelsPpp extends $kinds.KindObject<
+  "net/tunnels/ppp"
+> {
   static readonly KIND: "net/tunnels/ppp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2215,9 +2443,9 @@ export class TunnelsPpp extends $kinds.KindObject {
   /** ipv6cp. Default: `enabled`. */
   get ipv6cp(): string | null;
   /** lcp-echo-failure. Default: `4`. */
-  get lcpEchoFailure(): bigint | null;
+  get lcpEchoFailure(): number | null;
   /** lcp-echo-interval. Default: `30`. */
-  get lcpEchoInterval(): bigint | null;
+  get lcpEchoInterval(): number | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** vj. Default: `disabled`. */
@@ -2229,7 +2457,9 @@ export class TunnelsPpp extends $kinds.KindObject {
  *
  * Kind `net/tunnels/tcp-forward`. Access: read.
  */
-export class TunnelsTcpForward extends $kinds.KindObject {
+export class TunnelsTcpForward extends $kinds.KindObject<
+  "net/tunnels/tcp-forward"
+> {
   static readonly KIND: "net/tunnels/tcp-forward";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2247,7 +2477,9 @@ export class TunnelsTcpForward extends $kinds.KindObject {
  *
  * Kind `net/tunnels/tunnel`. Access: manage.
  */
-export class TunnelsTunnel extends $kinds.KindObject {
+export class TunnelsTunnel extends $kinds.KindObject<
+  "net/tunnels/tunnel"
+> {
   static readonly KIND: "net/tunnels/tunnel";
   static readonly ACCESS: "manage";
   /** app-service. */
@@ -2257,17 +2489,17 @@ export class TunnelsTunnel extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `300`. */
-  get idleTimeout(): bigint | null;
+  get idleTimeout(): number | null;
   /** if-index. Default: `0`. */
-  get ifIndex(): bigint | null;
+  get ifIndex(): number | null;
   /** key. Default: `0`. */
-  get keyValue(): bigint | null;
+  get key(): number | null;
   /** local-address. */
   get localAddress(): string | null;
   /** mode. Default: `bidirectional`. */
   get mode(): string | null;
   /** mtu. Default: `0`. */
-  get mtu(): bigint | null;
+  get mtu(): number | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** profile. */
@@ -2286,97 +2518,57 @@ export class TunnelsTunnel extends $kinds.KindObject {
   get usePmtu(): string | null;
 }
 
-/**
- * The changes to one `net/tunnels/tunnel` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class TunnelsTunnelEdit extends $kinds.KindEdit {
-  static readonly KIND: "net/tunnels/tunnel";
+/** The fields of `net/tunnels/tunnel` that an edit can set. */
+export interface TunnelsTunnelFields {
   /** app-service. */
-  get appService(): never;
-  set appService(value: string);
-  /** Clears `app-service`. */
-  clearAppService(): void;
+  appService?: string;
   /** auto-lasthop. Default: `default`. */
-  get autoLasthop(): never;
-  set autoLasthop(value: string);
-  /** Clears `auto-lasthop`. */
-  clearAutoLasthop(): void;
+  autoLasthop?: string;
   /** description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
+  description?: string;
   /** idle-timeout. Default: `300`. */
-  get idleTimeout(): never;
-  set idleTimeout(value: bigint | number);
-  /** Clears `idle-timeout`. */
-  clearIdleTimeout(): void;
+  idleTimeout?: number | bigint;
   /** if-index. Default: `0`. */
-  get ifIndex(): never;
-  set ifIndex(value: bigint | number);
-  /** Clears `if-index`. */
-  clearIfIndex(): void;
+  ifIndex?: number | bigint;
   /** key. Default: `0`. */
-  get keyValue(): never;
-  set keyValue(value: bigint | number);
-  /** Clears `key`. */
-  clearKey(): void;
+  key?: number | bigint;
   /** local-address. */
-  get localAddress(): never;
-  set localAddress(value: string);
-  /** Clears `local-address`. */
-  clearLocalAddress(): void;
+  localAddress?: string;
   /** mode. Default: `bidirectional`. */
-  get mode(): never;
-  set mode(value: string);
-  /** Clears `mode`. */
-  clearMode(): void;
+  mode?: string;
   /** mtu. Default: `0`. */
-  get mtu(): never;
-  set mtu(value: bigint | number);
-  /** Clears `mtu`. */
-  clearMtu(): void;
+  mtu?: number | bigint;
   /** tm-partition. */
-  get tmPartition(): never;
-  set tmPartition(value: string);
-  /** Clears `tm-partition`. */
-  clearTmPartition(): void;
+  tmPartition?: string;
   /** profile. */
-  get profile(): never;
-  set profile(value: string);
-  /** Clears `profile`. */
-  clearProfile(): void;
+  profile?: string;
   /** remote-address. */
-  get remoteAddress(): never;
-  set remoteAddress(value: string);
-  /** Clears `remote-address`. */
-  clearRemoteAddress(): void;
+  remoteAddress?: string;
   /** secondary-address. */
-  get secondaryAddress(): never;
-  set secondaryAddress(value: string);
-  /** Clears `secondary-address`. */
-  clearSecondaryAddress(): void;
+  secondaryAddress?: string;
   /** tos. Default: `65535`. */
-  get tos(): never;
-  set tos(value: string);
-  /** Clears `tos`. */
-  clearTos(): void;
+  tos?: string;
   /** traffic-group. */
-  get trafficGroup(): never;
-  set trafficGroup(value: string);
-  /** Clears `traffic-group`. */
-  clearTrafficGroup(): void;
+  trafficGroup?: string;
   /** transparent. Default: `disabled`. */
-  get transparent(): never;
-  set transparent(value: string);
-  /** Clears `transparent`. */
-  clearTransparent(): void;
+  transparent?: string;
   /** use-pmtu. Default: `enabled`. */
-  get usePmtu(): never;
-  set usePmtu(value: string);
-  /** Clears `use-pmtu`. */
-  clearUsePmtu(): void;
+  usePmtu?: string;
+}
+
+/** The changes to one `net/tunnels/tunnel` in a transaction. */
+export class TunnelsTunnelEdit extends $kinds.KindEdit<
+  "net/tunnels/tunnel",
+  TunnelsTunnelFields,
+  keyof TunnelsTunnelFields
+> {
+  static readonly KIND: "net/tunnels/tunnel";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"net/tunnels/tunnel">,
+    fields?: TunnelsTunnelFields,
+  ): TunnelsTunnelEdit;
 }
 
 /**
@@ -2384,7 +2576,9 @@ export class TunnelsTunnelEdit extends $kinds.KindEdit {
  *
  * Kind `net/tunnels/v6rd`. Access: read.
  */
-export class TunnelsV6rd extends $kinds.KindObject {
+export class TunnelsV6rd extends $kinds.KindObject<
+  "net/tunnels/v6rd"
+> {
   static readonly KIND: "net/tunnels/v6rd";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2396,13 +2590,13 @@ export class TunnelsV6rd extends $kinds.KindObject {
   /** ipv4prefix. Default: `0.0.0.0`. */
   get ipv4prefix(): string | null;
   /** ipv4prefixlen. Default: `0`. */
-  get ipv4prefixlen(): bigint | null;
+  get ipv4prefixlen(): number | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** v6rdprefix. */
   get v6rdprefix(): string | null;
   /** v6rdprefixlen. Default: `56`. */
-  get v6rdprefixlen(): bigint | null;
+  get v6rdprefixlen(): number | null;
 }
 
 /**
@@ -2410,7 +2604,9 @@ export class TunnelsV6rd extends $kinds.KindObject {
  *
  * Kind `net/tunnels/vxlan`. Access: read.
  */
-export class TunnelsVxlan extends $kinds.KindObject {
+export class TunnelsVxlan extends $kinds.KindObject<
+  "net/tunnels/vxlan"
+> {
   static readonly KIND: "net/tunnels/vxlan";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2426,7 +2622,7 @@ export class TunnelsVxlan extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** port. Default: `4789`. */
-  get port(): bigint | null;
+  get port(): number | null;
 }
 
 /**
@@ -2434,7 +2630,9 @@ export class TunnelsVxlan extends $kinds.KindObject {
  *
  * Kind `net/tunnels/wccp`. Access: read.
  */
-export class TunnelsWccp extends $kinds.KindObject {
+export class TunnelsWccp extends $kinds.KindObject<
+  "net/tunnels/wccp"
+> {
   static readonly KIND: "net/tunnels/wccp";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2458,7 +2656,9 @@ export class TunnelsWccp extends $kinds.KindObject {
  *
  * Kind `net/vlan`. Access: read.
  */
-export class Vlan extends $kinds.KindObject {
+export class Vlan extends $kinds.KindObject<
+  "net/vlan"
+> {
   static readonly KIND: "net/vlan";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2480,25 +2680,25 @@ export class Vlan extends $kinds.KindObject {
   /** failsafe-action. Default: `failover-restart-tm`. */
   get failsafeAction(): string | null;
   /** failsafe-timeout. Default: `90`. */
-  get failsafeTimeout(): bigint | null;
+  get failsafeTimeout(): number | null;
   /** hardware-syncookie. Default: `disabled`. */
   get hardwareSyncookie(): string | null;
   /** if-index. Default: `0`. */
-  get ifIndex(): bigint | null;
+  get ifIndex(): number | null;
   /** learning. Default: `enable-forward`. */
   get learning(): string | null;
   /** mtu. Default: `1500`. */
-  get mtu(): bigint | null;
+  get mtu(): number | null;
   /** tm-partition. */
   get tmPartition(): string | null;
   /** source-checking. Default: `disabled`. */
   get sourceChecking(): string | null;
   /** syn-flood-rate-limit. Default: `1000`. */
-  get synFloodRateLimit(): bigint | null;
+  get synFloodRateLimit(): number | null;
   /** syncache-threshold. Default: `6000`. */
-  get syncacheThreshold(): bigint | null;
+  get syncacheThreshold(): number | null;
   /** tag. Default: `0`. */
-  get tag(): bigint | null;
+  get tag(): number | null;
   /** interfaces. */
   get interfaces(): string | null;
 }
@@ -2508,7 +2708,9 @@ export class Vlan extends $kinds.KindObject {
  *
  * Kind `net/vlan-allowed`. Access: refer.
  */
-export class VlanAllowed extends $kinds.KindObject {
+export class VlanAllowed extends $kinds.KindObject<
+  "net/vlan-allowed"
+> {
   static readonly KIND: "net/vlan-allowed";
   static readonly ACCESS: "refer";
 }
@@ -2518,7 +2720,9 @@ export class VlanAllowed extends $kinds.KindObject {
  *
  * Kind `net/vlan-group`. Access: read.
  */
-export class VlanGroup extends $kinds.KindObject {
+export class VlanGroup extends $kinds.KindObject<
+  "net/vlan-group"
+> {
   static readonly KIND: "net/vlan-group";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2534,7 +2738,7 @@ export class VlanGroup extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** if-index. Default: `0`. */
-  get ifIndex(): bigint | null;
+  get ifIndex(): number | null;
   /** migration-keepalive. Default: `disabled`. */
   get migrationKeepalive(): string | null;
   /** mode. Default: `translucent`. */
@@ -2542,7 +2746,7 @@ export class VlanGroup extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** members. */
-  get members(): $kinds.Links | null;
+  get members(): $kinds.Links<TunnelsTunnel>;
 }
 
 /**
@@ -2550,7 +2754,9 @@ export class VlanGroup extends $kinds.KindObject {
  *
  * Kind `net/vlan/interfaces`. Access: read.
  */
-export class VlanInterfaces extends $kinds.KindObject {
+export class VlanInterfaces extends $kinds.KindObject<
+  "net/vlan/interfaces"
+> {
   static readonly KIND: "net/vlan/interfaces";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2568,13 +2774,15 @@ export class VlanInterfaces extends $kinds.KindObject {
  *
  * Kind `net/wccp`. Access: read.
  */
-export class Wccp extends $kinds.KindObject {
+export class Wccp extends $kinds.KindObject<
+  "net/wccp"
+> {
   static readonly KIND: "net/wccp";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** cache-timeout. Default: `10`. */
-  get cacheTimeout(): bigint | null;
+  get cacheTimeout(): number | null;
   /** description. */
   get description(): string | null;
   /** services. */
@@ -2586,21 +2794,27 @@ export class Wccp extends $kinds.KindObject {
  *
  * Kind `net/wccp/services`. Access: read.
  */
-export class WccpServices extends $kinds.KindObject {
+export class WccpServices extends $kinds.KindObject<
+  "net/wccp/services"
+> {
   static readonly KIND: "net/wccp/services";
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
   /** hash-fields. */
   get hashFields(): string | null;
-  /** password. */
-  get password(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
   /** port-type. Default: `none`. */
   get portType(): string | null;
   /** ports. */
-  get ports(): bigint | null;
+  get ports(): number | null;
   /** priority. Default: `100`. */
-  get priority(): bigint | null;
+  get priority(): number | null;
   /** protocol. Default: `tcp`. */
   get protocol(): string | null;
   /** redirection-method. Default: `gre`. */
@@ -2616,5 +2830,5 @@ export class WccpServices extends $kinds.KindObject {
   /** tunnel-remote-addresses. */
   get tunnelRemoteAddresses(): string | null;
   /** weight. Default: `50`. */
-  get weight(): bigint | null;
+  get weight(): number | null;
 }

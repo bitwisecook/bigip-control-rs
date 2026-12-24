@@ -64,6 +64,7 @@ fn interface_json(
                     } else {
                         Json::Null
                     };
+                    let switch = field.words.switch();
                     Some(serde_json::json!({
                         "name": field.name(language),
                         "id": &*field.id,
@@ -73,6 +74,14 @@ fn interface_json(
                         "doc": field.doc(),
                         "part": part,
                         "to": field.to.iter().map(|kind| &**kind).collect::<Vec<_>>(),
+                        "through": field.through.as_deref(),
+                        "words": field.words.known,
+                        "closed": field.words.closed,
+                        "on": switch.map(|(on, _)| on),
+                        "off": switch.map(|(_, off)| off),
+                        "unit": field.unit.as_deref(),
+                        "device": field.device,
+                        "secret": field.secret,
                     }))
                 })
                 .collect();

@@ -79,7 +79,7 @@ enum {
 typedef struct {
     const bigip_data *items; /**< The names. Read the text of each. */
     size_t count; /**< The number of names. */
-} bigip_links;
+} bigip_names;
 
 /** The most names in the path of an edit: two for each level of parts. */
 #define BIGIP_EDIT_DEPTH 8
@@ -189,7 +189,7 @@ static inline bigip_got bigip_model_flag(const bigip_observation *observation, c
 }
 
 static inline bigip_got bigip_model_links(const bigip_observation *observation, const char *name,
-                                          bigip_links *value) {
+                                          bigip_names *value) {
     const bigip_data *data = NULL;
     const bigip_got got = bigip_model_field(observation, name, &data);
     if (got != BIGIP_GOT_VALUE) return got;

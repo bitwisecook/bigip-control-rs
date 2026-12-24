@@ -40,6 +40,11 @@ pub mod record;
 mod workload_content;
 mod workload_placement;
 
+/// The roles of an account, and what they let it see and change.
+pub mod access {
+    #[doc(inline)]
+    pub use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
+}
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
 
 /// Device baseline observations and desired provisioning levels.
@@ -243,7 +248,7 @@ pub mod managed {
 pub use bigip_adaptor::stats;
 /// The state that a device reports for each object of a workload.
 pub use bigip_adaptor::status;
-pub use bigip_adaptor::tls;
+pub use bigip_adaptor::{field, tls};
 #[cfg(not(target_family = "wasm"))]
 pub use http;
 /// The encrypted local journal, and the coordinator session that uses it.

@@ -20,6 +20,7 @@ use bigip_transport_fixture::{Device, Point};
 use bigip_transport_shell_over_rest::ShellOverRest;
 use serde_json::json;
 use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The name of a copy of an access profile.
 const COPY: &str = "/P/portal_g0123456789ab";
@@ -218,6 +219,49 @@ fn a_copy_that_was_possibly_made_stays_in_doubt() {
             assert!(
                 matches!(outcome, Outcome::InDoubt { .. }),
                 "{route} {starting:?} {outcome:?}"
+            );
+        }
+    }
+}
+
+/// The device does not know the transaction or the import, and has no copy. The
+/// attempt ends only when its request can no longer take effect.
+#[test]
+fn an_unknown_copy_is_settled_by_the_time_of_its_request() {
+    let codec = RestCodec::new(Device::default());
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+    for (at, ends) in [(now.as_secs(), false), (now.as_secs() - 600, true)] {
+        let access = Receipt::Rest {
+            transaction: 7,
+            queue: vec![],
+            commit_sent: true,
+            at: Some(at),
+        };
+        let waf = Receipt::Apply {
+            owner: ObjectRef::new("asm/policy", COPY),
+            task: None,
+            active_before: None,
+            sent: true,
+            at: Some(at),
+        };
+        for (route, receipt) in [(ACCESS_COPY_ROUTE, access), (WAF_COPY_ROUTE, waf)] {
+            let mut unit = unit();
+            unit.route = route.into();
+            unit.key = ObjectRef::new("apm/profile/access", COPY);
+            let outcome = codec.resolve(&call(), &unit, "run", "run.1", Some(&receipt));
+            assert_eq!(
+                matches!(outcome, Outcome::NotCommitted { .. }),
+                ends,
+                "{route} {outcome:?}"
+            );
+            assert!(
+                ends || matches!(
+                    outcome,
+                    Outcome::InDoubt {
+                        receipt: Some(_),
+                        ..
+                    }
+                )
             );
         }
     }

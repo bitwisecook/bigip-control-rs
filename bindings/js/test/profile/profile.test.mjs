@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { RuleTiming, disassemble, replay } from "../../index.mjs";
+import { RuleTiming, disassemble, replay } from "bigip-control";
 
 const root = new URL("../../../../", import.meta.url);
 

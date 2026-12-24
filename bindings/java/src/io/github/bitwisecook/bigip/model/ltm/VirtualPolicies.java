@@ -15,14 +15,14 @@ import java.util.Map;
 /**
  * ltm/virtual/policies.
  *
- * <p>Kind <code>ltm/virtual/policies</code>. Access: refer.
+ * <p>Kind <code>ltm/virtual/policies</code>. Access: manage.
  */
 public final class VirtualPolicies extends TypedObject {
     /** The kind. */
     public static final String KIND = "ltm/virtual/policies";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.

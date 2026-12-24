@@ -1654,7 +1654,7 @@ build = "0.0.3"
 
 # Two more kinds of one object, with a stale change refused, over REST through
 # Terraform and Ansible (LAB-27). The text of a script changes in place through
-# the route of its replacement. Over tmsh no run has a stale change.
+# the route of its replacement.
 [[capability]]
 id = "ltm/cipher/group#create@rest-object"
 operation = "create"
@@ -1871,5 +1871,235 @@ operation = "remove-traffic-group"
 kind = "cm/traffic-group/step"
 driver = "tmsh"
 route = "route:tmsh-traffic-group:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# These writes over tmsh, and the changes of the RADIUS objects over both drivers, had one
+# commit in the audit log, an exact revert, and a refusal of a stale change. The create of a
+# script is a merge from a file, because its code has more than one line.
+[[capability]]
+id = "ltm/cipher/rule#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/cipher/rule"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/cipher/rule#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "ltm/cipher/rule"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/cipher/rule#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/cipher/rule"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/cipher/group#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/cipher/group"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/cipher/group#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "ltm/cipher/group"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/cipher/group#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/cipher/group"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "cli/script#create@tmsh-merge"
+operation = "create"
+kind = "cli/script"
+driver = "tmsh"
+route = "route:tmsh-merge:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "cli/script#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "cli/script"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "cli/script#delete@tmsh-transaction"
+operation = "delete"
+kind = "cli/script"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/node#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "ltm/node"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/server-ssl#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/profile/server-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/server-ssl#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "ltm/profile/server-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/server-ssl#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/profile/server-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "auth/radius-server#set-field@rest-object"
+operation = "set-field"
+kind = "auth/radius-server"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "auth/radius-server#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "auth/radius-server"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/monitor/radius#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/monitor/radius"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/monitor/radius#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "ltm/monitor/radius"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# The certificate entries of a client SSL profile, and a clear of a server SSL field.
+# Each write and its revert had one commit in the audit log.
+[[capability]]
+id = "ltm/profile/client-ssl#add-part@rest-part"
+operation = "add-part"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#set-member-field@rest-part"
+operation = "set-member-field"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#remove-part@rest-part"
+operation = "remove-part"
+kind = "ltm/profile/client-ssl"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#add-part@tmsh-transaction"
+operation = "add-part"
+kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#set-member-field@tmsh-transaction"
+operation = "set-member-field"
+kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/client-ssl#remove-part@tmsh-transaction"
+operation = "remove-part"
+kind = "ltm/profile/client-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/profile/server-ssl#clear-field@tmsh-transaction"
+operation = "clear-field"
+kind = "ltm/profile/server-ssl"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 build = "0.0.3"

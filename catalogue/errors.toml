@@ -1227,7 +1227,19 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.state"
+facts = { class = "conflict", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.stored"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.unchecked-name"
 facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
@@ -1433,6 +1445,12 @@ part = "errors"
 record = "code"
 id = "bigip.run.units"
 facts = { class = "invalid", advice = "never", template = "the run has no unit left to submit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.save.partitions"
+facts = { class = "invalid", advice = "never", template = "name one partition or more to save, without Common" }
 
 [[record]]
 part = "errors"
@@ -1779,13 +1797,43 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.view.not-found"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.view.not-loaded"
 facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.view.not-provided"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.not-readable"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.view.not-recognised"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.not-visible"
+facts = { class = "denied", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.part"
 facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]

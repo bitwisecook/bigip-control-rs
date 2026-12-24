@@ -80,7 +80,8 @@ pub unsafe extern "C" fn bigip_device_load(
         };
         if !options.kind.is_null() {
             // SAFETY: a non-null kind is readable.
-            read.kind = Some(Kind::new(unsafe { text_in(options.kind, "kind") }?));
+            let kind = unsafe { text_in(options.kind, "kind") }?;
+            read.kinds.insert(Kind::new(kind));
         } else if read.names.is_empty() {
             return Err(invalid("give a kind or keys"));
         }

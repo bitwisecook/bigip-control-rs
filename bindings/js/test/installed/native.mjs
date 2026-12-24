@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { Adaptor as RootAdaptor, isBigipError } from "bigip-control";
-import { Adaptor, FixtureDevice, Providers } from "bigip-control/adaptor";
+import { Adaptor, FixtureDevice } from "bigip-control/adaptor";
 import { SecretToken } from "bigip-control/secret";
 import { Adaptor as SyncAdaptor } from "bigip-control/sync";
 import { Connection, RestDriver } from "bigip-control/transport";
@@ -35,13 +35,13 @@ const driver = new RestDriver(Connection.exchange({
 }));
 const drivers = { "east-a": driver };
 const journal = await mkdtemp(join(tmpdir(), "bigip-installed-"));
-const providers = Providers.journal(journal).secrets(async ({ location }) => {
+const settings = { journal, secrets: async ({ location }) => {
   lookups += 1;
   return location === "installed-probe" ? secret : null;
-});
+} };
 
 try {
-  const adaptor = await Adaptor.open(drivers, { providers });
+  const adaptor = await Adaptor.open(drivers, settings);
   let runId;
   try {
     const device = adaptor.device("east-a");
@@ -85,7 +85,7 @@ try {
   }
   assert.throws(() => adaptor.device("east-a"), { code: "bigip.adaptor.closed" });
 
-  const reopened = await Adaptor.open(drivers, { providers });
+  const reopened = await Adaptor.open(drivers, settings);
   try {
     assert.equal((await (await reopened.run(runId)).status()).state, "committed");
     assert.equal(lab.ratio(poolPath, member), 5n);
