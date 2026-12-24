@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use bigip_application::declared::{ApplicationPath, Member};
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, RetryClass};
-use bigip_driver_rest::{RestDriver, routes::encode_object_name};
+use bigip_driver_rest::{RestDriver, is_absent, is_no_kind, routes::encode_object_name};
 use bigip_secrets::SecretResolver;
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde::Deserialize;
@@ -142,11 +142,7 @@ impl<E: HttpExchange> Requests<E> {
     pub fn read(&self, call: &Call, application: &str) -> Result<Option<Value>, Problem> {
         match self.rest.get(call, &application_path(application)) {
             Ok(reply) => Ok(Some(reply)),
-            Err(problem)
-                if problem.class == Class::NotFound && !bigip_driver_rest::is_no_kind(&problem) =>
-            {
-                Ok(None)
-            }
+            Err(problem) if is_absent(&problem) => Ok(None),
             Err(problem) => Err(problem),
         }
     }
@@ -196,7 +192,7 @@ impl<E: HttpExchange> Requests<E> {
         );
         match self.rest.get(call, &path) {
             Ok(reply) => Ok(Some(reply)),
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem) if is_absent(&problem) => Ok(None),
             Err(problem) => Err(problem),
         }
     }
@@ -225,7 +221,7 @@ impl<E: HttpExchange> Requests<E> {
             );
             match self.rest.collection(call, &path) {
                 Ok(items) => items.into_iter().find(|item| item["fullPath"] == full_path),
-                Err(error) if can_fall_back(&error) => None,
+                Err(error) if can_fall_back(&error) && !is_no_kind(&error) => None,
                 Err(error) => return Err(error),
             }
         };
@@ -246,5 +242,8 @@ impl<E: HttpExchange> Requests<E> {
 
 fn can_fall_back(error: &Problem) -> bool {
     error.delivery == Delivery::Answered
-        && !matches!(error.class, Class::Denied | Class::Unauthenticated)
+        && !matches!(
+            error.class,
+            Class::Denied | Class::Unauthenticated | Class::Unavailable
+        )
 }

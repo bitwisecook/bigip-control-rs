@@ -12,7 +12,8 @@
 
 use std::time::{Duration, Instant};
 
-use bigip_call::{Call, Class, Problem};
+use bigip_call::{Call, Problem};
+use bigip_driver_rest::is_absent;
 use bigip_object::ObjectRef;
 use bigip_transport::HttpExchange;
 use serde_json::json;
@@ -82,7 +83,7 @@ impl<E: HttpExchange> RestCodec<E> {
     fn active_generation(&self, call: &Call, profile: &ObjectRef) -> Result<Option<u64>, Problem> {
         match self.driver.get(call, &Self::object_path(profile)) {
             Ok(reply) => Ok(reply["tmGeneration"].as_u64()),
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem) if is_absent(&problem) => Ok(None),
             Err(problem) => Err(problem),
         }
     }
