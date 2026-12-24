@@ -73,7 +73,7 @@ public final class FileSslCert extends TypedObject {
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong expirationDate() {
+    public OptionalLong notAfter() {
         return readInteger("expiration-date");
     }
 
@@ -144,6 +144,46 @@ public final class FileSslCert extends TypedObject {
      */
     public Map<String, FileSslCertBundleCertificates> bundleCertificates() {
         return readParts(FileSslCertBundleCertificates.KIND, FileSslCertBundleCertificates::new);
+    }
+
+    /**
+     * Serial number. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> serialNumber() {
+        return readText("serial-number");
+    }
+
+    /**
+     * Subject alternative names. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> subjectAlternativeName() {
+        return readText("subject-alternative-name");
+    }
+
+    /**
+     * Valid from. Unit: seconds since 1970. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong notBefore() {
+        return readInteger("not-before");
+    }
+
+    /**
+     * Digest of the public key. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> publicKey() {
+        return readText("public-key");
     }
 
     /**
@@ -287,16 +327,6 @@ public final class FileSslCert extends TypedObject {
     }
 
     /**
-     * serial-number.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> serialNumber() {
-        return readText("serial-number");
-    }
-
-    /**
      * size.
      *
      * @return the value, or empty when it is not set or is null
@@ -314,16 +344,6 @@ public final class FileSslCert extends TypedObject {
      */
     public Optional<String> sourcePath() {
         return readText("source-path");
-    }
-
-    /**
-     * subject-alternative-name.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> subjectAlternativeName() {
-        return readText("subject-alternative-name");
     }
 
     /**

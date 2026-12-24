@@ -71,7 +71,7 @@ INSPECTION_PROGRAMS = {
         ["cargo", "run", "--locked", "-p", "bigip-control", "--example", "inspect_rest", "--"],
     ),
     "JavaScript": ("bindings/js/examples/driver/inspect_rest.mjs", ["node", "bindings/js/examples/driver/inspect_rest.mjs"]),
-    "TypeScript": ("bindings/js/examples/driver/inspect_rest.mts", ["npx", "tsx", "bindings/js/examples/driver/inspect_rest.mts"]),
+    "TypeScript": ("bindings/js/examples/driver/inspect_rest.mts", ["node", "bindings/js/examples/driver/inspect_rest.mts"]),
     "Ruby": ("bindings/ruby/examples/driver/inspect_rest.rb", ["ruby", "-I", "bindings/ruby/lib", "bindings/ruby/examples/driver/inspect_rest.rb"]),
     "C": ("bindings/c/examples/driver/inspect_rest.c", ["./c_inspect_rest"]),
     "C++": ("bindings/cpp/examples/driver/inspect_rest.cpp", ["./cpp_inspect_rest"]),

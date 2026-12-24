@@ -7605,11 +7605,6 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
 
-        /// null. The device sets it.
-        public var null: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "null") }
-        }
-
         /// sso-name.
         public var ssoName: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sso-name") }
@@ -8732,11 +8727,6 @@ extension Apm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "secure-cookie") }
         }
 
-        /// null. The device sets it.
-        public var null: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "null") }
-        }
-
         /// sso-name.
         public var ssoName: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "sso-name") }
@@ -9349,11 +9339,6 @@ extension Apm {
             get throws(BigipErrors.BigipError) {
                 try BigipModel._Read.text(observation, Self.kind, "active-sync-sso-config")
             }
-        }
-
-        /// null. The device sets it.
-        public var null: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "null") }
         }
 
         /// active-sync-url.

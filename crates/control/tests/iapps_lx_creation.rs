@@ -24,6 +24,8 @@ const PROCESSOR: &str = "https://localhost/mgmt/shared/iapp/processors/shop";
 const INPUT: &str = "fixture-private-parameter";
 
 struct State {
+    /// The one input of the template, or `None` when it is not installed.
+    input: Option<&'static str>,
     build: &'static str,
     created: bool,
     visible: bool,
@@ -37,6 +39,7 @@ struct Exchange(Mutex<State>);
 
 fn fixture(lose_reply: bool) -> (Device, Arc<Exchange>) {
     let exchange = Arc::new(Exchange(Mutex::new(State {
+        input: Some("token"),
         build: "0.0.3",
         created: false,
         visible: false,
@@ -83,12 +86,17 @@ impl HttpExchange for Exchange {
                     json!({"totalItems": items.len(), "items": items}),
                 ))
             }
+            ("GET", path)
+                if path == format!("{COLLECTION}/{TEMPLATE}") && state.input.is_none() =>
+            {
+                Ok(reply(404, json!({"code": 404})))
+            }
             ("GET", path) if path == format!("{COLLECTION}/{TEMPLATE}") => Ok(reply(
                 200,
                 json!({
                     "id": TEMPLATE, "name": "shop template", "state": "TEMPLATE", "generation": state.generation,
                     "configurationProcessorReference": {"link": state.processor},
-                    "inputProperties": [{"id": "token", "type": "STRING", "value": "never-copy-default"}],
+                    "inputProperties": [{"id": state.input, "type": "STRING", "value": "never-copy-default"}],
                 }),
             )),
             ("GET", path) if path == format!("{COLLECTION}/{ID}") => {
@@ -324,4 +332,38 @@ fn the_review_of_a_create_in_doubt_names_the_new_block() {
     assert_eq!(absent.present, []);
     assert_ne!(absent.digest, review.digest);
     std::fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
+fn a_creation_warns_only_for_an_input_with_the_name_of_a_secret() {
+    for (input, count) in [("token", 1), ("adminPassword", 1), ("hostname", 0)] {
+        let (device, exchange) = fixture(false);
+        exchange.0.lock().unwrap().input = Some(input);
+        let mut tx = draft(&device);
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.blockers, [], "{input}");
+        assert_eq!(preview.warnings.len(), count, "{input}");
+    }
+}
+
+#[test]
+fn a_creation_from_another_template_stops_in_the_preview() {
+    for (input, generation, code) in [
+        (Some("token"), 7, "bigip.preview.changed"),
+        (None, 6, "bigip.preview.absent"),
+    ] {
+        let (device, exchange) = fixture(false);
+        {
+            let mut state = exchange.0.lock().unwrap();
+            state.input = input;
+            state.generation = generation;
+        }
+        let mut tx = draft(&device);
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.blockers.len(), 1, "{:?}", preview.blockers);
+        assert_eq!(preview.blockers[0].code, code);
+        assert_eq!(preview.units.len(), 0);
+    }
 }

@@ -835,4 +835,13 @@ public final class ProfileClientSsl extends TypedObject {
     public Optional<String> sourceIpWhitelist() {
         return readText("source-ip-whitelist");
     }
+
+    /**
+     * cert-key-chain.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, ProfileClientSslCertKeyChain> certKeyChain() {
+        return readParts(ProfileClientSslCertKeyChain.KIND, ProfileClientSslCertKeyChain::new);
+    }
 }

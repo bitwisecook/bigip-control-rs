@@ -94,13 +94,21 @@ class ServerVirtualServers;
 class Topology;
 class Traffic;
 class WideipA;
+class WideipAPools;
 class WideipAaaa;
+class WideipAaaaPools;
 class WideipCname;
+class WideipCnamePools;
 class WideipHttps;
+class WideipHttpsPools;
 class WideipMx;
+class WideipMxPools;
 class WideipNaptr;
+class WideipNaptrPools;
 class WideipSrv;
+class WideipSrvPools;
 class WideipSvcb;
+class WideipSvcbPools;
 
 /**
  * gtm.
@@ -2132,24 +2140,34 @@ class PoolA : public ::bigip::model::Object {
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** members. Each part, by name. */
+    ::std::map<::std::string, PoolAMembers> members() const;
 };
 
 /**
  * gtm/pool/a/members.
  *
- * Kind `gtm/pool/a/members`. Access: refer.
+ * Kind `gtm/pool/a/members`. Access: read.
  */
 class PoolAMembers : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/a/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolAMembers(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PoolAMembers") {}
+    /** member-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** monitor. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> monitor() const { return text_("monitor"); }
 };
 
 /**
@@ -2230,24 +2248,34 @@ class PoolAaaa : public ::bigip::model::Object {
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** members. Each part, by name. */
+    ::std::map<::std::string, PoolAaaaMembers> members() const;
 };
 
 /**
  * gtm/pool/aaaa/members.
  *
- * Kind `gtm/pool/aaaa/members`. Access: refer.
+ * Kind `gtm/pool/aaaa/members`. Access: read.
  */
 class PoolAaaaMembers : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/aaaa/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolAaaaMembers(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PoolAaaaMembers") {}
+    /** member-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** monitor. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> monitor() const { return text_("monitor"); }
 };
 
 /**
@@ -2307,55 +2335,73 @@ class PoolCname : public ::bigip::model::Object {
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** members. Each part, by name. */
+    ::std::map<::std::string, PoolCnameMembers> members() const;
 };
 
 /**
  * gtm/pool/cname/members.
  *
- * Kind `gtm/pool/cname/members`. Access: refer.
+ * Kind `gtm/pool/cname/members`. Access: read.
  */
 class PoolCnameMembers : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/cname/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolCnameMembers(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PoolCnameMembers") {}
+    /** member-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
  * gtm/pool/https.
  *
- * Kind `gtm/pool/https`. Access: refer.
+ * Kind `gtm/pool/https`. Access: read.
  */
 class PoolHttps : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/https";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolHttps(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolHttps") {}
+    /** members. Each part, by name. */
+    ::std::map<::std::string, PoolHttpsMembers> members() const;
 };
 
 /**
  * gtm/pool/https/members.
  *
- * Kind `gtm/pool/https/members`. Access: refer.
+ * Kind `gtm/pool/https/members`. Access: read.
  */
 class PoolHttpsMembers : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/https/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolHttpsMembers(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PoolHttpsMembers") {}
+    /** member-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -2417,24 +2463,32 @@ class PoolMx : public ::bigip::model::Object {
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** members. Each part, by name. */
+    ::std::map<::std::string, PoolMxMembers> members() const;
 };
 
 /**
  * gtm/pool/mx/members.
  *
- * Kind `gtm/pool/mx/members`. Access: refer.
+ * Kind `gtm/pool/mx/members`. Access: read.
  */
 class PoolMxMembers : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/mx/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolMxMembers(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PoolMxMembers") {}
+    /** member-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -2496,24 +2550,32 @@ class PoolNaptr : public ::bigip::model::Object {
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** members. Each part, by name. */
+    ::std::map<::std::string, PoolNaptrMembers> members() const;
 };
 
 /**
  * gtm/pool/naptr/members.
  *
- * Kind `gtm/pool/naptr/members`. Access: refer.
+ * Kind `gtm/pool/naptr/members`. Access: read.
  */
 class PoolNaptrMembers : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/naptr/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolNaptrMembers(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PoolNaptrMembers") {}
+    /** member-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -2575,55 +2637,73 @@ class PoolSrv : public ::bigip::model::Object {
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** verify-member-availability. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> verify_member_availability() const { return text_("verify-member-availability"); }
-    /** members. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> members() const { return text_("members"); }
+    /** members. Each part, by name. */
+    ::std::map<::std::string, PoolSrvMembers> members() const;
 };
 
 /**
  * gtm/pool/srv/members.
  *
- * Kind `gtm/pool/srv/members`. Access: refer.
+ * Kind `gtm/pool/srv/members`. Access: read.
  */
 class PoolSrvMembers : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/srv/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolSrvMembers(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PoolSrvMembers") {}
+    /** member-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
  * gtm/pool/svcb.
  *
- * Kind `gtm/pool/svcb`. Access: refer.
+ * Kind `gtm/pool/svcb`. Access: read.
  */
 class PoolSvcb : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/svcb";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolSvcb(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PoolSvcb") {}
+    /** members. Each part, by name. */
+    ::std::map<::std::string, PoolSvcbMembers> members() const;
 };
 
 /**
  * gtm/pool/svcb/members.
  *
- * Kind `gtm/pool/svcb/members`. Access: refer.
+ * Kind `gtm/pool/svcb/members`. Access: read.
  */
 class PoolSvcbMembers : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/pool/svcb/members";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PoolSvcbMembers(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "PoolSvcbMembers") {}
+    /** member-order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> member_order() const { return integer_("member-order"); }
+    /** ratio. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** enabled. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -2830,26 +2910,30 @@ class Server : public ::bigip::model::Object {
     ::std::optional<::std::string> product() const { return text_("product"); }
     /** virtual-server-discovery. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> virtual_server_discovery() const { return text_("virtual-server-discovery"); }
-    /** devices. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> devices() const { return text_("devices"); }
-    /** virtual-servers. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> virtual_servers() const { return text_("virtual-servers"); }
+    /** devices. Each part, by name. */
+    ::std::map<::std::string, ServerDevices> devices() const;
+    /** virtual-servers. Each part, by name. */
+    ::std::map<::std::string, ServerVirtualServers> virtual_servers() const;
 };
 
 /**
  * gtm/server/devices.
  *
- * Kind `gtm/server/devices`. Access: refer.
+ * Kind `gtm/server/devices`. Access: read.
  */
 class ServerDevices : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/server/devices";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ServerDevices(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ServerDevices") {}
+    /** addresses. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> addresses() const { return text_("addresses"); }
+    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -2995,6 +3079,28 @@ class WideipA : public ::bigip::model::Object {
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
     /** rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** pools. Each part, by name. */
+    ::std::map<::std::string, WideipAPools> pools() const;
+};
+
+/**
+ * gtm/wideip/a/pools.
+ *
+ * Kind `gtm/wideip/a/pools`. Access: read.
+ */
+class WideipAPools : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/a/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit WideipAPools(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WideipAPools") {}
+    /** order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
 };
 
 /**
@@ -3051,6 +3157,28 @@ class WideipAaaa : public ::bigip::model::Object {
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
     /** rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** pools. Each part, by name. */
+    ::std::map<::std::string, WideipAaaaPools> pools() const;
+};
+
+/**
+ * gtm/wideip/aaaa/pools.
+ *
+ * Kind `gtm/wideip/aaaa/pools`. Access: read.
+ */
+class WideipAaaaPools : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/aaaa/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit WideipAaaaPools(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WideipAaaaPools") {}
+    /** order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
 };
 
 /**
@@ -3107,21 +3235,65 @@ class WideipCname : public ::bigip::model::Object {
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
     /** rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** pools. Each part, by name. */
+    ::std::map<::std::string, WideipCnamePools> pools() const;
+};
+
+/**
+ * gtm/wideip/cname/pools.
+ *
+ * Kind `gtm/wideip/cname/pools`. Access: read.
+ */
+class WideipCnamePools : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/cname/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit WideipCnamePools(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WideipCnamePools") {}
+    /** order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
 };
 
 /**
  * gtm/wideip/https.
  *
- * Kind `gtm/wideip/https`. Access: refer.
+ * Kind `gtm/wideip/https`. Access: read.
  */
 class WideipHttps : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/https";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit WideipHttps(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipHttps") {}
+    /** pools. Each part, by name. */
+    ::std::map<::std::string, WideipHttpsPools> pools() const;
+};
+
+/**
+ * gtm/wideip/https/pools.
+ *
+ * Kind `gtm/wideip/https/pools`. Access: read.
+ */
+class WideipHttpsPools : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/https/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit WideipHttpsPools(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WideipHttpsPools") {}
+    /** order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
 };
 
 /**
@@ -3178,6 +3350,28 @@ class WideipMx : public ::bigip::model::Object {
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
     /** rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** pools. Each part, by name. */
+    ::std::map<::std::string, WideipMxPools> pools() const;
+};
+
+/**
+ * gtm/wideip/mx/pools.
+ *
+ * Kind `gtm/wideip/mx/pools`. Access: read.
+ */
+class WideipMxPools : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/mx/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit WideipMxPools(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WideipMxPools") {}
+    /** order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
 };
 
 /**
@@ -3234,6 +3428,28 @@ class WideipNaptr : public ::bigip::model::Object {
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
     /** rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** pools. Each part, by name. */
+    ::std::map<::std::string, WideipNaptrPools> pools() const;
+};
+
+/**
+ * gtm/wideip/naptr/pools.
+ *
+ * Kind `gtm/wideip/naptr/pools`. Access: read.
+ */
+class WideipNaptrPools : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/naptr/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit WideipNaptrPools(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WideipNaptrPools") {}
+    /** order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
 };
 
 /**
@@ -3290,23 +3506,87 @@ class WideipSrv : public ::bigip::model::Object {
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
     /** rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> rules() const { return links_("rules"); }
+    /** pools. Each part, by name. */
+    ::std::map<::std::string, WideipSrvPools> pools() const;
+};
+
+/**
+ * gtm/wideip/srv/pools.
+ *
+ * Kind `gtm/wideip/srv/pools`. Access: read.
+ */
+class WideipSrvPools : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/srv/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit WideipSrvPools(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WideipSrvPools") {}
+    /** order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
 };
 
 /**
  * gtm/wideip/svcb.
  *
- * Kind `gtm/wideip/svcb`. Access: refer.
+ * Kind `gtm/wideip/svcb`. Access: read.
  */
 class WideipSvcb : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "gtm/wideip/svcb";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit WideipSvcb(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "WideipSvcb") {}
+    /** pools. Each part, by name. */
+    ::std::map<::std::string, WideipSvcbPools> pools() const;
 };
 
+/**
+ * gtm/wideip/svcb/pools.
+ *
+ * Kind `gtm/wideip/svcb/pools`. Access: read.
+ */
+class WideipSvcbPools : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/svcb/pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit WideipSvcbPools(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "WideipSvcbPools") {}
+    /** order. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+inline ::std::map<::std::string, PoolAMembers> PoolA::members() const { return parts_<PoolAMembers>(); }
+inline ::std::map<::std::string, PoolAaaaMembers> PoolAaaa::members() const { return parts_<PoolAaaaMembers>(); }
+inline ::std::map<::std::string, PoolCnameMembers> PoolCname::members() const { return parts_<PoolCnameMembers>(); }
+inline ::std::map<::std::string, PoolHttpsMembers> PoolHttps::members() const { return parts_<PoolHttpsMembers>(); }
+inline ::std::map<::std::string, PoolMxMembers> PoolMx::members() const { return parts_<PoolMxMembers>(); }
+inline ::std::map<::std::string, PoolNaptrMembers> PoolNaptr::members() const { return parts_<PoolNaptrMembers>(); }
+inline ::std::map<::std::string, PoolSrvMembers> PoolSrv::members() const { return parts_<PoolSrvMembers>(); }
+inline ::std::map<::std::string, PoolSvcbMembers> PoolSvcb::members() const { return parts_<PoolSvcbMembers>(); }
+inline ::std::map<::std::string, ServerDevices> Server::devices() const { return parts_<ServerDevices>(); }
+inline ::std::map<::std::string, ServerVirtualServers> Server::virtual_servers() const {
+    return parts_<ServerVirtualServers>();
+}
+inline ::std::map<::std::string, WideipAPools> WideipA::pools() const { return parts_<WideipAPools>(); }
+inline ::std::map<::std::string, WideipAaaaPools> WideipAaaa::pools() const { return parts_<WideipAaaaPools>(); }
+inline ::std::map<::std::string, WideipCnamePools> WideipCname::pools() const { return parts_<WideipCnamePools>(); }
+inline ::std::map<::std::string, WideipHttpsPools> WideipHttps::pools() const { return parts_<WideipHttpsPools>(); }
+inline ::std::map<::std::string, WideipMxPools> WideipMx::pools() const { return parts_<WideipMxPools>(); }
+inline ::std::map<::std::string, WideipNaptrPools> WideipNaptr::pools() const { return parts_<WideipNaptrPools>(); }
+inline ::std::map<::std::string, WideipSrvPools> WideipSrv::pools() const { return parts_<WideipSrvPools>(); }
+inline ::std::map<::std::string, WideipSvcbPools> WideipSvcb::pools() const { return parts_<WideipSvcbPools>(); }
 } // namespace bigip::model::gtm
 
 #endif

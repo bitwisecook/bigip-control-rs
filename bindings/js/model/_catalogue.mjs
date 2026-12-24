@@ -5,7 +5,7 @@
 
 /** The digest of the compiled catalogue of the generated types. */
 export const CATALOGUE =
-  "sha256:45897270e42a4025816b491157505ae2a45f0073c42204358e612748fbd70f7f";
+  "sha256:372e6cfc36b91d4d699235d4961a8a9a67b25e37e76aa6a702b8b8e0cc53cd46";
 
 /** Each generated module: its name in the catalogue, and the name of its file in this folder. */
 export const MODULES = Object.freeze({

@@ -29,6 +29,10 @@ path = "ltm-adaptor.toml"
 form = "pack"
 
 [[input]]
+path = "tls-adaptor.toml"
+form = "pack"
+
+[[input]]
 path = "declared.toml"
 form = "pack"
 

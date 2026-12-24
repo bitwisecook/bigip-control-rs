@@ -59,7 +59,7 @@ class TmctlDriver(override val connection: Connection) : Driver() {
 /**
  * The archive driver (UCS, SCF or QKView): read-only. It is not part of a list of drivers. Without a
  * [format] it infers one. The resolver of the providers gives the [passphrase] of an encrypted UCS
- * for each read that needs it.
+ * when the first read opens the file.
  */
 class ArchiveDriver(
     override val connection: Connection,

@@ -147,6 +147,10 @@ static void a_load_gives_a_typed_view(void) {
     bigip_key *unknown = NULL;
     assert(bigip_device_key(device, "ltm/no-such-kind", "/P/x", &unknown, &error) == BIGIP_FAILED);
     bigip_error_free(error);
+    // The load read one pool, so an empty list of virtual servers would mislead.
+    assert(bigip_view_check_kind(view, "ltm/pool", NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_view_check_kind(view, "ltm/virtual", &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.view.not-loaded");
 
     bigip_view_free(view);
     bigip_key_free(pool);
@@ -609,6 +613,44 @@ static void a_limit_ends_the_wait_and_not_the_run(void) {
     bigip_outcome_free(outcome);
     bigip_run_free(run);
     bigip_transaction_free(tx);
+    bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_exchange_free(driver);
+    bigip_fixture_device_free(lab);
+}
+
+typedef struct {
+    driver_state base;
+    uint64_t call; /* the number of the call that the last request served */
+} call_state;
+
+static bool note_call(void *context, const bigip_rest_message *message, bigip_rest_answer *answer) {
+    call_state *state = context;
+    state->call = bigip_call_current();
+    return send_request(&state->base, message, answer);
+}
+
+static void a_callback_finds_the_call_that_it_serves(void) {
+    bigip_fixture_device *lab = fixture();
+    call_state state = {.base = {.device = lab}};
+    const bigip_exchange *driver = bigip_exchange_new(note_call, &state, NULL, NULL);
+    bigip_adaptor *adaptor = open_driver(driver, NULL);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+    bigip_call *calls[] = {bigip_call_new(0), bigip_call_new(60000), NULL};
+    assert(bigip_call_id(calls[0]) != bigip_call_id(calls[1]) && bigip_call_id(NULL) == 0);
+    for (size_t i = 0; i < 3; ++i) {
+        bigip_transaction *tx = NULL;
+        assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+        set_ratio(tx, pool, WEB1, 7);
+        state.call = UINT64_MAX;
+        assert(bigip_transaction_load(tx, calls[i], NULL) == BIGIP_SUCCEEDED);
+        assert(state.call == bigip_call_id(calls[i]));
+        bigip_transaction_free(tx);
+        bigip_call_free(calls[i]);
+    }
+    assert(bigip_call_current() == 0);
     bigip_key_free(pool);
     bigip_device_free(device);
     bigip_adaptor_free(adaptor);
@@ -1565,10 +1607,105 @@ static void the_library_refuses_headers_of_another_version(void) {
     expect_code(error, "bigip.abi.version");
 }
 
+static void links_go_from_a_virtual_server_to_a_certificate_and_back(void) {
+    static const char text[] =
+        "sys file ssl-cert /Shop/shop.crt {\n"
+        "    revision 1\n"
+        "}\n"
+        "sys file ssl-key /Shop/shop.key {\n"
+        "    revision 1\n"
+        "}\n"
+        "ltm profile client-ssl /Shop/tls {\n"
+        "    cert-key-chain {\n"
+        "        shop {\n"
+        "            cert /Shop/shop.crt\n"
+        "            key /Shop/shop.key\n"
+        "        }\n"
+        "    }\n"
+        "}\n"
+        "ltm virtual /Shop/web {\n"
+        "    destination /Shop/192.0.2.10:443\n"
+        "    profiles {\n"
+        "        /Common/tcp { }\n"
+        "        /Shop/tls {\n"
+        "            context clientside\n"
+        "        }\n"
+        "    }\n"
+        "}\n";
+    bigip_connection *file = NULL;
+    bigip_driver *driver = NULL;
+    bigip_adaptor *adaptor = NULL;
+    bigip_device *device = NULL;
+    const bigip_bytes bytes = {(const uint8_t *)text, sizeof text - 1};
+    assert(bigip_connection_bytes("saved.scf", bytes, &file, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_driver_archive_with_options(file, "scf", NULL, &driver, NULL) == BIGIP_SUCCEEDED);
+    bigip_drivers *drivers = bigip_drivers_new();
+    assert(bigip_drivers_add(drivers, "saved", driver, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_adaptor_open(drivers, NULL, NULL, &adaptor, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_adaptor_device(adaptor, "saved", &device, NULL) == BIGIP_SUCCEEDED);
+    static const char *const follow[] = {"profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"};
+    const bigip_load_options options = {.kind = "ltm/virtual", .follow = follow, .follow_count = 2};
+    bigip_view *view = NULL;
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+
+    // The load followed only the client SSL profiles, so the link to the TCP profile has an error.
+    bigip_key *server = NULL, *profile = NULL, *entry = NULL;
+    bigip_links *links = NULL, *certificate = NULL, *key = NULL;
+    assert(bigip_device_key(device, "ltm/virtual", "/Shop/web", &server, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_view_links(view, server, "profiles", "profile", NULL, &links, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_links_count(links) == 2 && strcmp(bigip_links_name_at(links, 0), "/Common/tcp") == 0);
+    assert(bigip_links_key_at(links, 0) == NULL);
+    assert(strcmp(bigip_error_code(bigip_links_error_at(links, 0)), "bigip.view.not-loaded") == 0);
+    bigip_links_free(links);
+    const char *const client = "ltm/profile/client-ssl";
+    assert(bigip_view_links(view, server, "profiles", "profile", client, &links, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_links_count(links) == 1 && bigip_links_error_at(links, 0) == NULL);
+    profile = bigip_key_copy(bigip_links_key_at(links, 0));
+    bigip_links_free(links);
+    assert(strcmp(bigip_key_name(profile), "/Shop/tls") == 0);
+
+    assert(bigip_key_part(profile, "ltm/profile/client-ssl/cert-key-chain", "shop", &entry, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_view_links(view, entry, "cert", NULL, NULL, &certificate, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_view_links(view, entry, "key", NULL, NULL, &key, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_links_count(certificate) == 1 && bigip_links_count(key) == 1);
+
+    // The way back gives the entry that uses the certificate.
+    const bigip_key *shop = bigip_links_key_at(certificate, 0);
+    assert(bigip_view_users(view, shop, &links, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_links_count(links) == 1 && strcmp(bigip_links_field_at(links, 0), "cert") == 0);
+    const bigip_key *owner = bigip_key_parent(bigip_links_key_at(links, 0));
+    assert(strcmp(bigip_key_name(owner), "/Shop/tls") == 0);
+    bigip_links_free(links);
+
+    // An SCF has no certificate file, so the serial number and the comparison are errors.
+    bigip_error *error = NULL;
+    bool pair = true;
+    assert(bigip_view_check_field(view, entry, "cert", NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_view_check_field(view, shop, "serial-number", &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.view.not-provided");
+    assert(bigip_view_is_pair(view, shop, view, bigip_links_key_at(key, 0), &pair, &error) == BIGIP_FAILED);
+    assert(!pair);
+    expect_code(error, "bigip.view.not-provided");
+    assert(bigip_view_check_kind(view, "ltm/virtual", NULL) == BIGIP_SUCCEEDED);
+
+    bigip_links_free(certificate);
+    bigip_links_free(key);
+    bigip_key_free(server);
+    bigip_key_free(profile);
+    bigip_key_free(entry);
+    bigip_view_free(view);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_drivers_free(drivers);
+    bigip_driver_free(driver);
+    bigip_connection_free(file);
+}
+
 int main(void) {
     the_library_refuses_headers_of_another_version();
     private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
+    links_go_from_a_virtual_server_to_a_certificate_and_back();
     a_workload_status_names_the_unknown_and_the_absent();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
@@ -1577,6 +1714,7 @@ int main(void) {
     a_driver_of_the_program_carries_a_secret();
     the_inputs_of_an_iapp_give_a_warning();
     a_limit_ends_the_wait_and_not_the_run();
+    a_callback_finds_the_call_that_it_serves();
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();

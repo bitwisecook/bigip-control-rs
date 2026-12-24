@@ -109,6 +109,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
             crate::codec::listener::from_tmsh(input, file.folder);
             crate::codec::node::from_tmsh(input);
             crate::codec::ssl::settle(input, file.folder);
+            crate::codec::device_file(input);
             crate::codec::script::from_tmsh(input);
             crate::codec::firewall::tmsh_rules(input, file.folder);
             crate::codec::bare_names(input, file.folder);
@@ -169,7 +170,7 @@ fn is_name(kind: &Kind, field: &str) -> bool {
             field == crate::codec::ltm_policy::STRATEGY
         }
         _ if field == "defaults-from" => true,
-        "ltm/profile/server-ssl" => matches!(field, "ca-file" | "log-publisher"),
+        "ltm/profile/server-ssl" => field == "log-publisher",
         "ltm/virtual-address" => field == "traffic-group",
         "net/self" => matches!(field, "traffic-group" | "vlan"),
         "net/tunnels/tunnel" => field == "profile",

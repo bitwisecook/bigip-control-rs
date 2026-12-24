@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `mgmt`. Access: refer.
  */
-export class Mgmt extends $kinds.KindObject {
+export class Mgmt extends $kinds.KindObject<
+  "mgmt"
+> {
   static readonly KIND: "mgmt";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class Mgmt extends $kinds.KindObject {
  *
  * Kind `mgmt/shared/settings/api-status/availability`. Access: refer.
  */
-export class SharedSettingsApiStatusAvailability extends $kinds.KindObject {
+export class SharedSettingsApiStatusAvailability extends $kinds.KindObject<
+  "mgmt/shared/settings/api-status/availability"
+> {
   static readonly KIND: "mgmt/shared/settings/api-status/availability";
   static readonly ACCESS: "refer";
 }
@@ -35,7 +39,9 @@ export class SharedSettingsApiStatusAvailability extends $kinds.KindObject {
  *
  * Kind `mgmt/shared/settings/api-status/log/resource`. Access: refer.
  */
-export class SharedSettingsApiStatusLogResource extends $kinds.KindObject {
+export class SharedSettingsApiStatusLogResource extends $kinds.KindObject<
+  "mgmt/shared/settings/api-status/log/resource"
+> {
   static readonly KIND: "mgmt/shared/settings/api-status/log/resource";
   static readonly ACCESS: "refer";
 }
@@ -46,7 +52,9 @@ export class SharedSettingsApiStatusLogResource extends $kinds.KindObject {
  * Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: refer.
  */
 export class SharedSettingsApiStatusLogResourceProperty
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "mgmt/shared/settings/api-status/log/resource-property"
+  > {
   static readonly KIND: "mgmt/shared/settings/api-status/log/resource-property";
   static readonly ACCESS: "refer";
 }

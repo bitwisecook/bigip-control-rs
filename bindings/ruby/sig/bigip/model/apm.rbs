@@ -3780,9 +3780,6 @@ module BigIP
         # tm-partition.
         def tm_partition: () -> String?
 
-        # null. The device sets it.
-        def null: () -> String?
-
         # sso-name.
         def sso_name: () -> String?
       end
@@ -4372,9 +4369,6 @@ module BigIP
         # secure-cookie. Default: <tt>true</tt>.
         def secure_cookie: () -> String?
 
-        # null. The device sets it.
-        def null: () -> String?
-
         # sso-name.
         def sso_name: () -> String?
 
@@ -4719,9 +4713,6 @@ module BigIP
 
         # active-sync-sso-config.
         def active_sync_sso_config: () -> String?
-
-        # null. The device sets it.
-        def null: () -> String?
 
         # active-sync-url.
         def active_sync_url: () -> String?

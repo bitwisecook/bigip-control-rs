@@ -7,6 +7,7 @@ from __future__ import annotations
 import unittest
 
 from bigip_control import Adaptor, Connection, Endpoint, RestDriver
+from bigip_control.model import ltm
 from bigip_control.transport.fixture import FixtureDevice
 
 
@@ -31,11 +32,9 @@ class EndpointTest(unittest.TestCase):
         lab = FixtureDevice.with_pool("/P/checkout", [("/P/web1:8443", 1)])
         lab.add_listener("/P/web", "192.0.2.10:443")
         device = Adaptor.open({"edge": RestDriver(Connection.exchange(lab))}).device("edge")
-        web = device.key("ltm/virtual", "/P/web")
-        found = device.load(keys=[web]).get(web)
-        assert found is not None
-        loaded = found.field("destination").value
-        self.assertIn(Endpoint.parse(str(loaded)), {Endpoint.parse("192.0.2.10:443")})
+        web = device.key(ltm.Virtual, "/P/web")
+        found = device.load(keys=[web])[web].destination
+        self.assertIn(Endpoint.parse(str(found)), {Endpoint.parse("192.0.2.10:443")})
 
 
 if __name__ == "__main__":

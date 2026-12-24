@@ -13,7 +13,7 @@ static const char *field(const bigip_observation *observed, const char *name) {
     return found->value.text;
 }
 
-static void print_rules(const bigip_device *device, bigip_links rules) {
+static void print_rules(const bigip_device *device, bigip_names rules) {
     for (size_t i = 0; i < rules.count; ++i) {
         const char *const name = rules.items[i].text;
         bigip_view *view = load(device, BIGIP_LTM_RULE_KIND, &name, 1);
@@ -85,7 +85,7 @@ int main(int argc, char **argv) {
     if (endpoint->port_spelling) printf("port %u\n", (unsigned)endpoint->port);
     bigip_endpoint_free(endpoint);
 
-    bigip_links rules = {NULL, 0};
+    bigip_names rules = {NULL, 0};
     if (bigip_ltm_virtual_get_rules(virtual, &rules) == BIGIP_GOT_NOT_LOADED) stop("The iRules are not loaded");
     print_rules(device, rules);
     const char *pool;

@@ -1,6 +1,6 @@
 # Planning and profiling types
 
-[TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
+[TypeScript manual](../../typescript.md#api-reference) · [Source](../../index.mts) · [Source of the protocol](../../protocol/index.mts)
 
 ## Planning
 
@@ -21,6 +21,8 @@
 
 ## Profiling
 
+These types are in `bigip-control/protocol`, as is `EstateInput`.
+
 | Type | Contract |
 | --- | --- |
 | `Counter` | Exact decimal text for a 64-bit counter. |
@@ -32,7 +34,7 @@
 
 ```typescript
 import { readFileSync } from "node:fs";
-import { invoke, type BytecodeRecord } from "bigip-control";
+import { invoke, type BytecodeRecord } from "bigip-control/protocol";
 
 function firstBranch(record: BytecodeRecord) {
   const decoded = invoke("profile_disassemble", JSON.stringify(record));

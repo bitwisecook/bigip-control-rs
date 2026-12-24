@@ -300,6 +300,10 @@ val ApplicationService.templatePrerequisiteErrors: String?
 val ApplicationService.trafficGroup: String?
     get() = trafficGroup().orElse(null)
 
+/** state. */
+val ApplicationService.state: String?
+    get() = state().orElse(null)
+
 /** description. */
 val ApplicationTemplate.description: String?
     get() = description().orElse(null)
@@ -359,6 +363,10 @@ val ApplicationTemplate.verificationStatus: String?
 /** actions. */
 val ApplicationTemplate.actions: String?
     get() = actions().orElse(null)
+
+/** state. */
+val ApplicationTemplate.state: String?
+    get() = state().orElse(null)
 
 /** autoscale-group-id. */
 val AutoscaleGroup.autoscaleGroupId: String?
@@ -1424,9 +1432,9 @@ val FileApacheSslCert.createdBy: String?
 val FileApacheSslCert.email: String?
     get() = email().orElse(null)
 
-/** expiration-date. */
-val FileApacheSslCert.expirationDate: Long?
-    get() = expirationDate().orNull()
+/** not-after. */
+val FileApacheSslCert.notAfter: Long?
+    get() = notAfter().orNull()
 
 /** expiration-string. */
 val FileApacheSslCert.expirationString: String?
@@ -1913,8 +1921,8 @@ val FileSslCert.issuer: String?
     get() = issuer().orElse(null)
 
 /** Expires. Unit: seconds since 1970. The device sets it. */
-val FileSslCert.expirationDate: Long?
-    get() = expirationDate().orNull()
+val FileSslCert.notAfter: Long?
+    get() = notAfter().orNull()
 
 /** Key type. Default: `rsa-private`. The device sets it. */
 val FileSslCert.keyType: String?
@@ -1943,6 +1951,22 @@ val FileSslCert.systemPath: String?
 /** Certificates in the bundle. The device sets it. */
 val FileSslCert.bundleCertificates: Map<String, FileSslCertBundleCertificates>
     get() = bundleCertificates()
+
+/** Serial number. The device sets it. */
+val FileSslCert.serialNumber: String?
+    get() = serialNumber().orElse(null)
+
+/** Subject alternative names. The device sets it. */
+val FileSslCert.subjectAlternativeName: String?
+    get() = subjectAlternativeName().orElse(null)
+
+/** Valid from. Unit: seconds since 1970. The device sets it. */
+val FileSslCert.notBefore: Long?
+    get() = notBefore().orNull()
+
+/** Digest of the public key. The device sets it. */
+val FileSslCert.publicKey: String?
+    get() = publicKey().orElse(null)
 
 /** app-service. */
 val FileSslCert.appService: String?
@@ -2000,10 +2024,6 @@ val FileSslCert.tmPartition: String?
 val FileSslCert.revision: Long?
     get() = revision().orNull()
 
-/** serial-number. */
-val FileSslCert.serialNumber: String?
-    get() = serialNumber().orElse(null)
-
 /** size. */
 val FileSslCert.size: Long?
     get() = size().orNull()
@@ -2011,10 +2031,6 @@ val FileSslCert.size: Long?
 /** source-path. */
 val FileSslCert.sourcePath: String?
     get() = sourcePath().orElse(null)
-
-/** subject-alternative-name. */
-val FileSslCert.subjectAlternativeName: String?
-    get() = subjectAlternativeName().orElse(null)
 
 /** updated-by. */
 val FileSslCert.updatedBy: String?
@@ -2106,11 +2122,6 @@ var FileSslCertEdit.revision: Long
     get() = writeOnly("revision")
     set(value) = setRevision(value)
 
-/** serial-number. */
-var FileSslCertEdit.serialNumber: String
-    get() = writeOnly("serial-number")
-    set(value) = setSerialNumber(value)
-
 /** size. */
 var FileSslCertEdit.size: Long
     get() = writeOnly("size")
@@ -2120,11 +2131,6 @@ var FileSslCertEdit.size: Long
 var FileSslCertEdit.sourcePath: String
     get() = writeOnly("source-path")
     set(value) = setSourcePath(value)
-
-/** subject-alternative-name. */
-var FileSslCertEdit.subjectAlternativeName: String
-    get() = writeOnly("subject-alternative-name")
-    set(value) = setSubjectAlternativeName(value)
 
 /** updated-by. */
 var FileSslCertEdit.updatedBy: String
@@ -2149,9 +2155,9 @@ val FileSslCertBundleCertificates.subject: String?
 val FileSslCertBundleCertificates.issuer: String?
     get() = issuer().orElse(null)
 
-/** expiration-date. The device sets it. */
-val FileSslCertBundleCertificates.expirationDate: Long?
-    get() = expirationDate().orNull()
+/** not-after. The device sets it. */
+val FileSslCertBundleCertificates.notAfter: Long?
+    get() = notAfter().orNull()
 
 /** key-type. The device sets it. */
 val FileSslCertBundleCertificates.keyType: String?
@@ -2168,6 +2174,22 @@ val FileSslCertBundleCertificates.certificateKeyCurveName: String?
 /** fingerprint. The device sets it. */
 val FileSslCertBundleCertificates.fingerprint: String?
     get() = fingerprint().orElse(null)
+
+/** Serial number. The device sets it. */
+val FileSslCertBundleCertificates.serialNumber: String?
+    get() = serialNumber().orElse(null)
+
+/** Subject alternative names. The device sets it. */
+val FileSslCertBundleCertificates.subjectAlternativeName: String?
+    get() = subjectAlternativeName().orElse(null)
+
+/** Valid from. Unit: seconds since 1970. The device sets it. */
+val FileSslCertBundleCertificates.notBefore: Long?
+    get() = notBefore().orNull()
+
+/** Digest of the public key. The device sets it. */
+val FileSslCertBundleCertificates.publicKey: String?
+    get() = publicKey().orElse(null)
 
 /** app-service. */
 val FileSslCrl.appService: String?
@@ -2317,13 +2339,33 @@ val FileSslCsr.updatedBy: String?
 val FileSslCsr.version: Long?
     get() = version().orNull()
 
+/** Key type. Default: `rsa-private`. The device sets it. */
+val FileSslKey.keyType: String?
+    get() = keyType().orElse(null)
+
+/** Key size. Unit: bits. The device sets it. */
+val FileSslKey.keySize: Long?
+    get() = keySize().orNull()
+
+/** Curve. Default: `none`. The device sets it. */
+val FileSslKey.curveName: String?
+    get() = curveName().orElse(null)
+
+/** Cache path. */
+val FileSslKey.cachePath: String?
+    get() = cachePath().orElse(null)
+
+/** System path. The device sets it. */
+val FileSslKey.systemPath: String?
+    get() = systemPath().orElse(null)
+
+/** Digest of the public key. The device sets it. */
+val FileSslKey.publicKey: String?
+    get() = publicKey().orElse(null)
+
 /** app-service. */
 val FileSslKey.appService: String?
     get() = appService().orElse(null)
-
-/** cache-path. */
-val FileSslKey.cachePath: String?
-    get() = cachePath().orElse(null)
 
 /** checksum. */
 val FileSslKey.checksum: String?
@@ -2337,21 +2379,9 @@ val FileSslKey.createTime: String?
 val FileSslKey.createdBy: String?
     get() = createdBy().orElse(null)
 
-/** curve-name. Default: `none`. */
-val FileSslKey.curveName: String?
-    get() = curveName().orElse(null)
-
 /** is-dynamic. Default: `false`. */
 val FileSslKey.isDynamic: String?
     get() = isDynamic().orElse(null)
-
-/** key-size. */
-val FileSslKey.keySize: Long?
-    get() = keySize().orNull()
-
-/** key-type. Default: `rsa-private`. */
-val FileSslKey.keyType: String?
-    get() = keyType().orElse(null)
 
 /** last-update-time. */
 val FileSslKey.lastUpdateTime: String?
@@ -2384,10 +2414,6 @@ val FileSslKey.size: Long?
 /** source-path. */
 val FileSslKey.sourcePath: String?
     get() = sourcePath().orElse(null)
-
-/** system-path. */
-val FileSslKey.systemPath: String?
-    get() = systemPath().orElse(null)
 
 /** updated-by. */
 val FileSslKey.updatedBy: String?
@@ -2425,9 +2451,9 @@ val FileSystemSslCert.createdBy: String?
 val FileSystemSslCert.email: String?
     get() = email().orElse(null)
 
-/** expiration-date. */
-val FileSystemSslCert.expirationDate: Long?
-    get() = expirationDate().orNull()
+/** not-after. */
+val FileSystemSslCert.notAfter: Long?
+    get() = notAfter().orNull()
 
 /** expiration-string. */
 val FileSystemSslCert.expirationString: String?
@@ -3132,10 +3158,6 @@ val LogConfigDestinationIpfix.description: String?
 /** pool-name. */
 val LogConfigDestinationIpfix.poolName: String?
     get() = poolName().orElse(null)
-
-/** null. The device sets it. */
-val LogConfigDestinationIpfix.null_: String?
-    get() = null_().orElse(null)
 
 /** protocol-version. Default: `ipfix`. */
 val LogConfigDestinationIpfix.protocolVersion: String?

@@ -193,8 +193,8 @@ java -cp "$build_examples" BigipLayers "$requests_dir"/*.json
 
 ## JavaScript
 
-The [Node.js example](js/examples/layers.mjs) runs the operations and catches
-`BindingError`.
+The [Node.js example](js/examples/layers.mjs) answers each request with `respond`. A
+refusal is an answer too.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -208,8 +208,7 @@ node bindings/js/examples/layers.mjs "$requests_dir"/*.json
 ## TypeScript
 
 The [TypeScript example](js/examples/layers.mts) calls the typed overload of each
-operation and uses the typed error code. Run it with Node.js 26, or with a
-TypeScript runner that supports ES modules.
+operation. Node.js runs it without a build from version 22.18.
 
 ```sh
 requests_dir=$(mktemp -d)

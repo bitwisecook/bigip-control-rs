@@ -52,7 +52,7 @@ PROGRAMS = {
              "java --enable-native-access=ALL-UNNAMED -Djava.library.path=target/inspect-java/jni "
              "-cp target/inspect-java/classes bindings/java/examples/adaptor/BigipArchive.java"),
     "JavaScript": ("bindings/js/examples/adaptor/archive.mjs", "node bindings/js/examples/adaptor/archive.mjs"),
-    "TypeScript": ("bindings/js/examples/adaptor/archive.mts", "npx tsx bindings/js/examples/adaptor/archive.mts"),
+    "TypeScript": ("bindings/js/examples/adaptor/archive.mts", "node bindings/js/examples/adaptor/archive.mts"),
     "Ruby": ("bindings/ruby/examples/adaptor/archive.rb", "ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/archive.rb"),
     "Python": ("bindings/python/examples/adaptor/archive.py", "python bindings/python/examples/adaptor/archive.py"),
     "Go": ("bindings/go/examples/adaptor/archive/main.go", "go run ./adaptor/archive"),

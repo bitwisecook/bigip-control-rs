@@ -1,6 +1,12 @@
 {
-  "extends": "./tsconfig.docs.json",
-  "compilerOptions": { "exactOptionalPropertyTypes": true },
-  "files": ["test/index.types.mts", "browser.d.mts", "test/driver/rest.fixture.mts", "examples/adaptor/archive.mts", "examples/driver/rest.mts", "examples/driver/tmsh.mts", "examples/driver/tmsh_change.mts", "examples/driver/rest_target.mts", "test/adaptor/adaptor.types.mts", "test/adaptor/narrowing.types.mts", "sync/index.d.mts", "test/model/kinds.types.mts"],
-  "include": ["model/*.d.mts"]
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noEmit": true
+  },
+  "include": ["test/**/*.mts", "examples/**/*.mts", "dist/**/*.d.mts"]
 }

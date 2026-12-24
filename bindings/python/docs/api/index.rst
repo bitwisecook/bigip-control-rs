@@ -16,21 +16,20 @@ Run this example with the path of an SCF and the full path of a virtual server:
 .. code-block:: python
 
    import sys
-   from bigip_control import Adaptor, ArchiveDriver, Connection
 
-   with Adaptor.open({"east": ArchiveDriver(Connection.file(sys.argv[1]))}) as adaptor:
-       device = adaptor.device("east")
-       key = device.key("ltm/virtual", sys.argv[2])
-       view = device.load(keys=[key])
-       virtual = view.get(key)
-       if virtual is not None and virtual.presence == "present":
-           print(virtual.field("destination").value)
-           pool_path = virtual.field("default-pool").value
-           if isinstance(pool_path, str):
-               pool_key = device.key("ltm/pool", pool_path)
-               pool = device.load(keys=[pool_key]).get(pool_key)
-               if pool is not None and pool.presence == "present":
-                   print(pool_path, pool.field("members").value)
+   from bigip_control import Adaptor, Connection
+   from bigip_control.model import ltm
+
+   # Open the file as a device with the name "east".
+   with Adaptor.open({"east": Connection.file(sys.argv[1])}) as adaptor:
+       # Read the virtual servers with their default pools.
+       view = adaptor.device("east").load(ltm.Virtual, follow=["default_pool"])
+       virtual = view.get(ltm.Virtual, sys.argv[2])
+       if virtual is not None:
+           print(virtual.destination)
+           # Follow the link to the pool, and show its members.
+           if virtual.default_pool is not None:
+               print(virtual.default_pool.name, *virtual.default_pool.members)
 
 
 The `Adaptor, estate and application walkthrough`_ shows how to pass typed

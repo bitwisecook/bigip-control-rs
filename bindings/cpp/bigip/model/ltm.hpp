@@ -57,6 +57,7 @@ class ClientsslOcspStaplingResponses;
 class DataGroupExternal;
 class DataGroupExternalEdit;
 class DataGroupInternal;
+class DataGroupInternalRecords;
 class DefaultNodeMonitor;
 class DnsAnalyticsGlobalSettings;
 class DnsCacheGlobalSettings;
@@ -205,6 +206,8 @@ class ProfileClassification;
 class ProfileClientLdap;
 class ProfileClientSsl;
 class ProfileClientSslEdit;
+class ProfileClientSslCertKeyChain;
+class ProfileClientSslCertKeyChainEdit;
 class ProfileConnector;
 class ProfileDhcpv4;
 class ProfileDhcpv6;
@@ -215,15 +218,19 @@ class ProfileDohProxy;
 class ProfileDohServer;
 class ProfileFasthttp;
 class ProfileFastl4;
+class ProfileFastl4Edit;
 class ProfileFix;
 class ProfileFtp;
 class ProfileGeoredundancy;
 class ProfileGtp;
 class ProfileHtml;
 class ProfileHttp;
+class ProfileHttpEdit;
 class ProfileHttpCompression;
+class ProfileHttpCompressionEdit;
 class ProfileHttpProxyConnect;
 class ProfileHttp2;
+class ProfileHttp2Edit;
 class ProfileHttp3;
 class ProfileHttprouter;
 class ProfileIcap;
@@ -245,6 +252,7 @@ class ProfileNtlm;
 class ProfileOcsp;
 class ProfileOcspStaplingParams;
 class ProfileOneConnect;
+class ProfileOneConnectEdit;
 class ProfilePcp;
 class ProfilePop3;
 class ProfilePptp;
@@ -272,15 +280,19 @@ class ProfileSplitsessionserver;
 class ProfileSse;
 class ProfileStatistics;
 class ProfileStream;
+class ProfileStreamEdit;
 class ProfileTcp;
+class ProfileTcpEdit;
 class ProfileTcpAnalytics;
 class ProfileTdr;
 class ProfileTdrFilters;
 class ProfileTftp;
 class ProfileTrafficAcceleration;
 class ProfileUdp;
+class ProfileUdpEdit;
 class ProfileWaCache;
 class ProfileWebAcceleration;
+class ProfileWebAccelerationEdit;
 class ProfileWebSecurity;
 class ProfileWebsocket;
 class ProfileXml;
@@ -306,7 +318,9 @@ class VirtualFwActive;
 class VirtualFwEnforcedPolicyRules;
 class VirtualFwStagedPolicyRules;
 class VirtualPolicies;
+class VirtualPoliciesEdit;
 class VirtualProfiles;
+class VirtualProfilesEdit;
 class VirtualSecurityNatRules;
 
 /**
@@ -570,8 +584,6 @@ class AuthProfile : public ::bigip::model::Object {
     explicit AuthProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AuthProfile") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** null. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
     /** configuration. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> configuration() const { return text_("configuration"); }
     /** cookie-key. Default: `abc123`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1533,6 +1545,26 @@ class DataGroupInternal : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** type. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
+    /** records. Each part, by name. */
+    ::std::map<::std::string, DataGroupInternalRecords> records() const;
+};
+
+/**
+ * ltm/data-group/internal/records.
+ *
+ * Kind `ltm/data-group/internal/records`. Access: read.
+ */
+class DataGroupInternalRecords : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/data-group/internal/records";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit DataGroupInternalRecords(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DataGroupInternalRecords") {}
+    /** data. Default: ``. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> data() const { return text_("data"); }
 };
 
 /**
@@ -5165,6 +5197,19 @@ class Node : public ::bigip::model::Object {
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** fqdn. Default: `none`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load
+     * did not read it. */
+    ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
+    /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fqdn_address_family() const { return text_("fqdn-address-family"); }
+    /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fqdn_autopopulate() const { return text_("fqdn-autopopulate"); }
+    /** fqdn-down-interval. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> fqdn_down_interval() const { return integer_("fqdn-down-interval"); }
+    /** fqdn-interval. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fqdn_interval() const { return text_("fqdn-interval"); }
 };
 
 /**
@@ -5229,6 +5274,26 @@ class NodeEdit : public ::bigip::model::Edit {
     void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
     /** Gives `tm-partition` back its default. */
     void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `fqdn`. */
+    void fqdn(::std::string_view value) { assign_("fqdn", ::bigip::Value(value)); }
+    /** Gives `fqdn` back its default. */
+    void clear_fqdn() { unset_("fqdn"); }
+    /** Sets `fqdn-address-family`. */
+    void fqdn_address_family(::std::string_view value) { assign_("fqdn-address-family", ::bigip::Value(value)); }
+    /** Gives `fqdn-address-family` back its default. */
+    void clear_fqdn_address_family() { unset_("fqdn-address-family"); }
+    /** Sets `fqdn-autopopulate`. */
+    void fqdn_autopopulate(::std::string_view value) { assign_("fqdn-autopopulate", ::bigip::Value(value)); }
+    /** Gives `fqdn-autopopulate` back its default. */
+    void clear_fqdn_autopopulate() { unset_("fqdn-autopopulate"); }
+    /** Sets `fqdn-down-interval`. */
+    void fqdn_down_interval(::std::int64_t value) { assign_("fqdn-down-interval", ::bigip::Value(value)); }
+    /** Gives `fqdn-down-interval` back its default. */
+    void clear_fqdn_down_interval() { unset_("fqdn-down-interval"); }
+    /** Sets `fqdn-interval`. */
+    void fqdn_interval(::std::string_view value) { assign_("fqdn-interval", ::bigip::Value(value)); }
+    /** Gives `fqdn-interval` back its default. */
+    void clear_fqdn_interval() { unset_("fqdn-interval"); }
 };
 
 /**
@@ -5740,8 +5805,8 @@ class Policy : public ::bigip::model::Object {
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** strategy. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> strategy() const { return text_("strategy"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    /** rules. Each part, by name. */
+    ::std::map<::std::string, PolicyRules> rules() const;
 };
 
 /**
@@ -6328,7 +6393,7 @@ class PolicyRulesConditions : public ::bigip::model::Object {
     /** major. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> major() const { return flag_("major"); }
     /** matches. Default: `equals`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<bool> matches() const { return flag_("matches"); }
+    ::std::optional<bool> matches_value() const { return flag_("matches"); }
     /** minor. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> minor() const { return flag_("minor"); }
     /** missing. @throws bigip::not_loaded_error If the load did not read it. */
@@ -6675,6 +6740,12 @@ class PoolMembers : public ::bigip::model::Object {
     ::std::optional<::std::string> traffic_acceleration_status() const { return text_("traffic-acceleration-status"); }
     /** profiles. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> profiles() const { return links_("profiles"); }
+    /** fqdn. Default: `none`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load
+     * did not read it. */
+    ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
+    /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fqdn_autopopulate() const { return text_("fqdn-autopopulate"); }
 };
 
 /**
@@ -6759,6 +6830,14 @@ class PoolMembersEdit : public ::bigip::model::Edit {
     }
     /** Gives `profiles` back its default. */
     void clear_profiles() { unset_("profiles"); }
+    /** Sets `fqdn`. */
+    void fqdn(::std::string_view value) { assign_("fqdn", ::bigip::Value(value)); }
+    /** Gives `fqdn` back its default. */
+    void clear_fqdn() { unset_("fqdn"); }
+    /** Sets `fqdn-autopopulate`. */
+    void fqdn_autopopulate(::std::string_view value) { assign_("fqdn-autopopulate", ::bigip::Value(value)); }
+    /** Gives `fqdn-autopopulate` back its default. */
+    void clear_fqdn_autopopulate() { unset_("fqdn-autopopulate"); }
 };
 
 /**
@@ -7209,6 +7288,8 @@ class ProfileClientSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> source_ip_blacklist() const { return text_("source-ip-blacklist"); }
     /** source-ip-whitelist. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_ip_whitelist() const { return text_("source-ip-whitelist"); }
+    /** cert-key-chain. Each part, by name. */
+    ::std::map<::std::string, ProfileClientSslCertKeyChain> cert_key_chain() const;
 };
 
 /**
@@ -7572,6 +7653,74 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void source_ip_whitelist(::std::string_view value) { assign_("source-ip-whitelist", ::bigip::Value(value)); }
     /** Gives `source-ip-whitelist` back its default. */
     void clear_source_ip_whitelist() { unset_("source-ip-whitelist"); }
+    /** The edits of the parts of `cert-key-chain`, by name. */
+    ::bigip::model::PartsEdit<ProfileClientSslCertKeyChainEdit> cert_key_chain() const {
+        return parts_<ProfileClientSslCertKeyChainEdit>("cert-key-chain");
+    }
+};
+
+/**
+ * ltm/profile/client-ssl/cert-key-chain.
+ *
+ * Kind `ltm/profile/client-ssl/cert-key-chain`. Access: manage.
+ */
+class ProfileClientSslCertKeyChain : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/client-ssl/cert-key-chain";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit ProfileClientSslCertKeyChain(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileClientSslCertKeyChain") {}
+    /** cert. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> cert() const { return text_("cert"); }
+    /** key. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> key_value() const { return text_("key"); }
+    /** chain. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> chain() const { return text_("chain"); }
+    /** passphrase. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> passphrase() const { return text_("passphrase"); }
+    /** usage. Default: `SERVER`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
+     * load did not read it. */
+    ::std::optional<::std::string> usage() const { return text_("usage"); }
+};
+
+/**
+ * The changes to one `ltm/profile/client-ssl/cert-key-chain` in a transaction. Call a field to set it, and its `clear_`
+ * function to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileClientSslCertKeyChainEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/client-ssl/cert-key-chain";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileClientSslCertKeyChainEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
+                                     ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileClientSslCertKeyChainEdit", ::std::move(path)) {}
+    /** Sets `cert`. */
+    void cert(::std::string_view value) { assign_("cert", ::bigip::Value(value)); }
+    /** Gives `cert` back its default. */
+    void clear_cert() { unset_("cert"); }
+    /** Sets `key`. */
+    void key_value(::std::string_view value) { assign_("key", ::bigip::Value(value)); }
+    /** Gives `key` back its default. */
+    void clear_key() { unset_("key"); }
+    /** Sets `chain`. */
+    void chain(::std::string_view value) { assign_("chain", ::bigip::Value(value)); }
+    /** Gives `chain` back its default. */
+    void clear_chain() { unset_("chain"); }
+    /** Sets `passphrase`. */
+    void passphrase(::std::string_view value) { assign_("passphrase", ::bigip::Value(value)); }
+    /** Gives `passphrase` back its default. */
+    void clear_passphrase() { unset_("passphrase"); }
+    /** Sets `usage`. */
+    void usage(::std::string_view value) { assign_("usage", ::bigip::Value(value)); }
+    /** Gives `usage` back its default. */
+    void clear_usage() { unset_("usage"); }
 };
 
 /**
@@ -7931,14 +8080,14 @@ class ProfileFasthttp : public ::bigip::model::Object {
 /**
  * ltm/profile/fastl4.
  *
- * Kind `ltm/profile/fastl4`. Access: read.
+ * Kind `ltm/profile/fastl4`. Access: manage.
  */
 class ProfileFastl4 : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/fastl4";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileFastl4(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileFastl4") {}
@@ -8042,6 +8191,220 @@ class ProfileFastl4 : public ::bigip::model::Object {
     ::std::optional<::std::string> tcp_wscale_mode() const { return text_("tcp-wscale-mode"); }
     /** timeout-recovery. Default: `disconnect`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> timeout_recovery() const { return text_("timeout-recovery"); }
+};
+
+/**
+ * The changes to one `ltm/profile/fastl4` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileFastl4Edit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/fastl4";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileFastl4Edit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileFastl4Edit", ::std::move(path)) {}
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `client-timeout`. */
+    void client_timeout(::std::int64_t value) { assign_("client-timeout", ::bigip::Value(value)); }
+    /** Gives `client-timeout` back its default. */
+    void clear_client_timeout() { unset_("client-timeout"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `explicit-flow-migration`. */
+    void explicit_flow_migration(::std::string_view value) {
+        assign_("explicit-flow-migration", ::bigip::Value(value));
+    }
+    /** Gives `explicit-flow-migration` back its default. */
+    void clear_explicit_flow_migration() { unset_("explicit-flow-migration"); }
+    /** Sets `hardware-syn-cookie`. */
+    void hardware_syn_cookie(::std::string_view value) { assign_("hardware-syn-cookie", ::bigip::Value(value)); }
+    /** Gives `hardware-syn-cookie` back its default. */
+    void clear_hardware_syn_cookie() { unset_("hardware-syn-cookie"); }
+    /** Sets `idle-timeout`. */
+    void idle_timeout(::std::string_view value) { assign_("idle-timeout", ::bigip::Value(value)); }
+    /** Gives `idle-timeout` back its default. */
+    void clear_idle_timeout() { unset_("idle-timeout"); }
+    /** Sets `ip-df-mode`. */
+    void ip_df_mode(::std::string_view value) { assign_("ip-df-mode", ::bigip::Value(value)); }
+    /** Gives `ip-df-mode` back its default. */
+    void clear_ip_df_mode() { unset_("ip-df-mode"); }
+    /** Sets `ip-tos-to-client`. */
+    void ip_tos_to_client(::std::string_view value) { assign_("ip-tos-to-client", ::bigip::Value(value)); }
+    /** Gives `ip-tos-to-client` back its default. */
+    void clear_ip_tos_to_client() { unset_("ip-tos-to-client"); }
+    /** Sets `ip-tos-to-server`. */
+    void ip_tos_to_server(::std::string_view value) { assign_("ip-tos-to-server", ::bigip::Value(value)); }
+    /** Gives `ip-tos-to-server` back its default. */
+    void clear_ip_tos_to_server() { unset_("ip-tos-to-server"); }
+    /** Sets `ip-ttl-mode`. */
+    void ip_ttl_mode(::std::string_view value) { assign_("ip-ttl-mode", ::bigip::Value(value)); }
+    /** Gives `ip-ttl-mode` back its default. */
+    void clear_ip_ttl_mode() { unset_("ip-ttl-mode"); }
+    /** Sets `ip-ttl-v4`. */
+    void ip_ttl_v4(::std::int64_t value) { assign_("ip-ttl-v4", ::bigip::Value(value)); }
+    /** Gives `ip-ttl-v4` back its default. */
+    void clear_ip_ttl_v4() { unset_("ip-ttl-v4"); }
+    /** Sets `ip-ttl-v6`. */
+    void ip_ttl_v6(::std::int64_t value) { assign_("ip-ttl-v6", ::bigip::Value(value)); }
+    /** Gives `ip-ttl-v6` back its default. */
+    void clear_ip_ttl_v6() { unset_("ip-ttl-v6"); }
+    /** Sets `keep-alive-interval`. */
+    void keep_alive_interval(::std::string_view value) { assign_("keep-alive-interval", ::bigip::Value(value)); }
+    /** Gives `keep-alive-interval` back its default. */
+    void clear_keep_alive_interval() { unset_("keep-alive-interval"); }
+    /** Sets `late-binding`. */
+    void late_binding(::std::string_view value) { assign_("late-binding", ::bigip::Value(value)); }
+    /** Gives `late-binding` back its default. */
+    void clear_late_binding() { unset_("late-binding"); }
+    /** Sets `link-qos-to-client`. */
+    void link_qos_to_client(::std::string_view value) { assign_("link-qos-to-client", ::bigip::Value(value)); }
+    /** Gives `link-qos-to-client` back its default. */
+    void clear_link_qos_to_client() { unset_("link-qos-to-client"); }
+    /** Sets `link-qos-to-server`. */
+    void link_qos_to_server(::std::string_view value) { assign_("link-qos-to-server", ::bigip::Value(value)); }
+    /** Gives `link-qos-to-server` back its default. */
+    void clear_link_qos_to_server() { unset_("link-qos-to-server"); }
+    /** Sets `loose-close`. */
+    void loose_close(::std::string_view value) { assign_("loose-close", ::bigip::Value(value)); }
+    /** Gives `loose-close` back its default. */
+    void clear_loose_close() { unset_("loose-close"); }
+    /** Sets `loose-initialization`. */
+    void loose_initialization(::std::string_view value) { assign_("loose-initialization", ::bigip::Value(value)); }
+    /** Gives `loose-initialization` back its default. */
+    void clear_loose_initialization() { unset_("loose-initialization"); }
+    /** Sets `mss-override`. */
+    void mss_override(::std::int64_t value) { assign_("mss-override", ::bigip::Value(value)); }
+    /** Gives `mss-override` back its default. */
+    void clear_mss_override() { unset_("mss-override"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `priority-to-client`. */
+    void priority_to_client(::std::string_view value) { assign_("priority-to-client", ::bigip::Value(value)); }
+    /** Gives `priority-to-client` back its default. */
+    void clear_priority_to_client() { unset_("priority-to-client"); }
+    /** Sets `priority-to-server`. */
+    void priority_to_server(::std::string_view value) { assign_("priority-to-server", ::bigip::Value(value)); }
+    /** Gives `priority-to-server` back its default. */
+    void clear_priority_to_server() { unset_("priority-to-server"); }
+    /** Sets `pva-acceleration`. */
+    void pva_acceleration(::std::string_view value) { assign_("pva-acceleration", ::bigip::Value(value)); }
+    /** Gives `pva-acceleration` back its default. */
+    void clear_pva_acceleration() { unset_("pva-acceleration"); }
+    /** Sets `pva-dynamic-client-packets`. */
+    void pva_dynamic_client_packets(::std::int64_t value) {
+        assign_("pva-dynamic-client-packets", ::bigip::Value(value));
+    }
+    /** Gives `pva-dynamic-client-packets` back its default. */
+    void clear_pva_dynamic_client_packets() { unset_("pva-dynamic-client-packets"); }
+    /** Sets `pva-dynamic-server-packets`. */
+    void pva_dynamic_server_packets(::std::int64_t value) {
+        assign_("pva-dynamic-server-packets", ::bigip::Value(value));
+    }
+    /** Gives `pva-dynamic-server-packets` back its default. */
+    void clear_pva_dynamic_server_packets() { unset_("pva-dynamic-server-packets"); }
+    /** Sets `pva-flow-aging`. */
+    void pva_flow_aging(::std::string_view value) { assign_("pva-flow-aging", ::bigip::Value(value)); }
+    /** Gives `pva-flow-aging` back its default. */
+    void clear_pva_flow_aging() { unset_("pva-flow-aging"); }
+    /** Sets `pva-flow-evict`. */
+    void pva_flow_evict(::std::string_view value) { assign_("pva-flow-evict", ::bigip::Value(value)); }
+    /** Gives `pva-flow-evict` back its default. */
+    void clear_pva_flow_evict() { unset_("pva-flow-evict"); }
+    /** Sets `pva-offload-dynamic`. */
+    void pva_offload_dynamic(::std::string_view value) { assign_("pva-offload-dynamic", ::bigip::Value(value)); }
+    /** Gives `pva-offload-dynamic` back its default. */
+    void clear_pva_offload_dynamic() { unset_("pva-offload-dynamic"); }
+    /** Sets `pva-offload-state`. */
+    void pva_offload_state(::std::string_view value) { assign_("pva-offload-state", ::bigip::Value(value)); }
+    /** Gives `pva-offload-state` back its default. */
+    void clear_pva_offload_state() { unset_("pva-offload-state"); }
+    /** Sets `reassemble-fragments`. */
+    void reassemble_fragments(::std::string_view value) { assign_("reassemble-fragments", ::bigip::Value(value)); }
+    /** Gives `reassemble-fragments` back its default. */
+    void clear_reassemble_fragments() { unset_("reassemble-fragments"); }
+    /** Sets `receive-window-size`. */
+    void receive_window_size(::std::int64_t value) { assign_("receive-window-size", ::bigip::Value(value)); }
+    /** Gives `receive-window-size` back its default. */
+    void clear_receive_window_size() { unset_("receive-window-size"); }
+    /** Sets `reset-on-timeout`. */
+    void reset_on_timeout(::std::string_view value) { assign_("reset-on-timeout", ::bigip::Value(value)); }
+    /** Gives `reset-on-timeout` back its default. */
+    void clear_reset_on_timeout() { unset_("reset-on-timeout"); }
+    /** Sets `rtt-from-client`. */
+    void rtt_from_client(::std::string_view value) { assign_("rtt-from-client", ::bigip::Value(value)); }
+    /** Gives `rtt-from-client` back its default. */
+    void clear_rtt_from_client() { unset_("rtt-from-client"); }
+    /** Sets `rtt-from-server`. */
+    void rtt_from_server(::std::string_view value) { assign_("rtt-from-server", ::bigip::Value(value)); }
+    /** Gives `rtt-from-server` back its default. */
+    void clear_rtt_from_server() { unset_("rtt-from-server"); }
+    /** Sets `server-sack`. */
+    void server_sack(::std::string_view value) { assign_("server-sack", ::bigip::Value(value)); }
+    /** Gives `server-sack` back its default. */
+    void clear_server_sack() { unset_("server-sack"); }
+    /** Sets `server-timestamp`. */
+    void server_timestamp(::std::string_view value) { assign_("server-timestamp", ::bigip::Value(value)); }
+    /** Gives `server-timestamp` back its default. */
+    void clear_server_timestamp() { unset_("server-timestamp"); }
+    /** Sets `software-syn-cookie`. */
+    void software_syn_cookie(::std::string_view value) { assign_("software-syn-cookie", ::bigip::Value(value)); }
+    /** Gives `software-syn-cookie` back its default. */
+    void clear_software_syn_cookie() { unset_("software-syn-cookie"); }
+    /** Sets `syn-cookie-enable`. */
+    void syn_cookie_enable(::std::string_view value) { assign_("syn-cookie-enable", ::bigip::Value(value)); }
+    /** Gives `syn-cookie-enable` back its default. */
+    void clear_syn_cookie_enable() { unset_("syn-cookie-enable"); }
+    /** Sets `syn-cookie-whitelist`. */
+    void syn_cookie_whitelist(::std::string_view value) { assign_("syn-cookie-whitelist", ::bigip::Value(value)); }
+    /** Gives `syn-cookie-whitelist` back its default. */
+    void clear_syn_cookie_whitelist() { unset_("syn-cookie-whitelist"); }
+    /** Sets `tcp-close-timeout`. */
+    void tcp_close_timeout(::std::string_view value) { assign_("tcp-close-timeout", ::bigip::Value(value)); }
+    /** Gives `tcp-close-timeout` back its default. */
+    void clear_tcp_close_timeout() { unset_("tcp-close-timeout"); }
+    /** Sets `tcp-generate-isn`. */
+    void tcp_generate_isn(::std::string_view value) { assign_("tcp-generate-isn", ::bigip::Value(value)); }
+    /** Gives `tcp-generate-isn` back its default. */
+    void clear_tcp_generate_isn() { unset_("tcp-generate-isn"); }
+    /** Sets `tcp-handshake-timeout`. */
+    void tcp_handshake_timeout(::std::string_view value) { assign_("tcp-handshake-timeout", ::bigip::Value(value)); }
+    /** Gives `tcp-handshake-timeout` back its default. */
+    void clear_tcp_handshake_timeout() { unset_("tcp-handshake-timeout"); }
+    /** Sets `tcp-strip-sack`. */
+    void tcp_strip_sack(::std::string_view value) { assign_("tcp-strip-sack", ::bigip::Value(value)); }
+    /** Gives `tcp-strip-sack` back its default. */
+    void clear_tcp_strip_sack() { unset_("tcp-strip-sack"); }
+    /** Sets `tcp-time-wait-timeout`. */
+    void tcp_time_wait_timeout(::std::int64_t value) { assign_("tcp-time-wait-timeout", ::bigip::Value(value)); }
+    /** Gives `tcp-time-wait-timeout` back its default. */
+    void clear_tcp_time_wait_timeout() { unset_("tcp-time-wait-timeout"); }
+    /** Sets `tcp-timestamp-mode`. */
+    void tcp_timestamp_mode(::std::string_view value) { assign_("tcp-timestamp-mode", ::bigip::Value(value)); }
+    /** Gives `tcp-timestamp-mode` back its default. */
+    void clear_tcp_timestamp_mode() { unset_("tcp-timestamp-mode"); }
+    /** Sets `tcp-wscale-mode`. */
+    void tcp_wscale_mode(::std::string_view value) { assign_("tcp-wscale-mode", ::bigip::Value(value)); }
+    /** Gives `tcp-wscale-mode` back its default. */
+    void clear_tcp_wscale_mode() { unset_("tcp-wscale-mode"); }
+    /** Sets `timeout-recovery`. */
+    void timeout_recovery(::std::string_view value) { assign_("timeout-recovery", ::bigip::Value(value)); }
+    /** Gives `timeout-recovery` back its default. */
+    void clear_timeout_recovery() { unset_("timeout-recovery"); }
 };
 
 /**
@@ -8197,14 +8560,14 @@ class ProfileHtml : public ::bigip::model::Object {
 /**
  * ltm/profile/http.
  *
- * Kind `ltm/profile/http`. Access: read.
+ * Kind `ltm/profile/http`. Access: manage.
  */
 class ProfileHttp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/http";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileHttp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileHttp") {}
     /** accept-xff. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -8262,16 +8625,140 @@ class ProfileHttp : public ::bigip::model::Object {
 };
 
 /**
+ * The changes to one `ltm/profile/http` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileHttpEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/http";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileHttpEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileHttpEdit", ::std::move(path)) {}
+    /** Sets `accept-xff`. */
+    void accept_xff(::std::string_view value) { assign_("accept-xff", ::bigip::Value(value)); }
+    /** Gives `accept-xff` back its default. */
+    void clear_accept_xff() { unset_("accept-xff"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `basic-auth-realm`. */
+    void basic_auth_realm(::std::string_view value) { assign_("basic-auth-realm", ::bigip::Value(value)); }
+    /** Gives `basic-auth-realm` back its default. */
+    void clear_basic_auth_realm() { unset_("basic-auth-realm"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `encrypt-cookie-secret`. */
+    void encrypt_cookie_secret(::std::string_view value) { assign_("encrypt-cookie-secret", ::bigip::Value(value)); }
+    /** Gives `encrypt-cookie-secret` back its default. */
+    void clear_encrypt_cookie_secret() { unset_("encrypt-cookie-secret"); }
+    /** Sets `encrypt-cookies`. */
+    void encrypt_cookies(::std::string_view value) { assign_("encrypt-cookies", ::bigip::Value(value)); }
+    /** Gives `encrypt-cookies` back its default. */
+    void clear_encrypt_cookies() { unset_("encrypt-cookies"); }
+    /** Sets `fallback-host`. */
+    void fallback_host(::std::string_view value) { assign_("fallback-host", ::bigip::Value(value)); }
+    /** Gives `fallback-host` back its default. */
+    void clear_fallback_host() { unset_("fallback-host"); }
+    /** Sets `fallback-status-codes`. */
+    void fallback_status_codes(::std::string_view value) { assign_("fallback-status-codes", ::bigip::Value(value)); }
+    /** Gives `fallback-status-codes` back its default. */
+    void clear_fallback_status_codes() { unset_("fallback-status-codes"); }
+    /** Sets `header-erase`. */
+    void header_erase(::std::string_view value) { assign_("header-erase", ::bigip::Value(value)); }
+    /** Gives `header-erase` back its default. */
+    void clear_header_erase() { unset_("header-erase"); }
+    /** Sets `header-insert`. */
+    void header_insert(::std::string_view value) { assign_("header-insert", ::bigip::Value(value)); }
+    /** Gives `header-insert` back its default. */
+    void clear_header_insert() { unset_("header-insert"); }
+    /** Sets `insert-xforwarded-for`. */
+    void insert_xforwarded_for(::std::string_view value) { assign_("insert-xforwarded-for", ::bigip::Value(value)); }
+    /** Gives `insert-xforwarded-for` back its default. */
+    void clear_insert_xforwarded_for() { unset_("insert-xforwarded-for"); }
+    /** Sets `lws-separator`. */
+    void lws_separator(::std::string_view value) { assign_("lws-separator", ::bigip::Value(value)); }
+    /** Gives `lws-separator` back its default. */
+    void clear_lws_separator() { unset_("lws-separator"); }
+    /** Sets `lws-width`. */
+    void lws_width(::std::int64_t value) { assign_("lws-width", ::bigip::Value(value)); }
+    /** Gives `lws-width` back its default. */
+    void clear_lws_width() { unset_("lws-width"); }
+    /** Sets `oneconnect-transformations`. */
+    void oneconnect_transformations(::std::string_view value) {
+        assign_("oneconnect-transformations", ::bigip::Value(value));
+    }
+    /** Gives `oneconnect-transformations` back its default. */
+    void clear_oneconnect_transformations() { unset_("oneconnect-transformations"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `proxy-type`. */
+    void proxy_type(::std::string_view value) { assign_("proxy-type", ::bigip::Value(value)); }
+    /** Gives `proxy-type` back its default. */
+    void clear_proxy_type() { unset_("proxy-type"); }
+    /** Sets `redirect-rewrite`. */
+    void redirect_rewrite(::std::string_view value) { assign_("redirect-rewrite", ::bigip::Value(value)); }
+    /** Gives `redirect-rewrite` back its default. */
+    void clear_redirect_rewrite() { unset_("redirect-rewrite"); }
+    /** Sets `request-chunking`. */
+    void request_chunking(::std::string_view value) { assign_("request-chunking", ::bigip::Value(value)); }
+    /** Gives `request-chunking` back its default. */
+    void clear_request_chunking() { unset_("request-chunking"); }
+    /** Sets `response-chunking`. */
+    void response_chunking(::std::string_view value) { assign_("response-chunking", ::bigip::Value(value)); }
+    /** Gives `response-chunking` back its default. */
+    void clear_response_chunking() { unset_("response-chunking"); }
+    /** Sets `response-headers-permitted`. */
+    void response_headers_permitted(::std::string_view value) {
+        assign_("response-headers-permitted", ::bigip::Value(value));
+    }
+    /** Gives `response-headers-permitted` back its default. */
+    void clear_response_headers_permitted() { unset_("response-headers-permitted"); }
+    /** Sets `server-agent-name`. */
+    void server_agent_name(::std::string_view value) { assign_("server-agent-name", ::bigip::Value(value)); }
+    /** Gives `server-agent-name` back its default. */
+    void clear_server_agent_name() { unset_("server-agent-name"); }
+    /** Sets `via-host-name`. */
+    void via_host_name(::std::string_view value) { assign_("via-host-name", ::bigip::Value(value)); }
+    /** Gives `via-host-name` back its default. */
+    void clear_via_host_name() { unset_("via-host-name"); }
+    /** Sets `via-request`. */
+    void via_request(::std::string_view value) { assign_("via-request", ::bigip::Value(value)); }
+    /** Gives `via-request` back its default. */
+    void clear_via_request() { unset_("via-request"); }
+    /** Sets `via-response`. */
+    void via_response(::std::string_view value) { assign_("via-response", ::bigip::Value(value)); }
+    /** Gives `via-response` back its default. */
+    void clear_via_response() { unset_("via-response"); }
+    /** Sets `xff-alternative-names`. */
+    void xff_alternative_names(::std::string_view value) { assign_("xff-alternative-names", ::bigip::Value(value)); }
+    /** Gives `xff-alternative-names` back its default. */
+    void clear_xff_alternative_names() { unset_("xff-alternative-names"); }
+};
+
+/**
  * ltm/profile/http-compression.
  *
- * Kind `ltm/profile/http-compression`. Access: read.
+ * Kind `ltm/profile/http-compression`. Access: manage.
  */
 class ProfileHttpCompression : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/http-compression";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileHttpCompression(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileHttpCompression") {}
@@ -8322,6 +8809,111 @@ class ProfileHttpCompression : public ::bigip::model::Object {
 };
 
 /**
+ * The changes to one `ltm/profile/http-compression` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileHttpCompressionEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/http-compression";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileHttpCompressionEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
+                               ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileHttpCompressionEdit", ::std::move(path)) {}
+    /** Sets `allow-http-10`. */
+    void allow_http_10(::std::string_view value) { assign_("allow-http-10", ::bigip::Value(value)); }
+    /** Gives `allow-http-10` back its default. */
+    void clear_allow_http_10() { unset_("allow-http-10"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `browser-workarounds`. */
+    void browser_workarounds(::std::string_view value) { assign_("browser-workarounds", ::bigip::Value(value)); }
+    /** Gives `browser-workarounds` back its default. */
+    void clear_browser_workarounds() { unset_("browser-workarounds"); }
+    /** Sets `buffer-size`. */
+    void buffer_size(::std::int64_t value) { assign_("buffer-size", ::bigip::Value(value)); }
+    /** Gives `buffer-size` back its default. */
+    void clear_buffer_size() { unset_("buffer-size"); }
+    /** Sets `content-type-exclude`. */
+    void content_type_exclude(::std::string_view value) { assign_("content-type-exclude", ::bigip::Value(value)); }
+    /** Gives `content-type-exclude` back its default. */
+    void clear_content_type_exclude() { unset_("content-type-exclude"); }
+    /** Sets `content-type-include`. */
+    void content_type_include(::std::string_view value) { assign_("content-type-include", ::bigip::Value(value)); }
+    /** Gives `content-type-include` back its default. */
+    void clear_content_type_include() { unset_("content-type-include"); }
+    /** Sets `cpu-saver`. */
+    void cpu_saver(::std::string_view value) { assign_("cpu-saver", ::bigip::Value(value)); }
+    /** Gives `cpu-saver` back its default. */
+    void clear_cpu_saver() { unset_("cpu-saver"); }
+    /** Sets `cpu-saver-high`. */
+    void cpu_saver_high(::std::int64_t value) { assign_("cpu-saver-high", ::bigip::Value(value)); }
+    /** Gives `cpu-saver-high` back its default. */
+    void clear_cpu_saver_high() { unset_("cpu-saver-high"); }
+    /** Sets `cpu-saver-low`. */
+    void cpu_saver_low(::std::int64_t value) { assign_("cpu-saver-low", ::bigip::Value(value)); }
+    /** Gives `cpu-saver-low` back its default. */
+    void clear_cpu_saver_low() { unset_("cpu-saver-low"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `gzip-level`. */
+    void gzip_level(::std::int64_t value) { assign_("gzip-level", ::bigip::Value(value)); }
+    /** Gives `gzip-level` back its default. */
+    void clear_gzip_level() { unset_("gzip-level"); }
+    /** Sets `gzip-memory-level`. */
+    void gzip_memory_level(::std::int64_t value) { assign_("gzip-memory-level", ::bigip::Value(value)); }
+    /** Gives `gzip-memory-level` back its default. */
+    void clear_gzip_memory_level() { unset_("gzip-memory-level"); }
+    /** Sets `gzip-window-size`. */
+    void gzip_window_size(::std::int64_t value) { assign_("gzip-window-size", ::bigip::Value(value)); }
+    /** Gives `gzip-window-size` back its default. */
+    void clear_gzip_window_size() { unset_("gzip-window-size"); }
+    /** Sets `keep-accept-encoding`. */
+    void keep_accept_encoding(::std::string_view value) { assign_("keep-accept-encoding", ::bigip::Value(value)); }
+    /** Gives `keep-accept-encoding` back its default. */
+    void clear_keep_accept_encoding() { unset_("keep-accept-encoding"); }
+    /** Sets `method-prefer`. */
+    void method_prefer(::std::string_view value) { assign_("method-prefer", ::bigip::Value(value)); }
+    /** Gives `method-prefer` back its default. */
+    void clear_method_prefer() { unset_("method-prefer"); }
+    /** Sets `min-size`. */
+    void min_size(::std::int64_t value) { assign_("min-size", ::bigip::Value(value)); }
+    /** Gives `min-size` back its default. */
+    void clear_min_size() { unset_("min-size"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `selective`. */
+    void selective(::std::string_view value) { assign_("selective", ::bigip::Value(value)); }
+    /** Gives `selective` back its default. */
+    void clear_selective() { unset_("selective"); }
+    /** Sets `uri-exclude`. */
+    void uri_exclude(::std::string_view value) { assign_("uri-exclude", ::bigip::Value(value)); }
+    /** Gives `uri-exclude` back its default. */
+    void clear_uri_exclude() { unset_("uri-exclude"); }
+    /** Sets `uri-include`. */
+    void uri_include(::std::string_view value) { assign_("uri-include", ::bigip::Value(value)); }
+    /** Gives `uri-include` back its default. */
+    void clear_uri_include() { unset_("uri-include"); }
+    /** Sets `vary-header`. */
+    void vary_header(::std::string_view value) { assign_("vary-header", ::bigip::Value(value)); }
+    /** Gives `vary-header` back its default. */
+    void clear_vary_header() { unset_("vary-header"); }
+};
+
+/**
  * ltm/profile/http-proxy-connect.
  *
  * Kind `ltm/profile/http-proxy-connect`. Access: read.
@@ -8350,14 +8942,14 @@ class ProfileHttpProxyConnect : public ::bigip::model::Object {
 /**
  * ltm/profile/http2.
  *
- * Kind `ltm/profile/http2`. Access: read.
+ * Kind `ltm/profile/http2`. Access: manage.
  */
 class ProfileHttp2 : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/http2";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileHttp2(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileHttp2") {}
@@ -8392,6 +8984,82 @@ class ProfileHttp2 : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> receive_window() const { return integer_("receive-window"); }
     /** write-size. Default: `16384`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> write_size() const { return integer_("write-size"); }
+};
+
+/**
+ * The changes to one `ltm/profile/http2` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileHttp2Edit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/http2";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileHttp2Edit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileHttp2Edit", ::std::move(path)) {}
+    /** Sets `activation-modes`. */
+    void activation_modes(::std::string_view value) { assign_("activation-modes", ::bigip::Value(value)); }
+    /** Gives `activation-modes` back its default. */
+    void clear_activation_modes() { unset_("activation-modes"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `concurrent-streams-per-connection`. */
+    void concurrent_streams_per_connection(::std::int64_t value) {
+        assign_("concurrent-streams-per-connection", ::bigip::Value(value));
+    }
+    /** Gives `concurrent-streams-per-connection` back its default. */
+    void clear_concurrent_streams_per_connection() { unset_("concurrent-streams-per-connection"); }
+    /** Sets `connection-idle-timeout`. */
+    void connection_idle_timeout(::std::int64_t value) { assign_("connection-idle-timeout", ::bigip::Value(value)); }
+    /** Gives `connection-idle-timeout` back its default. */
+    void clear_connection_idle_timeout() { unset_("connection-idle-timeout"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `enforce-tls-requirements`. */
+    void enforce_tls_requirements(::std::string_view value) {
+        assign_("enforce-tls-requirements", ::bigip::Value(value));
+    }
+    /** Gives `enforce-tls-requirements` back its default. */
+    void clear_enforce_tls_requirements() { unset_("enforce-tls-requirements"); }
+    /** Sets `frame-size`. */
+    void frame_size(::std::int64_t value) { assign_("frame-size", ::bigip::Value(value)); }
+    /** Gives `frame-size` back its default. */
+    void clear_frame_size() { unset_("frame-size"); }
+    /** Sets `header-table-size`. */
+    void header_table_size(::std::int64_t value) { assign_("header-table-size", ::bigip::Value(value)); }
+    /** Gives `header-table-size` back its default. */
+    void clear_header_table_size() { unset_("header-table-size"); }
+    /** Sets `insert-header`. */
+    void insert_header(::std::string_view value) { assign_("insert-header", ::bigip::Value(value)); }
+    /** Gives `insert-header` back its default. */
+    void clear_insert_header() { unset_("insert-header"); }
+    /** Sets `insert-header-name`. */
+    void insert_header_name(::std::string_view value) { assign_("insert-header-name", ::bigip::Value(value)); }
+    /** Gives `insert-header-name` back its default. */
+    void clear_insert_header_name() { unset_("insert-header-name"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `receive-window`. */
+    void receive_window(::std::int64_t value) { assign_("receive-window", ::bigip::Value(value)); }
+    /** Gives `receive-window` back its default. */
+    void clear_receive_window() { unset_("receive-window"); }
+    /** Sets `write-size`. */
+    void write_size(::std::int64_t value) { assign_("write-size", ::bigip::Value(value)); }
+    /** Gives `write-size` back its default. */
+    void clear_write_size() { unset_("write-size"); }
 };
 
 /**
@@ -8903,14 +9571,14 @@ class ProfileOcspStaplingParams : public ::bigip::model::Object {
 /**
  * ltm/profile/one-connect.
  *
- * Kind `ltm/profile/one-connect`. Access: read.
+ * Kind `ltm/profile/one-connect`. Access: manage.
  */
 class ProfileOneConnect : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/one-connect";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileOneConnect(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileOneConnect") {}
@@ -8936,6 +9604,67 @@ class ProfileOneConnect : public ::bigip::model::Object {
     ::std::optional<::std::string> share_pools() const { return text_("share-pools"); }
     /** source-mask. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_mask() const { return text_("source-mask"); }
+};
+
+/**
+ * The changes to one `ltm/profile/one-connect` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileOneConnectEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/one-connect";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileOneConnectEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
+                          ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileOneConnectEdit", ::std::move(path)) {}
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `idle-timeout-override`. */
+    void idle_timeout_override(::std::string_view value) { assign_("idle-timeout-override", ::bigip::Value(value)); }
+    /** Gives `idle-timeout-override` back its default. */
+    void clear_idle_timeout_override() { unset_("idle-timeout-override"); }
+    /** Sets `limit-type`. */
+    void limit_type(::std::string_view value) { assign_("limit-type", ::bigip::Value(value)); }
+    /** Gives `limit-type` back its default. */
+    void clear_limit_type() { unset_("limit-type"); }
+    /** Sets `max-age`. */
+    void max_age(::std::int64_t value) { assign_("max-age", ::bigip::Value(value)); }
+    /** Gives `max-age` back its default. */
+    void clear_max_age() { unset_("max-age"); }
+    /** Sets `max-reuse`. */
+    void max_reuse(::std::int64_t value) { assign_("max-reuse", ::bigip::Value(value)); }
+    /** Gives `max-reuse` back its default. */
+    void clear_max_reuse() { unset_("max-reuse"); }
+    /** Sets `max-size`. */
+    void max_size(::std::int64_t value) { assign_("max-size", ::bigip::Value(value)); }
+    /** Gives `max-size` back its default. */
+    void clear_max_size() { unset_("max-size"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `share-pools`. */
+    void share_pools(::std::string_view value) { assign_("share-pools", ::bigip::Value(value)); }
+    /** Gives `share-pools` back its default. */
+    void clear_share_pools() { unset_("share-pools"); }
+    /** Sets `source-mask`. */
+    void source_mask(::std::string_view value) { assign_("source-mask", ::bigip::Value(value)); }
+    /** Gives `source-mask` back its default. */
+    void clear_source_mask() { unset_("source-mask"); }
 };
 
 /**
@@ -9508,26 +10237,38 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> chain() const { return text_("chain"); }
     /** Ciphers. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> ciphers() const { return text_("ciphers"); }
+    /** Frequency of server authentication. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> authenticate() const { return text_("authenticate"); }
     /** Options. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> options() const { return text_("options"); }
+    /** Certificate chain depth. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> authenticate_depth() const { return integer_("authenticate-depth"); }
+    /** Name in the certificate of the server. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> authenticate_name() const { return text_("authenticate-name"); }
+    /** Trusted certificate authorities. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> ca_file() const { return text_("ca-file"); }
+    /** Expired server certificate. Default: `drop`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> expire_cert_response_control() const {
+        return text_("expire-cert-response-control");
+    }
+    /** Server certificate. Default: `ignore`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> peer_cert_mode() const { return text_("peer-cert-mode"); }
+    /** Server name. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> server_name() const { return text_("server-name"); }
+    /** Untrusted server certificate. Default: `drop`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> untrusted_cert_response_control() const {
+        return text_("untrusted-cert-response-control");
+    }
     /** alert-timeout. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> alert_timeout() const { return text_("alert-timeout"); }
     /** allow-expired-crl. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> allow_expired_crl() const { return text_("allow-expired-crl"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** authenticate. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> authenticate() const { return text_("authenticate"); }
-    /** authenticate-depth. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> authenticate_depth() const { return integer_("authenticate-depth"); }
-    /** authenticate-name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> authenticate_name() const { return text_("authenticate-name"); }
     /** bypass-on-client-cert-fail. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> bypass_on_client_cert_fail() const { return text_("bypass-on-client-cert-fail"); }
     /** bypass-on-handshake-alert. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> bypass_on_handshake_alert() const { return text_("bypass-on-handshake-alert"); }
-    /** ca-file. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ca_file() const { return text_("ca-file"); }
     /** cache-size. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> cache_size() const { return integer_("cache-size"); }
     /** cache-timeout. @throws bigip::not_loaded_error If the load did not read it. */
@@ -9536,10 +10277,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> crl_file() const { return text_("crl-file"); }
     /** description. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** expire-cert-response-control. Default: `drop`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> expire_cert_response_control() const {
-        return text_("expire-cert-response-control");
-    }
     /** generic-alert. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> generic_alert() const { return text_("generic-alert"); }
     /** handshake-timeout. @throws bigip::not_loaded_error If the load did not read it. */
@@ -9556,8 +10293,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** passphrase. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> passphrase() const { return text_("passphrase"); }
-    /** peer-cert-mode. Default: `ignore`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> peer_cert_mode() const { return text_("peer-cert-mode"); }
     /** proxy-ssl. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> proxy_ssl() const { return text_("proxy-ssl"); }
     /** proxy-ssl-passthrough. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -9572,8 +10307,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> retain_certificate() const { return text_("retain-certificate"); }
     /** secure-renegotiation. Default: `request`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> secure_renegotiation() const { return text_("secure-renegotiation"); }
-    /** server-name. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> server_name() const { return text_("server-name"); }
     /** session-mirroring. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> session_mirroring() const { return text_("session-mirroring"); }
     /** session-ticket. @throws bigip::not_loaded_error If the load did not read it. */
@@ -9592,11 +10325,6 @@ class ProfileServerSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> strict_resume() const { return text_("strict-resume"); }
     /** unclean-shutdown. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> unclean_shutdown() const { return text_("unclean-shutdown"); }
-    /** untrusted-cert-response-control. Default: `drop`. @throws bigip::not_loaded_error If the load did not read it.
-     */
-    ::std::optional<::std::string> untrusted_cert_response_control() const {
-        return text_("untrusted-cert-response-control");
-    }
 };
 
 /**
@@ -9638,10 +10366,46 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void ciphers(::std::string_view value) { assign_("ciphers", ::bigip::Value(value)); }
     /** Gives `ciphers` back its default. */
     void clear_ciphers() { unset_("ciphers"); }
+    /** Sets `authenticate`. */
+    void authenticate(::std::string_view value) { assign_("authenticate", ::bigip::Value(value)); }
+    /** Gives `authenticate` back its default. */
+    void clear_authenticate() { unset_("authenticate"); }
     /** Sets `options`. */
     void options(::std::string_view value) { assign_("options", ::bigip::Value(value)); }
     /** Gives `options` back its default. */
     void clear_options() { unset_("options"); }
+    /** Sets `authenticate-depth`. */
+    void authenticate_depth(::std::int64_t value) { assign_("authenticate-depth", ::bigip::Value(value)); }
+    /** Gives `authenticate-depth` back its default. */
+    void clear_authenticate_depth() { unset_("authenticate-depth"); }
+    /** Sets `authenticate-name`. */
+    void authenticate_name(::std::string_view value) { assign_("authenticate-name", ::bigip::Value(value)); }
+    /** Gives `authenticate-name` back its default. */
+    void clear_authenticate_name() { unset_("authenticate-name"); }
+    /** Sets `ca-file`. */
+    void ca_file(::std::string_view value) { assign_("ca-file", ::bigip::Value(value)); }
+    /** Gives `ca-file` back its default. */
+    void clear_ca_file() { unset_("ca-file"); }
+    /** Sets `expire-cert-response-control`. */
+    void expire_cert_response_control(::std::string_view value) {
+        assign_("expire-cert-response-control", ::bigip::Value(value));
+    }
+    /** Gives `expire-cert-response-control` back its default. */
+    void clear_expire_cert_response_control() { unset_("expire-cert-response-control"); }
+    /** Sets `peer-cert-mode`. */
+    void peer_cert_mode(::std::string_view value) { assign_("peer-cert-mode", ::bigip::Value(value)); }
+    /** Gives `peer-cert-mode` back its default. */
+    void clear_peer_cert_mode() { unset_("peer-cert-mode"); }
+    /** Sets `server-name`. */
+    void server_name(::std::string_view value) { assign_("server-name", ::bigip::Value(value)); }
+    /** Gives `server-name` back its default. */
+    void clear_server_name() { unset_("server-name"); }
+    /** Sets `untrusted-cert-response-control`. */
+    void untrusted_cert_response_control(::std::string_view value) {
+        assign_("untrusted-cert-response-control", ::bigip::Value(value));
+    }
+    /** Gives `untrusted-cert-response-control` back its default. */
+    void clear_untrusted_cert_response_control() { unset_("untrusted-cert-response-control"); }
     /** Sets `alert-timeout`. */
     void alert_timeout(::std::string_view value) { assign_("alert-timeout", ::bigip::Value(value)); }
     /** Gives `alert-timeout` back its default. */
@@ -9654,18 +10418,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
     /** Gives `app-service` back its default. */
     void clear_app_service() { unset_("app-service"); }
-    /** Sets `authenticate`. */
-    void authenticate(::std::string_view value) { assign_("authenticate", ::bigip::Value(value)); }
-    /** Gives `authenticate` back its default. */
-    void clear_authenticate() { unset_("authenticate"); }
-    /** Sets `authenticate-depth`. */
-    void authenticate_depth(::std::int64_t value) { assign_("authenticate-depth", ::bigip::Value(value)); }
-    /** Gives `authenticate-depth` back its default. */
-    void clear_authenticate_depth() { unset_("authenticate-depth"); }
-    /** Sets `authenticate-name`. */
-    void authenticate_name(::std::string_view value) { assign_("authenticate-name", ::bigip::Value(value)); }
-    /** Gives `authenticate-name` back its default. */
-    void clear_authenticate_name() { unset_("authenticate-name"); }
     /** Sets `bypass-on-client-cert-fail`. */
     void bypass_on_client_cert_fail(::std::string_view value) {
         assign_("bypass-on-client-cert-fail", ::bigip::Value(value));
@@ -9678,10 +10430,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     }
     /** Gives `bypass-on-handshake-alert` back its default. */
     void clear_bypass_on_handshake_alert() { unset_("bypass-on-handshake-alert"); }
-    /** Sets `ca-file`. */
-    void ca_file(::std::string_view value) { assign_("ca-file", ::bigip::Value(value)); }
-    /** Gives `ca-file` back its default. */
-    void clear_ca_file() { unset_("ca-file"); }
     /** Sets `cache-size`. */
     void cache_size(::std::int64_t value) { assign_("cache-size", ::bigip::Value(value)); }
     /** Gives `cache-size` back its default. */
@@ -9698,12 +10446,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
     /** Gives `description` back its default. */
     void clear_description() { unset_("description"); }
-    /** Sets `expire-cert-response-control`. */
-    void expire_cert_response_control(::std::string_view value) {
-        assign_("expire-cert-response-control", ::bigip::Value(value));
-    }
-    /** Gives `expire-cert-response-control` back its default. */
-    void clear_expire_cert_response_control() { unset_("expire-cert-response-control"); }
     /** Sets `generic-alert`. */
     void generic_alert(::std::string_view value) { assign_("generic-alert", ::bigip::Value(value)); }
     /** Gives `generic-alert` back its default. */
@@ -9736,10 +10478,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void passphrase(::std::string_view value) { assign_("passphrase", ::bigip::Value(value)); }
     /** Gives `passphrase` back its default. */
     void clear_passphrase() { unset_("passphrase"); }
-    /** Sets `peer-cert-mode`. */
-    void peer_cert_mode(::std::string_view value) { assign_("peer-cert-mode", ::bigip::Value(value)); }
-    /** Gives `peer-cert-mode` back its default. */
-    void clear_peer_cert_mode() { unset_("peer-cert-mode"); }
     /** Sets `proxy-ssl`. */
     void proxy_ssl(::std::string_view value) { assign_("proxy-ssl", ::bigip::Value(value)); }
     /** Gives `proxy-ssl` back its default. */
@@ -9768,10 +10506,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void secure_renegotiation(::std::string_view value) { assign_("secure-renegotiation", ::bigip::Value(value)); }
     /** Gives `secure-renegotiation` back its default. */
     void clear_secure_renegotiation() { unset_("secure-renegotiation"); }
-    /** Sets `server-name`. */
-    void server_name(::std::string_view value) { assign_("server-name", ::bigip::Value(value)); }
-    /** Gives `server-name` back its default. */
-    void clear_server_name() { unset_("server-name"); }
     /** Sets `session-mirroring`. */
     void session_mirroring(::std::string_view value) { assign_("session-mirroring", ::bigip::Value(value)); }
     /** Gives `session-mirroring` back its default. */
@@ -9810,12 +10544,6 @@ class ProfileServerSslEdit : public ::bigip::model::Edit {
     void unclean_shutdown(::std::string_view value) { assign_("unclean-shutdown", ::bigip::Value(value)); }
     /** Gives `unclean-shutdown` back its default. */
     void clear_unclean_shutdown() { unset_("unclean-shutdown"); }
-    /** Sets `untrusted-cert-response-control`. */
-    void untrusted_cert_response_control(::std::string_view value) {
-        assign_("untrusted-cert-response-control", ::bigip::Value(value));
-    }
-    /** Gives `untrusted-cert-response-control` back its default. */
-    void clear_untrusted_cert_response_control() { unset_("untrusted-cert-response-control"); }
 };
 
 /**
@@ -10147,14 +10875,14 @@ class ProfileStatistics : public ::bigip::model::Object {
 /**
  * ltm/profile/stream.
  *
- * Kind `ltm/profile/stream`. Access: read.
+ * Kind `ltm/profile/stream`. Access: manage.
  */
 class ProfileStream : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/stream";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileStream(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileStream") {}
@@ -10177,16 +10905,64 @@ class ProfileStream : public ::bigip::model::Object {
 };
 
 /**
+ * The changes to one `ltm/profile/stream` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileStreamEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/stream";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileStreamEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileStreamEdit", ::std::move(path)) {}
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `chunk-size`. */
+    void chunk_size(::std::int64_t value) { assign_("chunk-size", ::bigip::Value(value)); }
+    /** Gives `chunk-size` back its default. */
+    void clear_chunk_size() { unset_("chunk-size"); }
+    /** Sets `chunking`. */
+    void chunking(::std::string_view value) { assign_("chunking", ::bigip::Value(value)); }
+    /** Gives `chunking` back its default. */
+    void clear_chunking() { unset_("chunking"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `source`. */
+    void source(::std::string_view value) { assign_("source", ::bigip::Value(value)); }
+    /** Gives `source` back its default. */
+    void clear_source() { unset_("source"); }
+    /** Sets `tm-target`. */
+    void tm_target(::std::string_view value) { assign_("tm-target", ::bigip::Value(value)); }
+    /** Gives `tm-target` back its default. */
+    void clear_tm_target() { unset_("tm-target"); }
+};
+
+/**
  * ltm/profile/tcp.
  *
- * Kind `ltm/profile/tcp`. Access: read.
+ * Kind `ltm/profile/tcp`. Access: manage.
  */
 class ProfileTcp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/tcp";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileTcp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileTcp") {}
     /** abc. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -10358,6 +11134,356 @@ class ProfileTcp : public ::bigip::model::Object {
 };
 
 /**
+ * The changes to one `ltm/profile/tcp` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileTcpEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/tcp";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileTcpEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileTcpEdit", ::std::move(path)) {}
+    /** Sets `abc`. */
+    void abc(::std::string_view value) { assign_("abc", ::bigip::Value(value)); }
+    /** Gives `abc` back its default. */
+    void clear_abc() { unset_("abc"); }
+    /** Sets `ack-on-push`. */
+    void ack_on_push(::std::string_view value) { assign_("ack-on-push", ::bigip::Value(value)); }
+    /** Gives `ack-on-push` back its default. */
+    void clear_ack_on_push() { unset_("ack-on-push"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `auto-proxy-buffer-size`. */
+    void auto_proxy_buffer_size(::std::string_view value) { assign_("auto-proxy-buffer-size", ::bigip::Value(value)); }
+    /** Gives `auto-proxy-buffer-size` back its default. */
+    void clear_auto_proxy_buffer_size() { unset_("auto-proxy-buffer-size"); }
+    /** Sets `auto-receive-window-size`. */
+    void auto_receive_window_size(::std::string_view value) {
+        assign_("auto-receive-window-size", ::bigip::Value(value));
+    }
+    /** Gives `auto-receive-window-size` back its default. */
+    void clear_auto_receive_window_size() { unset_("auto-receive-window-size"); }
+    /** Sets `auto-send-buffer-size`. */
+    void auto_send_buffer_size(::std::string_view value) { assign_("auto-send-buffer-size", ::bigip::Value(value)); }
+    /** Gives `auto-send-buffer-size` back its default. */
+    void clear_auto_send_buffer_size() { unset_("auto-send-buffer-size"); }
+    /** Sets `close-wait-timeout`. */
+    void close_wait_timeout(::std::int64_t value) { assign_("close-wait-timeout", ::bigip::Value(value)); }
+    /** Gives `close-wait-timeout` back its default. */
+    void clear_close_wait_timeout() { unset_("close-wait-timeout"); }
+    /** Sets `cmetrics-cache`. */
+    void cmetrics_cache(::std::string_view value) { assign_("cmetrics-cache", ::bigip::Value(value)); }
+    /** Gives `cmetrics-cache` back its default. */
+    void clear_cmetrics_cache() { unset_("cmetrics-cache"); }
+    /** Sets `cmetrics-cache-timeout`. */
+    void cmetrics_cache_timeout(::std::int64_t value) { assign_("cmetrics-cache-timeout", ::bigip::Value(value)); }
+    /** Gives `cmetrics-cache-timeout` back its default. */
+    void clear_cmetrics_cache_timeout() { unset_("cmetrics-cache-timeout"); }
+    /** Sets `congestion-control`. */
+    void congestion_control(::std::string_view value) { assign_("congestion-control", ::bigip::Value(value)); }
+    /** Gives `congestion-control` back its default. */
+    void clear_congestion_control() { unset_("congestion-control"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `deferred-accept`. */
+    void deferred_accept(::std::string_view value) { assign_("deferred-accept", ::bigip::Value(value)); }
+    /** Gives `deferred-accept` back its default. */
+    void clear_deferred_accept() { unset_("deferred-accept"); }
+    /** Sets `delay-window-control`. */
+    void delay_window_control(::std::string_view value) { assign_("delay-window-control", ::bigip::Value(value)); }
+    /** Gives `delay-window-control` back its default. */
+    void clear_delay_window_control() { unset_("delay-window-control"); }
+    /** Sets `delayed-acks`. */
+    void delayed_acks(::std::string_view value) { assign_("delayed-acks", ::bigip::Value(value)); }
+    /** Gives `delayed-acks` back its default. */
+    void clear_delayed_acks() { unset_("delayed-acks"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `dsack`. */
+    void dsack(::std::string_view value) { assign_("dsack", ::bigip::Value(value)); }
+    /** Gives `dsack` back its default. */
+    void clear_dsack() { unset_("dsack"); }
+    /** Sets `early-retransmit`. */
+    void early_retransmit(::std::string_view value) { assign_("early-retransmit", ::bigip::Value(value)); }
+    /** Gives `early-retransmit` back its default. */
+    void clear_early_retransmit() { unset_("early-retransmit"); }
+    /** Sets `ecn`. */
+    void ecn(::std::string_view value) { assign_("ecn", ::bigip::Value(value)); }
+    /** Gives `ecn` back its default. */
+    void clear_ecn() { unset_("ecn"); }
+    /** Sets `enhanced-loss-recovery`. */
+    void enhanced_loss_recovery(::std::string_view value) { assign_("enhanced-loss-recovery", ::bigip::Value(value)); }
+    /** Gives `enhanced-loss-recovery` back its default. */
+    void clear_enhanced_loss_recovery() { unset_("enhanced-loss-recovery"); }
+    /** Sets `fast-open`. */
+    void fast_open(::std::string_view value) { assign_("fast-open", ::bigip::Value(value)); }
+    /** Gives `fast-open` back its default. */
+    void clear_fast_open() { unset_("fast-open"); }
+    /** Sets `fast-open-cookie-expiration`. */
+    void fast_open_cookie_expiration(::std::int64_t value) {
+        assign_("fast-open-cookie-expiration", ::bigip::Value(value));
+    }
+    /** Gives `fast-open-cookie-expiration` back its default. */
+    void clear_fast_open_cookie_expiration() { unset_("fast-open-cookie-expiration"); }
+    /** Sets `fin-wait-2-timeout`. */
+    void fin_wait_2_timeout(::std::int64_t value) { assign_("fin-wait-2-timeout", ::bigip::Value(value)); }
+    /** Gives `fin-wait-2-timeout` back its default. */
+    void clear_fin_wait_2_timeout() { unset_("fin-wait-2-timeout"); }
+    /** Sets `fin-wait-timeout`. */
+    void fin_wait_timeout(::std::int64_t value) { assign_("fin-wait-timeout", ::bigip::Value(value)); }
+    /** Gives `fin-wait-timeout` back its default. */
+    void clear_fin_wait_timeout() { unset_("fin-wait-timeout"); }
+    /** Sets `hardware-syn-cookie`. */
+    void hardware_syn_cookie(::std::string_view value) { assign_("hardware-syn-cookie", ::bigip::Value(value)); }
+    /** Gives `hardware-syn-cookie` back its default. */
+    void clear_hardware_syn_cookie() { unset_("hardware-syn-cookie"); }
+    /** Sets `idle-timeout`. */
+    void idle_timeout(::std::int64_t value) { assign_("idle-timeout", ::bigip::Value(value)); }
+    /** Gives `idle-timeout` back its default. */
+    void clear_idle_timeout() { unset_("idle-timeout"); }
+    /** Sets `init-cwnd`. */
+    void init_cwnd(::std::int64_t value) { assign_("init-cwnd", ::bigip::Value(value)); }
+    /** Gives `init-cwnd` back its default. */
+    void clear_init_cwnd() { unset_("init-cwnd"); }
+    /** Sets `init-rwnd`. */
+    void init_rwnd(::std::int64_t value) { assign_("init-rwnd", ::bigip::Value(value)); }
+    /** Gives `init-rwnd` back its default. */
+    void clear_init_rwnd() { unset_("init-rwnd"); }
+    /** Sets `ip-df-mode`. */
+    void ip_df_mode(::std::string_view value) { assign_("ip-df-mode", ::bigip::Value(value)); }
+    /** Gives `ip-df-mode` back its default. */
+    void clear_ip_df_mode() { unset_("ip-df-mode"); }
+    /** Sets `ip-tos-to-client`. */
+    void ip_tos_to_client(::std::string_view value) { assign_("ip-tos-to-client", ::bigip::Value(value)); }
+    /** Gives `ip-tos-to-client` back its default. */
+    void clear_ip_tos_to_client() { unset_("ip-tos-to-client"); }
+    /** Sets `ip-ttl-mode`. */
+    void ip_ttl_mode(::std::string_view value) { assign_("ip-ttl-mode", ::bigip::Value(value)); }
+    /** Gives `ip-ttl-mode` back its default. */
+    void clear_ip_ttl_mode() { unset_("ip-ttl-mode"); }
+    /** Sets `ip-ttl-v4`. */
+    void ip_ttl_v4(::std::int64_t value) { assign_("ip-ttl-v4", ::bigip::Value(value)); }
+    /** Gives `ip-ttl-v4` back its default. */
+    void clear_ip_ttl_v4() { unset_("ip-ttl-v4"); }
+    /** Sets `ip-ttl-v6`. */
+    void ip_ttl_v6(::std::int64_t value) { assign_("ip-ttl-v6", ::bigip::Value(value)); }
+    /** Gives `ip-ttl-v6` back its default. */
+    void clear_ip_ttl_v6() { unset_("ip-ttl-v6"); }
+    /** Sets `keep-alive-interval`. */
+    void keep_alive_interval(::std::int64_t value) { assign_("keep-alive-interval", ::bigip::Value(value)); }
+    /** Gives `keep-alive-interval` back its default. */
+    void clear_keep_alive_interval() { unset_("keep-alive-interval"); }
+    /** Sets `limited-transmit`. */
+    void limited_transmit(::std::string_view value) { assign_("limited-transmit", ::bigip::Value(value)); }
+    /** Gives `limited-transmit` back its default. */
+    void clear_limited_transmit() { unset_("limited-transmit"); }
+    /** Sets `link-qos-to-client`. */
+    void link_qos_to_client(::std::string_view value) { assign_("link-qos-to-client", ::bigip::Value(value)); }
+    /** Gives `link-qos-to-client` back its default. */
+    void clear_link_qos_to_client() { unset_("link-qos-to-client"); }
+    /** Sets `max-retrans`. */
+    void max_retrans(::std::int64_t value) { assign_("max-retrans", ::bigip::Value(value)); }
+    /** Gives `max-retrans` back its default. */
+    void clear_max_retrans() { unset_("max-retrans"); }
+    /** Sets `max-segment-size`. */
+    void max_segment_size(::std::int64_t value) { assign_("max-segment-size", ::bigip::Value(value)); }
+    /** Gives `max-segment-size` back its default. */
+    void clear_max_segment_size() { unset_("max-segment-size"); }
+    /** Sets `md5-signature`. */
+    void md5_signature(::std::string_view value) { assign_("md5-signature", ::bigip::Value(value)); }
+    /** Gives `md5-signature` back its default. */
+    void clear_md5_signature() { unset_("md5-signature"); }
+    /** Sets `md5-signature-passphrase`. */
+    void md5_signature_passphrase(::std::string_view value) {
+        assign_("md5-signature-passphrase", ::bigip::Value(value));
+    }
+    /** Gives `md5-signature-passphrase` back its default. */
+    void clear_md5_signature_passphrase() { unset_("md5-signature-passphrase"); }
+    /** Sets `minimum-rto`. */
+    void minimum_rto(::std::int64_t value) { assign_("minimum-rto", ::bigip::Value(value)); }
+    /** Gives `minimum-rto` back its default. */
+    void clear_minimum_rto() { unset_("minimum-rto"); }
+    /** Sets `mptcp`. */
+    void mptcp(::std::string_view value) { assign_("mptcp", ::bigip::Value(value)); }
+    /** Gives `mptcp` back its default. */
+    void clear_mptcp() { unset_("mptcp"); }
+    /** Sets `mptcp-csum`. */
+    void mptcp_csum(::std::string_view value) { assign_("mptcp-csum", ::bigip::Value(value)); }
+    /** Gives `mptcp-csum` back its default. */
+    void clear_mptcp_csum() { unset_("mptcp-csum"); }
+    /** Sets `mptcp-csum-verify`. */
+    void mptcp_csum_verify(::std::string_view value) { assign_("mptcp-csum-verify", ::bigip::Value(value)); }
+    /** Gives `mptcp-csum-verify` back its default. */
+    void clear_mptcp_csum_verify() { unset_("mptcp-csum-verify"); }
+    /** Sets `mptcp-debug`. */
+    void mptcp_debug(::std::string_view value) { assign_("mptcp-debug", ::bigip::Value(value)); }
+    /** Gives `mptcp-debug` back its default. */
+    void clear_mptcp_debug() { unset_("mptcp-debug"); }
+    /** Sets `mptcp-fallback`. */
+    void mptcp_fallback(::std::string_view value) { assign_("mptcp-fallback", ::bigip::Value(value)); }
+    /** Gives `mptcp-fallback` back its default. */
+    void clear_mptcp_fallback() { unset_("mptcp-fallback"); }
+    /** Sets `mptcp-fastjoin`. */
+    void mptcp_fastjoin(::std::string_view value) { assign_("mptcp-fastjoin", ::bigip::Value(value)); }
+    /** Gives `mptcp-fastjoin` back its default. */
+    void clear_mptcp_fastjoin() { unset_("mptcp-fastjoin"); }
+    /** Sets `mptcp-idle-timeout`. */
+    void mptcp_idle_timeout(::std::int64_t value) { assign_("mptcp-idle-timeout", ::bigip::Value(value)); }
+    /** Gives `mptcp-idle-timeout` back its default. */
+    void clear_mptcp_idle_timeout() { unset_("mptcp-idle-timeout"); }
+    /** Sets `mptcp-join-max`. */
+    void mptcp_join_max(::std::int64_t value) { assign_("mptcp-join-max", ::bigip::Value(value)); }
+    /** Gives `mptcp-join-max` back its default. */
+    void clear_mptcp_join_max() { unset_("mptcp-join-max"); }
+    /** Sets `mptcp-makeafterbreak`. */
+    void mptcp_makeafterbreak(::std::string_view value) { assign_("mptcp-makeafterbreak", ::bigip::Value(value)); }
+    /** Gives `mptcp-makeafterbreak` back its default. */
+    void clear_mptcp_makeafterbreak() { unset_("mptcp-makeafterbreak"); }
+    /** Sets `mptcp-nojoindssack`. */
+    void mptcp_nojoindssack(::std::string_view value) { assign_("mptcp-nojoindssack", ::bigip::Value(value)); }
+    /** Gives `mptcp-nojoindssack` back its default. */
+    void clear_mptcp_nojoindssack() { unset_("mptcp-nojoindssack"); }
+    /** Sets `mptcp-rtomax`. */
+    void mptcp_rtomax(::std::int64_t value) { assign_("mptcp-rtomax", ::bigip::Value(value)); }
+    /** Gives `mptcp-rtomax` back its default. */
+    void clear_mptcp_rtomax() { unset_("mptcp-rtomax"); }
+    /** Sets `mptcp-rxmitmin`. */
+    void mptcp_rxmitmin(::std::int64_t value) { assign_("mptcp-rxmitmin", ::bigip::Value(value)); }
+    /** Gives `mptcp-rxmitmin` back its default. */
+    void clear_mptcp_rxmitmin() { unset_("mptcp-rxmitmin"); }
+    /** Sets `mptcp-subflowmax`. */
+    void mptcp_subflowmax(::std::int64_t value) { assign_("mptcp-subflowmax", ::bigip::Value(value)); }
+    /** Gives `mptcp-subflowmax` back its default. */
+    void clear_mptcp_subflowmax() { unset_("mptcp-subflowmax"); }
+    /** Sets `mptcp-timeout`. */
+    void mptcp_timeout(::std::int64_t value) { assign_("mptcp-timeout", ::bigip::Value(value)); }
+    /** Gives `mptcp-timeout` back its default. */
+    void clear_mptcp_timeout() { unset_("mptcp-timeout"); }
+    /** Sets `nagle`. */
+    void nagle(::std::string_view value) { assign_("nagle", ::bigip::Value(value)); }
+    /** Gives `nagle` back its default. */
+    void clear_nagle() { unset_("nagle"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `pkt-loss-ignore-burst`. */
+    void pkt_loss_ignore_burst(::std::int64_t value) { assign_("pkt-loss-ignore-burst", ::bigip::Value(value)); }
+    /** Gives `pkt-loss-ignore-burst` back its default. */
+    void clear_pkt_loss_ignore_burst() { unset_("pkt-loss-ignore-burst"); }
+    /** Sets `pkt-loss-ignore-rate`. */
+    void pkt_loss_ignore_rate(::std::int64_t value) { assign_("pkt-loss-ignore-rate", ::bigip::Value(value)); }
+    /** Gives `pkt-loss-ignore-rate` back its default. */
+    void clear_pkt_loss_ignore_rate() { unset_("pkt-loss-ignore-rate"); }
+    /** Sets `proxy-buffer-high`. */
+    void proxy_buffer_high(::std::int64_t value) { assign_("proxy-buffer-high", ::bigip::Value(value)); }
+    /** Gives `proxy-buffer-high` back its default. */
+    void clear_proxy_buffer_high() { unset_("proxy-buffer-high"); }
+    /** Sets `proxy-buffer-low`. */
+    void proxy_buffer_low(::std::int64_t value) { assign_("proxy-buffer-low", ::bigip::Value(value)); }
+    /** Gives `proxy-buffer-low` back its default. */
+    void clear_proxy_buffer_low() { unset_("proxy-buffer-low"); }
+    /** Sets `proxy-mss`. */
+    void proxy_mss(::std::string_view value) { assign_("proxy-mss", ::bigip::Value(value)); }
+    /** Gives `proxy-mss` back its default. */
+    void clear_proxy_mss() { unset_("proxy-mss"); }
+    /** Sets `proxy-options`. */
+    void proxy_options(::std::string_view value) { assign_("proxy-options", ::bigip::Value(value)); }
+    /** Gives `proxy-options` back its default. */
+    void clear_proxy_options() { unset_("proxy-options"); }
+    /** Sets `rate-pace`. */
+    void rate_pace(::std::string_view value) { assign_("rate-pace", ::bigip::Value(value)); }
+    /** Gives `rate-pace` back its default. */
+    void clear_rate_pace() { unset_("rate-pace"); }
+    /** Sets `rate-pace-max-rate`. */
+    void rate_pace_max_rate(::std::int64_t value) { assign_("rate-pace-max-rate", ::bigip::Value(value)); }
+    /** Gives `rate-pace-max-rate` back its default. */
+    void clear_rate_pace_max_rate() { unset_("rate-pace-max-rate"); }
+    /** Sets `receive-window-size`. */
+    void receive_window_size(::std::int64_t value) { assign_("receive-window-size", ::bigip::Value(value)); }
+    /** Gives `receive-window-size` back its default. */
+    void clear_receive_window_size() { unset_("receive-window-size"); }
+    /** Sets `reset-on-timeout`. */
+    void reset_on_timeout(::std::string_view value) { assign_("reset-on-timeout", ::bigip::Value(value)); }
+    /** Gives `reset-on-timeout` back its default. */
+    void clear_reset_on_timeout() { unset_("reset-on-timeout"); }
+    /** Sets `rexmt-thresh`. */
+    void rexmt_thresh(::std::int64_t value) { assign_("rexmt-thresh", ::bigip::Value(value)); }
+    /** Gives `rexmt-thresh` back its default. */
+    void clear_rexmt_thresh() { unset_("rexmt-thresh"); }
+    /** Sets `selective-acks`. */
+    void selective_acks(::std::string_view value) { assign_("selective-acks", ::bigip::Value(value)); }
+    /** Gives `selective-acks` back its default. */
+    void clear_selective_acks() { unset_("selective-acks"); }
+    /** Sets `selective-nack`. */
+    void selective_nack(::std::string_view value) { assign_("selective-nack", ::bigip::Value(value)); }
+    /** Gives `selective-nack` back its default. */
+    void clear_selective_nack() { unset_("selective-nack"); }
+    /** Sets `send-buffer-size`. */
+    void send_buffer_size(::std::int64_t value) { assign_("send-buffer-size", ::bigip::Value(value)); }
+    /** Gives `send-buffer-size` back its default. */
+    void clear_send_buffer_size() { unset_("send-buffer-size"); }
+    /** Sets `slow-start`. */
+    void slow_start(::std::string_view value) { assign_("slow-start", ::bigip::Value(value)); }
+    /** Gives `slow-start` back its default. */
+    void clear_slow_start() { unset_("slow-start"); }
+    /** Sets `syn-cookie-enable`. */
+    void syn_cookie_enable(::std::string_view value) { assign_("syn-cookie-enable", ::bigip::Value(value)); }
+    /** Gives `syn-cookie-enable` back its default. */
+    void clear_syn_cookie_enable() { unset_("syn-cookie-enable"); }
+    /** Sets `syn-cookie-whitelist`. */
+    void syn_cookie_whitelist(::std::string_view value) { assign_("syn-cookie-whitelist", ::bigip::Value(value)); }
+    /** Gives `syn-cookie-whitelist` back its default. */
+    void clear_syn_cookie_whitelist() { unset_("syn-cookie-whitelist"); }
+    /** Sets `syn-max-retrans`. */
+    void syn_max_retrans(::std::int64_t value) { assign_("syn-max-retrans", ::bigip::Value(value)); }
+    /** Gives `syn-max-retrans` back its default. */
+    void clear_syn_max_retrans() { unset_("syn-max-retrans"); }
+    /** Sets `syn-rto-base`. */
+    void syn_rto_base(::std::int64_t value) { assign_("syn-rto-base", ::bigip::Value(value)); }
+    /** Gives `syn-rto-base` back its default. */
+    void clear_syn_rto_base() { unset_("syn-rto-base"); }
+    /** Sets `tail-loss-probe`. */
+    void tail_loss_probe(::std::string_view value) { assign_("tail-loss-probe", ::bigip::Value(value)); }
+    /** Gives `tail-loss-probe` back its default. */
+    void clear_tail_loss_probe() { unset_("tail-loss-probe"); }
+    /** Sets `tcp-options`. */
+    void tcp_options(::std::string_view value) { assign_("tcp-options", ::bigip::Value(value)); }
+    /** Gives `tcp-options` back its default. */
+    void clear_tcp_options() { unset_("tcp-options"); }
+    /** Sets `time-wait-recycle`. */
+    void time_wait_recycle(::std::string_view value) { assign_("time-wait-recycle", ::bigip::Value(value)); }
+    /** Gives `time-wait-recycle` back its default. */
+    void clear_time_wait_recycle() { unset_("time-wait-recycle"); }
+    /** Sets `time-wait-timeout`. */
+    void time_wait_timeout(::std::string_view value) { assign_("time-wait-timeout", ::bigip::Value(value)); }
+    /** Gives `time-wait-timeout` back its default. */
+    void clear_time_wait_timeout() { unset_("time-wait-timeout"); }
+    /** Sets `timestamps`. */
+    void timestamps(::std::string_view value) { assign_("timestamps", ::bigip::Value(value)); }
+    /** Gives `timestamps` back its default. */
+    void clear_timestamps() { unset_("timestamps"); }
+    /** Sets `verified-accept`. */
+    void verified_accept(::std::string_view value) { assign_("verified-accept", ::bigip::Value(value)); }
+    /** Gives `verified-accept` back its default. */
+    void clear_verified_accept() { unset_("verified-accept"); }
+    /** Sets `zero-window-timeout`. */
+    void zero_window_timeout(::std::int64_t value) { assign_("zero-window-timeout", ::bigip::Value(value)); }
+    /** Gives `zero-window-timeout` back its default. */
+    void clear_zero_window_timeout() { unset_("zero-window-timeout"); }
+};
+
+/**
  * ltm/profile/tcp-analytics.
  *
  * Kind `ltm/profile/tcp-analytics`. Access: read.
@@ -10505,14 +11631,14 @@ class ProfileTrafficAcceleration : public ::bigip::model::Object {
 /**
  * ltm/profile/udp.
  *
- * Kind `ltm/profile/udp`. Access: read.
+ * Kind `ltm/profile/udp`. Access: manage.
  */
 class ProfileUdp : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/udp";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileUdp(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileUdp") {}
     /** allow-no-payload. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -10552,6 +11678,92 @@ class ProfileUdp : public ::bigip::model::Object {
 };
 
 /**
+ * The changes to one `ltm/profile/udp` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileUdpEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/udp";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileUdpEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileUdpEdit", ::std::move(path)) {}
+    /** Sets `allow-no-payload`. */
+    void allow_no_payload(::std::string_view value) { assign_("allow-no-payload", ::bigip::Value(value)); }
+    /** Gives `allow-no-payload` back its default. */
+    void clear_allow_no_payload() { unset_("allow-no-payload"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `buffer-max-bytes`. */
+    void buffer_max_bytes(::std::int64_t value) { assign_("buffer-max-bytes", ::bigip::Value(value)); }
+    /** Gives `buffer-max-bytes` back its default. */
+    void clear_buffer_max_bytes() { unset_("buffer-max-bytes"); }
+    /** Sets `buffer-max-packets`. */
+    void buffer_max_packets(::std::int64_t value) { assign_("buffer-max-packets", ::bigip::Value(value)); }
+    /** Gives `buffer-max-packets` back its default. */
+    void clear_buffer_max_packets() { unset_("buffer-max-packets"); }
+    /** Sets `datagram-load-balancing`. */
+    void datagram_load_balancing(::std::string_view value) {
+        assign_("datagram-load-balancing", ::bigip::Value(value));
+    }
+    /** Gives `datagram-load-balancing` back its default. */
+    void clear_datagram_load_balancing() { unset_("datagram-load-balancing"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `description`. */
+    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    /** Gives `description` back its default. */
+    void clear_description() { unset_("description"); }
+    /** Sets `idle-timeout`. */
+    void idle_timeout(::std::string_view value) { assign_("idle-timeout", ::bigip::Value(value)); }
+    /** Gives `idle-timeout` back its default. */
+    void clear_idle_timeout() { unset_("idle-timeout"); }
+    /** Sets `ip-df-mode`. */
+    void ip_df_mode(::std::string_view value) { assign_("ip-df-mode", ::bigip::Value(value)); }
+    /** Gives `ip-df-mode` back its default. */
+    void clear_ip_df_mode() { unset_("ip-df-mode"); }
+    /** Sets `ip-tos-to-client`. */
+    void ip_tos_to_client(::std::string_view value) { assign_("ip-tos-to-client", ::bigip::Value(value)); }
+    /** Gives `ip-tos-to-client` back its default. */
+    void clear_ip_tos_to_client() { unset_("ip-tos-to-client"); }
+    /** Sets `ip-ttl-mode`. */
+    void ip_ttl_mode(::std::string_view value) { assign_("ip-ttl-mode", ::bigip::Value(value)); }
+    /** Gives `ip-ttl-mode` back its default. */
+    void clear_ip_ttl_mode() { unset_("ip-ttl-mode"); }
+    /** Sets `ip-ttl-v4`. */
+    void ip_ttl_v4(::std::int64_t value) { assign_("ip-ttl-v4", ::bigip::Value(value)); }
+    /** Gives `ip-ttl-v4` back its default. */
+    void clear_ip_ttl_v4() { unset_("ip-ttl-v4"); }
+    /** Sets `ip-ttl-v6`. */
+    void ip_ttl_v6(::std::int64_t value) { assign_("ip-ttl-v6", ::bigip::Value(value)); }
+    /** Gives `ip-ttl-v6` back its default. */
+    void clear_ip_ttl_v6() { unset_("ip-ttl-v6"); }
+    /** Sets `link-qos-to-client`. */
+    void link_qos_to_client(::std::string_view value) { assign_("link-qos-to-client", ::bigip::Value(value)); }
+    /** Gives `link-qos-to-client` back its default. */
+    void clear_link_qos_to_client() { unset_("link-qos-to-client"); }
+    /** Sets `no-checksum`. */
+    void no_checksum(::std::string_view value) { assign_("no-checksum", ::bigip::Value(value)); }
+    /** Gives `no-checksum` back its default. */
+    void clear_no_checksum() { unset_("no-checksum"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `proxy-mss`. */
+    void proxy_mss(::std::string_view value) { assign_("proxy-mss", ::bigip::Value(value)); }
+    /** Gives `proxy-mss` back its default. */
+    void clear_proxy_mss() { unset_("proxy-mss"); }
+};
+
+/**
  * ltm/profile/wa-cache.
  *
  * Kind `ltm/profile/wa-cache`. Access: refer.
@@ -10570,14 +11782,14 @@ class ProfileWaCache : public ::bigip::model::Object {
 /**
  * ltm/profile/web-acceleration.
  *
- * Kind `ltm/profile/web-acceleration`. Access: read.
+ * Kind `ltm/profile/web-acceleration`. Access: manage.
  */
 class ProfileWebAcceleration : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/profile/web-acceleration";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileWebAcceleration(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "ProfileWebAcceleration") {}
@@ -10618,6 +11830,97 @@ class ProfileWebAcceleration : public ::bigip::model::Object {
     ::std::optional<::std::int64_t> metadata_cache_max_size() const { return integer_("metadata-cache-max-size"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+};
+
+/**
+ * The changes to one `ltm/profile/web-acceleration` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileWebAccelerationEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/web-acceleration";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileWebAccelerationEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
+                               ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileWebAccelerationEdit", ::std::move(path)) {}
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `applications`. */
+    void applications(::std::string_view value) { assign_("applications", ::bigip::Value(value)); }
+    /** Gives `applications` back its default. */
+    void clear_applications() { unset_("applications"); }
+    /** Sets `cache-aging-rate`. */
+    void cache_aging_rate(::std::int64_t value) { assign_("cache-aging-rate", ::bigip::Value(value)); }
+    /** Gives `cache-aging-rate` back its default. */
+    void clear_cache_aging_rate() { unset_("cache-aging-rate"); }
+    /** Sets `cache-client-cache-control-mode`. */
+    void cache_client_cache_control_mode(::std::string_view value) {
+        assign_("cache-client-cache-control-mode", ::bigip::Value(value));
+    }
+    /** Gives `cache-client-cache-control-mode` back its default. */
+    void clear_cache_client_cache_control_mode() { unset_("cache-client-cache-control-mode"); }
+    /** Sets `cache-insert-age-header`. */
+    void cache_insert_age_header(::std::string_view value) {
+        assign_("cache-insert-age-header", ::bigip::Value(value));
+    }
+    /** Gives `cache-insert-age-header` back its default. */
+    void clear_cache_insert_age_header() { unset_("cache-insert-age-header"); }
+    /** Sets `cache-max-age`. */
+    void cache_max_age(::std::int64_t value) { assign_("cache-max-age", ::bigip::Value(value)); }
+    /** Gives `cache-max-age` back its default. */
+    void clear_cache_max_age() { unset_("cache-max-age"); }
+    /** Sets `cache-max-entries`. */
+    void cache_max_entries(::std::int64_t value) { assign_("cache-max-entries", ::bigip::Value(value)); }
+    /** Gives `cache-max-entries` back its default. */
+    void clear_cache_max_entries() { unset_("cache-max-entries"); }
+    /** Sets `cache-object-max-size`. */
+    void cache_object_max_size(::std::int64_t value) { assign_("cache-object-max-size", ::bigip::Value(value)); }
+    /** Gives `cache-object-max-size` back its default. */
+    void clear_cache_object_max_size() { unset_("cache-object-max-size"); }
+    /** Sets `cache-object-min-size`. */
+    void cache_object_min_size(::std::int64_t value) { assign_("cache-object-min-size", ::bigip::Value(value)); }
+    /** Gives `cache-object-min-size` back its default. */
+    void clear_cache_object_min_size() { unset_("cache-object-min-size"); }
+    /** Sets `cache-size`. */
+    void cache_size(::std::int64_t value) { assign_("cache-size", ::bigip::Value(value)); }
+    /** Gives `cache-size` back its default. */
+    void clear_cache_size() { unset_("cache-size"); }
+    /** Sets `cache-uri-exclude`. */
+    void cache_uri_exclude(::std::string_view value) { assign_("cache-uri-exclude", ::bigip::Value(value)); }
+    /** Gives `cache-uri-exclude` back its default. */
+    void clear_cache_uri_exclude() { unset_("cache-uri-exclude"); }
+    /** Sets `cache-uri-include`. */
+    void cache_uri_include(::std::string_view value) { assign_("cache-uri-include", ::bigip::Value(value)); }
+    /** Gives `cache-uri-include` back its default. */
+    void clear_cache_uri_include() { unset_("cache-uri-include"); }
+    /** Sets `cache-uri-include-override`. */
+    void cache_uri_include_override(::std::string_view value) {
+        assign_("cache-uri-include-override", ::bigip::Value(value));
+    }
+    /** Gives `cache-uri-include-override` back its default. */
+    void clear_cache_uri_include_override() { unset_("cache-uri-include-override"); }
+    /** Sets `cache-uri-pinned`. */
+    void cache_uri_pinned(::std::string_view value) { assign_("cache-uri-pinned", ::bigip::Value(value)); }
+    /** Gives `cache-uri-pinned` back its default. */
+    void clear_cache_uri_pinned() { unset_("cache-uri-pinned"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `metadata-cache-max-size`. */
+    void metadata_cache_max_size(::std::int64_t value) { assign_("metadata-cache-max-size", ::bigip::Value(value)); }
+    /** Gives `metadata-cache-max-size` back its default. */
+    void clear_metadata_cache_max_size() { unset_("metadata-cache-max-size"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
 };
 
 /**
@@ -11335,9 +12638,6 @@ class Virtual : public ::bigip::model::Object {
     /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`.
      * @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets
-     * it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
     /** ip-intelligence-policy. Attached IP Intelligence policy. @throws bigip::not_loaded_error If the load did not
      * read it. */
     ::std::optional<::std::string> ip_intelligence_policy() const { return text_("ip-intelligence-policy"); }
@@ -11380,11 +12680,11 @@ class Virtual : public ::bigip::model::Object {
     ::std::optional<::std::string> fw_enforced_policy_rules() const { return text_("fw-enforced-policy-rules"); }
     /** fw-staged-policy-rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fw_staged_policy_rules() const { return text_("fw-staged-policy-rules"); }
-    /** policies. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> policies() const { return links_("policies"); }
-    /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> profiles() const { return text_("profiles"); }
+    /** policies. Each part, by name. */
+    ::std::map<::std::string, VirtualPolicies> policies() const;
+    /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. Each part,
+     * by name. */
+    ::std::map<::std::string, VirtualProfiles> profiles() const;
     /** security-nat-rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> security_nat_rules() const { return text_("security-nat-rules"); }
     /** auth. @throws bigip::not_loaded_error If the load did not read it. */
@@ -11677,16 +12977,10 @@ class VirtualEdit : public ::bigip::model::Edit {
     void fw_staged_policy_rules(::std::string_view value) { assign_("fw-staged-policy-rules", ::bigip::Value(value)); }
     /** Gives `fw-staged-policy-rules` back its default. */
     void clear_fw_staged_policy_rules() { unset_("fw-staged-policy-rules"); }
-    /** Sets `policies`. */
-    void policies(const ::std::vector<::std::string_view> &names) {
-        assign_("policies", ::bigip::model::detail::names_value(names));
-    }
-    /** Gives `policies` back its default. */
-    void clear_policies() { unset_("policies"); }
-    /** Sets `profiles`. */
-    void profiles(::std::string_view value) { assign_("profiles", ::bigip::Value(value)); }
-    /** Gives `profiles` back its default. */
-    void clear_profiles() { unset_("profiles"); }
+    /** The edits of the parts of `policies`, by name. */
+    ::bigip::model::PartsEdit<VirtualPoliciesEdit> policies() const { return parts_<VirtualPoliciesEdit>("policies"); }
+    /** The edits of the parts of `profiles`, by name. */
+    ::bigip::model::PartsEdit<VirtualProfilesEdit> profiles() const { return parts_<VirtualProfilesEdit>("profiles"); }
     /** Sets `security-nat-rules`. */
     void security_nat_rules(::std::string_view value) { assign_("security-nat-rules", ::bigip::Value(value)); }
     /** Gives `security-nat-rules` back its default. */
@@ -11902,37 +13196,77 @@ class VirtualFwStagedPolicyRules : public ::bigip::model::Object {
 /**
  * ltm/virtual/policies.
  *
- * Kind `ltm/virtual/policies`. Access: refer.
+ * Kind `ltm/virtual/policies`. Access: manage.
  */
 class VirtualPolicies : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/policies";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit VirtualPolicies(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "VirtualPolicies") {}
 };
 
 /**
+ * The changes to one `ltm/virtual/policies` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class VirtualPoliciesEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/policies";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    VirtualPoliciesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "VirtualPoliciesEdit", ::std::move(path)) {}
+};
+
+/**
  * ltm/virtual/profiles.
  *
- * Kind `ltm/virtual/profiles`. Access: read.
+ * Kind `ltm/virtual/profiles`. Access: manage.
  */
 class VirtualProfiles : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/profiles";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit VirtualProfiles(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "VirtualProfiles") {}
-    /** context. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Profile. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> profile() const { return text_("profile"); }
+    /** Side of the connection. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> context() const { return text_("context"); }
-    /** null. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
+};
+
+/**
+ * The changes to one `ltm/virtual/profiles` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class VirtualProfilesEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/profiles";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    VirtualProfilesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "VirtualProfilesEdit", ::std::move(path)) {}
+    /** Sets `profile`. */
+    void profile(::std::string_view value) { assign_("profile", ::bigip::Value(value)); }
+    /** Gives `profile` back its default. */
+    void clear_profile() { unset_("profile"); }
+    /** Sets `context`. */
+    void context(::std::string_view value) { assign_("context", ::bigip::Value(value)); }
+    /** Gives `context` back its default. */
+    void clear_context() { unset_("context"); }
 };
 
 /**
@@ -11965,7 +13299,16 @@ class VirtualSecurityNatRules : public ::bigip::model::Object {
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
+inline ::std::map<::std::string, DataGroupInternalRecords> DataGroupInternal::records() const {
+    return parts_<DataGroupInternalRecords>();
+}
+inline ::std::map<::std::string, PolicyRules> Policy::rules() const { return parts_<PolicyRules>(); }
 inline ::std::map<::std::string, PoolMembers> Pool::members() const { return parts_<PoolMembers>(); }
+inline ::std::map<::std::string, ProfileClientSslCertKeyChain> ProfileClientSsl::cert_key_chain() const {
+    return parts_<ProfileClientSslCertKeyChain>();
+}
+inline ::std::map<::std::string, VirtualPolicies> Virtual::policies() const { return parts_<VirtualPolicies>(); }
+inline ::std::map<::std::string, VirtualProfiles> Virtual::profiles() const { return parts_<VirtualProfiles>(); }
 } // namespace bigip::model::ltm
 
 #endif

@@ -1,0 +1,69 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+/**
+ * The sync entry, for Node.js scripts: the names of the main entry, with sync results. Each call that does I/O waits
+ * on the thread of the caller, and takes `{ timeout }` in milliseconds. The limit counts from the start of the call,
+ * and the error is a `WaitTimeoutError` with the name `TimeoutError`. Before the admission, the request ends. After
+ * it, only the wait ends: the run continues, and `tx.run` gives it.
+ *
+ * It accepts only sync exchanges, resolvers and credentials functions, and runs them on the thread that waits. An async
+ * function needs the event loop, which a sync call holds, so the types refuse it and `Adaptor.open` throws
+ * `UnsupportedError`.
+ *
+ * @example
+ * ```ts
+ * using adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.https("bigip.example:443", "admin")) },
+ *   { credentials: (authority, account) => vault.password(authority, account) });
+ * const device = adaptor.device("east-a");
+ * using tx = device.transaction({ requestId: "change-1" });
+ * tx.set(device.key("ltm/pool", "/Common/web"), ["members", "/Common/web1:80", "ratio"], 5);
+ * const outcome = tx.commit({ timeout: 30_000 });
+ * ```
+ * @module
+ */
+
+import "../adaptor/native.mjs";
+
+export { Adaptor } from "./adaptor.mjs";
+export type { SyncAdaptorOptions } from "./adaptor.mjs";
+export { Device } from "./device.mjs";
+export type { Baseline, Workloads } from "./device.mjs";
+export { Connection, RestDriver, Route, TmshDriver, TmshWriter } from "./drivers.mjs";
+export type {
+  AdaptorDriver, Drivers, SyncCredentialsFunction, SyncDriverOptions, SyncDriverSettings, SyncExchangeAnswer,
+  SyncExchangeLike, SyncResolver,
+} from "./drivers.mjs";
+export { Run } from "./run.mjs";
+export type { Outcome, OutcomeActions } from "./run.mjs";
+export { Draft, Prepared, Transaction } from "./transaction.mjs";
+export type { SyncOptions } from "../adaptor/run.mjs";
+export {
+  BigipError, CancelledError, Claim, ConflictError, DeadlineError, DeniedError, ExhaustedError, FixtureDevice,
+  InDoubtError, IntegrityError, InternalError, InvalidError, InvalidRangeError, Key, LostRaceError, MissingInputError,
+  NotFoundError, NotLoadedError, ObservedObject, PartialError, Pending, RefusedError, StaleError,
+  UnauthenticatedError, UnavailableError, UnknownBigipError, UnsupportedError, View, WaitTimeoutError, isBigipError,
+  isRetryable,
+} from "../adaptor/index.mjs";
+export type {
+  Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, Change, ConvergeOptions,
+  Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
+  FixtureAnswer, InPlaceOwner, IrreversibleStep, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
+  OperationRef, OrderedGroup, Preview, PreviewWarning, ReadyPreview, RelinquishOptions, RequestIdentity, RetryAdvice,
+  RunRef, RunState, RunStatus, Scalar, SourceDifference, SourceValue, StatisticObject, StatisticSample,
+  StatisticValue, Statistics, StoredPreview, TransactionOptions, Value, ValueRecord, ViewRecord,
+} from "../adaptor/index.mjs";
+export type {
+  BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
+  NetworkSettingsOf, ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
+} from "../baseline/index.mjs";
+export { SecretToken } from "../secret/index.mjs";
+export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
+export type {
+  ArchiveFormat, ArchiveOptions, ConnectedDriver, ConnectionKind, HttpsOptions, RestOptions, TmshOptions,
+} from "../transport/index.mjs";
+export { defineWorkload } from "../workload/index.mjs";
+export type {
+  Bridge, Component, Components, Dimension, DocumentHeader, DocumentValue, IappChange, Management, ObjectStatus, Placement,
+  WorkloadDocument, WorkloadDrafts,
+} from "../workload/index.mjs";

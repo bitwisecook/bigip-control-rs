@@ -127,12 +127,12 @@ public final class FileSystemSslCert extends TypedObject {
     }
 
     /**
-     * expiration-date.
+     * not-after.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public OptionalLong expirationDate() {
+    public OptionalLong notAfter() {
         return readInteger("expiration-date");
     }
 

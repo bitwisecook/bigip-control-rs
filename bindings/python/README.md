@@ -17,17 +17,23 @@ python -m unittest discover -s bindings/python/tests -t bindings/python
 ## Read a snapshot
 
 ```python
-from bigip_control import Adaptor, ArchiveDriver, Connection
-from bigip_control.model.objects import View
+from bigip_control import Adaptor, Connection
+from bigip_control.model import ltm
 
-device = Adaptor.open({"east": ArchiveDriver(Connection.file("east.ucs"))}).device("east")
-view = View.from_observations(device.load("ltm/virtual", follow=["default-pool"]))
-virtual = view.ltm.virtuals["/Common/checkout"]
-print(virtual.destination.ip, virtual.links.default_pool.path)
+# Open the archive as a device. Use Connection.https for a live device.
+device = Adaptor.open({"east": Connection.file("east.ucs")}).device("east")
+
+# Read the virtual servers with their default pools.
+view = device.load(ltm.Virtual, follow=["default_pool"])
+virtual = view.all(ltm.Virtual)["/Common/checkout"]
+
+# Each property has a Python type, and a link gives the linked object.
+print(virtual.destination.ip, virtual.default_pool.name)
 ```
 
 - An IPv4 or IPv6 host is a Python `ipaddress` object.
-- If the snapshot does not contain the configured default pool, the link has a `reason`.
+- If the snapshot does not contain the configured default pool, the property raises an
+  error. `virtual.links.default_pool` gives its name and the `reason`.
 - For an encrypted UCS, pass a `SecretToken` as `passphrase`, and a resolver in
   `Providers.secrets`.
 
@@ -40,15 +46,19 @@ print(virtual.destination.ip, virtual.links.default_pool.path)
 from bigip_control import Adaptor, Connection, Estate, RestDriver, Stage, pool
 from bigip_control.transport.fixture import FixtureDevice
 
+# Make two devices in memory. Each has a pool with one member.
 sites = {name: FixtureDevice.with_pool("/Common/checkout", [("/Common/web1:80", 1)])
          for name in ("east", "west")}
 estate = Estate(Adaptor.open(
     {name: RestDriver(Connection.exchange(site)) for name, site in sites.items()}))
 
+# Set the ratio of the member on both devices in one transaction.
 tx = estate.transaction("release-7", Stage("all", ["east", "west"]))
 tx.edit_each(lambda authority, device: device.set(
     pool("/Common/checkout"), ["members", "/Common/web1:80", "ratio"], 5))
 outcomes = tx.commit(timeout=30)
+
+# Read the ratio from one device, and then undo the change on that device.
 print(sites["west"].ratio("/Common/checkout", "/Common/web1:80"))
 outcomes["west"].revert()
 ```

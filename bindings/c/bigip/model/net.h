@@ -2903,7 +2903,7 @@ static inline bigip_got bigip_net_port_mirror_get_app_service(bigip_net_port_mir
 }
 /** interfaces. */
 static inline bigip_got bigip_net_port_mirror_get_interfaces(bigip_net_port_mirror object,
-                                                             bigip_links *value) {
+                                                             bigip_names *value) {
     return bigip_model_links(object.observation, "interfaces", value);
 }
 
@@ -3397,7 +3397,7 @@ static inline bigip_got bigip_net_route_domain_get_undefined(bigip_net_route_dom
 }
 /** vlans. */
 static inline bigip_got bigip_net_route_domain_get_vlans(bigip_net_route_domain object,
-                                                         bigip_links *value) {
+                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 
@@ -4670,7 +4670,7 @@ static inline bigip_got bigip_net_stp_get_priority(bigip_net_stp object, int64_t
     return bigip_model_integer(object.observation, "priority", value);
 }
 /** vlans. */
-static inline bigip_got bigip_net_stp_get_vlans(bigip_net_stp object, bigip_links *value) {
+static inline bigip_got bigip_net_stp_get_vlans(bigip_net_stp object, bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
 }
 
@@ -4846,7 +4846,7 @@ static inline bigip_got bigip_net_trunk_get_working_mbr_count(bigip_net_trunk ob
     return bigip_model_integer(object.observation, "working-mbr-count", value);
 }
 /** interfaces. */
-static inline bigip_got bigip_net_trunk_get_interfaces(bigip_net_trunk object, bigip_links *value) {
+static inline bigip_got bigip_net_trunk_get_interfaces(bigip_net_trunk object, bigip_names *value) {
     return bigip_model_links(object.observation, "interfaces", value);
 }
 
@@ -5978,7 +5978,7 @@ static inline bigip_got bigip_net_vlan_group_get_tm_partition(bigip_net_vlan_gro
 }
 /** members. */
 static inline bigip_got bigip_net_vlan_group_get_members(bigip_net_vlan_group object,
-                                                         bigip_links *value) {
+                                                         bigip_names *value) {
     return bigip_model_links(object.observation, "members", value);
 }
 

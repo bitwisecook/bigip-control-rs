@@ -532,17 +532,6 @@ public final class Virtual extends TypedObject {
     }
 
     /**
-     * null. The vendor table lists this label without defining a corresponding selector or
-     * behaviour. The device sets it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> null_() {
-        return readText("null");
-    }
-
-    /**
      * ip-intelligence-policy. Attached IP Intelligence policy.
      *
      * @return the value, or empty when it is not set or is null
@@ -698,22 +687,20 @@ public final class Virtual extends TypedObject {
     /**
      * policies.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
      */
-    public Optional<List<String>> policies() {
-        return readNames("policies");
+    public Map<String, VirtualPolicies> policies() {
+        return readParts(VirtualPolicies.KIND, VirtualPolicies::new);
     }
 
     /**
      * profiles. Profiles associated with the virtual. REST can return these as a subcollection
      * reference.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
      */
-    public Optional<String> profiles() {
-        return readText("profiles");
+    public Map<String, VirtualProfiles> profiles() {
+        return readParts(VirtualProfiles.KIND, VirtualProfiles::new);
     }
 
     /**

@@ -371,6 +371,7 @@ pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem
     }
     crate::codec::dns::drop_copies(&mut input);
     crate::codec::ssl::settle(&mut input, "/");
+    crate::codec::device_file(&mut input);
     let parts = reply.as_object().into_iter().flatten();
     let parts = parts.filter(|(key, _)| key.ends_with("Reference"));
     let parts = parts

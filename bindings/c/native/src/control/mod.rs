@@ -21,6 +21,7 @@ mod estate;
 mod fixture;
 mod generated;
 mod key;
+mod links;
 mod logout;
 mod preview;
 pub(crate) mod raw;

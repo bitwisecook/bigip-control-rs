@@ -82,7 +82,7 @@ public final class ArchiveDriver: Driver, @unchecked Sendable {
     /// - Parameters:
     ///   - format: The expected format. Nil infers it.
     ///   - passphrase: The passphrase of an encrypted UCS. The resolver of the providers gives its
-    ///     value for each read that needs it.
+    ///     value when the first read opens the file.
     public init(_ connection: Connection, format: ArchiveFormat? = nil, passphrase: SecretToken? = nil)
         throws(BigipError)
     {
