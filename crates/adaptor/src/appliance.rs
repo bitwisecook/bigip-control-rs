@@ -1571,8 +1571,45 @@ fn planned(
     crate::new_secrets::refuse_missing(&mut plan, baselines);
     let mut warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     warnings.extend(kept.warnings);
+    warnings.extend(protected_inputs(&plan.operations, baselines));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
+}
+
+/// A warning for the protected inputs of an iApp. The plan has only their token,
+/// because a driver gets the value immediately before the write. The template
+/// decides where a value goes, so the driver cannot refuse it either. An iApps LX
+/// template names its inputs, so one without a name of a secret has no warning.
+fn protected_inputs(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Option<Problem> {
+    use bigip_planner::{Change, iapps, iapps_lx};
+    operations.iter().find_map(|op| {
+        let Change::Secret(token) = &op.change else {
+            return None;
+        };
+        let engine = match op.target.kind.path().as_str() {
+            iapps::SERVICE => "iApp",
+            iapps_lx::KIND
+                if iapps_lx::may_have_secret_inputs(baselines, operations, &op.target) =>
+            {
+                "iApps LX"
+            }
+            _ => return None,
+        };
+        Some(
+            bigip_call::secret::problem(
+                "invalid_value",
+                format!(
+                    "the plan cannot read the inputs in {token}. If a secret input has a double \
+                     quote or a backslash, and the {engine} template puts it in a monitor, \
+                     BIG-IP can store a different value and report no error"
+                ),
+            )
+            .target(op.target.to_string()),
+        )
+    })
 }
 
 /// Refuses a change of a field that the device takes only at creation. REST

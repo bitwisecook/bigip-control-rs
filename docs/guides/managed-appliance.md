@@ -145,6 +145,25 @@ writer.transaction(&[change], Mode::Validate)?;
 - `Command::to_file` writes the output of a `show` to a file in `/shared` on the
   device. tmsh accepts it only for some components, such as `sys connection`.
 
+## Install and change an iApps LX block
+
+An iApps LX package runs its own code on the BIG-IP. A preview shows the change of
+the block, but not what the code does. For example, a template can have an input for
+a host, and the package can then connect to that host. Read the source of a package
+before you install it, and install only packages that you trust.
+
+A change of the inputs starts from a block in the state `BOUND` or `UNBOUND`. If the
+BIG-IP refuses what the package makes, the run is `refused` with
+`bigip.commit.failed`, and the block is in the state `ERROR`. An update is then
+refused with `bigip.preview.state`. To correct the block:
+
+1. Deactivate it.
+2. Update its inputs.
+3. Activate it.
+
+The library does not know which objects a block owns. Thus a direct change of such an
+object has no warning, and the next update of the block can replace the change.
+
 ## Find a run that an earlier build reported as refused
 
 Builds before `bigip-control-v1` could report a tmsh transaction as `refused`

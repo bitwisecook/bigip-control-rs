@@ -1479,7 +1479,7 @@ impl Device {
         let review = serde_json::json!(template).to_string();
         let mut tx = self.transaction(request_id);
         tx.set_owner(owner);
-        for edit in bigip_planner::iapps_lx::creation(key, review, inputs) {
+        for edit in bigip_planner::iapps_lx::creation(key, template.id.as_str(), review, inputs) {
             tx.push(edit);
         }
         tx.bind_intent();
