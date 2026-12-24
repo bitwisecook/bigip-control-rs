@@ -228,8 +228,9 @@ Ruby and Tcl 8.6 pass. Kotlin, Swift and Tcl 9 did not run there.
 
 ## LAB-28
 
-This is the last lab run. It uses the candidate
-`83e13517` from a clean clone, with the public capability records only. A private record or a local
+This is the last lab run. Steps 1 to 6 ran on `83e13517`. The candidate is now
+`e2c92f66`, which differs only in the package tools, so those results count for it.
+Each run uses a clean clone, with the public capability records only. A private record or a local
 patch makes the run invalid for this item.
 
 It needs lab1 and lab3 with LTM, ASM and APM, a test client and a test server.
