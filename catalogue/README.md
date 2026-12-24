@@ -33,6 +33,8 @@ change which routes are available and the shapes of the fields.
   the key columns that join a row to an object. For each statistic, it gives
   the sort, the unit, the merge rule and the name in each driver, with a scale
   where a driver gives another unit.
+- `statistics-lab.toml` has the same for the kinds whose REST rows a lab device
+  showed. `tools/collect-statistics.py` writes it.
 - `errors.toml` is the error part: the retry class of each native step, the
   class of each HTTP status, and each error code with its class, advice and
   message template. `tools/check-errors.py` checks it against the code.
