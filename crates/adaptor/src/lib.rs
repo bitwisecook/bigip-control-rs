@@ -602,6 +602,7 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             provenance(key, batch.epochs.get(key).copied()),
         );
         absent.presence = Presence::Absent;
+        absent.activation = batch.activations.get(key).cloned();
         out.push(absent);
     }
     for (key, problem) in &batch.joined.unread.names {
@@ -1428,6 +1429,7 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     // access profile.
     for key in &read.names {
         kinds.extend(cycle::reach(&key.kind));
+        kinds.extend(codec::firewall::reach(&key.kind));
         let mut root = key;
         while let Some(parent) = root.parent.as_deref() {
             root = parent;
