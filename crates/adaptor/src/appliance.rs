@@ -1175,6 +1175,12 @@ fn planned(
     let edits = crate::codec::node::with_parts(&edits, baselines);
     let edits = crate::codec::node::without_made(&edits, baselines);
     let mut plan = plan_with(baselines, &edits, Some(crate::schema()));
+    let kinds: BTreeSet<&Kind> = edits.iter().map(|edit| &edit.key().kind).collect();
+    let runtime = kinds
+        .into_iter()
+        .filter(|kind| crate::codec::is_runtime(kind));
+    plan.blockers
+        .extend(runtime.map(crate::codec::no_configuration));
     crate::codec::listener::leave_out(&mut plan);
     refuse_fixed(&mut plan);
     refuse_device_set(&mut plan);

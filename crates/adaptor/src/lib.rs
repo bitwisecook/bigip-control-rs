@@ -1244,11 +1244,7 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
             return Err(unknown(start.to_string()));
         }
         if codec::is_runtime(start) {
-            return Err(Problem::new(
-                Class::Unsupported,
-                "bigip.load.runtime",
-                format!("{start} has records of the running system, and no configuration"),
-            ));
+            return Err(codec::no_configuration(start));
         }
         for path in &read.follow {
             let mut at = start.clone();
