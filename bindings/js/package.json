@@ -30,6 +30,10 @@
       "types": "./adaptor/index.d.mts",
       "default": "./adaptor/index.mjs"
     },
+    "./workload": {
+      "types": "./workload/index.d.mts",
+      "default": "./workload/index.mjs"
+    },
     "./application": {
       "types": "./application/index.d.mts",
       "default": "./application/index.mjs"

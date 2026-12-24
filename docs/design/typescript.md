@@ -1,6 +1,6 @@
 # TypeScript binding
 
-This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. The `requirements` of a preview and [step 1](#order-of-work) exist in code.
+This page is part of the [design](workspace.md). The steward approved it for chunk 9 on 2026-12-24, with the changes that [Decisions](#decisions) lists. The `requirements` of a preview and steps 1 and 2 of the [order of work](#order-of-work) exist in code.
 
 [Layers](layers.md) · [Async calls](async-calls.md) · [Retries and errors](errors.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [The API of today](../../bindings/js/typescript.md)
 
@@ -312,7 +312,7 @@ The types of this design exist as a sketch with no code behind them. Both exampl
 The requirements in the C JSON come first, before the final release candidate of the rearchitecture. Every other step lands after that candidate, one at a time and each with its tests.
 
 1. `findRun` in the core and in C, `runForRequest`, the reason why a run ended, closed unions, the unions of preview and outcome, `kind` and `class`, and refusal of unknown options. This closes the cases that can send a change again. **Done.**
-2. `Draft` and `device.workloads`.
+2. `Draft` and `device.workloads`. **Done.**
 3. `device.baseline`.
 4. One family of errors for the raw calls, `bigip-control/protocol`, and the limits in milliseconds.
 5. `Key<K>`, `find`, and the fields and keywords from the generator.

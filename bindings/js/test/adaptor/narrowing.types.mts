@@ -6,7 +6,7 @@
 import {
   Connection, type Adaptor, type AnyBigipError, type Change, type Delivery, type Device, type LoadOptions,
   type Outcome, type Preview, type ReadyPreview, type RetryAdvice, type Run, type RunState, type Transaction,
-  type UnavailableError, isBigipError,
+  type Draft, type ObjectStatus, type UnavailableError, defineWorkload, isBigipError,
 } from "../../index.mjs";
 import type * as sync from "../../sync/index.mjs";
 
@@ -115,3 +115,39 @@ export async function reason(): Promise<string | null> {
     throw error;
   }
 }
+
+// Workloads
+const shop = defineWorkload({
+  version: 1, application: "shop", owner: "payments",
+  components: {
+    listener: { kind: "ltm/virtual", role: "edge", name: "/P/shop", uses: { "default-pool": "service" } },
+    service: { kind: "ltm/pool", role: "inside", name: "/P/shop_pool", spec: { "load-balancing-mode": "ratio-member" } },
+  },
+});
+declare const syncDevice: sync.Device, status: ObjectStatus;
+const draft: Draft = device.workloads.native(shop, { placement: { edge: "a", inside: "a" }, requestId: "a" });
+// @ts-expect-error A workload has no object edits.
+draft.set(device.key("ltm/pool", "/P/x"), "description", "x");
+// @ts-expect-error The placement has no authority for `inside`.
+device.workloads.native(shop, { placement: { edge: "a" }, requestId: "a" });
+// @ts-expect-error The document has no role `edgy`.
+device.workloads.native(shop, { placement: { edge: "a", inside: "a", edgy: "a" }, requestId: "a" });
+// @ts-expect-error The request ID is necessary.
+device.workloads.native(shop, { placement: { edge: "a", inside: "a" } });
+device.workloads.native("version: 1", { placement: { any: "a" }, requestId: "a" });
+syncDevice.workloads.native(shop, { placement: { edge: "a", inside: "a" }, requestId: "a" }) satisfies sync.Draft;
+syncDevice.workloads.status(shop, { placement: { edge: "a", inside: "a" } }) satisfies readonly ObjectStatus[];
+if (status.state === "unknown") status.noStatus satisfies "unsupported" | "denied" | "not-reported" | "other";
+else status.noStatus satisfies null;
+tx satisfies Draft;
+// @ts-expect-error The stored form does not say which kind of draft it was.
+device.restore("{}") satisfies Transaction;
+
+defineWorkload({
+  version: 1, application: "shop", owner: "payments",
+  components: {
+    // @ts-expect-error No component has the name `servce`.
+    listener: { kind: "ltm/virtual", role: "edge", uses: { "default-pool": "servce" } },
+    service: { kind: "ltm/pool" },
+  },
+});

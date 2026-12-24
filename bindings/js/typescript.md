@@ -97,6 +97,24 @@ function advice(error: AnyBigipError): string {
 `tx.findRun()` and `adaptor.runForRequest(id)` give `Promise<Run | null>`. The
 Node.js guide shows how to [continue after a crash](README.md#continue-after-a-crash).
 
+`device.workloads` gives a `Draft`, and `Transaction` extends it with the edits.
+`defineWorkload` infers the roles of a document. The compiler then refuses a
+placement without one of them, and a link to a component that is not there:
+
+```typescript
+const shop = defineWorkload({
+  version: 1, application: "shop", owner: "payments",
+  components: {
+    listener: { kind: "ltm/virtual", role: "edge", name: "/Common/shop", uses: { "default-pool": "service" } },
+    service: { kind: "ltm/pool", role: "edge", name: "/Common/shop_pool" },
+  },
+});
+const draft: Draft = device.workloads.native(shop, { placement: { edge: "east-a" }, requestId: "change-2" });
+```
+
+`ObjectStatus` is a union on `state`. Only `"unknown"` has a `noStatus` that is
+not null. The Node.js guide shows how to [deploy a workload](README.md#deploy-a-workload).
+
 The sync entry is `bigip-control/sync`, with the declarations in
 [sync/index.d.mts](sync/index.d.mts). Its types accept only a sync driver and a
 sync resolver, so an `async` function does not compile. `using` closes an
@@ -307,7 +325,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 
 `Declaration.plan` opens no connection. For the plan that goes back,
 exchange the two declarations.
-Draft changes with `device.declaredWorkload(document, { owner, requestId })`.
+Draft changes with `device.workloads.declared(document, { owner, requestId })`.
 Use a durable journal, load the baseline and review the preview before committing.
 Inspect the outcome and its run after the commit.
 

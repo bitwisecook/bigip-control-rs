@@ -75,69 +75,27 @@ export class Prepared {
   }
 }
 
-/** A transaction: a draft bound to a device and its journal. An edit does no I/O. */
-export class Transaction {
+/**
+ * A change that the journal can hold: the edits of a `Transaction`, or a workload. `device.transaction`,
+ * `device.restore` and the methods of `device.workloads` give it. `await using` discards a draft without a submit.
+ */
+export class Draft {
   #handle;
-  #device;
   #sync;
   #closed = false;
 
-  constructor(token, [handle, requestId], device, sync) {
-    if (token !== keyBrand) throw new TypeError("use device.transaction() or device.restore(stored)");
+  constructor(token, [handle, requestId], sync) {
+    if (token !== keyBrand) throw new TypeError("use device.transaction(), device.restore(stored) or device.workloads");
     this.#handle = handle;
-    this.#device = device;
     this.#sync = sync;
     /** The request ID. A second submit with it finds the same run. @readonly */
     this.requestId = requestId;
-  }
-
-  #edit(name, key, ...rest) {
-    unwrap(native()[name](this.#handle, this.#device, keyTexts(keyOf(key)), ...rest));
   }
 
   /** The run, from admission or from `findRun`, or null before it. No I/O. */
   get run() {
     const raw = native().txRun(this.#handle);
     return raw === null ? null : new Run(keyBrand, raw, this.#sync);
-  }
-
-  /** Sets a field, such as `["members", "/Common/web1:80", "ratio"]`. Null is not a value: use `clear`. */
-  set(key, fieldPath, value) { this.#edit("txSet", key, path(fieldPath), plain(value)); }
-  /** Gives a field back its default. */
-  clear(key, fieldPath) { this.#edit("txClear", key, path(fieldPath)); }
-  /** A value that another resource gives later. Qualify refuses until a later edit gives it. */
-  pending(key, fieldPath, source) { this.#edit("txPending", key, path(fieldPath), String(source)); }
-
-  /** Creates an object with these fields. */
-  add(key, fields) {
-    this.#edit("txAdd", key, Object.entries(fields).map(([name, value]) => [name, plain(value), null]));
-  }
-
-  /** Deletes an object. */
-  delete(key) { this.#edit("txDelete", key); }
-
-  /**
-   * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into effect: `copy` or
-   * `in-place`. With `in-place` the store and the apply run before the switch, and `preview().inPlace` lists the
-   * owner. No I/O.
-   */
-  activation(key, mode) { this.#edit("txActivation", key, String(mode)); }
-
-  /**
-   * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
-   * that is not managed does not change. Without `managed`, the fields given are managed.
-   */
-  converge(key, desired, options) {
-    const { managed } = optionsOf(options, ["managed"]);
-    const fields = Object.entries(desired).map(([name, value]) => value instanceof Pending
-      ? [name, null, value.source] : [name, plain(value), null]);
-    this.#edit("txConverge", key, fields, managed === undefined || managed === null ? null : path(managed));
-  }
-
-  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
-  secret(key, fieldPath, token) {
-    if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
-    this.#edit("txSecret", key, path(fieldPath), token.secret, token.source, token.version);
   }
 
   /** The stored form of the preview, with no secret. `device.restore(stored)` gives the transaction again. */
@@ -220,7 +178,63 @@ export class Transaction {
   }
 }
 
-Transaction.prototype[asyncDispose] = function () { return Promise.resolve(this.close()); };
-Transaction.prototype[dispose] = function () { this.close(); };
+Draft.prototype[asyncDispose] = function () { return Promise.resolve(this.close()); };
+Draft.prototype[dispose] = function () { this.close(); };
+
+/** A draft of edits to objects. An edit does no I/O. */
+export class Transaction extends Draft {
+  #handle;
+  #device;
+
+  constructor(token, raw, device, sync) {
+    super(token, raw, sync);
+    this.#handle = raw[0];
+    this.#device = device;
+  }
+
+  #edit(name, key, ...rest) {
+    unwrap(native()[name](this.#handle, this.#device, keyTexts(keyOf(key)), ...rest));
+  }
+
+  /** Sets a field, such as `["members", "/Common/web1:80", "ratio"]`. Null is not a value: use `clear`. */
+  set(key, fieldPath, value) { this.#edit("txSet", key, path(fieldPath), plain(value)); }
+  /** Gives a field back its default. */
+  clear(key, fieldPath) { this.#edit("txClear", key, path(fieldPath)); }
+  /** A value that another resource gives later. Qualify refuses until a later edit gives it. */
+  pending(key, fieldPath, source) { this.#edit("txPending", key, path(fieldPath), String(source)); }
+
+  /** Creates an object with these fields. */
+  add(key, fields) {
+    this.#edit("txAdd", key, Object.entries(fields).map(([name, value]) => [name, plain(value), null]));
+  }
+
+  /** Deletes an object. */
+  delete(key) { this.#edit("txDelete", key); }
+
+  /**
+   * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into effect: `copy` or
+   * `in-place`. With `in-place` the store and the apply run before the switch, and `preview().inPlace` lists the
+   * owner. No I/O.
+   */
+  activation(key, mode) { this.#edit("txActivation", key, String(mode)); }
+
+  /**
+   * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
+   * that is not managed does not change. Without `managed`, the fields given are managed.
+   */
+  converge(key, desired, options) {
+    const { managed } = optionsOf(options, ["managed"]);
+    const fields = Object.entries(desired).map(([name, value]) => value instanceof Pending
+      ? [name, null, value.source] : [name, plain(value), null]);
+    this.#edit("txConverge", key, fields, managed === undefined || managed === null ? null : path(managed));
+  }
+
+  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
+  secret(key, fieldPath, token) {
+    if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
+    this.#edit("txSecret", key, path(fieldPath), token.secret, token.source, token.version);
+  }
+}
+
 Prepared.prototype[asyncDispose] = function () { return Promise.resolve(this.close()); };
 Prepared.prototype[dispose] = function () { this.close(); };
