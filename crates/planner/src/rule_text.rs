@@ -94,7 +94,9 @@ pub fn shows(kind: &Kind, field: &str, state: &FieldState, want: &Value) -> bool
             *state == FieldState::Unset && text.trim().is_empty()
         }
         (None, Value::Text(word)) => {
-            &**word == "none" && *state == FieldState::Unset && takes_none(kind, field)
+            &**word == "none"
+                && *state == FieldState::Unset
+                && (takes_none(kind, field) || crate::parents::takes_none(kind, field))
         }
         _ => false,
     }
