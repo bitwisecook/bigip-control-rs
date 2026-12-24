@@ -1058,6 +1058,53 @@ impl Device {
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 
+    /// Renders a template of FAST on the device.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::fast_render`].
+    #[cfg(feature = "document-types")]
+    pub async fn fast_render(
+        &self,
+        call: &Call,
+        request: &crate::application::fast::deployment::RenderRequest,
+    ) -> Result<crate::application::fast::deployment::Rendered, Error> {
+        let (device, call, request) = (self.0.clone(), call.clone(), request.clone());
+        pool::run(move || device.fast_render(&call, &request)).await
+    }
+
+    /// Plans the deployment of an application that FAST rendered. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::fast_workload`].
+    #[cfg(feature = "document-types")]
+    pub fn fast_workload(
+        &self,
+        rendered: &crate::application::fast::deployment::Rendered,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .fast_workload(rendered, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Plans the removal of one application of FAST. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::fast_retirement`].
+    #[cfg(feature = "document-types")]
+    pub fn fast_retirement(
+        &self,
+        tenant: &str,
+        application: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .fast_retirement(tenant, application, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
     /// Makes a checked transaction from a native workload bound to this device.
     ///
     /// # Errors

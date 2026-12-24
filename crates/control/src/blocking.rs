@@ -1998,6 +1998,71 @@ impl Device {
         )
     }
 
+    /// Renders a template of FAST on the device. FAST makes no application, and
+    /// gets a marker in place of each secret.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without FAST or without a route for writes, and
+    /// for a parameter with an address from an IPAM provider. `invalid` if the
+    /// template puts a secret in an open place, or the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    pub fn fast_render(
+        &self,
+        call: &Call,
+        request: &crate::application::fast::deployment::RenderRequest,
+    ) -> Result<crate::application::fast::deployment::Rendered, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.render_fast(call, request)?)
+    }
+
+    /// Plans the deployment of an application that FAST rendered. AS3 deploys it
+    /// with the other applications of the tenant. No I/O.
+    ///
+    /// Call [`Transaction::compare`] before the preview, as for
+    /// [`Self::as3_workload`]. The owner gets the whole partition of the tenant.
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given.
+    #[cfg(feature = "document-types")]
+    pub fn fast_workload(
+        &self,
+        rendered: &crate::application::fast::deployment::Rendered,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        let action = bigip_planner::as3::Action::Application {
+            name: rendered.application().to_owned(),
+            declaration: Some(rendered.declaration().clone()),
+        };
+        self.as3_request(rendered.tenant(), action, owner, request_id)
+    }
+
+    /// Plans the removal of one application of FAST. The other applications of
+    /// the tenant stay. No I/O. Call [`Transaction::compare`] before the preview.
+    ///
+    /// The last application of a tenant goes with [`Self::as3_retirement`].
+    ///
+    /// # Errors
+    /// `invalid` if no owner is given, or for a name that is not one of a tenant
+    /// or of an application.
+    #[cfg(feature = "document-types")]
+    pub fn fast_retirement(
+        &self,
+        tenant: &str,
+        application: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if application.is_empty() || application.contains('/') {
+            return Err(invalid_tenant(tenant, "the application needs a name").into());
+        }
+        let action = bigip_planner::as3::Action::Application {
+            name: application.to_owned(),
+            declaration: None,
+        };
+        self.as3_request(tenant, action, owner, request_id)
+    }
+
     #[cfg(feature = "document-types")]
     fn as3_request(
         &self,

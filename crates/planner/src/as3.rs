@@ -117,6 +117,54 @@ pub struct Stored {
     /// The stored declaration. `None` if AS3 does not know the tenant, or if
     /// the declaration has a secret.
     pub declaration: Option<Json>,
+    /// Each application of a stored declaration that has a secret.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub applications: BTreeMap<String, StoredApplication>,
+}
+
+/// One application of a stored declaration.
+#[derive(Clone, Debug, Default, Eq, PartialEq, Deserialize, Serialize)]
+pub struct StoredApplication {
+    /// Whether FAST made it.
+    pub of_fast: bool,
+    /// A declaration with only this application. `None` if it has a secret.
+    pub declaration: Option<Json>,
+}
+
+impl Stored {
+    /// The applications of the tenant, by name.
+    #[must_use]
+    pub fn applications(&self, tenant: &str) -> BTreeMap<String, StoredApplication> {
+        match &self.declaration {
+            Some(declaration) => applications(tenant, declaration, |_| false),
+            None => self.applications.clone(),
+        }
+    }
+}
+
+/// The applications of a stored declaration. `has_secret` gets a declaration
+/// with only one of them.
+#[must_use]
+pub fn applications(
+    tenant: &str,
+    declaration: &Json,
+    has_secret: impl Fn(&Json) -> bool,
+) -> BTreeMap<String, StoredApplication> {
+    let all = declaration[tenant].as_object().into_iter().flatten();
+    let all = all.filter(|(_, block)| block["class"] == "Application");
+    all.map(|(name, block)| {
+        let one = serde_json::json!({
+            "class": "ADC",
+            "schemaVersion": declaration["schemaVersion"],
+            tenant: {"class": "Tenant", name: block},
+        });
+        let stored = StoredApplication {
+            of_fast: block["constants"]["fast"].is_object(),
+            declaration: (!has_secret(&one)).then_some(one),
+        };
+        (name.clone(), stored)
+    })
+    .collect()
 }
 
 /// The result of the comparisons that a preview made on the device.
@@ -142,6 +190,14 @@ pub enum Action {
     Deploy(Json),
     /// Deploys a declaration that the device stored earlier.
     Restore(Json),
+    /// Puts one application of FAST in the tenant, or takes it out. The driver
+    /// sends the others as AS3 has them.
+    Application {
+        name: String,
+        /// A declaration with only this application, and a token in place of
+        /// each secret. `None` takes the application out.
+        declaration: Option<Json>,
+    },
     /// Removes the tenant with each object in its partition.
     Remove,
 }
@@ -170,9 +226,15 @@ impl Request {
     #[must_use]
     pub fn file_names(&self, key: &ObjectRef) -> files::FileNames {
         match (&self.action, tenant(key)) {
-            (Action::Deploy(one) | Action::Restore(one), Some(name)) => {
-                files::FileNames::of(name, one)
-            }
+            (
+                Action::Deploy(one)
+                | Action::Restore(one)
+                | Action::Application {
+                    declaration: Some(one),
+                    ..
+                },
+                Some(name),
+            ) => files::FileNames::of(name, one),
             _ => files::FileNames::default(),
         }
     }
@@ -202,7 +264,14 @@ pub fn of_operation(operation: &Operation) -> Option<Request> {
 /// What the request of an operation does with each object, for a preview.
 #[must_use]
 pub fn effects(operation: &Operation) -> Vec<String> {
-    let review = of_operation(operation).and_then(|request| request.review);
+    let request = of_operation(operation);
+    let others = request.as_ref().and_then(|request| match &request.action {
+        Action::Application { name, .. } => Some(format!(
+            "the request also has each other application of the tenant, as AS3 has it. This shows only {name}"
+        )),
+        _ => None,
+    });
+    let review = request.and_then(|request| request.review);
     let changes = review.into_iter().flat_map(|review| review.changes);
     let effect = |one: ObjectChange| {
         let what = match one.effect {
@@ -217,7 +286,7 @@ pub fn effects(operation: &Operation) -> Vec<String> {
         }
         text
     };
-    changes.map(effect).collect()
+    others.into_iter().chain(changes.map(effect)).collect()
 }
 
 /// The request of an edit.
@@ -298,6 +367,11 @@ impl Tenant<'_> {
                 ),
             ));
         }
+        if let Action::Application { name, declaration } = action
+            && let Some(refused) = self.not_ours(name, declaration.is_none(), found)
+        {
+            return Some(refused);
+        }
         let mut outside = review.changes.iter();
         let outside = outside.find(|one| !one.is_in(self.name) && !one.is_shared_node());
         outside.map(|one| {
@@ -312,9 +386,41 @@ impl Tenant<'_> {
         })
     }
 
+    /// Why FAST does not own an application, or why it cannot go alone.
+    fn not_ours(&self, name: &str, is_removal: bool, found: &Stored) -> Option<Plan> {
+        let all = found.applications(self.name);
+        let refused = |class, code, message| Some(self.blocked(class, code, message));
+        if found.partition && found.lock_key.is_none() {
+            return refused(
+                Class::Conflict,
+                "bigip.preview.state",
+                format!(
+                    "AS3 does not know the tenant of the partition /{}, so its other objects would go",
+                    self.name
+                ),
+            );
+        }
+        match all.get(name) {
+            Some(one) if !one.of_fast => refused(
+                Class::Conflict,
+                "bigip.ownership.other",
+                format!("FAST did not make the application {name} of {}", self.name),
+            ),
+            Some(_) if is_removal && all.len() == 1 => refused(
+                Class::Conflict,
+                "bigip.preview.state",
+                format!(
+                    "{name} is the last application of {}: retire the tenant",
+                    self.name
+                ),
+            ),
+            _ => None,
+        }
+    }
+
     /// The request that gives the earlier state back, and what it cannot give
     /// back.
-    fn inverse(&self, review: &Review, found: &Stored) -> (Change, Vec<Problem>) {
+    fn inverse(&self, action: &Action, review: &Review, found: &Stored) -> (Change, Vec<Problem>) {
         let name = self.name;
         let mut lost = Vec::new();
         let is_new = !found.partition && found.lock_key.is_none();
@@ -339,15 +445,27 @@ impl Tenant<'_> {
                 "the device differs from the stored declaration of {name}, so that declaration does not give the earlier state back: {}",
                 names(review.drift.iter().filter(drift))
             )));
-        } else if found.declaration.is_none() {
+        }
+        let back = match action {
+            Action::Application { name: one, .. } => {
+                let earlier = found.applications(name).remove(one);
+                let declaration = earlier.map(|earlier| earlier.declaration);
+                (declaration != Some(None)).then(|| Action::Application {
+                    name: one.clone(),
+                    declaration: declaration.flatten(),
+                })
+            }
+            _ => found.declaration.clone().map(Action::Restore),
+        };
+        if back.is_none() && lost.is_empty() {
             lost.push(self.irreversible(format!(
                 "the stored declaration of {name} has a secret, and this library does not keep it"
             )));
         }
-        match &found.declaration {
-            Some(declaration) if lost.is_empty() => {
+        match back {
+            Some(action) if lost.is_empty() => {
                 let request = Request {
-                    action: Action::Restore(declaration.clone()),
+                    action,
                     review: None,
                 };
                 (Change::Set(request.value()), lost)
@@ -399,7 +517,18 @@ fn plan_tenant(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], edi
         );
     };
     let is_removal = request.action == Action::Remove;
-    if is_removal && found == Stored::default() {
+    let is_absent = match &request.action {
+        Action::Remove => found == Stored::default(),
+        Action::Application {
+            name,
+            declaration: None,
+        } => {
+            let is_known = found.lock_key.is_some() || !found.partition;
+            is_known && !found.applications(tenant.name).contains_key(name)
+        }
+        _ => false,
+    };
+    if is_absent {
         return Plan::default();
     }
     let Some(review) = &request.review else {
@@ -415,7 +544,7 @@ fn plan_tenant(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], edi
     if !is_removal && review.changes.is_empty() {
         return Plan::default();
     }
-    let (inverse, irreversible) = tenant.inverse(review, &found);
+    let (inverse, irreversible) = tenant.inverse(&request.action, review, &found);
     Plan {
         operations: vec![Operation {
             target: key.clone(),
