@@ -2390,8 +2390,9 @@ impl<'a> Executor<'a> {
         Ok(record)
     }
 
-    /// Continues every run without a final state, and removes the fences of
-    /// the committed units of ended runs that no late commit can still use.
+    /// Continues every run without a final state, and removes what ended runs
+    /// left: their locks, also one whose request had no reply, and the fences of
+    /// the committed units that no late commit can still use.
     ///
     /// # Errors
     /// The problem of the store.
@@ -2410,10 +2411,8 @@ impl<'a> Executor<'a> {
                 self.keep(call, &run).map(Some)
             } else if !record.state.is_final() {
                 self.drive(call, &run).map(Some)
-            } else if record.draft_left == Some(DraftLeft::NotRemoved) {
-                self.remove_left_draft(call, &run)
             } else {
-                self.reap(call, &run, &record, late_commit)
+                self.clean_up(call, &run, &record, late_commit)
             };
             match result {
                 Ok(Some(record)) => out.push(record),
@@ -2425,6 +2424,27 @@ impl<'a> Executor<'a> {
             }
         }
         Ok(out)
+    }
+
+    /// Removes one kind of object that an ended run left on the device: a lock, a
+    /// draft or its fences.
+    fn clean_up(
+        &self,
+        call: &Call,
+        run: &RunRef,
+        record: &RunRecord,
+        late_commit: Duration,
+    ) -> Result<Option<RunRecord>, Problem> {
+        if record.has_open_locks()
+            && let Some(record) = self.release_left_locks(call, run, late_commit)?
+        {
+            return Ok(Some(record));
+        }
+        if record.draft_left == Some(DraftLeft::NotRemoved) {
+            self.remove_left_draft(call, run)
+        } else {
+            self.reap(call, run, record, late_commit)
+        }
     }
 
     /// Removes the fences of an ended run. Every attempt of the run is settled

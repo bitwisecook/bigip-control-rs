@@ -443,7 +443,8 @@ impl Adaptor {
     }
 
     /// Continues each run of the journal that has no final outcome, and
-    /// removes the fences of ended runs once no late commit can use them.
+    /// removes what ended runs left on the device: their locks, and their
+    /// fences once no late commit can use them.
     ///
     /// While the device still works on a commit, it can hold the read of its
     /// transaction for about 60 seconds, so this call can take a minute or more. If

@@ -846,11 +846,7 @@ impl PreparedEstate {
             let run = handle.run();
             let held = self.adaptor.with_executor(&run.authority, |e| {
                 let record = e.for_estate(Some(&self.record.id)).keep(call, &run.id)?;
-                Ok(record.state == RunState::Prepared
-                    && record
-                        .locks
-                        .iter()
-                        .all(|l| l.state == bigip_execution::LockState::Held))
+                Ok(record.state == RunState::Prepared && record.holds_each_lock())
             })?;
             if !held && lost.is_none() {
                 lost = Some(run.authority.clone());

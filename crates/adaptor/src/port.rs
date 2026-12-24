@@ -2245,6 +2245,23 @@ pub trait Transactions: Send + Sync {
         ))
     }
 
+    /// Who holds the lock of a key. `None` when the lock is free, or when its
+    /// group does not have the records of a lock.
+    ///
+    /// # Errors
+    /// As [`Self::lock`], or the problem of the read.
+    fn holder(
+        &self,
+        _call: &Call,
+        _key: &ObjectRef,
+    ) -> Result<Option<crate::lock::Holder>, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.lock.unsupported",
+            "this route has no locks",
+        ))
+    }
+
     /// The steps of [`Self::release_steps`], in the form of the codec that
     /// sends `unit`.
     ///

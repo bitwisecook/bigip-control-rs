@@ -121,6 +121,11 @@ after the change. Read the policy on each unit again after the synchronisation.
 its last unit committed. This includes a run that was refused or stopped after
 some of its units committed. Until then, a fence of the run stays on the device.
 
+A run can end while its request for a device lock has no reply. The lock can then
+still arrive on the device, where it refuses other runs with `bigip.lock.held`.
+`adaptor.recover()` gives such a lock up. Without it, another program takes the lock
+over 300 seconds after its expiry, if the clocks of the two programs agree.
+
 For a run that did not commit or is in doubt, the `cause` of `run.status()` and
 of each status that `adaptor.recover()` gives is the error that says why.
 
