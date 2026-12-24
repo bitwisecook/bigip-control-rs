@@ -27,6 +27,7 @@ change which routes are available and the shapes of the fields.
 - `lists.toml` names the fields that hold a list of words, such as the content
   types that a profile compresses.
 - `times.toml` names the fields that hold a point in time.
+- `accounts.toml` names the fields that say which account did something.
 - `statistics.toml` is the tmstat part. For each kind with statistics, it
   gives the rows: the REST route, the tmsh command and the tmctl table, with
   the key columns that join a row to an object. For each statistic, it gives

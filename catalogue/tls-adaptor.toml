@@ -155,7 +155,9 @@ order = 113
 
 [[kind.field]]
 name = "created-by"
-form = "text"
+form = "link"
+to = ["auth/user"]
+mention = true
 device = true
 rest = "createdBy"
 display = "Created by"
@@ -171,7 +173,9 @@ order = 115
 
 [[kind.field]]
 name = "updated-by"
-form = "text"
+form = "link"
+to = ["auth/user"]
+mention = true
 device = true
 rest = "updatedBy"
 display = "Changed by"
