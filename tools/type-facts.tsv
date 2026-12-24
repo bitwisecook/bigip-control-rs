@@ -2,6 +2,7 @@
 # They win over the syntax. `closed` gives all the words. `open` says that the words are not all the words. `default` is the value that the page states.
 # `reviewed` says that its owner compared a property of a reviewed kind with the page and the lab.
 # `device` says that only the device sets it, and `rest` gives the name in REST.
+# A word with a space is in quotation marks.
 property	form	kinds or words
 analytics/afm-sweeper/report#email-addresses	list	
 analytics/afm-sweeper/report#measures	open	avg-connections-age evicted-connections total-bytes-in total-bytes-out
@@ -60,11 +61,11 @@ analytics/application-security-network/scheduled-report#multi-leveled-report/vie
 analytics/application-security-network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-network/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/application-security/report#drilldown/entity	closed	application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code
-analytics/application-security/report#view-by	closed	application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code
 analytics/application-security/report#email-addresses	list	
 analytics/application-security/report#measures	open	requests occurrences
 analytics/application-security/report#order-by/measure	open	requests occurrences
 analytics/application-security/report#smtp-config-override	link	sys/smtp-server
+analytics/application-security/report#view-by	closed	application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code
 analytics/application-security/scheduled-report#app-service	link	sys/application/service
 analytics/application-security/scheduled-report#device-group	link	cm/device-group
 analytics/application-security/scheduled-report#email-addresses	list	

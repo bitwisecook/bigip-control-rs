@@ -260,3 +260,14 @@ def test_an_array_of_the_rest_tables_takes_the_form_of_its_entries() -> None:
     assert tool.changed("net/vlan#interfaces", known, parts) == parts
     assert tool.changed("ltm/policy#rules", known, parts) == {}
     assert tool.changed("net/vlan#interfaces", known, {"form": "text"}) == {}
+
+
+def test_a_word_with_a_space_needs_a_row(tmp_path: Path) -> None:
+    table = tmp_path / "type-facts.tsv"
+    table.write_text('property\tform\twords\nltm/thing#mode\topen\tfast "very slow"\n')
+    stated = tool.stated_facts(table, KINDS)["ltm/thing#mode"]
+    facts = {"form": "text", "keywords": ["fast", "very slow"]}
+    assert stated["keywords"] == facts["keywords"]
+    tool.check_words("ltm/thing#mode", facts, stated)
+    with pytest.raises(SystemExit, match="'very slow' has a space"):
+        tool.check_words("ltm/thing#mode", facts, {})
