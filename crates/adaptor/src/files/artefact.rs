@@ -63,7 +63,7 @@ pub enum Artefact {
 pub(super) const LIMIT: Duration = Duration::from_hours(1);
 
 /// The limit of one exchange while the device makes an artefact.
-const EXCHANGE: Duration = Duration::from_mins(10);
+pub(super) const EXCHANGE: Duration = Duration::from_mins(10);
 
 /// What an artefact operation does, before it runs.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -326,7 +326,8 @@ pub fn make(
         Ok(((), warnings))
     });
     let (mut made, ()) = made.map_err(|mut problem| {
-        if forbidden && problem.delivery == Delivery::Answered {
+        let text = problem.native.text.as_deref().unwrap_or_default();
+        if forbidden && problem.delivery == Delivery::Answered && export::is_about_export(text) {
             problem.message.push_str("; the db variable security.configexport of the device is false, and the SDK does not change it");
         }
         problem
