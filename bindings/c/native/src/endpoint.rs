@@ -57,7 +57,7 @@ impl Endpoint {
                 let (family, bytes) = ip_octets(ip.addr);
                 (ip.addr.to_string(), family, ip.route_domain, bytes)
             }
-            Address::Fqdn(name) => (name.to_string(), 0, None, [0; 16]),
+            name => (name.to_string(), 0, None, [0; 16]),
         };
         let route_domain = route_domain.map(|domain| domain.id).or(scoped_domain);
         let folder = folder
