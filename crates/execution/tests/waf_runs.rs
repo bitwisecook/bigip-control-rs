@@ -233,3 +233,41 @@ fn a_failed_task_without_a_readback_is_not_a_task_that_runs() {
     assert_eq!(code(&second.cause), "bigip.waf.bulk-failed");
     assert_eq!(bulk_posts(&device), 1, "the task went one time");
 }
+
+/// Without an error, the task gives no proof of what the service did.
+#[test]
+fn a_failed_task_without_an_error_is_settled_by_the_device() {
+    for is_gone in [false, true] {
+        let device = device();
+        let appliance = appliance(&device);
+        let call = Call::new();
+        let view = appliance.load(&call, &[policy()]).unwrap();
+        let edits = edits();
+        let preview = appliance
+            .qualify(&call, &appliance.preview(&view, &edits), &edits)
+            .unwrap();
+        let store = MemoryStore::default();
+        let executor = Executor::new(&store, &appliance);
+        let run = executor.admit("req-silent", &preview, &edits).unwrap();
+        device.fault("POST", "/mgmt/tm/asm/tasks/bulk", true);
+        let first = executor.drive(&call, &run).unwrap();
+        assert_eq!(first.state, RunState::InDoubt, "{first:?}");
+        {
+            let mut state = device.state();
+            for task in state.bulk_tasks.values_mut() {
+                task["status"] = json!("FAILURE");
+            }
+            if is_gone {
+                state.waf.by_id.clear();
+            }
+        }
+        let second = executor.drive(&call, &run).unwrap();
+        let expected = if is_gone {
+            RunState::InDoubt
+        } else {
+            RunState::Committed
+        };
+        assert_eq!(second.state, expected, "{second:?}");
+        assert_eq!(bulk_posts(&device), 1, "the task went one time");
+    }
+}

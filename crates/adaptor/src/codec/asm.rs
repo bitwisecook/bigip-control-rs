@@ -2105,7 +2105,8 @@ impl<X: HttpExchange> AsmCodec<X> {
     }
 
     /// The outcome of a bulk task that ended, or `None` while it runs. A
-    /// completed task is read back.
+    /// completed task is read back, and also a failed one without an error: the
+    /// service can have kept its change.
     fn settled(&self, call: &Call, unit: &Unit, attempt: &str, task: &Json) -> Option<Outcome> {
         match task["status"].as_str() {
             Some("COMPLETED") => Some(self.readback(call, unit, attempt)),
@@ -2117,7 +2118,7 @@ impl<X: HttpExchange> AsmCodec<X> {
                     .filter_map(Json::as_str)
                     .collect();
                 let undone = entities::is_undone(&unit.key.kind);
-                if !undone {
+                if !undone || errors.is_empty() {
                     match crate::port::verify(self, call, &with_values(unit), attempt) {
                         // The service kept the whole change.
                         done @ Outcome::Committed { .. } if is_exact(&done) => return Some(done),
@@ -2126,16 +2127,29 @@ impl<X: HttpExchange> AsmCodec<X> {
                         _ => {}
                     }
                 }
-                let message = match (errors.is_empty(), undone) {
-                    (false, _) => errors.join("; "),
-                    (true, true) => "the bulk task failed, and the service rolled it back".into(),
-                    (true, false) => "the bulk task failed".into(),
-                };
+                if errors.is_empty() {
+                    let cause = Problem::new(
+                        Class::Unavailable,
+                        "bigip.waf.bulk-unknown",
+                        "the bulk task failed without an error, and the device does not show the change",
+                    );
+                    return Some(Outcome::InDoubt {
+                        receipt: None,
+                        next_check: next_check(),
+                        cause: cause
+                            .target(unit.key.to_string())
+                            .delivered(Delivery::Answered),
+                    });
+                }
                 Some(Outcome::Refused {
                     step: None,
-                    problem: Problem::new(Class::Refused, "bigip.waf.bulk-failed", message)
-                        .target(unit.key.to_string())
-                        .delivered(Delivery::Answered),
+                    problem: Problem::new(
+                        Class::Refused,
+                        "bigip.waf.bulk-failed",
+                        errors.join("; "),
+                    )
+                    .target(unit.key.to_string())
+                    .delivered(Delivery::Answered),
                 })
             }
             _ => None,
@@ -2441,6 +2455,7 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
             }
         }
     }
+    input.parts.iter_mut().for_each(leave_omitted);
     let key = ObjectRef::new(kind, &name);
     let batch = Batch {
         inputs: vec![Native {
@@ -2457,6 +2472,27 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
         joined: crate::Joined::default(),
     };
     crate::assemble(authority, batch, &crate::Read::key(key))
+}
+
+/// Marks each field that the document does not give for a part, such as
+/// `is-referrer` of a URL. The live policy can have it at its default.
+fn leave_omitted(part: &mut bigip_object::Input) {
+    let Some(known) = crate::schema().get(&part.kind) else {
+        return;
+    };
+    let now = |name: &str| {
+        let text = part.words.get(name)?;
+        Some(known.get(name)?.form.read(text))
+    };
+    let missing = known.fields.iter().filter(|field| {
+        let name = &*field.name;
+        field.omitted.is_none()
+            && !part.words.contains_key(name)
+            && !part.lists.contains_key(name)
+            && waf::off(&part.kind, name, now, false).is_none()
+    });
+    let missing: Vec<_> = missing.map(|field| field.name.as_ref().into()).collect();
+    part.not_given.extend(missing);
 }
 
 /// The part kind of a policy with the route word.

@@ -98,8 +98,10 @@ BIG-IP makes a change of a WAF policy in a task. A run ends `InDoubt` with
 `bigip.waf.bulk-running` when the task did not end in 120 seconds, for example
 because another program also uses the WAF service. The change or the revert has
 not failed. Call `adaptor.recover()` later: it reads the same task again, and does
-not send the change again. A task that failed gives the state `refused` with
-`bigip.waf.bulk-failed`.
+not send the change again. A task that failed with an error gives the state `refused`
+with `bigip.waf.bulk-failed`. If BIG-IP gives no error, or no longer has the task, the
+run is `committed` only when the device shows the whole change. If not, it stays `InDoubt`
+with `bigip.waf.bulk-unknown`: read the policy, and then close the run.
 
 A revert gives a WAF signature its settings back. BIG-IP also counts the changes of
 a signature in its `revision`, and a revert is one more change.
