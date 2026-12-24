@@ -6557,6 +6557,750 @@ facts = { name = "exactMatch" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/community/list"
+facts = { form = "link", to = ["net/routing/community-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/community/list"
+facts = { name = "list" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/extcommunity"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/extcommunity"
+facts = { name = "extcommunity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/extcommunity/exact-match"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/extcommunity/exact-match"
+facts = { name = "exactMatch" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/extcommunity/list"
+facts = { form = "link", to = ["net/routing/extcommunity-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/extcommunity/list"
+facts = { name = "list" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4"
+facts = { name = "ipv4" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/address"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/address"
+facts = { name = "address" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/address/access-list"
+facts = { form = "link", to = ["net/routing/access-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/address/access-list"
+facts = { name = "accessList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/address/prefix-list"
+facts = { form = "link", to = ["net/routing/prefix-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/address/prefix-list"
+facts = { name = "prefixList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/next-hop"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/next-hop"
+facts = { name = "nextHop" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/next-hop/access-list"
+facts = { form = "link", to = ["net/routing/access-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/next-hop/access-list"
+facts = { name = "accessList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/next-hop/prefix-list"
+facts = { form = "link", to = ["net/routing/prefix-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/next-hop/prefix-list"
+facts = { name = "prefixList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/peer"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/peer"
+facts = { name = "peer" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/peer/access-list"
+facts = { form = "link", to = ["net/routing/access-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv4/peer/access-list"
+facts = { name = "accessList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6"
+facts = { name = "ipv6" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/address"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/address"
+facts = { name = "address" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/address/access-list"
+facts = { form = "link", to = ["net/routing/access-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/address/access-list"
+facts = { name = "accessList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/address/prefix-list"
+facts = { form = "link", to = ["net/routing/prefix-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/address/prefix-list"
+facts = { name = "prefixList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/next-hop"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/next-hop"
+facts = { name = "nextHop" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/next-hop/access-list"
+facts = { form = "link", to = ["net/routing/access-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/next-hop/access-list"
+facts = { name = "accessList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/next-hop/prefix-list"
+facts = { form = "link", to = ["net/routing/prefix-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/next-hop/prefix-list"
+facts = { name = "prefixList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/peer"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/peer"
+facts = { name = "peer" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/peer/access-list"
+facts = { form = "link", to = ["net/routing/access-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/ipv6/peer/access-list"
+facts = { name = "accessList" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/metric"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/metric"
+facts = { name = "metric" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/origin"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/origin"
+facts = { name = "origin" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/route-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/route-type"
+facts = { name = "routeType" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/tag"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#match/vlan"
+facts = { form = "link", to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#match/vlan"
+facts = { name = "vlan" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set"
+facts = { name = "set" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/aggregator"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/aggregator"
+facts = { name = "aggregator" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/aggregator/address"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/aggregator/address"
+facts = { name = "address" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/aggregator/as"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/aggregator/as"
+facts = { name = "as" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/as-path-prepend"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/as-path-prepend"
+facts = { name = "asPathPrepend" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/atomic-aggregate"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/atomic-aggregate"
+facts = { name = "atomicAggregate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/community"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/community"
+facts = { name = "community" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/community/additive"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/community/additive"
+facts = { name = "additive" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/community/exact-set"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/community/exact-set"
+facts = { name = "exactSet" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/community/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/community/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening"
+facts = { name = "dampening" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/reachability-half-life"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/reachability-half-life"
+facts = { name = "reachabilityHalfLife" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/reuse"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/reuse"
+facts = { name = "reuse" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/suppress"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/suppress"
+facts = { name = "suppress" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/suppress-max"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/suppress-max"
+facts = { name = "suppressMax" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/unreachability-half-life"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/dampening/unreachability-half-life"
+facts = { name = "unreachabilityHalfLife" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/extcommunity"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/extcommunity"
+facts = { name = "extcommunity" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/extcommunity/rt"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/extcommunity/rt"
+facts = { name = "rt" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/extcommunity/soo"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/extcommunity/soo"
+facts = { name = "soo" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/ip"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/ip"
+facts = { name = "ip" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/ip/next-hop"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/ip/next-hop"
+facts = { name = "nextHop" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/ip/next-hop/address"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/ip/next-hop/address"
+facts = { name = "address" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/ipv6"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/ipv6"
+facts = { name = "ipv6" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/ipv6/next-hop"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/ipv6/next-hop"
+facts = { name = "nextHop" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/ipv6/next-hop/address"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/ipv6/next-hop/address"
+facts = { name = "address" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/ipv6/next-hop/local"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/ipv6/next-hop/local"
+facts = { name = "local" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/level"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/level"
+facts = { name = "level" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/local-preference"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/local-preference"
+facts = { name = "localPreference" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/metric"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/metric"
+facts = { name = "metric" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/metric/type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/metric/type"
+facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/metric/value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/metric/value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/origin"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/origin"
+facts = { name = "origin" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/originator-id"
+facts = { form = "address" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/originator-id"
+facts = { name = "originatorId" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/tag"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/tag"
+facts = { name = "tag" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "net/routing/route-map/entries#set/weight"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/weight"
+facts = { name = "weight" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "net/self#address"
 facts = { form = "network" }

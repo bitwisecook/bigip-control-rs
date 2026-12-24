@@ -192,6 +192,18 @@ facts = { name = "units" }
 [[record]]
 part = "model"
 record = "field"
+id = "asm/advanced-settings#value"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "asm/advanced-settings#value"
+facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "asm/attack-types#description"
 facts = { form = "text" }
 

@@ -42,6 +42,7 @@ import json
 import re
 import tomllib
 from collections import Counter, defaultdict
+from collections.abc import Collection
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -296,8 +297,11 @@ def described(kind: str, path: str, option: Option, links: Links) -> dict:
     return facts
 
 
-def reference_facts(folder: str, links: Links) -> dict[str, dict]:
-    """The facts of each property, by `kind#path`."""
+def reference_facts(
+    folder: str, links: Links, members: Collection[str] = ()
+) -> dict[str, dict]:
+    """The facts of each property, by `kind#path`. A block that has members in the
+    catalogue stays a block, also if a kind has its name."""
     found: dict[str, dict] = {}
     kinds = links.kinds
 
@@ -307,7 +311,7 @@ def reference_facts(folder: str, links: Links) -> dict[str, dict]:
                 continue
             path = f"{above}{name}"
             part = f"{kind}/{name}"
-            if not above and part in kinds:
+            if not above and part in kinds and f"{kind}#{path}" not in members:
                 found[f"{kind}#{path}"] = {"form": "parts", "to": [part]}
                 walk(part, option.members, "")
                 continue
@@ -643,7 +647,7 @@ def main() -> None:
     told: dict[str, dict] = {}
     stated: dict[str, dict] = {}
     if arguments.reference:
-        told = names.apply(reference_facts(arguments.reference, links))
+        told = names.apply(reference_facts(arguments.reference, links, members))
         stated = names.apply(stated_facts(tools / "type-facts.tsv", kinds))
         for place, facts in stated.items():
             before = told.get(place, {})

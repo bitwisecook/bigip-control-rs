@@ -62,3 +62,31 @@ def test_the_folder_of_a_page_names_the_kind(tmp_path: Path) -> None:
     [(kind, address, options)] = reference.pages(tmp_path)
     assert (kind, address) == ("ltm/profile/client-ssl", "https://example.com/")
     assert options["mode"].words == ["enabled", "disabled"]
+
+
+def test_an_option_can_have_the_name_of_a_command() -> None:
+    syntax = """modify thing [name]
+    match {
+        community {
+            list [string]
+        }
+        metric [integer]
+    }
+list thing"""
+    match = reference.options_of(reference.tokens_of(reference.body_of(syntax)))["match"]
+    assert list(match.members) == ["community", "metric"]
+    assert list(match.members["community"].members) == ["list"]
+
+
+def test_a_list_that_the_page_leaves_open_ends_at_the_next_option() -> None:
+    syntax = """vector {
+    types [add | delete | replace-all-with] {
+        [ack |
+         syn]
+    types none
+    rate [integer]
+}
+}"""
+    vector = reference.options_of(reference.tokens_of(reference.closed_lists(syntax)))["vector"]
+    assert list(vector.members) == ["types", "rate"]
+    assert vector.members["types"].words == ["ack", "syn"]
