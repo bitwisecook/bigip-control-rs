@@ -1821,6 +1821,12 @@ facts = { class = "denied", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.view.part"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.waf.bulk-failed"
 facts = { class = "refused", advice = "never", template = "" }
 
