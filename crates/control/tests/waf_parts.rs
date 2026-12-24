@@ -392,7 +392,7 @@ fn writable(kind: &Kind) -> impl Iterator<Item = &'static Field> {
         .filter(|f| f.replace_only)
         .collect();
     let all = known(kind).iter();
-    all.filter(|f| !f.device && !matches!(f.form, Form::Parts(_)))
+    all.filter(|f| !f.device && !matches!(f.form, Form::Parts(_)) && f.form.block().is_none())
         .filter(move |f| !fixed.iter().any(|other| *other.name == *f.name))
 }
 

@@ -921,16 +921,19 @@ impl Planner<'_> {
         field: &str,
     ) -> Option<Problem> {
         let known = self.schema?.get(&object.kind)?.get(field)?;
-        known.unproven_write.then(|| {
-            blocker(
-                Class::Unsupported,
-                "bigip.preview.unproven-write",
-                format!(
-                    "{key} {path} can be read, but no lab result shows yet that BIG-IP keeps a change of it"
-                ),
-                key,
-            )
-        })
+        let why = if known.form.block().is_some() {
+            "has nested fields, which can be read but not changed yet"
+        } else if known.unproven_write {
+            "can be read, but no lab result shows yet that BIG-IP keeps a change of it"
+        } else {
+            return None;
+        };
+        Some(blocker(
+            Class::Unsupported,
+            "bigip.preview.unproven-write",
+            format!("{key} {path} {why}"),
+            key,
+        ))
     }
 
     /// The blocker for a field with no value in the baseline. `object` is the

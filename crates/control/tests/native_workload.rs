@@ -4040,7 +4040,7 @@ fn a_translation_in_its_native_form_is_refused_before_the_device_sees_it() {
             let says = |text: &str| blockers.iter().any(|b| b.message.contains(text));
             assert!(says("set snat to none"), "{blockers:?}");
             assert!(
-                says("has no field source-address-translation"),
+                says("source-address-translation has nested fields"),
                 "{blockers:?}"
             );
         }
