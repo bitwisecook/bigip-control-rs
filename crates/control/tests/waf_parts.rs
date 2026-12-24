@@ -505,6 +505,36 @@ fn a_policy_in_any_partition_is_there_with_each_order_of_the_drivers() -> Result
     Ok(())
 }
 
+/// tmsh does not give the parts of a policy, so it does not show that one is absent.
+#[test]
+fn a_part_that_tmsh_does_not_give_is_not_known() -> Result<(), Error> {
+    let device = older(POLICY);
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Drivers::from(tmsh(&device)))],
+        Providers::in_memory(),
+    )?;
+    for (kind, _) in parts() {
+        // The URL is on the device, and no other part is.
+        let part = policy().part(kind, "http:/a");
+        let blockers = |edit: &dyn Fn(&mut blocking::Transaction)| -> Result<_, Error> {
+            let mut tx = adaptor.device("east-a")?.transaction(None);
+            edit(&mut tx);
+            tx.load(&Call::new())?;
+            Ok(tx.check())
+        };
+        for found in [
+            blockers(&|tx| tx.delete(&part))?,
+            blockers(&|tx| tx.add(&part, []))?,
+            blockers(&|tx| tx.set(&policy(), &["urls", "http:/a", "is-allowed"], false.into()))?,
+        ] {
+            let codes: Vec<_> = found.iter().map(|problem| &*problem.code).collect();
+            assert_eq!(codes, ["bigip.preview.incomplete-baseline"], "{found:?}");
+            assert!(found[0].message.contains("read"), "{found:?}");
+        }
+    }
+    Ok(())
+}
+
 /// The first driver has answered, so a failure of the next leaves only the extra
 /// fields unread.
 #[test]
@@ -559,6 +589,18 @@ fn a_missing_kind_of_part_does_not_make_the_policy_absent() -> Result<(), Error>
         assert_eq!(found.presence, Presence::Present, "{route}");
         assert!(!found.fields["host-names"].is_read(), "{route}");
         assert!(found.fields["urls"].is_read(), "{route}");
+        device.clear_faults();
+
+        // An entry of the list that was not read is not known.
+        for _ in 0..2 {
+            device.fault_at("GET", "/wpid/host-names", Point::Reply(404, text));
+        }
+        let mut tx = east.transaction(None);
+        let kind = Kind::new("asm/policy/host-name");
+        tx.delete(&policy().part(kind, "shop.example"));
+        tx.load(&Call::new())?;
+        let codes: Vec<_> = tx.check().into_iter().map(|problem| problem.code).collect();
+        assert_eq!(codes, ["bigip.preview.incomplete-baseline"], "{route}");
         device.clear_faults();
         let view = east.load(&Call::new(), Read::key(policy()))?;
         let found = view.observation(&policy()).unwrap();

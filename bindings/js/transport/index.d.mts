@@ -38,7 +38,7 @@ export type ConnectionKind = "https" | "ssh" | "shellOverRest" | "asmShell" | "f
  */
 export interface HttpsOptions {
   /** False only for a lab. The connection then carries no secret. */
-  verifyTls?: boolean;
+  verifyTls?: boolean | undefined;
   /** The path of a PEM file. */
   caFile?: string | undefined;
   /** PEM text. */
@@ -109,11 +109,11 @@ export class TmuiDriver {
 /** The options of a `TmshDriver` over a connection. */
 export interface TmshOptions {
   /** The tmui driver of the same device, for the items that only the Configuration utility writes. */
-  tmui?: TmuiDriver | null;
+  tmui?: TmuiDriver | null | undefined;
   /** A carrier of the `/mgmt/tm/asm` routes, such as `Connection.asmShell(shell)`. */
-  asm?: Connection | null;
+  asm?: Connection | null | undefined;
   /** A shell of the same device, for ZoneRunner. */
-  shell?: Connection | null;
+  shell?: Connection | null | undefined;
 }
 
 /** Read-only driver of an archive (UCS, SCF or QKView) over a `Connection.file` or a `Connection.bytes`. */
@@ -123,7 +123,7 @@ export class ArchiveDriver {
    * @param options `format` is the expected format; without it, the driver infers the format. `passphrase` is the token
    * of an encrypted UCS: the resolver of the providers gives its value for each read that needs it.
    */
-  constructor(connection: Connection, options?: { format?: ArchiveFormat; passphrase?: SecretToken });
+  constructor(connection: Connection, options?: { format?: ArchiveFormat | undefined; passphrase?: SecretToken | undefined });
   readonly connection: Connection;
 }
 
@@ -144,7 +144,7 @@ export class ArchiveDriver {
  */
 export class RestDriver {
   #private;
-  constructor(connection: Connection, options?: { tmui?: TmuiDriver | null });
+  constructor(connection: Connection, options?: { tmui?: TmuiDriver | null | undefined });
   readonly connection: Connection;
   /** A catalogued route. The parameters are in the order of the template. Do not escape them. No I/O until a read. */
   route(template: string, ...parameters: string[]): Route;
@@ -183,7 +183,7 @@ export class TmshDriver {
    * @param options `limitSeconds` is the longest time for one change, and is 30 by default. Over iControl REST, a
    * request also has the limit of its connection. The resolver of the `providers` gives the value of each `SecretToken`.
    */
-  writer(options?: { limitSeconds?: number; providers?: Providers | null }): TmshWriter;
+  writer(options?: { limitSeconds?: number | undefined; providers?: Providers | null | undefined }): TmshWriter;
 }
 
 /** The tmctl statistics driver over a shell connection. */
@@ -247,7 +247,7 @@ export class Exchange {
    * @param options Give `verifiesTls: true` if `send` verifies the certificate of the appliance. The library sends a
    * secret only through an exchange that does, because another host could read it.
    */
-  constructor(send: RestSender, options?: { verifiesTls?: boolean });
+  constructor(send: RestSender, options?: { verifiesTls?: boolean | undefined });
   /** True if the function verifies the certificate of the appliance. Only then does the library send a secret through it. */
   readonly verifiesTls: boolean;
 }

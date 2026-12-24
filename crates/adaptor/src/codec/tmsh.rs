@@ -102,7 +102,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         for input in &mut read.inputs {
             crate::codec::listener::acme_challenge(input);
             text_parts(input, file.folder);
-            full_parent(input, file.folder);
+            full_objects(input, file.folder);
             full_persistence(input, file.folder);
             full_proxy(input, file.folder);
             crate::codec::listener::from_tmsh(input, file.folder);
@@ -159,20 +159,39 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     batch
 }
 
-/// Gives the parent of a profile or a monitor, and the strategy of an LTM policy, its
-/// full name. The catalogue has it as text for most kinds. In the root folder, tmsh
-/// leaves `/Common` out.
-fn full_parent(input: &mut Input, folder: &str) {
-    let field = if crate::codec::ltm_policy::is_policy(&input.kind) {
-        crate::codec::ltm_policy::STRATEGY
-    } else {
-        "defaults-from"
-    };
-    let Some(parent) = input.words.get_mut(field) else {
-        return;
-    };
-    if !matches!(&**parent, "" | "none") {
-        *parent = full_name(parent, folder).into();
+/// Whether the field has the name of an object, and the catalogue has it as text
+/// or not at all, such as the parent of a profile or a monitor. Lab runs on
+/// 21.1.0.4 show these without their first slash.
+fn is_name(kind: &Kind, field: &str) -> bool {
+    match kind.path().as_str() {
+        _ if crate::codec::ltm_policy::is_policy(kind) => {
+            field == crate::codec::ltm_policy::STRATEGY
+        }
+        _ if field == "defaults-from" => true,
+        "ltm/profile/server-ssl" => matches!(field, "ca-file" | "log-publisher"),
+        "ltm/virtual-address" => field == "traffic-group",
+        "net/self" => matches!(field, "traffic-group" | "vlan"),
+        "net/tunnels/tunnel" => field == "profile",
+        "apm/profile/access" => field.ends_with("-group"),
+        _ => false,
+    }
+}
+
+/// Gives each such name its folder. In the root folder, tmsh leaves `/Common` out.
+fn full_objects(input: &mut Input, folder: &str) {
+    let Input {
+        kind, words, lists, ..
+    } = input;
+    let lists = lists.iter_mut().filter_map(|(field, texts)| {
+        let [text] = texts.as_mut_slice() else {
+            return None;
+        };
+        Some((field, text))
+    });
+    for (field, text) in words.iter_mut().chain(lists) {
+        if !matches!(&**text, "" | "none") && !text.starts_with('{') && is_name(kind, field) {
+            *text = full_name(text, folder).into();
+        }
     }
 }
 
@@ -520,6 +539,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
                     batch.epochs.insert(key.clone(), self.epoch(call, key)?);
                 }
                 batch.absent.push(key.clone());
+            }
+            Err(problem) if is_no_kind(&key.kind, &problem) => {
+                let unread = &mut batch.joined.unread.names;
+                unread.insert(key.clone(), no_kind(&key.kind, problem));
             }
             Err(problem) => return Err(problem),
         }
@@ -951,6 +974,36 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         }))
     }
 
+    fn waf_sync_groups(
+        &self,
+        call: &Call,
+    ) -> Result<Option<std::collections::BTreeSet<String>>, Problem> {
+        let command = device_groups::GROUPS;
+        let listed = self.command(call, command, crate::steps::TMSH_READ.class)?;
+        device_groups::waf_sync(&listed).map(Some)
+    }
+
+    /// A list without `all-properties` has only these fields.
+    fn own_fields(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+    ) -> Result<Option<std::collections::BTreeSet<Box<str>>>, Problem> {
+        let name = quote(key.name.as_deref().unwrap_or_default());
+        let command = format!("cd / ; list {} {name}", key.kind.as_str());
+        let listed = self.command(call, &command, crate::steps::TMSH_READ.class)?;
+        let body = listed
+            .split_once('{')
+            .and_then(|(_, body)| body.rsplit_once('}'));
+        let settings = tmsh::settings(body.map_or("", |(body, _)| body));
+        let names = settings.iter().map(|setting| &*setting.key);
+        Ok(Some(crate::codec::catalogue_names(
+            &key.kind,
+            names,
+            |field| &field.tmsh,
+        )))
+    }
+
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         let reply = self.driver.run(
             call,
@@ -1059,10 +1112,14 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 None => vec![kind.clone()],
             };
             for one in kinds {
-                let listing = self
-                    .driver
-                    .list_all(call, one.as_str())
-                    .map_err(|problem| problem.operation("adaptor.load"))?;
+                let listing = match self.driver.list_all(call, one.as_str()) {
+                    Err(problem) if one == *kind && is_no_kind(kind, &problem) => {
+                        let unread = &mut batch.joined.unread.kinds;
+                        unread.insert(one, no_kind(kind, problem));
+                        continue;
+                    }
+                    listing => listing.map_err(|problem| problem.operation("adaptor.load"))?,
+                };
                 let plan = ReadPlan {
                     kinds: std::collections::BTreeSet::from([kind.clone()]),
                     ..ReadPlan::default()
@@ -2279,6 +2336,34 @@ pub fn check_merge(unit: &Unit) -> Result<(), Problem> {
     Ok(())
 }
 
+/// Whether tmsh does not take a word of the component itself, such as for a module
+/// that is not provisioned. That says nothing about an object.
+fn is_no_kind(kind: &Kind, problem: &Problem) -> bool {
+    problem.code == "bigip.tmsh.error"
+        && problem.class == Class::Refused
+        && problem.native.message_id.is_none()
+        && problem.native.text.as_deref().is_some_and(|text| {
+            text.contains("unexpected argument")
+                && text
+                    .split('"')
+                    .skip(1)
+                    .step_by(2)
+                    .any(|word| kind.as_str().split(' ').any(|part| part == word))
+        })
+}
+
+fn no_kind(kind: &Kind, reply: Problem) -> Problem {
+    Problem {
+        class: Class::Unsupported,
+        code: "bigip.tmsh.no-kind".into(),
+        message: format!(
+            "tmsh on this device does not have {}, because of its version, its modules or the role of the account",
+            kind.path()
+        ),
+        ..reply
+    }
+}
+
 /// True when the answer to an option without its value says that the value is
 /// missing. Any other text is a refusal: tmsh logs the value of an option
 /// that it does not take, so an unclear answer sends nothing.
@@ -3147,6 +3232,56 @@ mod write_tests {
         assert_eq!(&*input.parts[0].words["data"], r"a\d?");
     }
 
+    /// tmsh that answers each command with this error.
+    struct Refusing(&'static str);
+
+    impl TmshCarrier for Refusing {
+        fn run(&self, _: &Call, _: &TmshRequest) -> Result<bigip_transport::TmshReply, Problem> {
+            Ok(bigip_transport::TmshReply {
+                stderr: self.0.into(),
+                exit: Some(1),
+                ..Default::default()
+            })
+        }
+    }
+
+    #[test]
+    fn a_component_that_tmsh_does_not_take_leaves_the_object_unread() {
+        let key = ObjectRef::new("security/firewall/policy", "/P/fw");
+        let kind = ReadPlan {
+            kinds: std::collections::BTreeSet::from([key.kind.clone()]),
+            ..ReadPlan::default()
+        };
+        let one = ReadPlan {
+            names: vec![key.clone()],
+            last: true,
+            ..ReadPlan::default()
+        };
+        let read = |text, plan: &ReadPlan| TmshCodec::new(Refusing(text)).read(&Call::new(), plan);
+        for text in [
+            "Syntax Error: unexpected argument \"firewall\"",
+            "Syntax Error: \"policy\" unexpected argument",
+        ] {
+            let named = read(text, &one).unwrap();
+            assert!(named.absent.is_empty() && named.inputs.is_empty());
+            let listed = read(text, &kind).unwrap();
+            for problem in [
+                &named.joined.unread.names[&key],
+                &listed.joined.unread.kinds[&key.kind],
+            ] {
+                assert_eq!(problem.code, "bigip.tmsh.no-kind");
+                assert_eq!(problem.native.text.as_deref(), Some(text));
+            }
+        }
+        for text in [
+            "Syntax Error: unexpected argument \"/P/fw\"",
+            "01070822:3: Access Denied: \"policy\" unexpected argument",
+        ] {
+            assert_eq!(read(text, &one).err().unwrap().code, "bigip.tmsh.error");
+            assert_eq!(read(text, &kind).err().unwrap().code, "bigip.tmsh.error");
+        }
+    }
+
     type Store = fn(&str) -> Option<String>;
 
     /// tmsh that fails each merge, and then holds what `store` gives.
@@ -3172,12 +3307,17 @@ mod write_tests {
                 return self.failure.clone();
             }
             let found = rule.is_some();
+            let command = request.command.as_deref().unwrap_or_default();
+            let name = command
+                .split_whitespace()
+                .find(|word| word.starts_with("/P"));
             Ok(bigip_transport::TmshReply {
                 stdout: rule.clone().unwrap_or_default(),
                 stderr: if found {
                     String::new()
                 } else {
-                    "01020036:3: The requested iRule (/P/redirect) was not found.".into()
+                    let name = name.unwrap();
+                    format!("01020036:3: The requested object ({name}) was not found.")
                 },
                 exit: Some(i32::from(!found)),
             })

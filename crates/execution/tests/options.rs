@@ -146,6 +146,12 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
 
         let before = stored(&device, &key);
         let (units, blockers) = plan(codec, set(name, second));
+        // A merge has no fence, so the preview refuses it as the commit does.
+        if codec.name == "tmsh" && name == CODE {
+            assert_eq!(codes(&blockers), ["bigip.content.unfenced-merge"]);
+            device.state().gtm.get_mut(kind).unwrap().clear();
+            continue;
+        }
         assert_eq!(blockers, [], "{what}: change");
         send(codec, &units, "change");
         let after = stored(&device, &key);
@@ -201,6 +207,41 @@ fn no_monitor_on_a_node_is_set_and_given_back() {
     let (default, none): (Value, Value) = ("default".into(), "none".into());
     round("ltm/node", "monitor", &[default.clone(), none.clone()]);
     round("ltm/node", "monitor", &[none, default]);
+}
+
+#[test]
+fn a_cipher_group_is_made_changed_and_given_back_with_its_rules() {
+    let key = ObjectRef::new("ltm/cipher/group", "/P/group");
+    let rules = |names: &[&str]| Value::List(names.iter().map(|n| Value::from(*n)).collect());
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let what = codec.name;
+        let fields = [
+            ("allow", rules(&["/P/one", "/P/two"])),
+            ("exclude", rules(&["/P/three"])),
+        ];
+        let (units, blockers) = plan(codec, add(&key, &fields));
+        assert_eq!(blockers, [], "{what}");
+        send(codec, &units, "create");
+        let rules_of = || {
+            let group = stored(&device, &key);
+            [group["allow"].clone(), group["exclude"].clone()]
+        };
+        let made = rules_of();
+        for edit in [
+            set_in(&key, "allow", &rules(&["/P/three"])),
+            Edit::Delete { key: key.clone() },
+        ] {
+            let (units, blockers) = plan(codec, edit);
+            assert_eq!(blockers, [], "{what}");
+            assert!(!units.is_empty(), "{what}");
+            send(codec, &units, "change");
+            send(codec, &inverse(codec, &units, &key), "revert");
+            assert_eq!(rules_of(), made, "{what}");
+        }
+        let groups = &mut device.state().gtm;
+        groups.get_mut("ltm/cipher/group").unwrap().clear();
+    }
 }
 
 #[test]
@@ -759,6 +800,69 @@ fn an_own_certificate_in_the_fields_of_the_profile_has_no_way_back() {
         // An option of another sort leaves the certificates alone.
         let other = [set_in(&key, "alert-timeout", &"20".into())];
         assert_eq!(plan_all(codec, &key, &other).irreversible, [], "{what}");
+        let profiles = &mut device.state().gtm;
+        profiles.get_mut(&key.kind.path()).unwrap().clear();
+    }
+}
+
+#[test]
+fn a_new_entry_next_to_one_with_a_recorded_passphrase_has_a_way_back() {
+    let key = ObjectRef::new("ltm/profile/client-ssl", "/P/tls");
+    let entry = |name: &str| key.clone().part(Kind::new(ENTRY), name);
+    let recorded = |edit: Edit| match edit {
+        Edit::Secret {
+            key, path, token, ..
+        } => Edit::Secret {
+            key,
+            path,
+            recorded: Some(token.clone()),
+            token,
+        },
+        other => other,
+    };
+    let device = Device::with_pool("/P/checkout", &[]).verified();
+    for codec in &with_value(&device) {
+        let what = codec.name;
+        let first = [
+            add(&key, &[]),
+            add(&entry("rsa"), &pair("a")),
+            token(&entry("rsa"), "passphrase"),
+        ];
+        let first = plan_all(codec, &key, &first);
+        send(codec, first.units_for_execution(), "create");
+        let before = stored(&device, &key);
+
+        let known = recorded(token(&entry("rsa"), "passphrase"));
+        let alone = plan_all(codec, &key, std::slice::from_ref(&known));
+        assert_eq!(alone.units_for_execution().len(), 0, "{what}");
+
+        let edits = [
+            add(&entry("ec"), &pair("e")),
+            token(&entry("ec"), "passphrase"),
+            known.clone(),
+        ];
+        let added = plan_all(codec, &key, &edits);
+        assert_eq!(added.blockers, [], "{what}");
+        assert_eq!(added.irreversible, [], "{what}");
+        send(codec, added.units_for_execution(), "add");
+        let after = stored(&device, &key);
+        let entries = after["certKeyChain"].as_array().unwrap();
+        assert_eq!(entries.len(), 2, "{what}");
+        assert!(entries.iter().all(|e| e["passphrase"] == "$M$fixture"));
+
+        let operations = added.units_for_execution()[0].inverse();
+        assert!(
+            operations
+                .iter()
+                .all(|op| op.change != Change::Irreversible)
+        );
+        let baselines = read(codec, &key).into_values().collect();
+        let back = codec.writes.units(&ChangeSet {
+            operations,
+            baselines,
+        });
+        send(codec, &back.unwrap(), "revert");
+        assert_eq!(stored(&device, &key), before, "{what}");
         let profiles = &mut device.state().gtm;
         profiles.get_mut(&key.kind.path()).unwrap().clear();
     }

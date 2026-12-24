@@ -3,10 +3,19 @@
 
 // The errors of the adaptor: one taxonomy, with one class for each class of error.
 
-/** The classes of the taxonomy. A class that this version does not know stays as its text. */
+/** The classes of the taxonomy. `unknown` is a class that this version does not know. */
 export type ErrorClass =
   | "invalid" | "unsupported" | "missing-input" | "unauthenticated" | "denied" | "not-found" | "conflict" | "stale"
-  | "refused" | "unavailable" | "exhausted" | "deadline" | "cancelled" | "integrity" | "internal" | (string & {});
+  | "refused" | "unavailable" | "exhausted" | "deadline" | "cancelled" | "integrity" | "internal" | "unknown";
+
+/** The form of an error. Test it before `class`: an error in doubt keeps the class of its last try. */
+export type ErrorKind = "error" | "in-doubt" | "lost-race" | "partial";
+
+/** The advice for a new try. */
+export type RetryAdvice = "never" | "refresh" | "after-delay" | "inspect-attempt" | "operator-action";
+
+/** How far a request came. */
+export type Delivery = "not-sent" | "maybe-delivered" | "answered";
 
 /** The handle of a run in an error. `adaptor.run(ref.id)` finds the run from any process. */
 export interface RunRef {
@@ -40,7 +49,7 @@ export interface AttemptRecord {
   /** Milliseconds since 1970 when the try failed, or null. */
   readonly at: number | null;
   readonly class: ErrorClass;
-  readonly delivery: string;
+  readonly delivery: Delivery;
   readonly code: string;
 }
 
@@ -55,13 +64,13 @@ export class BigipError extends Error {
   /** The class of the taxonomy. A program handles a class, not a code. */
   readonly class: ErrorClass;
   /** `error`, `in-doubt`, `lost-race` or `partial`. */
-  readonly kind: string;
+  readonly kind: ErrorKind;
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
-  readonly retry: string;
+  readonly retry: RetryAdvice;
   /** The delay in seconds of the advice `after-delay`, or null. */
   readonly retryAfter: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
-  readonly delivery: string;
+  readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
   readonly operation: OperationRef | null;
   /** The object, the key and the field path, or null. */
@@ -87,13 +96,13 @@ export interface BigipErrorFields {
   /** The class of the taxonomy. A program handles a class, not a code. */
   readonly class: ErrorClass;
   /** `error`, `in-doubt`, `lost-race` or `partial`. */
-  readonly kind: string;
+  readonly kind: ErrorKind;
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
-  readonly retry: string;
+  readonly retry: RetryAdvice;
   /** The delay in seconds of the advice `after-delay`, or null. */
   readonly retryAfter: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
-  readonly delivery: string;
+  readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
   readonly operation: OperationRef | null;
   /** The object, the key and the field path, or null. */
@@ -120,15 +129,15 @@ export class InvalidError extends TypeError implements BigipErrorFields {
   /** A stable code with a namespace, such as `bigip.preview.changed`. */
   readonly code: string;
   /** The class of the taxonomy. A program handles a class, not a code. */
-  readonly class: ErrorClass;
+  readonly class: "invalid";
   /** `error`, `in-doubt`, `lost-race` or `partial`. */
-  readonly kind: string;
+  readonly kind: "error";
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
-  readonly retry: string;
+  readonly retry: RetryAdvice;
   /** The delay in seconds of the advice `after-delay`, or null. */
   readonly retryAfter: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
-  readonly delivery: string;
+  readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
   readonly operation: OperationRef | null;
   /** The object, the key and the field path, or null. */
@@ -151,15 +160,15 @@ export class InvalidRangeError extends RangeError implements BigipErrorFields {
   /** A stable code with a namespace, such as `bigip.preview.changed`. */
   readonly code: string;
   /** The class of the taxonomy. A program handles a class, not a code. */
-  readonly class: ErrorClass;
+  readonly class: "invalid";
   /** `error`, `in-doubt`, `lost-race` or `partial`. */
-  readonly kind: string;
+  readonly kind: "error";
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
-  readonly retry: string;
+  readonly retry: RetryAdvice;
   /** The delay in seconds of the advice `after-delay`, or null. */
   readonly retryAfter: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
-  readonly delivery: string;
+  readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
   readonly operation: OperationRef | null;
   /** The object, the key and the field path, or null. */
@@ -177,39 +186,78 @@ export class InvalidRangeError extends RangeError implements BigipErrorFields {
   retryable(): boolean;
 }
 /** The build, the driver, the carrier or the module cannot do this. */
-export class UnsupportedError extends BigipError {}
+export class UnsupportedError extends BigipError {
+  readonly kind: "error";
+  readonly class: "unsupported";
+}
 /** A secret, a file or a value is not available. */
-export class MissingInputError extends BigipError {}
+export class MissingInputError extends BigipError {
+  readonly kind: "error";
+  readonly class: "missing-input";
+}
 /** The device refused the credentials, also after one new login. */
-export class UnauthenticatedError extends BigipError {}
+export class UnauthenticatedError extends BigipError {
+  readonly kind: "error";
+  readonly class: "unauthenticated";
+}
 /** The role or the partition does not permit the operation. */
-export class DeniedError extends BigipError {}
+export class DeniedError extends BigipError {
+  readonly kind: "error";
+  readonly class: "denied";
+}
 /** The object, the file or the task does not exist. */
-export class NotFoundError extends BigipError {}
+export class NotFoundError extends BigipError {
+  readonly kind: "error";
+  readonly class: "not-found";
+}
 /** A property reached a link or a kind that the view did not load. */
-export class NotLoadedError extends BigipError {}
+export class NotLoadedError extends BigipError {
+  readonly kind: "error";
+  readonly class: "invalid";
+}
 /** The object exists, a lock is held, or a fence exists. */
-export class ConflictError extends BigipError {}
+export class ConflictError extends BigipError {
+  readonly kind: "error" | "lost-race";
+  readonly class: "conflict";
+}
 /** An attempt of a different run committed the same fence. */
 export class LostRaceError extends ConflictError {
+  readonly kind: "lost-race";
   /** The attempt that won. */
   readonly winner: string | null;
 }
 /** The baseline changed after the plan. Read again and plan again. */
-export class StaleError extends BigipError {}
+export class StaleError extends BigipError {
+  readonly kind: "error";
+  readonly class: "stale";
+}
 /** The device examined the change and refused it. */
 export class RefusedError extends BigipError {
+  readonly kind: "error";
+  readonly class: "refused";
   /** The native step that the device refused, or null. */
   readonly step: string | null;
 }
 /** The device or a service did not answer, after the retries. */
-export class UnavailableError extends BigipError {}
+export class UnavailableError extends BigipError {
+  readonly kind: "error";
+  readonly class: "unavailable";
+}
 /** A limit of the device or of the caller, after the retries. */
-export class ExhaustedError extends BigipError {}
+export class ExhaustedError extends BigipError {
+  readonly kind: "error";
+  readonly class: "exhausted";
+}
 /** A deadline of the run passed before an effect was possibly delivered. Its name is `TimeoutError`. */
-export class DeadlineError extends BigipError {}
+export class DeadlineError extends BigipError {
+  readonly kind: "error";
+  readonly class: "deadline";
+}
 /** The caller cancelled. After admission only the wait stopped, and `run` has the handle. Its name is `AbortError`. */
-export class CancelledError extends BigipError {}
+export class CancelledError extends BigipError {
+  readonly kind: "error";
+  readonly class: "cancelled";
+}
 /**
  * The limit of a sync wait passed. Only the wait stopped: a run that was admitted continues, and `run` has it. Its
  * name is `TimeoutError`.
@@ -217,18 +265,31 @@ export class CancelledError extends BigipError {}
 export class WaitTimeoutError extends CancelledError {}
 /** An effect was possibly applied. Keep `run.id`; `run.outcome()` later. Never send again. */
 export class InDoubtError extends BigipError {
+  readonly kind: "in-doubt";
   /** The run that holds the attempt. */
   readonly run: RunRef;
   /** An opaque reference to the attempt. */
   readonly attempt: string;
   /** The class, the delivery and the code of the last try. It never changes the type. */
-  readonly lastAttempt: { readonly class: ErrorClass; readonly delivery: string; readonly code: string } | null;
+  readonly lastAttempt: { readonly class: ErrorClass; readonly delivery: Delivery; readonly code: string } | null;
   retryable(): false;
 }
 /** A digest, a readback, an audit or an invariant does not agree. Stop and report. */
-export class IntegrityError extends BigipError {}
+export class IntegrityError extends BigipError {
+  readonly kind: "error";
+  readonly class: "integrity";
+}
 /** A fault in the library. */
-export class InternalError extends BigipError {}
+export class InternalError extends BigipError {
+  readonly kind: "error";
+  readonly class: "internal";
+}
+/** An error of a class that this version does not know. It is never retryable. */
+export class UnknownBigipError extends BigipError {
+  readonly kind: "error";
+  readonly class: "unknown";
+  retryable(): false;
+}
 /** Some items or participants failed and others succeeded. `errors` has each error. */
 export class PartialError extends AggregateError implements BigipErrorFields {
   private constructor();
@@ -237,13 +298,13 @@ export class PartialError extends AggregateError implements BigipErrorFields {
   /** The class of the taxonomy. A program handles a class, not a code. */
   readonly class: ErrorClass;
   /** `error`, `in-doubt`, `lost-race` or `partial`. */
-  readonly kind: string;
+  readonly kind: "partial";
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
-  readonly retry: string;
+  readonly retry: RetryAdvice;
   /** The delay in seconds of the advice `after-delay`, or null. */
   readonly retryAfter: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
-  readonly delivery: string;
+  readonly delivery: Delivery;
   /** The name of the operation and the IDs of the call and the attempt, or null. */
   readonly operation: OperationRef | null;
   /** The object, the key and the field path, or null. */
@@ -259,14 +320,21 @@ export class PartialError extends AggregateError implements BigipErrorFields {
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   /** Each item or participant with null for a success, or its error. */
-  readonly outcomes: ReadonlyArray<readonly [string, BigipError | null]>;
+  readonly outcomes: ReadonlyArray<readonly [string, AnyBigipError | null]>;
   retryable(): false;
 }
 
 /** True for every error of the library, also from another copy of the package. */
-export function isBigipError(value: unknown): value is BigipError | InvalidError | InvalidRangeError | PartialError;
+export function isBigipError(value: unknown): value is AnyBigipError;
 /**
  * The one retry question. False for anything that is not an error of the library, and for `InDoubtError` and
  * `PartialError`. A retry helper that walks the `cause` chain uses this function.
  */
 export function isRetryable(error: unknown): boolean;
+
+/** Every error of the library. Test `kind` first: an error in doubt keeps the `class` of its last try. */
+export type AnyBigipError =
+  | InDoubtError | PartialError | LostRaceError | (ConflictError & { readonly kind: "error" }) | InvalidError
+  | InvalidRangeError | NotLoadedError | UnsupportedError | MissingInputError | UnauthenticatedError | DeniedError
+  | NotFoundError | StaleError | RefusedError | UnavailableError | ExhaustedError | DeadlineError | CancelledError
+  | IntegrityError | InternalError | UnknownBigipError;

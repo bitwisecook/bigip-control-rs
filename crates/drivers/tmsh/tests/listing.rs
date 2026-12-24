@@ -224,3 +224,28 @@ impl TmshCarrier for Device {
         })
     }
 }
+
+#[test]
+fn one_object_of_a_component_that_takes_the_option_as_a_name_is_listed() {
+    let one = |script: Vec<(&'static str, Result<&'static str, &'static str>)>| {
+        let driver = TmshDriver::new(Script(Mutex::new(script)));
+        let text = driver.list(&Call::new(), "sys application template", "/Common/a");
+        assert!(driver.carrier().0.lock().unwrap().is_empty());
+        text
+    };
+    let with = "cd / ; list sys application template /Common/a all-properties";
+    let without = "cd / ; list sys application template /Common/a";
+    let option = Err("01020036:3: The requested application template \
+                      (/Common/all-properties) was not found.");
+    let there = "sys application template Common/a { }\n";
+    assert_eq!(
+        one(vec![(with, option), (without, Ok(there))]).unwrap(),
+        there
+    );
+    let gone = Err("01020036:3: The requested application template (/Common/a) was not found.");
+    for script in [vec![(with, option), (without, gone)], vec![(with, gone)]] {
+        assert_eq!(one(script).unwrap_err().class, Class::NotFound);
+    }
+    let other = Err("01020036:3: The requested application template (/Common/b) was not found.");
+    assert_eq!(one(vec![(with, other)]).unwrap_err().class, Class::Refused);
+}

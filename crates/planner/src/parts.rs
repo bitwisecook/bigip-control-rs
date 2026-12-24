@@ -7,7 +7,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Class, Problem};
-use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
+use bigip_object::{
+    FieldState, Form, Kind, ObjectRef, Observation, Presence, Schema, UnreadReason, Value,
+};
 
 use crate::{Change, Edit, Operation, Plan, blocker, root};
 
@@ -451,6 +453,33 @@ pub(crate) fn hidden<'k>(
     (text && !shown).then_some(field)
 }
 
+/// The blocker for an entry that the read does not show, when the read did not
+/// give the list of these entries. Then a missing entry is not an absent one.
+pub(crate) fn unlisted(owner: &Observation, schema: &Schema, key: &ObjectRef) -> Option<Problem> {
+    let mut fields = schema.get(&owner.key.kind)?.fields.iter();
+    let field =
+        fields.find(|field| matches!(&field.form, Form::Parts(kind) if *kind == key.kind))?;
+    let Some(FieldState::Unread(reason)) = owner.fields.get(&*field.name) else {
+        return None;
+    };
+    if owner.presence != Presence::Present || owner.parts.values().any(|part| part.key == *key) {
+        return None;
+    }
+    let why = match reason {
+        UnreadReason::Unsupported => "no driver of the read gives it".into(),
+        reason => reason.to_string(),
+    };
+    Some(blocker(
+        Class::Stale,
+        "bigip.preview.incomplete-baseline",
+        format!(
+            "the read did not prove if {key} is present or absent, because {} {} was not read: {why}",
+            owner.key, field.name
+        ),
+        key,
+    ))
+}
+
 /// The blocker for an entry of an object that is absent and that no edit
 /// makes.
 pub(crate) fn no_owner(key: &ObjectRef) -> Problem {
@@ -648,6 +677,20 @@ pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
         }
         _ => None,
     }
+}
+
+/// Whether the text is a name in `/Common` or in the partition of the object,
+/// without its first slash. tmsh shows names so, and does not find them in a
+/// create.
+pub(crate) fn is_short_name(key: &ObjectRef, text: &str) -> bool {
+    let name = root(key).name.as_deref();
+    let own = name.and_then(|name| name.strip_prefix('/')?.split_once('/'));
+    let Some((partition, rest)) = text.split_once('/') else {
+        return false;
+    };
+    !rest.is_empty()
+        && !rest.contains(char::is_whitespace)
+        && (partition == "Common" || own.is_some_and(|(own, _)| own == partition))
 }
 
 /// Whether the option of a profile has a list or a block. A create could need

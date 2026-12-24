@@ -711,6 +711,12 @@ facts = { class = "unsupported", advice = "never", template = "a copy of an acce
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.copy.kept"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.copy.shared"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -719,6 +725,18 @@ part = "errors"
 record = "code"
 id = "bigip.copy.superseded"
 facts = { class = "invalid", advice = "never", template = "traffic uses {copy} and not the original, so a change of {owner} has no effect on traffic: change the copy" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.sync-unread"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.synchronised"
+facts = { class = "unsupported", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1329,6 +1347,12 @@ facts = { class = "stale", advice = "never", template = "traffic no longer uses 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.revert.gone"
+facts = { class = "stale", advice = "operator-action", template = "the run made {entries}, and the device no longer shows it under this name: it was removed, or it stays on the device under another name" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.revert.irreversible"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -1511,6 +1535,12 @@ part = "errors"
 record = "code"
 id = "bigip.tmsh.error"
 facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmsh.no-kind"
+facts = { class = "unsupported", advice = "never", template = "tmsh does not have this kind of object, because of the version, the modules or the role of the account" }
 
 [[record]]
 part = "errors"

@@ -56,6 +56,7 @@ fn each_edit_comes_back_from_its_stored_form() {
             key: waf.clone(),
             mode: Activation::Copy,
         },
+        Edit::AsNamed { key: waf.clone() },
         Edit::SwitchBack {
             copy: ObjectRef::new("asm/policy", "/P/copy"),
             key: waf,

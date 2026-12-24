@@ -447,6 +447,20 @@ fn a_person_closes_a_stage_whose_undo_has_no_result() -> Result<(), Error> {
         );
         assert_eq!(lab.captions(), ["Begin", caption, "Start"], "{point:?}");
         assert_eq!(*lab.writes.lock().unwrap(), ["c", "b"]);
+
+        // An undo that stored the caption and did not apply it names the apply,
+        // and a new plan for the profile stops.
+        let stored = point == Point::AfterApply;
+        let message = &settled[0].cause.as_ref().unwrap().message;
+        let apply = format!("; not completed: apply apm profile access {PROFILE}");
+        assert_eq!(message.ends_with(&apply), stored, "{message}");
+        let mut tx = estate.adaptor().device("b")?.transaction(None);
+        let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+        tx.set(&item, &["caption"], Value::Text("Next".into()));
+        tx.load(&call)?;
+        let blockers = tx.check();
+        let pending = blockers.iter().any(|b| b.code == "bigip.cycle.pending");
+        assert_eq!(pending, stored, "{blockers:?}");
         assert_eq!(estate.status(&id)?, status);
     }
     Ok(())
@@ -528,5 +542,84 @@ fn an_abort_names_an_accepted_step_without_a_way_back_and_undoes_the_others() ->
     }
     let phases = phases(&estate, &id)?;
     assert_eq!(phases, [Phase::Reverted, Phase::Reverted, Phase::Aborted]);
+    Ok(())
+}
+
+fn waf_stage(estate: &Estate, policy: ReleasePolicy) -> Result<PreparedEstate, Error> {
+    let stage = Stage {
+        name: "all".into(),
+        devices: NAMES.map(String::from).into(),
+    };
+    let mut tx = estate.transaction("release", &stage);
+    tx.policy(policy);
+    tx.edit_each(|_, tx| {
+        let mode = Value::Text("transparent".into());
+        tx.set(
+            &ObjectRef::new("asm/policy", WAF),
+            &["enforcement-mode"],
+            mode,
+        );
+    })?;
+    tx.prepare(&Call::new())
+}
+
+/// The draft of the switch of `b` is gone, and the LTM policy has a new revision, as
+/// after each draft.
+fn without_draft(lab: &Lab) {
+    let mut state = lab.devices[1].state();
+    let before = state.ltm_policies.len();
+    state
+        .ltm_policies
+        .retain(|name, _| !name.contains("/Drafts/"));
+    assert!(state.ltm_policies.len() < before);
+    state.generation += 1;
+    let generation = json!(state.generation);
+    state.ltm_policies.get_mut("/P/lp").unwrap()["generation"] = generation;
+}
+
+#[test]
+fn a_second_try_plans_from_what_the_device_has_now() -> Result<(), Error> {
+    let (lab, estate) = lab(Event::Nothing)?;
+    let prepared = waf_stage(&estate, ReleasePolicy::Retry)?;
+    let id = prepared.id().to_owned();
+    without_draft(&lab);
+    prepared.commit(&Call::new())?;
+    assert_eq!(lab.on_first_waf(), [false; 3]);
+    assert_eq!(estate.status(&id)?.state, EstateState::Committed);
+    let note = noted(&estate, &id)?.unwrap();
+    assert!(note.ends_with("; the second try on b committed"), "{note}");
+    Ok(())
+}
+
+#[test]
+fn a_second_try_names_the_object_that_another_writer_changed() -> Result<(), Error> {
+    let (lab, estate) = lab(Event::Nothing)?;
+    let prepared = waf_stage(&estate, ReleasePolicy::Retry)?;
+    let id = prepared.id().to_owned();
+    without_draft(&lab);
+    lab.devices[1]
+        .state()
+        .ltm_policies
+        .get_mut("/P/lp")
+        .unwrap()["strategy"] = json!("/Common/all-match");
+    let error = prepared.commit(&Call::new()).unwrap_err();
+    assert!(matches!(error, Error::Partial(_)), "{error:?}");
+    assert_eq!(lab.on_first_waf(), [false, true, true]);
+    let note = noted(&estate, &id)?.unwrap();
+    let second = "; the second try on b stopped: bigip.preview.changed: \
+                  another writer changed ltm policy /P/lp after the review";
+    assert!(note.contains(second), "{note}");
+    Ok(())
+}
+
+/// The first try changed the access policy in place, so the second has only the rest.
+#[test]
+fn a_second_try_leaves_out_what_the_first_one_changed_in_place() -> Result<(), Error> {
+    let (lab, estate) = lab(Event::Nothing)?;
+    let prepared = prepare(&estate, ReleasePolicy::Retry)?;
+    without_draft(&lab);
+    prepared.commit(&Call::new())?;
+    assert_eq!(lab.on_first_waf(), [false; 3]);
+    assert_eq!(lab.captions(), ["Begin"; 3]);
     Ok(())
 }

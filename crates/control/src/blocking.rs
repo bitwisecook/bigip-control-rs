@@ -443,7 +443,7 @@ impl Adaptor {
     }
 
     /// Continues each run of the journal that has no final outcome, and
-    /// removes what committed runs left once no late commit can use it.
+    /// removes the fences of ended runs once no late commit can use them.
     ///
     /// # Errors
     /// The problem of the journal.
@@ -2471,7 +2471,8 @@ impl Transaction {
             } = edit
             {
                 *recorded = None;
-                let Some(owner) = baseline.and_then(|view| view.observation(key)) else {
+                let owner = bigip_planner::root(key);
+                let Some(owner) = baseline.and_then(|view| view.observation(owner)) else {
                     continue;
                 };
                 let (target, field) = match path.0.as_slice() {
@@ -2639,6 +2640,35 @@ impl Transaction {
         };
         self.run = Some(run.clone());
         Ok(run)
+    }
+
+    /// Finds the run that this request ID already has for the same change,
+    /// such as one of an earlier process, or none. It reads only the journal
+    /// and needs no baseline, so a program calls it before `load`. A found
+    /// run is then the run of this transaction.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.request.reused` if the run has another device,
+    /// owner or edits, or the problem of the journal.
+    pub fn find_run(&mut self) -> Result<Option<Run>, Error> {
+        if self.run.is_none() {
+            self.run = self
+                .device
+                .adaptor
+                .with_executor(&self.device.authority, |e| {
+                    Ok(e.for_owner(self.owner.as_deref()).find(
+                        &self.request_id,
+                        &self.edits,
+                        self.creation_claims.as_ref(),
+                    )?)
+                })?
+                .map(|id| Run {
+                    adaptor: self.device.adaptor.clone(),
+                    id,
+                    authority: self.device.authority.clone(),
+                });
+        }
+        Ok(self.run.clone())
     }
 
     /// Accepts the steps of the plan that have no inverse, such as a delete
@@ -2876,7 +2906,9 @@ pub struct RunStatus {
     /// The number of attempts.
     pub attempts: usize,
     /// Why the run did not commit or is in doubt. `None` for a commit and for
-    /// a run that has not ended.
+    /// a run that has not ended. A revert that committed, or that had nothing
+    /// to do, has `bigip.revert.gone` here when the device no longer shows an
+    /// object or an entry that the reverted run made. The message names each.
     pub cause: Option<Problem>,
 }
 
@@ -2884,7 +2916,7 @@ impl From<RunRecord> for RunStatus {
     fn from(record: RunRecord) -> Self {
         let cause = match record.state {
             RunState::Admitted | RunState::Prepared => None,
-            _ => problem_of(&record),
+            _ => problem_of(&record).or_else(|| bigip_execution::not_found(&record)),
         };
         let state = serde_json::to_value(record.state)
             .ok()
@@ -3079,6 +3111,13 @@ impl CommitOutcome {
     /// A new transaction that restores the values before the run, with its own
     /// request ID. A `Satisfied` run owns nothing, so it has no revert.
     ///
+    /// The status of the run of the revert has the cause `bigip.revert.gone` if
+    /// an object or an entry that this run made is no longer there under its
+    /// name. The revert puts back all the rest.
+    ///
+    /// A revert that ended and changed nothing, such as for a change of another
+    /// writer, can run again when its reason is gone.
+    ///
     /// # Errors
     /// `invalid` for a run that did not commit, or the error of the new
     /// commit.
@@ -3107,7 +3146,18 @@ impl CommitOutcome {
             )
             .into());
         }
-        self.inverse_draft()?.commit(call)
+        let store = self.run.adaptor.0.store.as_ref();
+        let (request, earlier) = bigip_execution::next_revert(store, &self.run.id.0)?;
+        let mut tx = self.inverse_draft()?;
+        tx.request_id = request;
+        tx.commit(call).map_err(|error| match earlier {
+            Some(run) if error.problem().code == "bigip.request.reused" => {
+                let mut problem = error.problem().clone();
+                problem.message = reverted_before(&run);
+                problem.into()
+            }
+            _ => error,
+        })
     }
 
     /// The owner of the units that a run committed before it ended without its
@@ -3189,6 +3239,18 @@ impl CommitOutcome {
                 }
             }
         }
+        // The earlier actions of a rule and the earlier profiles of a virtual
+        // server can name an original.
+        let users: std::collections::BTreeSet<_> = tx
+            .edits
+            .iter()
+            .map(|edit| bigip_planner::root(edit.key()))
+            .filter(|key| ["ltm/policy", "ltm/virtual"].contains(&&*key.kind.path()))
+            .cloned()
+            .collect();
+        for key in users {
+            tx.push(Edit::AsNamed { key });
+        }
         for (key, copy) in copies {
             tx.push(Edit::SwitchBack { key, copy });
         }
@@ -3215,6 +3277,28 @@ impl CommitOutcome {
             tx.bind_intent();
         }
         Ok(tx)
+    }
+}
+
+/// Why a run has no other revert, and what the program can do.
+fn reverted_before(run: &bigip_execution::RunRecord) -> String {
+    let id = &run.id;
+    match run.state {
+        RunState::Committed | RunState::Satisfied => {
+            format!("the run was reverted before, by {id}")
+        }
+        state if !state.is_final() => {
+            format!("an earlier revert, {id}, has no result yet: recover it first")
+        }
+        _ if run.done > 0 => {
+            let cause = run.cause.as_ref().map_or("", |(_, message)| message);
+            format!(
+                "an earlier revert, {id}, ended before it was complete ({cause}): finish what is not completed, then change back the rest with a new transaction"
+            )
+        }
+        _ => format!(
+            "an earlier revert, {id}, was refused by the device, and a part of it can have an effect: change back the rest with a new transaction"
+        ),
     }
 }
 
@@ -3595,6 +3679,27 @@ mod tests {
     use std::time::{Duration, Instant};
 
     use super::*;
+
+    #[test]
+    fn a_revert_that_ended_partway_says_what_is_left() {
+        let mut run: bigip_execution::RunRecord = serde_json::from_value(serde_json::json!({
+            "id": "r1", "request_id": "revert-r0", "authority": "a", "digest": "",
+            "edits": [], "units": [], "attempts": [], "state": "refused",
+            "cause": null, "winner": null, "committed_at": null, "released": false,
+        }))
+        .unwrap();
+        assert!(reverted_before(&run).contains("r1, was refused by the device"));
+
+        let cause =
+            "after 1 of 2 units committed: lost; not completed: apply apm profile access /P/a";
+        run.done = 1;
+        run.cause = Some(("bigip.commit.lost".into(), cause.into()));
+        for state in [RunState::Refused, RunState::NotCommitted] {
+            run.state = state;
+            let text = reverted_before(&run);
+            assert!(text.contains(cause) && !text.contains("refused"), "{text}");
+        }
+    }
 
     #[test]
     fn a_stop_before_the_wait_ends_it_at_once() {

@@ -4,6 +4,7 @@
 // A transaction, the pending value of an edit, and a prepared transaction.
 
 import { SecretToken } from "../secret/secret.mjs";
+import { optionsOf } from "../internal.mjs";
 import { asyncDispose, dispose, io, native, path, unwrap } from "./call.mjs";
 import { makeError } from "./errors.mjs";
 import { keyBrand, keyOf, keyTexts } from "./key.mjs";
@@ -94,7 +95,7 @@ export class Transaction {
     unwrap(native()[name](this.#handle, this.#device, keyTexts(keyOf(key)), ...rest));
   }
 
-  /** The run, from admission, or null before it. No I/O. */
+  /** The run, from admission or from `findRun`, or null before it. No I/O. */
   get run() {
     const raw = native().txRun(this.#handle);
     return raw === null ? null : new Run(keyBrand, raw, this.#sync);
@@ -126,7 +127,8 @@ export class Transaction {
    * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
    * that is not managed does not change. Without `managed`, the fields given are managed.
    */
-  converge(key, desired, { managed } = {}) {
+  converge(key, desired, options) {
+    const { managed } = optionsOf(options, ["managed"]);
     const fields = Object.entries(desired).map(([name, value]) => value instanceof Pending
       ? [name, null, value.source] : [name, plain(value), null]);
     this.#edit("txConverge", key, fields, managed === undefined || managed === null ? null : path(managed));
@@ -169,6 +171,17 @@ export class Transaction {
   qualify(options) {
     const result = io(this.#sync, options, (sync, call) => native().txQualify(sync, call, this.#handle));
     return this.#sync ? new Preview(result) : result.then(raw => new Preview(raw));
+  }
+
+  /**
+   * Finds the run that an earlier process made for the same change with this request ID, or null. It reads only the
+   * journal, so it comes before `load`. A found run is then `tx.run`, and a commit sends nothing. It fails with
+   * `bigip.request.reused` if that run has another device, owner or edits.
+   */
+  findRun(options) {
+    const run = raw => raw === null ? null : new Run(keyBrand, raw, this.#sync);
+    const result = io(this.#sync, options, (sync, call) => native().txFindRun(sync, call, this.#handle));
+    return this.#sync ? run(result) : result.then(run);
   }
 
   /** Qualifies, admits with the request ID, and gives the run without a wait. */

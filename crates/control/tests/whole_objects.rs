@@ -6,13 +6,13 @@
 
 use std::collections::BTreeMap;
 
-use bigip_control::blocking::{Adaptor, Device, Providers};
+use bigip_control::blocking::{Adaptor, CommitOutcome, Device, Providers, Transaction};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
-use bigip_control::{Call, ObjectRef, Read};
+use bigip_control::{Call, Error, ObjectRef, Read};
 use bigip_object::{FieldState, Presence, Value};
-use bigip_transport_fixture::Device as Fixture;
+use bigip_transport_fixture::{Device as Fixture, Point};
 use serde_json::json;
 
 fn device(fixture: &Fixture, driver: &str) -> Device {
@@ -157,6 +157,114 @@ fn the_revert_of_a_create_stops_for_a_part_of_another_writer() {
         let mut own = device.transaction(None);
         own.delete(&pool);
         assert!(own.commit(&call).unwrap().is_committed(), "{driver}");
+        assert!(!fixture.state().pools.contains_key("/P/new"), "{driver}");
+    }
+}
+
+/// A revert without a result keeps its run, so nothing goes twice. When the run ends
+/// with the proof that nothing changed, the next revert is a new run.
+#[test]
+fn only_a_revert_with_a_known_result_gets_another_run() {
+    let call = Call::new();
+    for point in [Point::AfterSend, Point::AfterApply] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, "rest");
+        let pool = ObjectRef::new("ltm/pool", "/P/new");
+        let mut tx = device.transaction(None);
+        tx.add(&pool, []);
+        let made = tx.commit(&call).unwrap();
+        fixture.fault_at("PATCH", "/mgmt/tm/transaction/", point);
+        fixture.fault_at("GET", "/mgmt/tm/transaction/", Point::BeforeSend);
+        let Error::InDoubt(doubt) = made.revert(&call).unwrap_err() else {
+            panic!("{point:?}");
+        };
+        let doubt = doubt.run.to_string();
+        let second = made.revert(&call).unwrap_err();
+        let problem = second.problem();
+        if point == Point::AfterApply {
+            assert_eq!(problem.code, "bigip.request.reused");
+            let text = format!("{doubt}, has no result yet");
+            assert!(problem.message.contains(&text), "{problem:?}");
+        } else {
+            assert_eq!(problem.code, "bigip.commit.lost");
+            let third = made.revert(&call).unwrap();
+            assert!(third.is_committed());
+            assert_ne!(third.run().id(), doubt);
+        }
+        assert!(!fixture.state().pools.contains_key("/P/new"));
+    }
+}
+
+/// A revert that another writer stopped can run again when that change is gone. After
+/// it committed, it does not.
+#[test]
+fn a_revert_that_another_writer_stopped_can_run_again() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, driver);
+        let pool = ObjectRef::new("ltm/pool", "/P/new");
+        let mut tx = device.transaction(None);
+        tx.add(&pool, []);
+        let made = tx.commit(&call).unwrap();
+
+        let member = pool.clone().part("ltm/pool/members", "/P/other:80");
+        for _ in 0..2 {
+            let mut other = device.transaction(None);
+            other.add(&member, [("address".to_owned(), "192.0.2.7".into())]);
+            other.commit(&call).unwrap();
+            for _ in 0..2 {
+                let stopped = made.revert(&call).unwrap_err();
+                let problem = stopped.problem();
+                assert_eq!(problem.code, "bigip.preview.changed", "{driver}");
+                assert!(problem.message.contains("/P/other:80"), "{problem:?}");
+            }
+            let mut other = device.transaction(None);
+            other.delete(&member);
+            other.commit(&call).unwrap();
+        }
+        let reverted = made.revert(&call).unwrap();
+        assert!(reverted.is_committed(), "{driver}");
+        assert!(!fixture.state().pools.contains_key("/P/new"), "{driver}");
+
+        // The run was reverted, so the pool of another writer stays.
+        let mut other = device.transaction(None);
+        other.add(&pool, []);
+        other.commit(&call).unwrap();
+        let again = made.revert(&call).unwrap_err();
+        assert_eq!(again.problem().code, "bigip.request.reused");
+        let message = &again.problem().message;
+        assert!(message.contains(reverted.run().id()), "{message}");
+        assert!(fixture.state().pools.contains_key("/P/new"), "{driver}");
+    }
+}
+
+/// Another object uses the pool, so the device refuses its delete. A new revert goes
+/// to the device again.
+#[test]
+fn a_revert_that_the_device_refused_can_run_again() {
+    const IN_USE: &str = "01070265:3: The Pool (/P/new) cannot be deleted because it is in use.";
+    let call = Call::new();
+    for (driver, method, path) in [
+        ("rest", "PATCH", "/mgmt/tm/transaction/"),
+        ("tmsh", "TMSH", "submit"),
+    ] {
+        let fixture = Fixture::with_pool("/P/shop", &[]);
+        let device = device(&fixture, driver);
+        let pool = ObjectRef::new("ltm/pool", "/P/new");
+        let mut tx = device.transaction(None);
+        tx.add(&pool, []);
+        let made = tx.commit(&call).unwrap();
+        for _ in 0..2 {
+            fixture.fault_at(method, path, Point::Reply(400, IN_USE));
+            let refused = made.revert(&call).unwrap_err();
+            assert!(
+                matches!(refused, Error::Refused(_)),
+                "{driver}: {refused:?}"
+            );
+            assert!(fixture.state().pools.contains_key("/P/new"), "{driver}");
+        }
+        assert!(made.revert(&call).unwrap().is_committed(), "{driver}");
         assert!(!fixture.state().pools.contains_key("/P/new"), "{driver}");
     }
 }
@@ -461,5 +569,74 @@ fn a_list_of_a_profile_is_the_same_in_another_order_and_goes_back() {
         }
         assert!(made.revert(&call).unwrap().is_committed(), "{kind}");
         assert!(fixture.state().gtm[kind].is_empty(), "{kind}");
+    }
+}
+
+/// BIG-IP can write the name of an entry in another form (WB-097), and another
+/// writer can remove one. The revert puts back the rest and names each of them.
+#[test]
+fn a_revert_names_what_the_run_made_and_what_is_gone() {
+    let call = Call::new();
+    for driver in ["rest", "tmsh"] {
+        let fixture = Fixture::with_pool("/P/shop", &[("/P/a:80", 1)]);
+        let device = device(&fixture, driver);
+        let pool = |name| ObjectRef::new("ltm/pool", name);
+        let member = |owner: &ObjectRef, name| owner.clone().part("ltm/pool/members", name);
+        let commit = |edits: &dyn Fn(&mut Transaction)| {
+            let mut tx = device.transaction(None);
+            edits(&mut tx);
+            tx.commit(&call).unwrap()
+        };
+        let address = || [("address".to_owned(), "192.0.2.7".into())];
+        let revert = |made: &CommitOutcome| {
+            let reverted = made.revert(&call).unwrap();
+            let status = reverted.run().status().unwrap();
+            (reverted.is_committed(), status.state, status.cause)
+        };
+        let shop = pool("/P/shop");
+        let names = || -> Vec<String> {
+            let state = fixture.state();
+            state.pools["/P/shop"].members.keys().cloned().collect()
+        };
+        let add = |tx: &mut Transaction| {
+            for name in ["/P/b:80", "/P/c:80", "/P/d:80"] {
+                tx.add(&member(&shop, name), address());
+            }
+        };
+
+        let made = commit(&add);
+        assert_eq!(revert(&made), (true, "committed".into(), None), "{driver}");
+        assert_eq!(names(), ["/P/a:80"], "{driver}");
+
+        let made = commit(&add);
+        {
+            let mut state = fixture.state();
+            let members = &mut state.pools.get_mut("/P/shop").unwrap().members;
+            let renamed = members.remove("/P/b:80").unwrap();
+            members.insert("/P/b.new:80".into(), renamed);
+            members.remove("/P/c:80");
+        }
+        let (committed, state, cause) = revert(&made);
+        let cause = cause.unwrap();
+        assert!(committed && state == "committed", "{driver}");
+        assert_eq!(cause.code, "bigip.revert.gone");
+        for (name, named) in [("/P/b:80", true), ("/P/c:80", true), ("/P/d:80", false)] {
+            assert_eq!(cause.message.contains(name), named, "{driver}: {cause}");
+        }
+        assert_eq!(names(), ["/P/a:80", "/P/b.new:80"], "{driver}");
+
+        // An object stands for its entries, and a revert with nothing left to do
+        // says so too.
+        let new = pool("/P/new");
+        let made = commit(&|tx: &mut Transaction| {
+            tx.add(&new, []);
+            tx.add(&member(&new, "/P/e:80"), address());
+        });
+        commit(&|tx: &mut Transaction| tx.delete(&new));
+        let (committed, state, cause) = revert(&made);
+        let cause = cause.unwrap();
+        assert!(!committed && state == "satisfied", "{driver}");
+        assert!(cause.message.contains("ltm pool /P/new,"), "{cause}");
+        assert!(!cause.message.contains("/P/e:80"), "{cause}");
     }
 }

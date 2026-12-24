@@ -8,6 +8,7 @@
 
 import { bindingError, makeError } from "./errors.mjs";
 import { openEnvelope } from "../errors.mjs";
+import { optionsOf } from "../internal.mjs";
 
 /** The host of Node.js, or null. */
 export let host = null;
@@ -82,11 +83,17 @@ function limit(timeout) {
 /**
  * One call with I/O. `start(sync, call)` gives it to the native module, with a call of the library or null. The async
  * form gives a Promise and takes `{ signal }`. The sync form waits, and takes `{ timeout }` in milliseconds: the limit
- * of its call, which counts from now. Without a limit, it has no call.
+ * of its call, which counts from now. Without a limit, it has no call. `names` are the other options of the call.
  */
-export function io(sync, options, start) {
-  if (!sync) return waited(start, options?.signal);
-  const timeout = limit(options?.timeout);
+export function io(sync, options, start, names = []) {
+  if (!sync) {
+    try {
+      return waited(start, optionsOf(options, [...names, "signal"]).signal);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+  const timeout = limit(optionsOf(options, [...names, "timeout"]).timeout);
   return unwrap(start(true, timeout > 0 ? native().callNew(timeout) : null));
 }
 
