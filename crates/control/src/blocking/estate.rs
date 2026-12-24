@@ -17,6 +17,7 @@ use std::{
 };
 
 use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync};
+use bigip_adaptor::port::Unit;
 use bigip_call::{Call, Class, Error, Problem, RunRef};
 use bigip_execution::RunState;
 use bigip_execution::estate::{
@@ -2240,7 +2241,7 @@ fn refuse(
             outcome.1 = error;
         }
     }
-    let left = left_changed(record, done, &outcomes);
+    let left = left_changed(store.as_ref(), record, done, &outcomes)?;
     outcomes.push((record.participants[index].label(), Some(error.clone())));
     outcomes.extend(stopped);
     record.state = EstateState::Partial;
@@ -2260,13 +2261,15 @@ fn refuse(
     })))
 }
 
-/// Names each participant that keeps its switch, and gives the reason of each
-/// switch back that failed or did not stay.
+/// Names each participant that keeps a change, and gives the reason of each
+/// switch back that failed or did not stay. A participant that did not switch
+/// can keep what its run changed in place before the switch.
 fn left_changed(
+    store: &dyn bigip_execution::Store,
     record: &EstateRecord,
     done: &[(String, CommitOutcome)],
     outcomes: &[(String, Option<Error>)],
-) -> String {
+) -> Result<String, Error> {
     let mut kept = Vec::new();
     let mut reasons = String::new();
     for ((participant, (label, outcome)), (_, error)) in
@@ -2291,10 +2294,45 @@ fn left_changed(
             );
         }
     }
-    if kept.is_empty() {
-        return format!("no device keeps the change{reasons}");
+    let mut left = Vec::new();
+    if !kept.is_empty() {
+        left.push(format!("not switched back: {}", kept.join(", ")));
     }
-    format!("not switched back: {}{reasons}", kept.join(", "))
+    for participant in &record.participants[done.len()..] {
+        let objects = changed_before_switch(store, participant)?;
+        if !objects.is_empty() {
+            left.push(format!(
+                "{} keeps the changes from before its switch: {}",
+                participant.label(),
+                objects.into_iter().collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
+    if left.is_empty() {
+        left.push("no device keeps the change".into());
+    }
+    Ok(left.join("; ") + &reasons)
+}
+
+/// The objects that the runs of a participant changed and that stay changed
+/// without its switch.
+fn changed_before_switch(
+    store: &dyn bigip_execution::Store,
+    participant: &bigip_execution::estate::Participant,
+) -> Result<BTreeSet<String>, Error> {
+    let mut objects = BTreeSet::new();
+    for id in participant.run.iter().chain(&participant.retries) {
+        let Some(run) = store.get(id)? else { continue };
+        for op in run
+            .in_effect()?
+            .iter()
+            .flat_map(Unit::each)
+            .flat_map(|unit| &unit.operations)
+        {
+            objects.insert(op.target.to_string());
+        }
+    }
+    Ok(objects)
 }
 
 /// Switches back the first participants of a stage, the last switch first, and

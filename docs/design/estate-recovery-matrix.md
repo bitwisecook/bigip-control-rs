@@ -38,6 +38,12 @@ A stage of separate devices ends as `partial` when one device refuses and the po
 lab3 refused after the decision; policy revert; not switched back: lab1, lab2; lab2 did not go back: <code>: <reason>
 ```
 
+A device that did not switch can also keep a change. An access profile changes in place, before the switch, so the error names the device and its objects:
+
+```text
+lab3 refused after the decision; policy hold; not switched back: lab1; lab3 keeps the changes from before its switch: apm policy policy-item /P/portal_ent
+```
+
 After a restart, `status(id)` gives the same devices: a participant with the phase `switched` in a stage that is `partial` was not switched back. A device that was already in the desired state has that phase too, but the stage changed nothing on it.
 
 To finish:

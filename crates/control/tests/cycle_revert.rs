@@ -653,3 +653,118 @@ fn the_revert_of_a_switch_to_a_waf_copy_switches_back() -> Result<(), Error> {
     assert_eq!(used(), copy);
     Ok(())
 }
+
+/// A device with a WAF policy and an access profile that traffic uses.
+fn both_policies() -> Device {
+    let device = Device::default();
+    device.add_waf_policy_at(
+        "wpid",
+        WAF,
+        &json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]}),
+    );
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+    device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+    device
+}
+
+/// A stage that changes both policies of each device, prepared.
+fn prepare_both<const N: usize>(
+    names: [&str; N],
+    policy: blocking::ReleasePolicy,
+) -> Result<([Device; N], blocking::PreparedEstate), Error> {
+    let devices = names.map(|_| both_policies());
+    let drivers = names.iter().zip(&devices).map(|(name, device)| {
+        let connection = Connection::exchange(device.clone());
+        (*name, RestDriver::new(connection))
+    });
+    let adaptor = blocking::Adaptor::open(drivers, Providers::in_memory())?;
+    let estate = blocking::Estate::new(adaptor, vec![]);
+    let stage = blocking::Stage {
+        name: "both".into(),
+        devices: names.map(Into::into).to_vec(),
+    };
+    let mut tx = estate.transaction("policies", &stage);
+    tx.policy(policy);
+    tx.edit_each(|_, tx| {
+        tx.set(
+            &ObjectRef::new("asm/policy", WAF),
+            &["enforcement-mode"],
+            Value::Text("transparent".into()),
+        );
+        tx.set(
+            &ObjectRef::new("apm/policy/policy-item", ENTRY),
+            &["caption"],
+            Value::Text("Begin".into()),
+        );
+    })?;
+    let prepared = tx.prepare(&Call::new())?;
+    Ok((devices, prepared))
+}
+
+fn refuse_switch(device: &Device) {
+    for _ in 0..8 {
+        device.fault("POST", "/mgmt/tm/ltm/policy", false);
+    }
+}
+
+fn caption_of(device: &Device) -> String {
+    device.state().access_objects.items[ENTRY].clone()
+}
+
+#[test]
+fn a_stage_of_two_devices_changes_both_policies_or_switches_the_first_one_back() -> Result<(), Error>
+{
+    for refuse in [false, true] {
+        let names = ["east-a", "west-a"];
+        let (devices, prepared) = prepare_both(names, blocking::ReleasePolicy::Revert)?;
+        let call = Call::new();
+        if refuse {
+            refuse_switch(&devices[1]);
+        }
+        let result = prepared.commit(&call);
+        assert_eq!(result.is_err(), refuse, "{:?}", result.as_ref().err());
+        if let Err(error) = &result {
+            assert_eq!(
+                error.problem().message,
+                format!(
+                    "west-a refused after the decision; policy revert; west-a keeps the changes from before its switch: {}",
+                    ObjectRef::new("apm/policy/policy-item", ENTRY)
+                )
+            );
+        }
+        for (name, device) in names.iter().zip(&devices) {
+            let used = device.ltm_policy_waf("/P/lp", "r1", "0").unwrap();
+            let caption = caption_of(device);
+            // The access profile changes in place, before the switch. The device
+            // that refuses its switch keeps that change.
+            let expected = if refuse && *name == "east-a" {
+                "Start"
+            } else {
+                "Begin"
+            };
+            assert_eq!((used == WAF, &*caption), (refuse, expected), "{name}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn a_stage_that_holds_names_each_device_that_keeps_a_change() -> Result<(), Error> {
+    let names = ["a", "b", "c"];
+    let (devices, prepared) = prepare_both(names, blocking::ReleasePolicy::Hold)?;
+    refuse_switch(&devices[1]);
+    let error = prepared.commit(&Call::new()).unwrap_err();
+    let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+    assert_eq!(
+        error.problem().message,
+        format!(
+            "b refused after the decision; policy hold; not switched back: a; b keeps the changes from before its switch: {item}; c keeps the changes from before its switch: {item}"
+        )
+    );
+    for device in &devices {
+        assert_eq!(caption_of(device), "Begin");
+    }
+    Ok(())
+}

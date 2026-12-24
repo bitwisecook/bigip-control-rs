@@ -1314,7 +1314,7 @@ on the caller. The draft closure runs synchronously.
 #### Two phases with a durable decision
 
 1. **Prepare.** Admission records each run ID in the estate journal before preparation sends a change. Participants stage, apply copies, lock and validate the switch in parallel when their sources permit worker threads. The lease of each lock is longer than the expected commit. At most ten devices of a stage prepare at the same time. `Estate::parallel` changes this limit.
-2. **Decision.** When every participant is prepared, the execution journal records the decision `commit`. This record is the commit point of the estate. Before it, any failure aborts every participant, with no effect on traffic.
+2. **Decision.** When every participant is prepared, the execution journal records the decision `commit`. This record is the commit point of the estate. Before it, any failure aborts every participant. This has no effect on traffic, except for a change [in place](#each-kind-in-the-switch), which stays.
 3. **Switch.** After the decision, the coordinator switches each participant in the order of the release. Each switch has a fence, so the coordinator can try it again after `resolve`. A participant in doubt is resolved, never switched again without proof.
 4. **Finish.** Readback, then save and sync on each device, then the release of old copies after the window.
 
