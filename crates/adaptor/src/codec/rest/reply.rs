@@ -84,7 +84,10 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
     for (key, value) in fields {
         if !ENVELOPE.contains(&key.as_str()) && !used.contains(key) {
             let mut texts = vec![];
-            if has_keys(value) {
+            // A profile without a value here shows the list of its parent.
+            if kind.path().starts_with("ltm/profile/") && *value == Value::Array(vec![]) {
+                texts.push("[]".into());
+            } else if has_keys(value) {
                 // The keys give the values their meaning, such as those of the
                 // `fqdn` of a node.
                 texts.push(plain_reply(value).to_string().into());

@@ -531,10 +531,21 @@ impl Device {
         let mut state = self.state();
         let profiles = state.virtuals.entry(name.into()).or_default();
         profiles.push("/Common/websecurity".into());
-        let item = json!({"name": policy, "fullPath": policy});
+        let (partition, short) = policy[1..].split_once('/').expect("a full name");
+        let item = json!({"name": short, "partition": partition, "fullPath": policy});
         let policies = json!({"link": "x", "isSubcollection": true, "items": [item]});
         let fields = state.virtual_fields.entry(name.into()).or_default();
         fields.insert("policiesReference".into(), policies);
+    }
+
+    /// Adds an object of one of [`gtm::KINDS`], with the values that the device
+    /// gives to a new one for each field that is left out.
+    pub fn add_object(&self, kind: &str, name: &str, fields: &serde_json::Value) {
+        let mut object = gtm::object(kind, name, 100, fields);
+        plain::defaults(kind, &mut object);
+        let mut state = self.state();
+        let all = state.gtm.entry(kind.into()).or_default();
+        all.insert(name.into(), object);
     }
 
     /// Adds a wide IP of type A with global availability and pools of type
@@ -799,7 +810,7 @@ fn ltm_policy_json(full_path: &str, generation: u64, rules: &Value) -> Value {
         "generation": generation,
         "strategy": "/Common/first-match",
         "status": if sub_path.is_some() { "draft" } else { "published" },
-        "requires": ["http"],
+        "requires": policy::requires(rules),
         "controls": policy::controls(rules),
         "rulesReference": rules.clone(),
     });
@@ -997,7 +1008,12 @@ impl State {
         }
         let mut made = ltm_policy_json(&draft, generation, &policy::rules(body));
         if let Some(strategy) = body["strategy"].as_str() {
-            made["strategy"] = json!(strategy);
+            let folder = if strategy.starts_with('/') {
+                ""
+            } else {
+                "/Common/"
+            };
+            made["strategy"] = json!(format!("{folder}{strategy}"));
         }
         if let Some(all) = &mut self.drafts_written
             && body["rules"]
@@ -2353,13 +2369,40 @@ fn tmsh_group_line(
             state.data_groups.remove(&full);
             Ok(())
         }
-        ("modify", ["records", verb @ ("replace-all-with" | "add"), "{", ..]) => {
+        ("modify", ["records", "delete", "{", names @ .., "}"]) => {
+            let group = state.data_groups.get_mut(&full).ok_or_else(unknown)?;
+            for name in names {
+                if group.0.remove(*name).is_none() {
+                    return Err(format!(
+                        "01020036:3: The requested class string item ({full} {name}) was not found."
+                    ));
+                }
+            }
+            group.1 = generation;
+            Ok(())
+        }
+        (
+            "modify",
+            [
+                "records",
+                verb @ ("replace-all-with" | "add" | "modify"),
+                "{",
+                ..,
+            ],
+        ) => {
             let (_, records) = tmsh_records(line);
             let group = state.data_groups.get_mut(&full).ok_or_else(unknown)?;
             if *verb == "add" {
                 if let Some(name) = records.keys().find(|n| group.0.contains_key(*n)) {
                     return Err(format!(
                         "01020066:3: The requested class string item ({full} {name}) already exists in partition {partition}."
+                    ));
+                }
+                group.0.extend(records);
+            } else if *verb == "modify" {
+                if let Some(name) = records.keys().find(|n| !group.0.contains_key(*n)) {
+                    return Err(format!(
+                        "01020036:3: The requested class string item ({full} {name}) was not found."
                     ));
                 }
                 group.0.extend(records);
@@ -2439,7 +2482,8 @@ fn tmsh_monitor_line(state: &mut State, line: &str, verb: &str, name: &str) -> R
 fn tmsh_plain_line(state: &mut State, line: &str, words: &[&str]) -> Result<(), String> {
     state.generation += 1;
     let generation = state.generation;
-    plain::line(&mut state.gtm, generation, words)
+    gtm::tmsh::line(&mut state.gtm, generation, words)
+        .or_else(|| plain::line(&mut state.gtm, generation, words))
         .unwrap_or_else(|| Err(format!("Syntax Error: the fixture does not model {line}")))
 }
 
@@ -2552,6 +2596,9 @@ impl Device {
                 [_, "ltm", "policy", name, ..] if inside => state.ltm_policy_line(&words, name),
                 ["modify", "ltm", "virtual", name, "policies", rest @ ..] if inside => {
                     traffic::policy_line(&mut state, name, rest)
+                }
+                ["modify", "ltm", "virtual", name, "profiles", rest @ ..] if inside => {
+                    traffic::profile_line(&mut state, name, rest)
                 }
                 ["modify", "ltm", "pool", name, "members", rest @ ..] if inside => {
                     members::line(&mut state, &folder, name, rest)
@@ -2756,6 +2803,9 @@ impl Device {
         }
         if let Some(rest) = command.split("list ltm monitor http ").nth(1) {
             return self.tmsh_monitor(rest);
+        }
+        if let Some(listed) = gtm::tmsh::list(&self.state().gtm, &command) {
+            return tmsh_listing(listed);
         }
         if let Some(listed) = plain::list(&self.state().gtm, &command) {
             return tmsh_listing(listed);

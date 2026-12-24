@@ -20,6 +20,16 @@ pub(crate) const PROPERTY: &str = "certKeyChain";
 const INHERITS: &str = "inherit-certkeychain";
 /// The fields of a profile that show its RSA entry, and change it.
 const SAME: [&str; 4] = ["cert", "chain", "key", "passphrase"];
+const INHERITS_CA: &str = "inherit-ca-certkeychain";
+/// The fields that end the inheritance of the CA, also with the value `none`.
+const CA: [&str; 6] = [
+    "proxy-ca-cert",
+    "proxy-ca-key",
+    "proxy-ca-passphrase",
+    "proxyCaCert",
+    "proxyCaKey",
+    "proxyCaPassphrase",
+];
 
 pub(crate) fn kind() -> KindSchema {
     let file = |kind: &str| Form::Link(vec![Kind::new(kind)]);
@@ -115,6 +125,14 @@ pub(crate) fn check(edits: &[Edit], baselines: &BTreeMap<ObjectRef, Observation>
                 )
                 .target(op.target.to_string()),
             );
+        }
+        let is_true = matches!(before.field(INHERITS_CA).value(), Some(Value::Text(text)) if &**text == "true");
+        if op.target.kind.path() == PROFILE
+            && op.change == Change::Delete
+            && is_true
+            && let Change::Create(fields) = &mut op.inverse
+        {
+            fields.retain(|name, _| !CA.contains(&&**name));
         }
         // The entries, or the parent, give these fields again.
         let own = before.parts.values().any(|part| is_entry(&part.key.kind));
