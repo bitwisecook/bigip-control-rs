@@ -946,7 +946,7 @@ A fence is a data group in the partition of the unit. It has one record: the att
 - **A writer that does not use fences** is not stopped, because the device has no conditional write. The adaptor reads the baseline immediately before the commit. The preview shows the remaining interval, as the exclusive footprint policy says.
 - **A token** is a fence that a step deletes. A stage that must follow another stage deletes the token of that stage in its transaction. Thus a stage cannot run two times, and cannot run before the stage it needs.
 - **Removal.** A later unit removes a fence only after it revoked every attempt that could submit with it, and when its baseline cannot be used again. Fences are not drift and are not adopted. A recovery removes the fences of a run when each of these is true:
-  - The run has a final state, so each of its own attempts is settled. This is the same for `Committed`, `Satisfied`, `NotCommitted`, `Refused`, `LostRace` and `Stopped`. A run that is in doubt or prepared keeps its fences.
+  - The run has a final state, so each of its own attempts is settled. This is the same for `Committed`, `Satisfied`, `NotCommitted`, `Refused`, `LostRace` and `Stopped`. A run that is in doubt or prepared keeps its fences, unless a person [closed](execution-contracts.md) it.
   - No draft of the run is still to be removed.
   - 300 s passed since its last unit committed. Thus no transaction that another program built on the same baseline can still commit.
 
@@ -1253,6 +1253,8 @@ The receipt of an attempt, the fence of a conflict key and the token of an acqui
 
 - The expiry gives liveness, not safety. A holder that is late never overwrites the stealer, because its switch needs its own `held` object.
 - **Renewal.** From the first lock to the switch or the abort, execution renews each lock before its expiry, with `Transactions::renew`, which the codec encodes as a modify of `lock-<key>` that checks its own `held` object. This includes the time when a prepared transaction waits for the program, or for the decision of an estate. The renewal stops at the switch, at the abort, or at the hold limit of the prepared transaction, which the program sets, with the lease as the default. At the hold limit, execution aborts. A holder that fails loses the lock at the expiry. Thus the expiry can be short, and a long prepare keeps its lock.
+- **Take over.** A run steals a lock 300 s after its expiry. A holder cannot renew its lock while the device works on one step, and the clocks of two programs can differ. The holder of a stolen lock can commit nothing, so the 300 s protect its work, not the device. A lock of an ended run in the same journal has no holder, so a run takes it at once.
+- **A lock request without a reply.** The run ends, because nothing of its change was sent. The request can still take effect for 300 s, so the lock stays open in the journal. `recover` gives it up when it is there, and settles it after that time when it is not.
 - The switch also creates the fence of the attempt, with the attempt ID. Thus `resolve` can tell "committed" from "stolen": after a commit the fence is there, and after a steal it is not.
 - A tmsh switch can also check a record with `records delete { <tx> }` on one data group. REST has no such operation, so the adaptor uses the pair in both drivers.
 - A role that cannot create data groups has no locks. Its transaction has the guarantee `PerStep`, and the preview shows this.

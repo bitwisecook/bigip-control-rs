@@ -58,6 +58,19 @@ impl Device {
         pool::run(move || device.statistics(&call, &view, &kind)).await
     }
 
+    /// Opens a reader of iRule timing, connections and the LTM log. Each read
+    /// of it blocks its thread, as with [`Self::files`].
+    ///
+    /// # Errors
+    /// As [`blocking::Device::samples`].
+    pub async fn samples(&self, call: &Call) -> Result<blocking::Samples, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.samples(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.samples(&call)).await
+    }
+
     /// Reads the capabilities of the file carrier attached to this device.
     ///
     /// # Errors

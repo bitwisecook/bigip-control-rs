@@ -2140,6 +2140,31 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
     }
 
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let path = format!(
+            "/mgmt/tm/ltm/data-group/internal/~{}~{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        let group = match self.driver.get(call, &path) {
+            Ok(group) => group,
+            Err(problem) if is_absent(&problem) => return Ok(None),
+            Err(problem) => return Err(problem),
+        };
+        let records: Vec<(String, String)> = group["records"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|record| {
+                Some((
+                    record["name"].as_str()?.to_owned(),
+                    record["data"].as_str()?.to_owned(),
+                ))
+            })
+            .collect();
+        Ok(crate::lock::holder(&records))
+    }
+
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
         let mut steps = Vec::new();
         for (key, token) in held {

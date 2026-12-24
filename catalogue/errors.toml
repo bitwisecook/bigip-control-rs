@@ -1095,6 +1095,12 @@ facts = { class = "unsupported", advice = "never", template = "this route has no
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.log.too-many-lines"
+facts = { class = "invalid", advice = "never", template = "the log has too many lines since {since}; start later" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.naming.conflict"
 facts = { class = "conflict", advice = "operator-action", template = "" }
 
@@ -1401,6 +1407,12 @@ facts = { class = "integrity", advice = "operator-action", template = "the journ
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.run.closure"
+facts = { class = "invalid", advice = "never", template = "the end of a run in doubt needs an actor and a reason" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.run.failed"
 facts = { class = "any", advice = "never", template = "" }
 
@@ -1415,6 +1427,12 @@ part = "errors"
 record = "code"
 id = "bigip.run.lock"
 facts = { class = "integrity", advice = "operator-action", template = "the record of a lock does not parse" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.not-closable"
+facts = { class = "conflict", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
