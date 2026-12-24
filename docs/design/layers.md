@@ -1014,7 +1014,7 @@ A commit that was verified can drift later. A state that converged can have an a
 **A restore of the device.** The device does not report a restore, and generations and fences can go back with the configuration. Thus the generation alone is no proof. The guarantee is about content: an old baseline never writes over a value that the restore changed.
 
 - A loaded transaction, a stored preview and a revert compare the fresh read with the content of their baseline, and stop as `stale` when it differs.
-- A request ID of a run that committed is refused with `bigip.request.reused` when a fresh read still gives the baseline and the fence name of that run. `find_run` and the outcome of a run read only the journal, so they tell what the run did, not what the device has now.
+- A request ID of a run that committed is refused with `bigip.request.reused` when a fresh read still gives the baseline and the fence name of that run. This includes a change without a fence, such as a new iRule over tmsh. It does not include a run whose steps have no common transaction, or a change of secrets only, because a read does not show it. `find_run` and the outcome of a run read only the journal, so they tell what the run did, not what the device has now.
 - A run in doubt is not sent again. Over tmsh it stays in doubt. Over REST it ends as not committed when its transaction can no longer take effect, although a restore can also be the cause.
 - When a restore gives precisely the content and the revision of a baseline, the core does not see it. The baseline is then true, and the change goes on.
 - No test covers a restore in the time between the last read and the commit. Do not restore a device while a run is active.
