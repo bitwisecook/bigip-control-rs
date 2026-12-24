@@ -207,6 +207,19 @@ impl RunRecord {
             .collect()
     }
 
+    /// The unit whose result is not known: the run sent it, or possibly sent
+    /// it, and nothing settled it yet.
+    ///
+    /// # Errors
+    /// `integrity` for a unit that does not parse.
+    pub fn in_question(&self) -> Result<Option<Unit>, Problem> {
+        let sent = |attempt: &AttemptRecord| attempt.index == self.done && !attempt.revoked;
+        let open = !self.state.is_final()
+            && (self.state == RunState::InDoubt || self.attempts.iter().any(sent));
+        let unit = self.units.get(self.done).filter(|_| open);
+        unit.map(Unit::from_json).transpose()
+    }
+
     /// The committed units whose changes stay on the device, in order: every
     /// unit of a run that committed. A run that ended before its switch removes
     /// its drafts and copies, so only the changes in place stay.
@@ -1907,6 +1920,11 @@ impl<'a> Executor<'a> {
         run: &RunRef,
         record: RunRecord,
     ) -> Result<RunRecord, Problem> {
+        let closed = if record.attempts.is_empty() {
+            None
+        } else {
+            estate::closed_stage(self.store, &record.id)?
+        };
         let shared = Mutex::new(record);
         let transactions = &self
             .appliance
@@ -1933,6 +1951,17 @@ impl<'a> Executor<'a> {
                     continue;
                 }
                 return self.end(call, &shared, tx, &outcome);
+            }
+            if let Some(stage) = &closed {
+                let ended = Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause: Problem::new(
+                        Class::Cancelled,
+                        "bigip.call.cancelled",
+                        format!("a person ended the stage {stage}, so the run does not go on"),
+                    ),
+                };
+                return self.end(call, &shared, tx, &ended);
             }
             // 2. The locks of a virtual transaction, before its first unit,
             //    and renewed before each later one.
