@@ -321,15 +321,7 @@ pub struct Coverage {
 
 fn partition_of(op: &Operation) -> &str {
     let owner = op.owner();
-    if let Some(partition) = bigip_planner::baseline::partition(owner) {
-        return partition;
-    }
-    owner
-        .name
-        .as_deref()
-        .and_then(|name| name.strip_prefix('/'))
-        .and_then(|name| name.split('/').next())
-        .unwrap_or("Common")
+    bigip_planner::baseline::partition(owner).unwrap_or_else(|| crate::lock::first_folder(owner))
 }
 
 fn denied(code: &str, message: String) -> Problem {

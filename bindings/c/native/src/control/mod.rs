@@ -29,6 +29,7 @@ pub(crate) mod raw;
 mod run;
 mod transaction;
 mod value;
+mod variables;
 mod view;
 
 pub(crate) use call::CallHandle;

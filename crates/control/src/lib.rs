@@ -97,7 +97,7 @@ pub use bigip_call::{
 pub use bigip_execution::AuditPolicy;
 pub use bigip_object::{
     FieldState, Kind, ObjectId, ObjectRef, Observation, Origin, Presence, Provenance,
-    SourceDifference, UnreadReason, Value,
+    SourceDifference, UnreadReason, Value, ValueRange, VariableValue,
 };
 pub use bigip_planner::{
     Activation, Change, Desired, Edit, FieldPath, Operation, Proposed, Requirement,
@@ -255,7 +255,7 @@ pub mod managed {
 pub use bigip_adaptor::stats;
 /// The state that a device reports for each object of a workload.
 pub use bigip_adaptor::status;
-pub use bigip_adaptor::{field, tls};
+pub use bigip_adaptor::{field, tls, variable};
 #[cfg(not(target_family = "wasm"))]
 pub use http;
 /// The encrypted local journal, and the coordinator session that uses it.

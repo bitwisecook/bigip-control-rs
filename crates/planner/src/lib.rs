@@ -24,6 +24,7 @@ pub mod parents;
 pub mod parts;
 pub mod policy_text;
 pub mod rule_text;
+pub mod variables;
 pub mod waf;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
@@ -582,7 +583,7 @@ struct Planner<'a> {
 }
 
 /// One field edit, after `converge` was expanded.
-enum FieldEdit<'e> {
+pub(crate) enum FieldEdit<'e> {
     Set(&'e Value),
     Null,
     Clear,
@@ -661,6 +662,11 @@ impl Planner<'_> {
                 self.field(baseline, path, &FieldEdit::Pending(source));
             }
             Edit::Clear { path, .. } => self.field(baseline, path, &FieldEdit::Clear),
+            Edit::Add { .. } | Edit::Restore { .. } | Edit::Delete { .. }
+                if variables::is_variable(&key.kind) =>
+            {
+                self.plan.blockers.push(variables::not_made(key));
+            }
             Edit::Add { fields, .. } => self.add(baseline, fields),
             Edit::Restore { fields, .. } => self.make(baseline, fields, true),
             Edit::Delete { .. } => self.delete(baseline),
@@ -987,6 +993,15 @@ impl Planner<'_> {
                 self.pending(baseline, path, source);
                 return;
             }
+            edit if variables::is_variable(&object.key.kind) => {
+                match variables::change(object, &field, edit) {
+                    Ok(change) => change,
+                    Err(problem) => {
+                        self.plan.blockers.push(problem);
+                        return;
+                    }
+                }
+            }
             FieldEdit::Set(value) => {
                 let value = self.list_of(kind, &field, (*value).clone());
                 let value = parts::writable(kind, &field, value);
@@ -995,7 +1010,7 @@ impl Planner<'_> {
             FieldEdit::Null => (Proposed::Null, Change::Null),
             FieldEdit::Clear => (Proposed::Default, Change::Clear),
         };
-        if matches!(edit, FieldEdit::Set(_)) && is_secret(&object.key.kind.path(), &field) {
+        if matches!(edit, FieldEdit::Set(_)) && variables::is_secret(object, &field) {
             self.plan.blockers.push(blocker(
                 Class::Invalid,
                 "bigip.preview.secret-value",
@@ -1029,33 +1044,7 @@ impl Planner<'_> {
             },
         };
         if !same {
-            let inverse = if object.fields.contains_key(DECLARED_PROTECTED) {
-                self.plan.irreversible.push(blocker(
-                    Class::Unsupported,
-                    "bigip.preview.irreversible",
-                    format!(
-                        "the replacement of {key} cannot be undone: the observed application has protected inputs that a declaration cannot give back"
-                    ),
-                    key,
-                ));
-                Change::Irreversible
-            } else {
-                match restore(&before) {
-                    Change::Clear if waf::stays(object, &field) => {
-                        self.plan.irreversible.push(blocker(
-                            Class::Unsupported,
-                            "bigip.preview.irreversible",
-                            format!(
-                                "{key} {path} cannot be undone: BIG-IP does not clear this value"
-                            ),
-                            key,
-                        ));
-                        Change::Irreversible
-                    }
-                    Change::Set(value) => Change::Set(parts::writable(kind, &field, value)),
-                    other => other,
-                }
-            };
+            let inverse = self.inverse(key, path, object, &field, &before);
             self.plan.operations.push(Operation {
                 target: object.key.clone(),
                 field: Some(field),
@@ -1075,6 +1064,39 @@ impl Planner<'_> {
             },
             baseline: baseline.provenance.revision,
         });
+    }
+
+    /// The change that gives a field its earlier state back.
+    fn inverse(
+        &mut self,
+        key: &ObjectRef,
+        path: &FieldPath,
+        object: &Observation,
+        field: &str,
+        before: &FieldState,
+    ) -> Change {
+        let why = if object.fields.contains_key(DECLARED_PROTECTED) {
+            format!(
+                "the replacement of {key} cannot be undone: the observed application has protected inputs that a declaration cannot give back"
+            )
+        } else {
+            match restore(before) {
+                Change::Clear if waf::stays(object, field) => {
+                    format!("{key} {path} cannot be undone: BIG-IP does not clear this value")
+                }
+                Change::Set(value) => {
+                    return Change::Set(parts::writable(&object.key.kind, field, value));
+                }
+                other => return other,
+            }
+        };
+        self.plan.irreversible.push(blocker(
+            Class::Unsupported,
+            "bigip.preview.irreversible",
+            why,
+            key,
+        ));
+        Change::Irreversible
     }
 
     /// A secret field of an object that this plan creates. The delete of the
@@ -1127,7 +1149,7 @@ impl Planner<'_> {
         let Some((object, field)) = self.target(baseline, path) else {
             return;
         };
-        if !is_secret(&object.key.kind.path(), &field) {
+        if !variables::is_secret(object, &field) {
             self.plan.blockers.push(no_secret_field(key, path));
             return;
         }
