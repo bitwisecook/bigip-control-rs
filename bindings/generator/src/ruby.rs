@@ -241,7 +241,7 @@ fn read_type(interface: &Interface, field: &Field) -> Option<String> {
         Shape::Parts => format!("Hash[String, {}]", reference(part(interface, field)?, "")),
         Shape::List(item) => format!("Array[{}]?", item_type(field, item)),
         Shape::Monitors => "::BigIP::Model::MonitorRule?".into(),
-        Shape::Text => "String?".into(),
+        Shape::Text | Shape::Target => "String?".into(),
     })
 }
 
@@ -269,7 +269,7 @@ fn edit_type(interface: &Interface, field: &Field) -> String {
             "::BigIP::Model::MonitorRule | ::BigIP::Model::KindObject | ::BigIP::Key | String"
                 .into()
         }
-        Shape::Text | Shape::Parts | Shape::Attachments => "String".into(),
+        Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => "String".into(),
     }
 }
 

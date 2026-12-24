@@ -81,6 +81,8 @@ pub enum Form {
     Endpoint,
     /// An address and a prefix.
     Network,
+    /// Where a monitor sends its probes, with `*` for a part of the member.
+    Target,
     /// A link to one object.
     Link,
     /// Links to objects.
@@ -106,6 +108,7 @@ impl Form {
             "address" => Self::Address,
             "endpoint" => Self::Endpoint,
             "network" => Self::Network,
+            "target" => Self::Target,
             "link" => Self::Link,
             "links" => Self::Links,
             "list" => Self::List,
@@ -127,6 +130,7 @@ impl Form {
             Self::Address => "address",
             Self::Endpoint => "endpoint",
             Self::Network => "network",
+            Self::Target => "target",
             Self::Link => "link",
             Self::Links => "links",
             Self::List => "list",
@@ -242,6 +246,7 @@ impl Field {
             Planned::Address => (Form::Address, &[]),
             Planned::Endpoint(to) => (Form::Endpoint, to),
             Planned::Network => (Form::Network, &[]),
+            Planned::Target => (Form::Target, &[]),
             Planned::Link(to) => (Form::Link, to),
             Planned::Links(to) => (Form::Links, to),
             Planned::List(_) => (Form::List, &[]),

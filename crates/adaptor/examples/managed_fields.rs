@@ -26,6 +26,7 @@ fn form(form: &Form) -> (&'static str, Vec<String>) {
         Form::Address => ("address", vec![]),
         Form::Endpoint(to) => ("endpoint", paths(to)),
         Form::Network => ("network", vec![]),
+        Form::Target => ("target", vec![]),
         Form::Link(to) => ("link", paths(to)),
         Form::List(_) => ("list", vec![]),
         Form::Links(to) => ("links", paths(to)),
