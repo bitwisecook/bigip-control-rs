@@ -2763,6 +2763,28 @@ impl Device {
         reply
     }
 
+    /// One change of a data group outside a transaction.
+    fn tmsh_group_change(&self, command: &str, words: &[String]) -> Option<TmshReply> {
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let [
+            verb @ ("delete" | "modify"),
+            "ltm",
+            "data-group",
+            "internal",
+            name,
+            rest @ ..,
+        ] = words.as_slice()
+        else {
+            return None;
+        };
+        let done = tmsh_group_line(&mut self.state(), "/Common", command, verb, name, rest);
+        Some(TmshReply {
+            stdout: String::new(),
+            exit: Some(i32::from(done.is_err())),
+            stderr: done.err().unwrap_or_default(),
+        })
+    }
+
     fn answer_command(&self, request: &TmshRequest) -> TmshReply {
         if let Some(input) = request
             .input
@@ -2820,6 +2842,9 @@ impl Device {
             };
         }
         let words = tmsh::words(&command);
+        if let Some(reply) = self.tmsh_group_change(&command, &words) {
+            return reply;
+        }
         let name = words
             .iter()
             .skip_while(|w| *w != "pool")

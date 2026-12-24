@@ -145,7 +145,8 @@ pub struct RunRecord {
     pub message_id: Option<String>,
     /// The winning attempt.
     pub winner: Option<String>,
-    /// Seconds since 1970 of the commit, for the release of fences.
+    /// Seconds since 1970 of the last commit of a unit, for the release of
+    /// fences.
     pub committed_at: Option<u64>,
     /// True once the fences of the run were removed.
     pub released: bool,
@@ -218,6 +219,24 @@ impl RunRecord {
             && (self.state == RunState::InDoubt || self.attempts.iter().any(sent));
         let unit = self.units.get(self.done).filter(|_| open);
         unit.map(Unit::from_json).transpose()
+    }
+
+    /// The attempts whose fences this run made: those of its committed units.
+    /// Any other attempt made none, and a fence with its name is of the run that
+    /// won the race.
+    fn fenced(&self) -> impl Iterator<Item = &AttemptRecord> {
+        let committed = self.done + usize::from(self.state == RunState::Committed);
+        let own = move |a: &&AttemptRecord| a.index < committed && !a.revoked;
+        self.attempts.iter().filter(own)
+    }
+
+    /// True for an ended run with fences on the device and no draft that a
+    /// recovery still removes.
+    fn keeps_fences(&self) -> bool {
+        self.state.is_final()
+            && !self.released
+            && self.draft_left != Some(DraftLeft::NotRemoved)
+            && self.fenced().next().is_some()
     }
 
     /// The committed units whose changes stay on the device, in order: every
@@ -1645,6 +1664,7 @@ impl<'a> Executor<'a> {
             return Ok(false);
         }
         record.done += 1;
+        record.committed_at = Some(now());
         self.store.put(&record)?;
         Ok(true)
     }
@@ -2241,7 +2261,7 @@ impl<'a> Executor<'a> {
     }
 
     /// Continues every run without a final state, and removes the fences of
-    /// committed runs that no late commit can still use.
+    /// the committed units of ended runs that no late commit can still use.
     ///
     /// # Errors
     /// The problem of the store.
@@ -2277,6 +2297,9 @@ impl<'a> Executor<'a> {
         Ok(out)
     }
 
+    /// Removes the fences of an ended run. Every attempt of the run is settled
+    /// then, and a transaction of another program with the same baseline cannot
+    /// commit any more once `late_commit` has passed since the last commit.
     fn reap(
         &self,
         call: &Call,
@@ -2285,11 +2308,10 @@ impl<'a> Executor<'a> {
         late_commit: Duration,
     ) -> Result<Option<RunRecord>, Problem> {
         let due = |record: &RunRecord| {
-            record.state == RunState::Committed
-                && !record.released
+            record.keeps_fences()
                 && record
                     .committed_at
-                    .is_some_and(|t| now().saturating_sub(t) >= late_commit.as_secs())
+                    .is_none_or(|t| now().saturating_sub(t) >= late_commit.as_secs())
         };
         if !due(record) {
             return Ok(None);
@@ -2300,6 +2322,12 @@ impl<'a> Executor<'a> {
             return Ok(None);
         }
         self.check_unsettled(call, &record, &guard)?;
+        // An older version did not record when the last unit committed.
+        if record.committed_at.is_none() {
+            record.committed_at = Some(now());
+            self.store.put(&record)?;
+            return Ok(None);
+        }
         let transactions = &self
             .appliance
             .writes()
@@ -2311,7 +2339,7 @@ impl<'a> Executor<'a> {
                 )
             })?
             .transactions;
-        for attempt in &record.attempts {
+        for attempt in record.fenced() {
             // A switch of several units has a fence for each.
             let unit = Unit::from_json(&attempt.unit)?;
             for one in unit.each() {
