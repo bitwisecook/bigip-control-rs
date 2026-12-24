@@ -240,17 +240,6 @@ fn read_field(
         }
         _ => {
             let text = match value {
-                // REST gives a number or a flag as a JSON number or flag. A
-                // string that reads as one does not fit, so it keeps its JSON
-                // form and stays opaque. A number that can also be a word can be
-                // a string.
-                Some(value @ Value::String(text))
-                    if field.keywords.is_empty()
-                        && matches!(field.form, Form::Integer | Form::Flag)
-                        && !matches!(field.form.read(text), bigip_object::Value::Text(_)) =>
-                {
-                    value.to_string()
-                }
                 Some(Value::String(text))
                     if is_verbatim(&input.kind, name)
                         || bigip_planner::variables::is_variable(&input.kind) =>
