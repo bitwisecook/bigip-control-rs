@@ -7,7 +7,7 @@
 //! The model part of the catalogue gives the form of each text field, and the
 //! tmsh and REST parts give the way to send each form.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 use bigip_call::{Advice, Class, Problem};
@@ -88,6 +88,9 @@ pub struct TmshPaths {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Content {
     fields: BTreeMap<Box<str>, ContentForm>,
+    /// The fields that keep a double quote with a backslash before it, which
+    /// both codecs write.
+    quotes: BTreeSet<Box<str>>,
     tmsh: BTreeMap<ContentForm, TmshPaths>,
     rest: BTreeMap<ContentForm, bool>,
 }
@@ -113,6 +116,9 @@ impl Content {
                 .and_then(ContentForm::named)
                 .ok_or_else(|| bad(record, "form"))?;
             content.fields.insert(record.id.clone(), form);
+            if record.get("quotes") == Some("yes") {
+                content.quotes.insert(record.id.clone());
+            }
         }
         for record in catalogue.records_of(Part::Tmsh, "content-form") {
             let form = ContentForm::named(&record.id).ok_or_else(|| bad(record, "the ID"))?;
@@ -220,10 +226,10 @@ impl Content {
         if let Some(problem) = not_ascii(kind, field, value) {
             return Err(problem);
         }
-        // BIG-IP keeps no double quote in a value of a field other than a
-        // script body: tmsh keeps the backslash of an escaped quote, and
-        // REST ends the value at the quote, so the rest of the text can
-        // write another field.
+        // BIG-IP drops a double quote without a backslash before it, or ends
+        // the value there, so the rest of the text can write another field.
+        // The codecs write the backslash, but only a field with a lab result
+        // is known to keep the quote then.
         let quoted = match value {
             Value::Text(text) => text.contains('"'),
             Value::List(items) => items
@@ -246,7 +252,9 @@ impl Content {
         let document = field == crate::codec::declared::FIELD
             || crate::codec::blocks::is_json(&Kind::new(kind), field, value);
         // The WAF service gets each text as a JSON value, and keeps a quote.
-        let document = document || crate::codec::asm::is_waf(&Kind::new(kind));
+        let document = document
+            || crate::codec::asm::is_waf(&Kind::new(kind))
+            || self.quotes.contains(format!("{kind}#{field}").as_str());
         if quoted && form != ContentForm::Script && field != crate::CODE && !document {
             if let Some(problem) = no_field(kind, field) {
                 return Err(problem);
@@ -254,7 +262,7 @@ impl Content {
             let message = if verbatim {
                 "put a backslash before each double quote, and an even number of backslashes at the end"
             } else {
-                "BIG-IP does not keep a double quote in this field"
+                "no lab result shows that BIG-IP keeps a double quote in this field"
             };
             let mut problem = Problem::new(
                 Class::Invalid,
@@ -448,6 +456,8 @@ mod tests {
             let refused = content.check("ltm/rule", "source", &value).unwrap_err();
             assert!(refused.message.contains("has no field source"), "{refused}");
         }
+        let record = "ltm/data-group/internal/records";
+        assert!(content.check(record, "data", &quoted).is_ok());
         let list = Value::List(vec![Value::Text("x\"y".into())]);
         assert!(content.check("ltm/virtual", "rules", &list).is_err());
         assert!(content.check("ltm/rule", "definition", &quoted).is_ok());

@@ -4,7 +4,7 @@
 //! The database variables of a device, `sys/db`. The device gives the range
 //! and the default of each one with its value.
 
-use bigip_call::secret::{is_secret_field, is_secret_variable};
+use bigip_call::secret::is_secret_variable;
 use bigip_call::{Class, Problem};
 use bigip_object::{FieldState, Fit, Kind, ObjectRef, Observation, Value, ValueRange};
 
@@ -84,7 +84,7 @@ pub fn is_secret(object: &Observation, field: &str) -> bool {
 #[must_use]
 pub fn is_secret_of(kind: &Kind, name: &str, range: Option<&ValueRange>, field: &str) -> bool {
     if !is_variable(kind) {
-        return is_secret_field(field);
+        return bigip_call::secret::is_secret(&kind.path(), field);
     }
     let text = range.map(|range| matches!(range, ValueRange::Text { .. } | ValueRange::Other(_)));
     matches!(field, VALUE | DEFAULT) && is_secret_variable(name, text)

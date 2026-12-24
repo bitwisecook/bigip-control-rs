@@ -97,48 +97,28 @@ classes!(
 #[non_exhaustive]
 pub struct Analytics {
     /// `debugEnabled`, `false` by default.
-    #[serde(
-        rename = "debugEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "debugEnabled", skip_serializing_if = "Option::is_none")]
     pub debug_enabled: Option<bool>,
     /// `interval`, in seconds, from 20 to 300, `300` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub interval: Option<i64>,
     /// `sourceId`.
-    #[serde(rename = "sourceId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "sourceId", skip_serializing_if = "Option::is_none")]
     pub source_id: Option<String>,
     /// `tenantId`.
-    #[serde(rename = "tenantId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "tenantId", skip_serializing_if = "Option::is_none")]
     pub tenant_id: Option<String>,
     /// `offboxProtocol`.
-    #[serde(
-        rename = "offboxProtocol",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "offboxProtocol", skip_serializing_if = "Option::is_none")]
     pub offbox_protocol: Option<AnalyticsOffboxProtocol>,
     /// `offboxTcpAddresses`.
-    #[serde(
-        rename = "offboxTcpAddresses",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "offboxTcpAddresses", skip_serializing_if = "Option::is_none")]
     pub offbox_tcp_addresses: Option<Vec<Address>>,
     /// `offboxTcpPort`, from 0 to 65535.
-    #[serde(
-        rename = "offboxTcpPort",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "offboxTcpPort", skip_serializing_if = "Option::is_none")]
     pub offbox_tcp_port: Option<i64>,
     /// `offboxEnabled`, `false` by default.
-    #[serde(
-        rename = "offboxEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "offboxEnabled", skip_serializing_if = "Option::is_none")]
     pub offbox_enabled: Option<bool>,
 }
 
@@ -155,49 +135,33 @@ pub enum AnalyticsOffboxProtocol {
 }
 
 /// `Authentication`. A document has only one object of it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Authentication {
-    #[serde(flatten)]
-    pub enabled_source_type: AuthenticationEnabledSourceType,
+    /// `enabledSourceType`, `"local"` by default.
+    #[serde(rename = "enabledSourceType", skip_serializing_if = "Option::is_none")]
+    pub enabled_source_type: Option<AuthenticationEnabledSourceType>,
     /// `remoteUsersDefaults`.
     #[serde(
         rename = "remoteUsersDefaults",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub remote_users_defaults: Option<AuthenticationRemoteUsersDefaults>,
     /// `fallback`, `false` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub fallback: Option<bool>,
     /// `radius`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub radius: Option<AuthenticationRadius>,
     /// `tacacs`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tacacs: Option<AuthenticationTacacs>,
     /// `ldap`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ldap: Option<AuthenticationLdap>,
 }
-impl Authentication {
-    /// The properties that each document needs.
-    #[must_use]
-    pub const fn new(enabled_source_type: AuthenticationEnabledSourceType) -> Self {
-        Self {
-            enabled_source_type,
-            remote_users_defaults: None,
-            fallback: None,
-            radius: None,
-            tacacs: None,
-            ldap: None,
-        }
-    }
-}
 
-/// The word in `enabledSourceType`, with the properties that depend on it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "enabledSourceType")]
 #[non_exhaustive]
 pub enum AuthenticationEnabledSourceType {
     #[serde(rename = "radius")]
@@ -210,141 +174,90 @@ pub enum AuthenticationEnabledSourceType {
     Ldap,
     #[serde(rename = "activeDirectory")]
     ActiveDirectory,
+    /// A word that these types do not know.
+    #[serde(untagged)]
+    OtherWord(String),
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct AuthenticationLdap {
     /// `bindDn`.
-    #[serde(rename = "bindDn", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "bindDn", skip_serializing_if = "Option::is_none")]
     pub bind_dn: Option<String>,
     /// `bindPassword`.
-    #[serde(
-        rename = "bindPassword",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bindPassword", skip_serializing_if = "Option::is_none")]
     pub bind_password: Option<Secret>,
     /// `bindTimeout`, in seconds, from 0 to 4294967295, `30` by default.
-    #[serde(
-        rename = "bindTimeout",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bindTimeout", skip_serializing_if = "Option::is_none")]
     pub bind_timeout: Option<i64>,
     /// `checkBindPassword`, `false` by default.
-    #[serde(
-        rename = "checkBindPassword",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "checkBindPassword", skip_serializing_if = "Option::is_none")]
     pub check_bind_password: Option<bool>,
     /// `checkRemoteRole`, `false` by default.
-    #[serde(
-        rename = "checkRemoteRole",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "checkRemoteRole", skip_serializing_if = "Option::is_none")]
     pub check_remote_role: Option<bool>,
     /// `filter`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub filter: Option<String>,
     /// `groupDn`.
-    #[serde(rename = "groupDn", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "groupDn", skip_serializing_if = "Option::is_none")]
     pub group_dn: Option<String>,
     /// `groupMemberAttribute`.
     #[serde(
         rename = "groupMemberAttribute",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub group_member_attribute: Option<String>,
     /// `idleTimeout`, in seconds, from 0 to 4294967295, `3600` by default.
-    #[serde(
-        rename = "idleTimeout",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "idleTimeout", skip_serializing_if = "Option::is_none")]
     pub idle_timeout: Option<i64>,
     /// `ignoreAuthInfoUnavailable`, `false` by default.
     #[serde(
         rename = "ignoreAuthInfoUnavailable",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub ignore_auth_info_unavailable: Option<bool>,
     /// `ignoreUnknownUser`, `false` by default.
-    #[serde(
-        rename = "ignoreUnknownUser",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "ignoreUnknownUser", skip_serializing_if = "Option::is_none")]
     pub ignore_unknown_user: Option<bool>,
     /// `loginAttribute`.
-    #[serde(
-        rename = "loginAttribute",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "loginAttribute", skip_serializing_if = "Option::is_none")]
     pub login_attribute: Option<String>,
     /// `port`, from 0 to 65535, `389` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<i64>,
     /// `referrals`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub referrals: Option<bool>,
     /// `searchScope`, `"sub"` by default.
-    #[serde(
-        rename = "searchScope",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "searchScope", skip_serializing_if = "Option::is_none")]
     pub search_scope: Option<AuthenticationLdapSearchScope>,
     /// `searchBaseDn`.
-    #[serde(
-        rename = "searchBaseDn",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "searchBaseDn", skip_serializing_if = "Option::is_none")]
     pub search_base_dn: Option<String>,
     /// `searchTimeout`, in seconds, from 0 to 4294967295, `30` by default.
-    #[serde(
-        rename = "searchTimeout",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "searchTimeout", skip_serializing_if = "Option::is_none")]
     pub search_timeout: Option<i64>,
     /// `servers`.
     pub servers: Vec<String>,
     /// `ssl`, `"disabled"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ssl: Option<AuthenticationLdapSsl>,
     /// `sslCaCert`.
-    #[serde(rename = "sslCaCert", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "sslCaCert", skip_serializing_if = "Option::is_none")]
     pub ssl_ca_cert: Option<AuthenticationLdapSslCaCert>,
     /// `sslCheckPeer`, `false` by default.
-    #[serde(
-        rename = "sslCheckPeer",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "sslCheckPeer", skip_serializing_if = "Option::is_none")]
     pub ssl_check_peer: Option<bool>,
     /// `sslCiphers`.
-    #[serde(
-        rename = "sslCiphers",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "sslCiphers", skip_serializing_if = "Option::is_none")]
     pub ssl_ciphers: Option<Vec<AuthenticationLdapSslCipher>>,
     /// `userTemplate`.
-    #[serde(
-        rename = "userTemplate",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "userTemplate", skip_serializing_if = "Option::is_none")]
     pub user_template: Option<String>,
     /// `version`, from 2 to 3, `3` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub version: Option<i64>,
 }
 impl AuthenticationLdap {
@@ -414,11 +327,7 @@ pub struct AuthenticationLdapSslCaCert {
     /// `certificate`.
     pub certificate: CertificateSource,
     /// `privateKey`.
-    #[serde(
-        rename = "privateKey",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "privateKey", skip_serializing_if = "Option::is_none")]
     pub private_key: Option<PrivateKeySource>,
 }
 impl AuthenticationLdapSslCaCert {
@@ -596,11 +505,7 @@ pub enum AuthenticationLdapSslCipher {
 #[non_exhaustive]
 pub struct AuthenticationRadius {
     /// `serviceType`, `"default"` by default.
-    #[serde(
-        rename = "serviceType",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "serviceType", skip_serializing_if = "Option::is_none")]
     pub service_type: Option<AuthenticationRadiusServiceType>,
     /// `servers`.
     pub servers: AuthenticationRadiusServers,
@@ -622,7 +527,7 @@ pub struct AuthenticationRadiusServers {
     /// `primary`.
     pub primary: RadiusServer,
     /// `secondary`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub secondary: Option<RadiusServer>,
 }
 impl AuthenticationRadiusServers {
@@ -668,32 +573,18 @@ pub enum AuthenticationRadiusServiceType {
     OtherWord(String),
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct AuthenticationRemoteUsersDefaults {
     /// `role`, `"no-access"` by default.
-    pub role: AuthenticationRemoteUsersDefaultsRole,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub role: Option<AuthenticationRemoteUsersDefaultsRole>,
     /// `partitionAccess`, `"all"` by default.
-    #[serde(rename = "partitionAccess")]
-    pub partition_access: AuthenticationRemoteUsersDefaultsPartitionAccess,
+    #[serde(rename = "partitionAccess", skip_serializing_if = "Option::is_none")]
+    pub partition_access: Option<AuthenticationRemoteUsersDefaultsPartitionAccess>,
     /// `terminalAccess`, `"disabled"` by default.
-    #[serde(rename = "terminalAccess")]
-    pub terminal_access: AuthenticationRemoteUsersDefaultsTerminalAccess,
-}
-impl AuthenticationRemoteUsersDefaults {
-    /// The properties that each document needs.
-    #[must_use]
-    pub const fn new(
-        role: AuthenticationRemoteUsersDefaultsRole,
-        partition_access: AuthenticationRemoteUsersDefaultsPartitionAccess,
-        terminal_access: AuthenticationRemoteUsersDefaultsTerminalAccess,
-    ) -> Self {
-        Self {
-            role,
-            partition_access,
-            terminal_access,
-        }
-    }
+    #[serde(rename = "terminalAccess", skip_serializing_if = "Option::is_none")]
+    pub terminal_access: Option<AuthenticationRemoteUsersDefaultsTerminalAccess>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -764,19 +655,19 @@ pub enum AuthenticationRemoteUsersDefaultsTerminalAccess {
 #[non_exhaustive]
 pub struct AuthenticationTacacs {
     /// `accounting`, `"send-to-first-server"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub accounting: Option<AuthenticationTacacsAccounting>,
     /// `authentication`, `"use-first-server"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub authentication: Option<AuthenticationTacacsAuthentication>,
     /// `debug`, `false` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub debug: Option<bool>,
     /// `encryption`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub encryption: Option<bool>,
     /// `protocol`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub protocol: Option<AuthenticationTacacsProtocol>,
     /// `secret`.
     pub secret: Secret,
@@ -901,10 +792,10 @@ pub enum AuthenticationTacacsService {
 #[non_exhaustive]
 pub struct CertificateSource {
     /// `base64`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub base64: Option<String>,
     /// `url`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
 }
 
@@ -941,21 +832,13 @@ pub enum ConfigSyncConfigsyncIp {
 #[non_exhaustive]
 pub struct DagGlobals {
     /// `icmpHash`, `"icmp"` by default.
-    #[serde(rename = "icmpHash", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "icmpHash", skip_serializing_if = "Option::is_none")]
     pub icmp_hash: Option<DagGlobalsIcmpHash>,
     /// `ipv6PrefixLength`, from 0 to 128, `128` by default.
-    #[serde(
-        rename = "ipv6PrefixLength",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "ipv6PrefixLength", skip_serializing_if = "Option::is_none")]
     pub ipv6_prefix_length: Option<i64>,
     /// `roundRobinMode`, `"global"` by default.
-    #[serde(
-        rename = "roundRobinMode",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "roundRobinMode", skip_serializing_if = "Option::is_none")]
     pub round_robin_mode: Option<DagGlobalsRoundRobinMode>,
 }
 
@@ -1000,29 +883,25 @@ pub struct Device {
     #[serde(rename = "schemaVersion")]
     pub schema_version: String,
     /// `$schema`.
-    #[serde(rename = "$schema", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "$schema", skip_serializing_if = "Option::is_none")]
     pub schema: Option<String>,
     /// `async`, `false` by default.
-    #[serde(rename = "async", default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub r#async: Option<bool>,
     /// `webhook`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub webhook: Option<String>,
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `Credentials`.
-    #[serde(
-        rename = "Credentials",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "Credentials", skip_serializing_if = "Option::is_none")]
     pub credentials: Option<Vec<DeviceCredential>>,
     /// `controls`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub controls: Option<DeviceControls>,
     /// `result`, which only the engine sets.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub result: Option<DeviceResult>,
 }
 impl Device {
@@ -1047,27 +926,18 @@ impl Device {
 #[non_exhaustive]
 pub struct DeviceCertificate {
     /// `updateTrustCerts`, `false` by default.
-    #[serde(
-        rename = "updateTrustCerts",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "updateTrustCerts", skip_serializing_if = "Option::is_none")]
     pub update_trust_certs: Option<bool>,
     /// `skipDeviceCertificates`, `false` by default.
     #[serde(
         rename = "skipDeviceCertificates",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub skip_device_certificates: Option<bool>,
     /// `certificate`.
     pub certificate: CertificateSource,
     /// `privateKey`.
-    #[serde(
-        rename = "privateKey",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "privateKey", skip_serializing_if = "Option::is_none")]
     pub private_key: Option<PrivateKeySource>,
 }
 impl DeviceCertificate {
@@ -1087,20 +957,16 @@ impl DeviceCertificate {
 #[non_exhaustive]
 pub struct DeviceControls {
     /// `dryRun`, `false` by default.
-    #[serde(rename = "dryRun", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "dryRun", skip_serializing_if = "Option::is_none")]
     pub dry_run: Option<bool>,
     /// `trace`, `false` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub trace: Option<bool>,
     /// `traceResponse`, `false` by default.
-    #[serde(
-        rename = "traceResponse",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "traceResponse", skip_serializing_if = "Option::is_none")]
     pub trace_response: Option<bool>,
     /// `userAgent`.
-    #[serde(rename = "userAgent", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "userAgent", skip_serializing_if = "Option::is_none")]
     pub user_agent: Option<String>,
 }
 
@@ -1108,13 +974,13 @@ pub struct DeviceControls {
 #[non_exhaustive]
 pub struct DeviceCredential {
     /// `username`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub username: Option<String>,
     /// `password`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub password: Option<Secret>,
     /// `tokens`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tokens: Option<BTreeMap<String, Secret>>,
 }
 
@@ -1123,95 +989,61 @@ pub struct DeviceCredential {
 #[non_exhaustive]
 pub struct DeviceDos {
     /// `dynamicSignatures`.
-    #[serde(
-        rename = "dynamicSignatures",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "dynamicSignatures", skip_serializing_if = "Option::is_none")]
     pub dynamic_signatures: Option<DeviceDosDynamicSignatures>,
     /// `networkDosMitigationPercentage`, from 0 to 4294967295, `500` by default.
     #[serde(
         rename = "networkDosMitigationPercentage",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub network_dos_mitigation_percentage: Option<i64>,
     /// `sipDosMitigationPercentage`, from 0 to 4294967295, `500` by default.
     #[serde(
         rename = "sipDosMitigationPercentage",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub sip_dos_mitigation_percentage: Option<i64>,
     /// `synCookieDsrFlowResetBy`, `"none"` by default.
     #[serde(
         rename = "synCookieDsrFlowResetBy",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub syn_cookie_dsr_flow_reset_by: Option<DeviceDosSynCookieDsrFlowResetBy>,
     /// `synCookieWhitelist`, `"disabled"` by default.
-    #[serde(
-        rename = "synCookieWhitelist",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "synCookieWhitelist", skip_serializing_if = "Option::is_none")]
     pub syn_cookie_whitelist: Option<DeviceDosSynCookieWhitelist>,
     /// `tscookieVlans`.
-    #[serde(
-        rename = "tscookieVlans",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "tscookieVlans", skip_serializing_if = "Option::is_none")]
     pub tscookie_vlans: Option<Vec<String>>,
     /// `autoThresholdSensitivity`, from 0 to 100, `50` by default.
     #[serde(
         rename = "autoThresholdSensitivity",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub auto_threshold_sensitivity: Option<i64>,
     /// `customSignatures`.
-    #[serde(
-        rename = "customSignatures",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "customSignatures", skip_serializing_if = "Option::is_none")]
     pub custom_signatures: Option<Vec<String>>,
     /// `logPublisher`, the name of `sys/log-config/publisher`.
-    #[serde(
-        rename = "logPublisher",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "logPublisher", skip_serializing_if = "Option::is_none")]
     pub log_publisher: Option<String>,
     /// `dnsDosMitigationPercentage`, `500` by default.
     #[serde(
         rename = "dnsDosMitigationPercentage",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub dns_dos_mitigation_percentage: Option<i64>,
     /// `thresholdSensitivity`, `"medium"` by default.
     #[serde(
         rename = "thresholdSensitivity",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub threshold_sensitivity: Option<DeviceDosThresholdSensitivity>,
     /// `dnsSecurity`.
-    #[serde(
-        rename = "dnsSecurity",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "dnsSecurity", skip_serializing_if = "Option::is_none")]
     pub dns_security: Option<String>,
     /// `dosDeviceVector`.
-    #[serde(
-        rename = "dosDeviceVector",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "dosDeviceVector", skip_serializing_if = "Option::is_none")]
     pub dos_device_vector: Option<Vec<DeviceDosDosDeviceVectorEntry>>,
 }
 
@@ -1219,196 +1051,133 @@ pub struct DeviceDos {
 #[non_exhaustive]
 pub struct DeviceDosDosDeviceVectorEntry {
     /// `name`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<DeviceDosDosDeviceVectorEntryName>,
     /// `allowAdvertisement`, `"disabled"` by default.
-    #[serde(
-        rename = "allowAdvertisement",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "allowAdvertisement", skip_serializing_if = "Option::is_none")]
     pub allow_advertisement: Option<String>,
     /// `allowUpstreamScrubbing`, `"disabled"` by default.
     #[serde(
         rename = "allowUpstreamScrubbing",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub allow_upstream_scrubbing: Option<String>,
     /// `attackedDst`, `"disabled"` by default.
-    #[serde(
-        rename = "attackedDst",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "attackedDst", skip_serializing_if = "Option::is_none")]
     pub attacked_dst: Option<String>,
     /// `autoBlacklisting`, `"disabled"` by default.
-    #[serde(
-        rename = "autoBlacklisting",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "autoBlacklisting", skip_serializing_if = "Option::is_none")]
     pub auto_blacklisting: Option<String>,
     /// `autoScrubbing`, `"disabled"` by default.
-    #[serde(
-        rename = "autoScrubbing",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "autoScrubbing", skip_serializing_if = "Option::is_none")]
     pub auto_scrubbing: Option<String>,
     /// `autoThreshold`, `"disabled"` by default.
-    #[serde(
-        rename = "autoThreshold",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "autoThreshold", skip_serializing_if = "Option::is_none")]
     pub auto_threshold: Option<String>,
     /// `badActor`, `"disabled"` by default.
-    #[serde(rename = "badActor", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "badActor", skip_serializing_if = "Option::is_none")]
     pub bad_actor: Option<String>,
     /// `blacklistDetectionSeconds`, in seconds, from 0 to 4294967295, `60` by default.
     #[serde(
         rename = "blacklistDetectionSeconds",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub blacklist_detection_seconds: Option<i64>,
     /// `blacklistDuration`, in seconds, from 0 to 4294967295, `14400` by default.
-    #[serde(
-        rename = "blacklistDuration",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "blacklistDuration", skip_serializing_if = "Option::is_none")]
     pub blacklist_duration: Option<i64>,
     /// `ceiling`, `200000` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ceiling: Option<DeviceDosDosDeviceVectorEntryCeiling>,
     /// `defaultInternalRateLimit`, `100000` by default.
     #[serde(
         rename = "defaultInternalRateLimit",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub default_internal_rate_limit: Option<DeviceDosDosDeviceVectorEntryDefaultInternalRateLimit>,
     /// `detectionThresholdPercent`, `500` by default.
     #[serde(
         rename = "detectionThresholdPercent",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub detection_threshold_percent: Option<DeviceDosDosDeviceVectorEntryDetectionThresholdPercent>,
     /// `detectionThresholdPps`, `10000` by default.
     #[serde(
         rename = "detectionThresholdPps",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub detection_threshold_pps: Option<DeviceDosDosDeviceVectorEntryDetectionThresholdPps>,
     /// `enforce`, `"enabled"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub enforce: Option<String>,
     /// `floor`, from 0 to 4294967295, `5000` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub floor: Option<i64>,
     /// `multiplierMitigationPercentage`, `"inherited-default"` by default.
     #[serde(
         rename = "multiplierMitigationPercentage",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub multiplier_mitigation_percentage: Option<String>,
     /// `perDstIpDetectionPps`, `"infinite"` by default.
     #[serde(
         rename = "perDstIpDetectionPps",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub per_dst_ip_detection_pps: Option<DeviceDosDosDeviceVectorEntryPerDstIpDetectionPps>,
     /// `perDstIpLimitPps`, `"infinite"` by default.
-    #[serde(
-        rename = "perDstIpLimitPps",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "perDstIpLimitPps", skip_serializing_if = "Option::is_none")]
     pub per_dst_ip_limit_pps: Option<DeviceDosDosDeviceVectorEntryPerDstIpLimitPps>,
     /// `perSourceIpDetectionPps`, `1000` by default.
     #[serde(
         rename = "perSourceIpDetectionPps",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub per_source_ip_detection_pps: Option<DeviceDosDosDeviceVectorEntryPerSourceIpDetectionPps>,
     /// `perSourceIpLimitPps`, `10000` by default.
     #[serde(
         rename = "perSourceIpLimitPps",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub per_source_ip_limit_pps: Option<DeviceDosDosDeviceVectorEntryPerSourceIpLimitPps>,
     /// `scrubbingDetectionSeconds`, in seconds, from 0 to 4294967295, `10` by default.
     #[serde(
         rename = "scrubbingDetectionSeconds",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub scrubbing_detection_seconds: Option<i64>,
     /// `scrubbingDuration`, in seconds, from 0 to 4294967295, `900` by default.
-    #[serde(
-        rename = "scrubbingDuration",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "scrubbingDuration", skip_serializing_if = "Option::is_none")]
     pub scrubbing_duration: Option<i64>,
     /// `simulateAutoThreshold`, `"disabled"` by default.
     #[serde(
         rename = "simulateAutoThreshold",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub simulate_auto_threshold: Option<String>,
     /// `state`, `"mitigate"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub state: Option<String>,
     /// `suspicious`, `"false"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub suspicious: Option<String>,
     /// `thresholdMode`, `"manual"` by default.
-    #[serde(
-        rename = "thresholdMode",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "thresholdMode", skip_serializing_if = "Option::is_none")]
     pub threshold_mode: Option<String>,
     /// `tscookie`, `"disabled"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tscookie: Option<String>,
     /// `blacklistCategory`, `"none"` by default.
-    #[serde(
-        rename = "blacklistCategory",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "blacklistCategory", skip_serializing_if = "Option::is_none")]
     pub blacklist_category: Option<DeviceDosDosDeviceVectorEntryBlacklistCategory>,
     /// `packetTypes`, `"none"` by default.
-    #[serde(
-        rename = "packetTypes",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "packetTypes", skip_serializing_if = "Option::is_none")]
     pub packet_types: Option<DeviceDosDosDeviceVectorEntryPacketTypes>,
     /// `scrubbingCategory`, `"none"` by default.
-    #[serde(
-        rename = "scrubbingCategory",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "scrubbingCategory", skip_serializing_if = "Option::is_none")]
     pub scrubbing_category: Option<DeviceDosDosDeviceVectorEntryScrubbingCategory>,
     /// `validDomains`, `"none"` by default.
-    #[serde(
-        rename = "validDomains",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "validDomains", skip_serializing_if = "Option::is_none")]
     pub valid_domains: Option<DeviceDosDosDeviceVectorEntryValidDomains>,
 }
 
@@ -1902,10 +1671,10 @@ pub enum DeviceDosDosDeviceVectorEntryValidDomains {
 #[non_exhaustive]
 pub struct DeviceDosDynamicSignatures {
     /// `dns`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub dns: Option<DeviceDosDynamicSignaturesDns>,
     /// `network`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub network: Option<DeviceDosDynamicSignaturesNetwork>,
 }
 
@@ -1913,10 +1682,10 @@ pub struct DeviceDosDynamicSignatures {
 #[non_exhaustive]
 pub struct DeviceDosDynamicSignaturesDns {
     /// `detection`, `"disabled"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub detection: Option<DeviceDosDynamicSignaturesDnsDetection>,
     /// `mitigation`, `"none"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub mitigation: Option<DeviceDosDynamicSignaturesDnsMitigation>,
 }
 
@@ -1954,31 +1723,22 @@ pub enum DeviceDosDynamicSignaturesDnsMitigation {
 #[non_exhaustive]
 pub struct DeviceDosDynamicSignaturesNetwork {
     /// `detection`, `"disabled"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub detection: Option<DeviceDosDynamicSignaturesNetworkDetection>,
     /// `mitigation`, `"none"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub mitigation: Option<DeviceDosDynamicSignaturesNetworkMitigation>,
     /// `scrubberAdvertisementPeriod`, in seconds, from 0 to 4294967295, `300` by default.
     #[serde(
         rename = "scrubberAdvertisementPeriod",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub scrubber_advertisement_period: Option<i64>,
     /// `scrubberCategory`.
-    #[serde(
-        rename = "scrubberCategory",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "scrubberCategory", skip_serializing_if = "Option::is_none")]
     pub scrubber_category: Option<DeviceDosDynamicSignaturesNetworkScrubberCategory>,
     /// `scrubberEnable`, `"no"` by default.
-    #[serde(
-        rename = "scrubberEnable",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "scrubberEnable", skip_serializing_if = "Option::is_none")]
     pub scrubber_enable: Option<DeviceDosDynamicSignaturesNetworkScrubberEnable>,
 }
 
@@ -2113,39 +1873,26 @@ pub enum DeviceDosThresholdSensitivity {
 #[non_exhaustive]
 pub struct DeviceGroup {
     /// `type`.
-    #[serde(rename = "type")]
     pub r#type: DeviceGroupType,
     /// `owner`.
     pub owner: String,
     /// `members`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub members: Option<Vec<String>>,
     /// `autoSync`, `false` by default.
-    #[serde(rename = "autoSync", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "autoSync", skip_serializing_if = "Option::is_none")]
     pub auto_sync: Option<bool>,
     /// `saveOnAutoSync`, `false` by default.
-    #[serde(
-        rename = "saveOnAutoSync",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "saveOnAutoSync", skip_serializing_if = "Option::is_none")]
     pub save_on_auto_sync: Option<bool>,
     /// `networkFailover`, `false` by default.
-    #[serde(
-        rename = "networkFailover",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "networkFailover", skip_serializing_if = "Option::is_none")]
     pub network_failover: Option<bool>,
     /// `asmSync`, `false` by default.
-    #[serde(rename = "asmSync", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "asmSync", skip_serializing_if = "Option::is_none")]
     pub asm_sync: Option<bool>,
     /// `fullLoadOnSync`, `false` by default.
-    #[serde(
-        rename = "fullLoadOnSync",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "fullLoadOnSync", skip_serializing_if = "Option::is_none")]
     pub full_load_on_sync: Option<bool>,
 }
 impl DeviceGroup {
@@ -2183,7 +1930,7 @@ pub struct DeviceResult {
     /// `code`.
     pub code: DeviceResultCode,
     /// `message`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
 }
 impl DeviceResult {
@@ -2254,11 +2001,7 @@ impl DeviceTrust {
 #[non_exhaustive]
 pub struct Disk {
     /// `applicationData`, in kilobytes, at least 0.
-    #[serde(
-        rename = "applicationData",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "applicationData", skip_serializing_if = "Option::is_none")]
     pub application_data: Option<i64>,
 }
 
@@ -2267,14 +2010,10 @@ pub struct Disk {
 #[non_exhaustive]
 pub struct Dns {
     /// `nameServers`.
-    #[serde(
-        rename = "nameServers",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "nameServers", skip_serializing_if = "Option::is_none")]
     pub name_servers: Option<Vec<Address>>,
     /// `search`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub search: Option<Vec<String>>,
 }
 
@@ -2283,47 +2022,34 @@ pub struct Dns {
 #[non_exhaustive]
 pub struct DnsResolver {
     /// `answerDefaultZones`, `false` by default.
-    #[serde(
-        rename = "answerDefaultZones",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "answerDefaultZones", skip_serializing_if = "Option::is_none")]
     pub answer_default_zones: Option<bool>,
     /// `cacheSize`, in bytes, from 10 to 9437184, `5767168` by default.
-    #[serde(rename = "cacheSize", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "cacheSize", skip_serializing_if = "Option::is_none")]
     pub cache_size: Option<i64>,
     /// `forwardZones`.
-    #[serde(
-        rename = "forwardZones",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "forwardZones", skip_serializing_if = "Option::is_none")]
     pub forward_zones: Option<Vec<DnsResolverForwardZone>>,
     /// `randomizeQueryNameCase`, `true` by default.
     #[serde(
         rename = "randomizeQueryNameCase",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub randomize_query_name_case: Option<bool>,
     /// `routeDomain`, the name of `RouteDomain` or `net/route-domain`, `"0"` by default.
-    #[serde(
-        rename = "routeDomain",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "routeDomain", skip_serializing_if = "Option::is_none")]
     pub route_domain: Option<String>,
     /// `useIpv4`, `true` by default.
-    #[serde(rename = "useIpv4", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "useIpv4", skip_serializing_if = "Option::is_none")]
     pub use_ipv4: Option<bool>,
     /// `useIpv6`, `true` by default.
-    #[serde(rename = "useIpv6", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "useIpv6", skip_serializing_if = "Option::is_none")]
     pub use_ipv6: Option<bool>,
     /// `useTcp`, `true` by default.
-    #[serde(rename = "useTcp", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "useTcp", skip_serializing_if = "Option::is_none")]
     pub use_tcp: Option<bool>,
     /// `useUdp`, `true` by default.
-    #[serde(rename = "useUdp", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "useUdp", skip_serializing_if = "Option::is_none")]
     pub use_udp: Option<bool>,
 }
 
@@ -2333,7 +2059,7 @@ pub struct DnsResolverForwardZone {
     /// `name`.
     pub name: String,
     /// `nameservers`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub nameservers: Option<Vec<String>>,
 }
 impl DnsResolverForwardZone {
@@ -2352,63 +2078,31 @@ impl DnsResolverForwardZone {
 #[non_exhaustive]
 pub struct Do {
     /// `$schema`.
-    #[serde(rename = "$schema", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "$schema", skip_serializing_if = "Option::is_none")]
     pub schema: Option<String>,
     /// `targetHost`, `"localhost"` by default.
-    #[serde(
-        rename = "targetHost",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "targetHost", skip_serializing_if = "Option::is_none")]
     pub target_host: Option<String>,
     /// `targetPort`, from 0 to 65535, `0` by default.
-    #[serde(
-        rename = "targetPort",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "targetPort", skip_serializing_if = "Option::is_none")]
     pub target_port: Option<i64>,
     /// `targetUsername`.
-    #[serde(
-        rename = "targetUsername",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "targetUsername", skip_serializing_if = "Option::is_none")]
     pub target_username: Option<String>,
     /// `targetPassphrase`.
-    #[serde(
-        rename = "targetPassphrase",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "targetPassphrase", skip_serializing_if = "Option::is_none")]
     pub target_passphrase: Option<Secret>,
     /// `targetSshKey`.
-    #[serde(
-        rename = "targetSshKey",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "targetSshKey", skip_serializing_if = "Option::is_none")]
     pub target_ssh_key: Option<DoTargetSshKey>,
     /// `targetTokens`.
-    #[serde(
-        rename = "targetTokens",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "targetTokens", skip_serializing_if = "Option::is_none")]
     pub target_tokens: Option<DoTargetTokens>,
     /// `targetTimeout`, in seconds, from 1 to 900, `900` by default.
-    #[serde(
-        rename = "targetTimeout",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "targetTimeout", skip_serializing_if = "Option::is_none")]
     pub target_timeout: Option<i64>,
     /// `bigIqSettings`.
-    #[serde(
-        rename = "bigIqSettings",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIqSettings", skip_serializing_if = "Option::is_none")]
     pub big_iq_settings: Option<DoBigIqSettings>,
 }
 
@@ -2418,72 +2112,50 @@ pub struct DoBigIqSettings {
     /// `snapshotWorkingConfig`, `false` by default.
     #[serde(
         rename = "snapshotWorkingConfig",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub snapshot_working_config: Option<bool>,
     /// `accessModuleProperties`.
     #[serde(
         rename = "accessModuleProperties",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub access_module_properties: Option<BTreeMap<String, serde_json::Value>>,
     /// `failImportOnConflict`, `false` by default.
     #[serde(
         rename = "failImportOnConflict",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub fail_import_on_conflict: Option<bool>,
     /// `conflictPolicy`.
-    #[serde(
-        rename = "conflictPolicy",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "conflictPolicy", skip_serializing_if = "Option::is_none")]
     pub conflict_policy: Option<DoBigIqSettingsConflictPolicy>,
     /// `deviceConflictPolicy`.
     #[serde(
         rename = "deviceConflictPolicy",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub device_conflict_policy: Option<DoBigIqSettingsDeviceConflictPolicy>,
     /// `versionedConflictPolicy`.
     #[serde(
         rename = "versionedConflictPolicy",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub versioned_conflict_policy: Option<DoBigIqSettingsVersionedConflictPolicy>,
     /// `clusterName`.
-    #[serde(
-        rename = "clusterName",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "clusterName", skip_serializing_if = "Option::is_none")]
     pub cluster_name: Option<String>,
     /// `useBigiqSync`.
-    #[serde(
-        rename = "useBigiqSync",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "useBigiqSync", skip_serializing_if = "Option::is_none")]
     pub use_bigiq_sync: Option<bool>,
     /// `deployWhenDscChangesPending`.
     #[serde(
         rename = "deployWhenDscChangesPending",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub deploy_when_dsc_changes_pending: Option<bool>,
     /// `statsConfig`.
-    #[serde(
-        rename = "statsConfig",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "statsConfig", skip_serializing_if = "Option::is_none")]
     pub stats_config: Option<DoBigIqSettingsStatsConfig>,
 }
 
@@ -2519,24 +2191,15 @@ pub enum DoBigIqSettingsDeviceConflictPolicy {
     OtherWord(String),
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct DoBigIqSettingsStatsConfig {
     /// `enabled`, `false` by default.
-    pub enabled: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
     /// `zone`, `"default"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub zone: Option<String>,
-}
-impl DoBigIqSettingsStatsConfig {
-    /// The properties that each document needs.
-    #[must_use]
-    pub const fn new(enabled: bool) -> Self {
-        Self {
-            enabled,
-            zone: None,
-        }
-    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -2579,26 +2242,18 @@ pub enum DoTargetTokens {
 }
 
 /// `FailoverMulticast`. A document has only one object of it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct FailoverMulticast {
     /// `interface`, `"none"` by default.
-    pub interface: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interface: Option<String>,
     /// `address`, `"any6"` by default.
-    pub address: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub address: Option<String>,
     /// `port`, from 0 to 65535, `0` by default.
-    pub port: i64,
-}
-impl FailoverMulticast {
-    /// The properties that each document needs.
-    #[must_use]
-    pub fn new(interface: impl Into<String>, address: impl Into<String>, port: i64) -> Self {
-        Self {
-            interface: interface.into(),
-            address: address.into(),
-            port,
-        }
-    }
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub port: Option<i64>,
 }
 
 /// `FailoverUnicast`. A document has only one object of it.
@@ -2606,17 +2261,13 @@ impl FailoverMulticast {
 #[non_exhaustive]
 pub struct FailoverUnicast {
     /// `address`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub address: Option<Address>,
     /// `port`, from 0 to 65535.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<i64>,
     /// `addressPorts`.
-    #[serde(
-        rename = "addressPorts",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "addressPorts", skip_serializing_if = "Option::is_none")]
     pub address_ports: Option<Vec<FailoverUnicastAddressPort>>,
 }
 
@@ -2626,7 +2277,7 @@ pub struct FailoverUnicastAddressPort {
     /// `address`.
     pub address: Address,
     /// `port`, from 0 to 65535, `1026` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<i64>,
 }
 impl FailoverUnicastAddressPort {
@@ -2645,19 +2296,19 @@ impl FailoverUnicastAddressPort {
 #[non_exhaustive]
 pub struct FirewallAddressList {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `addresses`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub addresses: Option<Vec<String>>,
     /// `fqdns`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub fqdns: Option<Vec<String>>,
     /// `geo`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub geo: Option<Vec<String>>,
 }
 
@@ -2666,13 +2317,13 @@ pub struct FirewallAddressList {
 #[non_exhaustive]
 pub struct FirewallPolicy {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `rules`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub rules: Option<Vec<FirewallPolicyRule>>,
 }
 
@@ -2682,28 +2333,24 @@ pub struct FirewallPolicyRule {
     /// `name`.
     pub name: String,
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `action`.
     pub action: FirewallPolicyRuleAction,
     /// `protocol`, `"any"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub protocol: Option<FirewallPolicyRuleProtocol>,
     /// `source`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<FirewallPolicyRuleSource>,
     /// `destination`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub destination: Option<FirewallRuleEnd>,
     /// `loggingEnabled`, `false` by default.
-    #[serde(
-        rename = "loggingEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "loggingEnabled", skip_serializing_if = "Option::is_none")]
     pub logging_enabled: Option<bool>,
 }
 impl FirewallPolicyRule {
@@ -2757,17 +2404,13 @@ pub enum FirewallPolicyRuleProtocol {
 #[non_exhaustive]
 pub struct FirewallPolicyRuleSource {
     /// `addressLists`, the name of `FirewallAddressList` or `NetAddressList` or `security/firewall/address-list` or `net/address-list`.
-    #[serde(
-        rename = "addressLists",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "addressLists", skip_serializing_if = "Option::is_none")]
     pub address_lists: Option<Vec<String>>,
     /// `portLists`, the name of `FirewallPortList` or `NetPortList` or `security/firewall/port-list` or `net/port-list`.
-    #[serde(rename = "portLists", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "portLists", skip_serializing_if = "Option::is_none")]
     pub port_lists: Option<Vec<String>>,
     /// `vlans`, the name of `VLAN` or `net/vlan`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub vlans: Option<Vec<String>>,
 }
 
@@ -2776,10 +2419,10 @@ pub struct FirewallPolicyRuleSource {
 #[non_exhaustive]
 pub struct FirewallPortList {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `ports`.
     pub ports: Vec<FirewallPortListPort>,
@@ -2810,14 +2453,10 @@ pub enum FirewallPortListPort {
 #[non_exhaustive]
 pub struct FirewallRuleEnd {
     /// `addressLists`, the name of `FirewallAddressList` or `NetAddressList` or `security/firewall/address-list` or `net/address-list`.
-    #[serde(
-        rename = "addressLists",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "addressLists", skip_serializing_if = "Option::is_none")]
     pub address_lists: Option<Vec<String>>,
     /// `portLists`, the name of `FirewallPortList` or `NetPortList` or `security/firewall/port-list` or `net/port-list`.
-    #[serde(rename = "portLists", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "portLists", skip_serializing_if = "Option::is_none")]
     pub port_lists: Option<Vec<String>>,
 }
 
@@ -2826,37 +2465,25 @@ pub struct FirewallRuleEnd {
 #[non_exhaustive]
 pub struct GslbDataCenter {
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `enabled`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
     /// `location`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub location: Option<String>,
     /// `contact`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub contact: Option<String>,
     /// `proberPreferred`, `"inside-datacenter"` by default.
-    #[serde(
-        rename = "proberPreferred",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "proberPreferred", skip_serializing_if = "Option::is_none")]
     pub prober_preferred: Option<GslbDataCenterProberPreferred>,
     /// `proberFallback`, `"any-available"` by default.
-    #[serde(
-        rename = "proberFallback",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "proberFallback", skip_serializing_if = "Option::is_none")]
     pub prober_fallback: Option<GslbDataCenterProberFallback>,
     /// `proberPool`, the name of `GSLBProberPool` or `gtm/prober-pool`.
-    #[serde(
-        rename = "proberPool",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "proberPool", skip_serializing_if = "Option::is_none")]
     pub prober_pool: Option<String>,
 }
 
@@ -2897,7 +2524,7 @@ pub enum GslbDataCenterProberPreferred {
 #[non_exhaustive]
 pub struct GslbGlobals {
     /// `general`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub general: Option<GslbGlobalsGeneral>,
 }
 
@@ -2907,35 +2534,30 @@ pub struct GslbGlobalsGeneral {
     /// `synchronizationEnabled`, `false` by default.
     #[serde(
         rename = "synchronizationEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub synchronization_enabled: Option<bool>,
     /// `synchronizationGroupName`, `"default"` by default.
     #[serde(
         rename = "synchronizationGroupName",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub synchronization_group_name: Option<String>,
     /// `synchronizationTimeTolerance`, in seconds, from 0 to 600, `10` by default.
     #[serde(
         rename = "synchronizationTimeTolerance",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub synchronization_time_tolerance: Option<i64>,
     /// `synchronizationTimeout`, in seconds, from 0 to 4294967295, `180` by default.
     #[serde(
         rename = "synchronizationTimeout",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub synchronization_timeout: Option<i64>,
     /// `synchronizeZoneFiles`, `false` by default.
     #[serde(
         rename = "synchronizeZoneFiles",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub synchronize_zone_files: Option<bool>,
@@ -2946,38 +2568,33 @@ pub struct GslbGlobalsGeneral {
 #[non_exhaustive]
 pub struct GslbMonitor {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     #[serde(flatten)]
     pub monitor_type: GslbMonitorMonitorType,
     /// `target`, `"*:*"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
     /// `interval`, in seconds, from 0 to 86399, `30` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub interval: Option<i64>,
     /// `timeout`, in seconds, from 0 to 86400, `120` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub timeout: Option<i64>,
     /// `probeTimeout`, in seconds, from 0 to 86400, `5` by default.
-    #[serde(
-        rename = "probeTimeout",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "probeTimeout", skip_serializing_if = "Option::is_none")]
     pub probe_timeout: Option<i64>,
     /// `ignoreDownResponseEnabled`, `false` by default.
     #[serde(
         rename = "ignoreDownResponseEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub ignore_down_response_enabled: Option<bool>,
     /// `transparent`, `false` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub transparent: Option<bool>,
 }
 impl GslbMonitor {
@@ -3002,18 +2619,10 @@ impl GslbMonitor {
 #[non_exhaustive]
 pub struct GslbMonitorGatewayIcmp {
     /// `probeInterval`, at least 0, `1` by default.
-    #[serde(
-        rename = "probeInterval",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "probeInterval", skip_serializing_if = "Option::is_none")]
     pub probe_interval: Option<i64>,
     /// `probeAttempts`, at least 0, `3` by default.
-    #[serde(
-        rename = "probeAttempts",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "probeAttempts", skip_serializing_if = "Option::is_none")]
     pub probe_attempts: Option<i64>,
 }
 
@@ -3021,17 +2630,13 @@ pub struct GslbMonitorGatewayIcmp {
 #[non_exhaustive]
 pub struct GslbMonitorHttp {
     /// `reverseEnabled`, `false` by default.
-    #[serde(
-        rename = "reverseEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "reverseEnabled", skip_serializing_if = "Option::is_none")]
     pub reverse_enabled: Option<bool>,
     /// `send`, `"HEAD / HTTP/1.0\\r\\n\\r\\n"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub send: Option<String>,
     /// `receive`, `"HTTP/1."` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub receive: Option<String>,
 }
 
@@ -3039,27 +2644,19 @@ pub struct GslbMonitorHttp {
 #[non_exhaustive]
 pub struct GslbMonitorHttps {
     /// `ciphers`, `"DEFAULT"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ciphers: Option<String>,
     /// `clientCertificate`, the name of `sys/file/ssl-cert`.
-    #[serde(
-        rename = "clientCertificate",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "clientCertificate", skip_serializing_if = "Option::is_none")]
     pub client_certificate: Option<String>,
     /// `reverseEnabled`, `false` by default.
-    #[serde(
-        rename = "reverseEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "reverseEnabled", skip_serializing_if = "Option::is_none")]
     pub reverse_enabled: Option<bool>,
     /// `send`, `"HEAD / HTTP/1.0\\r\\n\\r\\n"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub send: Option<String>,
     /// `receive`, `"HTTP/1."` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub receive: Option<String>,
 }
 
@@ -3084,17 +2681,13 @@ pub enum GslbMonitorMonitorType {
 #[non_exhaustive]
 pub struct GslbMonitorTcp {
     /// `reverseEnabled`, `false` by default.
-    #[serde(
-        rename = "reverseEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "reverseEnabled", skip_serializing_if = "Option::is_none")]
     pub reverse_enabled: Option<bool>,
     /// `send`, empty by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub send: Option<String>,
     /// `receive`, empty by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub receive: Option<String>,
 }
 
@@ -3102,38 +2695,22 @@ pub struct GslbMonitorTcp {
 #[non_exhaustive]
 pub struct GslbMonitorUdp {
     /// `debugEnabled`, `false` by default.
-    #[serde(
-        rename = "debugEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "debugEnabled", skip_serializing_if = "Option::is_none")]
     pub debug_enabled: Option<bool>,
     /// `probeAttempts`, at least 0, `3` by default.
-    #[serde(
-        rename = "probeAttempts",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "probeAttempts", skip_serializing_if = "Option::is_none")]
     pub probe_attempts: Option<i64>,
     /// `probeInterval`, at least 0, `1` by default.
-    #[serde(
-        rename = "probeInterval",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "probeInterval", skip_serializing_if = "Option::is_none")]
     pub probe_interval: Option<i64>,
     /// `reverseEnabled`, `false` by default.
-    #[serde(
-        rename = "reverseEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "reverseEnabled", skip_serializing_if = "Option::is_none")]
     pub reverse_enabled: Option<bool>,
     /// `send`, `"default send string"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub send: Option<String>,
     /// `receive`, empty by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub receive: Option<String>,
 }
 
@@ -3142,19 +2719,19 @@ pub struct GslbMonitorUdp {
 #[non_exhaustive]
 pub struct GslbProberPool {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `enabled`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
     /// `lbMode`, `"global-availability"` by default.
-    #[serde(rename = "lbMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "lbMode", skip_serializing_if = "Option::is_none")]
     pub lb_mode: Option<GslbProberPoolLbMode>,
     /// `members`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub members: Option<Vec<GslbProberPoolMember>>,
 }
 
@@ -3176,13 +2753,13 @@ pub struct GslbProberPoolMember {
     /// `server`, the name of `GSLBServer` or `gtm/server`.
     pub server: String,
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `enabled`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
 }
 impl GslbProberPoolMember {
@@ -3203,41 +2780,25 @@ impl GslbProberPoolMember {
 #[non_exhaustive]
 pub struct GslbServer {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `enabled`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
     /// `serverType`, `"bigip"` by default.
-    #[serde(
-        rename = "serverType",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "serverType", skip_serializing_if = "Option::is_none")]
     pub server_type: Option<GslbServerServerType>,
     /// `proberPreferred`, `"inherit"` by default.
-    #[serde(
-        rename = "proberPreferred",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "proberPreferred", skip_serializing_if = "Option::is_none")]
     pub prober_preferred: Option<GslbServerProberPreferred>,
     /// `proberFallback`, `"inherit"` by default.
-    #[serde(
-        rename = "proberFallback",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "proberFallback", skip_serializing_if = "Option::is_none")]
     pub prober_fallback: Option<GslbServerProberFallback>,
     /// `proberPool`, the name of `GSLBProberPool` or `gtm/prober-pool`.
-    #[serde(
-        rename = "proberPool",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "proberPool", skip_serializing_if = "Option::is_none")]
     pub prober_pool: Option<String>,
     /// `dataCenter`, the name of `GSLBDataCenter` or `gtm/datacenter`.
     #[serde(rename = "dataCenter")]
@@ -3245,111 +2806,70 @@ pub struct GslbServer {
     /// `devices`.
     pub devices: Vec<GslbServerDevice>,
     /// `virtualServers`.
-    #[serde(
-        rename = "virtualServers",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "virtualServers", skip_serializing_if = "Option::is_none")]
     pub virtual_servers: Option<Vec<GslbServerVirtualServer>>,
     /// `virtualServerDiscoveryMode`, `"disabled"` by default.
     #[serde(
         rename = "virtualServerDiscoveryMode",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub virtual_server_discovery_mode: Option<GslbServerVirtualServerDiscoveryMode>,
     /// `exposeRouteDomainsEnabled`, `false` by default.
     #[serde(
         rename = "exposeRouteDomainsEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub expose_route_domains_enabled: Option<bool>,
     /// `bpsLimit`, in bits per second, at least 0, `0` by default.
-    #[serde(rename = "bpsLimit", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "bpsLimit", skip_serializing_if = "Option::is_none")]
     pub bps_limit: Option<i64>,
     /// `bpsLimitEnabled`, `false` by default.
-    #[serde(
-        rename = "bpsLimitEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bpsLimitEnabled", skip_serializing_if = "Option::is_none")]
     pub bps_limit_enabled: Option<bool>,
     /// `ppsLimit`, in packets per second, at least 0, `0` by default.
-    #[serde(rename = "ppsLimit", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "ppsLimit", skip_serializing_if = "Option::is_none")]
     pub pps_limit: Option<i64>,
     /// `ppsLimitEnabled`, `false` by default.
-    #[serde(
-        rename = "ppsLimitEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "ppsLimitEnabled", skip_serializing_if = "Option::is_none")]
     pub pps_limit_enabled: Option<bool>,
     /// `connectionsLimit`, at least 0, `0` by default.
-    #[serde(
-        rename = "connectionsLimit",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "connectionsLimit", skip_serializing_if = "Option::is_none")]
     pub connections_limit: Option<i64>,
     /// `connectionsLimitEnabled`, `false` by default.
     #[serde(
         rename = "connectionsLimitEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub connections_limit_enabled: Option<bool>,
     /// `cpuUsageLimit`, in percent, at least 0, `0` by default.
-    #[serde(
-        rename = "cpuUsageLimit",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "cpuUsageLimit", skip_serializing_if = "Option::is_none")]
     pub cpu_usage_limit: Option<i64>,
     /// `cpuUsageLimitEnabled`, `false` by default.
     #[serde(
         rename = "cpuUsageLimitEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub cpu_usage_limit_enabled: Option<bool>,
     /// `memoryLimit`, in kilobytes, at least 0, `0` by default.
-    #[serde(
-        rename = "memoryLimit",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "memoryLimit", skip_serializing_if = "Option::is_none")]
     pub memory_limit: Option<i64>,
     /// `memoryLimitEnabled`, `false` by default.
-    #[serde(
-        rename = "memoryLimitEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "memoryLimitEnabled", skip_serializing_if = "Option::is_none")]
     pub memory_limit_enabled: Option<bool>,
     /// `serviceCheckProbeEnabled`, `true` by default.
     #[serde(
         rename = "serviceCheckProbeEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub service_check_probe_enabled: Option<bool>,
     /// `pathProbeEnabled`, `true` by default.
-    #[serde(
-        rename = "pathProbeEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "pathProbeEnabled", skip_serializing_if = "Option::is_none")]
     pub path_probe_enabled: Option<bool>,
     /// `snmpProbeEnabled`, `true` by default.
-    #[serde(
-        rename = "snmpProbeEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "snmpProbeEnabled", skip_serializing_if = "Option::is_none")]
     pub snmp_probe_enabled: Option<bool>,
     /// `monitors`, the name of `GSLBMonitor` or `gtm/monitor/*`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub monitors: Option<Vec<String>>,
 }
 impl GslbServer {
@@ -3391,19 +2911,15 @@ impl GslbServer {
 #[non_exhaustive]
 pub struct GslbServerDevice {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `address`.
     pub address: Address,
     /// `addressTranslation`.
-    #[serde(
-        rename = "addressTranslation",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "addressTranslation", skip_serializing_if = "Option::is_none")]
     pub address_translation: Option<Address>,
 }
 impl GslbServerDevice {
@@ -3471,38 +2987,33 @@ pub enum GslbServerServerType {
 #[non_exhaustive]
 pub struct GslbServerVirtualServer {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `enabled`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
     /// `port`, from 0 to 65535, `0` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<i64>,
     /// `address`.
     pub address: Address,
     /// `addressTranslation`.
-    #[serde(
-        rename = "addressTranslation",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "addressTranslation", skip_serializing_if = "Option::is_none")]
     pub address_translation: Option<Address>,
     /// `addressTranslationPort`, from 0 to 65535, `0` by default.
     #[serde(
         rename = "addressTranslationPort",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub address_translation_port: Option<i64>,
     /// `monitors`, the name of `GSLBMonitor` or `gtm/monitor/*`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub monitors: Option<Vec<String>>,
     /// `name`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
 }
 impl GslbServerVirtualServer {
@@ -3542,35 +3053,19 @@ pub enum GslbServerVirtualServerDiscoveryMode {
 #[non_exhaustive]
 pub struct Httpd {
     /// `allow`, `"all"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow: Option<HttpdAllow>,
     /// `authPamIdleTimeout`, in seconds, from 120 to 2147483647, `1200` by default.
-    #[serde(
-        rename = "authPamIdleTimeout",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "authPamIdleTimeout", skip_serializing_if = "Option::is_none")]
     pub auth_pam_idle_timeout: Option<i64>,
     /// `maxClients`, from 10 to 256, `10` by default.
-    #[serde(
-        rename = "maxClients",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "maxClients", skip_serializing_if = "Option::is_none")]
     pub max_clients: Option<i64>,
     /// `sslCiphersuite`.
-    #[serde(
-        rename = "sslCiphersuite",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "sslCiphersuite", skip_serializing_if = "Option::is_none")]
     pub ssl_ciphersuite: Option<Vec<String>>,
     /// `sslProtocol`, `"all -SSLv2 -SSLv3 -TLSv1"` by default.
-    #[serde(
-        rename = "sslProtocol",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "sslProtocol", skip_serializing_if = "Option::is_none")]
     pub ssl_protocol: Option<String>,
 }
 
@@ -3607,7 +3102,7 @@ pub struct License {
     #[serde(flatten)]
     pub license_type: LicenseType,
     /// `overwrite`, `false` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub overwrite: Option<bool>,
 }
 impl License {
@@ -3625,100 +3120,52 @@ impl License {
 #[non_exhaustive]
 pub struct LicenseLicensePool {
     /// `licensePool`.
-    #[serde(
-        rename = "licensePool",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "licensePool", skip_serializing_if = "Option::is_none")]
     pub license_pool: Option<String>,
     /// `skuKeyword1`.
-    #[serde(
-        rename = "skuKeyword1",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "skuKeyword1", skip_serializing_if = "Option::is_none")]
     pub sku_keyword1: Option<String>,
     /// `skuKeyword2`.
-    #[serde(
-        rename = "skuKeyword2",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "skuKeyword2", skip_serializing_if = "Option::is_none")]
     pub sku_keyword2: Option<String>,
     /// `unitOfMeasure`, `"monthly"` by default.
-    #[serde(
-        rename = "unitOfMeasure",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "unitOfMeasure", skip_serializing_if = "Option::is_none")]
     pub unit_of_measure: Option<LicenseLicensePoolUnitOfMeasure>,
     /// `hypervisor`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub hypervisor: Option<LicenseLicensePoolHypervisor>,
     /// `bigIpUsername`.
-    #[serde(
-        rename = "bigIpUsername",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIpUsername", skip_serializing_if = "Option::is_none")]
     pub big_ip_username: Option<String>,
     /// `bigIpPassword`.
-    #[serde(
-        rename = "bigIpPassword",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIpPassword", skip_serializing_if = "Option::is_none")]
     pub big_ip_password: Option<Secret>,
     /// `chargebackTag`.
-    #[serde(
-        rename = "chargebackTag",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "chargebackTag", skip_serializing_if = "Option::is_none")]
     pub chargeback_tag: Option<String>,
     /// `revokeFrom`.
-    #[serde(
-        rename = "revokeFrom",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "revokeFrom", skip_serializing_if = "Option::is_none")]
     pub revoke_from: Option<LicenseLicensePoolRevokeFrom>,
     /// `tenant`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tenant: Option<String>,
     /// `bigIqHost`.
-    #[serde(rename = "bigIqHost", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "bigIqHost", skip_serializing_if = "Option::is_none")]
     pub big_iq_host: Option<String>,
     /// `bigIqUsername`.
-    #[serde(
-        rename = "bigIqUsername",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIqUsername", skip_serializing_if = "Option::is_none")]
     pub big_iq_username: Option<String>,
     /// `bigIqPassword`.
-    #[serde(
-        rename = "bigIqPassword",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIqPassword", skip_serializing_if = "Option::is_none")]
     pub big_iq_password: Option<Secret>,
     /// `bigIqPasswordUri`.
-    #[serde(
-        rename = "bigIqPasswordUri",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIqPasswordUri", skip_serializing_if = "Option::is_none")]
     pub big_iq_password_uri: Option<String>,
     /// `bigIqAuthProvider`.
-    #[serde(
-        rename = "bigIqAuthProvider",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIqAuthProvider", skip_serializing_if = "Option::is_none")]
     pub big_iq_auth_provider: Option<String>,
     /// `reachable`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub reachable: Option<bool>,
 }
 
@@ -3759,45 +3206,25 @@ pub enum LicenseLicensePoolRevokeFrom {
 #[non_exhaustive]
 pub struct LicenseLicensePoolRevokeFromBlock {
     /// `licensePool`.
-    #[serde(
-        rename = "licensePool",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "licensePool", skip_serializing_if = "Option::is_none")]
     pub license_pool: Option<String>,
     /// `bigIqHost`.
-    #[serde(rename = "bigIqHost", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "bigIqHost", skip_serializing_if = "Option::is_none")]
     pub big_iq_host: Option<String>,
     /// `bigIqUsername`.
-    #[serde(
-        rename = "bigIqUsername",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIqUsername", skip_serializing_if = "Option::is_none")]
     pub big_iq_username: Option<String>,
     /// `bigIqPassword`.
-    #[serde(
-        rename = "bigIqPassword",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIqPassword", skip_serializing_if = "Option::is_none")]
     pub big_iq_password: Option<Secret>,
     /// `bigIqPasswordUri`.
-    #[serde(
-        rename = "bigIqPasswordUri",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIqPasswordUri", skip_serializing_if = "Option::is_none")]
     pub big_iq_password_uri: Option<String>,
     /// `bigIqAuthProvider`.
-    #[serde(
-        rename = "bigIqAuthProvider",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "bigIqAuthProvider", skip_serializing_if = "Option::is_none")]
     pub big_iq_auth_provider: Option<String>,
     /// `reachable`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub reachable: Option<bool>,
 }
 
@@ -3821,17 +3248,13 @@ pub enum LicenseLicensePoolUnitOfMeasure {
 #[non_exhaustive]
 pub struct LicenseRegKey {
     /// `regKey`.
-    #[serde(rename = "regKey", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "regKey", skip_serializing_if = "Option::is_none")]
     pub reg_key: Option<Secret>,
     /// `addOnKeys`.
-    #[serde(rename = "addOnKeys", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "addOnKeys", skip_serializing_if = "Option::is_none")]
     pub add_on_keys: Option<Vec<Secret>>,
     /// `revokeCurrent`, `false` by default.
-    #[serde(
-        rename = "revokeCurrent",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "revokeCurrent", skip_serializing_if = "Option::is_none")]
     pub revoke_current: Option<bool>,
 }
 
@@ -3851,14 +3274,10 @@ pub enum LicenseType {
 #[non_exhaustive]
 pub struct MacMasquerade {
     /// `source`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<MacMasqueradeSource>,
     /// `trafficGroup`, the name of `TrafficGroup` or `cm/traffic-group`, `"traffic-group-1"` by default.
-    #[serde(
-        rename = "trafficGroup",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "trafficGroup", skip_serializing_if = "Option::is_none")]
     pub traffic_group: Option<MacMasqueradeTrafficGroup>,
 }
 
@@ -3897,7 +3316,7 @@ pub struct ManagementIp {
     /// `address`.
     pub address: Address,
     /// `remark`, `"configured-statically by DO"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
 }
 impl ManagementIp {
@@ -3916,13 +3335,13 @@ impl ManagementIp {
 #[non_exhaustive]
 pub struct ManagementIpFirewall {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `rules`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub rules: Option<Vec<ManagementIpFirewallRule>>,
 }
 
@@ -3932,28 +3351,24 @@ pub struct ManagementIpFirewallRule {
     /// `name`.
     pub name: String,
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `action`.
     pub action: ManagementIpFirewallRuleAction,
     /// `protocol`, `"any"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub protocol: Option<ManagementIpFirewallRuleProtocol>,
     /// `source`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<FirewallRuleEnd>,
     /// `destination`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub destination: Option<FirewallRuleEnd>,
     /// `loggingEnabled`, `false` by default.
-    #[serde(
-        rename = "loggingEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "loggingEnabled", skip_serializing_if = "Option::is_none")]
     pub logging_enabled: Option<bool>,
 }
 impl ManagementIpFirewallRule {
@@ -4008,19 +3423,19 @@ pub enum ManagementIpFirewallRuleProtocol {
 #[non_exhaustive]
 pub struct ManagementRoute {
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `gw`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub gw: Option<Address>,
     /// `network`, `"default"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub network: Option<ManagementRouteNetwork>,
     /// `mtu`, from 0 to 65535, `0` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub mtu: Option<i64>,
     /// `type`.
-    #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<ManagementRouteType>,
 }
 
@@ -4055,14 +3470,10 @@ pub enum ManagementRouteType {
 #[non_exhaustive]
 pub struct MirrorIp {
     /// `primaryIp`, `"any6"` by default.
-    #[serde(rename = "primaryIp", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "primaryIp", skip_serializing_if = "Option::is_none")]
     pub primary_ip: Option<String>,
     /// `secondaryIp`, `"any6"` by default.
-    #[serde(
-        rename = "secondaryIp",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "secondaryIp", skip_serializing_if = "Option::is_none")]
     pub secondary_ip: Option<String>,
 }
 
@@ -4071,7 +3482,7 @@ pub struct MirrorIp {
 #[non_exhaustive]
 pub struct NetAddressList {
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `addresses`.
     pub addresses: Vec<String>,
@@ -4092,7 +3503,7 @@ impl NetAddressList {
 #[non_exhaustive]
 pub struct NetPortList {
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `ports`.
     pub ports: Vec<NetPortListPort>,
@@ -4122,10 +3533,10 @@ pub enum NetPortListPort {
 #[non_exhaustive]
 pub struct Ntp {
     /// `servers`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub servers: Option<Vec<String>>,
     /// `timezone`, `"UTC"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
 }
 
@@ -4306,82 +3717,47 @@ pub struct PasswordPolicy {
     /// `expirationWarningDays`, in days, from 1 to 255, `7` by default.
     #[serde(
         rename = "expirationWarningDays",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub expiration_warning_days: Option<i64>,
     /// `minLength`, from 6 to 255, `6` by default.
-    #[serde(rename = "minLength", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "minLength", skip_serializing_if = "Option::is_none")]
     pub min_length: Option<i64>,
     /// `minDurationDays`, in days, from 0 to 255, `0` by default.
-    #[serde(
-        rename = "minDurationDays",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "minDurationDays", skip_serializing_if = "Option::is_none")]
     pub min_duration_days: Option<i64>,
     /// `maxDurationDays`, in days, from 0 to 99999, `99999` by default.
-    #[serde(
-        rename = "maxDurationDays",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "maxDurationDays", skip_serializing_if = "Option::is_none")]
     pub max_duration_days: Option<i64>,
     /// `lockoutDurationSeconds`, in seconds, from 0 to 999999, `0` by default.
     #[serde(
         rename = "lockoutDurationSeconds",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub lockout_duration_seconds: Option<i64>,
     /// `maxLoginFailures`, from 0 to 65535, `0` by default.
-    #[serde(
-        rename = "maxLoginFailures",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "maxLoginFailures", skip_serializing_if = "Option::is_none")]
     pub max_login_failures: Option<i64>,
     /// `passwordMemory`, from 0 to 127, `0` by default.
-    #[serde(
-        rename = "passwordMemory",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "passwordMemory", skip_serializing_if = "Option::is_none")]
     pub password_memory: Option<i64>,
     /// `policyEnforcementEnabled`, `true` by default.
     #[serde(
         rename = "policyEnforcementEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub policy_enforcement_enabled: Option<bool>,
     /// `requiredUppercase`, from 0 to 127, `0` by default.
-    #[serde(
-        rename = "requiredUppercase",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "requiredUppercase", skip_serializing_if = "Option::is_none")]
     pub required_uppercase: Option<i64>,
     /// `requiredLowercase`, from 0 to 127, `0` by default.
-    #[serde(
-        rename = "requiredLowercase",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "requiredLowercase", skip_serializing_if = "Option::is_none")]
     pub required_lowercase: Option<i64>,
     /// `requiredNumeric`, from 0 to 127, `0` by default.
-    #[serde(
-        rename = "requiredNumeric",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "requiredNumeric", skip_serializing_if = "Option::is_none")]
     pub required_numeric: Option<i64>,
     /// `requiredSpecial`, from 0 to 127, `0` by default.
-    #[serde(
-        rename = "requiredSpecial",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "requiredSpecial", skip_serializing_if = "Option::is_none")]
     pub required_special: Option<i64>,
 }
 
@@ -4390,10 +3766,10 @@ pub struct PasswordPolicy {
 #[non_exhaustive]
 pub struct PrivateKeySource {
     /// `base64`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub base64: Option<Secret>,
     /// `url`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
 }
 
@@ -4429,7 +3805,7 @@ pub struct RadiusServer {
     /// `server`.
     pub server: String,
     /// `port`, `1812` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<i64>,
     /// `secret`.
     pub secret: Secret,
@@ -4453,40 +3829,32 @@ pub struct RemoteAuthRole {
     /// `attribute`.
     pub attribute: String,
     /// `console`, `"disabled"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub console: Option<RemoteAuthRoleConsole>,
     /// `remoteAccess`, `false` by default.
-    #[serde(
-        rename = "remoteAccess",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "remoteAccess", skip_serializing_if = "Option::is_none")]
     pub remote_access: Option<bool>,
     /// `lineOrder`, from 0 to 4294967295.
     #[serde(rename = "lineOrder")]
     pub line_order: i64,
     /// `role`, `"no-access"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<RemoteAuthRoleRole>,
     /// `userPartition`, `"Common"` by default.
-    #[serde(rename = "userPartition")]
-    pub user_partition: String,
+    #[serde(rename = "userPartition", skip_serializing_if = "Option::is_none")]
+    pub user_partition: Option<String>,
 }
 impl RemoteAuthRole {
     /// The properties that each document needs.
     #[must_use]
-    pub fn new(
-        attribute: impl Into<String>,
-        line_order: i64,
-        user_partition: impl Into<String>,
-    ) -> Self {
+    pub fn new(attribute: impl Into<String>, line_order: i64) -> Self {
         Self {
             attribute: attribute.into(),
             console: None,
             remote_access: None,
             line_order,
             role: None,
-            user_partition: user_partition.into(),
+            user_partition: None,
         }
     }
 }
@@ -4546,19 +3914,19 @@ pub enum RemoteAuthRoleRole {
 #[non_exhaustive]
 pub struct Route {
     /// `gw`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub gw: Option<Address>,
     /// `network`, `"default"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub network: Option<RouteNetwork>,
     /// `mtu`, from 0 to 9198.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub mtu: Option<i64>,
     /// `target`, the name of `VLAN` or `Tunnel` or `net/vlan` or `net/tunnels/tunnel`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
     /// `localOnly`, `false` by default.
-    #[serde(rename = "localOnly", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "localOnly", skip_serializing_if = "Option::is_none")]
     pub local_only: Option<bool>,
 }
 
@@ -4569,76 +3937,52 @@ pub struct RouteDomain {
     /// `id`, from 0 to 65534.
     pub id: i64,
     /// `parent`, the name of `RouteDomain` or `net/route-domain`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<String>,
     /// `bandWidthControllerPolicy`, the name of `net/bwc/policy`.
     #[serde(
         rename = "bandWidthControllerPolicy",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub band_width_controller_policy: Option<String>,
     /// `connectionLimit`, from 0 to 4294967295, `0` by default.
-    #[serde(
-        rename = "connectionLimit",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "connectionLimit", skip_serializing_if = "Option::is_none")]
     pub connection_limit: Option<i64>,
     /// `flowEvictionPolicy`, the name of `ltm/eviction-policy`.
-    #[serde(
-        rename = "flowEvictionPolicy",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "flowEvictionPolicy", skip_serializing_if = "Option::is_none")]
     pub flow_eviction_policy: Option<String>,
     /// `ipIntelligencePolicy`, the name of `security/ip-intelligence/policy`.
     #[serde(
         rename = "ipIntelligencePolicy",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub ip_intelligence_policy: Option<String>,
     /// `enforcedFirewallPolicy`, the name of `FirewallPolicy` or `security/firewall/policy`.
     #[serde(
         rename = "enforcedFirewallPolicy",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub enforced_firewall_policy: Option<String>,
     /// `stagedFirewallPolicy`, the name of `FirewallPolicy` or `security/firewall/policy`.
     #[serde(
         rename = "stagedFirewallPolicy",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub staged_firewall_policy: Option<String>,
     /// `securityNatPolicy`, the name of `security/nat/policy`.
-    #[serde(
-        rename = "securityNatPolicy",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "securityNatPolicy", skip_serializing_if = "Option::is_none")]
     pub security_nat_policy: Option<String>,
     /// `servicePolicy`, the name of `net/service-policy`.
-    #[serde(
-        rename = "servicePolicy",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "servicePolicy", skip_serializing_if = "Option::is_none")]
     pub service_policy: Option<String>,
     /// `strict`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub strict: Option<bool>,
     /// `routingProtocols`.
-    #[serde(
-        rename = "routingProtocols",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "routingProtocols", skip_serializing_if = "Option::is_none")]
     pub routing_protocols: Option<Vec<RouteDomainRoutingProtocol>>,
     /// `vlans`, the name of `VLAN` or `net/vlan`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub vlans: Option<Vec<String>>,
 }
 impl RouteDomain {
@@ -4692,14 +4036,10 @@ pub enum RouteDomainRoutingProtocol {
 #[non_exhaustive]
 pub struct RouteMap {
     /// `entries`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub entries: Option<Vec<RouteMapEntry>>,
     /// `routeDomain`, the name of `RouteDomain` or `net/route-domain`, `"0"` by default.
-    #[serde(
-        rename = "routeDomain",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "routeDomain", skip_serializing_if = "Option::is_none")]
     pub route_domain: Option<String>,
 }
 
@@ -4711,7 +4051,7 @@ pub struct RouteMapEntry {
     /// `action`.
     pub action: RouteMapEntryAction,
     /// `match`.
-    #[serde(rename = "match", default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub r#match: Option<RouteMapEntryMatch>,
 }
 impl RouteMapEntry {
@@ -4742,13 +4082,13 @@ pub enum RouteMapEntryAction {
 #[non_exhaustive]
 pub struct RouteMapEntryMatch {
     /// `asPath`, the name of `RoutingAsPath`.
-    #[serde(rename = "asPath", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "asPath", skip_serializing_if = "Option::is_none")]
     pub as_path: Option<String>,
     /// `ipv4`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ipv4: Option<RouteMapFamilyMatch>,
     /// `ipv6`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ipv6: Option<RouteMapFamilyMatch>,
 }
 
@@ -4757,10 +4097,10 @@ pub struct RouteMapEntryMatch {
 #[non_exhaustive]
 pub struct RouteMapFamilyMatch {
     /// `address`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub address: Option<RouteMapPrefixMatch>,
     /// `nextHop`.
-    #[serde(rename = "nextHop", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "nextHop", skip_serializing_if = "Option::is_none")]
     pub next_hop: Option<RouteMapPrefixMatch>,
 }
 
@@ -4769,11 +4109,7 @@ pub struct RouteMapFamilyMatch {
 #[non_exhaustive]
 pub struct RouteMapPrefixMatch {
     /// `prefixList`, the name of `RoutingPrefixList`.
-    #[serde(
-        rename = "prefixList",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "prefixList", skip_serializing_if = "Option::is_none")]
     pub prefix_list: Option<String>,
 }
 
@@ -4796,13 +4132,13 @@ pub enum RouteNetwork {
 #[non_exhaustive]
 pub struct RoutingAccessList {
     /// `label`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     /// `entries`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub entries: Option<Vec<RoutingAccessListEntry>>,
 }
 
@@ -4814,17 +4150,13 @@ pub struct RoutingAccessListEntry {
     /// `action`.
     pub action: RoutingAccessListEntryAction,
     /// `destination`, `"::"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub destination: Option<Address>,
     /// `exactMatchEnabled`, `false` by default.
-    #[serde(
-        rename = "exactMatchEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "exactMatchEnabled", skip_serializing_if = "Option::is_none")]
     pub exact_match_enabled: Option<bool>,
     /// `source`, `"::"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<Address>,
 }
 impl RoutingAccessListEntry {
@@ -4858,7 +4190,7 @@ pub enum RoutingAccessListEntryAction {
 #[non_exhaustive]
 pub struct RoutingAsPath {
     /// `entries`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub entries: Option<Vec<RoutingAsPathEntry>>,
 }
 
@@ -4889,44 +4221,28 @@ pub struct RoutingBgp {
     #[serde(rename = "localAS")]
     pub local_as: i64,
     /// `addressFamilies`.
-    #[serde(
-        rename = "addressFamilies",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "addressFamilies", skip_serializing_if = "Option::is_none")]
     pub address_families: Option<Vec<RoutingBgpAddressFamily>>,
     /// `gracefulRestart`.
-    #[serde(
-        rename = "gracefulRestart",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "gracefulRestart", skip_serializing_if = "Option::is_none")]
     pub graceful_restart: Option<RoutingBgpGracefulRestart>,
     /// `holdTime`, from 0 to 65535, `90` by default.
-    #[serde(rename = "holdTime", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "holdTime", skip_serializing_if = "Option::is_none")]
     pub hold_time: Option<i64>,
     /// `keepAlive`, from 0 to 65535, `30` by default.
-    #[serde(rename = "keepAlive", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "keepAlive", skip_serializing_if = "Option::is_none")]
     pub keep_alive: Option<i64>,
     /// `neighbors`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub neighbors: Option<Vec<RoutingBgpNeighbor>>,
     /// `peerGroups`.
-    #[serde(
-        rename = "peerGroups",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "peerGroups", skip_serializing_if = "Option::is_none")]
     pub peer_groups: Option<Vec<RoutingBgpPeerGroup>>,
     /// `routeDomain`, the name of `RouteDomain` or `net/route-domain`, `"0"` by default.
-    #[serde(
-        rename = "routeDomain",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "routeDomain", skip_serializing_if = "Option::is_none")]
     pub route_domain: Option<String>,
     /// `routerId`, `"any6"` by default.
-    #[serde(rename = "routerId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "routerId", skip_serializing_if = "Option::is_none")]
     pub router_id: Option<String>,
 }
 impl RoutingBgp {
@@ -4954,11 +4270,7 @@ pub struct RoutingBgpAddressFamily {
     #[serde(rename = "internetProtocol")]
     pub internet_protocol: RoutingBgpAddressFamilyInternetProtocol,
     /// `redistributionList`.
-    #[serde(
-        rename = "redistributionList",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "redistributionList", skip_serializing_if = "Option::is_none")]
     pub redistribution_list: Option<Vec<RoutingBgpAddressFamilyRedistributionListEntry>>,
 }
 impl RoutingBgpAddressFamily {
@@ -4993,7 +4305,7 @@ pub struct RoutingBgpAddressFamilyRedistributionListEntry {
     #[serde(rename = "routingProtocol")]
     pub routing_protocol: RoutingBgpAddressFamilyRedistributionListEntryRoutingProtocol,
     /// `routeMap`, the name of `RouteMap`.
-    #[serde(rename = "routeMap", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "routeMap", skip_serializing_if = "Option::is_none")]
     pub route_map: Option<String>,
 }
 impl RoutingBgpAddressFamilyRedistributionListEntry {
@@ -5035,23 +4347,14 @@ pub struct RoutingBgpGracefulRestart {
     /// `gracefulResetEnabled`, `false` by default.
     #[serde(
         rename = "gracefulResetEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub graceful_reset_enabled: Option<bool>,
     /// `restartTime`, in seconds, from 0 to 3600, `0` by default.
-    #[serde(
-        rename = "restartTime",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "restartTime", skip_serializing_if = "Option::is_none")]
     pub restart_time: Option<i64>,
     /// `stalePathTime`, in seconds, from 0 to 3600, `0` by default.
-    #[serde(
-        rename = "stalePathTime",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "stalePathTime", skip_serializing_if = "Option::is_none")]
     pub stale_path_time: Option<i64>,
 }
 
@@ -5061,18 +4364,10 @@ pub struct RoutingBgpNeighbor {
     /// `address`.
     pub address: Address,
     /// `addressFamilies`.
-    #[serde(
-        rename = "addressFamilies",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "addressFamilies", skip_serializing_if = "Option::is_none")]
     pub address_families: Option<Vec<RoutingBgpNeighborAddressFamily>>,
     /// `ebgpMultihop`, from 1 to 255, `1` by default.
-    #[serde(
-        rename = "ebgpMultihop",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "ebgpMultihop", skip_serializing_if = "Option::is_none")]
     pub ebgp_multihop: Option<i64>,
     /// `peerGroup`, the name of an entry of `RoutingBGP.peerGroups[].name`.
     #[serde(rename = "peerGroup")]
@@ -5098,11 +4393,7 @@ pub struct RoutingBgpNeighborAddressFamily {
     #[serde(rename = "internetProtocol")]
     pub internet_protocol: RoutingBgpNeighborAddressFamilyInternetProtocol,
     /// `asOverrideEnabled`, `false` by default.
-    #[serde(
-        rename = "asOverrideEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "asOverrideEnabled", skip_serializing_if = "Option::is_none")]
     pub as_override_enabled: Option<bool>,
 }
 impl RoutingBgpNeighborAddressFamily {
@@ -5136,14 +4427,10 @@ pub struct RoutingBgpPeerGroup {
     /// `name`.
     pub name: String,
     /// `addressFamilies`.
-    #[serde(
-        rename = "addressFamilies",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "addressFamilies", skip_serializing_if = "Option::is_none")]
     pub address_families: Option<Vec<RoutingBgpPeerGroupAddressFamily>>,
     /// `remoteAS`, `0` by default.
-    #[serde(rename = "remoteAS", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "remoteAS", skip_serializing_if = "Option::is_none")]
     pub remote_as: Option<i64>,
 }
 impl RoutingBgpPeerGroup {
@@ -5167,12 +4454,11 @@ pub struct RoutingBgpPeerGroupAddressFamily {
     /// `softReconfigurationInboundEnabled`, `false` by default.
     #[serde(
         rename = "softReconfigurationInboundEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub soft_reconfiguration_inbound_enabled: Option<bool>,
     /// `routeMap`.
-    #[serde(rename = "routeMap", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "routeMap", skip_serializing_if = "Option::is_none")]
     pub route_map: Option<RoutingBgpPeerGroupAddressFamilyRouteMap>,
 }
 impl RoutingBgpPeerGroupAddressFamily {
@@ -5203,10 +4489,10 @@ pub enum RoutingBgpPeerGroupAddressFamilyInternetProtocol {
 #[non_exhaustive]
 pub struct RoutingBgpPeerGroupAddressFamilyRouteMap {
     /// `in`, the name of `RouteMap`.
-    #[serde(rename = "in", default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub r#in: Option<String>,
     /// `out`, the name of `RouteMap`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub out: Option<String>,
 }
 
@@ -5215,14 +4501,10 @@ pub struct RoutingBgpPeerGroupAddressFamilyRouteMap {
 #[non_exhaustive]
 pub struct RoutingPrefixList {
     /// `entries`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub entries: Option<Vec<RoutingPrefixListEntry>>,
     /// `routeDomain`, the name of `RouteDomain` or `net/route-domain`, `"0"` by default.
-    #[serde(
-        rename = "routeDomain",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "routeDomain", skip_serializing_if = "Option::is_none")]
     pub route_domain: Option<String>,
 }
 
@@ -5234,14 +4516,10 @@ pub struct RoutingPrefixListEntry {
     /// `action`.
     pub action: RoutingPrefixListEntryAction,
     /// `prefix`, `"::/0"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub prefix: Option<Address>,
     /// `prefixLengthRange`, `"0"` by default.
-    #[serde(
-        rename = "prefixLengthRange",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "prefixLengthRange", skip_serializing_if = "Option::is_none")]
     pub prefix_length_range: Option<String>,
 }
 impl RoutingPrefixListEntry {
@@ -5274,98 +4552,80 @@ pub enum RoutingPrefixListEntryAction {
 #[non_exhaustive]
 pub struct SecurityAnalytics {
     /// `aclRules`.
-    #[serde(rename = "aclRules", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "aclRules", skip_serializing_if = "Option::is_none")]
     pub acl_rules: Option<SecurityAnalyticsAclRules>,
     /// `collectAllDosStatsEnabled`, `false` by default.
     #[serde(
         rename = "collectAllDosStatsEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_all_dos_stats_enabled: Option<bool>,
     /// `collectedStatsExternalLoggingEnabled`, `false` by default.
     #[serde(
         rename = "collectedStatsExternalLoggingEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collected_stats_external_logging_enabled: Option<bool>,
     /// `collectedStatsInternalLoggingEnabled`, `false` by default.
     #[serde(
         rename = "collectedStatsInternalLoggingEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collected_stats_internal_logging_enabled: Option<bool>,
     /// `dns`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub dns: Option<SecurityAnalyticsDns>,
     /// `collectDnsStatsEnabled`, `true` by default.
     #[serde(
         rename = "collectDnsStatsEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_dns_stats_enabled: Option<bool>,
     /// `dosL2L4`.
-    #[serde(rename = "dosL2L4", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "dosL2L4", skip_serializing_if = "Option::is_none")]
     pub dos_l2_l4: Option<SecurityAnalyticsDosL2L4>,
     /// `collectDosL3StatsEnabled`, `true` by default.
     #[serde(
         rename = "collectDosL3StatsEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_dos_l3_stats_enabled: Option<bool>,
     /// `collectFirewallAclStatsEnabled`, `true` by default.
     #[serde(
         rename = "collectFirewallAclStatsEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_firewall_acl_stats_enabled: Option<bool>,
     /// `collectFirewallDropsStatsEnabled`, `true` by default.
     #[serde(
         rename = "collectFirewallDropsStatsEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_firewall_drops_stats_enabled: Option<bool>,
     /// `collectIpReputationStatsEnabled`, `true` by default.
     #[serde(
         rename = "collectIpReputationStatsEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_ip_reputation_stats_enabled: Option<bool>,
     /// `l3L4Errors`.
-    #[serde(
-        rename = "l3L4Errors",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "l3L4Errors", skip_serializing_if = "Option::is_none")]
     pub l3_l4_errors: Option<SecurityAnalyticsL3L4Errors>,
     /// `publisher`, the name of `sys/log-config/publisher`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub publisher: Option<String>,
     /// `collectSipStatsEnabled`, `true` by default.
     #[serde(
         rename = "collectSipStatsEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_sip_stats_enabled: Option<bool>,
     /// `smtpConfig`, the name of `sys/smtp-server`.
-    #[serde(
-        rename = "smtpConfig",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "smtpConfig", skip_serializing_if = "Option::is_none")]
     pub smtp_config: Option<String>,
     /// `collectStaleRulesEnabled`, `false` by default.
     #[serde(
         rename = "collectStaleRulesEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_stale_rules_enabled: Option<bool>,
@@ -5377,35 +4637,30 @@ pub struct SecurityAnalyticsAclRules {
     /// `collectClientIpEnabled`, `true` by default.
     #[serde(
         rename = "collectClientIpEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_client_ip_enabled: Option<bool>,
     /// `collectClientPortEnabled`, `false` by default.
     #[serde(
         rename = "collectClientPortEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_client_port_enabled: Option<bool>,
     /// `collectDestinationIpEnabled`, `true` by default.
     #[serde(
         rename = "collectDestinationIpEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_destination_ip_enabled: Option<bool>,
     /// `collectDestinationPortEnabled`, `true` by default.
     #[serde(
         rename = "collectDestinationPortEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_destination_port_enabled: Option<bool>,
     /// `collectServerSideStatsEnabled`, `false` by default.
     #[serde(
         rename = "collectServerSideStatsEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_server_side_stats_enabled: Option<bool>,
@@ -5417,14 +4672,12 @@ pub struct SecurityAnalyticsDns {
     /// `collectClientIpEnabled`, `true` by default.
     #[serde(
         rename = "collectClientIpEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_client_ip_enabled: Option<bool>,
     /// `collectDestinationIpEnabled`, `true` by default.
     #[serde(
         rename = "collectDestinationIpEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_destination_ip_enabled: Option<bool>,
@@ -5436,14 +4689,12 @@ pub struct SecurityAnalyticsDosL2L4 {
     /// `collectClientIpEnabled`, `true` by default.
     #[serde(
         rename = "collectClientIpEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_client_ip_enabled: Option<bool>,
     /// `collectDestinationGeoEnabled`, `true` by default.
     #[serde(
         rename = "collectDestinationGeoEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_destination_geo_enabled: Option<bool>,
@@ -5455,14 +4706,12 @@ pub struct SecurityAnalyticsL3L4Errors {
     /// `collectClientIpEnabled`, `true` by default.
     #[serde(
         rename = "collectClientIpEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_client_ip_enabled: Option<bool>,
     /// `collectDestinationIpEnabled`, `true` by default.
     #[serde(
         rename = "collectDestinationIpEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub collect_destination_ip_enabled: Option<bool>,
@@ -5475,16 +4724,11 @@ pub struct SecurityWaf {
     /// `antiVirusProtection`.
     #[serde(
         rename = "antiVirusProtection",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub anti_virus_protection: Option<SecurityWafAntiVirusProtection>,
     /// `advancedSettings`.
-    #[serde(
-        rename = "advancedSettings",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "advancedSettings", skip_serializing_if = "Option::is_none")]
     pub advanced_settings: Option<Vec<SecurityWafAdvancedSetting>>,
 }
 
@@ -5506,7 +4750,7 @@ impl SecurityWafAdvancedSetting {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingAllowAllCookiesAtEntryPoint {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5514,7 +4758,7 @@ pub struct SecurityWafAdvancedSettingAllowAllCookiesAtEntryPoint {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingBypassUponAsmDown {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5522,7 +4766,7 @@ pub struct SecurityWafAdvancedSettingBypassUponAsmDown {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingBypassUponLoad {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5530,7 +4774,7 @@ pub struct SecurityWafAdvancedSettingBypassUponLoad {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingCookieExpirationTimeOut {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5538,7 +4782,7 @@ pub struct SecurityWafAdvancedSettingCookieExpirationTimeOut {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingCookieHttponlyAttr {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5546,7 +4790,7 @@ pub struct SecurityWafAdvancedSettingCookieHttponlyAttr {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingCookieMaxAge {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5554,7 +4798,7 @@ pub struct SecurityWafAdvancedSettingCookieMaxAge {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingCookieRenewalTimeStamp {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5562,7 +4806,7 @@ pub struct SecurityWafAdvancedSettingCookieRenewalTimeStamp {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingCookieSecureAttr {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5570,7 +4814,7 @@ pub struct SecurityWafAdvancedSettingCookieSecureAttr {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingEcardMaxHttpReqUriLen {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5578,7 +4822,7 @@ pub struct SecurityWafAdvancedSettingEcardMaxHttpReqUriLen {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingEcardRegexpDecimal {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 
@@ -5586,7 +4830,7 @@ pub struct SecurityWafAdvancedSettingEcardRegexpDecimal {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingEcardRegexpEmail {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 
@@ -5594,7 +4838,7 @@ pub struct SecurityWafAdvancedSettingEcardRegexpEmail {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingEcardRegexpPhone {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 
@@ -5602,7 +4846,7 @@ pub struct SecurityWafAdvancedSettingEcardRegexpPhone {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingIcapUri {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 
@@ -5610,7 +4854,7 @@ pub struct SecurityWafAdvancedSettingIcapUri {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingIgnoreCookiesMsgKey {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5618,7 +4862,7 @@ pub struct SecurityWafAdvancedSettingIgnoreCookiesMsgKey {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingLogSignatures {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5626,7 +4870,7 @@ pub struct SecurityWafAdvancedSettingLogSignatures {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingLongRequestBufferSize {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5634,7 +4878,7 @@ pub struct SecurityWafAdvancedSettingLongRequestBufferSize {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingLongRequestMemPercentage {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5642,7 +4886,7 @@ pub struct SecurityWafAdvancedSettingLongRequestMemPercentage {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingMaxFilteredHtmlLength {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5650,7 +4894,7 @@ pub struct SecurityWafAdvancedSettingMaxFilteredHtmlLength {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingMaxFtpSessions {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5658,7 +4902,7 @@ pub struct SecurityWafAdvancedSettingMaxFtpSessions {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingMaxJsonPolicySize {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5666,7 +4910,7 @@ pub struct SecurityWafAdvancedSettingMaxJsonPolicySize {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingMaxLoginRequestBodyBufferSize {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5674,7 +4918,7 @@ pub struct SecurityWafAdvancedSettingMaxLoginRequestBodyBufferSize {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingMaxRawRequestLen {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5682,7 +4926,7 @@ pub struct SecurityWafAdvancedSettingMaxRawRequestLen {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingMaxSlowTransactions {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5690,7 +4934,7 @@ pub struct SecurityWafAdvancedSettingMaxSlowTransactions {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingMaxSmtpSessions {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5698,7 +4942,7 @@ pub struct SecurityWafAdvancedSettingMaxSmtpSessions {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingMaxViolationEntries {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5706,7 +4950,7 @@ pub struct SecurityWafAdvancedSettingMaxViolationEntries {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingMaximumCryptographicOperations {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5815,7 +5059,7 @@ pub enum SecurityWafAdvancedSettingName {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingPolicyHistoryMaxTotalSize {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5823,7 +5067,7 @@ pub struct SecurityWafAdvancedSettingPolicyHistoryMaxTotalSize {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingPolicyHistoryMinRetainedVersions {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5831,7 +5075,7 @@ pub struct SecurityWafAdvancedSettingPolicyHistoryMinRetainedVersions {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingProtocolIndication {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5839,7 +5083,7 @@ pub struct SecurityWafAdvancedSettingProtocolIndication {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingPrxRateLimit {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5847,7 +5091,7 @@ pub struct SecurityWafAdvancedSettingPrxRateLimit {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingReportingSearchTimeout {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5855,7 +5099,7 @@ pub struct SecurityWafAdvancedSettingReportingSearchTimeout {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingRequestBufferSize {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5863,7 +5107,7 @@ pub struct SecurityWafAdvancedSettingRequestBufferSize {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingResponseBufferSize {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5871,7 +5115,7 @@ pub struct SecurityWafAdvancedSettingResponseBufferSize {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingRestartUponConfigUpdateError {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5879,7 +5123,7 @@ pub struct SecurityWafAdvancedSettingRestartUponConfigUpdateError {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingRwLightThreads {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5887,7 +5131,7 @@ pub struct SecurityWafAdvancedSettingRwLightThreads {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingRwThreads {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5895,7 +5139,7 @@ pub struct SecurityWafAdvancedSettingRwThreads {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingSaLoginExpirationTimeout {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5903,7 +5147,7 @@ pub struct SecurityWafAdvancedSettingSaLoginExpirationTimeout {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingSendContentEvents {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5911,7 +5155,7 @@ pub struct SecurityWafAdvancedSettingSendContentEvents {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingSinglePageApplication {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5919,7 +5163,7 @@ pub struct SecurityWafAdvancedSettingSinglePageApplication {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingSlowTransactionTimeout {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5927,7 +5171,7 @@ pub struct SecurityWafAdvancedSettingSlowTransactionTimeout {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingTotalUmuMaxSize {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5935,7 +5179,7 @@ pub struct SecurityWafAdvancedSettingTotalUmuMaxSize {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingTotalXmlMemory {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
 }
 
@@ -5943,7 +5187,7 @@ pub struct SecurityWafAdvancedSettingTotalXmlMemory {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingVirusHeaderName {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 
@@ -5951,7 +5195,7 @@ pub struct SecurityWafAdvancedSettingVirusHeaderName {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingWhiteHatIp1 {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 
@@ -5959,7 +5203,7 @@ pub struct SecurityWafAdvancedSettingWhiteHatIp1 {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingWhiteHatIp2 {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 
@@ -5967,7 +5211,7 @@ pub struct SecurityWafAdvancedSettingWhiteHatIp2 {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingWhiteHatIp3 {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 
@@ -5975,7 +5219,7 @@ pub struct SecurityWafAdvancedSettingWhiteHatIp3 {
 #[non_exhaustive]
 pub struct SecurityWafAdvancedSettingWhiteHatIp4 {
     /// `value`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<String>,
 }
 
@@ -5985,14 +5229,13 @@ pub struct SecurityWafAntiVirusProtection {
     /// `guaranteeEnforcementEnabled`, `true` by default.
     #[serde(
         rename = "guaranteeEnforcementEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub guarantee_enforcement_enabled: Option<bool>,
     /// `hostname`.
     pub hostname: String,
     /// `port`, from 1 to 65535, `1344` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<i64>,
 }
 impl SecurityWafAntiVirusProtection {
@@ -6014,32 +5257,22 @@ pub struct SelfIp {
     /// `address`.
     pub address: Address,
     /// `trafficGroup`, the name of `TrafficGroup` or `cm/traffic-group`, `"traffic-group-local-only"` by default.
-    #[serde(
-        rename = "trafficGroup",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "trafficGroup", skip_serializing_if = "Option::is_none")]
     pub traffic_group: Option<SelfIpTrafficGroup>,
     /// `vlan`, the name of `VLAN` or `Tunnel` or `net/vlan` or `net/tunnels/tunnel`.
     pub vlan: String,
     /// `allowService`, `"none"` by default.
-    #[serde(
-        rename = "allowService",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "allowService", skip_serializing_if = "Option::is_none")]
     pub allow_service: Option<SelfIpAllowService>,
     /// `enforcedFirewallPolicy`, the name of `FirewallPolicy` or `security/firewall/policy`.
     #[serde(
         rename = "enforcedFirewallPolicy",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub enforced_firewall_policy: Option<String>,
     /// `stagedFirewallPolicy`, the name of `FirewallPolicy` or `security/firewall/policy`.
     #[serde(
         rename = "stagedFirewallPolicy",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub staged_firewall_policy: Option<String>,
@@ -6092,19 +5325,19 @@ pub enum SelfIpTrafficGroup {
 #[non_exhaustive]
 pub struct SnmpAgent {
     /// `contact`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub contact: Option<String>,
     /// `location`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub location: Option<String>,
     /// `allowList`.
-    #[serde(rename = "allowList", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "allowList", skip_serializing_if = "Option::is_none")]
     pub allow_list: Option<Vec<Address>>,
     /// `snmpV1`, `true` by default.
-    #[serde(rename = "snmpV1", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "snmpV1", skip_serializing_if = "Option::is_none")]
     pub snmp_v1: Option<bool>,
     /// `snmpV2c`, `true` by default.
-    #[serde(rename = "snmpV2c", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "snmpV2c", skip_serializing_if = "Option::is_none")]
     pub snmp_v2c: Option<bool>,
 }
 
@@ -6113,19 +5346,19 @@ pub struct SnmpAgent {
 #[non_exhaustive]
 pub struct SnmpCommunity {
     /// `ipv6`, `false` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ipv6: Option<bool>,
     /// `source`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// `oid`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub oid: Option<String>,
     /// `access`, `"ro"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub access: Option<SnmpCommunityAccess>,
     /// `name`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<Secret>,
 }
 
@@ -6150,24 +5383,21 @@ pub struct SnmpTrapDestination {
     /// `destination`.
     pub destination: String,
     /// `port`, from 0 to 65535, `162` by default.
-    pub port: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub port: Option<i64>,
     /// `network`, `"management"` by default.
-    pub network: SnmpTrapDestinationNetwork,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub network: Option<SnmpTrapDestinationNetwork>,
 }
 impl SnmpTrapDestination {
     /// The properties that each document needs.
     #[must_use]
-    pub fn new(
-        version: SnmpTrapDestinationVersion,
-        destination: impl Into<String>,
-        port: i64,
-        network: SnmpTrapDestinationNetwork,
-    ) -> Self {
+    pub fn new(version: SnmpTrapDestinationVersion, destination: impl Into<String>) -> Self {
         Self {
             version,
             destination: destination.into(),
-            port,
-            network,
+            port: None,
+            network: None,
         }
     }
 }
@@ -6225,10 +5455,10 @@ pub struct SnmpTrapDestinationV3 {
     /// `authentication`.
     pub authentication: SnmpTrapDestinationV3Authentication,
     /// `privacy`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub privacy: Option<SnmpTrapDestinationV3Privacy>,
     /// `engineId`.
-    #[serde(rename = "engineId", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "engineId", skip_serializing_if = "Option::is_none")]
     pub engine_id: Option<String>,
 }
 impl SnmpTrapDestinationV3 {
@@ -6287,10 +5517,10 @@ pub enum SnmpTrapDestinationV3AuthenticationProtocol {
 #[non_exhaustive]
 pub struct SnmpTrapDestinationV3Privacy {
     /// `protocol`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub protocol: Option<SnmpTrapDestinationV3PrivacyProtocol>,
     /// `password`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub password: Option<Secret>,
 }
 
@@ -6326,17 +5556,13 @@ pub enum SnmpTrapDestinationVersion {
 #[non_exhaustive]
 pub struct SnmpTrapEvents {
     /// `agentStartStop`, `true` by default.
-    #[serde(
-        rename = "agentStartStop",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "agentStartStop", skip_serializing_if = "Option::is_none")]
     pub agent_start_stop: Option<bool>,
     /// `authentication`, `false` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub authentication: Option<bool>,
     /// `device`, `true` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub device: Option<bool>,
 }
 
@@ -6345,19 +5571,19 @@ pub struct SnmpTrapEvents {
 #[non_exhaustive]
 pub struct SnmpUser {
     /// `authentication`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub authentication: Option<SnmpUserAuthentication>,
     /// `privacy`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub privacy: Option<SnmpUserPrivacy>,
     /// `oid`, `".1"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub oid: Option<String>,
     /// `access`, `"ro"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub access: Option<SnmpUserAccess>,
     /// `name`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
 }
 
@@ -6377,16 +5603,17 @@ pub enum SnmpUserAccess {
 #[non_exhaustive]
 pub struct SnmpUserAuthentication {
     /// `protocol`, `"sha"` by default.
-    pub protocol: SnmpUserAuthenticationProtocol,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub protocol: Option<SnmpUserAuthenticationProtocol>,
     /// `password`.
     pub password: Secret,
 }
 impl SnmpUserAuthentication {
     /// The properties that each document needs.
     #[must_use]
-    pub fn new(protocol: SnmpUserAuthenticationProtocol, password: impl Into<Secret>) -> Self {
+    pub fn new(password: impl Into<Secret>) -> Self {
         Self {
-            protocol,
+            protocol: None,
             password: password.into(),
         }
     }
@@ -6412,16 +5639,17 @@ pub enum SnmpUserAuthenticationProtocol {
 #[non_exhaustive]
 pub struct SnmpUserPrivacy {
     /// `protocol`, `"aes"` by default.
-    pub protocol: SnmpUserPrivacyProtocol,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub protocol: Option<SnmpUserPrivacyProtocol>,
     /// `password`.
     pub password: Secret,
 }
 impl SnmpUserPrivacy {
     /// The properties that each document needs.
     #[must_use]
-    pub fn new(protocol: SnmpUserPrivacyProtocol, password: impl Into<Secret>) -> Self {
+    pub fn new(password: impl Into<Secret>) -> Self {
         Self {
-            protocol,
+            protocol: None,
             password: password.into(),
         }
     }
@@ -6452,54 +5680,34 @@ pub enum SnmpUserPrivacyProtocol {
 #[non_exhaustive]
 pub struct Sshd {
     /// `allow`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allow: Option<SshdAllow>,
     /// `banner`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub banner: Option<String>,
     /// `ciphers`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ciphers: Option<Vec<SshdCipher>>,
     /// `inactivityTimeout`, in seconds, from 0 to 2147483647, `0` by default.
-    #[serde(
-        rename = "inactivityTimeout",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "inactivityTimeout", skip_serializing_if = "Option::is_none")]
     pub inactivity_timeout: Option<i64>,
     /// `loginGraceTime`, in seconds.
-    #[serde(
-        rename = "loginGraceTime",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "loginGraceTime", skip_serializing_if = "Option::is_none")]
     pub login_grace_time: Option<i64>,
     /// `MACS`.
-    #[serde(rename = "MACS", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "MACS", skip_serializing_if = "Option::is_none")]
     pub macs: Option<Vec<SshdMac>>,
     /// `kexAlgorithms`.
-    #[serde(
-        rename = "kexAlgorithms",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "kexAlgorithms", skip_serializing_if = "Option::is_none")]
     pub kex_algorithms: Option<Vec<SshdKexAlgorithm>>,
     /// `maxAuthTries`.
-    #[serde(
-        rename = "maxAuthTries",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "maxAuthTries", skip_serializing_if = "Option::is_none")]
     pub max_auth_tries: Option<i64>,
     /// `maxStartups`.
-    #[serde(
-        rename = "maxStartups",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "maxStartups", skip_serializing_if = "Option::is_none")]
     pub max_startups: Option<String>,
     /// `protocol`, from 1 to 2.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub protocol: Option<i64>,
 }
 
@@ -6644,14 +5852,10 @@ pub struct SyslogRemoteServer {
     /// `host`.
     pub host: String,
     /// `localIp`.
-    #[serde(rename = "localIp", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "localIp", skip_serializing_if = "Option::is_none")]
     pub local_ip: Option<Address>,
     /// `remotePort`, from 0 to 65535, `514` by default.
-    #[serde(
-        rename = "remotePort",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "remotePort", skip_serializing_if = "Option::is_none")]
     pub remote_port: Option<i64>,
 }
 impl SyslogRemoteServer {
@@ -6671,94 +5875,58 @@ impl SyslogRemoteServer {
 #[non_exhaustive]
 pub struct System {
     /// `hostname`, `"bigip1"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub hostname: Option<String>,
     /// `consoleInactivityTimeout`, in seconds, from 0 to 2147483647, `0` by default.
     #[serde(
         rename = "consoleInactivityTimeout",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub console_inactivity_timeout: Option<i64>,
     /// `cliInactivityTimeout`, in seconds, from 0 to 128849018820, `0` by default.
     #[serde(
         rename = "cliInactivityTimeout",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub cli_inactivity_timeout: Option<i64>,
     /// `autoPhonehome`, `true` by default.
-    #[serde(
-        rename = "autoPhonehome",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "autoPhonehome", skip_serializing_if = "Option::is_none")]
     pub auto_phonehome: Option<bool>,
     /// `autoCheck`, `true` by default.
-    #[serde(rename = "autoCheck", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "autoCheck", skip_serializing_if = "Option::is_none")]
     pub auto_check: Option<bool>,
     /// `tmshAuditLog`, `true` by default.
-    #[serde(
-        rename = "tmshAuditLog",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "tmshAuditLog", skip_serializing_if = "Option::is_none")]
     pub tmsh_audit_log: Option<bool>,
     /// `guiAuditLog`, `false` by default.
-    #[serde(
-        rename = "guiAuditLog",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "guiAuditLog", skip_serializing_if = "Option::is_none")]
     pub gui_audit_log: Option<bool>,
     /// `mcpAuditLog`, `"enable"` by default.
-    #[serde(
-        rename = "mcpAuditLog",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "mcpAuditLog", skip_serializing_if = "Option::is_none")]
     pub mcp_audit_log: Option<SystemMcpAuditLog>,
     /// `preserveOrigDhcpRoutes`, `false` by default.
     #[serde(
         rename = "preserveOrigDhcpRoutes",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub preserve_orig_dhcp_routes: Option<bool>,
     /// `mgmtDhcpEnabled`.
-    #[serde(
-        rename = "mgmtDhcpEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "mgmtDhcpEnabled", skip_serializing_if = "Option::is_none")]
     pub mgmt_dhcp_enabled: Option<bool>,
     /// `guiSecurityBanner`, `true` by default.
-    #[serde(
-        rename = "guiSecurityBanner",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "guiSecurityBanner", skip_serializing_if = "Option::is_none")]
     pub gui_security_banner: Option<bool>,
     /// `guiSecurityBannerText`, `"Welcome to the BIG-IP Configuration Utility.\n\nLog in with your username and password using the fields on the left."` by default.
     #[serde(
         rename = "guiSecurityBannerText",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub gui_security_banner_text: Option<String>,
     /// `usernamePrompt`, `"Username"` by default.
-    #[serde(
-        rename = "usernamePrompt",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "usernamePrompt", skip_serializing_if = "Option::is_none")]
     pub username_prompt: Option<String>,
     /// `passwordPrompt`, `"Password"` by default.
-    #[serde(
-        rename = "passwordPrompt",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "passwordPrompt", skip_serializing_if = "Option::is_none")]
     pub password_prompt: Option<String>,
 }
 
@@ -6783,7 +5951,7 @@ pub enum SystemMcpAuditLog {
 #[non_exhaustive]
 pub struct Tenant {
     /// `hostname`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub hostname: Option<String>,
 }
 
@@ -6792,109 +5960,64 @@ pub struct Tenant {
 #[non_exhaustive]
 pub struct TrafficControl {
     /// `acceptIpOptions`, `false` by default.
-    #[serde(
-        rename = "acceptIpOptions",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "acceptIpOptions", skip_serializing_if = "Option::is_none")]
     pub accept_ip_options: Option<bool>,
     /// `acceptIpSourceRoute`, `false` by default.
     #[serde(
         rename = "acceptIpSourceRoute",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub accept_ip_source_route: Option<bool>,
     /// `allowIpSourceRoute`, `false` by default.
-    #[serde(
-        rename = "allowIpSourceRoute",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "allowIpSourceRoute", skip_serializing_if = "Option::is_none")]
     pub allow_ip_source_route: Option<bool>,
     /// `continueMatching`, `false` by default.
-    #[serde(
-        rename = "continueMatching",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "continueMatching", skip_serializing_if = "Option::is_none")]
     pub continue_matching: Option<bool>,
     /// `maxIcmpRate`, from 0 to 2147483647, `100` by default.
-    #[serde(
-        rename = "maxIcmpRate",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "maxIcmpRate", skip_serializing_if = "Option::is_none")]
     pub max_icmp_rate: Option<i64>,
     /// `maxPortFindLinear`, from 0 to 61439, `16` by default.
-    #[serde(
-        rename = "maxPortFindLinear",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "maxPortFindLinear", skip_serializing_if = "Option::is_none")]
     pub max_port_find_linear: Option<i64>,
     /// `maxPortFindRandom`, from 0 to 1024, `16` by default.
-    #[serde(
-        rename = "maxPortFindRandom",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "maxPortFindRandom", skip_serializing_if = "Option::is_none")]
     pub max_port_find_random: Option<i64>,
     /// `maxRejectRate`, from 1 to 1000, `250` by default.
-    #[serde(
-        rename = "maxRejectRate",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "maxRejectRate", skip_serializing_if = "Option::is_none")]
     pub max_reject_rate: Option<i64>,
     /// `maxRejectRateTimeout`, in seconds, from 0 to 300, `30` by default.
     #[serde(
         rename = "maxRejectRateTimeout",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub max_reject_rate_timeout: Option<i64>,
     /// `minPathMtu`, from 68 to 1500, `296` by default.
-    #[serde(
-        rename = "minPathMtu",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "minPathMtu", skip_serializing_if = "Option::is_none")]
     pub min_path_mtu: Option<i64>,
     /// `pathMtuDiscovery`, `true` by default.
-    #[serde(
-        rename = "pathMtuDiscovery",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "pathMtuDiscovery", skip_serializing_if = "Option::is_none")]
     pub path_mtu_discovery: Option<bool>,
     /// `portFindThresholdWarning`, `true` by default.
     #[serde(
         rename = "portFindThresholdWarning",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub port_find_threshold_warning: Option<bool>,
     /// `portFindThresholdTrigger`, from 1 to 12, `8` by default.
     #[serde(
         rename = "portFindThresholdTrigger",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub port_find_threshold_trigger: Option<i64>,
     /// `portFindThresholdTimeout`, in seconds, from 0 to 300, `30` by default.
     #[serde(
         rename = "portFindThresholdTimeout",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub port_find_threshold_timeout: Option<i64>,
     /// `rejectUnmatched`, `true` by default.
-    #[serde(
-        rename = "rejectUnmatched",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "rejectUnmatched", skip_serializing_if = "Option::is_none")]
     pub reject_unmatched: Option<bool>,
 }
 
@@ -6905,33 +6028,20 @@ pub struct TrafficGroup {
     /// `autoFailbackEnabled`, `false` by default.
     #[serde(
         rename = "autoFailbackEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub auto_failback_enabled: Option<bool>,
     /// `autoFailbackTime`, from 0 to 300, `60` by default.
-    #[serde(
-        rename = "autoFailbackTime",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "autoFailbackTime", skip_serializing_if = "Option::is_none")]
     pub auto_failback_time: Option<i64>,
     /// `failoverMethod`, `"ha-order"` by default.
-    #[serde(
-        rename = "failoverMethod",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "failoverMethod", skip_serializing_if = "Option::is_none")]
     pub failover_method: Option<TrafficGroupFailoverMethod>,
     /// `haLoadFactor`, from 1 to 1000, `1` by default.
-    #[serde(
-        rename = "haLoadFactor",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "haLoadFactor", skip_serializing_if = "Option::is_none")]
     pub ha_load_factor: Option<i64>,
     /// `haOrder`.
-    #[serde(rename = "haOrder", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "haOrder", skip_serializing_if = "Option::is_none")]
     pub ha_order: Option<Vec<String>>,
 }
 
@@ -6950,50 +6060,29 @@ pub enum TrafficGroupFailoverMethod {
 #[non_exhaustive]
 pub struct Trunk {
     /// `distributionHash`, `"dst-mac"` by default.
-    #[serde(
-        rename = "distributionHash",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "distributionHash", skip_serializing_if = "Option::is_none")]
     pub distribution_hash: Option<TrunkDistributionHash>,
     /// `interfaces`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub interfaces: Option<Vec<String>>,
     /// `lacpEnabled`, `false` by default.
-    #[serde(
-        rename = "lacpEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "lacpEnabled", skip_serializing_if = "Option::is_none")]
     pub lacp_enabled: Option<bool>,
     /// `lacpMode`, `"active"` by default.
-    #[serde(rename = "lacpMode", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "lacpMode", skip_serializing_if = "Option::is_none")]
     pub lacp_mode: Option<TrunkLacpMode>,
     /// `lacpTimeout`, `"long"` by default.
-    #[serde(
-        rename = "lacpTimeout",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "lacpTimeout", skip_serializing_if = "Option::is_none")]
     pub lacp_timeout: Option<TrunkLacpTimeout>,
     /// `linkSelectPolicy`, `"auto"` by default.
-    #[serde(
-        rename = "linkSelectPolicy",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "linkSelectPolicy", skip_serializing_if = "Option::is_none")]
     pub link_select_policy: Option<TrunkLinkSelectPolicy>,
     /// `qinqEthertype`, `"0x8100"` by default.
-    #[serde(
-        rename = "qinqEthertype",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "qinqEthertype", skip_serializing_if = "Option::is_none")]
     pub qinq_ethertype: Option<String>,
     /// `spanningTreeEnabled`, `true` by default.
     #[serde(
         rename = "spanningTreeEnabled",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub spanning_tree_enabled: Option<bool>,
@@ -7054,66 +6143,42 @@ pub enum TrunkLinkSelectPolicy {
 #[non_exhaustive]
 pub struct Tunnel {
     /// `remark`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub remark: Option<String>,
     #[serde(flatten)]
     pub tunnel_type: TunnelType,
     /// `mtu`, from 0 to 65535, `0` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub mtu: Option<i64>,
     /// `usePmtu`, `true` by default.
-    #[serde(rename = "usePmtu", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "usePmtu", skip_serializing_if = "Option::is_none")]
     pub use_pmtu: Option<bool>,
     /// `typeOfService`, `"preserve"` by default.
-    #[serde(
-        rename = "typeOfService",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "typeOfService", skip_serializing_if = "Option::is_none")]
     pub type_of_service: Option<TunnelTypeOfService>,
     /// `autoLastHop`, `"default"` by default.
-    #[serde(
-        rename = "autoLastHop",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "autoLastHop", skip_serializing_if = "Option::is_none")]
     pub auto_last_hop: Option<TunnelAutoLastHop>,
     /// `key`, at least 0, `0` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<i64>,
     /// `localAddress`, `"any6"` by default.
-    #[serde(
-        rename = "localAddress",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "localAddress", skip_serializing_if = "Option::is_none")]
     pub local_address: Option<TunnelLocalAddress>,
     /// `remoteAddress`, `"any6"` by default.
-    #[serde(
-        rename = "remoteAddress",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "remoteAddress", skip_serializing_if = "Option::is_none")]
     pub remote_address: Option<TunnelRemoteAddress>,
     /// `secondaryAddress`, `"any6"` by default.
-    #[serde(
-        rename = "secondaryAddress",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "secondaryAddress", skip_serializing_if = "Option::is_none")]
     pub secondary_address: Option<TunnelSecondaryAddress>,
     /// `mode`, `"bidirectional"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub mode: Option<TunnelMode>,
     /// `transparent`, `false` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub transparent: Option<bool>,
     /// `trafficGroup`, the name of `TrafficGroup` or `cm/traffic-group`, `"none"` by default.
-    #[serde(
-        rename = "trafficGroup",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "trafficGroup", skip_serializing_if = "Option::is_none")]
     pub traffic_group: Option<TunnelTrafficGroup>,
 }
 impl Tunnel {
@@ -7249,28 +6314,16 @@ pub enum TunnelTypeOfService {
 #[non_exhaustive]
 pub struct TunnelVxlan {
     /// `defaultsFrom`, `"vxlan"` by default.
-    #[serde(
-        rename = "defaultsFrom",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "defaultsFrom", skip_serializing_if = "Option::is_none")]
     pub defaults_from: Option<String>,
     /// `port`, from 0 to 65535, `4789` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub port: Option<i64>,
     /// `floodingType`, `"multicast"` by default.
-    #[serde(
-        rename = "floodingType",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "floodingType", skip_serializing_if = "Option::is_none")]
     pub flooding_type: Option<TunnelVxlanFloodingType>,
     /// `encapsulationType`, `"vxlan"` by default.
-    #[serde(
-        rename = "encapsulationType",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "encapsulationType", skip_serializing_if = "Option::is_none")]
     pub encapsulation_type: Option<TunnelVxlanEncapsulationType>,
 }
 
@@ -7309,12 +6362,11 @@ pub struct User {
     #[serde(flatten)]
     pub user_type: UserType,
     /// `keys`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub keys: Option<Vec<String>>,
     /// `forceInitialPasswordChange`, `true` by default.
     #[serde(
         rename = "forceInitialPasswordChange",
-        default,
         skip_serializing_if = "Option::is_none"
     )]
     pub force_initial_password_change: Option<bool>,
@@ -7335,17 +6387,13 @@ impl User {
 #[non_exhaustive]
 pub struct UserRegular {
     /// `password`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub password: Option<Secret>,
     /// `partitionAccess`.
-    #[serde(
-        rename = "partitionAccess",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "partitionAccess", skip_serializing_if = "Option::is_none")]
     pub partition_access: Option<UserRegularPartitionAccess>,
     /// `shell`, `"tmsh"` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub shell: Option<UserRegularShell>,
 }
 
@@ -7353,14 +6401,10 @@ pub struct UserRegular {
 #[non_exhaustive]
 pub struct UserRegularPartitionAccess {
     /// `Common`.
-    #[serde(rename = "Common", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "Common", skip_serializing_if = "Option::is_none")]
     pub common: Option<PartitionAccess>,
     /// `all-partitions`.
-    #[serde(
-        rename = "all-partitions",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "all-partitions", skip_serializing_if = "Option::is_none")]
     pub all_partitions: Option<PartitionAccess>,
 }
 
@@ -7382,25 +6426,13 @@ pub enum UserRegularShell {
 #[non_exhaustive]
 pub struct UserRoot {
     /// `newPassword`.
-    #[serde(
-        rename = "newPassword",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "newPassword", skip_serializing_if = "Option::is_none")]
     pub new_password: Option<Secret>,
     /// `oldPassword`.
-    #[serde(
-        rename = "oldPassword",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "oldPassword", skip_serializing_if = "Option::is_none")]
     pub old_password: Option<Secret>,
     /// `disableRootLogin`, `false` by default.
-    #[serde(
-        rename = "disableRootLogin",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "disableRootLogin", skip_serializing_if = "Option::is_none")]
     pub disable_root_login: Option<bool>,
 }
 
@@ -7420,43 +6452,27 @@ pub enum UserType {
 #[non_exhaustive]
 pub struct Vlan {
     /// `mtu`, from 576 to 9198, `1500` by default.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub mtu: Option<i64>,
     /// `tag`, from 1 to 4094.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tag: Option<i64>,
     /// `interfaces`.
     pub interfaces: Vec<VlanInterface>,
     /// `autoLastHop`, `"default"` by default.
-    #[serde(
-        rename = "autoLastHop",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "autoLastHop", skip_serializing_if = "Option::is_none")]
     pub auto_last_hop: Option<VlanAutoLastHop>,
     /// `cmpHash`, `"default"` by default.
-    #[serde(rename = "cmpHash", default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "cmpHash", skip_serializing_if = "Option::is_none")]
     pub cmp_hash: Option<VlanCmpHash>,
     /// `failsafeEnabled`, `false` by default.
-    #[serde(
-        rename = "failsafeEnabled",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "failsafeEnabled", skip_serializing_if = "Option::is_none")]
     pub failsafe_enabled: Option<bool>,
     /// `failsafeAction`, `"failover-restart-tm"` by default.
-    #[serde(
-        rename = "failsafeAction",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "failsafeAction", skip_serializing_if = "Option::is_none")]
     pub failsafe_action: Option<VlanFailsafeAction>,
     /// `failsafeTimeout`, in seconds, from 10 to 3600, `90` by default.
-    #[serde(
-        rename = "failsafeTimeout",
-        default,
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(rename = "failsafeTimeout", skip_serializing_if = "Option::is_none")]
     pub failsafe_timeout: Option<i64>,
 }
 impl Vlan {
@@ -7526,7 +6542,7 @@ pub struct VlanInterface {
     /// `name`.
     pub name: String,
     /// `tagged`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tagged: Option<bool>,
 }
 impl VlanInterface {

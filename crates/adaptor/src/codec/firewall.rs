@@ -9,12 +9,15 @@
 //! waits for it. A `run` also takes the changes of other writers, so a plan
 //! is refused while something waits.
 
+use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_conf_tree::tmsh;
-use bigip_object::{Activation, Applier, Input, Kind, ObjectRef, Unapplied};
-use bigip_planner::Operation;
+use bigip_object::{
+    Activation, Applier, Input, Kind, ObjectRef, Observation, Presence, Unapplied, Value,
+};
+use bigip_planner::{Change, Operation, Plan};
 use serde_json::{Value as Json, json};
 
 use crate::Batch;
@@ -28,6 +31,9 @@ use crate::port::{
 pub const ROUTE: &str = "route:firewall-apply:1";
 const POLICY: &str = "security/firewall/policy";
 const RULE: &str = "security/firewall/policy/rules";
+const SCHEDULE: &str = "security/firewall/schedule";
+/// The object with the mode of the compile.
+const COMPILATION: &str = "security/firewall/on-demand-compilation";
 /// The address lists in the source of a rule.
 const SOURCE_LISTS: &str = "source-address-lists";
 /// The longest wait for the compile and the deploy.
@@ -252,16 +258,17 @@ fn covered(kind: &Kind) -> bool {
     cycle_of(kind).is_some_and(|cycle| cycle.apply == Apply::Run)
 }
 
-/// Gives each object that the compiler covers the state of the compiler.
+/// Gives each object that the compiler covers the state of the compiler, and
+/// each name that is free for a new one. With a schedule comes the mode of the
+/// compile, because BIG-IP does not permit both: see [`check_schedules`].
 pub(crate) fn activations(compiler: &dyn Compiler, call: &Call, batch: &mut Batch) {
-    let keys: Vec<ObjectRef> = batch
-        .inputs
-        .iter()
-        .filter(|native| covered(&native.input.kind))
-        .filter_map(|native| {
-            let name = native.input.name.as_deref()?;
-            Some(ObjectRef::new(native.input.kind.clone(), name))
-        })
+    let present = batch.inputs.iter().filter_map(|native| {
+        let name = native.input.name.as_deref()?;
+        Some(ObjectRef::new(native.input.kind.clone(), name))
+    });
+    let keys: Vec<ObjectRef> = present
+        .chain(batch.absent.iter().cloned())
+        .filter(|key| covered(&key.kind))
         .collect();
     let Some(cycle) = keys.first().and_then(|key| cycle_of(&key.kind)) else {
         return;
@@ -272,6 +279,21 @@ pub(crate) fn activations(compiler: &dyn Compiler, call: &Call, batch: &mut Batc
         Err(_) => Unapplied::Unknown,
     };
     let modes = [Phase::Compile, Phase::Deploy].map(|phase| compiler.on_demand(call, phase));
+    if let Ok(on_demand) = modes[0]
+        && keys.iter().any(|key| key.kind.path() == SCHEDULE)
+        && !batch
+            .inputs
+            .iter()
+            .any(|n| n.input.kind.path() == COMPILATION)
+    {
+        let mut input = Input::new(COMPILATION, "");
+        let word = if on_demand { "enabled" } else { "disabled" };
+        input.words.insert("mode".into(), word.into());
+        batch.inputs.push(crate::Native {
+            input,
+            revision: None,
+        });
+    }
     let applier = if modes.iter().all(|mode| matches!(mode, Ok(false))) {
         Applier::Device
     } else {
@@ -288,6 +310,62 @@ pub(crate) fn activations(compiler: &dyn Compiler, call: &Call, batch: &mut Batc
         };
         batch.activations.insert(key, activation);
     }
+}
+
+/// The kinds that a change of the mode of the compile reads in full.
+pub(crate) fn reach(kind: &Kind) -> Option<Kind> {
+    (kind.path() == COMPILATION).then(|| Kind::new(SCHEDULE))
+}
+
+/// Refuses a new schedule in on-demand mode, and on-demand mode while a
+/// schedule exists. BIG-IP refuses both, with `01070734:3`.
+pub(crate) fn check_schedules(plan: &mut Plan, baselines: &BTreeMap<ObjectRef, Observation>) {
+    let mode = ObjectRef::new(COMPILATION, "");
+    let enabled =
+        |value: Option<&Value>| matches!(value, Some(Value::Text(t)) if **t == *"enabled");
+    let turned = plan.operations.iter().rev().find_map(|op| {
+        if op.target != mode || op.field.as_deref() != Some("mode") {
+            return None;
+        }
+        Some(matches!(&op.change, Change::Set(value) if enabled(Some(value))))
+    });
+    let stored = baselines.get(&mode).and_then(|o| o.fields.get("mode"));
+    if !turned.unwrap_or_else(|| enabled(stored.and_then(|state| state.value()))) {
+        return;
+    }
+    let of_schedule = |change: fn(&Change) -> bool| {
+        let operations = plan.operations.iter();
+        operations
+            .filter(move |op| op.target.kind.path() == SCHEDULE && change(&op.change))
+            .map(|op| &op.target)
+    };
+    let created = of_schedule(|change| matches!(change, Change::Create(_)));
+    let mut blockers: Vec<Problem> = created
+        .map(|key| {
+            let text = format!(
+                "{key} cannot be created: the firewall compiles on demand, and BIG-IP permits no schedule in that mode; set {COMPILATION} to disabled first"
+            );
+            Problem::new(Class::Invalid, "bigip.firewall.schedule", text).target(key.to_string())
+        })
+        .collect();
+    if turned == Some(true) {
+        let deleted: Vec<_> = of_schedule(|change| matches!(change, Change::Delete)).collect();
+        let kept = baselines.values().filter(|o| {
+            o.key.kind.path() == SCHEDULE
+                && o.presence == Presence::Present
+                && !deleted.contains(&&o.key)
+        });
+        let names: Vec<_> = kept.filter_map(|o| o.key.name.as_deref()).collect();
+        if !names.is_empty() {
+            let text = format!(
+                "the firewall cannot compile on demand while a schedule exists; delete {} first",
+                names.join(", ")
+            );
+            let problem = Problem::new(Class::Invalid, "bigip.firewall.schedule", text);
+            blockers.push(problem.target(mode.to_string()));
+        }
+    }
+    plan.blockers.extend(blockers);
 }
 
 fn owner(kind: &Kind) -> ObjectRef {

@@ -1,5 +1,7 @@
 # Facts from the text of a page of the tmsh reference, or from the lab, that its syntax does not give.
 # They win over the syntax. `closed` gives all the words. `open` says that the words are not all the words. `default` is the value that the page states.
+# `reviewed` says that its owner compared a property of a reviewed kind with the page and the lab.
+# `device` says that only the device sets it, and `rest` gives the name in REST.
 property	form	kinds or words
 analytics/afm-sweeper/report#email-addresses	list	
 analytics/afm-sweeper/scheduled-report#app-service	link	sys/application/service
@@ -931,6 +933,13 @@ ltm/auth/ssl-cc-ldap#valid-groups	list
 ltm/auth/ssl-cc-ldap#valid-roles	list	
 ltm/auth/tacacs#servers	list	
 ltm/cipher/group#ordering	open	
+ltm/cipher/rule#signature-algorithms	reviewed	
+ltm/classification/auto-update/status#last-updated-time	text	
+ltm/classification/auto-update/status#last-updated-time	device	
+ltm/classification/auto-update/status#message	text	
+ltm/classification/auto-update/status#message	device	
+ltm/classification/auto-update/status#progress-status	text	
+ltm/classification/auto-update/status#progress-status	device	
 ltm/classification/urldb-file#ca-file	link	sys/file/ssl-cert
 ltm/clientssl-proxy/cached-certs#clientssl-profile	link	ltm/profile/client-ssl
 ltm/clientssl-proxy/cached-certs#virtual	link	ltm/virtual
@@ -1116,7 +1125,10 @@ ltm/nat#originating-address	address
 ltm/nat#traffic-group	link	cm/traffic-group
 ltm/nat#translation-address	address	
 ltm/nat#vlans	links	net/tunnels/tunnel net/vlan net/vlan-group
+ltm/node#session	open	
+ltm/node#session	reviewed	
 ltm/node#state	open	
+ltm/node#state	reviewed	
 ltm/persistence/cookie#defaults-from	link	ltm/persistence/cookie
 ltm/persistence/dest-addr#defaults-from	link	ltm/persistence/dest-addr
 ltm/persistence/dest-addr#mask	address	
@@ -1152,11 +1164,17 @@ ltm/policy/rules/actions#virtual	link	ltm/virtual
 ltm/policy/rules/actions#vlan	link	net/tunnels/tunnel net/vlan net/vlan-group
 ltm/policy/rules/conditions#datagroup	link	ltm/data-group/external ltm/data-group/internal
 ltm/pool#ignore-persisted-weight	open	
+ltm/pool#ip-tos-to-client	reviewed	
+ltm/pool#ip-tos-to-server	reviewed	
+ltm/pool#link-qos-to-client	reviewed	
+ltm/pool#link-qos-to-server	reviewed	
 ltm/pool#load-balancing-mode	open	
+ltm/pool#load-balancing-mode	reviewed	
 ltm/pool#profiles	links	net/tunnels/*
 ltm/pool#profiles	open	
 ltm/pool/members#profiles	links	net/tunnels/*
 ltm/pool/members#profiles	open	
+ltm/pool/members#session	reviewed	
 ltm/profile/aimcp#defaults-from	link	ltm/profile/aimcp
 ltm/profile/analytics#defaults-from	link	ltm/profile/analytics
 ltm/profile/analytics#external-logging-publisher	link	sys/log-config/publisher
@@ -1170,24 +1188,42 @@ ltm/profile/classification#log-publisher	link	sys/log-config/publisher
 ltm/profile/classification#smtp-server	link	sys/smtp-server
 ltm/profile/client-ldap#defaults-from	link	ltm/profile/client-ldap
 ltm/profile/client-ssl#c3d-client-fallback-cert	link	sys/file/ssl-cert
+ltm/profile/client-ssl#c3d-client-fallback-cert	reviewed	
 ltm/profile/client-ssl#c3d-drop-unknown-ocsp-status	open	
+ltm/profile/client-ssl#c3d-drop-unknown-ocsp-status	reviewed	
 ltm/profile/client-ssl#c3d-ocsp	link	sys/crypto/cert-validator/ocsp
+ltm/profile/client-ssl#c3d-ocsp	reviewed	
 ltm/profile/client-ssl#cert-key-chain/chain	link	sys/file/ssl-cert
 ltm/profile/client-ssl#cert-key-chain/usage	open	
 ltm/profile/client-ssl#crl-file	link	sys/file/ssl-crl
+ltm/profile/client-ssl#data-0rtt	reviewed	
 ltm/profile/client-ssl#destination-ip-blacklist	link	ltm/data-group/external ltm/data-group/internal
 ltm/profile/client-ssl#destination-ip-whitelist	link	ltm/data-group/external ltm/data-group/internal
+ltm/profile/client-ssl#handshake-timeout	reviewed	
 ltm/profile/client-ssl#hostname-blacklist	link	ltm/data-group/external ltm/data-group/internal
 ltm/profile/client-ssl#hostname-whitelist	link	ltm/data-group/external ltm/data-group/internal
 ltm/profile/client-ssl#log-ssl-c3d-events	open	
+ltm/profile/client-ssl#log-ssl-c3d-events	reviewed	
 ltm/profile/client-ssl#log-ssl-client-authentication-events	open	
+ltm/profile/client-ssl#log-ssl-client-authentication-events	reviewed	
 ltm/profile/client-ssl#log-ssl-forward-proxy-events	open	
+ltm/profile/client-ssl#log-ssl-forward-proxy-events	reviewed	
 ltm/profile/client-ssl#log-ssl-handshake-events	open	
+ltm/profile/client-ssl#log-ssl-handshake-events	reviewed	
+ltm/profile/client-ssl#max-active-handshakes	reviewed	
+ltm/profile/client-ssl#max-aggregate-renegotiation-per-minute	reviewed	
 ltm/profile/client-ssl#peer-cert-mode	open	
+ltm/profile/client-ssl#peer-no-renegotiate-timeout	reviewed	
 ltm/profile/client-ssl#proxy-ca-cert	link	sys/file/ssl-cert
 ltm/profile/client-ssl#proxy-ca-key	link	sys/file/ssl-key
+ltm/profile/client-ssl#renegotiate-max-record-delay	reviewed	
+ltm/profile/client-ssl#renegotiate-period	reviewed	
+ltm/profile/client-ssl#renegotiate-size	reviewed	
 ltm/profile/client-ssl#source-ip-blacklist	link	ltm/data-group/external ltm/data-group/internal
 ltm/profile/client-ssl#source-ip-whitelist	link	ltm/data-group/external ltm/data-group/internal
+ltm/profile/client-ssl#ssl-c3d	reviewed	
+ltm/profile/client-ssl#ssl-forward-proxy-verified-handshake	reviewed	
+ltm/profile/client-ssl#ssl-sign-hash	reviewed	
 ltm/profile/connector#entry-virtual-server	link	ltm/virtual
 ltm/profile/dhcpv4#authentication/virtual	link	ltm/virtual
 ltm/profile/dhcpv4#subscriber-discovery/subscriber-id/format	open	
@@ -1299,16 +1335,20 @@ ltm/profile/rtsp#log-profile	link	ltm/alg-log-profile
 ltm/profile/rtsp#log-publisher	link	sys/log-config/publisher
 ltm/profile/sctp#defaults-from	link	ltm/profile/sctp
 ltm/profile/server-ldap#defaults-from	link	ltm/profile/server-ldap
+ltm/profile/server-ssl#authenticate	reviewed	
 ltm/profile/server-ssl#c3d-ca-cert	link	sys/file/ssl-cert
 ltm/profile/server-ssl#c3d-ca-key	link	sys/file/ssl-key
 ltm/profile/server-ssl#crl	link	sys/crypto/cert-validator/crl
 ltm/profile/server-ssl#crl-file	link	sys/file/ssl-crl
+ltm/profile/server-ssl#expire-cert-response-control	reviewed	
 ltm/profile/server-ssl#log-publisher	link	sys/log-config/publisher
 ltm/profile/server-ssl#log-ssl-c3d-events	open	
 ltm/profile/server-ssl#log-ssl-client-authentication-events	open	
 ltm/profile/server-ssl#log-ssl-forward-proxy-events	open	
 ltm/profile/server-ssl#log-ssl-handshake-events	open	
 ltm/profile/server-ssl#ocsp	link	sys/crypto/cert-validator/ocsp
+ltm/profile/server-ssl#peer-cert-mode	reviewed	
+ltm/profile/server-ssl#untrusted-cert-response-control	reviewed	
 ltm/profile/sip#defaults-from	link	ltm/profile/sip
 ltm/profile/sip#log-profile	link	ltm/alg-log-profile
 ltm/profile/sip#log-publisher	link	sys/log-config/publisher
@@ -1355,7 +1395,11 @@ ltm/traffic-matching-criteria#source-address-list	link	net/address-list
 ltm/traffic-matching-criteria#source-port-list	link	net/port-list
 ltm/virtual#bwc-policy	link	net/bwc/policy
 ltm/virtual#clone-pools/name	link	ltm/pool
+ltm/virtual#creation-time	device	
+ltm/virtual#creation-time	reviewed	
 ltm/virtual#ip-intelligence-policy	link	security/ip-intelligence/policy
+ltm/virtual#last-modified-time	device	
+ltm/virtual#last-modified-time	reviewed	
 ltm/virtual#mirror	open	
 ltm/virtual#snatpool	link	ltm/snatpool
 ltm/virtual#source-address-translation/pool	link	ltm/lsn-pool ltm/snatpool

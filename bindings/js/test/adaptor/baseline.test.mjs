@@ -326,7 +326,9 @@ test("an inspection that Declarative Onboarding refuses is a part of the preview
   const device = onboarded({ inspected: false, task: { status: "ERROR", code: 422 } });
   const adaptor = await Adaptor.open({ "east-a": new RestDriver(Connection.exchange(device)) });
   const { baseline } = adaptor.device("east-a");
-  assert.deepEqual((await baseline.onboardingPreview(reviewed)).observed, { state: "refused", code: 412, reasons: [] });
+  const { observed } = await baseline.onboardingPreview(reviewed);
+  assert.deepEqual([observed.state, observed.code, observed.reasons.length], ["refused", 412, 1]);
+  assert.match(observed.reasons[0], /declarative-onboarding\/inspect/);
   const { state, resultCode } = await baseline.onboardingTask(TASK);
   assert.deepEqual([state, resultCode], ["failed", 422]);
   await adaptor.close();

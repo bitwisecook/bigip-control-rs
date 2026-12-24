@@ -1041,6 +1041,12 @@ facts = { class = "unavailable", advice = "after-delay", template = "the system 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.firewall.schedule"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.interface.conflict"
 facts = { class = "internal", advice = "operator-action", template = "" }
 

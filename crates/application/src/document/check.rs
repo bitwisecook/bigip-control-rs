@@ -281,7 +281,12 @@ impl Schema {
         for block in &blocks {
             for name in &block.required {
                 let old = block.aliases.get(name);
-                if !map.contains_key(name) && !old.is_some_and(|old| map.contains_key(old)) {
+                // The engine adds a default before it looks for the property.
+                let known = property(&blocks, name);
+                if known.is_none_or(|known| known.default.is_none())
+                    && !map.contains_key(name)
+                    && !old.is_some_and(|old| map.contains_key(old))
+                {
                     found.push(Finding {
                         path: path.to_owned(),
                         rule: Rule::Missing {

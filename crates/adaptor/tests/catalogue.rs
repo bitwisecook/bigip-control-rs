@@ -699,8 +699,16 @@ fn a_type_that_the_lab_proves_adds_to_the_captured_fields() {
                 continue;
             }
             unstated += 1;
-            assert_eq!(field.get("reviewed"), None, "{}", field.id);
             let (kind, name) = field.id.split_once('#').unwrap();
+            // A type alone does not make a kind a reviewed one, which would hide
+            // its captured fields.
+            let mut fields = catalogue.records_of(Part::Model, "field");
+            let by_hand = fields.any(|other| {
+                other.id.split_once('#').unwrap().0 == kind
+                    && other.get("reviewed").is_some()
+                    && other.get("unstated").is_none()
+            });
+            assert!(field.get("reviewed").is_none() || by_hand, "{}", field.id);
             let known = schema.get(&Kind::new(kind)).unwrap();
             assert!(known.get(name).is_some(), "{}", field.id);
         }
@@ -716,6 +724,58 @@ fn a_type_that_the_lab_proves_adds_to_the_captured_fields() {
     let member = members.find(|member| *member.id == *tunnel).unwrap();
     assert_eq!(member.get("form"), Some("link"));
     assert_eq!(member.get("to"), Some("net/tunnels/tunnel"));
+}
+
+#[test]
+fn a_link_of_a_page_wins_over_the_one_kind_of_the_rest_reference() {
+    let targets = |kind: &str, field: &str| {
+        let known = schema().get(&Kind::new(kind)).unwrap();
+        let targets = known.get(field).unwrap().form.targets().iter();
+        targets.map(Kind::path).collect::<Vec<_>>()
+    };
+    let vlans = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"];
+    for (kind, field) in [
+        ("gtm/listener", "vlans"),
+        ("ltm/lsn-pool", "egress-interfaces"),
+        ("ltm/nat", "vlans"),
+        ("ltm/snat", "vlans"),
+    ] {
+        assert_eq!(targets(kind, field), vlans, "{kind}");
+    }
+    assert_eq!(targets("ltm/profile/html", "rules"), ["ltm/html-rule/*"]);
+    let radius = targets("ltm/auth/radius", "servers");
+    assert_eq!(radius, ["ltm/auth/radius-server"]);
+}
+
+#[test]
+fn certificates_and_signed_scripts_have_their_links_and_words() {
+    let field = |kind: &str, name: &str| schema().get(&Kind::new(kind)).unwrap().get(name).unwrap();
+    let cert = "sys/file/ssl-cert";
+    for (kind, name, to) in [
+        (cert, "issuer-cert", cert),
+        (cert, "cert-validators", "sys/crypto/cert-validator/ocsp"),
+        ("ltm/rule", "signing-key", "sys/file/ssl-key"),
+        ("cli/script", "signing-key", "sys/file/ssl-key"),
+    ] {
+        let to = [Kind::new(to)];
+        match &field(kind, name).form {
+            Form::Link(kinds) | Form::Links(kinds) => assert_eq!(kinds[..], to, "{kind} {name}"),
+            other => panic!("{kind} {name}: {other:?}"),
+        }
+    }
+    for (kind, name, word) in [
+        (cert, "key-type", "ec-public"),
+        (cert, "cert-validation-options", "ocsp"),
+        ("cli/script", "total-signing-status", "one-cert-signed"),
+        ("cli/script", "verification-status", "checksum-verified"),
+    ] {
+        let field = field(kind, name);
+        assert!(
+            field.keywords.iter().any(|known| &**known == word),
+            "{kind} {name}"
+        );
+        assert!(!field.closed, "{kind} {name}");
+    }
 }
 
 /// A closed set refuses every other word, so its default is one of its words.

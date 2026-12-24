@@ -365,6 +365,25 @@ fn a_number_that_rest_gives_as_text_does_not_fit() {
     assert_eq!(ratio("/P/c:80"), FieldState::Opaque("x".into()));
 }
 
+/// REST gives such a number as a string, as the field can also be a word.
+#[test]
+fn a_number_with_a_word_in_its_place_can_be_a_string() {
+    let key = ObjectRef::new("ltm/persistence/cookie", "/P/c");
+    let state = |timeout: &str| {
+        let reply = json!({"name": "c", "fullPath": "/P/c", "timeout": timeout});
+        let path = "/mgmt/tm/ltm/persistence/cookie/~P~c".to_owned();
+        let source = Bound::Codec(Arc::new(RestCodec::new(Replies(BTreeMap::from([(
+            path, reply,
+        )])))));
+        let view = load(&Call::new(), "east-a", &source, &Read::key(key.clone())).unwrap();
+        bigip_adaptor::check(view.observation(&key).unwrap()).unwrap();
+        field(&view, &key, &["timeout"]).clone()
+    };
+    assert_eq!(state("300").value(), Some(&Value::Integer(300)));
+    assert_eq!(state("indefinite").value(), Some(&"indefinite".into()));
+    assert_eq!(state("soon"), FieldState::Opaque("soon".into()));
+}
+
 /// A saved configuration leaves out the mask and the source of a virtual server
 /// for one IPv6 host, and gives those for IPv4.
 #[test]

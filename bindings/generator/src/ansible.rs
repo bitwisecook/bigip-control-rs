@@ -24,7 +24,6 @@
 
 use std::fmt::Write as _;
 
-use bigip_call::secret::is_secret_field;
 use bigip_control_generator::{Access, Field, Form, Interface, Kind};
 use serde_yaml_ng::{Mapping, Value};
 
@@ -195,7 +194,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             required: false,
             device_default: field.default.clone(),
             replace_only: field.replace_only,
-            secret: is_secret_field(&field.id),
+            secret: field.secret,
             description: description(field, part),
             options,
             part: part_kind,
@@ -220,7 +219,7 @@ fn description(field: &Field, part: bool) -> Vec<String> {
             "Only a replacement of the object changes it.".into()
         });
     }
-    if is_secret_field(&field.id) {
+    if field.secret {
         text.push(
             "The library sends it only through a connection that verifies the device, and the journal does not have it. \
              Give O(secret_version) with it."

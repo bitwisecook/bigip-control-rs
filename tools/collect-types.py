@@ -195,6 +195,8 @@ TEXT_ENTRIES = re.compile(
     r"|ltm/profile/client-ssl[/#]cert-key-chain|gtm/server[/#](devices|virtual-servers)"
     r"|gtm/pool/\w+[/#]members|gtm/wideip/\w+[/#]pools"
 )
+# What type-facts.tsv says about a property, and not about its type.
+OURS = {"rest", "reviewed", "device"}
 # These options name the same kind on each page that has them.
 SAME_EVERYWHERE = {
     "app-service",
@@ -330,8 +332,11 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
             if targets:
                 found[place]["keywords"] = targets.split()
             continue
-        if form in ("unit", "default"):
+        if form in ("unit", "default", "rest"):
             found[place][form] = targets
+            continue
+        if form in ("reviewed", "device"):
+            found[place][form] = True
             continue
         found[place]["form"] = form
         if items:
@@ -622,6 +627,7 @@ def main() -> None:
             before = told.get(place, {})
             if facts.get("form", before.get("form")) != before.get("form"):
                 before = {}
+            facts = {n: v for n, v in facts.items() if n not in OURS}
             merged = {"form": "text"} | before | facts
             if "form" not in before | facts and "keywords" not in facts:
                 continue
@@ -695,29 +701,40 @@ def main() -> None:
                 dropped.add(place)
         if place in entries and facts["form"] == "text":
             facts = entries[place]
-        if unit := stated.get(place, {}).get("unit"):
+        ours = stated.get(place, {})
+        if unit := ours.get("unit"):
             facts["unit"] = unit
         known = models.get(place, {})
-        rest = rests.get(place, camel(name))
+        rest = ours.get("rest") or rests.get(place, camel(name))
         if known.get("reviewed") == "true":
-            if facts["form"] not in ("block", "blocks"):
+            block = facts if facts["form"] in ("block", "blocks") else None
+            facts = changed(known, facts) if ours.get("reviewed") and not block else {}
+            # The form of a reviewed field is in the pack that reviews it.
+            facts.pop("form", None)
+            if not block and not facts:
                 continue
-            block, facts = facts, {}
         elif not known and TEXT_ENTRIES.match(place):
             block, facts = facts, {}
         elif "/" not in path:
             # The model leaves out a new field of such a kind until a pack reviews it.
-            if not known and kind in reviewed:
+            block = facts if facts["form"] in ("block", "blocks") else None
+            if not (known or block or ours.get("reviewed")) and kind in reviewed:
                 left.append(place)
                 continue
-            block = facts if facts["form"] in ("block", "blocks") else None
             facts = {} if block else changed(known, facts)
-            if not known and facts:
+            # The kinds in type-facts.tsv win over the one in F5's REST reference.
+            if known.get("to") and ours.get("to"):
+                facts["to"] = ours["to"]
+            if ours.get("reviewed") and "default" not in known or not known and facts:
                 default = defaults.get(places.get(place, ("", "")))
                 if default is None or f"{kind}#defaults-from" in parents:
                     facts["unstated"] = "unread"
                 else:
                     facts = with_default(facts, default)
+                if ours.get("device"):
+                    facts["device"] = "true"
+                if kind in reviewed:
+                    facts["reviewed"] = "true"
             if (
                 default := stated.get(place, {}).get("default")
             ) and "default" not in known:

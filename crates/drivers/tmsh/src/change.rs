@@ -388,7 +388,7 @@ fn with_values(
             Argument::Block(arguments) => Argument::Block(with_values(resolver, arguments)?),
             Argument::Secret(token) => {
                 // Only then do the driver and the device hide the value.
-                if !matches!(filled.last(), Some(Argument::Word(option)) if secret::is_secret_field(option))
+                if !matches!(filled.last(), Some(Argument::Word(option)) if secret::can_be_secret(option))
                 {
                     return Err(invalid(
                         "tmsh command",
@@ -411,7 +411,7 @@ fn with_values(
 fn find_secrets<'a>(arguments: &'a [Argument], secrets: &mut Vec<&'a str>) {
     for pair in arguments.windows(2) {
         if let [Argument::Word(option), Argument::Word(value)] = pair
-            && secret::is_secret_field(option)
+            && secret::can_be_secret(option)
             && !matches!(value.as_str(), "" | "none")
         {
             secrets.push(value);
@@ -1082,7 +1082,7 @@ fn body_secrets(body: &str, values: &mut Vec<String>) {
         let words = words(&format!("{} {value}", property.key));
         for pair in words.windows(2) {
             let value = pair[1].as_str();
-            if secret::is_secret_field(&pair[0])
+            if secret::can_be_secret(&pair[0])
                 && !matches!(value, "" | "none" | "{" | "}")
                 && !value.starts_with("$M$")
             {

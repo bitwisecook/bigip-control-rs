@@ -2388,6 +2388,7 @@ impl State {
         if let Some(answer) = self.firewall.rest(&request.method, &request.path) {
             return Some(match answer {
                 Ok(body) => reply(200, &body),
+                Err(text) if text.starts_with("01020036") => error(404, &text),
                 Err(text) => error(400, &text),
             });
         }
