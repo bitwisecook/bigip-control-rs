@@ -231,7 +231,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 191);
+    assert_eq!(routes.len(), 194);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -324,7 +324,12 @@ fn a_write_without_a_whole_lab_run_has_no_record() {
     for (kind, route, operations) in expected {
         assert_eq!(recorded(kind, route), operations, "{kind} over {route}");
     }
-    let entries = ["add-part", "remove-part", "set-member-field"];
+    let entries = [
+        "add-part",
+        "clear-member-field",
+        "remove-part",
+        "set-member-field",
+    ];
     assert_eq!(recorded("ltm/data-group/internal", part), entries);
     let mut both = [&entries[..], &come_and_go].concat();
     both.sort_unstable();

@@ -43,6 +43,12 @@ fixture data. A managed driver must get it from the configuration authority.
 
 [Rust example](../../crates/control/docs/stack-examples.md#checked-object-lifecycle)
 
+A client SSL profile with TLS 1.3 needs a cipher group. BIG-IP refuses a clear of
+`cipher-group` while `options` has no `no-tlsv1.3`, and a clear of `options` that
+removes `no-tlsv1.3` from a profile without a cipher group. The run is then
+`refused`, with the message `01b40001:3`, and nothing changes. Set
+`cipher-group` in the same transaction, or keep `no-tlsv1.3`.
+
 ## Fences and before-images
 
 `cooperative_fence()` derives an identity from the object and its
