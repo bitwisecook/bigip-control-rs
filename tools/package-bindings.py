@@ -16,6 +16,7 @@ import sys
 import tarfile
 import tempfile
 import tomllib
+import traceback
 import zipfile
 
 import java_binding
@@ -69,9 +70,10 @@ def requirements():
         name: [tool for tool in tools if not shutil.which(tool)]
         for name, tools in REQUIREMENTS.items()
     }
-    configs = tcl_binding.sdks()
-    if not any(family in configs and tcl_binding.has_tcllib(shell)
-               for shell, family in tcl_binding.shells()):
+    ready, lacking = tcl_binding.test_shells(tcl_binding.sdks())
+    if lacking:
+        result["tcl"].append(f"Tcllib for {', '.join(lacking)}")
+    elif not ready:
         result["tcl"].append("a Tcl 8.6 or 9.0 SDK and runtime with Tcllib")
     if not result["go"]:
         version = subprocess.run(["go", "version"], capture_output=True, text=True, check=False)
@@ -749,6 +751,22 @@ def tcl_package(package, scratch, env):
     tcl_binding.test(ROOT, installed, env, abi)
 
 
+def build_each(names, builders, package):
+    """Build each package, also after one fails. A package that fails leaves no file."""
+    failed = {}
+    for name in names:
+        print(f"Packaging {name}", flush=True)
+        before = set(package.iterdir())
+        try:
+            builders[name]()
+        except Exception as error:  # noqa: BLE001
+            traceback.print_exc()
+            failed[name] = str(error)
+            for path in set(package.iterdir()) - before:
+                shutil.rmtree(path) if path.is_dir() else path.unlink()
+    return failed
+
+
 def bundle(out, strict):
     missing = requirements()
     for name, tools in missing.items():
@@ -799,16 +817,20 @@ def bundle(out, strict):
             "tcl": lambda: tcl_package(package, scratch, env),
             "wasm": lambda: npm_package(package, scratch, env, wasm=True),
         }
-        for name in available:
-            print(f"Packaging {name}", flush=True)
-            builders[name]()
+        failed = build_each(available, builders, package)
+        problem = f"These packages failed: {', '.join(failed)}"
+        if failed and (strict or len(failed) == len(available)):
+            raise RuntimeError(problem)
         shutil.copy(ROOT / "docs/build-bindings.md", stage / "examples.md")
         (stage / "manifest.json").write_text(json.dumps(
-            {"version": VERSION, "platform": triplet, "packages": available,
+            {"version": VERSION, "platform": triplet,
+             "packages": [name for name in available if name not in failed], "failed": failed,
              "skipped": {name: tools for name, tools in missing.items() if tools}}, indent=2) + "\n")
         filename = out / f"{stage.name}.tar.gz"
         pack_tar(filename, [(stage, stage.name)])
         print(filename)
+    if failed:
+        raise RuntimeError(problem)
 
 
 def main():
