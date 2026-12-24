@@ -8,11 +8,9 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
-import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,28 +36,6 @@ public final class AddressList extends TypedObject implements Named<AddressList>
      */
     public AddressList(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
-    }
-
-    /**
-     * address-lists.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<List<String>> addressLists() {
-        return readList("address-lists", text -> text);
-    }
-
-    /**
-     * addresses.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<List<ValueOrText<Address>>> addresses() {
-        return readList("addresses", text -> ValueOrText.parse(text, Address::parse));
     }
 
     /**
@@ -106,16 +82,5 @@ public final class AddressList extends TypedObject implements Named<AddressList>
      */
     public Optional<List<String>> fqdns() {
         return readList("fqdns", text -> text);
-    }
-
-    /**
-     * geo.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<List<String>> geo() {
-        return readList("geo", text -> text);
     }
 }

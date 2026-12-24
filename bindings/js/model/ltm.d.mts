@@ -880,7 +880,7 @@ export class ClassificationSignatureDefinition extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** progress-status. Default: `none`. */
-  get progressStatus(): string | null;
+  get progressStatus(): $kinds.Word<"success" | "failure"> | null;
 }
 
 /**
@@ -3084,7 +3084,7 @@ export class MessageRoutingMqttProfileRouter extends $kinds.KindObject<
   /** per-peer-stats. */
   get perPeerStats(): boolean | null;
   /** route. */
-  get route(): string | null;
+  get route(): $kinds.Links<MessageRoutingMqttRoute>;
   /** traffic-group. */
   get trafficGroup(): $cm.TrafficGroup | null;
   /** The full path that `trafficGroup` gives, also if the load did not read the object. */
@@ -7216,7 +7216,7 @@ export class Pool extends $kinds.KindObject<
       | "dynamic-ratio-node"
       | "fastest-app-response"
       | "fastest-node"
-      | "least-connections-members"
+      | "least-connections-member"
       | "least-connections-node"
       | "least-sessions"
       | "observed-member"
@@ -7305,7 +7305,7 @@ export interface PoolFields {
     | "dynamic-ratio-node"
     | "fastest-app-response"
     | "fastest-node"
-    | "least-connections-members"
+    | "least-connections-member"
     | "least-connections-node"
     | "least-sessions"
     | "observed-member"
@@ -8798,7 +8798,7 @@ export class ProfileFastl4 extends $kinds.KindObject<
   /** ip-ttl-v6. Default: `64`. */
   get ipTtlV6(): number | null;
   /** keep-alive-interval. Default: `0`. */
-  get keepAliveInterval(): string | null;
+  get keepAliveInterval(): number | "disabled" | null;
   /** late-binding. Default: `disabled`. */
   get lateBinding(): boolean | null;
   /** link-qos-to-client. Default: `65535`. */
@@ -8858,7 +8858,7 @@ export class ProfileFastl4 extends $kinds.KindObject<
   /** tcp-close-timeout. Default: `5`. */
   get tcpCloseTimeout(): number | "immediate" | "indefinite" | null;
   /** tcp-generate-isn. */
-  get tcpGenerateIsn(): string | null;
+  get tcpGenerateIsn(): $kinds.Word<"enabled" | "disabled"> | null;
   /** tcp-handshake-timeout. Default: `5`. */
   get tcpHandshakeTimeout(): number | "immediate" | "indefinite" | null;
   /** tcp-strip-sack. */
@@ -8944,7 +8944,7 @@ export interface ProfileFastl4Fields {
   /** ip-ttl-v6. Default: `64`. */
   ipTtlV6?: number | bigint;
   /** keep-alive-interval. Default: `0`. */
-  keepAliveInterval?: string;
+  keepAliveInterval?: number | bigint | "disabled";
   /** late-binding. Default: `disabled`. */
   lateBinding?: boolean;
   /** link-qos-to-client. Default: `65535`. */
@@ -9000,7 +9000,7 @@ export interface ProfileFastl4Fields {
   /** tcp-close-timeout. Default: `5`. */
   tcpCloseTimeout?: number | bigint | "immediate" | "indefinite";
   /** tcp-generate-isn. */
-  tcpGenerateIsn?: string;
+  tcpGenerateIsn?: $kinds.Word<"enabled" | "disabled">;
   /** tcp-handshake-timeout. Default: `5`. */
   tcpHandshakeTimeout?: number | bigint | "immediate" | "indefinite";
   /** tcp-strip-sack. */
@@ -11762,7 +11762,7 @@ export class ProfileStream extends $kinds.KindObject<
   /** chunk-size. Default: `4096`. */
   get chunkSize(): number | null;
   /** chunking. Default: `disabled`. */
-  get chunking(): string | null;
+  get chunking(): $kinds.Word<"enabled" | "disabled"> | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileStream | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -11790,7 +11790,7 @@ export interface ProfileStreamFields {
   /** chunk-size. Default: `4096`. */
   chunkSize?: number | bigint;
   /** chunking. Default: `disabled`. */
-  chunking?: string;
+  chunking?: $kinds.Word<"enabled" | "disabled">;
   /** defaults-from. */
   defaultsFrom?: $kinds.LinkInput<"ltm/profile/stream">;
   /** description. */

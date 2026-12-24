@@ -204,7 +204,7 @@ module BigIP
         def suggested_username_header: () -> String?
 
         # trigger-irule. Default: <tt>disabled</tt>.
-        def trigger_irule: () -> String?
+        def trigger_irule: () -> (:enabled | :disabled | String)?
 
         # whitelist-custom-alerts.
         def whitelist_custom_alerts: () -> String?
@@ -1860,7 +1860,7 @@ module BigIP
         def parent_context_type: () -> String?
 
         # parent-profile.
-        def parent_profile: () -> String?
+        def parent_profile: () -> (::BigIP::Model::Security::DosDeviceConfig | ::BigIP::Model::Security::DosProfile)?
 
         # predicates.
         def predicates: () -> Array[String]?
@@ -1884,6 +1884,7 @@ module BigIP
       # The state of each link of a <tt>security/dos/dos-signature</tt>.
       class DosDosSignatureLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def parent_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Security::DosDeviceConfig | ::BigIP::Model::Security::DosProfile]
       end
 
       # security/dos/dynamic-signatures.
@@ -1968,7 +1969,7 @@ module BigIP
         def certificate_verification?: () -> bool
 
         # context-name.
-        def context_name: () -> String?
+        def context_name: () -> (::BigIP::Model::Ltm::Virtual)?
 
         # source-path.
         def source_path: () -> String?
@@ -1978,6 +1979,7 @@ module BigIP
       class DosL4bdosFileObjectLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def context_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # security/dos/network-whitelist.
@@ -2653,7 +2655,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # copy-from.
-        def copy_from: () -> String?
+        def copy_from: () -> (::BigIP::Model::Security::FirewallPolicy)?
 
         # description.
         def description: () -> String?
@@ -2665,6 +2667,7 @@ module BigIP
       # The state of each link of a <tt>security/firewall/policy</tt>.
       class FirewallPolicyLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def copy_from: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallPolicy]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
@@ -2682,7 +2685,7 @@ module BigIP
         def clear_app_service: () -> self
 
         # copy-from.
-        def copy_from=: ((String | ::BigIP::Model::later) value) -> void
+        def copy_from=: ((::BigIP::Model::Security::FirewallPolicy | ::BigIP::Key | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>copy-from</tt> its default.
         def clear_copy_from: () -> self
 
@@ -3045,7 +3048,7 @@ module BigIP
         def date_valid_start: () -> String?
 
         # days-of-week. Default: <tt>127</tt>.
-        def days_of_week: () -> String?
+        def days_of_week: () -> Array[:monday | :tuesday | :wednesday | :thursday | :friday | :saturday | :sunday | String]?
 
         # description.
         def description: () -> String?
@@ -3189,13 +3192,14 @@ module BigIP
         def rules: () -> Hash[String, ::BigIP::Model::Security::FlowspecRouteInjectorProfileRule]
 
         # security-log-profile.
-        def security_log_profile: () -> String?
+        def security_log_profile: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
       end
 
       # The state of each link of a <tt>security/flowspec-route-injector/profile</tt>.
       class FlowspecRouteInjectorProfileLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
+        def security_log_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
       # security/flowspec-route-injector/profile/neighbor.
@@ -4293,10 +4297,19 @@ module BigIP
 
       # security/protocol-inspection/auto-update/status.
       #
-      # Kind <tt>security/protocol-inspection/auto-update/status</tt>. Access: refer.
+      # Kind <tt>security/protocol-inspection/auto-update/status</tt>. Access: read.
       class ProtocolInspectionAutoUpdateStatus < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # last-updated-time. The device sets it.
+        def last_updated_time: () -> String?
+
+        # message. The device sets it.
+        def message: () -> String?
+
+        # progress-status. The device sets it.
+        def progress_status: () -> String?
       end
 
       # security/protocol-inspection/common-config.
@@ -4405,13 +4418,13 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # auto-add-new-inspections.
-        def auto_add_new_inspections: () -> String?
+        def auto_add_new_inspections: () -> (:true | :false | String)?
 
         # auto-publish-suggestion.
-        def auto_publish_suggestion: () -> String?
+        def auto_publish_suggestion: () -> (:true | :false | String)?
 
         # avr-stat-collect.
-        def avr_stat_collect: () -> String?
+        def avr_stat_collect: () -> (:true | :false | String)?
 
         # common-config.
         def common_config: () -> (::BigIP::Model::Security::ProtocolInspectionCommonConfig)?
@@ -4420,7 +4433,7 @@ module BigIP
         def common_config_merge_type: () -> String?
 
         # compliance-enable.
-        def compliance_enable: () -> String?
+        def compliance_enable: () -> (:true | :false | String)?
 
         # defaults-from.
         def defaults_from: () -> (::BigIP::Model::Security::ProtocolInspectionProfile)?
@@ -4432,7 +4445,7 @@ module BigIP
         def services: () -> Array[String]?
 
         # signature-enable.
-        def signature_enable: () -> String?
+        def signature_enable: () -> (:true | :false | String)?
 
         # staging-period.
         def staging_period: () -> Integer?

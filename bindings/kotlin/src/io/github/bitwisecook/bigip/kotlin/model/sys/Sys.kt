@@ -78,6 +78,7 @@ import io.github.bitwisecook.bigip.model.sys.DiskLogicalDisk
 import io.github.bitwisecook.bigip.model.sys.Dns
 import io.github.bitwisecook.bigip.model.sys.DynadInstrumentation
 import io.github.bitwisecook.bigip.model.sys.DynadKey
+import io.github.bitwisecook.bigip.model.sys.DynadRpm
 import io.github.bitwisecook.bigip.model.sys.DynadSettings
 import io.github.bitwisecook.bigip.model.sys.EcmCloudProvider
 import io.github.bitwisecook.bigip.model.sys.EcmConfig
@@ -98,6 +99,7 @@ import io.github.bitwisecook.bigip.model.sys.FileSslCertEdit
 import io.github.bitwisecook.bigip.model.sys.FileSslCrl
 import io.github.bitwisecook.bigip.model.sys.FileSslCsr
 import io.github.bitwisecook.bigip.model.sys.FileSslKey
+import io.github.bitwisecook.bigip.model.sys.FileSslKeyCertOrderManager
 import io.github.bitwisecook.bigip.model.sys.FileSystemSslCert
 import io.github.bitwisecook.bigip.model.sys.FileSystemSslKey
 import io.github.bitwisecook.bigip.model.sys.FixConnection
@@ -350,8 +352,12 @@ val ApplicationService.strictUpdates: Boolean?
     get() = strictUpdates().orElse(null)
 
 /** template. */
-val ApplicationService.template: String?
+val ApplicationService.template: ApplicationTemplate?
     get() = template().orElse(null)
+
+/** The link of [template], with the name of its target. It does not follow the link. */
+val ApplicationService.templateLink: Link<ApplicationTemplate>?
+    get() = templateLink().orElse(null)
 
 /** template-modified. Default: `no`. */
 val ApplicationService.templateModified: String?
@@ -618,8 +624,12 @@ val CryptoAcmeProvider.accountAction: CryptoAcmeProvider.AccountAction?
     get() = accountAction().orElse(null)
 
 /** account-key. */
-val CryptoAcmeProvider.accountKey: String?
+val CryptoAcmeProvider.accountKey: FileSslKey?
     get() = accountKey().orElse(null)
+
+/** The link of [accountKey], with the name of its target. It does not follow the link. */
+val CryptoAcmeProvider.accountKeyLink: Link<FileSslKey>?
+    get() = accountKeyLink().orElse(null)
 
 /** account-status. */
 val CryptoAcmeProvider.accountStatus: String?
@@ -646,8 +656,12 @@ val CryptoAcmeProvider.contacts: String?
     get() = contacts().orElse(null)
 
 /** crl-name. */
-val CryptoAcmeProvider.crlName: String?
+val CryptoAcmeProvider.crlName: FileSslCrl?
     get() = crlName().orElse(null)
+
+/** The link of [crlName], with the name of its target. It does not follow the link. */
+val CryptoAcmeProvider.crlNameLink: Link<FileSslCrl>?
+    get() = crlNameLink().orElse(null)
 
 /** directory-url. */
 val CryptoAcmeProvider.directoryUrl: String?
@@ -758,7 +772,7 @@ val CryptoCert.appServiceLink: Link<ApplicationService>?
     get() = appServiceLink().orElse(null)
 
 /** cert-validation-options. */
-val CryptoCert.certValidationOptions: List<String>?
+val CryptoCert.certValidationOptions: List<ValueOrText<CryptoCert.CertValidationOptions>>?
     get() = certValidationOptions().orElse(null)
 
 /** city. */
@@ -878,8 +892,12 @@ val CryptoCertOrderManager.clientKey: String?
     get() = clientKey().orElse(null)
 
 /** internal-proxy. */
-val CryptoCertOrderManager.internalProxy: String?
+val CryptoCertOrderManager.internalProxy: InternalProxy?
     get() = internalProxy().orElse(null)
+
+/** The link of [internalProxy], with the name of its target. It does not follow the link. */
+val CryptoCertOrderManager.internalProxyLink: Link<InternalProxy>?
+    get() = internalProxyLink().orElse(null)
 
 /** login-name. */
 val CryptoCertOrderManager.loginName: String?
@@ -1304,7 +1322,7 @@ val CryptoKeyCertOrderManager.orderType: CryptoKeyCertOrderManager.OrderType?
     get() = orderType().orElse(null)
 
 /** revoke-reason. */
-val CryptoKeyCertOrderManager.revokeReason: ValueOrText<CryptoKeyCertOrderManager.RevokeReason>?
+val CryptoKeyCertOrderManager.revokeReason: CryptoKeyCertOrderManager.RevokeReason?
     get() = revokeReason().orElse(null)
 
 /** name. */
@@ -1742,6 +1760,26 @@ val DynadInstrumentation.active: String?
 val DynadKey.key: String?
     get() = key().orElse(null)
 
+/** arch. The device sets it. */
+val DynadRpm.arch: String?
+    get() = arch().orElse(null)
+
+/** description. The device sets it. */
+val DynadRpm.description: String?
+    get() = description().orElse(null)
+
+/** path. The device sets it. */
+val DynadRpm.path: String?
+    get() = path().orElse(null)
+
+/** release. The device sets it. */
+val DynadRpm.release: String?
+    get() = release().orElse(null)
+
+/** version. The device sets it. */
+val DynadRpm.version: String?
+    get() = version().orElse(null)
+
 /** development-mode. Default: `false`. */
 val DynadSettings.developmentMode: String?
     get() = developmentMode().orElse(null)
@@ -1867,8 +1905,12 @@ val EcmConfig.tenantId: String?
     get() = tenantId().orElse(null)
 
 /** device. */
-val Failover.device: String?
+val Failover.device: io.github.bitwisecook.bigip.model.cm.DeviceObject?
     get() = device().orElse(null)
+
+/** The link of [device], with the name of its target. It does not follow the link. */
+val Failover.deviceLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceObject>?
+    get() = deviceLink().orElse(null)
 
 /** no-persist. */
 val Failover.noPersist: Boolean?
@@ -3110,6 +3152,22 @@ val FileSslKey.sourcePath: String?
 val FileSslKey.updatedBy: String?
     get() = updatedBy().orElse(null)
 
+/** check-status. */
+val FileSslKeyCertOrderManager.checkStatus: Boolean?
+    get() = checkStatus().orElse(null)
+
+/** order-id. */
+val FileSslKeyCertOrderManager.orderId: String?
+    get() = orderId().orElse(null)
+
+/** order-type. */
+val FileSslKeyCertOrderManager.orderType: FileSslKeyCertOrderManager.OrderType?
+    get() = orderType().orElse(null)
+
+/** revoke-reason. */
+val FileSslKeyCertOrderManager.revokeReason: FileSslKeyCertOrderManager.RevokeReason?
+    get() = revokeReason().orElse(null)
+
 /** app-service. */
 val FileSystemSslCert.appService: ApplicationService?
     get() = appService().orElse(null)
@@ -3739,7 +3797,7 @@ val IcallHandlerPeriodic.appServiceLink: Link<ApplicationService>?
     get() = appServiceLink().orElse(null)
 
 /** arguments. */
-val IcallHandlerPeriodic.arguments: List<String>?
+val IcallHandlerPeriodic.arguments: String?
     get() = arguments().orElse(null)
 
 /** description. */
@@ -3923,8 +3981,12 @@ val InternalProxy.dnsResolverLink: Link<io.github.bitwisecook.bigip.model.net.Dn
     get() = dnsResolverLink().orElse(null)
 
 /** proxy-server-pool. */
-val InternalProxy.proxyServerPool: String?
+val InternalProxy.proxyServerPool: io.github.bitwisecook.bigip.model.ltm.Pool?
     get() = proxyServerPool().orElse(null)
+
+/** The link of [proxyServerPool], with the name of its target. It does not follow the link. */
+val InternalProxy.proxyServerPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
+    get() = proxyServerPoolLink().orElse(null)
 
 /** route-domain. */
 val InternalProxy.routeDomain: io.github.bitwisecook.bigip.model.net.RouteDomain?
@@ -4496,8 +4558,12 @@ val ManagementOvsdb.bfdDisabled: Boolean?
     get() = bfdDisabled().orElse(null)
 
 /** bfd-route-domain. */
-val ManagementOvsdb.bfdRouteDomain: String?
+val ManagementOvsdb.bfdRouteDomain: io.github.bitwisecook.bigip.model.net.RouteDomain?
     get() = bfdRouteDomain().orElse(null)
+
+/** The link of [bfdRouteDomain], with the name of its target. It does not follow the link. */
+val ManagementOvsdb.bfdRouteDomainLink: Link<io.github.bitwisecook.bigip.model.net.RouteDomain>?
+    get() = bfdRouteDomainLink().orElse(null)
 
 /** description. */
 val ManagementProxyConfig.description: String?
@@ -5001,8 +5067,8 @@ val Snmp.include: String?
     get() = include().orElse(null)
 
 /** l2forward-vlan. */
-val Snmp.l2forwardVlan: String?
-    get() = l2forwardVlan().orElse(null)
+val Snmp.l2forwardVlan: Links<io.github.bitwisecook.bigip.model.net.Vlan>
+    get() = l2forwardVlan()
 
 /** load-max1. */
 val Snmp.loadMax1: Long?
@@ -5141,7 +5207,7 @@ val SnmpTraps.securityName: String?
     get() = securityName().orElse(null)
 
 /** version. */
-val SnmpTraps.version: String?
+val SnmpTraps.version: ValueOrText<SnmpTraps.VersionWord>?
     get() = version().orElse(null)
 
 /** access. */
@@ -5449,7 +5515,7 @@ val SoftwareVolume.product: String?
     get() = product().orElse(null)
 
 /** status. */
-val SoftwareVolume.status: String?
+val SoftwareVolume.status: ValueOrText<SoftwareVolume.Status>?
     get() = status().orElse(null)
 
 /** version. */

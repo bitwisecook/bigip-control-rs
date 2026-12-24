@@ -76,12 +76,23 @@ public final class FirewallPolicy extends TypedObject implements Named<FirewallP
     /**
      * copy-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> copyFrom() {
-        return readText("copy-from");
+    public Optional<FirewallPolicy> copyFrom() {
+        return copyFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #copyFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FirewallPolicy>> copyFromLink() {
+        return readLink("copy-from", FirewallPolicy.class);
     }
 
     /**

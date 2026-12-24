@@ -196,9 +196,15 @@ static inline bigip_got bigip_ilx_plugin_get_enabled(bigip_ilx_plugin object, bo
 }
 /** from-workspace. */
 static inline bigip_got bigip_ilx_plugin_get_from_workspace(bigip_ilx_plugin object,
-                                                            const char **value,
+                                                            bigip_ilx_workspace *target,
                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "from-workspace", value, error);
+    return bigip_model_link(object.object, "from-workspace", &target->object, error);
+}
+/** The full path that `from-workspace` gives. */
+static inline bigip_got bigip_ilx_plugin_get_from_workspace_name(bigip_ilx_plugin object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "from-workspace", value, error);
 }
 /** log-publisher. Default: `/Common/local-db-publisher`. */
 static inline bigip_got bigip_ilx_plugin_get_log_publisher(bigip_ilx_plugin object,
@@ -476,9 +482,15 @@ static inline bigip_got bigip_ilx_workspace_get_from_archive(bigip_ilx_workspace
 }
 /** from-plugin. */
 static inline bigip_got bigip_ilx_workspace_get_from_plugin(bigip_ilx_workspace object,
-                                                            const char **value,
+                                                            bigip_ilx_plugin *target,
                                                             bigip_error **error) {
-    return bigip_model_text(object.object, "from-plugin", value, error);
+    return bigip_model_link(object.object, "from-plugin", &target->object, error);
+}
+/** The full path that `from-plugin` gives. */
+static inline bigip_got bigip_ilx_workspace_get_from_plugin_name(bigip_ilx_workspace object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "from-plugin", value, error);
 }
 /** from-uri. */
 static inline bigip_got bigip_ilx_workspace_get_from_uri(bigip_ilx_workspace object,
@@ -487,9 +499,15 @@ static inline bigip_got bigip_ilx_workspace_get_from_uri(bigip_ilx_workspace obj
 }
 /** from-workspace. */
 static inline bigip_got bigip_ilx_workspace_get_from_workspace(bigip_ilx_workspace object,
-                                                               const char **value,
+                                                               bigip_ilx_workspace *target,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "from-workspace", value, error);
+    return bigip_model_link(object.object, "from-workspace", &target->object, error);
+}
+/** The full path that `from-workspace` gives. */
+static inline bigip_got bigip_ilx_workspace_get_from_workspace_name(bigip_ilx_workspace object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "from-workspace", value, error);
 }
 /** node-version. */
 static inline bigip_got bigip_ilx_workspace_get_node_version(bigip_ilx_workspace object,

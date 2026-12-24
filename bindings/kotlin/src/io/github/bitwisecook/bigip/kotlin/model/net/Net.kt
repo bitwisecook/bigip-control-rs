@@ -133,14 +133,6 @@ import io.github.bitwisecook.bigip.model.net.VlanInterface
 import io.github.bitwisecook.bigip.model.net.Wccp
 import io.github.bitwisecook.bigip.model.net.WccpService
 
-/** address-lists. */
-val AddressList.addressLists: List<String>?
-    get() = addressLists().orElse(null)
-
-/** addresses. */
-val AddressList.addresses: List<ValueOrText<Address>>?
-    get() = addresses().orElse(null)
-
 /** app-service. */
 val AddressList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -156,10 +148,6 @@ val AddressList.description: String?
 /** fqdns. */
 val AddressList.fqdns: List<String>?
     get() = fqdns().orElse(null)
-
-/** geo. */
-val AddressList.geo: List<String>?
-    get() = geo().orElse(null)
 
 /** app-service. */
 val Arp.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -1190,8 +1178,12 @@ val IpsecIkeSa.routeDomain: Long?
     get() = routeDomain().orNull()
 
 /** traffic-selector. */
-val IpsecIkeSa.trafficSelector: String?
+val IpsecIkeSa.trafficSelector: IpsecTrafficSelector?
     get() = trafficSelector().orElse(null)
+
+/** The link of [trafficSelector], with the name of its target. It does not follow the link. */
+val IpsecIkeSa.trafficSelectorLink: Link<IpsecTrafficSelector>?
+    get() = trafficSelectorLink().orElse(null)
 
 /** app-service. */
 val IpsecIpsecPolicy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -1287,8 +1279,12 @@ val IpsecIpsecSa.srcAddr: String?
     get() = srcAddr().orElse(null)
 
 /** traffic-selector. */
-val IpsecIpsecSa.trafficSelector: String?
+val IpsecIpsecSa.trafficSelector: IpsecTrafficSelector?
     get() = trafficSelector().orElse(null)
+
+/** The link of [trafficSelector], with the name of its target. It does not follow the link. */
+val IpsecIpsecSa.trafficSelectorLink: Link<IpsecTrafficSelector>?
+    get() = trafficSelectorLink().orElse(null)
 
 /** app-service. */
 val IpsecManualSecurityAssociation.appService:
@@ -1642,10 +1638,6 @@ val PortList.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Applicat
 val PortList.description: String?
     get() = description().orElse(null)
 
-/** port-lists. */
-val PortList.portLists: List<String>?
-    get() = portLists().orElse(null)
-
 /** app-service. */
 val PortMirror.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -1711,8 +1703,12 @@ val RateShapingClass.ratePercentage: Long?
     get() = ratePercentage().orNull()
 
 /** shaping-policy. */
-val RateShapingClass.shapingPolicy: String?
+val RateShapingClass.shapingPolicy: RateShapingShapingPolicy?
     get() = shapingPolicy().orElse(null)
+
+/** The link of [shapingPolicy], with the name of its target. It does not follow the link. */
+val RateShapingClass.shapingPolicyLink: Link<RateShapingShapingPolicy>?
+    get() = shapingPolicyLink().orElse(null)
 
 /** action. Default: `drop-red`. */
 val RateShapingColorPolicer.action: String?
@@ -1894,8 +1890,12 @@ val Route.gw: Address?
     get() = gw().orElse(null)
 
 /** tm-interface. */
-val Route.tmInterface: String?
+val Route.tmInterface: BigipObject?
     get() = tmInterface().orElse(null)
+
+/** The link of [tmInterface], with the name of its target. It does not follow the link. */
+val Route.tmInterfaceLink: Link<BigipObject>?
+    get() = tmInterfaceLink().orElse(null)
 
 /** mtu. */
 val Route.mtu: Long?
@@ -1922,8 +1922,12 @@ val Route.poolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
     get() = poolLink().orElse(null)
 
 /** interface. */
-val Route.interface_: String?
+val Route.interface_: BigipObject?
     get() = interface_().orElse(null)
+
+/** The link of [interface_], with the name of its target. It does not follow the link. */
+val Route.interfaceLink: Link<BigipObject>?
+    get() = interfaceLink().orElse(null)
 
 /** app-service. */
 val RouteDomain.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -1979,8 +1983,14 @@ val RouteDomain.id: Long?
     get() = id().orNull()
 
 /** ip-intelligence-policy. */
-val RouteDomain.ipIntelligencePolicy: String?
+val RouteDomain.ipIntelligencePolicy:
+    io.github.bitwisecook.bigip.model.security.IpIntelligencePolicy?
     get() = ipIntelligencePolicy().orElse(null)
+
+/** The link of [ipIntelligencePolicy], with the name of its target. It does not follow the link. */
+val RouteDomain.ipIntelligencePolicyLink:
+    Link<io.github.bitwisecook.bigip.model.security.IpIntelligencePolicy>?
+    get() = ipIntelligencePolicyLink().orElse(null)
 
 /** parent. */
 val RouteDomain.parentValue: RouteDomain?
@@ -2043,7 +2053,7 @@ val RouteDomain.undefined: String?
     get() = undefined().orElse(null)
 
 /** vlans. */
-val RouteDomain.vlans: Links<TunnelsTunnel>
+val RouteDomain.vlans: Links<BigipObject>
     get() = vlans()
 
 /** routing-protocol. */
@@ -2463,6 +2473,14 @@ val RoutingAsPath.entries: Map<String, RoutingAsPathEntry>
 val RoutingAsPath.routeDomain: String?
     get() = routeDomain().orElse(null)
 
+/** action. */
+val RoutingAsPathEntry.action: String?
+    get() = action().orElse(null)
+
+/** regex. */
+val RoutingAsPathEntry.regex: String?
+    get() = regex().orElse(null)
+
 /** app-service. */
 val RoutingBfd.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -2877,15 +2895,15 @@ val RoutingDebug.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Appl
     get() = appServiceLink().orElse(null)
 
 /** bfd. */
-val RoutingDebug.bfd: List<String>?
+val RoutingDebug.bfd: List<RoutingDebug.Bfd>?
     get() = bfd().orElse(null)
 
 /** bgp. */
-val RoutingDebug.bgp: List<String>?
+val RoutingDebug.bgp: List<RoutingDebug.Bgp>?
     get() = bgp().orElse(null)
 
 /** nsm. */
-val RoutingDebug.nsm: List<String>?
+val RoutingDebug.nsm: List<RoutingDebug.Nsm>?
     get() = nsm().orElse(null)
 
 /** route-domain. */
@@ -3152,7 +3170,7 @@ val Self.allowService: List<String>?
     get() = allowService().orElse(null)
 
 /** defaults. */
-val SelfAllow.defaults: List<String>?
+val SelfAllow.defaults: List<ValueOrText<SelfAllow.Defaults>>?
     get() = defaults().orElse(null)
 
 /** action. Default: `none`. */
@@ -3516,8 +3534,12 @@ val SfcSf.poolNameLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool>?
     get() = poolNameLink().orElse(null)
 
 /** virtual-name. */
-val SfcSf.virtualName: String?
+val SfcSf.virtualName: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = virtualName().orElse(null)
+
+/** The link of [virtualName], with the name of its target. It does not follow the link. */
+val SfcSf.virtualNameLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = virtualNameLink().orElse(null)
 
 /** app-service. */
 val Stp.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -3896,7 +3918,7 @@ val TunnelsIpip.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Par
     get() = tmPartitionLink().orElse(null)
 
 /** proto. Default: `IPv4`. */
-val TunnelsIpip.proto: String?
+val TunnelsIpip.proto: TunnelsIpip.Proto?
     get() = proto().orElse(null)
 
 /** app-service. */

@@ -167,6 +167,30 @@ bigip_sys_crypto_acme_provider_account_action_from(const char *text) {
         text, bigip_sys_crypto_acme_provider_account_action_words, 4);
 }
 
+/** The words of `cert-validation-options` of `sys/crypto/cert`. */
+typedef enum bigip_sys_crypto_cert_cert_validation_options {
+    BIGIP_SYS_CRYPTO_CERT_CERT_VALIDATION_OPTIONS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SYS_CRYPTO_CERT_CERT_VALIDATION_OPTIONS_OCSP, /**< `ocsp` */
+} bigip_sys_crypto_cert_cert_validation_options;
+
+static const char *const bigip_sys_crypto_cert_cert_validation_options_words[] = {"ocsp"};
+
+/** The word of a value, or NULL for BIGIP_SYS_CRYPTO_CERT_CERT_VALIDATION_OPTIONS_UNRECOGNISED. */
+static inline const char *bigip_sys_crypto_cert_cert_validation_options_text(
+    bigip_sys_crypto_cert_cert_validation_options value) {
+    return (int)value > 0 && (int)value <= 1
+               ? bigip_sys_crypto_cert_cert_validation_options_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SYS_CRYPTO_CERT_CERT_VALIDATION_OPTIONS_UNRECOGNISED. */
+static inline bigip_sys_crypto_cert_cert_validation_options
+bigip_sys_crypto_cert_cert_validation_options_from(const char *text) {
+    return (bigip_sys_crypto_cert_cert_validation_options)bigip_model_word(
+        text, bigip_sys_crypto_cert_cert_validation_options_words, 1);
+}
+
 /** The words of `consumer` of `sys/crypto/cert`. */
 typedef enum bigip_sys_crypto_cert_consumer {
     BIGIP_SYS_CRYPTO_CERT_CONSUMER_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -1225,6 +1249,79 @@ static inline bigip_sys_file_ssl_key_key_type
 bigip_sys_file_ssl_key_key_type_from(const char *text) {
     return (bigip_sys_file_ssl_key_key_type)bigip_model_word(
         text, bigip_sys_file_ssl_key_key_type_words, 2);
+}
+
+/** The words of `order-type` of `sys/file/ssl-key/cert-order-manager`. */
+typedef enum bigip_sys_file_ssl_key_cert_order_manager_order_type {
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_ORDER_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_ORDER_TYPE_CANCEL, /**< `cancel` */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_ORDER_TYPE_NEW,    /**< `new` */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_ORDER_TYPE_RENEW,  /**< `renew` */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_ORDER_TYPE_REVOKE, /**< `revoke` */
+} bigip_sys_file_ssl_key_cert_order_manager_order_type;
+
+static const char *const bigip_sys_file_ssl_key_cert_order_manager_order_type_words[] = {
+    "cancel", "new", "renew", "revoke"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_ORDER_TYPE_UNRECOGNISED. */
+static inline const char *bigip_sys_file_ssl_key_cert_order_manager_order_type_text(
+    bigip_sys_file_ssl_key_cert_order_manager_order_type value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_sys_file_ssl_key_cert_order_manager_order_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_ORDER_TYPE_UNRECOGNISED. */
+static inline bigip_sys_file_ssl_key_cert_order_manager_order_type
+bigip_sys_file_ssl_key_cert_order_manager_order_type_from(const char *text) {
+    return (bigip_sys_file_ssl_key_cert_order_manager_order_type)bigip_model_word(
+        text, bigip_sys_file_ssl_key_cert_order_manager_order_type_words, 4);
+}
+
+/** The words of `revoke-reason` of `sys/file/ssl-key/cert-order-manager`. */
+typedef enum bigip_sys_file_ssl_key_cert_order_manager_revoke_reason {
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_AACOMPROMISE, /**< `AACompromise` */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_AFFILIATIONCHANGED,   /**<
+                                                                                     `affiliationChanged`
+                                                                                   */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_CESSATIONOFOPERATION, /**<
+                                                                                     `cessationOfOperation`
+                                                                                   */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_REMOVEFROMCRL,   /**< `removeFromCRL` */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_UNSPECIFIED,     /**< `unspecified` */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_CACOMPROMISE,    /**< `CACompromise` */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_CERTIFICATEHOLD, /**< `certificateHold`
+                                                                              */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_KEYCOMPROMISE,   /**< `keyCompromise` */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_PRIVILEGEWITHDRAWN, /**<
+                                                                                   `privilegeWithdrawn`
+                                                                                 */
+    BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_SUPERSEDED,         /**< `superseded` */
+} bigip_sys_file_ssl_key_cert_order_manager_revoke_reason;
+
+static const char *const bigip_sys_file_ssl_key_cert_order_manager_revoke_reason_words[] = {
+    "AACompromise",       "affiliationChanged", "cessationOfOperation", "removeFromCRL",
+    "unspecified",        "CACompromise",       "certificateHold",      "keyCompromise",
+    "privilegeWithdrawn", "superseded"};
+
+/** The word of a value, or NULL for
+ * BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_UNRECOGNISED. */
+static inline const char *bigip_sys_file_ssl_key_cert_order_manager_revoke_reason_text(
+    bigip_sys_file_ssl_key_cert_order_manager_revoke_reason value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_sys_file_ssl_key_cert_order_manager_revoke_reason_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_REVOKE_REASON_UNRECOGNISED. */
+static inline bigip_sys_file_ssl_key_cert_order_manager_revoke_reason
+bigip_sys_file_ssl_key_cert_order_manager_revoke_reason_from(const char *text) {
+    return (bigip_sys_file_ssl_key_cert_order_manager_revoke_reason)bigip_model_word(
+        text, bigip_sys_file_ssl_key_cert_order_manager_revoke_reason_words, 10);
 }
 
 /** The words of `inherited-devicegroup` of `sys/folder`. */
@@ -3191,6 +3288,28 @@ bigip_sys_snmp_traps_security_level_from(const char *text) {
         text, bigip_sys_snmp_traps_security_level_words, 3);
 }
 
+/** The words of `version` of `sys/snmp/traps`. */
+typedef enum bigip_sys_snmp_traps_version {
+    BIGIP_SYS_SNMP_TRAPS_VERSION_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_SYS_SNMP_TRAPS_VERSION_N1,               /**< `1` */
+    BIGIP_SYS_SNMP_TRAPS_VERSION_N2C,              /**< `2c` */
+    BIGIP_SYS_SNMP_TRAPS_VERSION_N3,               /**< `3` */
+} bigip_sys_snmp_traps_version;
+
+static const char *const bigip_sys_snmp_traps_version_words[] = {"1", "2c", "3"};
+
+/** The word of a value, or NULL for BIGIP_SYS_SNMP_TRAPS_VERSION_UNRECOGNISED. */
+static inline const char *bigip_sys_snmp_traps_version_text(bigip_sys_snmp_traps_version value) {
+    return (int)value > 0 && (int)value <= 3 ? bigip_sys_snmp_traps_version_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_SYS_SNMP_TRAPS_VERSION_UNRECOGNISED. */
+static inline bigip_sys_snmp_traps_version bigip_sys_snmp_traps_version_from(const char *text) {
+    return (bigip_sys_snmp_traps_version)bigip_model_word(text, bigip_sys_snmp_traps_version_words,
+                                                          3);
+}
+
 /** The words of `access` of `sys/snmp/users`. */
 typedef enum bigip_sys_snmp_users_access {
     BIGIP_SYS_SNMP_USERS_ACCESS_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -3339,6 +3458,31 @@ static inline bigip_sys_software_update_auto_phonehome
 bigip_sys_software_update_auto_phonehome_from(const char *text) {
     return (bigip_sys_software_update_auto_phonehome)bigip_model_word(
         text, bigip_sys_software_update_auto_phonehome_words, 2);
+}
+
+/** The words of `status` of `sys/software/volume`. */
+typedef enum bigip_sys_software_volume_status {
+    BIGIP_SYS_SOFTWARE_VOLUME_STATUS_UNRECOGNISED =
+        0,                                       /**< A word that this version does not know. */
+    BIGIP_SYS_SOFTWARE_VOLUME_STATUS_COMPLETE,   /**< `complete` */
+    BIGIP_SYS_SOFTWARE_VOLUME_STATUS_INSTALLING, /**< `installing` */
+} bigip_sys_software_volume_status;
+
+static const char *const bigip_sys_software_volume_status_words[] = {"complete", "installing"};
+
+/** The word of a value, or NULL for BIGIP_SYS_SOFTWARE_VOLUME_STATUS_UNRECOGNISED. */
+static inline const char *
+bigip_sys_software_volume_status_text(bigip_sys_software_volume_status value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_sys_software_volume_status_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_SYS_SOFTWARE_VOLUME_STATUS_UNRECOGNISED. */
+static inline bigip_sys_software_volume_status
+bigip_sys_software_volume_status_from(const char *text) {
+    return (bigip_sys_software_volume_status)bigip_model_word(
+        text, bigip_sys_software_volume_status_words, 2);
 }
 
 /** The words of `log-level` of `sys/sshd`. */
@@ -4367,9 +4511,16 @@ bigip_sys_application_service_get_strict_updates(bigip_sys_application_service o
 }
 /** template. */
 static inline bigip_got
-bigip_sys_application_service_get_template(bigip_sys_application_service object, const char **value,
+bigip_sys_application_service_get_template(bigip_sys_application_service object,
+                                           bigip_sys_application_template *target,
                                            bigip_error **error) {
-    return bigip_model_text(object.object, "template", value, error);
+    return bigip_model_link(object.object, "template", &target->object, error);
+}
+/** The full path that `template` gives. */
+static inline bigip_got
+bigip_sys_application_service_get_template_name(bigip_sys_application_service object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "template", value, error);
 }
 /** template-modified. Default: `no`. */
 static inline bigip_got
@@ -5158,10 +5309,15 @@ static inline bigip_got bigip_sys_crypto_acme_provider_get_account_action(
     return got;
 }
 /** account-key. */
+static inline bigip_got bigip_sys_crypto_acme_provider_get_account_key(
+    bigip_sys_crypto_acme_provider object, bigip_sys_file_ssl_key *target, bigip_error **error) {
+    return bigip_model_link(object.object, "account-key", &target->object, error);
+}
+/** The full path that `account-key` gives. */
 static inline bigip_got
-bigip_sys_crypto_acme_provider_get_account_key(bigip_sys_crypto_acme_provider object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "account-key", value, error);
+bigip_sys_crypto_acme_provider_get_account_key_name(bigip_sys_crypto_acme_provider object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "account-key", value, error);
 }
 /** account-status. */
 static inline bigip_got
@@ -5203,8 +5359,14 @@ bigip_sys_crypto_acme_provider_get_contacts(bigip_sys_crypto_acme_provider objec
 /** crl-name. */
 static inline bigip_got
 bigip_sys_crypto_acme_provider_get_crl_name(bigip_sys_crypto_acme_provider object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "crl-name", value, error);
+                                            bigip_sys_file_ssl_crl *target, bigip_error **error) {
+    return bigip_model_link(object.object, "crl-name", &target->object, error);
+}
+/** The full path that `crl-name` gives. */
+static inline bigip_got
+bigip_sys_crypto_acme_provider_get_crl_name_name(bigip_sys_crypto_acme_provider object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "crl-name", value, error);
 }
 /** directory-url. */
 static inline bigip_got
@@ -5465,7 +5627,8 @@ static inline bigip_got bigip_sys_crypto_cert_get_app_service_name(bigip_sys_cry
                                                                    bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
-/** cert-validation-options. */
+/** cert-validation-options. `bigip_sys_crypto_cert_cert_validation_options_from()` gives the value
+ * of each word. */
 static inline bigip_got
 bigip_sys_crypto_cert_get_cert_validation_options(bigip_sys_crypto_cert object, bigip_texts *value,
                                                   bigip_error **error) {
@@ -5695,8 +5858,14 @@ bigip_sys_crypto_cert_order_manager_get_client_key(bigip_sys_crypto_cert_order_m
 /** internal-proxy. */
 static inline bigip_got
 bigip_sys_crypto_cert_order_manager_get_internal_proxy(bigip_sys_crypto_cert_order_manager object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "internal-proxy", value, error);
+                                                       bigip_sys_internal_proxy *target,
+                                                       bigip_error **error) {
+    return bigip_model_link(object.object, "internal-proxy", &target->object, error);
+}
+/** The full path that `internal-proxy` gives. */
+static inline bigip_got bigip_sys_crypto_cert_order_manager_get_internal_proxy_name(
+    bigip_sys_crypto_cert_order_manager object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "internal-proxy", value, error);
 }
 /** login-name. */
 static inline bigip_got
@@ -8277,8 +8446,8 @@ static inline bigip_got bigip_sys_dynad_key_get_key(bigip_sys_dynad_key object, 
 
 /** The kind `sys/dynad/rpm`. */
 #define BIGIP_SYS_DYNAD_RPM_KIND "sys/dynad/rpm"
-/** The access to `sys/dynad/rpm`: `refer`. */
-#define BIGIP_SYS_DYNAD_RPM_ACCESS "refer"
+/** The access to `sys/dynad/rpm`: `read`. */
+#define BIGIP_SYS_DYNAD_RPM_ACCESS "read"
 /** True, and the struct, if an object has the kind `sys/dynad/rpm`. */
 static inline bool bigip_sys_dynad_rpm_of(bigip_object any, bigip_sys_dynad_rpm *object) {
     return bigip_model_of(any, "sys/dynad/rpm", &object->object);
@@ -8294,6 +8463,32 @@ static inline bigip_got bigip_sys_dynad_rpm_find(const bigip_view *view, const c
 static inline bigip_got bigip_sys_dynad_rpm_next(const bigip_view *view, size_t *cursor,
                                                  bigip_sys_dynad_rpm *object, bigip_error **error) {
     return bigip_model_next(view, "sys/dynad/rpm", cursor, &object->object, error);
+}
+/** arch. The device sets it. */
+static inline bigip_got bigip_sys_dynad_rpm_get_arch(bigip_sys_dynad_rpm object, const char **value,
+                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "arch", value, error);
+}
+/** description. The device sets it. */
+static inline bigip_got bigip_sys_dynad_rpm_get_description(bigip_sys_dynad_rpm object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** path. The device sets it. */
+static inline bigip_got bigip_sys_dynad_rpm_get_path(bigip_sys_dynad_rpm object, const char **value,
+                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "path", value, error);
+}
+/** release. The device sets it. */
+static inline bigip_got bigip_sys_dynad_rpm_get_release(bigip_sys_dynad_rpm object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "release", value, error);
+}
+/** version. The device sets it. */
+static inline bigip_got bigip_sys_dynad_rpm_get_version(bigip_sys_dynad_rpm object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "version", value, error);
 }
 
 // sys/dynad/settings
@@ -8624,9 +8819,16 @@ static inline bigip_got bigip_sys_failover_next(const bigip_view *view, size_t *
     return bigip_model_next(view, "sys/failover", cursor, &object->object, error);
 }
 /** device. */
-static inline bigip_got bigip_sys_failover_get_device(bigip_sys_failover object, const char **value,
+static inline bigip_got bigip_sys_failover_get_device(bigip_sys_failover object,
+                                                      bigip_cm_device *target,
                                                       bigip_error **error) {
-    return bigip_model_text(object.object, "device", value, error);
+    return bigip_model_link(object.object, "device", &target->object, error);
+}
+/** The full path that `device` gives. */
+static inline bigip_got bigip_sys_failover_get_device_name(bigip_sys_failover object,
+                                                           const char **value,
+                                                           bigip_error **error) {
+    return bigip_model_link_name(object.object, "device", value, error);
 }
 /** no-persist. */
 static inline bigip_got bigip_sys_failover_get_no_persist(bigip_sys_failover object, bool *value,
@@ -10932,13 +11134,55 @@ bigip_sys_file_ssl_key_acme_provider_of(bigip_object any,
 
 /** The kind `sys/file/ssl-key/cert-order-manager`. */
 #define BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_KIND "sys/file/ssl-key/cert-order-manager"
-/** The access to `sys/file/ssl-key/cert-order-manager`: `refer`. */
-#define BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_ACCESS "refer"
+/** The access to `sys/file/ssl-key/cert-order-manager`: `read`. */
+#define BIGIP_SYS_FILE_SSL_KEY_CERT_ORDER_MANAGER_ACCESS "read"
 /** True, and the struct, if an object has the kind `sys/file/ssl-key/cert-order-manager`. */
 static inline bool
 bigip_sys_file_ssl_key_cert_order_manager_of(bigip_object any,
                                              bigip_sys_file_ssl_key_cert_order_manager *object) {
     return bigip_model_of(any, "sys/file/ssl-key/cert-order-manager", &object->object);
+}
+/** check-status. */
+static inline bigip_got bigip_sys_file_ssl_key_cert_order_manager_get_check_status(
+    bigip_sys_file_ssl_key_cert_order_manager object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "check-status", value, error);
+}
+/** order-id. */
+static inline bigip_got bigip_sys_file_ssl_key_cert_order_manager_get_order_id(
+    bigip_sys_file_ssl_key_cert_order_manager object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-id", value, error);
+}
+/** The word of `order-type`, also one that this version does not know. */
+static inline bigip_got bigip_sys_file_ssl_key_cert_order_manager_get_order_type_text(
+    bigip_sys_file_ssl_key_cert_order_manager object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "order-type", value, error);
+}
+/** order-type. */
+static inline bigip_got bigip_sys_file_ssl_key_cert_order_manager_get_order_type(
+    bigip_sys_file_ssl_key_cert_order_manager object,
+    bigip_sys_file_ssl_key_cert_order_manager_order_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_sys_file_ssl_key_cert_order_manager_get_order_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_sys_file_ssl_key_cert_order_manager_order_type_from(text);
+    return got;
+}
+/** The word of `revoke-reason`, also one that this version does not know. */
+static inline bigip_got bigip_sys_file_ssl_key_cert_order_manager_get_revoke_reason_text(
+    bigip_sys_file_ssl_key_cert_order_manager object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "revoke-reason", value, error);
+}
+/** revoke-reason. */
+static inline bigip_got bigip_sys_file_ssl_key_cert_order_manager_get_revoke_reason(
+    bigip_sys_file_ssl_key_cert_order_manager object,
+    bigip_sys_file_ssl_key_cert_order_manager_revoke_reason *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_sys_file_ssl_key_cert_order_manager_get_revoke_reason_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_sys_file_ssl_key_cert_order_manager_revoke_reason_from(text);
+    return got;
 }
 
 // sys/file/system-ssl-cert
@@ -12469,8 +12713,8 @@ bigip_sys_icall_handler_periodic_get_app_service_name(bigip_sys_icall_handler_pe
 /** arguments. */
 static inline bigip_got
 bigip_sys_icall_handler_periodic_get_arguments(bigip_sys_icall_handler_periodic object,
-                                               bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "arguments", value, error);
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "arguments", value, error);
 }
 /** description. */
 static inline bigip_got
@@ -13039,9 +13283,15 @@ bigip_sys_internal_proxy_get_dns_resolver_name(bigip_sys_internal_proxy object, 
 }
 /** proxy-server-pool. */
 static inline bigip_got
-bigip_sys_internal_proxy_get_proxy_server_pool(bigip_sys_internal_proxy object, const char **value,
-                                               bigip_error **error) {
-    return bigip_model_text(object.object, "proxy-server-pool", value, error);
+bigip_sys_internal_proxy_get_proxy_server_pool(bigip_sys_internal_proxy object,
+                                               bigip_ltm_pool *target, bigip_error **error) {
+    return bigip_model_link(object.object, "proxy-server-pool", &target->object, error);
+}
+/** The full path that `proxy-server-pool` gives. */
+static inline bigip_got
+bigip_sys_internal_proxy_get_proxy_server_pool_name(bigip_sys_internal_proxy object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "proxy-server-pool", value, error);
 }
 /** route-domain. */
 static inline bigip_got bigip_sys_internal_proxy_get_route_domain(bigip_sys_internal_proxy object,
@@ -14727,10 +14977,15 @@ bigip_sys_management_ovsdb_get_bfd_disabled(bigip_sys_management_ovsdb object, b
     return bigip_model_flag(object.object, "bfd-disabled", value, error);
 }
 /** bfd-route-domain. */
+static inline bigip_got bigip_sys_management_ovsdb_get_bfd_route_domain(
+    bigip_sys_management_ovsdb object, bigip_net_route_domain *target, bigip_error **error) {
+    return bigip_model_link(object.object, "bfd-route-domain", &target->object, error);
+}
+/** The full path that `bfd-route-domain` gives. */
 static inline bigip_got
-bigip_sys_management_ovsdb_get_bfd_route_domain(bigip_sys_management_ovsdb object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "bfd-route-domain", value, error);
+bigip_sys_management_ovsdb_get_bfd_route_domain_name(bigip_sys_management_ovsdb object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "bfd-route-domain", value, error);
 }
 
 // sys/management-proxy-config
@@ -16743,10 +16998,20 @@ static inline bigip_got bigip_sys_snmp_get_include(bigip_sys_snmp object, const 
                                                    bigip_error **error) {
     return bigip_model_text(object.object, "include", value, error);
 }
-/** l2forward-vlan. */
-static inline bigip_got bigip_sys_snmp_get_l2forward_vlan(bigip_sys_snmp object, const char **value,
+/** l2forward-vlan. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_sys_snmp_get_l2forward_vlan(bigip_sys_snmp object,
+                                                          const bigip_links **value,
                                                           bigip_error **error) {
-    return bigip_model_text(object.object, "l2forward-vlan", value, error);
+    return bigip_model_links(object.object, "l2forward-vlan", NULL, value, error);
+}
+/** The next target of `l2forward-vlan`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_sys_snmp_next_l2forward_vlan(bigip_sys_snmp object, size_t *cursor,
+                                                           bigip_net_vlan *target,
+                                                           bigip_error **error) {
+    return bigip_model_next_link(object.object, "l2forward-vlan", NULL, NULL, cursor,
+                                 &target->object, error);
 }
 /** load-max1. */
 static inline bigip_got bigip_sys_snmp_get_load_max1(bigip_sys_snmp object, int64_t *value,
@@ -17036,10 +17301,21 @@ static inline bigip_got bigip_sys_snmp_traps_get_security_name(bigip_sys_snmp_tr
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "security-name", value, error);
 }
+/** The word of `version`, also one that this version does not know. */
+static inline bigip_got bigip_sys_snmp_traps_get_version_text(bigip_sys_snmp_traps object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "version", value, error);
+}
 /** version. */
 static inline bigip_got bigip_sys_snmp_traps_get_version(bigip_sys_snmp_traps object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "version", value, error);
+                                                         bigip_sys_snmp_traps_version *value,
+                                                         bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_sys_snmp_traps_get_version_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_sys_snmp_traps_version_from(text);
+    return got;
 }
 
 // sys/snmp/users
@@ -17874,11 +18150,21 @@ static inline bigip_got bigip_sys_software_volume_get_product(bigip_sys_software
                                                               bigip_error **error) {
     return bigip_model_text(object.object, "product", value, error);
 }
-/** status. */
-static inline bigip_got bigip_sys_software_volume_get_status(bigip_sys_software_volume object,
-                                                             const char **value,
-                                                             bigip_error **error) {
+/** The word of `status`, also one that this version does not know. */
+static inline bigip_got bigip_sys_software_volume_get_status_text(bigip_sys_software_volume object,
+                                                                  const char **value,
+                                                                  bigip_error **error) {
     return bigip_model_text(object.object, "status", value, error);
+}
+/** status. */
+static inline bigip_got
+bigip_sys_software_volume_get_status(bigip_sys_software_volume object,
+                                     bigip_sys_software_volume_status *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_sys_software_volume_get_status_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_sys_software_volume_status_from(text);
+    return got;
 }
 /** version. */
 static inline bigip_got bigip_sys_software_volume_get_version(bigip_sys_software_volume object,

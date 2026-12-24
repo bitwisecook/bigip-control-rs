@@ -1327,7 +1327,7 @@ export class MonitorNone extends $kinds.KindObject<
   /** destination. */
   get destination(): string | null;
   /** ignore-down-response. */
-  get ignoreDownResponse(): string | null;
+  get ignoreDownResponse(): $kinds.Word<"enabled" | "disabled"> | null;
   /** interval. */
   get interval(): number | null;
   /** tm-partition. */
@@ -3696,7 +3696,9 @@ export class Server extends $kinds.KindObject<
   /** product. Default: `single-bigip`. */
   get product(): string | null;
   /** virtual-server-discovery. Default: `disabled`. */
-  get virtualServerDiscovery(): $kinds.Word<"disabled" | "enabled"> | null;
+  get virtualServerDiscovery():
+    | $kinds.Word<"disabled" | "enabled" | "enabled-no-delete">
+    | null;
   /** devices. */
   get devices(): $kinds.Parts<ServerDevice>;
   /** virtual-servers. */

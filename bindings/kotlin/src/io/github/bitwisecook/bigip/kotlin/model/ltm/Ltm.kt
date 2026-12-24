@@ -1428,7 +1428,8 @@ val ClassificationSignatureDefinition.tmPartitionLink:
     get() = tmPartitionLink().orElse(null)
 
 /** progress-status. Default: `none`. */
-val ClassificationSignatureDefinition.progressStatus: String?
+val ClassificationSignatureDefinition.progressStatus:
+    ValueOrText<ClassificationSignatureDefinition.ProgressStatus>?
     get() = progressStatus().orElse(null)
 
 /** auto-update-disabled. Default: `false`. */
@@ -3898,8 +3899,8 @@ val MessageRoutingMqttProfileRouter.perPeerStats: Boolean?
     get() = perPeerStats().orElse(null)
 
 /** route. */
-val MessageRoutingMqttProfileRouter.route: String?
-    get() = route().orElse(null)
+val MessageRoutingMqttProfileRouter.route: Links<MessageRoutingMqttRoute>
+    get() = route()
 
 /** traffic-group. */
 val MessageRoutingMqttProfileRouter.trafficGroup: io.github.bitwisecook.bigip.model.cm.TrafficGroup?
@@ -12806,7 +12807,7 @@ val ProfileFastl4.ipTtlV6: Long?
     get() = ipTtlV6().orNull()
 
 /** keep-alive-interval. Default: `0`. */
-val ProfileFastl4.keepAliveInterval: String?
+val ProfileFastl4.keepAliveInterval: NumberOrWord?
     get() = keepAliveInterval().orElse(null)
 
 /** late-binding. Default: `disabled`. */
@@ -12922,7 +12923,7 @@ val ProfileFastl4.tcpCloseTimeout: NumberOrWord?
     get() = tcpCloseTimeout().orElse(null)
 
 /** tcp-generate-isn. */
-val ProfileFastl4.tcpGenerateIsn: String?
+val ProfileFastl4.tcpGenerateIsn: ValueOrText<ProfileFastl4.TcpGenerateIsn>?
     get() = tcpGenerateIsn().orElse(null)
 
 /** tcp-handshake-timeout. Default: `5`. */
@@ -13103,7 +13104,7 @@ var ProfileFastl4Edit.ipTtlV6: Long
     }
 
 /** keep-alive-interval. Default: `0`. */
-var ProfileFastl4Edit.keepAliveInterval: String
+var ProfileFastl4Edit.keepAliveInterval: NumberOrWord
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("keep-alive-interval")
     set(value) {
         setKeepAliveInterval(value)
@@ -13304,7 +13305,7 @@ var ProfileFastl4Edit.tcpCloseTimeout: NumberOrWord
     }
 
 /** tcp-generate-isn. */
-var ProfileFastl4Edit.tcpGenerateIsn: String
+var ProfileFastl4Edit.tcpGenerateIsn: ValueOrText<ProfileFastl4.TcpGenerateIsn>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("tcp-generate-isn")
     set(value) {
         setTcpGenerateIsn(value)
@@ -17604,7 +17605,7 @@ val ProfileStream.chunkSize: Long?
     get() = chunkSize().orNull()
 
 /** chunking. Default: `disabled`. */
-val ProfileStream.chunking: String?
+val ProfileStream.chunking: ValueOrText<ProfileStream.Chunking>?
     get() = chunking().orElse(null)
 
 /** defaults-from. */
@@ -17667,7 +17668,7 @@ var ProfileStreamEdit.chunkSize: Long
     }
 
 /** chunking. Default: `disabled`. */
-var ProfileStreamEdit.chunking: String
+var ProfileStreamEdit.chunking: ValueOrText<ProfileStream.Chunking>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("chunking")
     set(value) {
         setChunking(value)

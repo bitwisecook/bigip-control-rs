@@ -532,6 +532,8 @@ public final class Server extends TypedObject implements Named<Server> {
         DISABLED("disabled"),
         /** <code>enabled</code>. */
         ENABLED("enabled"),
+        /** <code>enabled-no-delete</code>. */
+        ENABLED_NO_DELETE("enabled-no-delete"),
         ;
 
         private final String text;

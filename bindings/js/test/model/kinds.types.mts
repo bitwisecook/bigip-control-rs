@@ -112,3 +112,11 @@ export function linked(view: View, server: ltm.Virtual, other: ltm.ProfileClient
   void (() => server.profiles.of(ltm.Pool));
   void [view, other, translation, vlans, tls, context, monitors, known, new SecretToken("shop-v1")];
 }
+
+declare const variable: import("bigip-control/model/sys").Db;
+const range = variable.permits;
+if (range.type === "words") range.words satisfies readonly string[];
+if (range.type === "integer") range.max satisfies number | bigint | null;
+// @ts-expect-error A range of ports has no words.
+if (range.type === "ports") range.words;
+if (typeof variable.typedValue === "boolean") variable.typedValue satisfies boolean;

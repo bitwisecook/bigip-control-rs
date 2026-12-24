@@ -953,8 +953,15 @@ func (AuthRemoteUser) Kind() string { return KindAuthRemoteUser }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AuthRemoteUser) Ref() Ref[AuthRemoteUser] { return Ref[AuthRemoteUser]{o.NativeKey()} }
 
+// DefaultPartitionLink returns the link of [AuthRemoteUser.DefaultPartition] with its state.
+func (o AuthRemoteUser) DefaultPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "default-partition")
+}
+
 // DefaultPartition returns default-partition. default-partition.
-func (o AuthRemoteUser) DefaultPartition() (string, error) { return text(o.node, "default-partition") }
+func (o AuthRemoteUser) DefaultPartition() (LinkOrWord[AuthPartition], error) {
+	return linkOrWord[AuthPartition](o.node, "default-partition")
+}
 
 // DefaultRole returns default-role. default-role.
 func (o AuthRemoteUser) DefaultRole() (AuthRemoteUserDefaultRole, error) {

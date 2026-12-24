@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -80,8 +82,8 @@ public final class ProfileStream extends TypedObject implements Named<ProfileStr
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> chunking() {
-        return readText("chunking");
+    public Optional<ValueOrText<Chunking>> chunking() {
+        return readOpenWord("chunking", Chunking.values());
     }
 
     /**
@@ -181,5 +183,25 @@ public final class ProfileStream extends TypedObject implements Named<ProfileStr
      */
     public Optional<String> target() {
         return readText("target");
+    }
+
+    /** The words of <code>chunking</code>. */
+    public enum Chunking implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        Chunking(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -489,7 +489,9 @@ export class RemoteUser extends $kinds.KindObject<
   static readonly KIND: "auth/remote-user";
   static readonly ACCESS: "read";
   /** default-partition. */
-  get defaultPartition(): string | null;
+  get defaultPartition(): Partition | "all" | null;
+  /** The full path that `defaultPartition` gives, also if the load did not read the object. */
+  get defaultPartitionName(): string | null;
   /** default-role. */
   get defaultRole():
     | $kinds.Word<

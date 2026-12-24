@@ -317,8 +317,8 @@ public final class AaaRadius extends TypedObject implements Named<AaaRadius> {
         NAS_PROMPT("nas-prompt"),
         /** <code>authenticate-only</code>. */
         AUTHENTICATE_ONLY("authenticate-only"),
-        /** <code>callback-nas-promit</code>. */
-        CALLBACK_NAS_PROMIT("callback-nas-promit"),
+        /** <code>callback-nas-prompt</code>. */
+        CALLBACK_NAS_PROMPT("callback-nas-prompt"),
         /** <code>call-check</code>. */
         CALL_CHECK("call-check"),
         /** <code>callback-administrative</code>. */

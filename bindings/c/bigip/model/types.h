@@ -4850,7 +4850,7 @@ typedef struct bigip_cloud_ltm_pool_members {
 /**
  * cloud/ltm/pools.
  *
- * Kind `cloud/ltm/pools`. Access: refer.
+ * Kind `cloud/ltm/pools`. Access: read.
  */
 typedef struct bigip_cloud_ltm_pools {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -4859,7 +4859,7 @@ typedef struct bigip_cloud_ltm_pools {
 /**
  * cloud/ltm/virtual-servers.
  *
- * Kind `cloud/ltm/virtual-servers`. Access: refer.
+ * Kind `cloud/ltm/virtual-servers`. Access: read.
  */
 typedef struct bigip_cloud_ltm_virtual_servers {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -9269,7 +9269,7 @@ typedef struct bigip_net_routing_as_path {
 /**
  * net/routing/as-path/entries.
  *
- * Kind `net/routing/as-path/entries`. Access: refer.
+ * Kind `net/routing/as-path/entries`. Access: read.
  */
 typedef struct bigip_net_routing_as_path_entry {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -9827,7 +9827,7 @@ typedef struct bigip_pem_global_settings_hsl_flow {
 /**
  * pem/global-settings/hsl-report.
  *
- * Kind `pem/global-settings/hsl-report`. Access: refer.
+ * Kind `pem/global-settings/hsl-report`. Access: read.
  */
 typedef struct bigip_pem_global_settings_hsl_report {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -11897,7 +11897,7 @@ typedef struct bigip_security_protocol_inspection_auto_update_settings {
 /**
  * security/protocol-inspection/auto-update/status.
  *
- * Kind `security/protocol-inspection/auto-update/status`. Access: refer.
+ * Kind `security/protocol-inspection/auto-update/status`. Access: read.
  */
 typedef struct bigip_security_protocol_inspection_auto_update_status {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -12842,7 +12842,7 @@ typedef struct bigip_sys_dynad_key {
 /**
  * sys/dynad/rpm.
  *
- * Kind `sys/dynad/rpm`. Access: refer.
+ * Kind `sys/dynad/rpm`. Access: read.
  */
 typedef struct bigip_sys_dynad_rpm {
     bigip_object object; /**< The object, for the functions of each kind. */
@@ -13067,7 +13067,7 @@ typedef struct bigip_sys_file_ssl_key_acme_provider {
 /**
  * sys/file/ssl-key/cert-order-manager.
  *
- * Kind `sys/file/ssl-key/cert-order-manager`. Access: refer.
+ * Kind `sys/file/ssl-key/cert-order-manager`. Access: read.
  */
 typedef struct bigip_sys_file_ssl_key_cert_order_manager {
     bigip_object object; /**< The object, for the functions of each kind. */

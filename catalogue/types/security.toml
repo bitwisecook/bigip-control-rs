@@ -353,12 +353,6 @@ facts = { name = "failOpen" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "security/anti-fraud/profile#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "security/anti-fraud/profile#auto-transactions"
 facts = { form = "block" }
@@ -2453,6 +2447,30 @@ facts = { name = "appService" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/application-css"
+facts = { form = "text", keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/application-css"
+facts = { name = "applicationCss" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#phishing/expiration-checks"
+facts = { form = "text", keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#phishing/expiration-checks"
+facts = { name = "expirationChecks" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "security/anti-fraud/profile#risk-engine-publisher"
 facts = { to = ["sys/log-config/publisher"], form = "link" }
@@ -2495,6 +2513,12 @@ facts = { name = "publisher" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "security/anti-fraud/profile#trigger-irule"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
 record = "member"
 id = "security/anti-fraud/profile#urls/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
@@ -2504,6 +2528,42 @@ part = "rest"
 record = "member"
 id = "security/anti-fraud/profile#urls/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/include-query-string"
+facts = { form = "text", keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/include-query-string"
+facts = { name = "includeQueryString" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/inject-javascript"
+facts = { form = "text", keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/inject-javascript"
+facts = { name = "injectJavascript" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/anti-fraud/profile#urls/mobilesafe-encryption"
+facts = { form = "text", keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/anti-fraud/profile#urls/mobilesafe-encryption"
+facts = { name = "mobilesafeEncryption" }
 
 [[record]]
 part = "model"
@@ -4818,12 +4878,6 @@ facts = { keywords = ["auto"], form = "integer" }
 [[record]]
 part = "model"
 record = "field"
-id = "security/datasync/global-profile#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "security/datasync/global-profile#deactivation-epoch"
 facts = { keywords = ["deactivated", "always-active"], form = "integer" }
 
@@ -4872,12 +4926,6 @@ facts = { keywords = ["none", "rsa-3", "rsa-f4", "default"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "security/datasync/local-profile#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "security/datasync/local-profile#ds-area"
 facts = { keywords = ["none", "asm", "fps"], closed = true }
 
@@ -4904,12 +4952,6 @@ part = "model"
 record = "field"
 id = "security/datasync/local-profile#offline-until-gen"
 facts = { keywords = ["enable", "disable", "disabled", "enabled"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/datasync/update-file#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5220,12 +5262,6 @@ facts = { name = "status" }
 [[record]]
 part = "model"
 record = "field"
-id = "security/dos/bot-signature#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "security/dos/bot-signature#category"
 facts = { to = ["security/dos/bot-signature-category"], form = "link" }
 
@@ -5312,12 +5348,6 @@ part = "rest"
 record = "member"
 id = "security/dos/bot-signature#user-agent/search-string"
 facts = { name = "searchString" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/dos/bot-signature-category#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5783,6 +5813,18 @@ facts = { name = "scrubberCategory" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/scrubber-enable"
+facts = { form = "text", keywords = ["yes", "no"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/dos/device-config#dynamic-signatures/scrubber-enable"
+facts = { name = "scrubberEnable" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "security/dos/device-config#ip-uncommon-protolist"
 facts = { form = "link", to = ["security/dos/ip-uncommon-protolist"], unstated = "unread" }
@@ -5953,7 +5995,7 @@ facts = { name = "parentContextType" }
 part = "model"
 record = "field"
 id = "security/dos/dos-signature#parent-profile"
-facts = { form = "text" }
+facts = { form = "link", to = ["security/dos/device-config", "security/dos/profile"] }
 
 [[record]]
 part = "rest"
@@ -6157,7 +6199,7 @@ facts = { name = "certificateVerification" }
 part = "model"
 record = "field"
 id = "security/dos/l4bdos-file-object#context-name"
-facts = { form = "text" }
+facts = { form = "link", to = ["ltm/virtual"] }
 
 [[record]]
 part = "rest"
@@ -6422,12 +6464,6 @@ part = "rest"
 record = "member"
 id = "security/dos/network-whitelist#extended-entries/vlans"
 facts = { name = "vlans" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/dos/profile#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -9571,7 +9607,7 @@ facts = { name = "addressLists" }
 part = "model"
 record = "member"
 id = "security/firewall/address-list#address-lists/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/address-list", "security/firewall/address-list"] }
 
 [[record]]
 part = "rest"
@@ -9607,19 +9643,13 @@ facts = { name = "appService" }
 part = "model"
 record = "member"
 id = "security/firewall/address-list#addresses/name"
-facts = { form = "address" }
+facts = { form = "network" }
 
 [[record]]
 part = "rest"
 record = "member"
 id = "security/firewall/address-list#addresses/name"
 facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/firewall/address-list#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -10040,6 +10070,12 @@ part = "rest"
 record = "field"
 id = "security/firewall/management-ip-rules/rules#uuid"
 facts = { name = "uuid" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/firewall/policy#copy-from"
+facts = { to = ["security/firewall/policy"], form = "link" }
 
 [[record]]
 part = "model"
@@ -10619,12 +10655,6 @@ facts = { to = ["ltm/virtual"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "security/firewall/port-list#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "security/firewall/port-list#port-lists"
 facts = { form = "blocks", key = "name" }
@@ -10639,7 +10669,7 @@ facts = { name = "portLists" }
 part = "model"
 record = "member"
 id = "security/firewall/port-list#port-lists/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/port-list", "security/firewall/port-list"] }
 
 [[record]]
 part = "rest"
@@ -10682,12 +10712,6 @@ part = "rest"
 record = "member"
 id = "security/firewall/port-list#ports/name"
 facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/firewall/port-misuse-policy#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -10802,12 +10826,6 @@ part = "model"
 record = "field"
 id = "security/firewall/rule-list/rules#action"
 facts = { keywords = ["accept", "accept-decisively", "drop", "reject"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/firewall/rule-list/rules#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -11340,20 +11358,8 @@ facts = { to = ["ltm/virtual"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "security/firewall/schedule#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "security/firewall/schedule#days-of-week"
-facts = { keywords = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/firewall/user-domain#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { keywords = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], form = "list" }
 
 [[record]]
 part = "model"
@@ -11366,12 +11372,6 @@ part = "rest"
 record = "field"
 id = "security/firewall/user-domain#ifmap-service"
 facts = { name = "ifmapService" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/firewall/user-list#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -11629,7 +11629,7 @@ facts = { name = "rules" }
 part = "model"
 record = "field"
 id = "security/flowspec-route-injector/profile#security-log-profile"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["sys/log-config/publisher"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -11756,12 +11756,6 @@ part = "rest"
 record = "field"
 id = "security/flowspec-route-injector/profile/neighbor#router-id"
 facts = { name = "routerId" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/http/profile#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -12312,20 +12306,8 @@ facts = { name = "url" }
 [[record]]
 part = "model"
 record = "field"
-id = "security/ip-intelligence/blacklist-category#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "security/ip-intelligence/blacklist-category#bl-match-direction"
 facts = { keywords = ["destination", "source", "source-and-destination"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/ip-intelligence/feed-list#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -12455,12 +12437,6 @@ facts = { to = ["ltm/virtual"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "security/ip-intelligence/policy#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "security/ip-intelligence/policy#blacklist-categories"
 facts = { form = "blocks", key = "name" }
@@ -12572,12 +12548,6 @@ part = "rest"
 record = "field"
 id = "security/log/profile#antifraud"
 facts = { name = "antifraud" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/log/profile#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -15203,12 +15173,6 @@ facts = { name = "name" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "security/nat/destination-translation#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "security/nat/destination-translation#ports"
 facts = { form = "blocks", key = "name" }
@@ -15248,18 +15212,6 @@ part = "model"
 record = "field"
 id = "security/nat/destination-translation#type"
 facts = { keywords = ["static-nat", "static-pat"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/nat/policy#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/nat/policy/rules#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -15656,12 +15608,6 @@ part = "rest"
 record = "member"
 id = "security/nat/source-translation#addresses/name"
 facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "security/nat/source-translation#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -16638,6 +16584,42 @@ facts = { name = "trafficType" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/protocol-inspection/auto-update/status#last-updated-time"
+facts = { form = "text", unstated = "unread", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/auto-update/status#last-updated-time"
+facts = { name = "lastUpdatedTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/auto-update/status#message"
+facts = { form = "text", unstated = "unread", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/auto-update/status#message"
+facts = { name = "message" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/protocol-inspection/auto-update/status#progress-status"
+facts = { form = "text", unstated = "unread", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/protocol-inspection/auto-update/status#progress-status"
+facts = { name = "progressStatus" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/protocol-inspection/common-config#app-service"
 facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
@@ -16699,7 +16681,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#auto-add-new-inspections"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16711,7 +16693,7 @@ facts = { name = "autoAddNewInspections" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#auto-publish-suggestion"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16723,7 +16705,7 @@ facts = { name = "autoPublishSuggestion" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#avr-stat-collect"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16759,7 +16741,7 @@ facts = { name = "commonConfigMergeType" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#compliance-enable"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -16807,7 +16789,7 @@ facts = { name = "services" }
 part = "model"
 record = "field"
 id = "security/protocol-inspection/profile#signature-enable"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["true", "false"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -17778,6 +17760,78 @@ facts = { name = "extInfoC" }
 [[record]]
 part = "model"
 record = "member"
+id = "security/ssh/ciphers#client/hmac-sha1"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha1"
+facts = { name = "hmacSha1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha1-etm-openssh-com"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha1-etm-openssh-com"
+facts = { name = "hmacSha1EtmOpensshCom" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha2-256"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha2-256"
+facts = { name = "hmacSha2256" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha2-256-etm-openssh-com"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha2-256-etm-openssh-com"
+facts = { name = "hmacSha2256EtmOpensshCom" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha2-512"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha2-512"
+facts = { name = "hmacSha2512" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha2-512-etm-openssh-com"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#client/hmac-sha2-512-etm-openssh-com"
+facts = { name = "hmacSha2512EtmOpensshCom" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "security/ssh/ciphers#client/three-des-cbc"
 facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
 
@@ -18038,6 +18092,78 @@ part = "rest"
 record = "member"
 id = "security/ssh/ciphers#server/ext-info-c"
 facts = { name = "extInfoC" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha1"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha1"
+facts = { name = "hmacSha1" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha1-etm-openssh-com"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha1-etm-openssh-com"
+facts = { name = "hmacSha1EtmOpensshCom" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha2-256"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha2-256"
+facts = { name = "hmacSha2256" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha2-256-etm-openssh-com"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha2-256-etm-openssh-com"
+facts = { name = "hmacSha2256EtmOpensshCom" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha2-512"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha2-512"
+facts = { name = "hmacSha2512" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha2-512-etm-openssh-com"
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "security/ssh/ciphers#server/hmac-sha2-512-etm-openssh-com"
+facts = { name = "hmacSha2512EtmOpensshCom" }
 
 [[record]]
 part = "model"

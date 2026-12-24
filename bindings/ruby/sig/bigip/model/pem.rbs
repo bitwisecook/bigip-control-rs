@@ -41,7 +41,7 @@ module BigIP
         def pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # snat-pool.
-        def snat_pool: () -> String?
+        def snat_pool: () -> (::BigIP::Model::Ltm::Snatpool)?
 
         # source-port. Default: <tt>preserve</tt>.
         def source_port: () -> (:change | :preserve | :preserve_strict | String)?
@@ -60,6 +60,7 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def snat_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
       end
 
       # pem/global-settings/analytics.
@@ -112,10 +113,13 @@ module BigIP
 
       # pem/global-settings/hsl-report.
       #
-      # Kind <tt>pem/global-settings/hsl-report</tt>. Access: refer.
+      # Kind <tt>pem/global-settings/hsl-report</tt>. Access: read.
       class GlobalSettingsHslReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # format-version.
+        def format_version: () -> String?
       end
 
       # pem/global-settings/insert-content.
@@ -195,7 +199,7 @@ module BigIP
         def tm_name: () -> String?
 
         # publisher.
-        def publisher: () -> String?
+        def publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # static-subscriber-ids.
         def static_subscriber_ids: () -> ::BigIP::Model::Links[::BigIP::Model::Pem::Subscriber]
@@ -203,6 +207,7 @@ module BigIP
 
       # The state of each link of a <tt>pem/global-settings/subscriber-activity-log</tt>.
       class GlobalSettingsSubscriberActivityLogLinks < ::BigIP::Model::ObjectLinks
+        def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
         def static_subscriber_ids: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Subscriber]]
       end
 
@@ -284,10 +289,10 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # profile-spm.
-        def profile_spm: () -> String?
+        def profile_spm: () -> (::BigIP::Model::Pem::ProfileSpm)?
 
         # profile-subscriber-mgmt.
-        def profile_subscriber_mgmt: () -> String?
+        def profile_subscriber_mgmt: () -> (::BigIP::Model::Pem::ProfileSubscriberMgmt)?
 
         # virtual-servers.
         def virtual_servers: () -> ::BigIP::Model::Links[::BigIP::Model::Gtm::Listener]
@@ -297,6 +302,8 @@ module BigIP
       class ListenerLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def profile_spm: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileSpm]
+        def profile_subscriber_mgmt: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileSubscriberMgmt]
         def virtual_servers: () -> Array[::BigIP::Model::Link[::BigIP::Model::Gtm::Listener]]
       end
 
@@ -495,7 +502,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # pem-protocol-profile-gx.
-        def pem_protocol_profile_gx: () -> String?
+        def pem_protocol_profile_gx: () -> (::BigIP::Model::Pem::ProtocolProfileGx)?
 
         # pem-protocol-profile-gy.
         def pem_protocol_profile_gy: () -> String?
@@ -520,6 +527,7 @@ module BigIP
       class ProfileDiameterEndpointLinks < ::BigIP::Model::ObjectLinks
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileDiameterEndpoint]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def pem_protocol_profile_gx: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProtocolProfileGx]
       end
 
       # pem/profile/radius-aaa.
@@ -587,7 +595,7 @@ module BigIP
         def fast_pem: () -> String?
 
         # fast-vs-name.
-        def fast_vs_name: () -> String?
+        def fast_vs_name: () -> (::BigIP::Model::Ltm::Virtual)?
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
@@ -606,6 +614,7 @@ module BigIP
       class ProfileSpmLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Pem::ProfileSpm]
+        def fast_vs_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def global_policies_high_precedence: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]
         def global_policies_low_precedence: () -> Array[::BigIP::Model::Link[::BigIP::Model::Pem::Policy]]

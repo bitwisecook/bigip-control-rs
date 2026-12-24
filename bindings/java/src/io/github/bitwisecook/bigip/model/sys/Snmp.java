@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
@@ -122,12 +123,12 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
     /**
      * l2forward-vlan.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> l2forwardVlan() {
-        return readText("l2forward-vlan");
+    public Links<io.github.bitwisecook.bigip.model.net.Vlan> l2forwardVlan() {
+        return readLinks("l2forward-vlan", null, io.github.bitwisecook.bigip.model.net.Vlan.class);
     }
 
     /**

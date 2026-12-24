@@ -10,6 +10,7 @@
 
 import * as $kinds from "./_kinds.mjs";
 import type * as $auth from "./auth.mjs";
+import type * as $cm from "./cm.mjs";
 import type * as $sys from "./sys.mjs";
 
 /**
@@ -59,7 +60,9 @@ export class AfmSweeperReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -119,7 +122,9 @@ export class AfmSweeperScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -137,7 +142,9 @@ export class ApmApiProtectionScheduledReport extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
   /** email-addresses. */
   get emailAddresses(): readonly string[] | null;
   /** first-time. */
@@ -187,7 +194,9 @@ export class ApplicationSecurityAnomaliesReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -249,7 +258,9 @@ export class ApplicationSecurityAnomaliesScheduledReport
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -287,7 +298,9 @@ export class ApplicationSecurityIncidentsReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -327,7 +340,9 @@ export class ApplicationSecurityNetworkReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -389,7 +404,9 @@ export class ApplicationSecurityNetworkScheduledReport
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -427,7 +444,9 @@ export class ApplicationSecurityReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -487,7 +506,9 @@ export class ApplicationSecurityScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -525,7 +546,9 @@ export class AsmBypassReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -585,7 +608,9 @@ export class AsmBypassScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -623,7 +648,9 @@ export class AsmCpuReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -683,7 +710,9 @@ export class AsmCpuScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -721,7 +750,9 @@ export class AsmEnforcedEntitiesReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -761,7 +792,9 @@ export class AsmLearningSuggestionsReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -801,7 +834,9 @@ export class AsmMemoryReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -861,7 +896,9 @@ export class AsmMemoryScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -899,7 +936,9 @@ export class AsmPolicyChangesReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -939,7 +978,9 @@ export class AsmViolationReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -959,7 +1000,9 @@ export class AsmViolationScheduledReport extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
   /** first-time. */
   get firstTime(): string | null;
   /** frequency. */
@@ -1017,7 +1060,9 @@ export class BotDefenseEventReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1069,7 +1114,9 @@ export class CpuReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1129,7 +1176,9 @@ export class CpuScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1155,7 +1204,9 @@ export class DeviceTrafficScheduledReport extends $kinds.KindObject<
   static readonly KIND: "analytics/device-traffic/scheduled-report";
   static readonly ACCESS: "read";
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
   /** first-time. */
   get firstTime(): string | null;
   /** frequency. */
@@ -1213,7 +1264,9 @@ export class DiskInfoReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1273,7 +1326,9 @@ export class DiskInfoScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1311,7 +1366,9 @@ export class DnsCacheResolverReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1351,7 +1408,9 @@ export class DnsDosReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1391,7 +1450,9 @@ export class DnsProfileReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1431,7 +1492,9 @@ export class DnsProtocolReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1447,7 +1510,9 @@ export class DnsProtocolScheduledReport extends $kinds.KindObject<
   static readonly KIND: "analytics/dns-protocol/scheduled-report";
   static readonly ACCESS: "read";
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
   /** first-time. */
   get firstTime(): string | null;
   /** frequency. */
@@ -1517,7 +1582,9 @@ export class DnsReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1577,7 +1644,9 @@ export class DnsScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1615,7 +1684,9 @@ export class DosL3Report extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1675,7 +1746,9 @@ export class DosL3ScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -1713,7 +1786,9 @@ export class DosL7Report extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1753,7 +1828,9 @@ export class DosVisAttacksReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1793,7 +1870,9 @@ export class DosVisCommonReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1833,7 +1912,9 @@ export class DosVisVipsReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -1861,7 +1942,9 @@ export class FwNatScheduledReport extends $kinds.KindObject<
   static readonly KIND: "analytics/fw-nat/scheduled-report";
   static readonly ACCESS: "read";
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
   /** first-time. */
   get firstTime(): string | null;
   /** frequency. */
@@ -1969,7 +2052,9 @@ export class GtmWideipReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2051,7 +2136,9 @@ export class HttpReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2111,7 +2198,9 @@ export class HttpScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2149,7 +2238,9 @@ export class IpIntelligenceReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2209,7 +2300,9 @@ export class IpIntelligenceScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2247,7 +2340,9 @@ export class IpLayerReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2307,7 +2402,9 @@ export class IpLayerScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2345,7 +2442,9 @@ export class LsnPoolReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2405,7 +2504,9 @@ export class LsnPoolScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2455,7 +2556,9 @@ export class MemoryReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2515,7 +2618,9 @@ export class MemoryScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2553,7 +2658,9 @@ export class NetworkReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2613,7 +2720,9 @@ export class NetworkScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2673,7 +2782,9 @@ export class PemReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2733,7 +2844,9 @@ export class PemScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2771,7 +2884,9 @@ export class PoolTrafficReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2831,7 +2946,9 @@ export class PoolTrafficScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -2919,7 +3036,9 @@ export class ProcCpuReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -2979,7 +3098,9 @@ export class ProcCpuScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3029,7 +3150,9 @@ export class ProtocolSecurityHttpReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3089,7 +3212,9 @@ export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3127,7 +3252,9 @@ export class ProtocolSecurityReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3187,7 +3314,9 @@ export class ProtocolSecurityScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3225,7 +3354,9 @@ export class Report extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3265,7 +3396,9 @@ export class SipDosReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3325,7 +3458,9 @@ export class SipDosScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3363,7 +3498,9 @@ export class SipReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3423,7 +3560,9 @@ export class SipScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3451,7 +3590,9 @@ export class SslOrchestratorServiceVirtualScheduledReport
     "analytics/ssl-orchestrator-service-virtual/scheduled-report";
   static readonly ACCESS: "read";
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
   /** first-time. */
   get firstTime(): string | null;
   /** frequency. */
@@ -3509,7 +3650,9 @@ export class SslOrchestratorReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3569,7 +3712,9 @@ export class SslOrchestratorScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3607,7 +3752,9 @@ export class SwgBlockedReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3667,7 +3814,9 @@ export class SwgBlockedScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3705,7 +3854,9 @@ export class SwgReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3765,7 +3916,9 @@ export class SwgScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3803,7 +3956,9 @@ export class SystemMonitorReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3843,7 +3998,9 @@ export class TcpAnalyticsReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -3903,7 +4060,9 @@ export class TcpAnalyticsScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -3941,7 +4100,9 @@ export class TcpReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -4001,7 +4162,9 @@ export class TcpScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -4039,7 +4202,9 @@ export class TmmDnsZoneReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -4079,7 +4244,9 @@ export class TrafficClassificationReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -4139,7 +4306,9 @@ export class TrafficClassificationScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -4177,7 +4346,9 @@ export class UdpReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -4237,7 +4408,9 @@ export class UdpScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -4293,7 +4466,9 @@ export class VcmpReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -4353,7 +4528,9 @@ export class VcmpScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }
 
 /**
@@ -4391,7 +4568,9 @@ export class VirtualReport extends $kinds.KindObject<
   /** range. */
   get range(): string | null;
   /** smtp-config-override. */
-  get smtpConfigOverride(): string | null;
+  get smtpConfigOverride(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfigOverride` gives, also if the load did not read the object. */
+  get smtpConfigOverrideName(): string | null;
   /** view-by. */
   get viewBy(): string | null;
 }
@@ -4451,5 +4630,7 @@ export class VirtualScheduledReport extends $kinds.KindObject<
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
 }

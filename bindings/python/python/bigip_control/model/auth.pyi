@@ -680,6 +680,13 @@ class RemoteUserRemoteConsoleAccess(Word):
     DISABLED = "disabled"
     TMSH = "tmsh"
 
+class RemoteUserLinks(ObjectLinks):
+    """The state of each link of a ``auth/remote-user``."""
+
+    @property
+    def default_partition(self) -> Link[Partition]:
+        """default-partition."""
+
 class RemoteUser(Object):
     """auth/remote-user.
 
@@ -687,7 +694,10 @@ class RemoteUser(Object):
     """
 
     @property
-    def default_partition(self) -> str | None:
+    def links(self) -> RemoteUserLinks:
+        """Each link of the object with its state."""
+    @property
+    def default_partition(self) -> Partition | str | None:
         """default-partition."""
     @property
     def default_role(self) -> RemoteUserDefaultRole | None:
@@ -874,6 +884,7 @@ __all__ = [
     "RemoteRoleRoleInfoRole",
     "RemoteUser",
     "RemoteUserDefaultRole",
+    "RemoteUserLinks",
     "RemoteUserRemoteConsoleAccess",
     "Source",
     "SourceType",

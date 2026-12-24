@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>ltm/profile/stream</code> in a transaction. A setter sets a field, and a
@@ -87,7 +88,7 @@ public final class ProfileStreamEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileStreamEdit setChunking(String value) {
+    public ProfileStreamEdit setChunking(ProfileStream.Chunking value) {
         change("chunking", value);
         return this;
     }
@@ -99,6 +100,28 @@ public final class ProfileStreamEdit extends Edit {
      */
     public ProfileStreamEdit clearChunking() {
         clearField("chunking");
+        return this;
+    }
+
+    /**
+     * Sets: chunking. Default: <code>disabled</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileStreamEdit setChunking(ValueOrText<ProfileStream.Chunking> value) {
+        change("chunking", value);
+        return this;
+    }
+
+    /**
+     * Sets: chunking. Default: <code>disabled</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileStreamEdit setChunking(String value) {
+        change("chunking", value);
         return this;
     }
 

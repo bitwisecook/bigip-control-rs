@@ -76,7 +76,7 @@ public final class FirewallPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyEdit setCopyFrom(String value) {
+    public FirewallPolicyEdit setCopyFrom(Named<FirewallPolicy> value) {
         change("copy-from", value);
         return this;
     }

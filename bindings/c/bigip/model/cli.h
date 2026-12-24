@@ -18,6 +18,31 @@ extern "C" {
  * each kind that the library can manage. kinds.h has the rules.
  */
 
+/** The words of `service` of `cli/global-settings`. */
+typedef enum bigip_cli_global_settings_service {
+    BIGIP_CLI_GLOBAL_SETTINGS_SERVICE_UNRECOGNISED =
+        0,                                    /**< A word that this version does not know. */
+    BIGIP_CLI_GLOBAL_SETTINGS_SERVICE_NUMBER, /**< `number` */
+    BIGIP_CLI_GLOBAL_SETTINGS_SERVICE_NAME,   /**< `name` */
+} bigip_cli_global_settings_service;
+
+static const char *const bigip_cli_global_settings_service_words[] = {"number", "name"};
+
+/** The word of a value, or NULL for BIGIP_CLI_GLOBAL_SETTINGS_SERVICE_UNRECOGNISED. */
+static inline const char *
+bigip_cli_global_settings_service_text(bigip_cli_global_settings_service value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_cli_global_settings_service_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_CLI_GLOBAL_SETTINGS_SERVICE_UNRECOGNISED. */
+static inline bigip_cli_global_settings_service
+bigip_cli_global_settings_service_from(const char *text) {
+    return (bigip_cli_global_settings_service)bigip_model_word(
+        text, bigip_cli_global_settings_service_words, 2);
+}
+
 /** The words of `editor` of `cli/preference`. */
 typedef enum bigip_cli_preference_editor {
     BIGIP_CLI_PREFERENCE_EDITOR_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -93,6 +118,31 @@ static inline bigip_cli_preference_stat_units
 bigip_cli_preference_stat_units_from(const char *text) {
     return (bigip_cli_preference_stat_units)bigip_model_word(
         text, bigip_cli_preference_stat_units_words, 10);
+}
+
+/** The words of `suppress-warnings` of `cli/preference`. */
+typedef enum bigip_cli_preference_suppress_warnings {
+    BIGIP_CLI_PREFERENCE_SUPPRESS_WARNINGS_UNRECOGNISED =
+        0,                                      /**< A word that this version does not know. */
+    BIGIP_CLI_PREFERENCE_SUPPRESS_WARNINGS_ALL, /**< `all` */
+    BIGIP_CLI_PREFERENCE_SUPPRESS_WARNINGS_CONFIG_VERSION, /**< `config-version` */
+} bigip_cli_preference_suppress_warnings;
+
+static const char *const bigip_cli_preference_suppress_warnings_words[] = {"all", "config-version"};
+
+/** The word of a value, or NULL for BIGIP_CLI_PREFERENCE_SUPPRESS_WARNINGS_UNRECOGNISED. */
+static inline const char *
+bigip_cli_preference_suppress_warnings_text(bigip_cli_preference_suppress_warnings value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_cli_preference_suppress_warnings_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_CLI_PREFERENCE_SUPPRESS_WARNINGS_UNRECOGNISED. */
+static inline bigip_cli_preference_suppress_warnings
+bigip_cli_preference_suppress_warnings_from(const char *text) {
+    return (bigip_cli_preference_suppress_warnings)bigip_model_word(
+        text, bigip_cli_preference_suppress_warnings_words, 2);
 }
 
 /** The words of `warn` of `cli/preference`. */
@@ -227,8 +277,14 @@ static inline bigip_got bigip_cli_admin_partitions_next(const bigip_view *view, 
 /** update-partition. */
 static inline bigip_got
 bigip_cli_admin_partitions_get_update_partition(bigip_cli_admin_partitions object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "update-partition", value, error);
+                                                bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "update-partition", &target->object, error);
+}
+/** The full path that `update-partition` gives. */
+static inline bigip_got
+bigip_cli_admin_partitions_get_update_partition_name(bigip_cli_admin_partitions object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "update-partition", value, error);
 }
 
 // cli/alias/private
@@ -407,9 +463,9 @@ static inline bigip_got bigip_cli_global_settings_get_description(bigip_cli_glob
 }
 /** idle-timeout. Default: `0`. */
 static inline bigip_got bigip_cli_global_settings_get_idle_timeout(bigip_cli_global_settings object,
-                                                                   const char **value,
+                                                                   bigip_number_or_word *value,
                                                                    bigip_error **error) {
-    return bigip_model_text(object.object, "idle-timeout", value, error);
+    return bigip_model_integer_or_word(object.object, "idle-timeout", value, error);
 }
 /** scf-backup-number. */
 static inline bigip_got
@@ -417,11 +473,22 @@ bigip_cli_global_settings_get_scf_backup_number(bigip_cli_global_settings object
                                                 bigip_error **error) {
     return bigip_model_integer(object.object, "scf-backup-number", value, error);
 }
-/** service. */
-static inline bigip_got bigip_cli_global_settings_get_service(bigip_cli_global_settings object,
-                                                              const char **value,
-                                                              bigip_error **error) {
+/** The word of `service`, also one that this version does not know. */
+static inline bigip_got bigip_cli_global_settings_get_service_text(bigip_cli_global_settings object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
     return bigip_model_text(object.object, "service", value, error);
+}
+/** service. */
+static inline bigip_got
+bigip_cli_global_settings_get_service(bigip_cli_global_settings object,
+                                      bigip_cli_global_settings_service *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_cli_global_settings_get_service_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_cli_global_settings_service_from(text);
+    return got;
 }
 
 // cli/history
@@ -602,7 +669,8 @@ static inline bigip_got bigip_cli_preference_get_stat_units(bigip_cli_preference
         *value = bigip_cli_preference_stat_units_from(text);
     return got;
 }
-/** suppress-warnings. Default: `none`. */
+/** suppress-warnings. Default: `none`. `bigip_cli_preference_suppress_warnings_from()` gives the
+ * value of each word. */
 static inline bigip_got bigip_cli_preference_get_suppress_warnings(bigip_cli_preference object,
                                                                    bigip_texts *value,
                                                                    bigip_error **error) {

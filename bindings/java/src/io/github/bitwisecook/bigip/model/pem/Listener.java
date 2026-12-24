@@ -98,23 +98,46 @@ public final class Listener extends TypedObject implements Named<Listener> {
     /**
      * profile-spm.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> profileSpm() {
-        return readText("profile-spm");
+    public Optional<ProfileSpm> profileSpm() {
+        return profileSpmLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #profileSpm}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileSpm>> profileSpmLink() {
+        return readLink("profile-spm", ProfileSpm.class);
     }
 
     /**
      * profile-subscriber-mgmt.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> profileSubscriberMgmt() {
-        return readText("profile-subscriber-mgmt");
+    public Optional<ProfileSubscriberMgmt> profileSubscriberMgmt() {
+        return profileSubscriberMgmtLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #profileSubscriberMgmt}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileSubscriberMgmt>> profileSubscriberMgmtLink() {
+        return readLink("profile-subscriber-mgmt", ProfileSubscriberMgmt.class);
     }
 
     /**

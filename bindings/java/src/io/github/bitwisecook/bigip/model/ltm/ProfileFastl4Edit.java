@@ -375,7 +375,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setKeepAliveInterval(String value) {
+    public ProfileFastl4Edit setKeepAliveInterval(NumberOrWord value) {
         change("keep-alive-interval", value);
         return this;
     }
@@ -387,6 +387,17 @@ public final class ProfileFastl4Edit extends Edit {
      */
     public ProfileFastl4Edit clearKeepAliveInterval() {
         clearField("keep-alive-interval");
+        return this;
+    }
+
+    /**
+     * Sets: keep-alive-interval. Default: <code>0</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setKeepAliveInterval(long value) {
+        change("keep-alive-interval", value);
         return this;
     }
 
@@ -1019,7 +1030,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTcpGenerateIsn(String value) {
+    public ProfileFastl4Edit setTcpGenerateIsn(ProfileFastl4.TcpGenerateIsn value) {
         change("tcp-generate-isn", value);
         return this;
     }
@@ -1031,6 +1042,28 @@ public final class ProfileFastl4Edit extends Edit {
      */
     public ProfileFastl4Edit clearTcpGenerateIsn() {
         clearField("tcp-generate-isn");
+        return this;
+    }
+
+    /**
+     * Sets: tcp-generate-isn.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpGenerateIsn(ValueOrText<ProfileFastl4.TcpGenerateIsn> value) {
+        change("tcp-generate-isn", value);
+        return this;
+    }
+
+    /**
+     * Sets: tcp-generate-isn.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpGenerateIsn(String value) {
+        change("tcp-generate-isn", value);
         return this;
     }
 

@@ -2693,6 +2693,25 @@ func (o GTMMonitorNNTP) Timeout() (int64, error) { return integer(o.node, "timeo
 // Username returns username. username.
 func (o GTMMonitorNNTP) Username() (string, error) { return text(o.node, "username") }
 
+// GTMMonitorNoneIgnoreDownResponse is a word of the method IgnoreDownResponse of [GTMMonitorNone]. A device of a later version
+// can give another word.
+type GTMMonitorNoneIgnoreDownResponse string
+
+// The words that the catalogue has.
+const (
+	GTMMonitorNoneIgnoreDownResponseEnabled  GTMMonitorNoneIgnoreDownResponse = "enabled"
+	GTMMonitorNoneIgnoreDownResponseDisabled GTMMonitorNoneIgnoreDownResponse = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word GTMMonitorNoneIgnoreDownResponse) Known() bool {
+	switch word {
+	case GTMMonitorNoneIgnoreDownResponseEnabled, GTMMonitorNoneIgnoreDownResponseDisabled:
+		return true
+	}
+	return false
+}
+
 // GTMMonitorNone is an object of the kind gtm/monitor/none.
 //
 // gtm/monitor/none.
@@ -2729,8 +2748,8 @@ func (o GTMMonitorNone) DefaultsFrom() (GTMMonitorNone, error) { return o.Defaul
 func (o GTMMonitorNone) Destination() (string, error) { return text(o.node, "destination") }
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
-func (o GTMMonitorNone) IgnoreDownResponse() (string, error) {
-	return text(o.node, "ignore-down-response")
+func (o GTMMonitorNone) IgnoreDownResponse() (GTMMonitorNoneIgnoreDownResponse, error) {
+	return word[GTMMonitorNoneIgnoreDownResponse](o.node, "ignore-down-response")
 }
 
 // Interval returns interval. interval.
@@ -6850,14 +6869,15 @@ type GTMServerVirtualServerDiscovery string
 
 // The words that the catalogue has.
 const (
-	GTMServerVirtualServerDiscoveryDisabled GTMServerVirtualServerDiscovery = "disabled"
-	GTMServerVirtualServerDiscoveryEnabled  GTMServerVirtualServerDiscovery = "enabled"
+	GTMServerVirtualServerDiscoveryDisabled        GTMServerVirtualServerDiscovery = "disabled"
+	GTMServerVirtualServerDiscoveryEnabled         GTMServerVirtualServerDiscovery = "enabled"
+	GTMServerVirtualServerDiscoveryEnabledNoDelete GTMServerVirtualServerDiscovery = "enabled-no-delete"
 )
 
 // Known is true for a word that the catalogue has.
 func (word GTMServerVirtualServerDiscovery) Known() bool {
 	switch word {
-	case GTMServerVirtualServerDiscoveryDisabled, GTMServerVirtualServerDiscoveryEnabled:
+	case GTMServerVirtualServerDiscoveryDisabled, GTMServerVirtualServerDiscoveryEnabled, GTMServerVirtualServerDiscoveryEnabledNoDelete:
 		return true
 	}
 	return false

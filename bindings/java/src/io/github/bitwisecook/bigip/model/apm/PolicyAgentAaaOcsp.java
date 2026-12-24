@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -68,8 +69,8 @@ public final class PolicyAgentAaaOcsp extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> certificateType() {
-        return readText("certificate-type");
+    public Optional<CertificateType> certificateType() {
+        return readWord("certificate-type", CertificateType.values());
     }
 
     /**
@@ -114,5 +115,26 @@ public final class PolicyAgentAaaOcsp extends TypedObject implements Named<Polic
      */
     public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
         return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
+    }
+
+    /** The words of <code>certificate-type</code>. */
+    public enum CertificateType implements Word {
+        /** <code>user</code>. */
+        USER("user"),
+        /** <code>machine</code>. */
+        MACHINE("machine"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CertificateType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

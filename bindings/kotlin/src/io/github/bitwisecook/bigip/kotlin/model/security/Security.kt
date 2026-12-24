@@ -146,6 +146,7 @@ import io.github.bitwisecook.bigip.model.security.NatSourceTranslation
 import io.github.bitwisecook.bigip.model.security.PacketFilterDefaultRules
 import io.github.bitwisecook.bigip.model.security.PacketFilterPolicy
 import io.github.bitwisecook.bigip.model.security.PacketFilterPolicyRule
+import io.github.bitwisecook.bigip.model.security.ProtocolInspectionAutoUpdateStatus
 import io.github.bitwisecook.bigip.model.security.ProtocolInspectionCommonConfig
 import io.github.bitwisecook.bigip.model.security.ProtocolInspectionProfile
 import io.github.bitwisecook.bigip.model.security.ProtocolInspectionService
@@ -391,7 +392,7 @@ val AntiFraudProfile.suggestedUsernameHeader: String?
     get() = suggestedUsernameHeader().orElse(null)
 
 /** trigger-irule. Default: `disabled`. */
-val AntiFraudProfile.triggerIrule: String?
+val AntiFraudProfile.triggerIrule: ValueOrText<AntiFraudProfile.TriggerIrule>?
     get() = triggerIrule().orElse(null)
 
 /** whitelist-custom-alerts. */
@@ -1723,8 +1724,12 @@ val DosDosSignature.parentContextType: String?
     get() = parentContextType().orElse(null)
 
 /** parent-profile. */
-val DosDosSignature.parentProfile: String?
+val DosDosSignature.parentProfile: BigipObject?
     get() = parentProfile().orElse(null)
+
+/** The link of [parentProfile], with the name of its target. It does not follow the link. */
+val DosDosSignature.parentProfileLink: Link<BigipObject>?
+    get() = parentProfileLink().orElse(null)
 
 /** predicates. */
 val DosDosSignature.predicates: List<String>?
@@ -1813,8 +1818,12 @@ val DosL4bdosFileObject.certificateVerification: Boolean?
     get() = certificateVerification().orElse(null)
 
 /** context-name. */
-val DosL4bdosFileObject.contextName: String?
+val DosL4bdosFileObject.contextName: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = contextName().orElse(null)
+
+/** The link of [contextName], with the name of its target. It does not follow the link. */
+val DosL4bdosFileObject.contextNameLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = contextNameLink().orElse(null)
 
 /** source-path. */
 val DosL4bdosFileObject.sourcePath: String?
@@ -2326,8 +2335,12 @@ val FirewallPolicy.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.Ap
     get() = appServiceLink().orElse(null)
 
 /** copy-from. */
-val FirewallPolicy.copyFrom: String?
+val FirewallPolicy.copyFrom: FirewallPolicy?
     get() = copyFrom().orElse(null)
+
+/** The link of [copyFrom], with the name of its target. It does not follow the link. */
+val FirewallPolicy.copyFromLink: Link<FirewallPolicy>?
+    get() = copyFromLink().orElse(null)
 
 /** description. */
 val FirewallPolicy.description: String?
@@ -2362,7 +2375,7 @@ var FirewallPolicyEdit.appService: Named<io.github.bitwisecook.bigip.model.sys.A
     }
 
 /** copy-from. */
-var FirewallPolicyEdit.copyFrom: String
+var FirewallPolicyEdit.copyFrom: Named<FirewallPolicy>
     @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("copy-from")
     set(value) {
         setCopyFrom(value)
@@ -2771,7 +2784,7 @@ val FirewallSchedule.dateValidStart: String?
     get() = dateValidStart().orElse(null)
 
 /** days-of-week. Default: `127`. */
-val FirewallSchedule.daysOfWeek: String?
+val FirewallSchedule.daysOfWeek: List<ValueOrText<FirewallSchedule.DaysOfWeek>>?
     get() = daysOfWeek().orElse(null)
 
 /** description. */
@@ -2892,8 +2905,14 @@ val FlowspecRouteInjectorProfile.rules: Map<String, FlowspecRouteInjectorProfile
     get() = rules()
 
 /** security-log-profile. */
-val FlowspecRouteInjectorProfile.securityLogProfile: String?
+val FlowspecRouteInjectorProfile.securityLogProfile:
+    io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = securityLogProfile().orElse(null)
+
+/** The link of [securityLogProfile], with the name of its target. It does not follow the link. */
+val FlowspecRouteInjectorProfile.securityLogProfileLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = securityLogProfileLink().orElse(null)
 
 /** adj-out. */
 val FlowspecRouteInjectorProfileNeighbor.adjOut: Boolean?
@@ -3622,6 +3641,18 @@ val PacketFilterPolicyRule.log: Boolean?
 val PacketFilterPolicyRule.status: Boolean?
     get() = status().orElse(null)
 
+/** last-updated-time. The device sets it. */
+val ProtocolInspectionAutoUpdateStatus.lastUpdatedTime: String?
+    get() = lastUpdatedTime().orElse(null)
+
+/** message. The device sets it. */
+val ProtocolInspectionAutoUpdateStatus.message: String?
+    get() = message().orElse(null)
+
+/** progress-status. The device sets it. */
+val ProtocolInspectionAutoUpdateStatus.progressStatus: String?
+    get() = progressStatus().orElse(null)
+
 /** app-service. */
 val ProtocolInspectionCommonConfig.appService:
     io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -3654,15 +3685,17 @@ val ProtocolInspectionProfile.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** auto-add-new-inspections. */
-val ProtocolInspectionProfile.autoAddNewInspections: String?
+val ProtocolInspectionProfile.autoAddNewInspections:
+    ValueOrText<ProtocolInspectionProfile.AutoAddNewInspections>?
     get() = autoAddNewInspections().orElse(null)
 
 /** auto-publish-suggestion. */
-val ProtocolInspectionProfile.autoPublishSuggestion: String?
+val ProtocolInspectionProfile.autoPublishSuggestion:
+    ValueOrText<ProtocolInspectionProfile.AutoPublishSuggestion>?
     get() = autoPublishSuggestion().orElse(null)
 
 /** avr-stat-collect. */
-val ProtocolInspectionProfile.avrStatCollect: String?
+val ProtocolInspectionProfile.avrStatCollect: ValueOrText<ProtocolInspectionProfile.AvrStatCollect>?
     get() = avrStatCollect().orElse(null)
 
 /** common-config. */
@@ -3678,7 +3711,8 @@ val ProtocolInspectionProfile.commonConfigMergeType: String?
     get() = commonConfigMergeType().orElse(null)
 
 /** compliance-enable. */
-val ProtocolInspectionProfile.complianceEnable: String?
+val ProtocolInspectionProfile.complianceEnable:
+    ValueOrText<ProtocolInspectionProfile.ComplianceEnable>?
     get() = complianceEnable().orElse(null)
 
 /** defaults-from. */
@@ -3698,7 +3732,8 @@ val ProtocolInspectionProfile.services: List<String>?
     get() = services().orElse(null)
 
 /** signature-enable. */
-val ProtocolInspectionProfile.signatureEnable: String?
+val ProtocolInspectionProfile.signatureEnable:
+    ValueOrText<ProtocolInspectionProfile.SignatureEnable>?
     get() = signatureEnable().orElse(null)
 
 /** staging-period. */

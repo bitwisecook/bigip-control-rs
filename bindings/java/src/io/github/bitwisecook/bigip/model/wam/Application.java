@@ -221,12 +221,23 @@ public final class Application extends TypedObject implements Named<Application>
     /**
      * policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> policy() {
-        return readText("policy");
+    public Optional<Policy> policy() {
+        return policyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #policy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Policy>> policyLink() {
+        return readLink("policy", Policy.class);
     }
 
     /**
@@ -300,12 +311,26 @@ public final class Application extends TypedObject implements Named<Application>
     /**
      * roi-report-smtp-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> roiReportSmtpConfig() {
-        return readText("roi-report-smtp-config");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> roiReportSmtpConfig() {
+        return roiReportSmtpConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #roiReportSmtpConfig}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            roiReportSmtpConfigLink() {
+        return readLink(
+                "roi-report-smtp-config", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**

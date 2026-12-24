@@ -1377,8 +1377,13 @@ bigip_analytics_afm_sweeper_report_get_range(bigip_analytics_afm_sweeper_report 
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_afm_sweeper_report_get_smtp_config_override(
+    bigip_analytics_afm_sweeper_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_afm_sweeper_report_get_smtp_config_override_name(
     bigip_analytics_afm_sweeper_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -1522,8 +1527,14 @@ static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_smtp_co
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_device_group(
+    bigip_analytics_afm_sweeper_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_device_group_name(
     bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/apm-api-protection/scheduled-report
@@ -1569,9 +1580,15 @@ static inline bigip_got bigip_analytics_apm_api_protection_scheduled_report_get_
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_apm_api_protection_scheduled_report_get_device_group(
+    bigip_analytics_apm_api_protection_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_apm_api_protection_scheduled_report_get_device_group_name(
     bigip_analytics_apm_api_protection_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 /** email-addresses. */
 static inline bigip_got bigip_analytics_apm_api_protection_scheduled_report_get_email_addresses(
@@ -1715,9 +1732,16 @@ static inline bigip_got bigip_analytics_application_security_anomalies_report_ge
 /** smtp-config-override. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_report_get_smtp_config_override(
+    bigip_analytics_application_security_anomalies_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got
+bigip_analytics_application_security_anomalies_report_get_smtp_config_override_name(
     bigip_analytics_application_security_anomalies_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_application_security_anomalies_report_get_view_by(
@@ -1901,9 +1925,16 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_smtp_config_
 /** device-group. */
 static inline bigip_got
 bigip_analytics_application_security_anomalies_scheduled_report_get_device_group(
+    bigip_analytics_application_security_anomalies_scheduled_report object,
+    bigip_cm_device_group *target, bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_device_group_name(
     bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/application-security-incidents/report
@@ -2010,9 +2041,16 @@ static inline bigip_got bigip_analytics_application_security_incidents_report_ge
 /** smtp-config-override. */
 static inline bigip_got
 bigip_analytics_application_security_incidents_report_get_smtp_config_override(
+    bigip_analytics_application_security_incidents_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got
+bigip_analytics_application_security_incidents_report_get_smtp_config_override_name(
     bigip_analytics_application_security_incidents_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_application_security_incidents_report_get_view_by(
@@ -2125,9 +2163,16 @@ static inline bigip_got bigip_analytics_application_security_network_report_get_
 /** smtp-config-override. */
 static inline bigip_got
 bigip_analytics_application_security_network_report_get_smtp_config_override(
+    bigip_analytics_application_security_network_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got
+bigip_analytics_application_security_network_report_get_smtp_config_override_name(
     bigip_analytics_application_security_network_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_application_security_network_report_get_view_by(
@@ -2307,9 +2352,16 @@ bigip_analytics_application_security_network_scheduled_report_get_smtp_config_na
 /** device-group. */
 static inline bigip_got
 bigip_analytics_application_security_network_scheduled_report_get_device_group(
+    bigip_analytics_application_security_network_scheduled_report object,
+    bigip_cm_device_group *target, bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_device_group_name(
     bigip_analytics_application_security_network_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/application-security/report
@@ -2401,8 +2453,14 @@ static inline bigip_got bigip_analytics_application_security_report_get_range(
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_application_security_report_get_smtp_config_override(
+    bigip_analytics_application_security_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_application_security_report_get_smtp_config_override_name(
     bigip_analytics_application_security_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_application_security_report_get_view_by(
@@ -2563,9 +2621,15 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_application_security_scheduled_report_get_device_group(
+    bigip_analytics_application_security_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_application_security_scheduled_report_get_device_group_name(
     bigip_analytics_application_security_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/asm-bypass/report
@@ -2669,8 +2733,13 @@ bigip_analytics_asm_bypass_report_get_range(bigip_analytics_asm_bypass_report ob
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_asm_bypass_report_get_smtp_config_override(
+    bigip_analytics_asm_bypass_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_asm_bypass_report_get_smtp_config_override_name(
     bigip_analytics_asm_bypass_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -2813,8 +2882,14 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_smtp_con
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_device_group(
+    bigip_analytics_asm_bypass_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_device_group_name(
     bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/asm-cpu/report
@@ -2916,10 +2991,14 @@ bigip_analytics_asm_cpu_report_get_range(bigip_analytics_asm_cpu_report object, 
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_asm_cpu_report_get_smtp_config_override(bigip_analytics_asm_cpu_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_asm_cpu_report_get_smtp_config_override(
+    bigip_analytics_asm_cpu_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_asm_cpu_report_get_smtp_config_override_name(
+    bigip_analytics_asm_cpu_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -3065,8 +3144,14 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_smtp_config
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_device_group(
+    bigip_analytics_asm_cpu_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_device_group_name(
     bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/asm-enforced-entities/report
@@ -3158,8 +3243,14 @@ static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_range(
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_smtp_config_override(
+    bigip_analytics_asm_enforced_entities_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_smtp_config_override_name(
     bigip_analytics_asm_enforced_entities_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_asm_enforced_entities_report_get_view_by(
@@ -3268,9 +3359,16 @@ static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_rang
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_smtp_config_override(
+    bigip_analytics_asm_learning_suggestions_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got
+bigip_analytics_asm_learning_suggestions_report_get_smtp_config_override_name(
     bigip_analytics_asm_learning_suggestions_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_asm_learning_suggestions_report_get_view_by(
@@ -3380,8 +3478,13 @@ bigip_analytics_asm_memory_report_get_range(bigip_analytics_asm_memory_report ob
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_asm_memory_report_get_smtp_config_override(
+    bigip_analytics_asm_memory_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_asm_memory_report_get_smtp_config_override_name(
     bigip_analytics_asm_memory_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -3524,8 +3627,14 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_smtp_con
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_device_group(
+    bigip_analytics_asm_memory_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_device_group_name(
     bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/asm-policy-changes/report
@@ -3621,8 +3730,14 @@ static inline bigip_got bigip_analytics_asm_policy_changes_report_get_range(
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_asm_policy_changes_report_get_smtp_config_override(
+    bigip_analytics_asm_policy_changes_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_asm_policy_changes_report_get_smtp_config_override_name(
     bigip_analytics_asm_policy_changes_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_asm_policy_changes_report_get_view_by(
@@ -3730,8 +3845,14 @@ bigip_analytics_asm_violation_report_get_range(bigip_analytics_asm_violation_rep
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_asm_violation_report_get_smtp_config_override(
+    bigip_analytics_asm_violation_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_asm_violation_report_get_smtp_config_override_name(
     bigip_analytics_asm_violation_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -3782,9 +3903,15 @@ static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_app_s
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_device_group(
+    bigip_analytics_asm_violation_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_device_group_name(
     bigip_analytics_asm_violation_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 /** first-time. */
 static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_first_time(
@@ -3930,8 +4057,14 @@ bigip_analytics_bot_defense_event_report_get_range(bigip_analytics_bot_defense_e
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_bot_defense_event_report_get_smtp_config_override(
+    bigip_analytics_bot_defense_event_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_get_smtp_config_override_name(
     bigip_analytics_bot_defense_event_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_bot_defense_event_report_get_view_by(
@@ -4065,10 +4198,15 @@ static inline bigip_got bigip_analytics_cpu_report_get_range(bigip_analytics_cpu
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_cpu_report_get_smtp_config_override(
+    bigip_analytics_cpu_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_cpu_report_get_smtp_config_override(bigip_analytics_cpu_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_cpu_report_get_smtp_config_override_name(bigip_analytics_cpu_report object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_cpu_report_get_view_by(bigip_analytics_cpu_report object,
@@ -4222,8 +4360,14 @@ static inline bigip_got bigip_analytics_cpu_scheduled_report_get_smtp_config_nam
 /** device-group. */
 static inline bigip_got
 bigip_analytics_cpu_scheduled_report_get_device_group(bigip_analytics_cpu_scheduled_report object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                                      bigip_cm_device_group *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_cpu_scheduled_report_get_device_group_name(
+    bigip_analytics_cpu_scheduled_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/device-traffic/report
@@ -4286,9 +4430,15 @@ static inline bigip_got bigip_analytics_device_traffic_scheduled_report_next(
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_device_group(
+    bigip_analytics_device_traffic_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_device_group_name(
     bigip_analytics_device_traffic_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 /** first-time. */
 static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_first_time(
@@ -4437,10 +4587,14 @@ bigip_analytics_disk_info_report_get_range(bigip_analytics_disk_info_report obje
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_disk_info_report_get_smtp_config_override(bigip_analytics_disk_info_report object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_disk_info_report_get_smtp_config_override(
+    bigip_analytics_disk_info_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_disk_info_report_get_smtp_config_override_name(
+    bigip_analytics_disk_info_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -4586,8 +4740,14 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_smtp_conf
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_device_group(
+    bigip_analytics_disk_info_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_device_group_name(
     bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/dns-cache-resolver/report
@@ -4683,8 +4843,14 @@ static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_range(
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_smtp_config_override(
+    bigip_analytics_dns_cache_resolver_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_smtp_config_override_name(
     bigip_analytics_dns_cache_resolver_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_dns_cache_resolver_report_get_view_by(
@@ -4791,10 +4957,14 @@ bigip_analytics_dns_dos_report_get_range(bigip_analytics_dns_dos_report object, 
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_dns_dos_report_get_smtp_config_override(bigip_analytics_dns_dos_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_dns_dos_report_get_smtp_config_override(
+    bigip_analytics_dns_dos_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_dns_dos_report_get_smtp_config_override_name(
+    bigip_analytics_dns_dos_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -4905,8 +5075,13 @@ bigip_analytics_dns_profile_report_get_range(bigip_analytics_dns_profile_report 
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_dns_profile_report_get_smtp_config_override(
+    bigip_analytics_dns_profile_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_dns_profile_report_get_smtp_config_override_name(
     bigip_analytics_dns_profile_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -5016,8 +5191,14 @@ bigip_analytics_dns_protocol_report_get_range(bigip_analytics_dns_protocol_repor
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_dns_protocol_report_get_smtp_config_override(
+    bigip_analytics_dns_protocol_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_dns_protocol_report_get_smtp_config_override_name(
     bigip_analytics_dns_protocol_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -5055,8 +5236,14 @@ static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_next(
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_device_group(
+    bigip_analytics_dns_protocol_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_device_group_name(
     bigip_analytics_dns_protocol_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 /** first-time. */
 static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_first_time(
@@ -5225,10 +5412,15 @@ static inline bigip_got bigip_analytics_dns_report_get_range(bigip_analytics_dns
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_dns_report_get_smtp_config_override(
+    bigip_analytics_dns_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_dns_report_get_smtp_config_override(bigip_analytics_dns_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_dns_report_get_smtp_config_override_name(bigip_analytics_dns_report object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_dns_report_get_view_by(bigip_analytics_dns_report object,
@@ -5382,8 +5574,14 @@ static inline bigip_got bigip_analytics_dns_scheduled_report_get_smtp_config_nam
 /** device-group. */
 static inline bigip_got
 bigip_analytics_dns_scheduled_report_get_device_group(bigip_analytics_dns_scheduled_report object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                                      bigip_cm_device_group *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_dns_scheduled_report_get_device_group_name(
+    bigip_analytics_dns_scheduled_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/dos-l3/report
@@ -5484,10 +5682,14 @@ bigip_analytics_dos_l3_report_get_range(bigip_analytics_dos_l3_report object, co
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_dos_l3_report_get_smtp_config_override(bigip_analytics_dos_l3_report object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_dos_l3_report_get_smtp_config_override(
+    bigip_analytics_dos_l3_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_dos_l3_report_get_smtp_config_override_name(
+    bigip_analytics_dos_l3_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -5633,8 +5835,14 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_smtp_config_
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_device_group(
+    bigip_analytics_dos_l3_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_device_group_name(
     bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/dos-l7/report
@@ -5735,10 +5943,14 @@ bigip_analytics_dos_l7_report_get_range(bigip_analytics_dos_l7_report object, co
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_dos_l7_report_get_smtp_config_override(bigip_analytics_dos_l7_report object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_dos_l7_report_get_smtp_config_override(
+    bigip_analytics_dos_l7_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_dos_l7_report_get_smtp_config_override_name(
+    bigip_analytics_dos_l7_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -5846,8 +6058,14 @@ bigip_analytics_dos_vis_attacks_report_get_range(bigip_analytics_dos_vis_attacks
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_smtp_config_override(
+    bigip_analytics_dos_vis_attacks_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_dos_vis_attacks_report_get_smtp_config_override_name(
     bigip_analytics_dos_vis_attacks_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -5957,8 +6175,14 @@ bigip_analytics_dos_vis_common_report_get_range(bigip_analytics_dos_vis_common_r
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_dos_vis_common_report_get_smtp_config_override(
+    bigip_analytics_dos_vis_common_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_dos_vis_common_report_get_smtp_config_override_name(
     bigip_analytics_dos_vis_common_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -6068,8 +6292,14 @@ bigip_analytics_dos_vis_vips_report_get_range(bigip_analytics_dos_vis_vips_repor
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_dos_vis_vips_report_get_smtp_config_override(
+    bigip_analytics_dos_vis_vips_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_dos_vis_vips_report_get_smtp_config_override_name(
     bigip_analytics_dos_vis_vips_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -6136,8 +6366,14 @@ bigip_analytics_fw_nat_scheduled_report_next(const bigip_view *view, size_t *cur
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_device_group(
+    bigip_analytics_fw_nat_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_device_group_name(
     bigip_analytics_fw_nat_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 /** first-time. */
 static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_first_time(
@@ -6418,8 +6654,13 @@ bigip_analytics_gtm_wideip_report_get_range(bigip_analytics_gtm_wideip_report ob
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_gtm_wideip_report_get_smtp_config_override(
+    bigip_analytics_gtm_wideip_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_gtm_wideip_report_get_smtp_config_override_name(
     bigip_analytics_gtm_wideip_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -6638,10 +6879,15 @@ static inline bigip_got bigip_analytics_http_report_get_range(bigip_analytics_ht
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_http_report_get_smtp_config_override(
+    bigip_analytics_http_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_http_report_get_smtp_config_override(bigip_analytics_http_report object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_http_report_get_smtp_config_override_name(bigip_analytics_http_report object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_http_report_get_view_by(bigip_analytics_http_report object,
@@ -6793,8 +7039,14 @@ static inline bigip_got bigip_analytics_http_scheduled_report_get_smtp_config_na
 /** device-group. */
 static inline bigip_got
 bigip_analytics_http_scheduled_report_get_device_group(bigip_analytics_http_scheduled_report object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                                       bigip_cm_device_group *target,
+                                                       bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_http_scheduled_report_get_device_group_name(
+    bigip_analytics_http_scheduled_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/ip-intelligence/report
@@ -6896,8 +7148,14 @@ bigip_analytics_ip_intelligence_report_get_range(bigip_analytics_ip_intelligence
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_ip_intelligence_report_get_smtp_config_override(
+    bigip_analytics_ip_intelligence_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_ip_intelligence_report_get_smtp_config_override_name(
     bigip_analytics_ip_intelligence_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -7055,9 +7313,15 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_smt
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_device_group(
+    bigip_analytics_ip_intelligence_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_device_group_name(
     bigip_analytics_ip_intelligence_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/ip-layer/report
@@ -7158,10 +7422,14 @@ bigip_analytics_ip_layer_report_get_range(bigip_analytics_ip_layer_report object
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_ip_layer_report_get_smtp_config_override(bigip_analytics_ip_layer_report object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_ip_layer_report_get_smtp_config_override(
+    bigip_analytics_ip_layer_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_ip_layer_report_get_smtp_config_override_name(
+    bigip_analytics_ip_layer_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -7307,8 +7575,14 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_smtp_confi
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_device_group(
+    bigip_analytics_ip_layer_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_device_group_name(
     bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/lsn-pool/report
@@ -7409,10 +7683,14 @@ bigip_analytics_lsn_pool_report_get_range(bigip_analytics_lsn_pool_report object
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_lsn_pool_report_get_smtp_config_override(bigip_analytics_lsn_pool_report object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_lsn_pool_report_get_smtp_config_override(
+    bigip_analytics_lsn_pool_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_lsn_pool_report_get_smtp_config_override_name(
+    bigip_analytics_lsn_pool_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -7558,8 +7836,14 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_smtp_confi
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_device_group(
+    bigip_analytics_lsn_pool_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_device_group_name(
     bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/memory-per-process/report
@@ -7691,10 +7975,14 @@ bigip_analytics_memory_report_get_range(bigip_analytics_memory_report object, co
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_memory_report_get_smtp_config_override(bigip_analytics_memory_report object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_memory_report_get_smtp_config_override(
+    bigip_analytics_memory_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_memory_report_get_smtp_config_override_name(
+    bigip_analytics_memory_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -7840,8 +8128,14 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_smtp_config_
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_device_group(
+    bigip_analytics_memory_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_device_group_name(
     bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/network/report
@@ -7943,10 +8237,14 @@ bigip_analytics_network_report_get_range(bigip_analytics_network_report object, 
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_network_report_get_smtp_config_override(bigip_analytics_network_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_network_report_get_smtp_config_override(
+    bigip_analytics_network_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_network_report_get_smtp_config_override_name(
+    bigip_analytics_network_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -8092,8 +8390,14 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_smtp_config
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_network_scheduled_report_get_device_group(
+    bigip_analytics_network_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_network_scheduled_report_get_device_group_name(
     bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/network/stale-rules
@@ -8251,10 +8555,15 @@ static inline bigip_got bigip_analytics_pem_report_get_range(bigip_analytics_pem
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_pem_report_get_smtp_config_override(
+    bigip_analytics_pem_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_pem_report_get_smtp_config_override(bigip_analytics_pem_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_pem_report_get_smtp_config_override_name(bigip_analytics_pem_report object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_pem_report_get_view_by(bigip_analytics_pem_report object,
@@ -8408,8 +8717,14 @@ static inline bigip_got bigip_analytics_pem_scheduled_report_get_smtp_config_nam
 /** device-group. */
 static inline bigip_got
 bigip_analytics_pem_scheduled_report_get_device_group(bigip_analytics_pem_scheduled_report object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                                      bigip_cm_device_group *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_pem_scheduled_report_get_device_group_name(
+    bigip_analytics_pem_scheduled_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/pool-traffic/report
@@ -8513,8 +8828,14 @@ bigip_analytics_pool_traffic_report_get_range(bigip_analytics_pool_traffic_repor
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_pool_traffic_report_get_smtp_config_override(
+    bigip_analytics_pool_traffic_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_pool_traffic_report_get_smtp_config_override_name(
     bigip_analytics_pool_traffic_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -8658,8 +8979,14 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_smtp_c
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_device_group(
+    bigip_analytics_pool_traffic_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_device_group_name(
     bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/predefined-report
@@ -8900,10 +9227,14 @@ bigip_analytics_proc_cpu_report_get_range(bigip_analytics_proc_cpu_report object
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_proc_cpu_report_get_smtp_config_override(bigip_analytics_proc_cpu_report object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_proc_cpu_report_get_smtp_config_override(
+    bigip_analytics_proc_cpu_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_proc_cpu_report_get_smtp_config_override_name(
+    bigip_analytics_proc_cpu_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -9049,8 +9380,14 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_smtp_confi
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_device_group(
+    bigip_analytics_proc_cpu_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_device_group_name(
     bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/protocol-inspection/report
@@ -9173,8 +9510,14 @@ static inline bigip_got bigip_analytics_protocol_security_http_report_get_range(
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_protocol_security_http_report_get_smtp_config_override(
+    bigip_analytics_protocol_security_http_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_protocol_security_http_report_get_smtp_config_override_name(
     bigip_analytics_protocol_security_http_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_protocol_security_http_report_get_view_by(
@@ -9341,9 +9684,16 @@ bigip_analytics_protocol_security_http_scheduled_report_get_smtp_config_name(
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_protocol_security_http_scheduled_report_get_device_group(
+    bigip_analytics_protocol_security_http_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_get_device_group_name(
     bigip_analytics_protocol_security_http_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/protocol-security/report
@@ -9443,8 +9793,14 @@ bigip_analytics_protocol_security_report_get_range(bigip_analytics_protocol_secu
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_protocol_security_report_get_smtp_config_override(
+    bigip_analytics_protocol_security_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_protocol_security_report_get_smtp_config_override_name(
     bigip_analytics_protocol_security_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_protocol_security_report_get_view_by(
@@ -9604,9 +9960,15 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_s
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_device_group(
+    bigip_analytics_protocol_security_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_device_group_name(
     bigip_analytics_protocol_security_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/report
@@ -9701,10 +10063,15 @@ static inline bigip_got bigip_analytics_report_get_range(bigip_analytics_report 
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_report_get_smtp_config_override(
+    bigip_analytics_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_report_get_smtp_config_override(bigip_analytics_report object, const char **value,
-                                                bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_report_get_smtp_config_override_name(bigip_analytics_report object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_report_get_view_by(bigip_analytics_report object,
@@ -9812,10 +10179,14 @@ bigip_analytics_sip_dos_report_get_range(bigip_analytics_sip_dos_report object, 
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_sip_dos_report_get_smtp_config_override(bigip_analytics_sip_dos_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_sip_dos_report_get_smtp_config_override(
+    bigip_analytics_sip_dos_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_sip_dos_report_get_smtp_config_override_name(
+    bigip_analytics_sip_dos_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -9961,8 +10332,14 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_smtp_config
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_device_group(
+    bigip_analytics_sip_dos_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_device_group_name(
     bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/sip/report
@@ -10062,10 +10439,15 @@ static inline bigip_got bigip_analytics_sip_report_get_range(bigip_analytics_sip
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_sip_report_get_smtp_config_override(
+    bigip_analytics_sip_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_sip_report_get_smtp_config_override(bigip_analytics_sip_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_sip_report_get_smtp_config_override_name(bigip_analytics_sip_report object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_sip_report_get_view_by(bigip_analytics_sip_report object,
@@ -10219,8 +10601,14 @@ static inline bigip_got bigip_analytics_sip_scheduled_report_get_smtp_config_nam
 /** device-group. */
 static inline bigip_got
 bigip_analytics_sip_scheduled_report_get_device_group(bigip_analytics_sip_scheduled_report object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                                      bigip_cm_device_group *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_sip_scheduled_report_get_device_group_name(
+    bigip_analytics_sip_scheduled_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/ssl-orchestrator-service-virtual/report
@@ -10290,9 +10678,16 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_schedul
 /** device-group. */
 static inline bigip_got
 bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_get_device_group(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report object,
+    bigip_cm_device_group *target, bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_get_device_group_name(
     bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 /** first-time. */
 static inline bigip_got
@@ -10451,8 +10846,14 @@ bigip_analytics_ssl_orchestrator_report_get_range(bigip_analytics_ssl_orchestrat
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_smtp_config_override(
+    bigip_analytics_ssl_orchestrator_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_report_get_smtp_config_override_name(
     bigip_analytics_ssl_orchestrator_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -10613,9 +11014,15 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_sm
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_device_group(
+    bigip_analytics_ssl_orchestrator_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_device_group_name(
     bigip_analytics_ssl_orchestrator_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/swg-blocked/report
@@ -10720,8 +11127,13 @@ bigip_analytics_swg_blocked_report_get_range(bigip_analytics_swg_blocked_report 
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_swg_blocked_report_get_smtp_config_override(
+    bigip_analytics_swg_blocked_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_swg_blocked_report_get_smtp_config_override_name(
     bigip_analytics_swg_blocked_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -10865,8 +11277,14 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_smtp_co
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_device_group(
+    bigip_analytics_swg_blocked_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_device_group_name(
     bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/swg/report
@@ -10966,10 +11384,15 @@ static inline bigip_got bigip_analytics_swg_report_get_range(bigip_analytics_swg
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_swg_report_get_smtp_config_override(
+    bigip_analytics_swg_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_swg_report_get_smtp_config_override(bigip_analytics_swg_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_swg_report_get_smtp_config_override_name(bigip_analytics_swg_report object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_swg_report_get_view_by(bigip_analytics_swg_report object,
@@ -11123,8 +11546,14 @@ static inline bigip_got bigip_analytics_swg_scheduled_report_get_smtp_config_nam
 /** device-group. */
 static inline bigip_got
 bigip_analytics_swg_scheduled_report_get_device_group(bigip_analytics_swg_scheduled_report object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                                      bigip_cm_device_group *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_swg_scheduled_report_get_device_group_name(
+    bigip_analytics_swg_scheduled_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/system-monitor/report
@@ -11228,8 +11657,14 @@ bigip_analytics_system_monitor_report_get_range(bigip_analytics_system_monitor_r
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_system_monitor_report_get_smtp_config_override(
+    bigip_analytics_system_monitor_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_system_monitor_report_get_smtp_config_override_name(
     bigip_analytics_system_monitor_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -11338,8 +11773,14 @@ bigip_analytics_tcp_analytics_report_get_range(bigip_analytics_tcp_analytics_rep
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_tcp_analytics_report_get_smtp_config_override(
+    bigip_analytics_tcp_analytics_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_tcp_analytics_report_get_smtp_config_override_name(
     bigip_analytics_tcp_analytics_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -11497,9 +11938,15 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_smtp_
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_device_group(
+    bigip_analytics_tcp_analytics_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_device_group_name(
     bigip_analytics_tcp_analytics_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/tcp/report
@@ -11599,10 +12046,15 @@ static inline bigip_got bigip_analytics_tcp_report_get_range(bigip_analytics_tcp
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_tcp_report_get_smtp_config_override(
+    bigip_analytics_tcp_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_tcp_report_get_smtp_config_override(bigip_analytics_tcp_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_tcp_report_get_smtp_config_override_name(bigip_analytics_tcp_report object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_tcp_report_get_view_by(bigip_analytics_tcp_report object,
@@ -11756,8 +12208,14 @@ static inline bigip_got bigip_analytics_tcp_scheduled_report_get_smtp_config_nam
 /** device-group. */
 static inline bigip_got
 bigip_analytics_tcp_scheduled_report_get_device_group(bigip_analytics_tcp_scheduled_report object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                                      bigip_cm_device_group *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_tcp_scheduled_report_get_device_group_name(
+    bigip_analytics_tcp_scheduled_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/tmm-dns-zone/report
@@ -11861,8 +12319,14 @@ bigip_analytics_tmm_dns_zone_report_get_range(bigip_analytics_tmm_dns_zone_repor
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_smtp_config_override(
+    bigip_analytics_tmm_dns_zone_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_tmm_dns_zone_report_get_smtp_config_override_name(
     bigip_analytics_tmm_dns_zone_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -11960,8 +12424,14 @@ static inline bigip_got bigip_analytics_traffic_classification_report_get_range(
 }
 /** smtp-config-override. */
 static inline bigip_got bigip_analytics_traffic_classification_report_get_smtp_config_override(
+    bigip_analytics_traffic_classification_report object, bigip_sys_smtp_server *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_traffic_classification_report_get_smtp_config_override_name(
     bigip_analytics_traffic_classification_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_traffic_classification_report_get_view_by(
@@ -12128,9 +12598,16 @@ bigip_analytics_traffic_classification_scheduled_report_get_smtp_config_name(
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_traffic_classification_scheduled_report_get_device_group(
+    bigip_analytics_traffic_classification_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_get_device_group_name(
     bigip_analytics_traffic_classification_scheduled_report object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/udp/report
@@ -12230,10 +12707,15 @@ static inline bigip_got bigip_analytics_udp_report_get_range(bigip_analytics_udp
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_udp_report_get_smtp_config_override(
+    bigip_analytics_udp_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_udp_report_get_smtp_config_override(bigip_analytics_udp_report object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_udp_report_get_smtp_config_override_name(bigip_analytics_udp_report object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_udp_report_get_view_by(bigip_analytics_udp_report object,
@@ -12387,8 +12869,14 @@ static inline bigip_got bigip_analytics_udp_scheduled_report_get_smtp_config_nam
 /** device-group. */
 static inline bigip_got
 bigip_analytics_udp_scheduled_report_get_device_group(bigip_analytics_udp_scheduled_report object,
-                                                      const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                                      bigip_cm_device_group *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_udp_scheduled_report_get_device_group_name(
+    bigip_analytics_udp_scheduled_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/uri-type
@@ -12530,10 +13018,15 @@ static inline bigip_got bigip_analytics_vcmp_report_get_range(bigip_analytics_vc
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
+static inline bigip_got bigip_analytics_vcmp_report_get_smtp_config_override(
+    bigip_analytics_vcmp_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
 static inline bigip_got
-bigip_analytics_vcmp_report_get_smtp_config_override(bigip_analytics_vcmp_report object,
-                                                     const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+bigip_analytics_vcmp_report_get_smtp_config_override_name(bigip_analytics_vcmp_report object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got bigip_analytics_vcmp_report_get_view_by(bigip_analytics_vcmp_report object,
@@ -12685,8 +13178,14 @@ static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_smtp_config_na
 /** device-group. */
 static inline bigip_got
 bigip_analytics_vcmp_scheduled_report_get_device_group(bigip_analytics_vcmp_scheduled_report object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                                       bigip_cm_device_group *target,
+                                                       bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_device_group_name(
+    bigip_analytics_vcmp_scheduled_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 // analytics/virtual/report
@@ -12788,10 +13287,14 @@ bigip_analytics_virtual_report_get_range(bigip_analytics_virtual_report object, 
     return bigip_model_text(object.object, "range", value, error);
 }
 /** smtp-config-override. */
-static inline bigip_got
-bigip_analytics_virtual_report_get_smtp_config_override(bigip_analytics_virtual_report object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "smtp-config-override", value, error);
+static inline bigip_got bigip_analytics_virtual_report_get_smtp_config_override(
+    bigip_analytics_virtual_report object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "smtp-config-override", &target->object, error);
+}
+/** The full path that `smtp-config-override` gives. */
+static inline bigip_got bigip_analytics_virtual_report_get_smtp_config_override_name(
+    bigip_analytics_virtual_report object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "smtp-config-override", value, error);
 }
 /** view-by. */
 static inline bigip_got
@@ -12937,8 +13440,14 @@ static inline bigip_got bigip_analytics_virtual_scheduled_report_get_smtp_config
 }
 /** device-group. */
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_device_group(
+    bigip_analytics_virtual_scheduled_report object, bigip_cm_device_group *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_device_group_name(
     bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 
 #ifdef __cplusplus

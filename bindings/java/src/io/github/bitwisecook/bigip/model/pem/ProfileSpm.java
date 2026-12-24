@@ -109,12 +109,23 @@ public final class ProfileSpm extends TypedObject implements Named<ProfileSpm> {
     /**
      * fast-vs-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fastVsName() {
-        return readText("fast-vs-name");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Virtual> fastVsName() {
+        return fastVsNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fastVsName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Virtual>> fastVsNameLink() {
+        return readLink("fast-vs-name", io.github.bitwisecook.bigip.model.ltm.Virtual.class);
     }
 
     /**

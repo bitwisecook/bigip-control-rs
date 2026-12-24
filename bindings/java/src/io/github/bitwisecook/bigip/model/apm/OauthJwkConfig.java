@@ -294,6 +294,17 @@ public final class OauthJwkConfig extends TypedObject implements Named<OauthJwkC
     }
 
     /**
+     * use-client-secret.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> useClientSecret() {
+        return readFlag("use-client-secret");
+    }
+
+    /**
      * x-coordinate.
      *
      * @return the value, or empty when it is not set

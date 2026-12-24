@@ -261,6 +261,60 @@ bigip_apm_aaa_oauth_provider_type_from(const char *text) {
         text, bigip_apm_aaa_oauth_provider_type_words, 9);
 }
 
+/** The words of `ignore-expired-cert` of `apm/aaa/oauth-provider`. */
+typedef enum bigip_apm_aaa_oauth_provider_ignore_expired_cert {
+    BIGIP_APM_AAA_OAUTH_PROVIDER_IGNORE_EXPIRED_CERT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_AAA_OAUTH_PROVIDER_IGNORE_EXPIRED_CERT_TRUE,  /**< `true` */
+    BIGIP_APM_AAA_OAUTH_PROVIDER_IGNORE_EXPIRED_CERT_FALSE, /**< `false` */
+} bigip_apm_aaa_oauth_provider_ignore_expired_cert;
+
+static const char *const bigip_apm_aaa_oauth_provider_ignore_expired_cert_words[] = {"true",
+                                                                                     "false"};
+
+/** The word of a value, or NULL for BIGIP_APM_AAA_OAUTH_PROVIDER_IGNORE_EXPIRED_CERT_UNRECOGNISED.
+ */
+static inline const char *bigip_apm_aaa_oauth_provider_ignore_expired_cert_text(
+    bigip_apm_aaa_oauth_provider_ignore_expired_cert value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_aaa_oauth_provider_ignore_expired_cert_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_AAA_OAUTH_PROVIDER_IGNORE_EXPIRED_CERT_UNRECOGNISED. */
+static inline bigip_apm_aaa_oauth_provider_ignore_expired_cert
+bigip_apm_aaa_oauth_provider_ignore_expired_cert_from(const char *text) {
+    return (bigip_apm_aaa_oauth_provider_ignore_expired_cert)bigip_model_word(
+        text, bigip_apm_aaa_oauth_provider_ignore_expired_cert_words, 2);
+}
+
+/** The words of `use-auto-jwt-config` of `apm/aaa/oauth-provider`. */
+typedef enum bigip_apm_aaa_oauth_provider_use_auto_jwt_config {
+    BIGIP_APM_AAA_OAUTH_PROVIDER_USE_AUTO_JWT_CONFIG_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_AAA_OAUTH_PROVIDER_USE_AUTO_JWT_CONFIG_TRUE,  /**< `true` */
+    BIGIP_APM_AAA_OAUTH_PROVIDER_USE_AUTO_JWT_CONFIG_FALSE, /**< `false` */
+} bigip_apm_aaa_oauth_provider_use_auto_jwt_config;
+
+static const char *const bigip_apm_aaa_oauth_provider_use_auto_jwt_config_words[] = {"true",
+                                                                                     "false"};
+
+/** The word of a value, or NULL for BIGIP_APM_AAA_OAUTH_PROVIDER_USE_AUTO_JWT_CONFIG_UNRECOGNISED.
+ */
+static inline const char *bigip_apm_aaa_oauth_provider_use_auto_jwt_config_text(
+    bigip_apm_aaa_oauth_provider_use_auto_jwt_config value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_aaa_oauth_provider_use_auto_jwt_config_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_AAA_OAUTH_PROVIDER_USE_AUTO_JWT_CONFIG_UNRECOGNISED. */
+static inline bigip_apm_aaa_oauth_provider_use_auto_jwt_config
+bigip_apm_aaa_oauth_provider_use_auto_jwt_config_from(const char *text) {
+    return (bigip_apm_aaa_oauth_provider_use_auto_jwt_config)bigip_model_word(
+        text, bigip_apm_aaa_oauth_provider_use_auto_jwt_config_words, 2);
+}
+
 /** The words of `method` of `apm/aaa/oauth-request`. */
 typedef enum bigip_apm_aaa_oauth_request_method {
     BIGIP_APM_AAA_OAUTH_REQUEST_METHOD_UNRECOGNISED =
@@ -392,7 +446,7 @@ typedef enum bigip_apm_aaa_radius_service_type {
     BIGIP_APM_AAA_RADIUS_SERVICE_TYPE_ADMINISTRATIVE,          /**< `administrative` */
     BIGIP_APM_AAA_RADIUS_SERVICE_TYPE_NAS_PROMPT,              /**< `nas-prompt` */
     BIGIP_APM_AAA_RADIUS_SERVICE_TYPE_AUTHENTICATE_ONLY,       /**< `authenticate-only` */
-    BIGIP_APM_AAA_RADIUS_SERVICE_TYPE_CALLBACK_NAS_PROMIT,     /**< `callback-nas-promit` */
+    BIGIP_APM_AAA_RADIUS_SERVICE_TYPE_CALLBACK_NAS_PROMPT,     /**< `callback-nas-prompt` */
     BIGIP_APM_AAA_RADIUS_SERVICE_TYPE_CALL_CHECK,              /**< `call-check` */
     BIGIP_APM_AAA_RADIUS_SERVICE_TYPE_CALLBACK_ADMINISTRATIVE, /**< `callback-administrative` */
 } bigip_apm_aaa_radius_service_type;
@@ -406,7 +460,7 @@ static const char *const bigip_apm_aaa_radius_service_type_words[] = {"default",
                                                                       "administrative",
                                                                       "nas-prompt",
                                                                       "authenticate-only",
-                                                                      "callback-nas-promit",
+                                                                      "callback-nas-prompt",
                                                                       "call-check",
                                                                       "callback-administrative"};
 
@@ -962,6 +1016,125 @@ bigip_apm_oauth_jwk_config_key_type_from(const char *text) {
         text, bigip_apm_oauth_jwk_config_key_type_words, 3);
 }
 
+/** The words of `allowed-signing-algorithms` of `apm/oauth/jwt-config`. */
+typedef enum bigip_apm_oauth_jwt_config_allowed_signing_algorithms {
+    BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_HS256, /**< `HS256` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_HS384, /**< `HS384` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_HS512, /**< `HS512` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_RS256, /**< `RS256` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_RS384, /**< `RS384` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_RS512, /**< `RS512` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_ES256, /**< `ES256` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_ES384, /**< `ES384` */
+} bigip_apm_oauth_jwt_config_allowed_signing_algorithms;
+
+static const char *const bigip_apm_oauth_jwt_config_allowed_signing_algorithms_words[] = {
+    "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "ES256", "ES384"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_UNRECOGNISED. */
+static inline const char *bigip_apm_oauth_jwt_config_allowed_signing_algorithms_text(
+    bigip_apm_oauth_jwt_config_allowed_signing_algorithms value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_oauth_jwt_config_allowed_signing_algorithms_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_OAUTH_JWT_CONFIG_ALLOWED_SIGNING_ALGORITHMS_UNRECOGNISED. */
+static inline bigip_apm_oauth_jwt_config_allowed_signing_algorithms
+bigip_apm_oauth_jwt_config_allowed_signing_algorithms_from(const char *text) {
+    return (bigip_apm_oauth_jwt_config_allowed_signing_algorithms)bigip_model_word(
+        text, bigip_apm_oauth_jwt_config_allowed_signing_algorithms_words, 8);
+}
+
+/** The words of `auto-generated` of `apm/oauth/jwt-config`. */
+typedef enum bigip_apm_oauth_jwt_config_auto_generated {
+    BIGIP_APM_OAUTH_JWT_CONFIG_AUTO_GENERATED_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_APM_OAUTH_JWT_CONFIG_AUTO_GENERATED_TRUE,  /**< `true` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_AUTO_GENERATED_FALSE, /**< `false` */
+} bigip_apm_oauth_jwt_config_auto_generated;
+
+static const char *const bigip_apm_oauth_jwt_config_auto_generated_words[] = {"true", "false"};
+
+/** The word of a value, or NULL for BIGIP_APM_OAUTH_JWT_CONFIG_AUTO_GENERATED_UNRECOGNISED. */
+static inline const char *
+bigip_apm_oauth_jwt_config_auto_generated_text(bigip_apm_oauth_jwt_config_auto_generated value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_oauth_jwt_config_auto_generated_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_OAUTH_JWT_CONFIG_AUTO_GENERATED_UNRECOGNISED. */
+static inline bigip_apm_oauth_jwt_config_auto_generated
+bigip_apm_oauth_jwt_config_auto_generated_from(const char *text) {
+    return (bigip_apm_oauth_jwt_config_auto_generated)bigip_model_word(
+        text, bigip_apm_oauth_jwt_config_auto_generated_words, 2);
+}
+
+/** The words of `blocked-signing-algorithms` of `apm/oauth/jwt-config`. */
+typedef enum bigip_apm_oauth_jwt_config_blocked_signing_algorithms {
+    BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_HS256, /**< `HS256` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_HS384, /**< `HS384` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_HS512, /**< `HS512` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_RS256, /**< `RS256` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_RS384, /**< `RS384` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_RS512, /**< `RS512` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_ES256, /**< `ES256` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_ES384, /**< `ES384` */
+} bigip_apm_oauth_jwt_config_blocked_signing_algorithms;
+
+static const char *const bigip_apm_oauth_jwt_config_blocked_signing_algorithms_words[] = {
+    "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "ES256", "ES384"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_UNRECOGNISED. */
+static inline const char *bigip_apm_oauth_jwt_config_blocked_signing_algorithms_text(
+    bigip_apm_oauth_jwt_config_blocked_signing_algorithms value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_apm_oauth_jwt_config_blocked_signing_algorithms_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_OAUTH_JWT_CONFIG_BLOCKED_SIGNING_ALGORITHMS_UNRECOGNISED. */
+static inline bigip_apm_oauth_jwt_config_blocked_signing_algorithms
+bigip_apm_oauth_jwt_config_blocked_signing_algorithms_from(const char *text) {
+    return (bigip_apm_oauth_jwt_config_blocked_signing_algorithms)bigip_model_word(
+        text, bigip_apm_oauth_jwt_config_blocked_signing_algorithms_words, 8);
+}
+
+/** The words of `use-jwt-provider-list-settings` of `apm/oauth/jwt-config`. */
+typedef enum bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings {
+    BIGIP_APM_OAUTH_JWT_CONFIG_USE_JWT_PROVIDER_LIST_SETTINGS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_OAUTH_JWT_CONFIG_USE_JWT_PROVIDER_LIST_SETTINGS_TRUE,  /**< `true` */
+    BIGIP_APM_OAUTH_JWT_CONFIG_USE_JWT_PROVIDER_LIST_SETTINGS_FALSE, /**< `false` */
+} bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings;
+
+static const char *const bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings_words[] = {
+    "true", "false"};
+
+/** The word of a value, or NULL for
+ * BIGIP_APM_OAUTH_JWT_CONFIG_USE_JWT_PROVIDER_LIST_SETTINGS_UNRECOGNISED. */
+static inline const char *bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings_text(
+    bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_OAUTH_JWT_CONFIG_USE_JWT_PROVIDER_LIST_SETTINGS_UNRECOGNISED.
+ */
+static inline bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings
+bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings_from(const char *text) {
+    return (bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings)bigip_model_word(
+        text, bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings_words, 2);
+}
+
 /** The words of `auth-type` of `apm/oauth/oauth-client-app`. */
 typedef enum bigip_apm_oauth_oauth_client_app_auth_type {
     BIGIP_APM_OAUTH_OAUTH_CLIENT_APP_AUTH_TYPE_UNRECOGNISED =
@@ -1015,6 +1188,33 @@ static inline bigip_apm_oauth_oauth_resource_server_auth_type
 bigip_apm_oauth_oauth_resource_server_auth_type_from(const char *text) {
     return (bigip_apm_oauth_oauth_resource_server_auth_type)bigip_model_word(
         text, bigip_apm_oauth_oauth_resource_server_auth_type_words, 3);
+}
+
+/** The words of `grant-type` of `apm/oauth/token-details`. */
+typedef enum bigip_apm_oauth_token_details_grant_type {
+    BIGIP_APM_OAUTH_TOKEN_DETAILS_GRANT_TYPE_UNRECOGNISED =
+        0,                                         /**< A word that this version does not know. */
+    BIGIP_APM_OAUTH_TOKEN_DETAILS_GRANT_TYPE_ROPC, /**< `ropc` */
+    BIGIP_APM_OAUTH_TOKEN_DETAILS_GRANT_TYPE_IMPLICIT,  /**< `implicit` */
+    BIGIP_APM_OAUTH_TOKEN_DETAILS_GRANT_TYPE_AUTH_CODE, /**< `auth-code` */
+} bigip_apm_oauth_token_details_grant_type;
+
+static const char *const bigip_apm_oauth_token_details_grant_type_words[] = {"ropc", "implicit",
+                                                                             "auth-code"};
+
+/** The word of a value, or NULL for BIGIP_APM_OAUTH_TOKEN_DETAILS_GRANT_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_apm_oauth_token_details_grant_type_text(bigip_apm_oauth_token_details_grant_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_apm_oauth_token_details_grant_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_OAUTH_TOKEN_DETAILS_GRANT_TYPE_UNRECOGNISED. */
+static inline bigip_apm_oauth_token_details_grant_type
+bigip_apm_oauth_token_details_grant_type_from(const char *text) {
+    return (bigip_apm_oauth_token_details_grant_type)bigip_model_word(
+        text, bigip_apm_oauth_token_details_grant_type_words, 3);
 }
 
 /** The changes to one `apm/policy/access-policy` in a transaction. */
@@ -1211,6 +1411,33 @@ static inline bigip_apm_policy_agent_aaa_oauth_type
 bigip_apm_policy_agent_aaa_oauth_type_from(const char *text) {
     return (bigip_apm_policy_agent_aaa_oauth_type)bigip_model_word(
         text, bigip_apm_policy_agent_aaa_oauth_type_words, 2);
+}
+
+/** The words of `certificate-type` of `apm/policy/agent/aaa-ocsp`. */
+typedef enum bigip_apm_policy_agent_aaa_ocsp_certificate_type {
+    BIGIP_APM_POLICY_AGENT_AAA_OCSP_CERTIFICATE_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_APM_POLICY_AGENT_AAA_OCSP_CERTIFICATE_TYPE_USER,    /**< `user` */
+    BIGIP_APM_POLICY_AGENT_AAA_OCSP_CERTIFICATE_TYPE_MACHINE, /**< `machine` */
+} bigip_apm_policy_agent_aaa_ocsp_certificate_type;
+
+static const char *const bigip_apm_policy_agent_aaa_ocsp_certificate_type_words[] = {"user",
+                                                                                     "machine"};
+
+/** The word of a value, or NULL for BIGIP_APM_POLICY_AGENT_AAA_OCSP_CERTIFICATE_TYPE_UNRECOGNISED.
+ */
+static inline const char *bigip_apm_policy_agent_aaa_ocsp_certificate_type_text(
+    bigip_apm_policy_agent_aaa_ocsp_certificate_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_apm_policy_agent_aaa_ocsp_certificate_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_APM_POLICY_AGENT_AAA_OCSP_CERTIFICATE_TYPE_UNRECOGNISED. */
+static inline bigip_apm_policy_agent_aaa_ocsp_certificate_type
+bigip_apm_policy_agent_aaa_ocsp_certificate_type_from(const char *text) {
+    return (bigip_apm_policy_agent_aaa_ocsp_certificate_type)bigip_model_word(
+        text, bigip_apm_policy_agent_aaa_ocsp_certificate_type_words, 2);
 }
 
 /** The words of `store-location` of `apm/policy/agent/endpoint-check-machine-cert`. */
@@ -4347,8 +4574,15 @@ static inline bigip_got bigip_apm_aaa_http_connector_request_get_secure_variable
 /** transport. */
 static inline bigip_got
 bigip_apm_aaa_http_connector_request_get_transport(bigip_apm_aaa_http_connector_request object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "transport", value, error);
+                                                   bigip_apm_aaa_http_connector_transport *target,
+                                                   bigip_error **error) {
+    return bigip_model_link(object.object, "transport", &target->object, error);
+}
+/** The full path that `transport` gives. */
+static inline bigip_got
+bigip_apm_aaa_http_connector_request_get_transport_name(bigip_apm_aaa_http_connector_request object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "transport", value, error);
 }
 /** url. */
 static inline bigip_got
@@ -4405,8 +4639,14 @@ static inline bigip_got bigip_apm_aaa_http_connector_transport_get_app_service_n
 }
 /** dns-resolver. */
 static inline bigip_got bigip_apm_aaa_http_connector_transport_get_dns_resolver(
+    bigip_apm_aaa_http_connector_transport object, bigip_net_dns_resolver *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "dns-resolver", &target->object, error);
+}
+/** The full path that `dns-resolver` gives. */
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_dns_resolver_name(
     bigip_apm_aaa_http_connector_transport object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "dns-resolver", value, error);
+    return bigip_model_link_name(object.object, "dns-resolver", value, error);
 }
 /** max-response-size. Default: `32768`. */
 static inline bigip_got bigip_apm_aaa_http_connector_transport_get_max_response_size(
@@ -4415,8 +4655,14 @@ static inline bigip_got bigip_apm_aaa_http_connector_transport_get_max_response_
 }
 /** ssl-profile. */
 static inline bigip_got bigip_apm_aaa_http_connector_transport_get_ssl_profile(
+    bigip_apm_aaa_http_connector_transport object, bigip_ltm_profile_server_ssl *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "ssl-profile", &target->object, error);
+}
+/** The full path that `ssl-profile` gives. */
+static inline bigip_got bigip_apm_aaa_http_connector_transport_get_ssl_profile_name(
     bigip_apm_aaa_http_connector_transport object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "ssl-profile", value, error);
+    return bigip_model_link_name(object.object, "ssl-profile", value, error);
 }
 /** target-vs. */
 static inline bigip_got
@@ -5140,11 +5386,22 @@ bigip_apm_aaa_oauth_provider_get_discovery_interval(bigip_apm_aaa_oauth_provider
                                                     int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "discovery-interval", value, error);
 }
-/** ignore-expired-cert. Default: `false`. */
+/** The word of `ignore-expired-cert`, also one that this version does not know. */
 static inline bigip_got
-bigip_apm_aaa_oauth_provider_get_ignore_expired_cert(bigip_apm_aaa_oauth_provider object,
-                                                     const char **value, bigip_error **error) {
+bigip_apm_aaa_oauth_provider_get_ignore_expired_cert_text(bigip_apm_aaa_oauth_provider object,
+                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "ignore-expired-cert", value, error);
+}
+/** ignore-expired-cert. Default: `false`. */
+static inline bigip_got bigip_apm_aaa_oauth_provider_get_ignore_expired_cert(
+    bigip_apm_aaa_oauth_provider object, bigip_apm_aaa_oauth_provider_ignore_expired_cert *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_aaa_oauth_provider_get_ignore_expired_cert_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_aaa_oauth_provider_ignore_expired_cert_from(text);
+    return got;
 }
 /** introspect. Default: `undefined`. */
 static inline bigip_got
@@ -5203,11 +5460,22 @@ bigip_apm_aaa_oauth_provider_get_trusted_ca_bundle_name(bigip_apm_aaa_oauth_prov
                                                         const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "trusted-ca-bundle", value, error);
 }
-/** use-auto-jwt-config. Default: `true`. */
+/** The word of `use-auto-jwt-config`, also one that this version does not know. */
 static inline bigip_got
-bigip_apm_aaa_oauth_provider_get_use_auto_jwt_config(bigip_apm_aaa_oauth_provider object,
-                                                     const char **value, bigip_error **error) {
+bigip_apm_aaa_oauth_provider_get_use_auto_jwt_config_text(bigip_apm_aaa_oauth_provider object,
+                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "use-auto-jwt-config", value, error);
+}
+/** use-auto-jwt-config. Default: `true`. */
+static inline bigip_got bigip_apm_aaa_oauth_provider_get_use_auto_jwt_config(
+    bigip_apm_aaa_oauth_provider object, bigip_apm_aaa_oauth_provider_use_auto_jwt_config *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_aaa_oauth_provider_get_use_auto_jwt_config_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_aaa_oauth_provider_use_auto_jwt_config_from(text);
+    return got;
 }
 /** userinfo-request-uri. */
 static inline bigip_got
@@ -8253,8 +8521,14 @@ bigip_apm_epsec_epsec_package_get_created_by(bigip_apm_epsec_epsec_package objec
 /** device-group. */
 static inline bigip_got
 bigip_apm_epsec_epsec_package_get_device_group(bigip_apm_epsec_epsec_package object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "device-group", value, error);
+                                               bigip_cm_device_group *target, bigip_error **error) {
+    return bigip_model_link(object.object, "device-group", &target->object, error);
+}
+/** The full path that `device-group` gives. */
+static inline bigip_got
+bigip_apm_epsec_epsec_package_get_device_group_name(bigip_apm_epsec_epsec_package object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "device-group", value, error);
 }
 /** last-update-time. */
 static inline bigip_got
@@ -8954,6 +9228,12 @@ bigip_apm_oauth_jwk_config_get_public_exponent(bigip_apm_oauth_jwk_config object
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "public-exponent", value, error);
 }
+/** use-client-secret. */
+static inline bigip_got
+bigip_apm_oauth_jwk_config_get_use_client_secret(bigip_apm_oauth_jwk_config object, bool *value,
+                                                 bigip_error **error) {
+    return bigip_model_flag(object.object, "use-client-secret", value, error);
+}
 /** x-coordinate. */
 static inline bigip_got
 bigip_apm_oauth_jwk_config_get_x_coordinate(bigip_apm_oauth_jwk_config object, const char **value,
@@ -9015,7 +9295,8 @@ bigip_apm_oauth_jwt_config_next_allowed_keys(bigip_apm_oauth_jwt_config object, 
     return bigip_model_next_part(object.object, "allowed-keys", "apm/oauth/jwt-config/allowed-keys",
                                  cursor, &part->object, error);
 }
-/** allowed-signing-algorithms. */
+/** allowed-signing-algorithms. `bigip_apm_oauth_jwt_config_allowed_signing_algorithms_from()` gives
+ * the value of each word. */
 static inline bigip_got
 bigip_apm_oauth_jwt_config_get_allowed_signing_algorithms(bigip_apm_oauth_jwt_config object,
                                                           bigip_texts *value, bigip_error **error) {
@@ -9038,11 +9319,22 @@ static inline bigip_got bigip_apm_oauth_jwt_config_get_audience(bigip_apm_oauth_
                                                                 bigip_error **error) {
     return bigip_model_texts(object.object, "audience", value, error);
 }
+/** The word of `auto-generated`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_oauth_jwt_config_get_auto_generated_text(bigip_apm_oauth_jwt_config object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "auto-generated", value, error);
+}
 /** auto-generated. Default: `false`. */
 static inline bigip_got
-bigip_apm_oauth_jwt_config_get_auto_generated(bigip_apm_oauth_jwt_config object, const char **value,
+bigip_apm_oauth_jwt_config_get_auto_generated(bigip_apm_oauth_jwt_config object,
+                                              bigip_apm_oauth_jwt_config_auto_generated *value,
                                               bigip_error **error) {
-    return bigip_model_text(object.object, "auto-generated", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_oauth_jwt_config_get_auto_generated_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_oauth_jwt_config_auto_generated_from(text);
+    return got;
 }
 /** blocked-keys. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
@@ -9061,7 +9353,8 @@ bigip_apm_oauth_jwt_config_next_blocked_keys(bigip_apm_oauth_jwt_config object, 
     return bigip_model_next_part(object.object, "blocked-keys", "apm/oauth/jwt-config/blocked-keys",
                                  cursor, &part->object, error);
 }
-/** blocked-signing-algorithms. */
+/** blocked-signing-algorithms. `bigip_apm_oauth_jwt_config_blocked_signing_algorithms_from()` gives
+ * the value of each word. */
 static inline bigip_got
 bigip_apm_oauth_jwt_config_get_blocked_signing_algorithms(bigip_apm_oauth_jwt_config object,
                                                           bigip_texts *value, bigip_error **error) {
@@ -9085,10 +9378,21 @@ static inline bigip_got bigip_apm_oauth_jwt_config_get_jwt_config(bigip_apm_oaut
                                                                   bigip_error **error) {
     return bigip_model_text(object.object, "jwt-config", value, error);
 }
-/** use-jwt-provider-list-settings. Default: `true`. */
-static inline bigip_got bigip_apm_oauth_jwt_config_get_use_jwt_provider_list_settings(
+/** The word of `use-jwt-provider-list-settings`, also one that this version does not know. */
+static inline bigip_got bigip_apm_oauth_jwt_config_get_use_jwt_provider_list_settings_text(
     bigip_apm_oauth_jwt_config object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "use-jwt-provider-list-settings", value, error);
+}
+/** use-jwt-provider-list-settings. Default: `true`. */
+static inline bigip_got bigip_apm_oauth_jwt_config_get_use_jwt_provider_list_settings(
+    bigip_apm_oauth_jwt_config object,
+    bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_oauth_jwt_config_get_use_jwt_provider_list_settings_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_oauth_jwt_config_use_jwt_provider_list_settings_from(text);
+    return got;
 }
 
 // apm/oauth/jwt-config/allowed-keys
@@ -9500,6 +9804,11 @@ static inline bigip_got
 bigip_apm_oauth_oauth_client_app_get_audience(bigip_apm_oauth_oauth_client_app object,
                                               bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "audience", value, error);
+}
+/** generate-jwt-refresh-token. */
+static inline bigip_got bigip_apm_oauth_oauth_client_app_get_generate_jwt_refresh_token(
+    bigip_apm_oauth_oauth_client_app object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "generate-jwt-refresh-token", value, error);
 }
 /** id-token-claims. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_apm_oauth_oauth_client_app_get_id_token_claims(
@@ -9941,11 +10250,22 @@ bigip_apm_oauth_token_details_get_db_instance(bigip_apm_oauth_token_details obje
                                               const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "db-instance", value, error);
 }
+/** The word of `grant-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_apm_oauth_token_details_get_grant_type_text(bigip_apm_oauth_token_details object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "grant-type", value, error);
+}
 /** grant-type. */
 static inline bigip_got
 bigip_apm_oauth_token_details_get_grant_type(bigip_apm_oauth_token_details object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "grant-type", value, error);
+                                             bigip_apm_oauth_token_details_grant_type *value,
+                                             bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_apm_oauth_token_details_get_grant_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_oauth_token_details_grant_type_from(text);
+    return got;
 }
 /** offset. Default: `0`. The device sets it. */
 static inline bigip_got
@@ -11513,11 +11833,22 @@ bigip_apm_policy_agent_aaa_ocsp_get_app_service_name(bigip_apm_policy_agent_aaa_
                                                      const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
-/** certificate-type. Default: `user`. */
+/** The word of `certificate-type`, also one that this version does not know. */
 static inline bigip_got
-bigip_apm_policy_agent_aaa_ocsp_get_certificate_type(bigip_apm_policy_agent_aaa_ocsp object,
-                                                     const char **value, bigip_error **error) {
+bigip_apm_policy_agent_aaa_ocsp_get_certificate_type_text(bigip_apm_policy_agent_aaa_ocsp object,
+                                                          const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "certificate-type", value, error);
+}
+/** certificate-type. Default: `user`. */
+static inline bigip_got bigip_apm_policy_agent_aaa_ocsp_get_certificate_type(
+    bigip_apm_policy_agent_aaa_ocsp object, bigip_apm_policy_agent_aaa_ocsp_certificate_type *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_apm_policy_agent_aaa_ocsp_get_certificate_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_apm_policy_agent_aaa_ocsp_certificate_type_from(text);
+    return got;
 }
 /** ocsp-responder. */
 static inline bigip_got bigip_apm_policy_agent_aaa_ocsp_get_ocsp_responder(
@@ -19604,6 +19935,12 @@ bigip_apm_profile_oauth_get_dynamic_client_secret_expires_in(bigip_apm_profile_o
                                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "dynamic-client-secret-expires-in", value, error);
 }
+/** generate-jwt-refresh-token. */
+static inline bigip_got
+bigip_apm_profile_oauth_get_generate_jwt_refresh_token(bigip_apm_profile_oauth object, bool *value,
+                                                       bigip_error **error) {
+    return bigip_model_flag(object.object, "generate-jwt-refresh-token", value, error);
+}
 /** iat-client-apps. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
 bigip_apm_profile_oauth_get_iat_client_apps(bigip_apm_profile_oauth object, const char *name,
@@ -19725,11 +20062,21 @@ bigip_apm_profile_oauth_get_jwt_refresh_token_lifetime(bigip_apm_profile_oauth o
                                                        int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "jwt-refresh-token-lifetime", value, error);
 }
+/** jwt-token. */
+static inline bigip_got bigip_apm_profile_oauth_get_jwt_token(bigip_apm_profile_oauth object,
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "jwt-token", value, error);
+}
 /** jwt-type. */
 static inline bigip_got bigip_apm_profile_oauth_get_jwt_type(bigip_apm_profile_oauth object,
                                                              const char **value,
                                                              bigip_error **error) {
     return bigip_model_text(object.object, "jwt-type", value, error);
+}
+/** opaque-token. */
+static inline bigip_got bigip_apm_profile_oauth_get_opaque_token(bigip_apm_profile_oauth object,
+                                                                 bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "opaque-token", value, error);
 }
 /** openid-cfg-url. */
 static inline bigip_got bigip_apm_profile_oauth_get_openid_cfg_url(bigip_apm_profile_oauth object,
@@ -20120,8 +20467,8 @@ bigip_apm_profile_remote_desktop_get_defaults_from_name(bigip_apm_profile_remote
 /** location-specific. Default: `false`. */
 static inline bigip_got
 bigip_apm_profile_remote_desktop_get_location_specific(bigip_apm_profile_remote_desktop object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "location-specific", value, error);
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "location-specific", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_apm_profile_remote_desktop_get_tm_partition(
@@ -21020,8 +21367,8 @@ static inline bigip_got bigip_apm_resource_client_traffic_classifier_get_app_ser
 }
 /** location-specific. Default: `true`. */
 static inline bigip_got bigip_apm_resource_client_traffic_classifier_get_location_specific(
-    bigip_apm_resource_client_traffic_classifier object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "location-specific", value, error);
+    bigip_apm_resource_client_traffic_classifier object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "location-specific", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_apm_resource_client_traffic_classifier_get_tm_partition(
@@ -23974,9 +24321,9 @@ bigip_apm_sso_basic_get_external_access_management(bigip_apm_sso_basic object, c
 }
 /** location-specific. Default: `false`. */
 static inline bigip_got bigip_apm_sso_basic_get_location_specific(bigip_apm_sso_basic object,
-                                                                  const char **value,
+                                                                  bool *value,
                                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "location-specific", value, error);
+    return bigip_model_flag(object.object, "location-specific", value, error);
 }
 /** method. Default: `none`. */
 static inline bigip_got bigip_apm_sso_basic_get_method(bigip_apm_sso_basic object,

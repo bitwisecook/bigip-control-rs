@@ -10,12 +10,9 @@
     Net {refer {
     }}
     AddressList {read {
-        address_lists {address-lists texts 1 {} {} 0 {}}
-        addresses {addresses addresses 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         fqdns {fqdns texts 1 {} {} 0 {}}
-        geo {geo texts 1 {} {} 0 {}}
     }}
     Arp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -296,7 +293,7 @@
         peer_ip {peer-ip text 1 {} {} 0 {}}
         peer_name {peer-name text 1 {} {} 0 {}}
         route_domain {route-domain integer 1 {} {} 0 {}}
-        traffic_selector {traffic-selector text 1 {} {} 0 {}}
+        traffic_selector {traffic-selector link 1 net/ipsec/traffic-selector {} 0 {}}
     }}
     IpsecIpsecPolicy {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -322,7 +319,7 @@
         route_domain {route-domain integer 1 {} {} 0 {}}
         spi {spi integer 1 {} {} 0 {}}
         src_addr {src-addr text 1 {} {} 0 {}}
-        traffic_selector {traffic-selector text 1 {} {} 0 {}}
+        traffic_selector {traffic-selector link 1 net/ipsec/traffic-selector {} 0 {}}
     }}
     IpsecManualSecurityAssociation {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -427,7 +424,6 @@
     PortList {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
-        port_lists {port-lists texts 1 {} {} 0 {}}
     }}
     PortMirror {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -445,7 +441,7 @@
         queue {queue words 1 {} {pfifp sfq} 0 {}}
         rate {rate integer 1 {} {} 0 {}}
         rate_percentage {rate-percentage integer 1 {} {} 0 {}}
-        shaping_policy {shaping-policy text 1 {} {} 0 {}}
+        shaping_policy {shaping-policy link 1 net/rate-shaping/shaping-policy {} 0 {}}
     }}
     RateShapingColorPolicer {read {
         action {action text 1 {} {} 0 {}}
@@ -493,12 +489,12 @@
         blackhole {blackhole flag 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         gw {gw address 1 {} {} 0 {}}
-        tm_interface {tm-interface text 1 {} {} 0 {}}
+        tm_interface {tm-interface link 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
         mtu {mtu integer 1 {} {} 0 {}}
         network {network network 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         pool {pool link 1 ltm/pool {} 0 {}}
-        interface {interface text 1 {} {} 0 {}}
+        interface {interface link 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
     }}
     RouteDomain {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -509,7 +505,7 @@
         fw_enforced_policy {fw-enforced-policy link 1 security/firewall/policy {} 0 {}}
         fw_staged_policy {fw-staged-policy link 1 security/firewall/policy {} 0 {}}
         id {id integer 1 {} {} 0 {}}
-        ip_intelligence_policy {ip-intelligence-policy text 1 {} {} 0 {}}
+        ip_intelligence_policy {ip-intelligence-policy link 1 security/ip-intelligence/policy {} 0 {}}
         parent_value {parent link 1 net/route-domain {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         security_nat_policy {security-nat-policy link 1 security/nat/policy {} 0 {}}
@@ -521,7 +517,7 @@
         fw_staged_policy_rules {fw-staged-policy-rules text 1 {} {} 0 {}}
         security_nat_rules {security-nat-rules text 1 {} {} 0 {}}
         undefined {undefined text 1 {} {} 0 {}}
-        vlans {vlans links 1 net/tunnels/tunnel {} 0 {}}
+        vlans {vlans links 1 {net/tunnels/tunnel net/vlan} {} 0 {}}
         routing_protocol {routing-protocol texts 1 {} {} 0 {}}
         security_packet_filter_policy {security-packet-filter-policy text 1 {} {} 0 {}}
     }}
@@ -632,7 +628,9 @@
         entries {entries parts 1 net/routing/as-path/entries {} 0 {}}
         route_domain {route-domain text 1 {} {} 0 {}}
     }}
-    RoutingAsPathEntry {refer {
+    RoutingAsPathEntry {read {
+        action {action text 1 {} permit 0 {}}
+        regex {regex text 1 {} {} 0 {}}
     }}
     RoutingBfd {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -748,9 +746,9 @@
     }}
     RoutingDebug {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        bfd {bfd texts 1 {} {} 0 {}}
-        bgp {bgp texts 1 {} {} 0 {}}
-        nsm {nsm texts 1 {} {} 0 {}}
+        bfd {bfd texts 1 {} {event ipc-error ipc-event nsm packet session all} 1 {}}
+        bgp {bgp texts 1 {} {bfd dampening events filters fsm keepalives nht nsm updates-in updates-out updates all} 1 {}}
+        nsm {nsm texts 1 {} {events packet packet-send packet-recv packet-detail kernel ha ha-all bfd all} 1 {}}
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
     }}
     RoutingExtcommunityList {read {
@@ -820,7 +818,7 @@
         allow_service {allow-service texts 1 {} {} 0 {}}
     }}
     SelfAllow {read {
-        defaults {defaults texts 1 {} {} 0 {}}
+        defaults {defaults texts 1 {} all 0 {}}
     }}
     SelfFwActive {read {
         action {action text 1 {} {} 0 {}}
@@ -914,7 +912,7 @@
         ip_address {ip-address address 1 {} {any6 none} 0 {}}
         nsh_aware {nsh-aware switch 1 {} {enabled disabled} 1 {}}
         pool_name {pool-name link 1 ltm/pool {} 0 {}}
-        virtual_name {virtual-name text 1 {} {} 0 {}}
+        virtual_name {virtual-name link 1 ltm/virtual {} 0 {}}
     }}
     Stp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1012,7 +1010,7 @@
         description {description text 1 {} {} 0 {}}
         ds_lite {ds-lite words 1 {} {disabled enabled} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        proto {proto text 1 {} {} 0 {}}
+        proto {proto words 1 {} {IPv4 IPv6} 1 {}}
     }}
     TunnelsIpsec {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

@@ -1088,8 +1088,12 @@ val HttpMethods.methodName: String?
     get() = methodName().orElse(null)
 
 /** active-policy-name. */
-val HttpclassAsm.activePolicyName: String?
+val HttpclassAsm.activePolicyName: Policy?
     get() = activePolicyName().orElse(null)
+
+/** The link of [activePolicyName], with the name of its target. It does not follow the link. */
+val HttpclassAsm.activePolicyNameLink: Link<Policy>?
+    get() = activePolicyNameLink().orElse(null)
 
 /** app-service. */
 val HttpclassAsm.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

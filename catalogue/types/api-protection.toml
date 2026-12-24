@@ -121,7 +121,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "api-protection/profile/apiprotection#dns-mode"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["ipv4-only", "ipv6-only", "ipv6-prefer"], unstated = "unread" }
 
 [[record]]
 part = "rest"

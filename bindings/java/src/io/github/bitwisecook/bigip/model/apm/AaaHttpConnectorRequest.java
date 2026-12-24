@@ -143,12 +143,23 @@ public final class AaaHttpConnectorRequest extends TypedObject
     /**
      * transport.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> transport() {
-        return readText("transport");
+    public Optional<AaaHttpConnectorTransport> transport() {
+        return transportLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #transport}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaHttpConnectorTransport>> transportLink() {
+        return readLink("transport", AaaHttpConnectorTransport.class);
     }
 
     /**

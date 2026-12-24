@@ -1743,6 +1743,26 @@ func (o LTMClassificationCe) Policies() Links[LTMPolicy] {
 	return linksOf[LTMPolicy](o.node, "policies", "")
 }
 
+// LTMClassificationSignatureDefinitionProgressStatus is a word of the method ProgressStatus of [LTMClassificationSignatureDefinition]. A device of a later version
+// can give another word.
+type LTMClassificationSignatureDefinitionProgressStatus string
+
+// The words that the catalogue has.
+const (
+	LTMClassificationSignatureDefinitionProgressStatusNone    LTMClassificationSignatureDefinitionProgressStatus = "none"
+	LTMClassificationSignatureDefinitionProgressStatusSuccess LTMClassificationSignatureDefinitionProgressStatus = "success"
+	LTMClassificationSignatureDefinitionProgressStatusFailure LTMClassificationSignatureDefinitionProgressStatus = "failure"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMClassificationSignatureDefinitionProgressStatus) Known() bool {
+	switch word {
+	case LTMClassificationSignatureDefinitionProgressStatusNone, LTMClassificationSignatureDefinitionProgressStatusSuccess, LTMClassificationSignatureDefinitionProgressStatusFailure:
+		return true
+	}
+	return false
+}
+
 // LTMClassificationSignatureDefinition is an object of the kind ltm/classification/signature-definition.
 //
 // ltm/classification/signature-definition.
@@ -1809,8 +1829,8 @@ func (o LTMClassificationSignatureDefinition) TmPartition() (AuthPartition, erro
 }
 
 // ProgressStatus returns progress-status. progress-status. Default: none.
-func (o LTMClassificationSignatureDefinition) ProgressStatus() (string, error) {
-	return text(o.node, "progress-status")
+func (o LTMClassificationSignatureDefinition) ProgressStatus() (LTMClassificationSignatureDefinitionProgressStatus, error) {
+	return word[LTMClassificationSignatureDefinitionProgressStatus](o.node, "progress-status")
 }
 
 // LTMClassificationSignatureUpdateScheduleAutoUpdateInterval is a word of the method AutoUpdateInterval of [LTMClassificationSignatureUpdateSchedule]. A device of a later version
@@ -6426,8 +6446,10 @@ func (o LTMMessageRoutingMqttProfileRouter) PerPeerStats() (bool, error) {
 	return flag(o.node, "per-peer-stats")
 }
 
-// Route returns route. route.
-func (o LTMMessageRoutingMqttProfileRouter) Route() (string, error) { return text(o.node, "route") }
+// Route follows the links route. route.
+func (o LTMMessageRoutingMqttProfileRouter) Route() Links[LTMMessageRoutingMqttRoute] {
+	return linksOf[LTMMessageRoutingMqttRoute](o.node, "route", "")
+}
 
 // TrafficGroupLink returns the link of [LTMMessageRoutingMqttProfileRouter.TrafficGroup] with its state.
 func (o LTMMessageRoutingMqttProfileRouter) TrafficGroupLink() Link[CmTrafficGroup] {
@@ -14410,7 +14432,7 @@ const (
 	LTMPoolLoadBalancingModeDynamicRatioNode               LTMPoolLoadBalancingMode = "dynamic-ratio-node"
 	LTMPoolLoadBalancingModeFastestAppResponse             LTMPoolLoadBalancingMode = "fastest-app-response"
 	LTMPoolLoadBalancingModeFastestNode                    LTMPoolLoadBalancingMode = "fastest-node"
-	LTMPoolLoadBalancingModeLeastConnectionsMembers        LTMPoolLoadBalancingMode = "least-connections-members"
+	LTMPoolLoadBalancingModeLeastConnectionsMember         LTMPoolLoadBalancingMode = "least-connections-member"
 	LTMPoolLoadBalancingModeLeastConnectionsNode           LTMPoolLoadBalancingMode = "least-connections-node"
 	LTMPoolLoadBalancingModeLeastSessions                  LTMPoolLoadBalancingMode = "least-sessions"
 	LTMPoolLoadBalancingModeObservedMember                 LTMPoolLoadBalancingMode = "observed-member"
@@ -14430,7 +14452,7 @@ const (
 // Known is true for a word that the catalogue has.
 func (word LTMPoolLoadBalancingMode) Known() bool {
 	switch word {
-	case LTMPoolLoadBalancingModeDynamicRatioMember, LTMPoolLoadBalancingModeDynamicRatioNode, LTMPoolLoadBalancingModeFastestAppResponse, LTMPoolLoadBalancingModeFastestNode, LTMPoolLoadBalancingModeLeastConnectionsMembers, LTMPoolLoadBalancingModeLeastConnectionsNode, LTMPoolLoadBalancingModeLeastSessions, LTMPoolLoadBalancingModeObservedMember, LTMPoolLoadBalancingModeObservedNode, LTMPoolLoadBalancingModePredictiveMember, LTMPoolLoadBalancingModePredictiveNode, LTMPoolLoadBalancingModeRatioLeastConnectionsMember, LTMPoolLoadBalancingModeRatioLeastConnectionsNode, LTMPoolLoadBalancingModeRatioMember, LTMPoolLoadBalancingModeRatioNode, LTMPoolLoadBalancingModeRatioSession, LTMPoolLoadBalancingModeRoundRobin, LTMPoolLoadBalancingModeWeightedLeastConnectionsMember, LTMPoolLoadBalancingModeWeightedLeastConnectionsNode:
+	case LTMPoolLoadBalancingModeDynamicRatioMember, LTMPoolLoadBalancingModeDynamicRatioNode, LTMPoolLoadBalancingModeFastestAppResponse, LTMPoolLoadBalancingModeFastestNode, LTMPoolLoadBalancingModeLeastConnectionsMember, LTMPoolLoadBalancingModeLeastConnectionsNode, LTMPoolLoadBalancingModeLeastSessions, LTMPoolLoadBalancingModeObservedMember, LTMPoolLoadBalancingModeObservedNode, LTMPoolLoadBalancingModePredictiveMember, LTMPoolLoadBalancingModePredictiveNode, LTMPoolLoadBalancingModeRatioLeastConnectionsMember, LTMPoolLoadBalancingModeRatioLeastConnectionsNode, LTMPoolLoadBalancingModeRatioMember, LTMPoolLoadBalancingModeRatioNode, LTMPoolLoadBalancingModeRatioSession, LTMPoolLoadBalancingModeRoundRobin, LTMPoolLoadBalancingModeWeightedLeastConnectionsMember, LTMPoolLoadBalancingModeWeightedLeastConnectionsNode:
 		return true
 	}
 	return false
@@ -19052,6 +19074,25 @@ func (word LTMProfileFastl4PvaOffloadState) Known() bool {
 	return false
 }
 
+// LTMProfileFastl4TCPGenerateIsn is a word of the method TCPGenerateIsn of [LTMProfileFastl4]. A device of a later version
+// can give another word.
+type LTMProfileFastl4TCPGenerateIsn string
+
+// The words that the catalogue has.
+const (
+	LTMProfileFastl4TCPGenerateIsnEnabled  LTMProfileFastl4TCPGenerateIsn = "enabled"
+	LTMProfileFastl4TCPGenerateIsnDisabled LTMProfileFastl4TCPGenerateIsn = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileFastl4TCPGenerateIsn) Known() bool {
+	switch word {
+	case LTMProfileFastl4TCPGenerateIsnEnabled, LTMProfileFastl4TCPGenerateIsnDisabled:
+		return true
+	}
+	return false
+}
+
 // LTMProfileFastl4TCPTimestampMode is a word of the method TCPTimestampMode of [LTMProfileFastl4]. A device of a later version
 // can give another word.
 type LTMProfileFastl4TCPTimestampMode string
@@ -19324,8 +19365,8 @@ func (o LTMProfileFastl4) IPTTLV4() (int64, error) { return integer(o.node, "ip-
 func (o LTMProfileFastl4) IPTTLV6() (int64, error) { return integer(o.node, "ip-ttl-v6") }
 
 // KeepAliveInterval returns keep-alive-interval. keep-alive-interval. Default: 0.
-func (o LTMProfileFastl4) KeepAliveInterval() (string, error) {
-	return text(o.node, "keep-alive-interval")
+func (o LTMProfileFastl4) KeepAliveInterval() (Number, error) {
+	return number(o.node, "keep-alive-interval")
 }
 
 // LateBinding returns late-binding. late-binding. Default: disabled.
@@ -19445,7 +19486,9 @@ func (o LTMProfileFastl4) TCPCloseTimeout() (Number, error) {
 }
 
 // TCPGenerateIsn returns tcp-generate-isn. tcp-generate-isn.
-func (o LTMProfileFastl4) TCPGenerateIsn() (string, error) { return text(o.node, "tcp-generate-isn") }
+func (o LTMProfileFastl4) TCPGenerateIsn() (LTMProfileFastl4TCPGenerateIsn, error) {
+	return word[LTMProfileFastl4TCPGenerateIsn](o.node, "tcp-generate-isn")
+}
 
 // TCPHandshakeTimeout returns tcp-handshake-timeout. tcp-handshake-timeout. Default: 5.
 func (o LTMProfileFastl4) TCPHandshakeTimeout() (Number, error) {
@@ -19701,8 +19744,8 @@ func (e LTMProfileFastl4Edit) ClearIPTTLV6() LTMProfileFastl4Edit {
 }
 
 // SetKeepAliveInterval sets keep-alive-interval. keep-alive-interval. Default: 0.
-func (e LTMProfileFastl4Edit) SetKeepAliveInterval(value string) LTMProfileFastl4Edit {
-	e.set("keep-alive-interval", native.Text(value))
+func (e LTMProfileFastl4Edit) SetKeepAliveInterval(value Number) LTMProfileFastl4Edit {
+	e.number("keep-alive-interval", value)
 	return e
 }
 
@@ -20037,8 +20080,8 @@ func (e LTMProfileFastl4Edit) ClearTCPCloseTimeout() LTMProfileFastl4Edit {
 }
 
 // SetTCPGenerateIsn sets tcp-generate-isn. tcp-generate-isn.
-func (e LTMProfileFastl4Edit) SetTCPGenerateIsn(value string) LTMProfileFastl4Edit {
-	e.set("tcp-generate-isn", native.Text(value))
+func (e LTMProfileFastl4Edit) SetTCPGenerateIsn(value LTMProfileFastl4TCPGenerateIsn) LTMProfileFastl4Edit {
+	e.set("tcp-generate-isn", native.Text(string(value)))
 	return e
 }
 
@@ -26603,6 +26646,25 @@ func (o LTMProfileStatistics) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o LTMProfileStatistics) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// LTMProfileStreamChunking is a word of the method Chunking of [LTMProfileStream]. A device of a later version
+// can give another word.
+type LTMProfileStreamChunking string
+
+// The words that the catalogue has.
+const (
+	LTMProfileStreamChunkingEnabled  LTMProfileStreamChunking = "enabled"
+	LTMProfileStreamChunkingDisabled LTMProfileStreamChunking = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word LTMProfileStreamChunking) Known() bool {
+	switch word {
+	case LTMProfileStreamChunkingEnabled, LTMProfileStreamChunkingDisabled:
+		return true
+	}
+	return false
+}
+
 // LTMProfileStream is an object of the kind ltm/profile/stream.
 //
 // ltm/profile/stream.
@@ -26633,7 +26695,9 @@ func (o LTMProfileStream) AppService() (SysApplicationService, error) {
 func (o LTMProfileStream) ChunkSize() (int64, error) { return integer(o.node, "chunk-size") }
 
 // Chunking returns chunking. chunking. Default: disabled.
-func (o LTMProfileStream) Chunking() (string, error) { return text(o.node, "chunking") }
+func (o LTMProfileStream) Chunking() (LTMProfileStreamChunking, error) {
+	return word[LTMProfileStreamChunking](o.node, "chunking")
+}
 
 // DefaultsFromLink returns the link of [LTMProfileStream.DefaultsFrom] with its state.
 func (o LTMProfileStream) DefaultsFromLink() Link[LTMProfileStream] {
@@ -26701,8 +26765,8 @@ func (e LTMProfileStreamEdit) ClearChunkSize() LTMProfileStreamEdit {
 }
 
 // SetChunking sets chunking. chunking. Default: disabled.
-func (e LTMProfileStreamEdit) SetChunking(value string) LTMProfileStreamEdit {
-	e.set("chunking", native.Text(value))
+func (e LTMProfileStreamEdit) SetChunking(value LTMProfileStreamChunking) LTMProfileStreamEdit {
+	e.set("chunking", native.Text(string(value)))
 	return e
 }
 

@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
@@ -199,12 +200,28 @@ public final class RouteDomain extends TypedObject implements Named<RouteDomain>
     /**
      * ip-intelligence-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipIntelligencePolicy() {
-        return readText("ip-intelligence-policy");
+    public Optional<io.github.bitwisecook.bigip.model.security.IpIntelligencePolicy>
+            ipIntelligencePolicy() {
+        return ipIntelligencePolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ipIntelligencePolicy}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.IpIntelligencePolicy>>
+            ipIntelligencePolicyLink() {
+        return readLink(
+                "ip-intelligence-policy",
+                io.github.bitwisecook.bigip.model.security.IpIntelligencePolicy.class);
     }
 
     /**
@@ -382,8 +399,8 @@ public final class RouteDomain extends TypedObject implements Named<RouteDomain>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Links<TunnelsTunnel> vlans() {
-        return readLinks("vlans", null, TunnelsTunnel.class);
+    public Links<BigipObject> vlans() {
+        return readLinks("vlans", null, BigipObject.class);
     }
 
     /**

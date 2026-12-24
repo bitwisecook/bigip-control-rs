@@ -22,8 +22,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AdminPartitionsLinks
+
         # update-partition.
-        def update_partition: () -> String?
+        def update_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>cli/admin-partitions</tt>.
+      class AdminPartitionsLinks < ::BigIP::Model::ObjectLinks
+        def update_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # cli/alias/private.
@@ -108,13 +116,13 @@ module BigIP
         def description: () -> String?
 
         # idle-timeout. Default: <tt>0</tt>.
-        def idle_timeout: () -> String?
+        def idle_timeout: () -> (Integer | :disabled | String)?
 
         # scf-backup-number.
         def scf_backup_number: () -> Integer?
 
         # service.
-        def service: () -> String?
+        def service: () -> (:number | :name | String)?
       end
 
       # cli/history.
@@ -186,7 +194,7 @@ module BigIP
         def stat_units: () -> (:default | :exa | :gig | :kil | :meg | :peta | :raw | :tera | :yotta | :zetta | String)?
 
         # suppress-warnings. Default: <tt>none</tt>.
-        def suppress_warnings: () -> Array[String]?
+        def suppress_warnings: () -> Array[:all | :config_version | String]?
 
         # table-indent-width. Default: <tt>2</tt>.
         def table_indent_width: () -> Integer?

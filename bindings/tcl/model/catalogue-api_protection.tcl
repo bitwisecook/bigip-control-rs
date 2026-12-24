@@ -19,7 +19,7 @@
         default_server {default-server link 1 api-protection/server {} 0 {}}
         defaults_from {defaults-from link-or-word 1 api-protection/profile/apiprotection apiprotection 0 {}}
         description {description text 1 {} {} 0 {}}
-        dns_mode {dns-mode text 1 {} {} 0 {}}
+        dns_mode {dns-mode words 1 {} {ipv4-only ipv6-only ipv6-prefer} 1 {}}
         dns_resolver {dns-resolver link 1 net/dns-resolver {} 0 {}}
         last_generated_path_id {last-generated-path-id integer 1 {} {} 0 {}}
         max_concurrent_subsessions {max-concurrent-subsessions integer 1 {} {} 0 {}}

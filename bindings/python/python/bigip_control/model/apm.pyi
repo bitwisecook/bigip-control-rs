@@ -11,6 +11,7 @@ from bigip_control import Key
 from bigip_control.model import addresses
 from bigip_control.model import api_protection as _api_protection
 from bigip_control.model import auth as _auth
+from bigip_control.model import cm as _cm
 from bigip_control.model import ltm as _ltm
 from bigip_control.model import net as _net
 from bigip_control.model import sys as _sys
@@ -534,6 +535,9 @@ class AaaHttpConnectorRequestLinks(ObjectLinks):
     @property
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
+    @property
+    def transport(self) -> Link[AaaHttpConnectorTransport]:
+        """transport."""
 
 class AaaHttpConnectorRequest(Object):
     """apm/aaa/http-connector-request.
@@ -569,7 +573,7 @@ class AaaHttpConnectorRequest(Object):
     def secure_variables(self) -> tuple[str, ...] | None:
         """secure-variables."""
     @property
-    def transport(self) -> str | None:
+    def transport(self) -> AaaHttpConnectorTransport | None:
         """transport."""
     @property
     def url(self) -> str | None:
@@ -584,6 +588,12 @@ class AaaHttpConnectorTransportLinks(ObjectLinks):
     @property
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def ssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
+        """ssl-profile."""
 
 class AaaHttpConnectorTransport(Object):
     """apm/aaa/http-connector-transport.
@@ -598,13 +608,13 @@ class AaaHttpConnectorTransport(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def dns_resolver(self) -> str | None:
+    def dns_resolver(self) -> _net.DnsResolver | None:
         """dns-resolver."""
     @property
     def max_response_size(self) -> int | None:
         """max-response-size. Default: ``32768``."""
     @property
-    def ssl_profile(self) -> str | None:
+    def ssl_profile(self) -> _ltm.ProfileServerSsl | None:
         """ssl-profile."""
     @property
     def target_vs(self) -> str | None:
@@ -943,6 +953,18 @@ class AaaOauthProviderType(Word):
     MS_IDENTITY_PLATFORM2 = "ms-identity-platform2"
     OKTA = "okta"
 
+class AaaOauthProviderIgnoreExpiredCert(Word):
+    """The words of ``AaaOauthProvider.ignore_expired_cert``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class AaaOauthProviderUseAutoJwtConfig(Word):
+    """The words of ``AaaOauthProvider.use_auto_jwt_config``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
 class AaaOauthProviderLinks(ObjectLinks):
     """The state of each link of a ``apm/aaa/oauth-provider``."""
 
@@ -1002,7 +1024,7 @@ class AaaOauthProvider(Object):
     def discovery_interval(self) -> int | None:
         """discovery-interval. Default: ``0``."""
     @property
-    def ignore_expired_cert(self) -> str | None:
+    def ignore_expired_cert(self) -> AaaOauthProviderIgnoreExpiredCert | None:
         """ignore-expired-cert. Default: ``false``."""
     @property
     def introspect(self) -> str | None:
@@ -1029,7 +1051,7 @@ class AaaOauthProvider(Object):
     def trusted_ca_bundle(self) -> _sys.FileSslCert | None:
         """trusted-ca-bundle."""
     @property
-    def use_auto_jwt_config(self) -> str | None:
+    def use_auto_jwt_config(self) -> AaaOauthProviderUseAutoJwtConfig | None:
         """use-auto-jwt-config. Default: ``true``."""
     @property
     def userinfo_request_uri(self) -> str | None:
@@ -1407,7 +1429,7 @@ class AaaRadiusServiceType(Word):
     ADMINISTRATIVE = "administrative"
     NAS_PROMPT = "nas-prompt"
     AUTHENTICATE_ONLY = "authenticate-only"
-    CALLBACK_NAS_PROMIT = "callback-nas-promit"
+    CALLBACK_NAS_PROMPT = "callback-nas-prompt"
     CALL_CHECK = "call-check"
     CALLBACK_ADMINISTRATIVE = "callback-administrative"
 
@@ -2651,6 +2673,9 @@ class EpsecEpsecPackageLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
@@ -2679,7 +2704,7 @@ class EpsecEpsecPackage(Object):
     def created_by(self) -> str | None:
         """created-by."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
     def last_update_time(self) -> str | None:
@@ -3043,11 +3068,50 @@ class OauthJwkConfig(Object):
     def public_exponent(self) -> str | None:
         """public-exponent."""
     @property
+    def use_client_secret(self) -> bool | None:
+        """use-client-secret."""
+    @property
     def x_coordinate(self) -> str | None:
         """x-coordinate."""
     @property
     def y_coordinate(self) -> str | None:
         """y-coordinate."""
+
+class OauthJwtConfigAllowedSigningAlgorithms(Word):
+    """The words of ``OauthJwtConfig.allowed_signing_algorithms``."""
+
+    HS256 = "HS256"
+    HS384 = "HS384"
+    HS512 = "HS512"
+    RS256 = "RS256"
+    RS384 = "RS384"
+    RS512 = "RS512"
+    ES256 = "ES256"
+    ES384 = "ES384"
+
+class OauthJwtConfigAutoGenerated(Word):
+    """The words of ``OauthJwtConfig.auto_generated``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class OauthJwtConfigBlockedSigningAlgorithms(Word):
+    """The words of ``OauthJwtConfig.blocked_signing_algorithms``."""
+
+    HS256 = "HS256"
+    HS384 = "HS384"
+    HS512 = "HS512"
+    RS256 = "RS256"
+    RS384 = "RS384"
+    RS512 = "RS512"
+    ES256 = "ES256"
+    ES384 = "ES384"
+
+class OauthJwtConfigUseJwtProviderListSettings(Word):
+    """The words of ``OauthJwtConfig.use_jwt_provider_list_settings``."""
+
+    TRUE = "true"
+    FALSE = "false"
 
 class OauthJwtConfigLinks(ObjectLinks):
     """The state of each link of a ``apm/oauth/jwt-config``."""
@@ -3072,7 +3136,9 @@ class OauthJwtConfig(Object):
     def allowed_keys(self) -> Mapping[str, OauthJwtConfigAllowedKey]:
         """allowed-keys."""
     @property
-    def allowed_signing_algorithms(self) -> tuple[str, ...] | None:
+    def allowed_signing_algorithms(
+        self,
+    ) -> tuple[OauthJwtConfigAllowedSigningAlgorithms, ...] | None:
         """allowed-signing-algorithms."""
     @property
     def app_service(self) -> _sys.ApplicationService | None:
@@ -3081,13 +3147,15 @@ class OauthJwtConfig(Object):
     def audience(self) -> tuple[str, ...] | None:
         """audience."""
     @property
-    def auto_generated(self) -> str | None:
+    def auto_generated(self) -> OauthJwtConfigAutoGenerated | None:
         """auto-generated. Default: ``false``."""
     @property
     def blocked_keys(self) -> Mapping[str, OauthJwtConfigBlockedKey]:
         """blocked-keys."""
     @property
-    def blocked_signing_algorithms(self) -> tuple[str, ...] | None:
+    def blocked_signing_algorithms(
+        self,
+    ) -> tuple[OauthJwtConfigBlockedSigningAlgorithms, ...] | None:
         """blocked-signing-algorithms."""
     @property
     def issuer(self) -> str | None:
@@ -3099,7 +3167,9 @@ class OauthJwtConfig(Object):
     def jwt_config(self) -> str | None:
         """jwt-config."""
     @property
-    def use_jwt_provider_list_settings(self) -> str | None:
+    def use_jwt_provider_list_settings(
+        self,
+    ) -> OauthJwtConfigUseJwtProviderListSettings | None:
         """use-jwt-provider-list-settings. Default: ``true``."""
 
 class OauthJwtConfigAllowedKey(Object):
@@ -3304,6 +3374,9 @@ class OauthOauthClientApp(Object):
     def audience(self) -> tuple[str, ...] | None:
         """audience."""
     @property
+    def generate_jwt_refresh_token(self) -> bool | None:
+        """generate-jwt-refresh-token."""
+    @property
     def id_token_claims(self) -> Mapping[str, OauthOauthClientAppIdTokenClaim]:
         """id-token-claims."""
     @property
@@ -3474,6 +3547,13 @@ class OauthPurgedEntries(Object):
     def db_instance(self) -> str | None:
         """db-instance. The device sets it."""
 
+class OauthTokenDetailsGrantType(Word):
+    """The words of ``OauthTokenDetails.grant_type``."""
+
+    ROPC = "ropc"
+    IMPLICIT = "implicit"
+    AUTH_CODE = "auth-code"
+
 class OauthTokenDetails(Object):
     """apm/oauth/token-details.
 
@@ -3499,7 +3579,7 @@ class OauthTokenDetails(Object):
     def db_instance(self) -> str | None:
         """db-instance."""
     @property
-    def grant_type(self) -> str | None:
+    def grant_type(self) -> OauthTokenDetailsGrantType | None:
         """grant-type."""
     @property
     def offset(self) -> int | None:
@@ -4291,6 +4371,12 @@ class PolicyAgentAaaOauth(Object):
     def using_dynamic_server(self) -> str | None:
         """using-dynamic-server. Default: ``disabled``."""
 
+class PolicyAgentAaaOcspCertificateType(Word):
+    """The words of ``PolicyAgentAaaOcsp.certificate_type``."""
+
+    USER = "user"
+    MACHINE = "machine"
+
 class PolicyAgentAaaOcspLinks(ObjectLinks):
     """The state of each link of a ``apm/policy/agent/aaa-ocsp``."""
 
@@ -4317,7 +4403,7 @@ class PolicyAgentAaaOcsp(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def certificate_type(self) -> str | None:
+    def certificate_type(self) -> PolicyAgentAaaOcspCertificateType | None:
         """certificate-type. Default: ``user``."""
     @property
     def ocsp_responder(self) -> AaaOcsp | None:
@@ -8440,6 +8526,9 @@ class ProfileOauth(Object):
     def dynamic_client_secret_expires_in(self) -> int | None:
         """dynamic-client-secret-expires-in."""
     @property
+    def generate_jwt_refresh_token(self) -> bool | None:
+        """generate-jwt-refresh-token."""
+    @property
     def iat_client_apps(self) -> Mapping[str, ProfileOauthIatClientApp]:
         """iat-client-apps."""
     @property
@@ -8476,8 +8565,14 @@ class ProfileOauth(Object):
     def jwt_refresh_token_lifetime(self) -> int | None:
         """jwt-refresh-token-lifetime."""
     @property
+    def jwt_token(self) -> bool | None:
+        """jwt-token."""
+    @property
     def jwt_type(self) -> str | None:
         """jwt-type."""
+    @property
+    def opaque_token(self) -> bool | None:
+        """opaque-token."""
     @property
     def openid_cfg_url(self) -> str | None:
         """openid-cfg-url."""
@@ -8653,7 +8748,7 @@ class ProfileRemoteDesktop(Object):
     def defaults_from(self) -> ProfileRemoteDesktop | None:
         """defaults-from."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
@@ -9119,7 +9214,7 @@ class ResourceClientTrafficClassifier(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
     def tm_partition(self) -> _auth.Partition | None:
@@ -10679,7 +10774,7 @@ class SsoBasic(Object):
     def external_access_management(self) -> str | None:
         """external-access-management. Default: ``none``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
     def method(self) -> str | None:
@@ -11822,8 +11917,10 @@ __all__ = [
     "AaaOamLinks",
     "AaaOamTransportSecurityMode",
     "AaaOauthProvider",
+    "AaaOauthProviderIgnoreExpiredCert",
     "AaaOauthProviderLinks",
     "AaaOauthProviderType",
+    "AaaOauthProviderUseAutoJwtConfig",
     "AaaOauthRequest",
     "AaaOauthRequestLinks",
     "AaaOauthRequestMethod",
@@ -11924,8 +12021,12 @@ __all__ = [
     "OauthJwkConfigLinks",
     "OauthJwtConfig",
     "OauthJwtConfigAllowedKey",
+    "OauthJwtConfigAllowedSigningAlgorithms",
+    "OauthJwtConfigAutoGenerated",
     "OauthJwtConfigBlockedKey",
+    "OauthJwtConfigBlockedSigningAlgorithms",
     "OauthJwtConfigLinks",
+    "OauthJwtConfigUseJwtProviderListSettings",
     "OauthJwtProviderList",
     "OauthJwtProviderListLinks",
     "OauthJwtProviderListProvider",
@@ -11945,6 +12046,7 @@ __all__ = [
     "OauthOauthScopeLinks",
     "OauthPurgedEntries",
     "OauthTokenDetails",
+    "OauthTokenDetailsGrantType",
     "PolicyAccessPolicy",
     "PolicyAccessPolicyEdit",
     "PolicyAccessPolicyLinks",
@@ -11984,6 +12086,7 @@ __all__ = [
     "PolicyAgentAaaOauthLinks",
     "PolicyAgentAaaOauthType",
     "PolicyAgentAaaOcsp",
+    "PolicyAgentAaaOcspCertificateType",
     "PolicyAgentAaaOcspLinks",
     "PolicyAgentAaaRadius",
     "PolicyAgentAaaRadiusLinks",

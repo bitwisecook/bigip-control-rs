@@ -53,7 +53,7 @@ module BigIP
         def description: () -> String?
 
         # dns-mode.
-        def dns_mode: () -> String?
+        def dns_mode: () -> (:ipv4_only | :ipv6_only | :ipv6_prefer | String)?
 
         # dns-resolver.
         def dns_resolver: () -> (::BigIP::Model::Net::DnsResolver)?

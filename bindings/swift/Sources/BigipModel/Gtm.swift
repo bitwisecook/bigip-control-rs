@@ -3672,8 +3672,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: IgnoreDownResponse? {
+            get throws(BigipErrors.BigipError) { try _word("ignore-down-response") }
         }
 
         /// interval.
@@ -3709,6 +3709,36 @@ extension Gtm {
         /// up-interval.
         public var upInterval: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("up-interval") }
+        }
+
+        /// The words of `ignore-down-response`.
+        public enum IgnoreDownResponse: BigipModel.Word {
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -10367,6 +10397,8 @@ extension Gtm {
             case disabled
             /// `enabled`
             case enabled
+            /// `enabled-no-delete`
+            case enabledNoDelete
             /// A word that this version does not know.
             case unrecognised(Swift.String)
 
@@ -10374,6 +10406,7 @@ extension Gtm {
                 switch text {
                 case "disabled": self = .disabled
                 case "enabled": self = .enabled
+                case "enabled-no-delete": self = .enabledNoDelete
                 default: self = .unrecognised(text)
                 }
             }
@@ -10382,6 +10415,7 @@ extension Gtm {
                 switch self {
                 case .disabled: "disabled"
                 case .enabled: "enabled"
+                case .enabledNoDelete: "enabled-no-delete"
                 case .unrecognised(let text): text
                 }
             }

@@ -10,7 +10,7 @@
     Cli {refer {
     }}
     AdminPartitions {read {
-        update_partition {update-partition text 1 {} {} 0 {}}
+        update_partition {update-partition link 1 auth/partition {} 0 {}}
     }}
     AliasPrivate {read {
         tm_command {tm-command text 1 {} {} 0 {}}
@@ -30,9 +30,9 @@
     GlobalSettings {read {
         audit {audit switch 1 {} {enabled disabled} 1 {}}
         description {description text 1 {} {} 0 {}}
-        idle_timeout {idle-timeout text 1 {} {} 0 {}}
+        idle_timeout {idle-timeout integer-or-word 1 {} disabled 0 {}}
         scf_backup_number {scf-backup-number integer 1 {} {} 0 {}}
-        service {service text 1 {} {} 0 {}}
+        service {service words 1 {} {number name} 1 {}}
     }}
     History {refer {
     }}
@@ -52,7 +52,7 @@
         show_aliases {show-aliases switch 1 {} {enabled disabled} 1 {}}
         show_imported_versions {show-imported-versions text 1 {} disabled 0 {}}
         stat_units {stat-units words 1 {} {default exa gig kil meg peta raw tera yotta zetta} 1 {}}
-        suppress_warnings {suppress-warnings texts 1 {} {} 0 {}}
+        suppress_warnings {suppress-warnings texts 1 {} {all config-version} 0 {}}
         table_indent_width {table-indent-width integer 1 {} {} 0 {}}
         tcl_syntax_highlighting {tcl-syntax-highlighting switch 1 {} {enabled disabled} 1 {}}
         user {user text 1 {} {} 0 {}}

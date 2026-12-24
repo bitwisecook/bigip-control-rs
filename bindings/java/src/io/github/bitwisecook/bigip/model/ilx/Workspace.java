@@ -161,12 +161,23 @@ public final class Workspace extends TypedObject implements Named<Workspace> {
     /**
      * from-plugin.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fromPlugin() {
-        return readText("from-plugin");
+    public Optional<Plugin> fromPlugin() {
+        return fromPluginLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fromPlugin}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Plugin>> fromPluginLink() {
+        return readLink("from-plugin", Plugin.class);
     }
 
     /**
@@ -183,12 +194,23 @@ public final class Workspace extends TypedObject implements Named<Workspace> {
     /**
      * from-workspace.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fromWorkspace() {
-        return readText("from-workspace");
+    public Optional<Workspace> fromWorkspace() {
+        return fromWorkspaceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fromWorkspace}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Workspace>> fromWorkspaceLink() {
+        return readLink("from-workspace", Workspace.class);
     }
 
     /**

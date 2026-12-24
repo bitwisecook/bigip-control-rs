@@ -31,6 +31,13 @@ class ApiProtection(Object):
     Kind ``api-protection``. Access: refer.
     """
 
+class ProfileApiprotectionDnsMode(Word):
+    """The words of ``ProfileApiprotection.dns_mode``."""
+
+    IPV4_ONLY = "ipv4-only"
+    IPV6_ONLY = "ipv6-only"
+    IPV6_PREFER = "ipv6-prefer"
+
 class ProfileApiprotectionLinks(ObjectLinks):
     """The state of each link of a ``api-protection/profile/apiprotection``."""
 
@@ -93,7 +100,7 @@ class ProfileApiprotection(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def dns_mode(self) -> str | None:
+    def dns_mode(self) -> ProfileApiprotectionDnsMode | None:
         """dns-mode."""
     @property
     def dns_resolver(self) -> _net.DnsResolver | None:
@@ -381,6 +388,7 @@ __all__ = [
     "ApiProtection",
     "ProfileApiprotection",
     "ProfileApiprotectionBlackWhiteList",
+    "ProfileApiprotectionDnsMode",
     "ProfileApiprotectionLinks",
     "ProfileApiprotectionPath",
     "ProfileApiprotectionPathLinks",

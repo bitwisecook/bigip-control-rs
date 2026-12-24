@@ -2495,8 +2495,42 @@ extension Ltm {
         }
 
         /// progress-status. Default: `none`.
-        public var progressStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("progress-status") }
+        public var progressStatus: ProgressStatus? {
+            get throws(BigipErrors.BigipError) { try _word("progress-status") }
+        }
+
+        /// The words of `progress-status`.
+        public enum ProgressStatus: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `success`
+            case success
+            /// `failure`
+            case failure
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "success": self = .success
+                case "failure": self = .failure
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .success: "success"
+                case .failure: "failure"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -7650,8 +7684,8 @@ extension Ltm {
         }
 
         /// route.
-        public var route: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("route") }
+        public var route: BigipModel.Links<BigipModel.Ltm.MessageRoutingMqttRoute> {
+            get throws(BigipErrors.BigipError) { try _links("route") }
         }
 
         /// traffic-group.
@@ -18229,8 +18263,8 @@ extension Ltm {
             case fastestAppResponse
             /// `fastest-node`
             case fastestNode
-            /// `least-connections-members`
-            case leastConnectionsMembers
+            /// `least-connections-member`
+            case leastConnectionsMember
             /// `least-connections-node`
             case leastConnectionsNode
             /// `least-sessions`
@@ -18268,7 +18302,7 @@ extension Ltm {
                 case "dynamic-ratio-node": self = .dynamicRatioNode
                 case "fastest-app-response": self = .fastestAppResponse
                 case "fastest-node": self = .fastestNode
-                case "least-connections-members": self = .leastConnectionsMembers
+                case "least-connections-member": self = .leastConnectionsMember
                 case "least-connections-node": self = .leastConnectionsNode
                 case "least-sessions": self = .leastSessions
                 case "observed-member": self = .observedMember
@@ -18293,7 +18327,7 @@ extension Ltm {
                 case .dynamicRatioNode: "dynamic-ratio-node"
                 case .fastestAppResponse: "fastest-app-response"
                 case .fastestNode: "fastest-node"
-                case .leastConnectionsMembers: "least-connections-members"
+                case .leastConnectionsMember: "least-connections-member"
                 case .leastConnectionsNode: "least-connections-node"
                 case .leastSessions: "least-sessions"
                 case .observedMember: "observed-member"
@@ -22949,8 +22983,8 @@ extension Ltm {
         }
 
         /// keep-alive-interval. Default: `0`.
-        public var keepAliveInterval: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("keep-alive-interval") }
+        public var keepAliveInterval: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("keep-alive-interval") }
         }
 
         /// late-binding. Default: `disabled`.
@@ -23094,8 +23128,8 @@ extension Ltm {
         }
 
         /// tcp-generate-isn.
-        public var tcpGenerateIsn: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tcp-generate-isn") }
+        public var tcpGenerateIsn: TcpGenerateIsn? {
+            get throws(BigipErrors.BigipError) { try _word("tcp-generate-isn") }
         }
 
         /// tcp-handshake-timeout. Default: `5`.
@@ -23324,6 +23358,36 @@ extension Ltm {
                 switch self {
                 case .embryonic: "embryonic"
                 case .establish: "establish"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `tcp-generate-isn`.
+        public enum TcpGenerateIsn: BigipModel.Word {
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enabled: "enabled"
+                case .disabled: "disabled"
                 case .unrecognised(let text): text
                 }
             }
@@ -23744,7 +23808,7 @@ extension Ltm {
         }
 
         /// keep-alive-interval. Default: `0`.
-        public var keepAliveInterval: Swift.String? {
+        public var keepAliveInterval: BigipModel.NumberOrWord? {
             get { _get("keep-alive-interval") }
             nonmutating set { _set("keep-alive-interval", newValue) }
         }
@@ -23912,9 +23976,9 @@ extension Ltm {
         }
 
         /// tcp-generate-isn.
-        public var tcpGenerateIsn: Swift.String? {
+        public var tcpGenerateIsn: BigipModel.Ltm.ProfileFastl4.TcpGenerateIsn? {
             get { _get("tcp-generate-isn") }
-            nonmutating set { _set("tcp-generate-isn", newValue) }
+            nonmutating set { _set("tcp-generate-isn", newValue?.text) }
         }
 
         /// tcp-handshake-timeout. Default: `5`.
@@ -30876,8 +30940,8 @@ extension Ltm {
         }
 
         /// chunking. Default: `disabled`.
-        public var chunking: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("chunking") }
+        public var chunking: Chunking? {
+            get throws(BigipErrors.BigipError) { try _word("chunking") }
         }
 
         /// defaults-from.
@@ -30924,6 +30988,36 @@ extension Ltm {
         public var target: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("target") }
         }
+
+        /// The words of `chunking`.
+        public enum Chunking: BigipModel.Word {
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// The changes to one `ltm/profile/stream`. A property sets a field, and nil gives it its default.
@@ -30946,9 +31040,9 @@ extension Ltm {
         }
 
         /// chunking. Default: `disabled`.
-        public var chunking: Swift.String? {
+        public var chunking: BigipModel.Ltm.ProfileStream.Chunking? {
             get { _get("chunking") }
-            nonmutating set { _set("chunking", newValue) }
+            nonmutating set { _set("chunking", newValue?.text) }
         }
 
         /// defaults-from.

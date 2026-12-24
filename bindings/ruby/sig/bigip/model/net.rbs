@@ -25,12 +25,6 @@ module BigIP
         # Each link of the object, with its state.
         def links: () -> AddressListLinks
 
-        # address-lists.
-        def address_lists: () -> Array[String]?
-
-        # addresses.
-        def addresses: () -> Array[::BigIP::Address | String]?
-
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
@@ -39,9 +33,6 @@ module BigIP
 
         # fqdns.
         def fqdns: () -> Array[String]?
-
-        # geo.
-        def geo: () -> Array[String]?
       end
 
       # The state of each link of a <tt>net/address-list</tt>.
@@ -1124,6 +1115,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpsecIkeSaLinks
+
         # peer-ip.
         def peer_ip: () -> String?
 
@@ -1134,7 +1128,12 @@ module BigIP
         def route_domain: () -> Integer?
 
         # traffic-selector.
-        def traffic_selector: () -> String?
+        def traffic_selector: () -> (::BigIP::Model::Net::IpsecTrafficSelector)?
+      end
+
+      # The state of each link of a <tt>net/ipsec/ike-sa</tt>.
+      class IpsecIkeSaLinks < ::BigIP::Model::ObjectLinks
+        def traffic_selector: () -> ::BigIP::Model::Link[::BigIP::Model::Net::IpsecTrafficSelector]
       end
 
       # net/ipsec/ipsec-policy.
@@ -1212,6 +1211,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpsecIpsecSaLinks
+
         # dst-addr.
         def dst_addr: () -> String?
 
@@ -1225,7 +1227,12 @@ module BigIP
         def src_addr: () -> String?
 
         # traffic-selector.
-        def traffic_selector: () -> String?
+        def traffic_selector: () -> (::BigIP::Model::Net::IpsecTrafficSelector)?
+      end
+
+      # The state of each link of a <tt>net/ipsec/ipsec-sa</tt>.
+      class IpsecIpsecSaLinks < ::BigIP::Model::ObjectLinks
+        def traffic_selector: () -> ::BigIP::Model::Link[::BigIP::Model::Net::IpsecTrafficSelector]
       end
 
       # net/ipsec/manual-security-association.
@@ -1625,9 +1632,6 @@ module BigIP
 
         # description.
         def description: () -> String?
-
-        # port-lists.
-        def port_lists: () -> Array[String]?
       end
 
       # The state of each link of a <tt>net/port-list</tt>.
@@ -1702,13 +1706,14 @@ module BigIP
         def rate_percentage: () -> Integer?
 
         # shaping-policy.
-        def shaping_policy: () -> String?
+        def shaping_policy: () -> (::BigIP::Model::Net::RateShapingShapingPolicy)?
       end
 
       # The state of each link of a <tt>net/rate-shaping/class</tt>.
       class RateShapingClassLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def parent_value: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RateShapingClass]
+        def shaping_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RateShapingShapingPolicy]
       end
 
       # net/rate-shaping/color-policer.
@@ -1900,7 +1905,7 @@ module BigIP
         def gw: () -> ::BigIP::Address?
 
         # tm-interface.
-        def tm_interface: () -> String?
+        def tm_interface: () -> (::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup)?
 
         # mtu.
         def mtu: () -> Integer?
@@ -1915,14 +1920,16 @@ module BigIP
         def pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # interface.
-        def `interface`: () -> String?
+        def `interface`: () -> (::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup)?
       end
 
       # The state of each link of a <tt>net/route</tt>.
       class RouteLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_interface: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def `interface`: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
       end
 
       # net/route-domain.
@@ -1960,7 +1967,7 @@ module BigIP
         def id: () -> Integer?
 
         # ip-intelligence-policy.
-        def ip_intelligence_policy: () -> String?
+        def ip_intelligence_policy: () -> (::BigIP::Model::Security::IpIntelligencePolicy)?
 
         # parent.
         def parent_value: () -> (::BigIP::Model::Net::RouteDomain)?
@@ -1997,7 +2004,7 @@ module BigIP
         def undefined: () -> String?
 
         # vlans.
-        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel]
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan]
 
         # routing-protocol.
         def routing_protocol: () -> Array[String]?
@@ -2013,11 +2020,12 @@ module BigIP
         def flow_eviction_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::EvictionPolicy]
         def fw_enforced_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallPolicy]
         def fw_staged_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallPolicy]
+        def ip_intelligence_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::IpIntelligencePolicy]
         def parent_value: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def security_nat_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::NatPolicy]
         def service_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::ServicePolicy]
-        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan]]
       end
 
       # net/route-domain/fw-active.
@@ -2439,10 +2447,16 @@ module BigIP
 
       # net/routing/as-path/entries.
       #
-      # Kind <tt>net/routing/as-path/entries</tt>. Access: refer.
+      # Kind <tt>net/routing/as-path/entries</tt>. Access: read.
       class RoutingAsPathEntry < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # action.
+        def action: () -> String?
+
+        # regex.
+        def regex: () -> String?
       end
 
       # net/routing/bfd.
@@ -2890,13 +2904,13 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # bfd.
-        def bfd: () -> Array[String]?
+        def bfd: () -> Array[:event | :ipc_error | :ipc_event | :nsm | :packet | :session | :all | String]?
 
         # bgp.
-        def bgp: () -> Array[String]?
+        def bgp: () -> Array[:bfd | :dampening | :events | :filters | :fsm | :keepalives | :nht | :nsm | :updates_in | :updates_out | :updates | :all | String]?
 
         # nsm.
-        def nsm: () -> Array[String]?
+        def nsm: () -> Array[:events | :packet | :packet_send | :packet_recv | :packet_detail | :kernel | :ha | :ha_all | :bfd | :all | String]?
 
         # route-domain.
         def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
@@ -3186,7 +3200,7 @@ module BigIP
         ACCESS: String
 
         # defaults.
-        def defaults: () -> Array[String]?
+        def defaults: () -> Array[:all | String]?
       end
 
       # net/self/fw-active.
@@ -3552,13 +3566,14 @@ module BigIP
         def pool_name: () -> (::BigIP::Model::Ltm::Pool)?
 
         # virtual-name.
-        def virtual_name: () -> String?
+        def virtual_name: () -> (::BigIP::Model::Ltm::Virtual)?
       end
 
       # The state of each link of a <tt>net/sfc/sf</tt>.
       class SfcSfLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def pool_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def virtual_name: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
       end
 
       # net/stp.
@@ -3952,7 +3967,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # proto. Default: <tt>IPv4</tt>.
-        def proto: () -> String?
+        def proto: () -> (:ipv4 | :ipv6 | String)?
       end
 
       # The state of each link of a <tt>net/tunnels/ipip</tt>.

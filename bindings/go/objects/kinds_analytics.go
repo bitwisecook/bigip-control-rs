@@ -79,9 +79,14 @@ func (o AnalyticsAfmSweeperReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsAfmSweeperReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsAfmSweeperReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsAfmSweeperReport.SMTPConfigOverride] with its state.
+func (o AnalyticsAfmSweeperReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsAfmSweeperReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -219,9 +224,14 @@ func (o AnalyticsAfmSweeperScheduledReport) SMTPConfig() (SysSMTPServer, error) 
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsAfmSweeperScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsAfmSweeperScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsAfmSweeperScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsAPMAPIProtectionScheduledReport is an object of the kind analytics/apm-api-protection/scheduled-report.
@@ -254,9 +264,14 @@ func (o AnalyticsAPMAPIProtectionScheduledReport) AppService() (SysApplicationSe
 	return o.AppServiceLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsAPMAPIProtectionScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsAPMAPIProtectionScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsAPMAPIProtectionScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsAPMAPIProtectionScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
@@ -369,9 +384,14 @@ func (o AnalyticsApplicationSecurityAnomaliesReport) Range() (string, error) {
 	return text(o.node, "range")
 }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityAnomaliesReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityAnomaliesReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityAnomaliesReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -511,9 +531,14 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) SMTPConfig() (SysS
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsApplicationSecurityIncidentsReport is an object of the kind analytics/application-security-incidents/report.
@@ -596,9 +621,14 @@ func (o AnalyticsApplicationSecurityIncidentsReport) Range() (string, error) {
 	return text(o.node, "range")
 }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityIncidentsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityIncidentsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityIncidentsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityIncidentsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -686,9 +716,14 @@ func (o AnalyticsApplicationSecurityNetworkReport) Range() (string, error) {
 	return text(o.node, "range")
 }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityNetworkReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityNetworkReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityNetworkReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityNetworkReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -828,9 +863,14 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) SMTPConfig() (SysSMT
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsApplicationSecurityReport is an object of the kind analytics/application-security/report.
@@ -903,9 +943,14 @@ func (o AnalyticsApplicationSecurityReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsApplicationSecurityReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1043,9 +1088,14 @@ func (o AnalyticsApplicationSecurityScheduledReport) SMTPConfig() (SysSMTPServer
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsApplicationSecurityScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsApplicationSecurityScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsApplicationSecurityScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsASMBypassReport is an object of the kind analytics/asm-bypass/report.
@@ -1112,9 +1162,14 @@ func (o AnalyticsASMBypassReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsASMBypassReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMBypassReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMBypassReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMBypassReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMBypassReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1250,9 +1305,14 @@ func (o AnalyticsASMBypassScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsASMBypassScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsASMBypassScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMBypassScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMBypassScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsASMCPUReport is an object of the kind analytics/asm-cpu/report.
@@ -1319,9 +1379,14 @@ func (o AnalyticsASMCPUReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsASMCPUReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMCPUReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMCPUReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMCPUReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMCPUReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1455,9 +1520,14 @@ func (o AnalyticsASMCPUScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsASMCPUScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsASMCPUScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsASMEnforcedEntitiesReport is an object of the kind analytics/asm-enforced-entities/report.
@@ -1530,9 +1600,14 @@ func (o AnalyticsASMEnforcedEntitiesReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsASMEnforcedEntitiesReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMEnforcedEntitiesReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMEnforcedEntitiesReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMEnforcedEntitiesReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMEnforcedEntitiesReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1614,9 +1689,14 @@ func (o AnalyticsASMLearningSuggestionsReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsASMLearningSuggestionsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMLearningSuggestionsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMLearningSuggestionsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMLearningSuggestionsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMLearningSuggestionsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1688,9 +1768,14 @@ func (o AnalyticsASMMemoryReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsASMMemoryReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMMemoryReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMMemoryReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMMemoryReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMMemoryReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1826,9 +1911,14 @@ func (o AnalyticsASMMemoryScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsASMMemoryScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsASMMemoryScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMMemoryScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMMemoryScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsASMPolicyChangesReport is an object of the kind analytics/asm-policy-changes/report.
@@ -1899,9 +1989,14 @@ func (o AnalyticsASMPolicyChangesReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsASMPolicyChangesReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMPolicyChangesReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMPolicyChangesReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMPolicyChangesReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMPolicyChangesReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -1973,9 +2068,14 @@ func (o AnalyticsASMViolationReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsASMViolationReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMViolationReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMViolationReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMViolationReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMViolationReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2033,9 +2133,14 @@ func (o AnalyticsASMViolationScheduledReport) AppService() (SysApplicationServic
 	return o.AppServiceLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsASMViolationScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsASMViolationScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMViolationScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMViolationScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // FirstTime returns first-time. first-time.
@@ -2136,9 +2241,14 @@ func (o AnalyticsBotDefenseEventReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsBotDefenseEventReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsBotDefenseEventReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsBotDefenseEventReport.SMTPConfigOverride] with its state.
+func (o AnalyticsBotDefenseEventReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsBotDefenseEventReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2226,9 +2336,14 @@ func (o AnalyticsCPUReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsCPUReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsCPUReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsCPUReport.SMTPConfigOverride] with its state.
+func (o AnalyticsCPUReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsCPUReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2358,9 +2473,14 @@ func (o AnalyticsCPUScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsCPUScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsCPUScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsDeviceTrafficReport is an object of the kind analytics/device-traffic/report.
@@ -2423,9 +2543,14 @@ func (o AnalyticsDeviceTrafficScheduledReport) Ref() Ref[AnalyticsDeviceTrafficS
 	return Ref[AnalyticsDeviceTrafficScheduledReport]{o.NativeKey()}
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsDeviceTrafficScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsDeviceTrafficScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDeviceTrafficScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDeviceTrafficScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // FirstTime returns first-time. first-time.
@@ -2522,9 +2647,14 @@ func (o AnalyticsDiskInfoReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsDiskInfoReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDiskInfoReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDiskInfoReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDiskInfoReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDiskInfoReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2660,9 +2790,14 @@ func (o AnalyticsDiskInfoScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsDiskInfoScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsDiskInfoScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDiskInfoScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDiskInfoScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsDNSCacheResolverReport is an object of the kind analytics/dns-cache-resolver/report.
@@ -2729,9 +2864,14 @@ func (o AnalyticsDNSCacheResolverReport) OrderBy() (string, error) { return text
 // Range returns range. range.
 func (o AnalyticsDNSCacheResolverReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSCacheResolverReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSCacheResolverReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSCacheResolverReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSCacheResolverReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2795,9 +2935,14 @@ func (o AnalyticsDNSDosReport) OrderBy() (string, error) { return text(o.node, "
 // Range returns range. range.
 func (o AnalyticsDNSDosReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSDosReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSDosReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSDosReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSDosReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2861,9 +3006,14 @@ func (o AnalyticsDNSProfileReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsDNSProfileReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSProfileReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSProfileReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSProfileReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSProfileReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2929,9 +3079,14 @@ func (o AnalyticsDNSProtocolReport) OrderBy() (string, error) { return text(o.no
 // Range returns range. range.
 func (o AnalyticsDNSProtocolReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSProtocolReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSProtocolReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSProtocolReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSProtocolReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2979,9 +3134,14 @@ func (o AnalyticsDNSProtocolScheduledReport) Ref() Ref[AnalyticsDNSProtocolSched
 	return Ref[AnalyticsDNSProtocolScheduledReport]{o.NativeKey()}
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsDNSProtocolScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsDNSProtocolScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDNSProtocolScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDNSProtocolScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // FirstTime returns first-time. first-time.
@@ -3090,9 +3250,14 @@ func (o AnalyticsDNSReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsDNSReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -3222,9 +3387,14 @@ func (o AnalyticsDNSScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsDNSScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsDNSScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDNSScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDNSScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsDosL3Report is an object of the kind analytics/dos-l3/report.
@@ -3285,9 +3455,14 @@ func (o AnalyticsDosL3Report) OrderBy() (string, error) { return text(o.node, "o
 // Range returns range. range.
 func (o AnalyticsDosL3Report) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosL3Report) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosL3Report.SMTPConfigOverride] with its state.
+func (o AnalyticsDosL3Report) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosL3Report) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -3419,9 +3594,14 @@ func (o AnalyticsDosL3ScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsDosL3ScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsDosL3ScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDosL3ScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDosL3ScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsDosL7Report is an object of the kind analytics/dos-l7/report.
@@ -3488,9 +3668,14 @@ func (o AnalyticsDosL7Report) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsDosL7Report) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosL7Report) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosL7Report.SMTPConfigOverride] with its state.
+func (o AnalyticsDosL7Report) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosL7Report) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -3564,9 +3749,14 @@ func (o AnalyticsDosVisAttacksReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsDosVisAttacksReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosVisAttacksReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosVisAttacksReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDosVisAttacksReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosVisAttacksReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -3638,9 +3828,14 @@ func (o AnalyticsDosVisCommonReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsDosVisCommonReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosVisCommonReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosVisCommonReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDosVisCommonReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosVisCommonReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -3710,9 +3905,14 @@ func (o AnalyticsDosVisVipsReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsDosVisVipsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosVisVipsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosVisVipsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDosVisVipsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosVisVipsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -3776,9 +3976,14 @@ func (o AnalyticsFwNATScheduledReport) Ref() Ref[AnalyticsFwNATScheduledReport] 
 	return Ref[AnalyticsFwNATScheduledReport]{o.NativeKey()}
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsFwNATScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsFwNATScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsFwNATScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsFwNATScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // FirstTime returns first-time. first-time.
@@ -3964,9 +4169,14 @@ func (o AnalyticsGTMWideipReport) OrderBy() (string, error) { return text(o.node
 // Range returns range. range.
 func (o AnalyticsGTMWideipReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsGTMWideipReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsGTMWideipReport.SMTPConfigOverride] with its state.
+func (o AnalyticsGTMWideipReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsGTMWideipReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -4113,9 +4323,14 @@ func (o AnalyticsHTTPReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsHTTPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsHTTPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsHTTPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsHTTPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsHTTPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -4247,9 +4462,14 @@ func (o AnalyticsHTTPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsHTTPScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsHTTPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsHTTPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsHTTPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsIPIntelligenceReport is an object of the kind analytics/ip-intelligence/report.
@@ -4314,9 +4534,14 @@ func (o AnalyticsIPIntelligenceReport) OrderBy() (string, error) { return text(o
 // Range returns range. range.
 func (o AnalyticsIPIntelligenceReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsIPIntelligenceReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsIPIntelligenceReport.SMTPConfigOverride] with its state.
+func (o AnalyticsIPIntelligenceReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsIPIntelligenceReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -4454,9 +4679,14 @@ func (o AnalyticsIPIntelligenceScheduledReport) SMTPConfig() (SysSMTPServer, err
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsIPIntelligenceScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsIPIntelligenceScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsIPIntelligenceScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsIPLayerReport is an object of the kind analytics/ip-layer/report.
@@ -4517,9 +4747,14 @@ func (o AnalyticsIPLayerReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsIPLayerReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsIPLayerReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsIPLayerReport.SMTPConfigOverride] with its state.
+func (o AnalyticsIPLayerReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsIPLayerReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -4653,9 +4888,14 @@ func (o AnalyticsIPLayerScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsIPLayerScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsIPLayerScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsIPLayerScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsIPLayerScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsLSNPoolReport is an object of the kind analytics/lsn-pool/report.
@@ -4716,9 +4956,14 @@ func (o AnalyticsLSNPoolReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsLSNPoolReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsLSNPoolReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsLSNPoolReport.SMTPConfigOverride] with its state.
+func (o AnalyticsLSNPoolReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsLSNPoolReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -4852,9 +5097,14 @@ func (o AnalyticsLSNPoolScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsLSNPoolScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsLSNPoolScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsLSNPoolScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsLSNPoolScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsMemoryPerProcessReport is an object of the kind analytics/memory-per-process/report.
@@ -4939,9 +5189,14 @@ func (o AnalyticsMemoryReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsMemoryReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsMemoryReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsMemoryReport.SMTPConfigOverride] with its state.
+func (o AnalyticsMemoryReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsMemoryReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -5075,9 +5330,14 @@ func (o AnalyticsMemoryScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsMemoryScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsMemoryScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsMemoryScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsMemoryScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsNetworkReport is an object of the kind analytics/network/report.
@@ -5138,9 +5398,14 @@ func (o AnalyticsNetworkReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsNetworkReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsNetworkReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsNetworkReport.SMTPConfigOverride] with its state.
+func (o AnalyticsNetworkReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsNetworkReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -5274,9 +5539,14 @@ func (o AnalyticsNetworkScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsNetworkScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsNetworkScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsNetworkScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsNetworkScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsNetworkStaleRules is an object of the kind analytics/network/stale-rules.
@@ -5374,9 +5644,14 @@ func (o AnalyticsPEMReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsPEMReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsPEMReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsPEMReport.SMTPConfigOverride] with its state.
+func (o AnalyticsPEMReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsPEMReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -5506,9 +5781,14 @@ func (o AnalyticsPEMScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsPEMScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsPEMScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsPEMScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsPEMScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsPoolTrafficReport is an object of the kind analytics/pool-traffic/report.
@@ -5571,9 +5851,14 @@ func (o AnalyticsPoolTrafficReport) OrderBy() (string, error) { return text(o.no
 // Range returns range. range.
 func (o AnalyticsPoolTrafficReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsPoolTrafficReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsPoolTrafficReport.SMTPConfigOverride] with its state.
+func (o AnalyticsPoolTrafficReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsPoolTrafficReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -5711,9 +5996,14 @@ func (o AnalyticsPoolTrafficScheduledReport) SMTPConfig() (SysSMTPServer, error)
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsPoolTrafficScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsPoolTrafficScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsPoolTrafficScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsPredefinedReport is an object of the kind analytics/predefined-report.
@@ -5869,9 +6159,14 @@ func (o AnalyticsProcCPUReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsProcCPUReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsProcCPUReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsProcCPUReport.SMTPConfigOverride] with its state.
+func (o AnalyticsProcCPUReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsProcCPUReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -6005,9 +6300,14 @@ func (o AnalyticsProcCPUScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsProcCPUScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsProcCPUScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsProcCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsProcCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsProtocolInspectionReport is an object of the kind analytics/protocol-inspection/report.
@@ -6098,9 +6398,14 @@ func (o AnalyticsProtocolSecurityHTTPReport) OrderBy() (string, error) {
 // Range returns range. range.
 func (o AnalyticsProtocolSecurityHTTPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsProtocolSecurityHTTPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsProtocolSecurityHTTPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsProtocolSecurityHTTPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsProtocolSecurityHTTPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -6238,9 +6543,14 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) SMTPConfig() (SysSMTPServe
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsProtocolSecurityReport is an object of the kind analytics/protocol-security/report.
@@ -6311,9 +6621,14 @@ func (o AnalyticsProtocolSecurityReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsProtocolSecurityReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsProtocolSecurityReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsProtocolSecurityReport.SMTPConfigOverride] with its state.
+func (o AnalyticsProtocolSecurityReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsProtocolSecurityReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -6451,9 +6766,14 @@ func (o AnalyticsProtocolSecurityScheduledReport) SMTPConfig() (SysSMTPServer, e
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsProtocolSecurityScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsProtocolSecurityScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsProtocolSecurityScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsReport is an object of the kind analytics/report.
@@ -6514,9 +6834,14 @@ func (o AnalyticsReport) OrderBy() ([]string, error) { return list(o.node, "orde
 // Range returns range. range.
 func (o AnalyticsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -6580,9 +6905,14 @@ func (o AnalyticsSIPDosReport) OrderBy() (string, error) { return text(o.node, "
 // Range returns range. range.
 func (o AnalyticsSIPDosReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSIPDosReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSIPDosReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSIPDosReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSIPDosReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -6716,9 +7046,14 @@ func (o AnalyticsSIPDosScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsSIPDosScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsSIPDosScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSIPDosScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSIPDosScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsSIPReport is an object of the kind analytics/sip/report.
@@ -6779,9 +7114,14 @@ func (o AnalyticsSIPReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsSIPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSIPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSIPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSIPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSIPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -6911,9 +7251,14 @@ func (o AnalyticsSIPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsSIPScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsSIPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSIPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSIPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsSSLOrchestratorServiceVirtualReport is an object of the kind analytics/ssl-orchestrator-service-virtual/report.
@@ -6978,9 +7323,14 @@ func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) Ref() Ref[Analyti
 	return Ref[AnalyticsSSLOrchestratorServiceVirtualScheduledReport]{o.NativeKey()}
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // FirstTime returns first-time. first-time.
@@ -7075,9 +7425,14 @@ func (o AnalyticsSSLOrchestratorReport) OrderBy() (string, error) { return text(
 // Range returns range. range.
 func (o AnalyticsSSLOrchestratorReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSSLOrchestratorReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSSLOrchestratorReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSSLOrchestratorReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSSLOrchestratorReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -7215,9 +7570,14 @@ func (o AnalyticsSSLOrchestratorScheduledReport) SMTPConfig() (SysSMTPServer, er
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsSSLOrchestratorScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSSLOrchestratorScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsSwgBlockedReport is an object of the kind analytics/swg-blocked/report.
@@ -7284,9 +7644,14 @@ func (o AnalyticsSwgBlockedReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsSwgBlockedReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSwgBlockedReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSwgBlockedReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSwgBlockedReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSwgBlockedReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -7424,9 +7789,14 @@ func (o AnalyticsSwgBlockedScheduledReport) SMTPConfig() (SysSMTPServer, error) 
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsSwgBlockedScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsSwgBlockedScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSwgBlockedScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsSwgReport is an object of the kind analytics/swg/report.
@@ -7493,9 +7863,14 @@ func (o AnalyticsSwgReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsSwgReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSwgReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSwgReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSwgReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSwgReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -7625,9 +8000,14 @@ func (o AnalyticsSwgScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsSwgScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsSwgScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSwgScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSwgScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsSystemMonitorReport is an object of the kind analytics/system-monitor/report.
@@ -7698,9 +8078,14 @@ func (o AnalyticsSystemMonitorReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsSystemMonitorReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSystemMonitorReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSystemMonitorReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSystemMonitorReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSystemMonitorReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -7766,9 +8151,14 @@ func (o AnalyticsTCPAnalyticsReport) OrderBy() (string, error) { return text(o.n
 // Range returns range. range.
 func (o AnalyticsTCPAnalyticsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTCPAnalyticsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTCPAnalyticsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTCPAnalyticsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTCPAnalyticsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -7906,9 +8296,14 @@ func (o AnalyticsTCPAnalyticsScheduledReport) SMTPConfig() (SysSMTPServer, error
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsTCPAnalyticsScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsTCPAnalyticsScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsTCPReport is an object of the kind analytics/tcp/report.
@@ -7975,9 +8370,14 @@ func (o AnalyticsTCPReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsTCPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTCPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTCPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTCPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTCPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -8107,9 +8507,14 @@ func (o AnalyticsTCPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsTCPScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsTCPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsTCPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsTCPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsTMMDNSZoneReport is an object of the kind analytics/tmm-dns-zone/report.
@@ -8170,9 +8575,14 @@ func (o AnalyticsTMMDNSZoneReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsTMMDNSZoneReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTMMDNSZoneReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -8248,9 +8658,14 @@ func (o AnalyticsTrafficClassificationReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsTrafficClassificationReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTrafficClassificationReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTrafficClassificationReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTrafficClassificationReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTrafficClassificationReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -8390,9 +8805,14 @@ func (o AnalyticsTrafficClassificationScheduledReport) SMTPConfig() (SysSMTPServ
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsTrafficClassificationScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsTrafficClassificationScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsTrafficClassificationScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsUDPReport is an object of the kind analytics/udp/report.
@@ -8453,9 +8873,14 @@ func (o AnalyticsUDPReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsUDPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsUDPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsUDPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsUDPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsUDPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -8585,9 +9010,14 @@ func (o AnalyticsUDPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsUDPScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsUDPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsUDPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsUDPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsURIType is an object of the kind analytics/uri-type.
@@ -8679,9 +9109,14 @@ func (o AnalyticsVcmpReport) OrderBy() (string, error) { return text(o.node, "or
 // Range returns range. range.
 func (o AnalyticsVcmpReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsVcmpReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsVcmpReport.SMTPConfigOverride] with its state.
+func (o AnalyticsVcmpReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsVcmpReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -8813,9 +9248,14 @@ func (o AnalyticsVcmpScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsVcmpScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsVcmpScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsVcmpScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsVcmpScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsVirtualReport is an object of the kind analytics/virtual/report.
@@ -8882,9 +9322,14 @@ func (o AnalyticsVirtualReport) OrderBy() ([]string, error) {
 // Range returns range. range.
 func (o AnalyticsVirtualReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsVirtualReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsVirtualReport.SMTPConfigOverride] with its state.
+func (o AnalyticsVirtualReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsVirtualReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -9018,7 +9463,12 @@ func (o AnalyticsVirtualScheduledReport) SMTPConfig() (SysSMTPServer, error) {
 	return o.SMTPConfigLink().Get()
 }
 
-// DeviceGroup returns device-group. device-group.
-func (o AnalyticsVirtualScheduledReport) DeviceGroup() (string, error) {
-	return text(o.node, "device-group")
+// DeviceGroupLink returns the link of [AnalyticsVirtualScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsVirtualScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsVirtualScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }

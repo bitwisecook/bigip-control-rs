@@ -835,6 +835,9 @@ class HttpclassAsmLinks(ObjectLinks):
     """The state of each link of a ``asm/httpclass-asm``."""
 
     @property
+    def active_policy_name(self) -> Link[Policy]:
+        """active-policy-name."""
+    @property
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
@@ -851,7 +854,7 @@ class HttpclassAsm(Object):
     def links(self) -> HttpclassAsmLinks:
         """Each link of the object with its state."""
     @property
-    def active_policy_name(self) -> str | None:
+    def active_policy_name(self) -> Policy | None:
         """active-policy-name."""
     @property
     def app_service(self) -> _sys.ApplicationService | None:

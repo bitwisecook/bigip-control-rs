@@ -136,8 +136,8 @@ public final class TunnelsIpip extends TypedObject implements Named<TunnelsIpip>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proto() {
-        return readText("proto");
+    public Optional<Proto> proto() {
+        return readWord("proto", Proto.values());
     }
 
     /** The words of <code>ds-lite</code>. */
@@ -151,6 +151,27 @@ public final class TunnelsIpip extends TypedObject implements Named<TunnelsIpip>
         private final String text;
 
         DsLite(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>proto</code>. */
+    public enum Proto implements Word {
+        /** <code>IPv4</code>. */
+        IPV4("IPv4"),
+        /** <code>IPv6</code>. */
+        IPV6("IPv6"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Proto(String text) {
             this.text = text;
         }
 

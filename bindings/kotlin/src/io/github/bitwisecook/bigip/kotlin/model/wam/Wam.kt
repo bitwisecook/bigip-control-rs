@@ -122,8 +122,12 @@ val Application.perfMonitorDataRetentionPeriod: Long?
     get() = perfMonitorDataRetentionPeriod().orNull()
 
 /** policy. */
-val Application.policy: String?
+val Application.policy: Policy?
     get() = policy().orElse(null)
+
+/** The link of [policy], with the name of its target. It does not follow the link. */
+val Application.policyLink: Link<Policy>?
+    get() = policyLink().orElse(null)
 
 /** predefined. Default: `no`. */
 val Application.predefined: String?
@@ -150,8 +154,12 @@ val Application.roiReportNextTime: String?
     get() = roiReportNextTime().orElse(null)
 
 /** roi-report-smtp-config. */
-val Application.roiReportSmtpConfig: String?
+val Application.roiReportSmtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = roiReportSmtpConfig().orElse(null)
+
+/** The link of [roiReportSmtpConfig], with the name of its target. It does not follow the link. */
+val Application.roiReportSmtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = roiReportSmtpConfigLink().orElse(null)
 
 /** send-metadata. Default: `always`. */
 val Application.sendMetadata: Application.SendMetadata?
@@ -226,8 +234,12 @@ val Policy.code: Long?
     get() = code().orNull()
 
 /** copy-from. */
-val Policy.copyFrom: String?
+val Policy.copyFrom: Policy?
     get() = copyFrom().orElse(null)
+
+/** The link of [copyFrom], with the name of its target. It does not follow the link. */
+val Policy.copyFromLink: Link<Policy>?
+    get() = copyFromLink().orElse(null)
 
 /** description. */
 val Policy.description: String?

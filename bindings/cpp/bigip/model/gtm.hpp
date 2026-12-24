@@ -1848,6 +1848,17 @@ class MonitorNntp : public ::bigip::model::Typed<MonitorNntp> {
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
+/** The words of `ignore-down-response` of `gtm/monitor/none`. A field gives them as a bigip::model::Word. */
+enum class MonitorNoneIgnoreDownResponse {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(MonitorNoneIgnoreDownResponse) noexcept {
+    return {{"enabled", "disabled"}};
+}
+
 /**
  * gtm/monitor/none.
  *
@@ -1873,7 +1884,9 @@ class MonitorNone : public ::bigip::model::Typed<MonitorNone> {
     /** destination. */
     ::std::optional<::std::string> destination() const { return text_("destination"); }
     /** ignore-down-response. */
-    ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
+    ::std::optional<::bigip::model::Word<MonitorNoneIgnoreDownResponse>> ignore_down_response() const {
+        return word_<MonitorNoneIgnoreDownResponse>("ignore-down-response");
+    }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** tm-partition. */
@@ -4776,13 +4789,14 @@ constexpr ::std::array<::std::string_view, 4> catalogue_words(ServerProberPrefer
 
 /** The words of `virtual-server-discovery` of `gtm/server`. A field gives them as a bigip::model::Word. */
 enum class ServerVirtualServerDiscovery {
-    disabled,    /**< `disabled` */
-    enabled,     /**< `enabled` */
-    unrecognised /**< A word that this version does not know. */
+    disabled,          /**< `disabled` */
+    enabled,           /**< `enabled` */
+    enabled_no_delete, /**< `enabled-no-delete` */
+    unrecognised       /**< A word that this version does not know. */
 };
 /** The words of the BIG-IP, in the order of the enum. */
-constexpr ::std::array<::std::string_view, 2> catalogue_words(ServerVirtualServerDiscovery) noexcept {
-    return {{"disabled", "enabled"}};
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ServerVirtualServerDiscovery) noexcept {
+    return {{"disabled", "enabled", "enabled-no-delete"}};
 }
 
 /**

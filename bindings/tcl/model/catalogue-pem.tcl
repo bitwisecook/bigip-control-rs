@@ -15,7 +15,7 @@
         endpoint_type {endpoint-type text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         pool {pool link 1 ltm/pool {} 0 {}}
-        snat_pool {snat-pool text 1 {} {} 0 {}}
+        snat_pool {snat-pool link 1 ltm/snatpool {} 0 {}}
         source_port {source-port words 1 {} {change preserve preserve-strict} 1 {}}
         translate_address {translate-address switch 1 {} {enabled disabled} 1 {}}
         translate_service {translate-service switch 1 {} {enabled disabled} 1 {}}
@@ -32,7 +32,8 @@
         report_on_interim {report-on-interim switch 1 {} {enabled disabled} 1 {}}
         report_on_start {report-on-start switch 1 {} {enabled disabled} 1 {}}
     }}
-    GlobalSettingsHslReport {refer {
+    GlobalSettingsHslReport {read {
+        format_version {format-version text 1 {} {} 0 {}}
     }}
     GlobalSettingsInsertContent {read {
         max_duration {max-duration integer 1 {} {} 0 {}}
@@ -53,7 +54,7 @@
     }}
     GlobalSettingsSubscriberActivityLog {read {
         tm_name {tm-name text 1 {} {} 0 {}}
-        publisher {publisher text 1 {} {} 0 {}}
+        publisher {publisher link 1 sys/log-config/publisher {} 0 {}}
         static_subscriber_ids {static-subscriber-ids links 1 pem/subscriber {} 0 {}}
     }}
     InterceptionEndpoint {read {
@@ -72,8 +73,8 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        profile_spm {profile-spm text 1 {} {} 0 {}}
-        profile_subscriber_mgmt {profile-subscriber-mgmt text 1 {} {} 0 {}}
+        profile_spm {profile-spm link 1 pem/profile/spm {} 0 {}}
+        profile_subscriber_mgmt {profile-subscriber-mgmt link 1 pem/profile/subscriber-mgmt {} 0 {}}
         virtual_servers {virtual-servers links 1 gtm/listener {} 0 {}}
     }}
     Policy {read {
@@ -126,7 +127,7 @@
         origin_host {origin-host text 1 {} {} 0 {}}
         origin_realm {origin-realm text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        pem_protocol_profile_gx {pem-protocol-profile-gx text 1 {} {} 0 {}}
+        pem_protocol_profile_gx {pem-protocol-profile-gx link 1 pem/protocol/profile/gx {} 0 {}}
         pem_protocol_profile_gy {pem-protocol-profile-gy text 1 {} {} 0 {}}
         product_name {product-name text 1 {} {} 0 {}}
         supported_apps {supported-apps words 1 {} {Gx Gy Sd} 1 {}}
@@ -149,7 +150,7 @@
         defaults_from {defaults-from link 1 pem/profile/spm {} 0 {}}
         description {description text 1 {} {} 0 {}}
         fast_pem {fast-pem text 1 {} {enable disable} 0 {}}
-        fast_vs_name {fast-vs-name text 1 {} {} 0 {}}
+        fast_vs_name {fast-vs-name link 1 ltm/virtual {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         global_policies_high_precedence {global-policies-high-precedence links 1 pem/policy {} 0 {}}
         global_policies_low_precedence {global-policies-low-precedence links 1 pem/policy {} 0 {}}

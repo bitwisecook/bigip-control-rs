@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.LinkOrWord;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -194,8 +195,8 @@ public final class ProfileApiprotection extends TypedObject implements Named<Pro
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsMode() {
-        return readText("dns-mode");
+    public Optional<DnsMode> dnsMode() {
+        return readWord("dns-mode", DnsMode.values());
     }
 
     /**
@@ -354,5 +355,28 @@ public final class ProfileApiprotection extends TypedObject implements Named<Pro
      */
     public Optional<Boolean> usePool() {
         return readFlag("use-pool");
+    }
+
+    /** The words of <code>dns-mode</code>. */
+    public enum DnsMode implements Word {
+        /** <code>ipv4-only</code>. */
+        IPV4_ONLY("ipv4-only"),
+        /** <code>ipv6-only</code>. */
+        IPV6_ONLY("ipv6-only"),
+        /** <code>ipv6-prefer</code>. */
+        IPV6_PREFER("ipv6-prefer"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DnsMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

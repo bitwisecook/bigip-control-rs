@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
@@ -69,8 +70,9 @@ public final class CryptoCert extends TypedObject implements Named<CryptoCert> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> certValidationOptions() {
-        return readList("cert-validation-options", text -> text);
+    public Optional<List<ValueOrText<CertValidationOptions>>> certValidationOptions() {
+        return readList(
+                "cert-validation-options", text -> openWord(text, CertValidationOptions.values()));
     }
 
     /**
@@ -269,6 +271,24 @@ public final class CryptoCert extends TypedObject implements Named<CryptoCert> {
      */
     public Optional<String> fingerprint() {
         return readText("fingerprint");
+    }
+
+    /** The words of <code>cert-validation-options</code>. */
+    public enum CertValidationOptions implements Word {
+        /** <code>ocsp</code>. */
+        OCSP("ocsp"),
+        ;
+
+        private final String text;
+
+        CertValidationOptions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
     /** The words of <code>consumer</code>. */

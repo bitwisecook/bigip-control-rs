@@ -51,6 +51,9 @@ class ForwardingEndpointLinks(ObjectLinks):
     @property
     def pool(self) -> Link[_ltm.Pool]:
         """pool."""
+    @property
+    def snat_pool(self) -> Link[_ltm.Snatpool]:
+        """snat-pool."""
 
 class ForwardingEndpoint(Object):
     """pem/forwarding-endpoint.
@@ -77,7 +80,7 @@ class ForwardingEndpoint(Object):
     def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
-    def snat_pool(self) -> str | None:
+    def snat_pool(self) -> _ltm.Snatpool | None:
         """snat-pool."""
     @property
     def source_port(self) -> ForwardingEndpointSourcePort | None:
@@ -131,8 +134,12 @@ class GlobalSettingsHslFlow(Object):
 class GlobalSettingsHslReport(Object):
     """pem/global-settings/hsl-report.
 
-    Kind ``pem/global-settings/hsl-report``. Access: refer.
+    Kind ``pem/global-settings/hsl-report``. Access: read.
     """
+
+    @property
+    def format_version(self) -> str | None:
+        """format-version."""
 
 class GlobalSettingsInsertContent(Object):
     """pem/global-settings/insert-content.
@@ -193,6 +200,9 @@ class GlobalSettingsSubscriberActivityLogLinks(ObjectLinks):
     """The state of each link of a ``pem/global-settings/subscriber-activity-log``."""
 
     @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
+    @property
     def static_subscriber_ids(self) -> tuple[Link[Subscriber], ...]:
         """static-subscriber-ids."""
 
@@ -209,7 +219,7 @@ class GlobalSettingsSubscriberActivityLog(Object):
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def publisher(self) -> str | None:
+    def publisher(self) -> _sys.LogConfigPublisher | None:
         """publisher."""
     @property
     def static_subscriber_ids(self) -> Links[Subscriber]:
@@ -296,6 +306,12 @@ class ListenerLinks(ObjectLinks):
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
     @property
+    def profile_spm(self) -> Link[ProfileSpm]:
+        """profile-spm."""
+    @property
+    def profile_subscriber_mgmt(self) -> Link[ProfileSubscriberMgmt]:
+        """profile-subscriber-mgmt."""
+    @property
     def virtual_servers(self) -> tuple[Link[_gtm.Listener], ...]:
         """virtual-servers."""
 
@@ -318,10 +334,10 @@ class Listener(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def profile_spm(self) -> str | None:
+    def profile_spm(self) -> ProfileSpm | None:
         """profile-spm."""
     @property
-    def profile_subscriber_mgmt(self) -> str | None:
+    def profile_subscriber_mgmt(self) -> ProfileSubscriberMgmt | None:
         """profile-subscriber-mgmt."""
     @property
     def virtual_servers(self) -> Links[_gtm.Listener]:
@@ -524,6 +540,9 @@ class ProfileDiameterEndpointLinks(ObjectLinks):
     @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def pem_protocol_profile_gx(self) -> Link[ProtocolProfileGx]:
+        """pem-protocol-profile-gx."""
 
 class ProfileDiameterEndpoint(Object):
     """pem/profile/diameter-endpoint.
@@ -559,7 +578,7 @@ class ProfileDiameterEndpoint(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pem_protocol_profile_gx(self) -> str | None:
+    def pem_protocol_profile_gx(self) -> ProtocolProfileGx | None:
         """pem-protocol-profile-gx."""
     @property
     def pem_protocol_profile_gy(self) -> str | None:
@@ -637,6 +656,9 @@ class ProfileSpmLinks(ObjectLinks):
     def defaults_from(self) -> Link[ProfileSpm]:
         """defaults-from."""
     @property
+    def fast_vs_name(self) -> Link[_ltm.Virtual]:
+        """fast-vs-name."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
     @property
@@ -671,7 +693,7 @@ class ProfileSpm(Object):
     def fast_pem(self) -> str | None:
         """fast-pem. Default: ``enabled``."""
     @property
-    def fast_vs_name(self) -> str | None:
+    def fast_vs_name(self) -> _ltm.Virtual | None:
         """fast-vs-name."""
     @property
     def tm_partition(self) -> _auth.Partition | None:

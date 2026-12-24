@@ -22,7 +22,7 @@
         disabled {disabled flag 1 {} {} 0 {}}
         disk_space {disk-space integer 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
-        from_workspace {from-workspace text 1 {} {} 0 {}}
+        from_workspace {from-workspace link 1 ilx/workspace {} 0 {}}
         log_publisher {log-publisher link 1 sys/log-config/publisher {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         plugin_id {plugin-id integer 1 {} {} 0 {}}
@@ -60,9 +60,9 @@
         extension {extension text 1 {} {} 0 {}}
         file {file text 1 {} {} 0 {}}
         from_archive {from-archive text 1 {} {} 0 {}}
-        from_plugin {from-plugin text 1 {} {} 0 {}}
+        from_plugin {from-plugin link 1 ilx/plugin {} 0 {}}
         from_uri {from-uri text 1 {} {} 0 {}}
-        from_workspace {from-workspace text 1 {} {} 0 {}}
+        from_workspace {from-workspace link 1 ilx/workspace {} 0 {}}
         node_version {node-version text 1 {} {} 0 {}}
         rule {rule text 1 {} {} 0 {}}
     }}

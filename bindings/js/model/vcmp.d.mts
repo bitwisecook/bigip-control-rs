@@ -89,7 +89,9 @@ export class Guest extends $kinds.KindObject<
    */
   get symUnitKey(): never;
   /** traffic-profile. */
-  get trafficProfile(): string | null;
+  get trafficProfile(): TrafficProfile | null;
+  /** The full path that `trafficProfile` gives, also if the load did not read the object. */
+  get trafficProfileName(): string | null;
   /** virtual-disk. */
   get virtualDisk(): string | null;
   /** vlans. */

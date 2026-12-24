@@ -1041,7 +1041,9 @@ class HttpclassAsm : public ::bigip::model::Typed<HttpclassAsm> {
     HttpclassAsm(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<HttpclassAsm>(::std::move(view), observation) {}
     /** active-policy-name. */
-    ::std::optional<::std::string> active_policy_name() const { return text_("active-policy-name"); }
+    ::bigip::model::Link<::bigip::model::asm_::Policy> active_policy_name() const {
+        return link_<::bigip::model::asm_::Policy>("active-policy-name");
+    }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
         return link_<::bigip::model::sys::ApplicationService>("app-service");

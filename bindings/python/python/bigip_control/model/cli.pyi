@@ -29,6 +29,13 @@ class Cli(Object):
     Kind ``cli``. Access: refer.
     """
 
+class AdminPartitionsLinks(ObjectLinks):
+    """The state of each link of a ``cli/admin-partitions``."""
+
+    @property
+    def update_partition(self) -> Link[_auth.Partition]:
+        """update-partition."""
+
 class AdminPartitions(Object):
     """cli/admin-partitions.
 
@@ -36,7 +43,10 @@ class AdminPartitions(Object):
     """
 
     @property
-    def update_partition(self) -> str | None:
+    def links(self) -> AdminPartitionsLinks:
+        """Each link of the object with its state."""
+    @property
+    def update_partition(self) -> _auth.Partition | None:
         """update-partition."""
 
 class AliasPrivateLinks(ObjectLinks):
@@ -112,6 +122,12 @@ class AliasShared(Object):
     def command(self) -> str | None:
         """command."""
 
+class GlobalSettingsService(Word):
+    """The words of ``GlobalSettings.service``."""
+
+    NUMBER = "number"
+    NAME = "name"
+
 class GlobalSettings(Object):
     """cli/global-settings.
 
@@ -125,13 +141,13 @@ class GlobalSettings(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | str | None:
         """idle-timeout. Default: ``0``."""
     @property
     def scf_backup_number(self) -> int | None:
         """scf-backup-number."""
     @property
-    def service(self) -> str | None:
+    def service(self) -> GlobalSettingsService | None:
         """service."""
 
 class History(Object):
@@ -166,6 +182,12 @@ class PreferenceStatUnits(Word):
     TERA = "tera"
     YOTTA = "yotta"
     ZETTA = "zetta"
+
+class PreferenceSuppressWarnings(Word):
+    """The words of ``Preference.suppress_warnings``."""
+
+    ALL = "all"
+    CONFIG_VERSION = "config-version"
 
 class PreferenceWarn(Word):
     """The words of ``Preference.warn``."""
@@ -242,7 +264,7 @@ class Preference(Object):
     def stat_units(self) -> PreferenceStatUnits | None:
         """stat-units. Default: ``default``."""
     @property
-    def suppress_warnings(self) -> tuple[str, ...] | None:
+    def suppress_warnings(self) -> tuple[PreferenceSuppressWarnings, ...] | None:
         """suppress-warnings. Default: ``none``."""
     @property
     def table_indent_width(self) -> int | None:
@@ -438,18 +460,21 @@ class Version(Object):
 
 __all__ = [
     "AdminPartitions",
+    "AdminPartitionsLinks",
     "AliasPrivate",
     "AliasPrivateLinks",
     "AliasShared",
     "AliasSharedLinks",
     "Cli",
     "GlobalSettings",
+    "GlobalSettingsService",
     "History",
     "Preference",
     "PreferenceEditor",
     "PreferenceKeymap",
     "PreferenceLinks",
     "PreferenceStatUnits",
+    "PreferenceSuppressWarnings",
     "PreferenceWarn",
     "Script",
     "ScriptEdit",

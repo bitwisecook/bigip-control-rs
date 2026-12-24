@@ -137,7 +137,16 @@ impl<'v> Plugin<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn from_workspace(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn from_workspace(&self) -> Result<Option<Workspace<'v>>, Error> {
+        self.0.link("from-workspace")
+    }
+
+    /// The full path of the target of [`from_workspace`](Self::from_workspace), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn from_workspace_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("from-workspace")
     }
 
@@ -495,7 +504,16 @@ impl<'v> Workspace<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn from_plugin(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn from_plugin(&self) -> Result<Option<Plugin<'v>>, Error> {
+        self.0.link("from-plugin")
+    }
+
+    /// The full path of the target of [`from_plugin`](Self::from_plugin), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn from_plugin_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("from-plugin")
     }
 
@@ -511,7 +529,16 @@ impl<'v> Workspace<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn from_workspace(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn from_workspace(&self) -> Result<Option<Workspace<'v>>, Error> {
+        self.0.link("from-workspace")
+    }
+
+    /// The full path of the target of [`from_workspace`](Self::from_workspace), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn from_workspace_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("from-workspace")
     }
 

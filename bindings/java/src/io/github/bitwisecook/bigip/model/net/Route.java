@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
@@ -100,12 +101,23 @@ public final class Route extends TypedObject implements Named<Route> {
     /**
      * tm-interface.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmInterface() {
-        return readText("tm-interface");
+    public Optional<BigipObject> tmInterface() {
+        return tmInterfaceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmInterface}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> tmInterfaceLink() {
+        return readLink("tm-interface", BigipObject.class);
     }
 
     /**
@@ -177,11 +189,22 @@ public final class Route extends TypedObject implements Named<Route> {
     /**
      * interface.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> interface_() {
-        return readText("interface");
+    public Optional<BigipObject> interface_() {
+        return interfaceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #interface_}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> interfaceLink() {
+        return readLink("interface", BigipObject.class);
     }
 }

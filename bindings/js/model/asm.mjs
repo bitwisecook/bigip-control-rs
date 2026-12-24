@@ -443,7 +443,7 @@ export const {
     ["methodName", "method-name", "text"],
   ]],
   ["HttpclassAsm", "asm/httpclass-asm", "read", [
-    ["activePolicyName", "active-policy-name", "text"],
+    ["activePolicyName", "active-policy-name", "link", { to: ["asm/policy"] }],
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["language", "language", "text"],
     ["predefinedPolicy", "predefined-policy", "link", { to: ["asm/predefined-policy"] }],

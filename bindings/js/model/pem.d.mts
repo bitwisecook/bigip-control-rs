@@ -54,7 +54,9 @@ export class ForwardingEndpoint extends $kinds.KindObject<
   /** The full path that `pool` gives, also if the load did not read the object. */
   get poolName(): string | null;
   /** snat-pool. */
-  get snatPool(): string | null;
+  get snatPool(): $ltm.Snatpool | null;
+  /** The full path that `snatPool` gives, also if the load did not read the object. */
+  get snatPoolName(): string | null;
   /** source-port. Default: `preserve`. */
   get sourcePort():
     | $kinds.Word<"change" | "preserve" | "preserve-strict">
@@ -116,13 +118,15 @@ export class GlobalSettingsHslFlow extends $kinds.KindObject<
 /**
  * pem/global-settings/hsl-report.
  *
- * Kind `pem/global-settings/hsl-report`. Access: refer.
+ * Kind `pem/global-settings/hsl-report`. Access: read.
  */
 export class GlobalSettingsHslReport extends $kinds.KindObject<
   "pem/global-settings/hsl-report"
 > {
   static readonly KIND: "pem/global-settings/hsl-report";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** format-version. */
+  get formatVersion(): string | null;
 }
 
 /**
@@ -204,7 +208,9 @@ export class GlobalSettingsSubscriberActivityLog extends $kinds.KindObject<
   /** tm-name. */
   get tmName(): string | null;
   /** publisher. */
-  get publisher(): string | null;
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
   /** static-subscriber-ids. */
   get staticSubscriberIds(): $kinds.Links<Subscriber>;
 }
@@ -280,9 +286,13 @@ export class Listener extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** profile-spm. */
-  get profileSpm(): string | null;
+  get profileSpm(): ProfileSpm | null;
+  /** The full path that `profileSpm` gives, also if the load did not read the object. */
+  get profileSpmName(): string | null;
   /** profile-subscriber-mgmt. */
-  get profileSubscriberMgmt(): string | null;
+  get profileSubscriberMgmt(): ProfileSubscriberMgmt | null;
+  /** The full path that `profileSubscriberMgmt` gives, also if the load did not read the object. */
+  get profileSubscriberMgmtName(): string | null;
   /** virtual-servers. */
   get virtualServers(): $kinds.Links<$gtm.Listener>;
 }
@@ -434,7 +444,9 @@ export class ProfileDiameterEndpoint extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** pem-protocol-profile-gx. */
-  get pemProtocolProfileGx(): string | null;
+  get pemProtocolProfileGx(): ProtocolProfileGx | null;
+  /** The full path that `pemProtocolProfileGx` gives, also if the load did not read the object. */
+  get pemProtocolProfileGxName(): string | null;
   /** pem-protocol-profile-gy. */
   get pemProtocolProfileGy(): string | null;
   /** product-name. */
@@ -514,7 +526,9 @@ export class ProfileSpm extends $kinds.KindObject<
   /** fast-pem. Default: `enabled`. */
   get fastPem(): $kinds.Word<"enable" | "disable"> | null;
   /** fast-vs-name. */
-  get fastVsName(): string | null;
+  get fastVsName(): $ltm.Virtual | null;
+  /** The full path that `fastVsName` gives, also if the load did not read the object. */
+  get fastVsNameName(): string | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */

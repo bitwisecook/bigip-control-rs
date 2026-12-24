@@ -223,8 +223,13 @@ extension Wam {
         }
 
         /// policy.
-        public var policy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("policy") }
+        public var policy: BigipModel.Wam.Policy? {
+            get throws(BigipErrors.BigipError) { try policyLink?.target }
+        }
+
+        /// The link of `policy`, with the name of its target. It does not follow the link.
+        public var policyLink: BigipModel.Link<BigipModel.Wam.Policy>? {
+            get throws(BigipErrors.BigipError) { try _link("policy") }
         }
 
         /// predefined. Default: `no`.
@@ -258,8 +263,13 @@ extension Wam {
         }
 
         /// roi-report-smtp-config.
-        public var roiReportSmtpConfig: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("roi-report-smtp-config") }
+        public var roiReportSmtpConfig: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try roiReportSmtpConfigLink?.target }
+        }
+
+        /// The link of `roiReportSmtpConfig`, with the name of its target. It does not follow the link.
+        public var roiReportSmtpConfigLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("roi-report-smtp-config") }
         }
 
         /// send-metadata. Default: `always`.
@@ -625,8 +635,13 @@ extension Wam {
         }
 
         /// copy-from.
-        public var copyFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("copy-from") }
+        public var copyFrom: BigipModel.Wam.Policy? {
+            get throws(BigipErrors.BigipError) { try copyFromLink?.target }
+        }
+
+        /// The link of `copyFrom`, with the name of its target. It does not follow the link.
+        public var copyFromLink: BigipModel.Link<BigipModel.Wam.Policy>? {
+            get throws(BigipErrors.BigipError) { try _link("copy-from") }
         }
 
         /// description.

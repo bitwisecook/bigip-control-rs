@@ -727,6 +727,32 @@ static inline bigip_gtm_monitor_mysql_count bigip_gtm_monitor_mysql_count_from(c
                                                            bigip_gtm_monitor_mysql_count_words, 2);
 }
 
+/** The words of `ignore-down-response` of `gtm/monitor/none`. */
+typedef enum bigip_gtm_monitor_none_ignore_down_response {
+    BIGIP_GTM_MONITOR_NONE_IGNORE_DOWN_RESPONSE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_GTM_MONITOR_NONE_IGNORE_DOWN_RESPONSE_ENABLED,  /**< `enabled` */
+    BIGIP_GTM_MONITOR_NONE_IGNORE_DOWN_RESPONSE_DISABLED, /**< `disabled` */
+} bigip_gtm_monitor_none_ignore_down_response;
+
+static const char *const bigip_gtm_monitor_none_ignore_down_response_words[] = {"enabled",
+                                                                                "disabled"};
+
+/** The word of a value, or NULL for BIGIP_GTM_MONITOR_NONE_IGNORE_DOWN_RESPONSE_UNRECOGNISED. */
+static inline const char *bigip_gtm_monitor_none_ignore_down_response_text(
+    bigip_gtm_monitor_none_ignore_down_response value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_gtm_monitor_none_ignore_down_response_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_GTM_MONITOR_NONE_IGNORE_DOWN_RESPONSE_UNRECOGNISED. */
+static inline bigip_gtm_monitor_none_ignore_down_response
+bigip_gtm_monitor_none_ignore_down_response_from(const char *text) {
+    return (bigip_gtm_monitor_none_ignore_down_response)bigip_model_word(
+        text, bigip_gtm_monitor_none_ignore_down_response_words, 2);
+}
+
 /** The words of `count` of `gtm/monitor/oracle`. */
 typedef enum bigip_gtm_monitor_oracle_count {
     BIGIP_GTM_MONITOR_ORACLE_COUNT_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -2434,17 +2460,18 @@ bigip_gtm_server_prober_preference_from(const char *text) {
 typedef enum bigip_gtm_server_virtual_server_discovery {
     BIGIP_GTM_SERVER_VIRTUAL_SERVER_DISCOVERY_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_GTM_SERVER_VIRTUAL_SERVER_DISCOVERY_DISABLED, /**< `disabled` */
-    BIGIP_GTM_SERVER_VIRTUAL_SERVER_DISCOVERY_ENABLED,  /**< `enabled` */
+    BIGIP_GTM_SERVER_VIRTUAL_SERVER_DISCOVERY_DISABLED,          /**< `disabled` */
+    BIGIP_GTM_SERVER_VIRTUAL_SERVER_DISCOVERY_ENABLED,           /**< `enabled` */
+    BIGIP_GTM_SERVER_VIRTUAL_SERVER_DISCOVERY_ENABLED_NO_DELETE, /**< `enabled-no-delete` */
 } bigip_gtm_server_virtual_server_discovery;
 
-static const char *const bigip_gtm_server_virtual_server_discovery_words[] = {"disabled",
-                                                                              "enabled"};
+static const char *const bigip_gtm_server_virtual_server_discovery_words[] = {"disabled", "enabled",
+                                                                              "enabled-no-delete"};
 
 /** The word of a value, or NULL for BIGIP_GTM_SERVER_VIRTUAL_SERVER_DISCOVERY_UNRECOGNISED. */
 static inline const char *
 bigip_gtm_server_virtual_server_discovery_text(bigip_gtm_server_virtual_server_discovery value) {
-    return (int)value > 0 && (int)value <= 2
+    return (int)value > 0 && (int)value <= 3
                ? bigip_gtm_server_virtual_server_discovery_words[(int)value - 1]
                : NULL;
 }
@@ -2453,7 +2480,7 @@ bigip_gtm_server_virtual_server_discovery_text(bigip_gtm_server_virtual_server_d
 static inline bigip_gtm_server_virtual_server_discovery
 bigip_gtm_server_virtual_server_discovery_from(const char *text) {
     return (bigip_gtm_server_virtual_server_discovery)bigip_model_word(
-        text, bigip_gtm_server_virtual_server_discovery_words, 2);
+        text, bigip_gtm_server_virtual_server_discovery_words, 3);
 }
 
 /** The words of `failure-rcode` of `gtm/wideip/a`. */
@@ -6576,11 +6603,23 @@ static inline bigip_got bigip_gtm_monitor_none_get_destination(bigip_gtm_monitor
                                                                bigip_error **error) {
     return bigip_model_text(object.object, "destination", value, error);
 }
+/** The word of `ignore-down-response`, also one that this version does not know. */
+static inline bigip_got
+bigip_gtm_monitor_none_get_ignore_down_response_text(bigip_gtm_monitor_none object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "ignore-down-response", value, error);
+}
 /** ignore-down-response. */
 static inline bigip_got
-bigip_gtm_monitor_none_get_ignore_down_response(bigip_gtm_monitor_none object, const char **value,
+bigip_gtm_monitor_none_get_ignore_down_response(bigip_gtm_monitor_none object,
+                                                bigip_gtm_monitor_none_ignore_down_response *value,
                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "ignore-down-response", value, error);
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_gtm_monitor_none_get_ignore_down_response_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_gtm_monitor_none_ignore_down_response_from(text);
+    return got;
 }
 /** interval. */
 static inline bigip_got bigip_gtm_monitor_none_get_interval(bigip_gtm_monitor_none object,

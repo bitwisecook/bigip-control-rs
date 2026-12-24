@@ -22,7 +22,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     AfmSweeperScheduledReport {read {
@@ -40,11 +40,11 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     ApmApiProtectionScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
         email_addresses {email-addresses texts 1 {} {} 0 {}}
         first_time {first-time text 1 {} {} 0 {}}
         frequency {frequency text 1 {} {} 0 {}}
@@ -65,7 +65,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     ApplicationSecurityAnomaliesScheduledReport {read {
@@ -83,7 +83,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     ApplicationSecurityIncidentsReport {read {
         device {device text 1 {} {} 0 {}}
@@ -98,7 +98,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     ApplicationSecurityNetworkReport {read {
@@ -114,7 +114,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     ApplicationSecurityNetworkScheduledReport {read {
@@ -132,7 +132,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     ApplicationSecurityReport {read {
         device {device text 1 {} {} 0 {}}
@@ -147,7 +147,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     ApplicationSecurityScheduledReport {read {
@@ -165,7 +165,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     AsmBypassReport {read {
         device {device text 1 {} {} 0 {}}
@@ -180,7 +180,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmBypassScheduledReport {read {
@@ -198,7 +198,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     AsmCpuReport {read {
         device {device text 1 {} {} 0 {}}
@@ -213,7 +213,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmCpuScheduledReport {read {
@@ -231,7 +231,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     AsmEnforcedEntitiesReport {read {
         device {device text 1 {} {} 0 {}}
@@ -246,7 +246,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmLearningSuggestionsReport {read {
@@ -262,7 +262,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmMemoryReport {read {
@@ -278,7 +278,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmMemoryScheduledReport {read {
@@ -296,7 +296,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     AsmPolicyChangesReport {read {
         device {device text 1 {} {} 0 {}}
@@ -311,7 +311,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmViolationReport {read {
@@ -327,12 +327,12 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmViolationScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
         first_time {first-time text 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
@@ -352,7 +352,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     CpuPerVipReport {refer {
@@ -370,7 +370,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     CpuScheduledReport {read {
@@ -388,12 +388,12 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     DeviceTrafficReport {refer {
     }}
     DeviceTrafficScheduledReport {read {
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
         first_time {first-time text 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
@@ -413,7 +413,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DiskInfoScheduledReport {read {
@@ -431,7 +431,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     DnsCacheResolverReport {read {
         device {device text 1 {} {} 0 {}}
@@ -446,7 +446,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DnsDosReport {read {
@@ -462,7 +462,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DnsProfileReport {read {
@@ -478,7 +478,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DnsProtocolReport {read {
@@ -494,11 +494,11 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DnsProtocolScheduledReport {read {
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
         first_time {first-time text 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
@@ -520,7 +520,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DnsScheduledReport {read {
@@ -538,7 +538,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     DosL3Report {read {
         device {device text 1 {} {} 0 {}}
@@ -553,7 +553,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DosL3ScheduledReport {read {
@@ -571,7 +571,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     DosL7Report {read {
         device {device text 1 {} {} 0 {}}
@@ -586,7 +586,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DosVisAttacksReport {read {
@@ -602,7 +602,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DosVisCommonReport {read {
@@ -618,7 +618,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     DosVisVipsReport {read {
@@ -634,13 +634,13 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     FwNatReport {refer {
     }}
     FwNatScheduledReport {read {
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
         first_time {first-time text 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
@@ -680,7 +680,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     GuiWidget {read {
@@ -712,7 +712,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     HttpScheduledReport {read {
@@ -730,7 +730,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     IpIntelligenceReport {read {
         device {device text 1 {} {} 0 {}}
@@ -745,7 +745,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     IpIntelligenceScheduledReport {read {
@@ -763,7 +763,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     IpLayerReport {read {
         device {device text 1 {} {} 0 {}}
@@ -778,7 +778,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     IpLayerScheduledReport {read {
@@ -796,7 +796,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     LsnPoolReport {read {
         device {device text 1 {} {} 0 {}}
@@ -811,7 +811,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     LsnPoolScheduledReport {read {
@@ -829,7 +829,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     MemoryPerProcessReport {refer {
     }}
@@ -846,7 +846,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     MemoryScheduledReport {read {
@@ -864,7 +864,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     NetworkReport {read {
         device {device text 1 {} {} 0 {}}
@@ -879,7 +879,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     NetworkScheduledReport {read {
@@ -897,7 +897,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     NetworkStaleRules {read {
         drilldown {drilldown text 1 {} {} 0 {}}
@@ -919,7 +919,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     PemScheduledReport {read {
@@ -937,7 +937,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     PoolTrafficReport {read {
         device {device text 1 {} {} 0 {}}
@@ -952,7 +952,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     PoolTrafficScheduledReport {read {
@@ -970,7 +970,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     PredefinedReport {read {
         absolute_time_range {absolute-time-range text 1 {} {} 0 {}}
@@ -1004,7 +1004,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     ProcCpuScheduledReport {read {
@@ -1022,7 +1022,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     ProtocolInspectionReport {refer {
     }}
@@ -1039,7 +1039,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     ProtocolSecurityHttpScheduledReport {read {
@@ -1057,7 +1057,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     ProtocolSecurityReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1072,7 +1072,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     ProtocolSecurityScheduledReport {read {
@@ -1090,7 +1090,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     Report {read {
         device {device text 1 {} {} 0 {}}
@@ -1105,7 +1105,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     SipDosReport {read {
@@ -1121,7 +1121,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     SipDosScheduledReport {read {
@@ -1139,7 +1139,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     SipReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1154,7 +1154,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     SipScheduledReport {read {
@@ -1172,12 +1172,12 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     SslOrchestratorServiceVirtualReport {refer {
     }}
     SslOrchestratorServiceVirtualScheduledReport {read {
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
         first_time {first-time text 1 {} {} 0 {}}
         frequency {frequency words 1 {} {every-6-hours every-12-hours every-24-hours every-week every-month} 1 {}}
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
@@ -1197,7 +1197,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     SslOrchestratorScheduledReport {read {
@@ -1215,7 +1215,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     SwgBlockedReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1230,7 +1230,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     SwgBlockedScheduledReport {read {
@@ -1248,7 +1248,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     SwgReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1263,7 +1263,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     SwgScheduledReport {read {
@@ -1281,7 +1281,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     SystemMonitorReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1296,7 +1296,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     TcpAnalyticsReport {read {
@@ -1312,7 +1312,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     TcpAnalyticsScheduledReport {read {
@@ -1330,7 +1330,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     TcpReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1345,7 +1345,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     TcpScheduledReport {read {
@@ -1363,7 +1363,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     TmmDnsZoneReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1378,7 +1378,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     TrafficClassificationReport {read {
@@ -1394,7 +1394,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     TrafficClassificationScheduledReport {read {
@@ -1412,7 +1412,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     UdpReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1427,7 +1427,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     UdpScheduledReport {read {
@@ -1445,7 +1445,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     UriType {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1464,7 +1464,7 @@
         measures {measures text 1 {} {} 0 {}}
         order_by {order-by text 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     VcmpScheduledReport {read {
@@ -1482,7 +1482,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
     VirtualReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1497,7 +1497,7 @@
         measures {measures texts 1 {} {} 0 {}}
         order_by {order-by texts 1 {} {} 0 {}}
         range {range text 1 {} {} 0 {}}
-        smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
+        smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
     }}
     VirtualScheduledReport {read {
@@ -1515,6 +1515,6 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
     }}
 }

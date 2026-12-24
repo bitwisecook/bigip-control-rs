@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -144,7 +146,29 @@ public final class ClassificationSignatureDefinition extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> progressStatus() {
-        return readText("progress-status");
+    public Optional<ValueOrText<ProgressStatus>> progressStatus() {
+        return readOpenWord("progress-status", ProgressStatus.values());
+    }
+
+    /** The words of <code>progress-status</code>. */
+    public enum ProgressStatus implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>success</code>. */
+        SUCCESS("success"),
+        /** <code>failure</code>. */
+        FAILURE("failure"),
+        ;
+
+        private final String text;
+
+        ProgressStatus(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

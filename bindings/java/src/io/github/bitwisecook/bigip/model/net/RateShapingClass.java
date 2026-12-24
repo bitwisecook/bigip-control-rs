@@ -188,12 +188,23 @@ public final class RateShapingClass extends TypedObject implements Named<RateSha
     /**
      * shaping-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> shapingPolicy() {
-        return readText("shaping-policy");
+    public Optional<RateShapingShapingPolicy> shapingPolicy() {
+        return shapingPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #shapingPolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RateShapingShapingPolicy>> shapingPolicyLink() {
+        return readLink("shaping-policy", RateShapingShapingPolicy.class);
     }
 
     /** The words of <code>direction</code>. */

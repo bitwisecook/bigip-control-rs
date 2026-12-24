@@ -10,6 +10,7 @@ from typing import Literal
 from bigip_control import Key
 from bigip_control.model import addresses
 from bigip_control.model import auth as _auth
+from bigip_control.model import cm as _cm
 from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
@@ -29,12 +30,22 @@ class Analytics(Object):
     Kind ``analytics``. Access: refer.
     """
 
+class AfmSweeperReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/afm-sweeper/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class AfmSweeperReport(Object):
     """analytics/afm-sweeper/report.
 
     Kind ``analytics/afm-sweeper/report``. Access: read.
     """
 
+    @property
+    def links(self) -> AfmSweeperReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -72,7 +83,7 @@ class AfmSweeperReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -102,6 +113,9 @@ class AfmSweeperScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class AfmSweeperScheduledReport(Object):
     """analytics/afm-sweeper/scheduled-report.
@@ -155,7 +169,7 @@ class AfmSweeperScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
 
 class ApmApiProtectionScheduledReportLinks(ObjectLinks):
@@ -164,6 +178,9 @@ class ApmApiProtectionScheduledReportLinks(ObjectLinks):
     @property
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ApmApiProtectionScheduledReport(Object):
     """analytics/apm-api-protection/scheduled-report.
@@ -178,7 +195,7 @@ class ApmApiProtectionScheduledReport(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
     def email_addresses(self) -> tuple[str, ...] | None:
@@ -199,12 +216,22 @@ class ApmApiProtectionScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
+class ApplicationSecurityAnomaliesReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security-anomalies/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class ApplicationSecurityAnomaliesReport(Object):
     """analytics/application-security-anomalies/report.
 
     Kind ``analytics/application-security-anomalies/report``. Access: read.
     """
 
+    @property
+    def links(self) -> ApplicationSecurityAnomaliesReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -242,7 +269,7 @@ class ApplicationSecurityAnomaliesReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -272,6 +299,9 @@ class ApplicationSecurityAnomaliesScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ApplicationSecurityAnomaliesScheduledReport(Object):
     """analytics/application-security-anomalies/scheduled-report.
@@ -325,8 +355,15 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class ApplicationSecurityIncidentsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security-incidents/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ApplicationSecurityIncidentsReport(Object):
     """analytics/application-security-incidents/report.
@@ -335,6 +372,9 @@ class ApplicationSecurityIncidentsReport(Object):
     """
 
     @property
+    def links(self) -> ApplicationSecurityIncidentsReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -371,11 +411,18 @@ class ApplicationSecurityIncidentsReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class ApplicationSecurityNetworkReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security-network/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ApplicationSecurityNetworkReport(Object):
     """analytics/application-security-network/report.
@@ -384,6 +431,9 @@ class ApplicationSecurityNetworkReport(Object):
     """
 
     @property
+    def links(self) -> ApplicationSecurityNetworkReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -420,7 +470,7 @@ class ApplicationSecurityNetworkReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -450,6 +500,9 @@ class ApplicationSecurityNetworkScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ApplicationSecurityNetworkScheduledReport(Object):
     """analytics/application-security-network/scheduled-report.
@@ -503,8 +556,15 @@ class ApplicationSecurityNetworkScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class ApplicationSecurityReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ApplicationSecurityReport(Object):
     """analytics/application-security/report.
@@ -512,6 +572,9 @@ class ApplicationSecurityReport(Object):
     Kind ``analytics/application-security/report``. Access: read.
     """
 
+    @property
+    def links(self) -> ApplicationSecurityReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -549,7 +612,7 @@ class ApplicationSecurityReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -579,6 +642,9 @@ class ApplicationSecurityScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ApplicationSecurityScheduledReport(Object):
     """analytics/application-security/scheduled-report.
@@ -632,8 +698,15 @@ class ApplicationSecurityScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class AsmBypassReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-bypass/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmBypassReport(Object):
     """analytics/asm-bypass/report.
@@ -641,6 +714,9 @@ class AsmBypassReport(Object):
     Kind ``analytics/asm-bypass/report``. Access: read.
     """
 
+    @property
+    def links(self) -> AsmBypassReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -678,7 +754,7 @@ class AsmBypassReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -708,6 +784,9 @@ class AsmBypassScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class AsmBypassScheduledReport(Object):
     """analytics/asm-bypass/scheduled-report.
@@ -761,8 +840,15 @@ class AsmBypassScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class AsmCpuReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-cpu/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmCpuReport(Object):
     """analytics/asm-cpu/report.
@@ -770,6 +856,9 @@ class AsmCpuReport(Object):
     Kind ``analytics/asm-cpu/report``. Access: read.
     """
 
+    @property
+    def links(self) -> AsmCpuReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -807,7 +896,7 @@ class AsmCpuReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -837,6 +926,9 @@ class AsmCpuScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class AsmCpuScheduledReport(Object):
     """analytics/asm-cpu/scheduled-report.
@@ -890,8 +982,15 @@ class AsmCpuScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class AsmEnforcedEntitiesReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-enforced-entities/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmEnforcedEntitiesReport(Object):
     """analytics/asm-enforced-entities/report.
@@ -900,6 +999,9 @@ class AsmEnforcedEntitiesReport(Object):
     """
 
     @property
+    def links(self) -> AsmEnforcedEntitiesReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -936,11 +1038,18 @@ class AsmEnforcedEntitiesReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class AsmLearningSuggestionsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-learning-suggestions/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmLearningSuggestionsReport(Object):
     """analytics/asm-learning-suggestions/report.
@@ -949,6 +1058,9 @@ class AsmLearningSuggestionsReport(Object):
     """
 
     @property
+    def links(self) -> AsmLearningSuggestionsReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -985,11 +1097,18 @@ class AsmLearningSuggestionsReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class AsmMemoryReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-memory/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmMemoryReport(Object):
     """analytics/asm-memory/report.
@@ -998,6 +1117,9 @@ class AsmMemoryReport(Object):
     """
 
     @property
+    def links(self) -> AsmMemoryReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1034,7 +1156,7 @@ class AsmMemoryReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -1064,6 +1186,9 @@ class AsmMemoryScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class AsmMemoryScheduledReport(Object):
     """analytics/asm-memory/scheduled-report.
@@ -1117,8 +1242,15 @@ class AsmMemoryScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class AsmPolicyChangesReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-policy-changes/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmPolicyChangesReport(Object):
     """analytics/asm-policy-changes/report.
@@ -1126,6 +1258,9 @@ class AsmPolicyChangesReport(Object):
     Kind ``analytics/asm-policy-changes/report``. Access: read.
     """
 
+    @property
+    def links(self) -> AsmPolicyChangesReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -1163,11 +1298,18 @@ class AsmPolicyChangesReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class AsmViolationReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-violation/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmViolationReport(Object):
     """analytics/asm-violation/report.
@@ -1175,6 +1317,9 @@ class AsmViolationReport(Object):
     Kind ``analytics/asm-violation/report``. Access: read.
     """
 
+    @property
+    def links(self) -> AsmViolationReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -1212,7 +1357,7 @@ class AsmViolationReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -1234,6 +1379,9 @@ class AsmViolationScheduledReportLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
 
@@ -1250,7 +1398,7 @@ class AsmViolationScheduledReport(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
     def first_time(self) -> str | None:
@@ -1268,12 +1416,22 @@ class AsmViolationScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
 
+class BotDefenseEventReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/bot-defense-event/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class BotDefenseEventReport(Object):
     """analytics/bot-defense-event/report.
 
     Kind ``analytics/bot-defense-event/report``. Access: read.
     """
 
+    @property
+    def links(self) -> BotDefenseEventReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -1311,7 +1469,7 @@ class BotDefenseEventReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -1323,12 +1481,22 @@ class CpuPerVipReport(Object):
     Kind ``analytics/cpu-per-vip/report``. Access: refer.
     """
 
+class CpuReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/cpu/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class CpuReport(Object):
     """analytics/cpu/report.
 
     Kind ``analytics/cpu/report``. Access: read.
     """
 
+    @property
+    def links(self) -> CpuReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -1366,7 +1534,7 @@ class CpuReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -1396,6 +1564,9 @@ class CpuScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class CpuScheduledReport(Object):
     """analytics/cpu/scheduled-report.
@@ -1449,7 +1620,7 @@ class CpuScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
 
 class DeviceTrafficReport(Object):
@@ -1471,6 +1642,9 @@ class DeviceTrafficScheduledReportLinks(ObjectLinks):
     """The state of each link of a ``analytics/device-traffic/scheduled-report``."""
 
     @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
 
@@ -1484,7 +1658,7 @@ class DeviceTrafficScheduledReport(Object):
     def links(self) -> DeviceTrafficScheduledReportLinks:
         """Each link of the object with its state."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
     def first_time(self) -> str | None:
@@ -1502,12 +1676,22 @@ class DeviceTrafficScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
 
+class DiskInfoReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/disk-info/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class DiskInfoReport(Object):
     """analytics/disk-info/report.
 
     Kind ``analytics/disk-info/report``. Access: read.
     """
 
+    @property
+    def links(self) -> DiskInfoReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -1545,7 +1729,7 @@ class DiskInfoReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -1575,6 +1759,9 @@ class DiskInfoScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class DiskInfoScheduledReport(Object):
     """analytics/disk-info/scheduled-report.
@@ -1628,8 +1815,15 @@ class DiskInfoScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class DnsCacheResolverReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns-cache-resolver/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DnsCacheResolverReport(Object):
     """analytics/dns-cache-resolver/report.
@@ -1638,6 +1832,9 @@ class DnsCacheResolverReport(Object):
     """
 
     @property
+    def links(self) -> DnsCacheResolverReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1674,11 +1871,18 @@ class DnsCacheResolverReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class DnsDosReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns-dos/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DnsDosReport(Object):
     """analytics/dns-dos/report.
@@ -1687,6 +1891,9 @@ class DnsDosReport(Object):
     """
 
     @property
+    def links(self) -> DnsDosReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1723,11 +1930,18 @@ class DnsDosReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class DnsProfileReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns-profile/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DnsProfileReport(Object):
     """analytics/dns-profile/report.
@@ -1736,6 +1950,9 @@ class DnsProfileReport(Object):
     """
 
     @property
+    def links(self) -> DnsProfileReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1772,11 +1989,18 @@ class DnsProfileReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class DnsProtocolReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns-protocol/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DnsProtocolReport(Object):
     """analytics/dns-protocol/report.
@@ -1785,6 +2009,9 @@ class DnsProtocolReport(Object):
     """
 
     @property
+    def links(self) -> DnsProtocolReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1821,7 +2048,7 @@ class DnsProtocolReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -1840,6 +2067,9 @@ class DnsProtocolScheduledReportLinks(ObjectLinks):
     """The state of each link of a ``analytics/dns-protocol/scheduled-report``."""
 
     @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
 
@@ -1853,7 +2083,7 @@ class DnsProtocolScheduledReport(Object):
     def links(self) -> DnsProtocolScheduledReportLinks:
         """Each link of the object with its state."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
     def first_time(self) -> str | None:
@@ -1877,12 +2107,22 @@ class DnsRpzReport(Object):
     Kind ``analytics/dns-rpz/report``. Access: refer.
     """
 
+class DnsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class DnsReport(Object):
     """analytics/dns/report.
 
     Kind ``analytics/dns/report``. Access: read.
     """
 
+    @property
+    def links(self) -> DnsReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -1920,7 +2160,7 @@ class DnsReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -1950,6 +2190,9 @@ class DnsScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class DnsScheduledReport(Object):
     """analytics/dns/scheduled-report.
@@ -2003,8 +2246,15 @@ class DnsScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class DosL3ReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-l3/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosL3Report(Object):
     """analytics/dos-l3/report.
@@ -2012,6 +2262,9 @@ class DosL3Report(Object):
     Kind ``analytics/dos-l3/report``. Access: read.
     """
 
+    @property
+    def links(self) -> DosL3ReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2049,7 +2302,7 @@ class DosL3Report(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -2079,6 +2332,9 @@ class DosL3ScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class DosL3ScheduledReport(Object):
     """analytics/dos-l3/scheduled-report.
@@ -2132,8 +2388,15 @@ class DosL3ScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class DosL7ReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-l7/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosL7Report(Object):
     """analytics/dos-l7/report.
@@ -2142,6 +2405,9 @@ class DosL7Report(Object):
     """
 
     @property
+    def links(self) -> DosL7ReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -2178,11 +2444,18 @@ class DosL7Report(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class DosVisAttacksReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-vis-attacks/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosVisAttacksReport(Object):
     """analytics/dos-vis-attacks/report.
@@ -2191,6 +2464,9 @@ class DosVisAttacksReport(Object):
     """
 
     @property
+    def links(self) -> DosVisAttacksReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -2227,11 +2503,18 @@ class DosVisAttacksReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class DosVisCommonReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-vis-common/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosVisCommonReport(Object):
     """analytics/dos-vis-common/report.
@@ -2240,6 +2523,9 @@ class DosVisCommonReport(Object):
     """
 
     @property
+    def links(self) -> DosVisCommonReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -2276,11 +2562,18 @@ class DosVisCommonReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class DosVisVipsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-vis-vips/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosVisVipsReport(Object):
     """analytics/dos-vis-vips/report.
@@ -2289,6 +2582,9 @@ class DosVisVipsReport(Object):
     """
 
     @property
+    def links(self) -> DosVisVipsReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -2325,7 +2621,7 @@ class DosVisVipsReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -2350,6 +2646,9 @@ class FwNatScheduledReportLinks(ObjectLinks):
     """The state of each link of a ``analytics/fw-nat/scheduled-report``."""
 
     @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
 
@@ -2363,7 +2662,7 @@ class FwNatScheduledReport(Object):
     def links(self) -> FwNatScheduledReportLinks:
         """Each link of the object with its state."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
     def first_time(self) -> str | None:
@@ -2452,12 +2751,22 @@ class GlobalSettings(Object):
     def trigger_configuration_update(self) -> str | None:
         """trigger-configuration-update. Default: ``disabled``."""
 
+class GtmWideipReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/gtm-wideip/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class GtmWideipReport(Object):
     """analytics/gtm-wideip/report.
 
     Kind ``analytics/gtm-wideip/report``. Access: read.
     """
 
+    @property
+    def links(self) -> GtmWideipReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2495,7 +2804,7 @@ class GtmWideipReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -2560,12 +2869,22 @@ class GuiWidget(Object):
     def widget_type(self) -> int | None:
         """widget-type."""
 
+class HttpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/http/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class HttpReport(Object):
     """analytics/http/report.
 
     Kind ``analytics/http/report``. Access: read.
     """
 
+    @property
+    def links(self) -> HttpReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2603,7 +2922,7 @@ class HttpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -2633,6 +2952,9 @@ class HttpScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class HttpScheduledReport(Object):
     """analytics/http/scheduled-report.
@@ -2686,8 +3008,15 @@ class HttpScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class IpIntelligenceReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ip-intelligence/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class IpIntelligenceReport(Object):
     """analytics/ip-intelligence/report.
@@ -2695,6 +3024,9 @@ class IpIntelligenceReport(Object):
     Kind ``analytics/ip-intelligence/report``. Access: read.
     """
 
+    @property
+    def links(self) -> IpIntelligenceReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2732,7 +3064,7 @@ class IpIntelligenceReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -2762,6 +3094,9 @@ class IpIntelligenceScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class IpIntelligenceScheduledReport(Object):
     """analytics/ip-intelligence/scheduled-report.
@@ -2815,8 +3150,15 @@ class IpIntelligenceScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class IpLayerReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ip-layer/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class IpLayerReport(Object):
     """analytics/ip-layer/report.
@@ -2824,6 +3166,9 @@ class IpLayerReport(Object):
     Kind ``analytics/ip-layer/report``. Access: read.
     """
 
+    @property
+    def links(self) -> IpLayerReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2861,7 +3206,7 @@ class IpLayerReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -2891,6 +3236,9 @@ class IpLayerScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class IpLayerScheduledReport(Object):
     """analytics/ip-layer/scheduled-report.
@@ -2944,8 +3292,15 @@ class IpLayerScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class LsnPoolReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/lsn-pool/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class LsnPoolReport(Object):
     """analytics/lsn-pool/report.
@@ -2953,6 +3308,9 @@ class LsnPoolReport(Object):
     Kind ``analytics/lsn-pool/report``. Access: read.
     """
 
+    @property
+    def links(self) -> LsnPoolReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2990,7 +3348,7 @@ class LsnPoolReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -3020,6 +3378,9 @@ class LsnPoolScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class LsnPoolScheduledReport(Object):
     """analytics/lsn-pool/scheduled-report.
@@ -3073,7 +3434,7 @@ class LsnPoolScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
 
 class MemoryPerProcessReport(Object):
@@ -3082,12 +3443,22 @@ class MemoryPerProcessReport(Object):
     Kind ``analytics/memory-per-process/report``. Access: refer.
     """
 
+class MemoryReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/memory/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class MemoryReport(Object):
     """analytics/memory/report.
 
     Kind ``analytics/memory/report``. Access: read.
     """
 
+    @property
+    def links(self) -> MemoryReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -3125,7 +3496,7 @@ class MemoryReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -3155,6 +3526,9 @@ class MemoryScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class MemoryScheduledReport(Object):
     """analytics/memory/scheduled-report.
@@ -3208,8 +3582,15 @@ class MemoryScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class NetworkReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/network/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class NetworkReport(Object):
     """analytics/network/report.
@@ -3217,6 +3598,9 @@ class NetworkReport(Object):
     Kind ``analytics/network/report``. Access: read.
     """
 
+    @property
+    def links(self) -> NetworkReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -3254,7 +3638,7 @@ class NetworkReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -3284,6 +3668,9 @@ class NetworkScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class NetworkScheduledReport(Object):
     """analytics/network/scheduled-report.
@@ -3337,7 +3724,7 @@ class NetworkScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
 
 class NetworkStaleRules(Object):
@@ -3362,12 +3749,22 @@ class NetworkStaleRules(Object):
     def type(self) -> str | None:
         """type. Default: ``enforced``."""
 
+class PemReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/pem/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class PemReport(Object):
     """analytics/pem/report.
 
     Kind ``analytics/pem/report``. Access: read.
     """
 
+    @property
+    def links(self) -> PemReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -3405,7 +3802,7 @@ class PemReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -3435,6 +3832,9 @@ class PemScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class PemScheduledReport(Object):
     """analytics/pem/scheduled-report.
@@ -3488,8 +3888,15 @@ class PemScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class PoolTrafficReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/pool-traffic/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class PoolTrafficReport(Object):
     """analytics/pool-traffic/report.
@@ -3497,6 +3904,9 @@ class PoolTrafficReport(Object):
     Kind ``analytics/pool-traffic/report``. Access: read.
     """
 
+    @property
+    def links(self) -> PoolTrafficReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -3534,7 +3944,7 @@ class PoolTrafficReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -3564,6 +3974,9 @@ class PoolTrafficScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class PoolTrafficScheduledReport(Object):
     """analytics/pool-traffic/scheduled-report.
@@ -3617,7 +4030,7 @@ class PoolTrafficScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
 
 class PredefinedReportLinks(ObjectLinks):
@@ -3691,12 +4104,22 @@ class PredefinedReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
+class ProcCpuReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/proc-cpu/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class ProcCpuReport(Object):
     """analytics/proc-cpu/report.
 
     Kind ``analytics/proc-cpu/report``. Access: read.
     """
 
+    @property
+    def links(self) -> ProcCpuReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -3734,7 +4157,7 @@ class ProcCpuReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -3764,6 +4187,9 @@ class ProcCpuScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ProcCpuScheduledReport(Object):
     """analytics/proc-cpu/scheduled-report.
@@ -3817,7 +4243,7 @@ class ProcCpuScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
 
 class ProtocolInspectionReport(Object):
@@ -3826,12 +4252,22 @@ class ProtocolInspectionReport(Object):
     Kind ``analytics/protocol-inspection/report``. Access: refer.
     """
 
+class ProtocolSecurityHttpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/protocol-security-http/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class ProtocolSecurityHttpReport(Object):
     """analytics/protocol-security-http/report.
 
     Kind ``analytics/protocol-security-http/report``. Access: read.
     """
 
+    @property
+    def links(self) -> ProtocolSecurityHttpReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -3869,7 +4305,7 @@ class ProtocolSecurityHttpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -3899,6 +4335,9 @@ class ProtocolSecurityHttpScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ProtocolSecurityHttpScheduledReport(Object):
     """analytics/protocol-security-http/scheduled-report.
@@ -3952,8 +4391,15 @@ class ProtocolSecurityHttpScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class ProtocolSecurityReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/protocol-security/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ProtocolSecurityReport(Object):
     """analytics/protocol-security/report.
@@ -3961,6 +4407,9 @@ class ProtocolSecurityReport(Object):
     Kind ``analytics/protocol-security/report``. Access: read.
     """
 
+    @property
+    def links(self) -> ProtocolSecurityReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -3998,7 +4447,7 @@ class ProtocolSecurityReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -4028,6 +4477,9 @@ class ProtocolSecurityScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ProtocolSecurityScheduledReport(Object):
     """analytics/protocol-security/scheduled-report.
@@ -4081,8 +4533,15 @@ class ProtocolSecurityScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class ReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class Report(Object):
     """analytics/report.
@@ -4090,6 +4549,9 @@ class Report(Object):
     Kind ``analytics/report``. Access: read.
     """
 
+    @property
+    def links(self) -> ReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -4127,11 +4589,18 @@ class Report(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class SipDosReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/sip-dos/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SipDosReport(Object):
     """analytics/sip-dos/report.
@@ -4139,6 +4608,9 @@ class SipDosReport(Object):
     Kind ``analytics/sip-dos/report``. Access: read.
     """
 
+    @property
+    def links(self) -> SipDosReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -4176,7 +4648,7 @@ class SipDosReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -4206,6 +4678,9 @@ class SipDosScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SipDosScheduledReport(Object):
     """analytics/sip-dos/scheduled-report.
@@ -4259,8 +4734,15 @@ class SipDosScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class SipReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/sip/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SipReport(Object):
     """analytics/sip/report.
@@ -4268,6 +4750,9 @@ class SipReport(Object):
     Kind ``analytics/sip/report``. Access: read.
     """
 
+    @property
+    def links(self) -> SipReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -4305,7 +4790,7 @@ class SipReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -4335,6 +4820,9 @@ class SipScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SipScheduledReport(Object):
     """analytics/sip/scheduled-report.
@@ -4388,7 +4876,7 @@ class SipScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
 
 class SslOrchestratorServiceVirtualReport(Object):
@@ -4410,6 +4898,9 @@ class SslOrchestratorServiceVirtualScheduledReportLinks(ObjectLinks):
     """The state of each link of a ``analytics/ssl-orchestrator-service-virtual/scheduled-report``."""
 
     @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
 
@@ -4423,7 +4914,7 @@ class SslOrchestratorServiceVirtualScheduledReport(Object):
     def links(self) -> SslOrchestratorServiceVirtualScheduledReportLinks:
         """Each link of the object with its state."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
     def first_time(self) -> str | None:
@@ -4441,12 +4932,22 @@ class SslOrchestratorServiceVirtualScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
 
+class SslOrchestratorReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ssl-orchestrator/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class SslOrchestratorReport(Object):
     """analytics/ssl-orchestrator/report.
 
     Kind ``analytics/ssl-orchestrator/report``. Access: read.
     """
 
+    @property
+    def links(self) -> SslOrchestratorReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -4484,7 +4985,7 @@ class SslOrchestratorReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -4514,6 +5015,9 @@ class SslOrchestratorScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SslOrchestratorScheduledReport(Object):
     """analytics/ssl-orchestrator/scheduled-report.
@@ -4567,8 +5071,15 @@ class SslOrchestratorScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class SwgBlockedReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/swg-blocked/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SwgBlockedReport(Object):
     """analytics/swg-blocked/report.
@@ -4576,6 +5087,9 @@ class SwgBlockedReport(Object):
     Kind ``analytics/swg-blocked/report``. Access: read.
     """
 
+    @property
+    def links(self) -> SwgBlockedReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -4613,7 +5127,7 @@ class SwgBlockedReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -4643,6 +5157,9 @@ class SwgBlockedScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SwgBlockedScheduledReport(Object):
     """analytics/swg-blocked/scheduled-report.
@@ -4696,8 +5213,15 @@ class SwgBlockedScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class SwgReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/swg/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SwgReport(Object):
     """analytics/swg/report.
@@ -4705,6 +5229,9 @@ class SwgReport(Object):
     Kind ``analytics/swg/report``. Access: read.
     """
 
+    @property
+    def links(self) -> SwgReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -4742,7 +5269,7 @@ class SwgReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -4772,6 +5299,9 @@ class SwgScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SwgScheduledReport(Object):
     """analytics/swg/scheduled-report.
@@ -4825,8 +5355,15 @@ class SwgScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class SystemMonitorReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/system-monitor/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SystemMonitorReport(Object):
     """analytics/system-monitor/report.
@@ -4834,6 +5371,9 @@ class SystemMonitorReport(Object):
     Kind ``analytics/system-monitor/report``. Access: read.
     """
 
+    @property
+    def links(self) -> SystemMonitorReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -4871,11 +5411,18 @@ class SystemMonitorReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class TcpAnalyticsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/tcp-analytics/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class TcpAnalyticsReport(Object):
     """analytics/tcp-analytics/report.
@@ -4883,6 +5430,9 @@ class TcpAnalyticsReport(Object):
     Kind ``analytics/tcp-analytics/report``. Access: read.
     """
 
+    @property
+    def links(self) -> TcpAnalyticsReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -4920,7 +5470,7 @@ class TcpAnalyticsReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -4950,6 +5500,9 @@ class TcpAnalyticsScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class TcpAnalyticsScheduledReport(Object):
     """analytics/tcp-analytics/scheduled-report.
@@ -5003,8 +5556,15 @@ class TcpAnalyticsScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class TcpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/tcp/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class TcpReport(Object):
     """analytics/tcp/report.
@@ -5012,6 +5572,9 @@ class TcpReport(Object):
     Kind ``analytics/tcp/report``. Access: read.
     """
 
+    @property
+    def links(self) -> TcpReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -5049,7 +5612,7 @@ class TcpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -5079,6 +5642,9 @@ class TcpScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class TcpScheduledReport(Object):
     """analytics/tcp/scheduled-report.
@@ -5132,8 +5698,15 @@ class TcpScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class TmmDnsZoneReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/tmm-dns-zone/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class TmmDnsZoneReport(Object):
     """analytics/tmm-dns-zone/report.
@@ -5141,6 +5714,9 @@ class TmmDnsZoneReport(Object):
     Kind ``analytics/tmm-dns-zone/report``. Access: read.
     """
 
+    @property
+    def links(self) -> TmmDnsZoneReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -5178,11 +5754,18 @@ class TmmDnsZoneReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class TrafficClassificationReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/traffic-classification/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class TrafficClassificationReport(Object):
     """analytics/traffic-classification/report.
@@ -5190,6 +5773,9 @@ class TrafficClassificationReport(Object):
     Kind ``analytics/traffic-classification/report``. Access: read.
     """
 
+    @property
+    def links(self) -> TrafficClassificationReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -5227,7 +5813,7 @@ class TrafficClassificationReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -5257,6 +5843,9 @@ class TrafficClassificationScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class TrafficClassificationScheduledReport(Object):
     """analytics/traffic-classification/scheduled-report.
@@ -5310,8 +5899,15 @@ class TrafficClassificationScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class UdpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/udp/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class UdpReport(Object):
     """analytics/udp/report.
@@ -5319,6 +5915,9 @@ class UdpReport(Object):
     Kind ``analytics/udp/report``. Access: read.
     """
 
+    @property
+    def links(self) -> UdpReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -5356,7 +5955,7 @@ class UdpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -5386,6 +5985,9 @@ class UdpScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class UdpScheduledReport(Object):
     """analytics/udp/scheduled-report.
@@ -5439,7 +6041,7 @@ class UdpScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
 
 class UriTypeLinks(ObjectLinks):
@@ -5465,12 +6067,22 @@ class UriType(Object):
     def file_extensions(self) -> tuple[str, ...] | None:
         """file-extensions."""
 
+class VcmpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/vcmp/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class VcmpReport(Object):
     """analytics/vcmp/report.
 
     Kind ``analytics/vcmp/report``. Access: read.
     """
 
+    @property
+    def links(self) -> VcmpReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -5508,7 +6120,7 @@ class VcmpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -5538,6 +6150,9 @@ class VcmpScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class VcmpScheduledReport(Object):
     """analytics/vcmp/scheduled-report.
@@ -5591,8 +6206,15 @@ class VcmpScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
+
+class VirtualReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/virtual/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class VirtualReport(Object):
     """analytics/virtual/report.
@@ -5600,6 +6222,9 @@ class VirtualReport(Object):
     Kind ``analytics/virtual/report``. Access: read.
     """
 
+    @property
+    def links(self) -> VirtualReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -5637,7 +6262,7 @@ class VirtualReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
@@ -5667,6 +6292,9 @@ class VirtualScheduledReportLinks(ObjectLinks):
     @property
     def smtp_config(self) -> Link[_sys.SmtpServer]:
         """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class VirtualScheduledReport(Object):
     """analytics/virtual/scheduled-report.
@@ -5720,11 +6348,12 @@ class VirtualScheduledReport(Object):
     def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
 
 __all__ = [
     "AfmSweeperReport",
+    "AfmSweeperReportLinks",
     "AfmSweeperScheduledReport",
     "AfmSweeperScheduledReportFrequency",
     "AfmSweeperScheduledReportLinks",
@@ -5732,40 +6361,53 @@ __all__ = [
     "ApmApiProtectionScheduledReport",
     "ApmApiProtectionScheduledReportLinks",
     "ApplicationSecurityAnomaliesReport",
+    "ApplicationSecurityAnomaliesReportLinks",
     "ApplicationSecurityAnomaliesScheduledReport",
     "ApplicationSecurityAnomaliesScheduledReportFrequency",
     "ApplicationSecurityAnomaliesScheduledReportLinks",
     "ApplicationSecurityIncidentsReport",
+    "ApplicationSecurityIncidentsReportLinks",
     "ApplicationSecurityNetworkReport",
+    "ApplicationSecurityNetworkReportLinks",
     "ApplicationSecurityNetworkScheduledReport",
     "ApplicationSecurityNetworkScheduledReportFrequency",
     "ApplicationSecurityNetworkScheduledReportLinks",
     "ApplicationSecurityReport",
+    "ApplicationSecurityReportLinks",
     "ApplicationSecurityScheduledReport",
     "ApplicationSecurityScheduledReportFrequency",
     "ApplicationSecurityScheduledReportLinks",
     "AsmBypassReport",
+    "AsmBypassReportLinks",
     "AsmBypassScheduledReport",
     "AsmBypassScheduledReportFrequency",
     "AsmBypassScheduledReportLinks",
     "AsmCpuReport",
+    "AsmCpuReportLinks",
     "AsmCpuScheduledReport",
     "AsmCpuScheduledReportFrequency",
     "AsmCpuScheduledReportLinks",
     "AsmEnforcedEntitiesReport",
+    "AsmEnforcedEntitiesReportLinks",
     "AsmLearningSuggestionsReport",
+    "AsmLearningSuggestionsReportLinks",
     "AsmMemoryReport",
+    "AsmMemoryReportLinks",
     "AsmMemoryScheduledReport",
     "AsmMemoryScheduledReportFrequency",
     "AsmMemoryScheduledReportLinks",
     "AsmPolicyChangesReport",
+    "AsmPolicyChangesReportLinks",
     "AsmViolationReport",
+    "AsmViolationReportLinks",
     "AsmViolationScheduledReport",
     "AsmViolationScheduledReportFrequency",
     "AsmViolationScheduledReportLinks",
     "BotDefenseEventReport",
+    "BotDefenseEventReportLinks",
     "CpuPerVipReport",
     "CpuReport",
+    "CpuReportLinks",
     "CpuScheduledReport",
     "CpuScheduledReportFrequency",
     "CpuScheduledReportLinks",
@@ -5774,29 +6416,40 @@ __all__ = [
     "DeviceTrafficScheduledReportFrequency",
     "DeviceTrafficScheduledReportLinks",
     "DiskInfoReport",
+    "DiskInfoReportLinks",
     "DiskInfoScheduledReport",
     "DiskInfoScheduledReportFrequency",
     "DiskInfoScheduledReportLinks",
     "DnsCacheResolverReport",
+    "DnsCacheResolverReportLinks",
     "DnsDosReport",
+    "DnsDosReportLinks",
     "DnsProfileReport",
+    "DnsProfileReportLinks",
     "DnsProtocolReport",
+    "DnsProtocolReportLinks",
     "DnsProtocolScheduledReport",
     "DnsProtocolScheduledReportFrequency",
     "DnsProtocolScheduledReportLinks",
     "DnsReport",
+    "DnsReportLinks",
     "DnsRpzReport",
     "DnsScheduledReport",
     "DnsScheduledReportFrequency",
     "DnsScheduledReportLinks",
     "DosL3Report",
+    "DosL3ReportLinks",
     "DosL3ScheduledReport",
     "DosL3ScheduledReportFrequency",
     "DosL3ScheduledReportLinks",
     "DosL7Report",
+    "DosL7ReportLinks",
     "DosVisAttacksReport",
+    "DosVisAttacksReportLinks",
     "DosVisCommonReport",
+    "DosVisCommonReportLinks",
     "DosVisVipsReport",
+    "DosVisVipsReportLinks",
     "FwNatReport",
     "FwNatScheduledReport",
     "FwNatScheduledReportFrequency",
@@ -5804,67 +6457,83 @@ __all__ = [
     "GlobalSettings",
     "GlobalSettingsLinks",
     "GtmWideipReport",
+    "GtmWideipReportLinks",
     "GuiWidget",
     "GuiWidgetLinks",
     "HttpReport",
+    "HttpReportLinks",
     "HttpScheduledReport",
     "HttpScheduledReportFrequency",
     "HttpScheduledReportLinks",
     "IpIntelligenceReport",
+    "IpIntelligenceReportLinks",
     "IpIntelligenceScheduledReport",
     "IpIntelligenceScheduledReportFrequency",
     "IpIntelligenceScheduledReportLinks",
     "IpLayerReport",
+    "IpLayerReportLinks",
     "IpLayerScheduledReport",
     "IpLayerScheduledReportFrequency",
     "IpLayerScheduledReportLinks",
     "LsnPoolReport",
+    "LsnPoolReportLinks",
     "LsnPoolScheduledReport",
     "LsnPoolScheduledReportFrequency",
     "LsnPoolScheduledReportLinks",
     "MemoryPerProcessReport",
     "MemoryReport",
+    "MemoryReportLinks",
     "MemoryScheduledReport",
     "MemoryScheduledReportFrequency",
     "MemoryScheduledReportLinks",
     "NetworkReport",
+    "NetworkReportLinks",
     "NetworkScheduledReport",
     "NetworkScheduledReportFrequency",
     "NetworkScheduledReportLinks",
     "NetworkStaleRules",
     "PemReport",
+    "PemReportLinks",
     "PemScheduledReport",
     "PemScheduledReportFrequency",
     "PemScheduledReportLinks",
     "PoolTrafficReport",
+    "PoolTrafficReportLinks",
     "PoolTrafficScheduledReport",
     "PoolTrafficScheduledReportFrequency",
     "PoolTrafficScheduledReportLinks",
     "PredefinedReport",
     "PredefinedReportLinks",
     "ProcCpuReport",
+    "ProcCpuReportLinks",
     "ProcCpuScheduledReport",
     "ProcCpuScheduledReportFrequency",
     "ProcCpuScheduledReportLinks",
     "ProtocolInspectionReport",
     "ProtocolSecurityHttpReport",
+    "ProtocolSecurityHttpReportLinks",
     "ProtocolSecurityHttpScheduledReport",
     "ProtocolSecurityHttpScheduledReportFrequency",
     "ProtocolSecurityHttpScheduledReportLinks",
     "ProtocolSecurityReport",
+    "ProtocolSecurityReportLinks",
     "ProtocolSecurityScheduledReport",
     "ProtocolSecurityScheduledReportFrequency",
     "ProtocolSecurityScheduledReportLinks",
     "Report",
+    "ReportLinks",
     "SipDosReport",
+    "SipDosReportLinks",
     "SipDosScheduledReport",
     "SipDosScheduledReportFrequency",
     "SipDosScheduledReportLinks",
     "SipReport",
+    "SipReportLinks",
     "SipScheduledReport",
     "SipScheduledReportFrequency",
     "SipScheduledReportLinks",
     "SslOrchestratorReport",
+    "SslOrchestratorReportLinks",
     "SslOrchestratorScheduledReport",
     "SslOrchestratorScheduledReportFrequency",
     "SslOrchestratorScheduledReportLinks",
@@ -5873,38 +6542,48 @@ __all__ = [
     "SslOrchestratorServiceVirtualScheduledReportFrequency",
     "SslOrchestratorServiceVirtualScheduledReportLinks",
     "SwgBlockedReport",
+    "SwgBlockedReportLinks",
     "SwgBlockedScheduledReport",
     "SwgBlockedScheduledReportFrequency",
     "SwgBlockedScheduledReportLinks",
     "SwgReport",
+    "SwgReportLinks",
     "SwgScheduledReport",
     "SwgScheduledReportFrequency",
     "SwgScheduledReportLinks",
     "SystemMonitorReport",
+    "SystemMonitorReportLinks",
     "TcpAnalyticsReport",
+    "TcpAnalyticsReportLinks",
     "TcpAnalyticsScheduledReport",
     "TcpAnalyticsScheduledReportFrequency",
     "TcpAnalyticsScheduledReportLinks",
     "TcpReport",
+    "TcpReportLinks",
     "TcpScheduledReport",
     "TcpScheduledReportFrequency",
     "TcpScheduledReportLinks",
     "TmmDnsZoneReport",
+    "TmmDnsZoneReportLinks",
     "TrafficClassificationReport",
+    "TrafficClassificationReportLinks",
     "TrafficClassificationScheduledReport",
     "TrafficClassificationScheduledReportFrequency",
     "TrafficClassificationScheduledReportLinks",
     "UdpReport",
+    "UdpReportLinks",
     "UdpScheduledReport",
     "UdpScheduledReportFrequency",
     "UdpScheduledReportLinks",
     "UriType",
     "UriTypeLinks",
     "VcmpReport",
+    "VcmpReportLinks",
     "VcmpScheduledReport",
     "VcmpScheduledReportFrequency",
     "VcmpScheduledReportLinks",
     "VirtualReport",
+    "VirtualReportLinks",
     "VirtualScheduledReport",
     "VirtualScheduledReportFrequency",
     "VirtualScheduledReportLinks",

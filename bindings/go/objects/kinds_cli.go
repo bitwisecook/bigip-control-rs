@@ -43,9 +43,14 @@ func (o CLIAdminPartitions) Ref() Ref[CLIAdminPartitions] {
 	return Ref[CLIAdminPartitions]{o.NativeKey()}
 }
 
-// UpdatePartition returns update-partition. update-partition.
-func (o CLIAdminPartitions) UpdatePartition() (string, error) {
-	return text(o.node, "update-partition")
+// UpdatePartitionLink returns the link of [CLIAdminPartitions.UpdatePartition] with its state.
+func (o CLIAdminPartitions) UpdatePartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "update-partition")
+}
+
+// UpdatePartition follows the link update-partition. update-partition.
+func (o CLIAdminPartitions) UpdatePartition() (AuthPartition, error) {
+	return o.UpdatePartitionLink().Get()
 }
 
 // CLIAliasPrivate is an object of the kind cli/alias/private.
@@ -133,6 +138,25 @@ func (o CLIAliasShared) AppService() (SysApplicationService, error) { return o.A
 // Command returns command. command.
 func (o CLIAliasShared) Command() (string, error) { return text(o.node, "command") }
 
+// CLIGlobalSettingsService is a word of the method Service of [CLIGlobalSettings]. A device of a later version
+// can give another word.
+type CLIGlobalSettingsService string
+
+// The words that the catalogue has.
+const (
+	CLIGlobalSettingsServiceNumber CLIGlobalSettingsService = "number"
+	CLIGlobalSettingsServiceName   CLIGlobalSettingsService = "name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CLIGlobalSettingsService) Known() bool {
+	switch word {
+	case CLIGlobalSettingsServiceNumber, CLIGlobalSettingsServiceName:
+		return true
+	}
+	return false
+}
+
 // CLIGlobalSettings is an object of the kind cli/global-settings.
 //
 // cli/global-settings.
@@ -156,7 +180,7 @@ func (o CLIGlobalSettings) Audit() (bool, error) { return flag(o.node, "audit") 
 func (o CLIGlobalSettings) Description() (string, error) { return text(o.node, "description") }
 
 // IdleTimeout returns idle-timeout. idle-timeout. Default: 0.
-func (o CLIGlobalSettings) IdleTimeout() (string, error) { return text(o.node, "idle-timeout") }
+func (o CLIGlobalSettings) IdleTimeout() (Number, error) { return number(o.node, "idle-timeout") }
 
 // ScfBackupNumber returns scf-backup-number. scf-backup-number.
 func (o CLIGlobalSettings) ScfBackupNumber() (int64, error) {
@@ -164,7 +188,9 @@ func (o CLIGlobalSettings) ScfBackupNumber() (int64, error) {
 }
 
 // Service returns service. service.
-func (o CLIGlobalSettings) Service() (string, error) { return text(o.node, "service") }
+func (o CLIGlobalSettings) Service() (CLIGlobalSettingsService, error) {
+	return word[CLIGlobalSettingsService](o.node, "service")
+}
 
 // CLIHistory is an object of the kind cli/history.
 //
@@ -243,6 +269,25 @@ const (
 func (word CLIPreferenceStatUnits) Known() bool {
 	switch word {
 	case CLIPreferenceStatUnitsDefault, CLIPreferenceStatUnitsExa, CLIPreferenceStatUnitsGig, CLIPreferenceStatUnitsKil, CLIPreferenceStatUnitsMeg, CLIPreferenceStatUnitsPeta, CLIPreferenceStatUnitsRaw, CLIPreferenceStatUnitsTera, CLIPreferenceStatUnitsYotta, CLIPreferenceStatUnitsZetta:
+		return true
+	}
+	return false
+}
+
+// CLIPreferenceSuppressWarnings is a word of the method SuppressWarnings of [CLIPreference]. A device of a later version
+// can give another word.
+type CLIPreferenceSuppressWarnings string
+
+// The words that the catalogue has.
+const (
+	CLIPreferenceSuppressWarningsAll           CLIPreferenceSuppressWarnings = "all"
+	CLIPreferenceSuppressWarningsConfigVersion CLIPreferenceSuppressWarnings = "config-version"
+)
+
+// Known is true for a word that the catalogue has.
+func (word CLIPreferenceSuppressWarnings) Known() bool {
+	switch word {
+	case CLIPreferenceSuppressWarningsAll, CLIPreferenceSuppressWarningsConfigVersion:
 		return true
 	}
 	return false
@@ -345,8 +390,8 @@ func (o CLIPreference) StatUnits() (CLIPreferenceStatUnits, error) {
 }
 
 // SuppressWarnings returns suppress-warnings. suppress-warnings. Default: none.
-func (o CLIPreference) SuppressWarnings() ([]string, error) {
-	return list(o.node, "suppress-warnings", asWord[string])
+func (o CLIPreference) SuppressWarnings() ([]CLIPreferenceSuppressWarnings, error) {
+	return list(o.node, "suppress-warnings", asWord[CLIPreferenceSuppressWarnings])
 }
 
 // TableIndentWidth returns table-indent-width. table-indent-width. Default: 2.

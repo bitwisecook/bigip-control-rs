@@ -69,7 +69,9 @@ class AdminPartitions : public ::bigip::model::Typed<AdminPartitions> {
     AdminPartitions(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<AdminPartitions>(::std::move(view), observation) {}
     /** update-partition. */
-    ::std::optional<::std::string> update_partition() const { return text_("update-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> update_partition() const {
+        return link_<::bigip::model::auth::Partition>("update-partition");
+    }
 };
 
 /**
@@ -134,6 +136,17 @@ class AliasShared : public ::bigip::model::Typed<AliasShared> {
     ::std::optional<::std::string> command() const { return text_("command"); }
 };
 
+/** The words of `service` of `cli/global-settings`. A field gives them as a bigip::model::Word. */
+enum class GlobalSettingsService {
+    number,      /**< `number` */
+    name_value,  /**< `name` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(GlobalSettingsService) noexcept {
+    return {{"number", "name"}};
+}
+
 /**
  * cli/global-settings.
  *
@@ -153,11 +166,13 @@ class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** idle-timeout. Default: `0`. */
-    ::std::optional<::std::string> idle_timeout() const { return text_("idle-timeout"); }
+    ::std::optional<::bigip::model::NumberOrWord> idle_timeout() const { return number_("idle-timeout"); }
     /** scf-backup-number. */
     ::std::optional<::std::int64_t> scf_backup_number() const { return integer_("scf-backup-number"); }
     /** service. */
-    ::std::optional<::std::string> service() const { return text_("service"); }
+    ::std::optional<::bigip::model::Word<GlobalSettingsService>> service() const {
+        return word_<GlobalSettingsService>("service");
+    }
 };
 
 /**
@@ -214,6 +229,17 @@ enum class PreferenceStatUnits {
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 10> catalogue_words(PreferenceStatUnits) noexcept {
     return {{"default", "exa", "gig", "kil", "meg", "peta", "raw", "tera", "yotta", "zetta"}};
+}
+
+/** The words of `suppress-warnings` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceSuppressWarnings {
+    all,            /**< `all` */
+    config_version, /**< `config-version` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PreferenceSuppressWarnings) noexcept {
+    return {{"all", "config-version"}};
 }
 
 /** The words of `warn` of `cli/preference`. A field gives them as a bigip::model::Word. */
@@ -279,8 +305,8 @@ class Preference : public ::bigip::model::Typed<Preference> {
         return word_<PreferenceStatUnits>("stat-units");
     }
     /** suppress-warnings. Default: `none`. */
-    ::std::optional<::std::vector<::std::string>> suppress_warnings() const {
-        return list_<::std::string>("suppress-warnings");
+    ::std::optional<::std::vector<::bigip::model::Word<PreferenceSuppressWarnings>>> suppress_warnings() const {
+        return list_<::bigip::model::Word<PreferenceSuppressWarnings>>("suppress-warnings");
     }
     /** table-indent-width. Default: `2`. */
     ::std::optional<::std::int64_t> table_indent_width() const { return integer_("table-indent-width"); }

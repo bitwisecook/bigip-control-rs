@@ -116,7 +116,9 @@ class Plugin : public ::bigip::model::Typed<Plugin> {
     /** enabled. Default: `enabled`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** from-workspace. */
-    ::std::optional<::std::string> from_workspace() const { return text_("from-workspace"); }
+    ::bigip::model::Link<::bigip::model::ilx::Workspace> from_workspace() const {
+        return link_<::bigip::model::ilx::Workspace>("from-workspace");
+    }
     /** log-publisher. Default: `/Common/local-db-publisher`. */
     ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
         return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
@@ -241,11 +243,15 @@ class Workspace : public ::bigip::model::Typed<Workspace> {
     /** from-archive. */
     ::std::optional<::std::string> from_archive() const { return text_("from-archive"); }
     /** from-plugin. */
-    ::std::optional<::std::string> from_plugin() const { return text_("from-plugin"); }
+    ::bigip::model::Link<::bigip::model::ilx::Plugin> from_plugin() const {
+        return link_<::bigip::model::ilx::Plugin>("from-plugin");
+    }
     /** from-uri. */
     ::std::optional<::std::string> from_uri() const { return text_("from-uri"); }
     /** from-workspace. */
-    ::std::optional<::std::string> from_workspace() const { return text_("from-workspace"); }
+    ::bigip::model::Link<::bigip::model::ilx::Workspace> from_workspace() const {
+        return link_<::bigip::model::ilx::Workspace>("from-workspace");
+    }
     /** node-version. */
     ::std::optional<::std::string> node_version() const { return text_("node-version"); }
     /** rule. */

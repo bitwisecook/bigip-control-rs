@@ -2637,8 +2637,19 @@ impl<'v> ClassificationSignatureDefinition<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn progress_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("progress-status")
+    pub fn progress_status(
+        &self,
+    ) -> Result<Option<ClassificationSignatureDefinitionProgressStatus>, Error> {
+        self.0.word("progress-status")
+    }
+}
+
+words! {
+    /// The words of `progress-status` of `ltm/classification/signature-definition`.
+    ClassificationSignatureDefinitionProgressStatus {
+        None = "none",
+        Success = "success",
+        Failure = "failure",
     }
 }
 
@@ -8540,8 +8551,8 @@ impl<'v> MessageRoutingMqttProfileRouter<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn route(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("route")
+    pub fn route(&self) -> Result<Links<'v, MessageRoutingMqttRoute<'v>>, Error> {
+        self.0.links("route")
     }
 
     /// traffic-group.
@@ -22574,7 +22585,7 @@ words! {
         DynamicRatioNode = "dynamic-ratio-node",
         FastestAppResponse = "fastest-app-response",
         FastestNode = "fastest-node",
-        LeastConnectionsMembers = "least-connections-members",
+        LeastConnectionsMember = "least-connections-member",
         LeastConnectionsNode = "least-connections-node",
         LeastSessions = "least-sessions",
         ObservedMember = "observed-member",
@@ -28560,8 +28571,8 @@ impl<'v> ProfileFastl4<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn keep_alive_interval(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("keep-alive-interval")
+    pub fn keep_alive_interval(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("keep-alive-interval")
     }
 
     /// late-binding. Default: `disabled`.
@@ -28794,8 +28805,8 @@ impl<'v> ProfileFastl4<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tcp_generate_isn(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("tcp-generate-isn")
+    pub fn tcp_generate_isn(&self) -> Result<Option<ProfileFastl4TcpGenerateIsn>, Error> {
+        self.0.word("tcp-generate-isn")
     }
 
     /// tcp-handshake-timeout. Default: `5`.
@@ -28999,6 +29010,14 @@ words! {
     ProfileFastl4PvaOffloadState {
         Embryonic = "embryonic",
         Establish = "establish",
+    }
+}
+
+words! {
+    /// The words of `tcp-generate-isn` of `ltm/profile/fastl4`.
+    ProfileFastl4TcpGenerateIsn {
+        Enabled = "enabled",
+        Disabled = "disabled",
     }
 }
 
@@ -29288,8 +29307,12 @@ impl ProfileFastl4Edit<'_> {
     /// Sets `keep-alive-interval`.
     ///
     /// keep-alive-interval. Default: `0`.
-    pub fn set_keep_alive_interval(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("keep-alive-interval", Value::Text(value.into()));
+    pub fn set_keep_alive_interval<'s>(
+        &mut self,
+        value: impl Into<OrKeyword<'s, i64>>,
+    ) -> &mut Self {
+        self.0
+            .set("keep-alive-interval", number_or_word(value.into()));
         self
     }
 
@@ -29756,8 +29779,14 @@ impl ProfileFastl4Edit<'_> {
     /// Sets `tcp-generate-isn`.
     ///
     /// tcp-generate-isn.
-    pub fn set_tcp_generate_isn(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("tcp-generate-isn", Value::Text(value.into()));
+    pub fn set_tcp_generate_isn(
+        &mut self,
+        value: impl Into<ProfileFastl4TcpGenerateIsn>,
+    ) -> &mut Self {
+        self.0.set(
+            "tcp-generate-isn",
+            Value::Text(value.into().as_str().into()),
+        );
         self
     }
 
@@ -39555,8 +39584,8 @@ impl<'v> ProfileStream<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn chunking(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("chunking")
+    pub fn chunking(&self) -> Result<Option<ProfileStreamChunking>, Error> {
+        self.0.word("chunking")
     }
 
     /// defaults-from.
@@ -39635,6 +39664,14 @@ impl<'v> ProfileStream<'v> {
     }
 }
 
+words! {
+    /// The words of `chunking` of `ltm/profile/stream`.
+    ProfileStreamChunking {
+        Enabled = "enabled",
+        Disabled = "disabled",
+    }
+}
+
 edit_kind! {
     /// The changes to one `ltm/profile/stream` in a transaction. A `set_` method sets a field,
     /// and a `clear_` method clears it.
@@ -39673,8 +39710,9 @@ impl ProfileStreamEdit<'_> {
     /// Sets `chunking`.
     ///
     /// chunking. Default: `disabled`.
-    pub fn set_chunking(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("chunking", Value::Text(value.into()));
+    pub fn set_chunking(&mut self, value: impl Into<ProfileStreamChunking>) -> &mut Self {
+        self.0
+            .set("chunking", Value::Text(value.into().as_str().into()));
         self
     }
 

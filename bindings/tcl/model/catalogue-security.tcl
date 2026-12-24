@@ -60,7 +60,7 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         risk_engine_publisher {risk-engine-publisher link 1 sys/log-config/publisher {} 0 {}}
         suggested_username_header {suggested-username-header text 1 {} {} 0 {}}
-        trigger_irule {trigger-irule text 1 {} {} 0 {}}
+        trigger_irule {trigger-irule words 1 {} {enabled disabled} 0 {}}
         whitelist_custom_alerts {whitelist-custom-alerts text 1 {} {} 0 {}}
         users {users text 1 {} {} 0 {}}
         dummy_alert_html_maximum_length {dummy-alert-html-maximum-length integer 1 {} {} 0 {}}
@@ -470,7 +470,7 @@
         origin {origin words 1 {} {dynamic-bdos user-defined} 1 {}}
         parent_context {parent-context text 1 {} {} 0 {}}
         parent_context_type {parent-context-type text 1 {} {device virtual-server device-netflow} 0 {}}
-        parent_profile {parent-profile text 1 {} {} 0 {}}
+        parent_profile {parent-profile link 1 {security/dos/device-config security/dos/profile} {} 0 {}}
         predicates {predicates texts 1 {} {} 0 {}}
         shareability_state {shareability-state words 1 {} {not-shareable fully-shareable} 1 {}}
         state {state words 1 {} {disabled learn-only detect-only mitigate} 1 {}}
@@ -497,7 +497,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
-        context_name {context-name text 1 {} {} 0 {}}
+        context_name {context-name link 1 ltm/virtual {} 0 {}}
         source_path {source-path text 1 {} {} 0 {}}
     }}
     DosNetworkWhitelist {read {
@@ -656,7 +656,7 @@
     FirewallPolicy {manage {
         rules {rules parts 1 security/firewall/policy/rules {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        copy_from {copy-from text 1 {} {} 0 {}}
+        copy_from {copy-from link 1 security/firewall/policy {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
@@ -722,7 +722,7 @@
         daily_hour_start {daily-hour-start text 1 {} {} 0 {}}
         date_valid_end {date-valid-end text 1 {} {} 0 {}}
         date_valid_start {date-valid-start text 1 {} {} 0 {}}
-        days_of_week {days-of-week text 1 {} {monday tuesday wednesday thursday friday saturday sunday} 0 {}}
+        days_of_week {days-of-week texts 1 {} {monday tuesday wednesday thursday friday saturday sunday} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
@@ -754,7 +754,7 @@
         neighbor {neighbor parts 1 security/flowspec-route-injector/profile/neighbor {} 0 {}}
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
         rules {rules parts 1 security/flowspec-route-injector/profile/rules {} 0 {}}
-        security_log_profile {security-log-profile text 1 {} {} 0 {}}
+        security_log_profile {security-log-profile link 1 sys/log-config/publisher {} 0 {}}
     }}
     FlowspecRouteInjectorProfileNeighbor {read {
         adj_out {adj-out switch 1 {} {enabled disabled} 1 {}}
@@ -1003,7 +1003,10 @@
     }}
     ProtocolInspectionAutoUpdateSettings {refer {
     }}
-    ProtocolInspectionAutoUpdateStatus {refer {
+    ProtocolInspectionAutoUpdateStatus {read {
+        last_updated_time {last-updated-time text 0 {} {} 0 {}}
+        message {message text 0 {} {} 0 {}}
+        progress_status {progress-status text 0 {} {} 0 {}}
     }}
     ProtocolInspectionCommonConfig {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1029,16 +1032,16 @@
     }}
     ProtocolInspectionProfile {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        auto_add_new_inspections {auto-add-new-inspections text 1 {} {} 0 {}}
-        auto_publish_suggestion {auto-publish-suggestion text 1 {} {} 0 {}}
-        avr_stat_collect {avr-stat-collect text 1 {} {} 0 {}}
+        auto_add_new_inspections {auto-add-new-inspections words 1 {} {true false} 0 {}}
+        auto_publish_suggestion {auto-publish-suggestion words 1 {} {true false} 0 {}}
+        avr_stat_collect {avr-stat-collect words 1 {} {true false} 0 {}}
         common_config {common-config link 1 security/protocol-inspection/common-config {} 0 {}}
         common_config_merge_type {common-config-merge-type text 1 {} {} 0 {}}
-        compliance_enable {compliance-enable text 1 {} {} 0 {}}
+        compliance_enable {compliance-enable words 1 {} {true false} 0 {}}
         defaults_from {defaults-from link 1 security/protocol-inspection/profile {} 0 {}}
         description {description text 1 {} {} 0 {}}
         services {services texts 1 {} {} 0 {}}
-        signature_enable {signature-enable text 1 {} {} 0 {}}
+        signature_enable {signature-enable words 1 {} {true false} 0 {}}
         staging_period {staging-period integer 1 {} {} 0 {}}
     }}
     ProtocolInspectionProfileStatus {refer {

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -102,8 +104,8 @@ public final class MonitorNone extends TypedObject implements Named<MonitorNone>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreDownResponse() {
-        return readText("ignore-down-response");
+    public Optional<ValueOrText<IgnoreDownResponse>> ignoreDownResponse() {
+        return readOpenWord("ignore-down-response", IgnoreDownResponse.values());
     }
 
     /**
@@ -181,5 +183,25 @@ public final class MonitorNone extends TypedObject implements Named<MonitorNone>
      */
     public OptionalLong upInterval() {
         return readInteger("up-interval");
+    }
+
+    /** The words of <code>ignore-down-response</code>. */
+    public enum IgnoreDownResponse implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        IgnoreDownResponse(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

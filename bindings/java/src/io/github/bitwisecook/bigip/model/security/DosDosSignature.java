@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
@@ -188,12 +189,23 @@ public final class DosDosSignature extends TypedObject implements Named<DosDosSi
     /**
      * parent-profile.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> parentProfile() {
-        return readText("parent-profile");
+    public Optional<BigipObject> parentProfile() {
+        return parentProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #parentProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> parentProfileLink() {
+        return readLink("parent-profile", BigipObject.class);
     }
 
     /**

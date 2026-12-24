@@ -19,6 +19,7 @@ class Partition;
 }
 namespace bigip::model::cm {
 class DeviceGroup;
+class DeviceObject;
 class TrafficGroup;
 } // namespace bigip::model::cm
 namespace bigip::model::ltm {
@@ -29,6 +30,7 @@ class ProfileServerSsl;
 namespace bigip::model::net {
 class DnsResolver;
 class RouteDomain;
+class Vlan;
 } // namespace bigip::model::net
 
 /** The kinds of the module `sys`. */
@@ -536,7 +538,9 @@ class ApplicationService : public ::bigip::model::Typed<ApplicationService> {
     /** strict-updates. Default: `enabled`. */
     ::std::optional<bool> strict_updates() const { return flag_("strict-updates"); }
     /** template. */
-    ::std::optional<::std::string> template_() const { return text_("template"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationTemplate> template_() const {
+        return link_<::bigip::model::sys::ApplicationTemplate>("template");
+    }
     /** template-modified. Default: `no`. */
     ::std::optional<::std::string> template_modified() const { return text_("template-modified"); }
     /** template-prerequisite-errors. */
@@ -964,7 +968,9 @@ class CryptoAcmeProvider : public ::bigip::model::Typed<CryptoAcmeProvider> {
         return word_<CryptoAcmeProviderAccountAction>("account-action");
     }
     /** account-key. */
-    ::std::optional<::std::string> account_key() const { return text_("account-key"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> account_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("account-key");
+    }
     /** account-status. */
     ::std::optional<::std::string> account_status() const { return text_("account-status"); }
     /** account-url. */
@@ -980,7 +986,9 @@ class CryptoAcmeProvider : public ::bigip::model::Typed<CryptoAcmeProvider> {
     /** contacts. */
     ::std::optional<::std::string> contacts() const { return text_("contacts"); }
     /** crl-name. */
-    ::std::optional<::std::string> crl_name() const { return text_("crl-name"); }
+    ::bigip::model::Link<::bigip::model::sys::FileSslCrl> crl_name() const {
+        return link_<::bigip::model::sys::FileSslCrl>("crl-name");
+    }
     /** directory-url. */
     ::std::optional<::std::string> directory_url() const { return text_("directory-url"); }
     /** eab-algorithm. Default: `HS256`. */
@@ -1069,6 +1077,16 @@ class CryptoCaBundleManager : public ::bigip::model::Typed<CryptoCaBundleManager
     ::std::optional<::std::vector<::std::string>> include_url() const { return list_<::std::string>("include-url"); }
 };
 
+/** The words of `cert-validation-options` of `sys/crypto/cert`. A field gives them as a bigip::model::Word. */
+enum class CryptoCertCertValidationOptions {
+    ocsp,        /**< `ocsp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 1> catalogue_words(CryptoCertCertValidationOptions) noexcept {
+    return {{"ocsp"}};
+}
+
 /** The words of `consumer` of `sys/crypto/cert`. A field gives them as a bigip::model::Word. */
 enum class CryptoCertConsumer {
     enterprise_manager, /**< `enterprise-manager` */
@@ -1102,8 +1120,9 @@ class CryptoCert : public ::bigip::model::Typed<CryptoCert> {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** cert-validation-options. */
-    ::std::optional<::std::vector<::std::string>> cert_validation_options() const {
-        return list_<::std::string>("cert-validation-options");
+    ::std::optional<::std::vector<::bigip::model::Word<CryptoCertCertValidationOptions>>>
+    cert_validation_options() const {
+        return list_<::bigip::model::Word<CryptoCertCertValidationOptions>>("cert-validation-options");
     }
     /** city. */
     ::std::optional<::std::string> city() const { return text_("city"); }
@@ -1197,7 +1216,9 @@ class CryptoCertOrderManager : public ::bigip::model::Typed<CryptoCertOrderManag
     /** client-key. */
     ::std::optional<::std::string> client_key() const { return text_("client-key"); }
     /** internal-proxy. */
-    ::std::optional<::std::string> internal_proxy() const { return text_("internal-proxy"); }
+    ::bigip::model::Link<::bigip::model::sys::InternalProxy> internal_proxy() const {
+        return link_<::bigip::model::sys::InternalProxy>("internal-proxy");
+    }
     /** login-name. */
     ::std::optional<::std::string> login_name() const { return text_("login-name"); }
     /** order-info. Default: `none`. */
@@ -2769,17 +2790,27 @@ class DynadKey : public ::bigip::model::Typed<DynadKey> {
 /**
  * sys/dynad/rpm.
  *
- * Kind `sys/dynad/rpm`. Access: refer.
+ * Kind `sys/dynad/rpm`. Access: read.
  */
 class DynadRpm : public ::bigip::model::Typed<DynadRpm> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/dynad/rpm";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     DynadRpm(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DynadRpm>(::std::move(view), observation) {}
+    /** arch. The device sets it. */
+    ::std::optional<::std::string> arch() const { return text_("arch"); }
+    /** description. The device sets it. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** path. The device sets it. */
+    ::std::optional<::std::string> path() const { return text_("path"); }
+    /** release. The device sets it. */
+    ::std::optional<::std::string> release() const { return text_("release"); }
+    /** version. The device sets it. */
+    ::std::optional<::std::string> version() const { return text_("version"); }
 };
 
 /**
@@ -2943,7 +2974,9 @@ class Failover : public ::bigip::model::Typed<Failover> {
     Failover(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Failover>(::std::move(view), observation) {}
     /** device. */
-    ::std::optional<::std::string> device() const { return text_("device"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceObject> device() const {
+        return link_<::bigip::model::cm::DeviceObject>("device");
+    }
     /** no-persist. */
     ::std::optional<bool> no_persist() const { return flag_("no-persist"); }
     /** offline. */
@@ -4015,20 +4048,66 @@ class FileSslKeyAcmeProvider : public ::bigip::model::Typed<FileSslKeyAcmeProvid
         : ::bigip::model::Typed<FileSslKeyAcmeProvider>(::std::move(view), observation) {}
 };
 
+/** The words of `order-type` of `sys/file/ssl-key/cert-order-manager`. A field gives them as a bigip::model::Word. */
+enum class FileSslKeyCertOrderManagerOrderType {
+    cancel,      /**< `cancel` */
+    new_,        /**< `new` */
+    renew,       /**< `renew` */
+    revoke,      /**< `revoke` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(FileSslKeyCertOrderManagerOrderType) noexcept {
+    return {{"cancel", "new", "renew", "revoke"}};
+}
+
+/** The words of `revoke-reason` of `sys/file/ssl-key/cert-order-manager`. A field gives them as a bigip::model::Word.
+ */
+enum class FileSslKeyCertOrderManagerRevokeReason {
+    aacompromise,         /**< `AACompromise` */
+    affiliationchanged,   /**< `affiliationChanged` */
+    cessationofoperation, /**< `cessationOfOperation` */
+    removefromcrl,        /**< `removeFromCRL` */
+    unspecified,          /**< `unspecified` */
+    cacompromise,         /**< `CACompromise` */
+    certificatehold,      /**< `certificateHold` */
+    keycompromise,        /**< `keyCompromise` */
+    privilegewithdrawn,   /**< `privilegeWithdrawn` */
+    superseded,           /**< `superseded` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10> catalogue_words(FileSslKeyCertOrderManagerRevokeReason) noexcept {
+    return {{"AACompromise", "affiliationChanged", "cessationOfOperation", "removeFromCRL", "unspecified",
+             "CACompromise", "certificateHold", "keyCompromise", "privilegeWithdrawn", "superseded"}};
+}
+
 /**
  * sys/file/ssl-key/cert-order-manager.
  *
- * Kind `sys/file/ssl-key/cert-order-manager`. Access: refer.
+ * Kind `sys/file/ssl-key/cert-order-manager`. Access: read.
  */
 class FileSslKeyCertOrderManager : public ::bigip::model::Typed<FileSslKeyCertOrderManager> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "sys/file/ssl-key/cert-order-manager";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     FileSslKeyCertOrderManager(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FileSslKeyCertOrderManager>(::std::move(view), observation) {}
+    /** check-status. */
+    ::std::optional<bool> check_status() const { return flag_("check-status"); }
+    /** order-id. */
+    ::std::optional<::std::string> order_id() const { return text_("order-id"); }
+    /** order-type. */
+    ::std::optional<::bigip::model::Word<FileSslKeyCertOrderManagerOrderType>> order_type() const {
+        return word_<FileSslKeyCertOrderManagerOrderType>("order-type");
+    }
+    /** revoke-reason. */
+    ::std::optional<::bigip::model::Word<FileSslKeyCertOrderManagerRevokeReason>> revoke_reason() const {
+        return word_<FileSslKeyCertOrderManagerRevokeReason>("revoke-reason");
+    }
 };
 
 /**
@@ -4872,7 +4951,7 @@ class IcallHandlerPeriodic : public ::bigip::model::Typed<IcallHandlerPeriodic> 
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** arguments. */
-    ::std::optional<::std::vector<::std::string>> arguments() const { return list_<::std::string>("arguments"); }
+    ::std::optional<::std::string> arguments() const { return text_("arguments"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** first-occurrence. Default: `0`. */
@@ -5171,7 +5250,9 @@ class InternalProxy : public ::bigip::model::Typed<InternalProxy> {
         return link_<::bigip::model::net::DnsResolver>("dns-resolver");
     }
     /** proxy-server-pool. */
-    ::std::optional<::std::string> proxy_server_pool() const { return text_("proxy-server-pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Pool> proxy_server_pool() const {
+        return link_<::bigip::model::ltm::Pool>("proxy-server-pool");
+    }
     /** route-domain. */
     ::bigip::model::Link<::bigip::model::net::RouteDomain> route_domain() const {
         return link_<::bigip::model::net::RouteDomain>("route-domain");
@@ -6603,7 +6684,9 @@ class ManagementOvsdb : public ::bigip::model::Typed<ManagementOvsdb> {
     /** bfd-disabled. Default: `true`. */
     ::std::optional<bool> bfd_disabled() const { return flag_("bfd-disabled"); }
     /** bfd-route-domain. */
-    ::std::optional<::std::string> bfd_route_domain() const { return text_("bfd-route-domain"); }
+    ::bigip::model::Link<::bigip::model::net::RouteDomain> bfd_route_domain() const {
+        return link_<::bigip::model::net::RouteDomain>("bfd-route-domain");
+    }
 };
 
 /**
@@ -7810,7 +7893,9 @@ class Snmp : public ::bigip::model::Typed<Snmp> {
     /** include. */
     ::std::optional<::std::string> include() const { return text_("include"); }
     /** l2forward-vlan. */
-    ::std::optional<::std::string> l2forward_vlan() const { return text_("l2forward-vlan"); }
+    ::bigip::model::Links<::bigip::model::net::Vlan> l2forward_vlan() const {
+        return links_<::bigip::model::net::Vlan>("l2forward-vlan");
+    }
     /** load-max1. */
     ::std::optional<::std::int64_t> load_max1() const { return integer_("load-max1"); }
     /** load-max15. */
@@ -7916,6 +8001,16 @@ constexpr ::std::array<::std::string_view, 3> catalogue_words(SnmpTrapsSecurityL
     return {{"auth-no-privacy", "auth-privacy", "no-auth-no-privacy"}};
 }
 
+/** The words of `version` of `sys/snmp/traps`. A field gives them as a bigip::model::Word. */
+enum class SnmpTrapsVersion {
+    n1,          /**< `1` */
+    n2c,         /**< `2c` */
+    n3,          /**< `3` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(SnmpTrapsVersion) noexcept { return {{"1", "2c", "3"}}; }
+
 /**
  * sys/snmp/traps.
  *
@@ -7965,7 +8060,9 @@ class SnmpTraps : public ::bigip::model::Typed<SnmpTraps> {
     /** security-name. */
     ::std::optional<::std::string> security_name() const { return text_("security-name"); }
     /** version. */
-    ::std::optional<::std::string> version() const { return text_("version"); }
+    ::std::optional<::bigip::model::Word<SnmpTrapsVersion>> version() const {
+        return word_<SnmpTrapsVersion>("version");
+    }
 };
 
 /** The words of `access` of `sys/snmp/users`. A field gives them as a bigip::model::Word. */
@@ -8365,6 +8462,17 @@ class SoftwareUpdateStatus : public ::bigip::model::Typed<SoftwareUpdateStatus> 
     ::std::optional<::std::string> url_supplement() const { return text_("url-supplement"); }
 };
 
+/** The words of `status` of `sys/software/volume`. A field gives them as a bigip::model::Word. */
+enum class SoftwareVolumeStatus {
+    complete,    /**< `complete` */
+    installing,  /**< `installing` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(SoftwareVolumeStatus) noexcept {
+    return {{"complete", "installing"}};
+}
+
 /**
  * sys/software/volume.
  *
@@ -8390,7 +8498,9 @@ class SoftwareVolume : public ::bigip::model::Typed<SoftwareVolume> {
     /** product. */
     ::std::optional<::std::string> product() const { return text_("product"); }
     /** status. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
+    ::std::optional<::bigip::model::Word<SoftwareVolumeStatus>> status() const {
+        return word_<SoftwareVolumeStatus>("status");
+    }
     /** version. */
     ::std::optional<::std::string> version() const { return text_("version"); }
 };

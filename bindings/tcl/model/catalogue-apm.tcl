@@ -128,15 +128,15 @@
         response_action {response-action text 1 {} {} 0 {}}
         response_headers {response-headers text 1 {} {} 0 {}}
         secure_variables {secure-variables texts 1 {} {} 0 {}}
-        transport {transport text 1 {} {} 0 {}}
+        transport {transport link 1 apm/aaa/http-connector-transport {} 0 {}}
         url {url text 1 {} {} 0 {}}
         username {username text 1 {} {} 0 {}}
     }}
     AaaHttpConnectorTransport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        dns_resolver {dns-resolver text 1 {} {} 0 {}}
+        dns_resolver {dns-resolver link 1 net/dns-resolver {} 0 {}}
         max_response_size {max-response-size integer 1 {} {} 0 {}}
-        ssl_profile {ssl-profile text 1 {} {} 0 {}}
+        ssl_profile {ssl-profile link 1 ltm/profile/server-ssl {} 0 {}}
         target_vs {target-vs text 1 {} {} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
     }}
@@ -222,10 +222,10 @@
         token_uri {token-uri text 1 {} {} 0 {}}
         token_validation_scope_uri {token-validation-scope-uri text 1 {} {} 0 {}}
         type {type words 1 {} {custom f5 facebook google ping azure-ad azure-ad-b2c ms-identity-platform2 okta} 0 {}}
-        allow_self_signed_jwk_cert {allow-self-signed-jwk-cert text 1 {} {} 0 {}}
+        allow_self_signed_jwk_cert {allow-self-signed-jwk-cert text 1 {} {true false} 0 {}}
         auto_jwt_config_name {auto-jwt-config-name link 1 apm/oauth/jwt-config {} 0 {}}
         discovery_interval {discovery-interval integer 1 {} {} 0 {}}
-        ignore_expired_cert {ignore-expired-cert text 1 {} {} 0 {}}
+        ignore_expired_cert {ignore-expired-cert words 1 {} {true false} 0 {}}
         introspect {introspect text 1 {} {} 0 {}}
         last_discovery_time {last-discovery-time text 1 {} {} 0 {}}
         manual_jwt_config_name {manual-jwt-config-name link 1 apm/oauth/jwt-config {} 0 {}}
@@ -234,7 +234,7 @@
         openid_cfg_uri {openid-cfg-uri text 1 {} {} 0 {}}
         save_json_payload {save-json-payload switch 1 {} {enabled disabled} 1 {}}
         trusted_ca_bundle {trusted-ca-bundle link 1 sys/file/ssl-cert {} 0 {}}
-        use_auto_jwt_config {use-auto-jwt-config text 1 {} {} 0 {}}
+        use_auto_jwt_config {use-auto-jwt-config words 1 {} {true false} 0 {}}
         userinfo_request_uri {userinfo-request-uri text 1 {} {} 0 {}}
     }}
     AaaOauthRequest {read {
@@ -329,7 +329,7 @@
         radius_charset {radius-charset text 1 {} {} 0 {}}
         retries {retries integer 1 {} {} 0 {}}
         secret {secret secret 1 {} {} 0 {}}
-        service_type {service-type words 1 {} {default login framed callback-login callback-framed outbound administrative nas-prompt authenticate-only callback-nas-promit call-check callback-administrative} 0 {}}
+        service_type {service-type words 1 {} {default login framed callback-login callback-framed outbound administrative nas-prompt authenticate-only callback-nas-prompt call-check callback-administrative} 0 {}}
         timeout {timeout integer 1 {} {} 0 {}}
         use_pool {use-pool switch 1 {} {enabled disabled} 1 {}}
     }}
@@ -577,7 +577,7 @@
         checksum {checksum text 1 {} {} 0 {}}
         create_time {create-time text 1 {} {} 0 {}}
         created_by {created-by text 1 {} {} 0 {}}
-        device_group {device-group text 1 {} {} 0 {}}
+        device_group {device-group link 1 cm/device-group {} 0 {}}
         last_update_time {last-update-time text 1 {} {} 0 {}}
         local_path {local-path text 1 {} {} 0 {}}
         mode {mode integer 1 {} {} 0 {}}
@@ -655,22 +655,23 @@
         key_use {key-use text 1 {} {} 0 {}}
         modulus {modulus text 1 {} {} 0 {}}
         public_exponent {public-exponent text 1 {} {} 0 {}}
+        use_client_secret {use-client-secret secret 1 {} {true false} 1 {}}
         x_coordinate {x-coordinate text 1 {} {} 0 {}}
         y_coordinate {y-coordinate text 1 {} {} 0 {}}
     }}
     OauthJwtConfig {read {
         access_token_expires_in {access-token-expires-in integer 1 {} {} 0 {}}
         allowed_keys {allowed-keys parts 1 apm/oauth/jwt-config/allowed-keys {} 0 {}}
-        allowed_signing_algorithms {allowed-signing-algorithms texts 1 {} {} 0 {}}
+        allowed_signing_algorithms {allowed-signing-algorithms texts 1 {} {HS256 HS384 HS512 RS256 RS384 RS512 ES256 ES384} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         audience {audience texts 1 {} {} 0 {}}
-        auto_generated {auto-generated text 1 {} {} 0 {}}
+        auto_generated {auto-generated words 1 {} {true false} 0 {}}
         blocked_keys {blocked-keys parts 1 apm/oauth/jwt-config/blocked-keys {} 0 {}}
-        blocked_signing_algorithms {blocked-signing-algorithms texts 1 {} {} 0 {}}
+        blocked_signing_algorithms {blocked-signing-algorithms texts 1 {} {HS256 HS384 HS512 RS256 RS384 RS512 ES256 ES384} 0 {}}
         issuer {issuer text 1 {} {} 0 {}}
         jwks_uri {jwks-uri text 1 {} {} 0 {}}
         jwt_config {jwt-config text 1 {} {} 0 {}}
-        use_jwt_provider_list_settings {use-jwt-provider-list-settings text 1 {} {} 0 {}}
+        use_jwt_provider_list_settings {use-jwt-provider-list-settings words 1 {} {true false} 0 {}}
     }}
     OauthJwtConfigAllowedKey {refer {
     }}
@@ -722,6 +723,7 @@
         scopes {scopes links 1 apm/oauth/oauth-scope {} 0 {}}
         allow_plain_code_challenge {allow-plain-code-challenge switch 1 {} {enabled disabled} 1 {}}
         audience {audience texts 1 {} {} 0 {}}
+        generate_jwt_refresh_token {generate-jwt-refresh-token switch 1 {} {true false} 1 {}}
         id_token_claims {id-token-claims parts 1 apm/oauth/oauth-client-app/id-token-claims {} 0 {}}
         id_token_lifetime {id-token-lifetime integer 1 {} {} 0 {}}
         jwt_access_token_claims {jwt-access-token-claims parts 1 apm/oauth/oauth-client-app/jwt-access-token-claims {} 0 {}}
@@ -773,7 +775,7 @@
         app_name {app-name text 0 {} {} 0 {}}
         client_id {client-id text 1 {} {} 0 {}}
         db_instance {db-instance text 1 {} {} 0 {}}
-        grant_type {grant-type text 1 {} {} 0 {}}
+        grant_type {grant-type words 1 {} {ropc implicit auth-code} 1 {}}
         offset {offset integer 0 {} {} 0 {}}
         refresh_token_expires_at {refresh-token-expires-at text 1 {} {} 0 {}}
         refresh_token_issued_at {refresh-token-issued-at text 1 {} {} 0 {}}
@@ -917,7 +919,7 @@
     }}
     PolicyAgentAaaOcsp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        certificate_type {certificate-type text 1 {} {} 0 {}}
+        certificate_type {certificate-type words 1 {} {user machine} 1 {}}
         ocsp_responder {ocsp-responder link 1 apm/aaa/ocsp {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
@@ -1671,6 +1673,7 @@
         dynamic_client_registration {dynamic-client-registration text 1 {} {} 0 {}}
         dynamic_client_scopes {dynamic-client-scopes parts 1 apm/profile/oauth/dynamic-client-scopes {} 0 {}}
         dynamic_client_secret_expires_in {dynamic-client-secret-expires-in integer 1 {} {} 0 {}}
+        generate_jwt_refresh_token {generate-jwt-refresh-token switch 1 {} {true false} 1 {}}
         iat_client_apps {iat-client-apps parts 1 apm/profile/oauth/iat-client-apps {} 0 {}}
         id_token_claims {id-token-claims parts 1 apm/profile/oauth/id-token-claims {} 0 {}}
         id_token_lifetime {id-token-lifetime integer 1 {} {} 0 {}}
@@ -1683,7 +1686,9 @@
         jwt_ec_signature_format {jwt-ec-signature-format words 1 {} {binary der} 1 {}}
         jwt_refresh_token_enc_key {jwt-refresh-token-enc-key secret 1 {} {} 0 {}}
         jwt_refresh_token_lifetime {jwt-refresh-token-lifetime integer 1 {} {} 0 {}}
+        jwt_token {jwt-token switch 1 {} {enabled disabled} 1 {}}
         jwt_type {jwt-type text 1 {} {} 0 {}}
+        opaque_token {opaque-token switch 1 {} {enabled disabled} 1 {}}
         openid_cfg_url {openid-cfg-url text 1 {} {} 0 {}}
         openid_connect {openid-connect switch 1 {} {enabled disabled} 1 {}}
         primary_key {primary-key link 1 apm/oauth/jwk-config {} 0 {}}
@@ -1726,7 +1731,7 @@
     ProfileRemoteDesktop {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 apm/profile/remote-desktop {} 0 {}}
-        location_specific {location-specific text 1 {} {} 0 {}}
+        location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
     }}
     ProfileVdi {read {
@@ -1817,7 +1822,7 @@
     }}
     ResourceClientTrafficClassifier {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        location_specific {location-specific text 1 {} {} 0 {}}
+        location_specific {location-specific switch 1 {} {true false} 1 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         entries {entries text 1 {} {} 0 {}}
     }}
@@ -2172,7 +2177,7 @@
         apm_log_config {apm-log-config link 1 apm/log-setting {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         external_access_management {external-access-management text 1 {} {} 0 {}}
-        location_specific {location-specific text 1 {} {} 0 {}}
+        location_specific {location-specific switch 1 {} {true false} 1 {}}
         method {method text 1 {} {} 0 {}}
         oam_server {oam-server link 1 apm/aaa/oam {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}

@@ -127,8 +127,8 @@ extension ApiProtection {
         }
 
         /// dns-mode.
-        public var dnsMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dns-mode") }
+        public var dnsMode: DnsMode? {
+            get throws(BigipErrors.BigipError) { try _word("dns-mode") }
         }
 
         /// dns-resolver.
@@ -201,6 +201,40 @@ extension ApiProtection {
         /// use-pool.
         public var usePool: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("use-pool") }
+        }
+
+        /// The words of `dns-mode`.
+        public enum DnsMode: BigipModel.Word {
+            /// `ipv4-only`
+            case ipv4Only
+            /// `ipv6-only`
+            case ipv6Only
+            /// `ipv6-prefer`
+            case ipv6Prefer
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "ipv4-only": self = .ipv4Only
+                case "ipv6-only": self = .ipv6Only
+                case "ipv6-prefer": self = .ipv6Prefer
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .ipv4Only: "ipv4-only"
+                case .ipv6Only: "ipv6-only"
+                case .ipv6Prefer: "ipv6-prefer"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 

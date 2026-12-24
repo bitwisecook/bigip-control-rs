@@ -190,7 +190,16 @@ impl<'v> Guest<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn traffic_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn traffic_profile(&self) -> Result<Option<TrafficProfile<'v>>, Error> {
+        self.0.link("traffic-profile")
+    }
+
+    /// The full path of the target of [`traffic_profile`](Self::traffic_profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn traffic_profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-profile")
     }
 

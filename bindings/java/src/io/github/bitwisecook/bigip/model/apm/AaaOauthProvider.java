@@ -193,8 +193,8 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreExpiredCert() {
-        return readText("ignore-expired-cert");
+    public Optional<ValueOrText<IgnoreExpiredCert>> ignoreExpiredCert() {
+        return readOpenWord("ignore-expired-cert", IgnoreExpiredCert.values());
     }
 
     /**
@@ -317,8 +317,8 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useAutoJwtConfig() {
-        return readText("use-auto-jwt-config");
+    public Optional<ValueOrText<UseAutoJwtConfig>> useAutoJwtConfig() {
+        return readOpenWord("use-auto-jwt-config", UseAutoJwtConfig.values());
     }
 
     /**
@@ -357,6 +357,46 @@ public final class AaaOauthProvider extends TypedObject implements Named<AaaOaut
         private final String text;
 
         Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ignore-expired-cert</code>. */
+    public enum IgnoreExpiredCert implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        IgnoreExpiredCert(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>use-auto-jwt-config</code>. */
+    public enum UseAutoJwtConfig implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        UseAutoJwtConfig(String text) {
             this.text = text;
         }
 

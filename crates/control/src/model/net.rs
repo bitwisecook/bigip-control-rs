@@ -33,22 +33,6 @@ read_kind! {
 }
 
 impl<'v> AddressList<'v> {
-    /// address-lists.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn address_lists(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("address-lists")
-    }
-
-    /// addresses.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn addresses(&self) -> Result<Option<Vec<OrKeyword<'v, Address>>>, Error> {
-        self.0.items("addresses")
-    }
-
     /// app-service.
     ///
     /// # Errors
@@ -81,14 +65,6 @@ impl<'v> AddressList<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn fqdns(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("fqdns")
-    }
-
-    /// geo.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn geo(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("geo")
     }
 }
 
@@ -2722,7 +2698,16 @@ impl<'v> IpsecIkeSa<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn traffic_selector(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn traffic_selector(&self) -> Result<Option<IpsecTrafficSelector<'v>>, Error> {
+        self.0.link("traffic-selector")
+    }
+
+    /// The full path of the target of [`traffic_selector`](Self::traffic_selector), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn traffic_selector_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-selector")
     }
 }
@@ -3008,7 +2993,16 @@ impl<'v> IpsecIpsecSa<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn traffic_selector(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn traffic_selector(&self) -> Result<Option<IpsecTrafficSelector<'v>>, Error> {
+        self.0.link("traffic-selector")
+    }
+
+    /// The full path of the target of [`traffic_selector`](Self::traffic_selector), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn traffic_selector_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-selector")
     }
 }
@@ -3888,14 +3882,6 @@ impl<'v> PortList<'v> {
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
-
-    /// port-lists.
-    ///
-    /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn port_lists(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("port-lists")
-    }
 }
 
 read_kind! {
@@ -4052,7 +4038,16 @@ impl<'v> RateShapingClass<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn shaping_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn shaping_policy(&self) -> Result<Option<RateShapingShapingPolicy<'v>>, Error> {
+        self.0.link("shaping-policy")
+    }
+
+    /// The full path of the target of [`shaping_policy`](Self::shaping_policy), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn shaping_policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("shaping-policy")
     }
 }
@@ -4512,7 +4507,16 @@ impl<'v> Route<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_interface(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn tm_interface(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("tm-interface")
+    }
+
+    /// The full path of the target of [`tm_interface`](Self::tm_interface), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_interface_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-interface")
     }
 
@@ -4572,7 +4576,16 @@ impl<'v> Route<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn interface(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn interface(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("interface")
+    }
+
+    /// The full path of the target of [`interface`](Self::interface), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn interface_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("interface")
     }
 }
@@ -4702,7 +4715,19 @@ impl<'v> RouteDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ip_intelligence_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-security")]
+    pub fn ip_intelligence_policy(
+        &self,
+    ) -> Result<Option<super::security::IpIntelligencePolicy<'v>>, Error> {
+        self.0.link("ip-intelligence-policy")
+    }
+
+    /// The full path of the target of [`ip_intelligence_policy`](Self::ip_intelligence_policy), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ip_intelligence_policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ip-intelligence-policy")
     }
 
@@ -4836,7 +4861,7 @@ impl<'v> RouteDomain<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn vlans(&self) -> Result<Links<'v, TunnelsTunnel<'v>>, Error> {
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
         self.0.links("vlans")
     }
 
@@ -5757,8 +5782,26 @@ impl<'v> RoutingAsPath<'v> {
 read_kind! {
     /// net/routing/as-path/entries.
     ///
-    /// Kind `net/routing/as-path/entries`. Access: refer.
-    RoutingAsPathEntry, "net/routing/as-path/entries", Refer
+    /// Kind `net/routing/as-path/entries`. Access: read.
+    RoutingAsPathEntry, "net/routing/as-path/entries", Read
+}
+
+impl<'v> RoutingAsPathEntry<'v> {
+    /// action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("action")
+    }
+
+    /// regex.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn regex(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("regex")
+    }
 }
 
 read_kind! {
@@ -6687,24 +6730,24 @@ impl<'v> RoutingDebug<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn bfd(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("bfd")
+    pub fn bfd(&self) -> Result<Option<Vec<RoutingDebugBfd>>, Error> {
+        self.0.words("bfd")
     }
 
     /// bgp.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn bgp(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("bgp")
+    pub fn bgp(&self) -> Result<Option<Vec<RoutingDebugBgp>>, Error> {
+        self.0.words("bgp")
     }
 
     /// nsm.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn nsm(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("nsm")
+    pub fn nsm(&self) -> Result<Option<Vec<RoutingDebugNsm>>, Error> {
+        self.0.words("nsm")
     }
 
     /// route-domain.
@@ -6722,6 +6765,53 @@ impl<'v> RoutingDebug<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn route_domain_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("route-domain")
+    }
+}
+
+words! {
+    /// The words of `bfd` of `net/routing/debug`.
+    RoutingDebugBfd {
+        Event = "event",
+        IpcError = "ipc-error",
+        IpcEvent = "ipc-event",
+        Nsm = "nsm",
+        Packet = "packet",
+        Session = "session",
+        All = "all",
+    }
+}
+
+words! {
+    /// The words of `bgp` of `net/routing/debug`.
+    RoutingDebugBgp {
+        Bfd = "bfd",
+        Dampening = "dampening",
+        Events = "events",
+        Filters = "filters",
+        Fsm = "fsm",
+        Keepalives = "keepalives",
+        Nht = "nht",
+        Nsm = "nsm",
+        UpdatesIn = "updates-in",
+        UpdatesOut = "updates-out",
+        Updates = "updates",
+        All = "all",
+    }
+}
+
+words! {
+    /// The words of `nsm` of `net/routing/debug`.
+    RoutingDebugNsm {
+        Events = "events",
+        Packet = "packet",
+        PacketSend = "packet-send",
+        PacketRecv = "packet-recv",
+        PacketDetail = "packet-detail",
+        Kernel = "kernel",
+        Ha = "ha",
+        HaAll = "ha-all",
+        Bfd = "bfd",
+        All = "all",
     }
 }
 
@@ -7341,13 +7431,20 @@ read_kind! {
     SelfAllow, "net/self-allow", Read
 }
 
-impl<'v> SelfAllow<'v> {
+impl SelfAllow<'_> {
     /// defaults.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn defaults(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("defaults")
+    pub fn defaults(&self) -> Result<Option<Vec<SelfAllowDefaults>>, Error> {
+        self.0.words("defaults")
+    }
+}
+
+words! {
+    /// The words of `defaults` of `net/self-allow`.
+    SelfAllowDefaults {
+        All = "all",
     }
 }
 
@@ -8178,7 +8275,17 @@ impl<'v> SfcSf<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn virtual_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn virtual_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("virtual-name")
+    }
+
+    /// The full path of the target of [`virtual_name`](Self::virtual_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-name")
     }
 }
@@ -9137,8 +9244,8 @@ impl<'v> TunnelsIpip<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn proto(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("proto")
+    pub fn proto(&self) -> Result<Option<TunnelsIpipProto>, Error> {
+        self.0.word("proto")
     }
 }
 
@@ -9147,6 +9254,14 @@ words! {
     TunnelsIpipDsLite {
         Disabled = "disabled",
         Enabled = "enabled",
+    }
+}
+
+words! {
+    /// The words of `proto` of `net/tunnels/ipip`.
+    TunnelsIpipProto {
+        Ipv4 = "IPv4",
+        Ipv6 = "IPv6",
     }
 }
 

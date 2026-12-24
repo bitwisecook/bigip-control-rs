@@ -28,7 +28,7 @@ export const {
 } = define([
   ["Cli", "cli", "refer", []],
   ["AdminPartitions", "cli/admin-partitions", "read", [
-    ["updatePartition", "update-partition", "text"],
+    ["updatePartition", "update-partition", "link", { to: ["auth/partition"] }],
   ]],
   ["AliasPrivate", "cli/alias/private", "read", [
     ["tmCommand", "tm-command", "text"],
@@ -48,9 +48,9 @@ export const {
   ["GlobalSettings", "cli/global-settings", "read", [
     ["audit", "audit", "text", { switch: ["enabled", "disabled"] }],
     ["description", "description", "text"],
-    ["idleTimeout", "idle-timeout", "text"],
+    ["idleTimeout", "idle-timeout", "integer", { words: ["disabled"] }],
     ["scfBackupNumber", "scf-backup-number", "integer"],
-    ["service", "service", "text"],
+    ["service", "service", "text", { words: ["number", "name"] }],
   ]],
   ["History", "cli/history", "refer", []],
   ["Preference", "cli/preference", "read", [

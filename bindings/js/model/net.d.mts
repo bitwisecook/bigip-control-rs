@@ -37,10 +37,6 @@ export class AddressList extends $kinds.KindObject<
 > {
   static readonly KIND: "net/address-list";
   static readonly ACCESS: "read";
-  /** address-lists. */
-  get addressLists(): readonly string[] | null;
-  /** addresses. */
-  get addresses(): readonly string[] | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -49,8 +45,6 @@ export class AddressList extends $kinds.KindObject<
   get description(): string | null;
   /** fqdns. */
   get fqdns(): readonly string[] | null;
-  /** geo. */
-  get geo(): readonly string[] | null;
 }
 
 /**
@@ -959,7 +953,9 @@ export class IpsecIkeSa extends $kinds.KindObject<
   /** route-domain. */
   get routeDomain(): number | null;
   /** traffic-selector. */
-  get trafficSelector(): string | null;
+  get trafficSelector(): IpsecTrafficSelector | null;
+  /** The full path that `trafficSelector` gives, also if the load did not read the object. */
+  get trafficSelectorName(): string | null;
 }
 
 /**
@@ -1069,7 +1065,9 @@ export class IpsecIpsecSa extends $kinds.KindObject<
   /** src-addr. */
   get srcAddr(): string | null;
   /** traffic-selector. */
-  get trafficSelector(): string | null;
+  get trafficSelector(): IpsecTrafficSelector | null;
+  /** The full path that `trafficSelector` gives, also if the load did not read the object. */
+  get trafficSelectorName(): string | null;
 }
 
 /**
@@ -1434,8 +1432,6 @@ export class PortList extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
-  /** port-lists. */
-  get portLists(): readonly string[] | null;
 }
 
 /**
@@ -1493,7 +1489,9 @@ export class RateShapingClass extends $kinds.KindObject<
   /** rate-percentage. Default: `0`. */
   get ratePercentage(): number | null;
   /** shaping-policy. */
-  get shapingPolicy(): string | null;
+  get shapingPolicy(): RateShapingShapingPolicy | null;
+  /** The full path that `shapingPolicy` gives, also if the load did not read the object. */
+  get shapingPolicyName(): string | null;
 }
 
 /**
@@ -1643,7 +1641,9 @@ export class Route extends $kinds.KindObject<
   /** gw. */
   get gw(): string | null;
   /** tm-interface. */
-  get tmInterface(): string | null;
+  get tmInterface(): TunnelsTunnel | Vlan | VlanGroup | null;
+  /** The full path that `tmInterface` gives, also if the load did not read the object. */
+  get tmInterfaceName(): string | null;
   /** mtu. */
   get mtu(): number | null;
   /** network. */
@@ -1657,7 +1657,9 @@ export class Route extends $kinds.KindObject<
   /** The full path that `pool` gives, also if the load did not read the object. */
   get poolName(): string | null;
   /** interface. */
-  get interface(): string | null;
+  get interface(): TunnelsTunnel | Vlan | VlanGroup | null;
+  /** The full path that `interface` gives, also if the load did not read the object. */
+  get interfaceName(): string | null;
 }
 
 /**
@@ -1697,7 +1699,9 @@ export class RouteDomain extends $kinds.KindObject<
   /** id. */
   get id(): number | null;
   /** ip-intelligence-policy. */
-  get ipIntelligencePolicy(): string | null;
+  get ipIntelligencePolicy(): $security.IpIntelligencePolicy | null;
+  /** The full path that `ipIntelligencePolicy` gives, also if the load did not read the object. */
+  get ipIntelligencePolicyName(): string | null;
   /** parent. */
   get parentValue(): RouteDomain | null;
   /** The full path that `parentValue` gives, also if the load did not read the object. */
@@ -1729,7 +1733,7 @@ export class RouteDomain extends $kinds.KindObject<
   /** undefined. */
   get undefined(): string | null;
   /** vlans. */
-  get vlans(): $kinds.Links<TunnelsTunnel>;
+  get vlans(): $kinds.Links<TunnelsTunnel | Vlan>;
   /** routing-protocol. */
   get routingProtocol(): readonly string[] | null;
   /** security-packet-filter-policy. */
@@ -2049,15 +2053,19 @@ export class RoutingAsPath extends $kinds.KindObject<
 /**
  * net/routing/as-path/entries.
  *
- * Kind `net/routing/as-path/entries`. Access: refer.
+ * Kind `net/routing/as-path/entries`. Access: read.
  */
 export class RoutingAsPathEntry extends $kinds.KindObject<
   "net/routing/as-path/entries"
 > {
   static readonly KIND: "net/routing/as-path/entries";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): RoutingAsPath;
+  /** action. */
+  get action(): $kinds.Word<"permit"> | null;
+  /** regex. */
+  get regex(): string | null;
 }
 
 /**
@@ -2411,11 +2419,43 @@ export class RoutingDebug extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** bfd. */
-  get bfd(): readonly string[] | null;
+  get bfd():
+    | readonly $kinds.Word<
+      "event" | "ipc-error" | "ipc-event" | "nsm" | "packet" | "session" | "all"
+    >[]
+    | null;
   /** bgp. */
-  get bgp(): readonly string[] | null;
+  get bgp():
+    | readonly $kinds.Word<
+      | "bfd"
+      | "dampening"
+      | "events"
+      | "filters"
+      | "fsm"
+      | "keepalives"
+      | "nht"
+      | "nsm"
+      | "updates-in"
+      | "updates-out"
+      | "updates"
+      | "all"
+    >[]
+    | null;
   /** nsm. */
-  get nsm(): readonly string[] | null;
+  get nsm():
+    | readonly $kinds.Word<
+      | "events"
+      | "packet"
+      | "packet-send"
+      | "packet-recv"
+      | "packet-detail"
+      | "kernel"
+      | "ha"
+      | "ha-all"
+      | "bfd"
+      | "all"
+    >[]
+    | null;
   /** route-domain. */
   get routeDomain(): RouteDomain | null;
   /** The full path that `routeDomain` gives, also if the load did not read the object. */
@@ -2673,7 +2713,7 @@ export class SelfAllow extends $kinds.KindObject<
   static readonly KIND: "net/self-allow";
   static readonly ACCESS: "read";
   /** defaults. */
-  get defaults(): readonly string[] | null;
+  get defaults(): readonly $kinds.Word<"all">[] | null;
 }
 
 /**
@@ -2963,7 +3003,9 @@ export class SfcSf extends $kinds.KindObject<
   /** The full path that `poolName` gives, also if the load did not read the object. */
   get poolNameName(): string | null;
   /** virtual-name. */
-  get virtualName(): string | null;
+  get virtualName(): $ltm.Virtual | null;
+  /** The full path that `virtualName` gives, also if the load did not read the object. */
+  get virtualNameName(): string | null;
 }
 
 /**
@@ -3289,7 +3331,7 @@ export class TunnelsIpip extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** proto. Default: `IPv4`. */
-  get proto(): string | null;
+  get proto(): $kinds.Word<"IPv4" | "IPv6"> | null;
 }
 
 /**

@@ -398,6 +398,17 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
     }
 
     /**
+     * generate-jwt-refresh-token.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> generateJwtRefreshToken() {
+        return readFlag("generate-jwt-refresh-token");
+    }
+
+    /**
      * iat-client-apps.
      *
      * @return each part by its name, in order
@@ -542,6 +553,17 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
     }
 
     /**
+     * jwt-token.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> jwtToken() {
+        return readFlag("jwt-token");
+    }
+
+    /**
      * jwt-type.
      *
      * @return the value, or empty when it is not set
@@ -550,6 +572,17 @@ public final class ProfileOauth extends TypedObject implements Named<ProfileOaut
      */
     public Optional<String> jwtType() {
         return readText("jwt-type");
+    }
+
+    /**
+     * opaque-token.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> opaqueToken() {
+        return readFlag("opaque-token");
     }
 
     /**

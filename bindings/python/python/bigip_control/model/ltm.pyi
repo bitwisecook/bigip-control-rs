@@ -1239,6 +1239,13 @@ class ClassificationCe(Object):
     def policies(self) -> Links[Policy]:
         """policies."""
 
+class ClassificationSignatureDefinitionProgressStatus(Word):
+    """The words of ``ClassificationSignatureDefinition.progress_status``."""
+
+    NONE = "none"
+    SUCCESS = "success"
+    FAILURE = "failure"
+
 class ClassificationSignatureDefinitionLinks(ObjectLinks):
     """The state of each link of a ``ltm/classification/signature-definition``."""
 
@@ -1280,7 +1287,7 @@ class ClassificationSignatureDefinition(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def progress_status(self) -> str | None:
+    def progress_status(self) -> ClassificationSignatureDefinitionProgressStatus | None:
         """progress-status. Default: ``none``."""
 
 class ClassificationSignatureUpdateScheduleAutoUpdateInterval(Word):
@@ -4164,6 +4171,9 @@ class MessageRoutingMqttProfileRouterLinks(ObjectLinks):
     def defaults_from(self) -> Link[MessageRoutingMqttProfileRouter]:
         """defaults-from."""
     @property
+    def route(self) -> tuple[Link[MessageRoutingMqttRoute], ...]:
+        """route."""
+    @property
     def traffic_group(self) -> Link[_cm.TrafficGroup]:
         """traffic-group."""
 
@@ -4204,7 +4214,7 @@ class MessageRoutingMqttProfileRouter(Object):
     def per_peer_stats(self) -> bool | None:
         """per-peer-stats."""
     @property
-    def route(self) -> str | None:
+    def route(self) -> Links[MessageRoutingMqttRoute]:
         """route."""
     @property
     def traffic_group(self) -> _cm.TrafficGroup | None:
@@ -10196,7 +10206,7 @@ class PoolLoadBalancingMode(Word):
     DYNAMIC_RATIO_NODE = "dynamic-ratio-node"
     FASTEST_APP_RESPONSE = "fastest-app-response"
     FASTEST_NODE = "fastest-node"
-    LEAST_CONNECTIONS_MEMBERS = "least-connections-members"
+    LEAST_CONNECTIONS_MEMBER = "least-connections-member"
     LEAST_CONNECTIONS_NODE = "least-connections-node"
     LEAST_SESSIONS = "least-sessions"
     OBSERVED_MEMBER = "observed-member"
@@ -13019,6 +13029,12 @@ class ProfileFastl4PvaOffloadState(Word):
     EMBRYONIC = "embryonic"
     ESTABLISH = "establish"
 
+class ProfileFastl4TcpGenerateIsn(Word):
+    """The words of ``ProfileFastl4.tcp_generate_isn``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
 class ProfileFastl4TcpTimestampMode(Word):
     """The words of ``ProfileFastl4.tcp_timestamp_mode``."""
 
@@ -13147,7 +13163,7 @@ class ProfileFastl4(Object):
     def ip_ttl_v6(self) -> int | None:
         """ip-ttl-v6. Default: ``64``."""
     @property
-    def keep_alive_interval(self) -> str | None:
+    def keep_alive_interval(self) -> int | str | None:
         """keep-alive-interval. Default: ``0``."""
     @property
     def late_binding(self) -> bool | None:
@@ -13231,7 +13247,7 @@ class ProfileFastl4(Object):
     def tcp_close_timeout(self) -> int | str | None:
         """tcp-close-timeout. Default: ``5``."""
     @property
-    def tcp_generate_isn(self) -> str | None:
+    def tcp_generate_isn(self) -> ProfileFastl4TcpGenerateIsn | None:
         """tcp-generate-isn."""
     @property
     def tcp_handshake_timeout(self) -> int | str | None:
@@ -13392,10 +13408,10 @@ class ProfileFastl4Edit(Edit):
     def ip_ttl_v6(self, value: int) -> None: ...
     def clear_ip_ttl_v6(self) -> None: ...
     @property
-    def keep_alive_interval(self) -> str | None:
+    def keep_alive_interval(self) -> int | str | None:
         """keep-alive-interval. Default: ``0``."""
     @keep_alive_interval.setter
-    def keep_alive_interval(self, value: str) -> None: ...
+    def keep_alive_interval(self, value: int | str) -> None: ...
     def clear_keep_alive_interval(self) -> None: ...
     @property
     def late_binding(self) -> bool | None:
@@ -13568,10 +13584,10 @@ class ProfileFastl4Edit(Edit):
     def tcp_close_timeout(self, value: int | str) -> None: ...
     def clear_tcp_close_timeout(self) -> None: ...
     @property
-    def tcp_generate_isn(self) -> str | None:
+    def tcp_generate_isn(self) -> ProfileFastl4TcpGenerateIsn | None:
         """tcp-generate-isn."""
     @tcp_generate_isn.setter
-    def tcp_generate_isn(self, value: str) -> None: ...
+    def tcp_generate_isn(self, value: ProfileFastl4TcpGenerateIsn | str) -> None: ...
     def clear_tcp_generate_isn(self) -> None: ...
     @property
     def tcp_handshake_timeout(self) -> int | str | None:
@@ -17947,6 +17963,12 @@ class ProfileStatistics(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
+class ProfileStreamChunking(Word):
+    """The words of ``ProfileStream.chunking``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
 class ProfileStreamLinks(ObjectLinks):
     """The state of each link of a ``ltm/profile/stream``."""
 
@@ -17976,7 +17998,7 @@ class ProfileStream(Object):
     def chunk_size(self) -> int | None:
         """chunk-size. Default: ``4096``."""
     @property
-    def chunking(self) -> str | None:
+    def chunking(self) -> ProfileStreamChunking | None:
         """chunking. Default: ``disabled``."""
     @property
     def defaults_from(self) -> ProfileStream | None:
@@ -18021,10 +18043,10 @@ class ProfileStreamEdit(Edit):
     def chunk_size(self, value: int) -> None: ...
     def clear_chunk_size(self) -> None: ...
     @property
-    def chunking(self) -> str | None:
+    def chunking(self) -> ProfileStreamChunking | None:
         """chunking. Default: ``disabled``."""
     @chunking.setter
-    def chunking(self, value: str) -> None: ...
+    def chunking(self, value: ProfileStreamChunking | str) -> None: ...
     def clear_chunking(self) -> None: ...
     @property
     def defaults_from(self) -> str | None:
@@ -21816,6 +21838,7 @@ __all__ = [
     "ClassificationCeLinks",
     "ClassificationSignatureDefinition",
     "ClassificationSignatureDefinitionLinks",
+    "ClassificationSignatureDefinitionProgressStatus",
     "ClassificationSignatureUpdateSchedule",
     "ClassificationSignatureUpdateScheduleAutoUpdateInterval",
     "ClassificationSignatureUpdateScheduleLinks",
@@ -22258,6 +22281,7 @@ __all__ = [
     "ProfileFastl4PvaOffloadInitialPriority",
     "ProfileFastl4PvaOffloadState",
     "ProfileFastl4SynCookieDsrFlowResetBy",
+    "ProfileFastl4TcpGenerateIsn",
     "ProfileFastl4TcpPvaOffloadDirection",
     "ProfileFastl4TcpPvaWhentoOffload",
     "ProfileFastl4TcpTimestampMode",
@@ -22408,6 +22432,7 @@ __all__ = [
     "ProfileStatistics",
     "ProfileStatisticsLinks",
     "ProfileStream",
+    "ProfileStreamChunking",
     "ProfileStreamEdit",
     "ProfileStreamLinks",
     "ProfileTcp",

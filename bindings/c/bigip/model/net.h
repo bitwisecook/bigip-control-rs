@@ -1133,6 +1133,97 @@ bigip_net_rate_shaping_queue_type_from(const char *text) {
         text, bigip_net_rate_shaping_queue_type_words, 2);
 }
 
+/** The words of `bfd` of `net/routing/debug`. */
+typedef enum bigip_net_routing_debug_bfd {
+    BIGIP_NET_ROUTING_DEBUG_BFD_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_DEBUG_BFD_EVENT,            /**< `event` */
+    BIGIP_NET_ROUTING_DEBUG_BFD_IPC_ERROR,        /**< `ipc-error` */
+    BIGIP_NET_ROUTING_DEBUG_BFD_IPC_EVENT,        /**< `ipc-event` */
+    BIGIP_NET_ROUTING_DEBUG_BFD_NSM,              /**< `nsm` */
+    BIGIP_NET_ROUTING_DEBUG_BFD_PACKET,           /**< `packet` */
+    BIGIP_NET_ROUTING_DEBUG_BFD_SESSION,          /**< `session` */
+    BIGIP_NET_ROUTING_DEBUG_BFD_ALL,              /**< `all` */
+} bigip_net_routing_debug_bfd;
+
+static const char *const bigip_net_routing_debug_bfd_words[] = {
+    "event", "ipc-error", "ipc-event", "nsm", "packet", "session", "all"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_DEBUG_BFD_UNRECOGNISED. */
+static inline const char *bigip_net_routing_debug_bfd_text(bigip_net_routing_debug_bfd value) {
+    return (int)value > 0 && (int)value <= 7 ? bigip_net_routing_debug_bfd_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_DEBUG_BFD_UNRECOGNISED. */
+static inline bigip_net_routing_debug_bfd bigip_net_routing_debug_bfd_from(const char *text) {
+    return (bigip_net_routing_debug_bfd)bigip_model_word(text, bigip_net_routing_debug_bfd_words,
+                                                         7);
+}
+
+/** The words of `bgp` of `net/routing/debug`. */
+typedef enum bigip_net_routing_debug_bgp {
+    BIGIP_NET_ROUTING_DEBUG_BGP_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_DEBUG_BGP_BFD,              /**< `bfd` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_DAMPENING,        /**< `dampening` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_EVENTS,           /**< `events` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_FILTERS,          /**< `filters` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_FSM,              /**< `fsm` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_KEEPALIVES,       /**< `keepalives` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_NHT,              /**< `nht` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_NSM,              /**< `nsm` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_UPDATES_IN,       /**< `updates-in` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_UPDATES_OUT,      /**< `updates-out` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_UPDATES,          /**< `updates` */
+    BIGIP_NET_ROUTING_DEBUG_BGP_ALL,              /**< `all` */
+} bigip_net_routing_debug_bgp;
+
+static const char *const bigip_net_routing_debug_bgp_words[] = {
+    "bfd", "dampening", "events",     "filters",     "fsm",     "keepalives",
+    "nht", "nsm",       "updates-in", "updates-out", "updates", "all"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_DEBUG_BGP_UNRECOGNISED. */
+static inline const char *bigip_net_routing_debug_bgp_text(bigip_net_routing_debug_bgp value) {
+    return (int)value > 0 && (int)value <= 12 ? bigip_net_routing_debug_bgp_words[(int)value - 1]
+                                              : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_DEBUG_BGP_UNRECOGNISED. */
+static inline bigip_net_routing_debug_bgp bigip_net_routing_debug_bgp_from(const char *text) {
+    return (bigip_net_routing_debug_bgp)bigip_model_word(text, bigip_net_routing_debug_bgp_words,
+                                                         12);
+}
+
+/** The words of `nsm` of `net/routing/debug`. */
+typedef enum bigip_net_routing_debug_nsm {
+    BIGIP_NET_ROUTING_DEBUG_NSM_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_DEBUG_NSM_EVENTS,           /**< `events` */
+    BIGIP_NET_ROUTING_DEBUG_NSM_PACKET,           /**< `packet` */
+    BIGIP_NET_ROUTING_DEBUG_NSM_PACKET_SEND,      /**< `packet-send` */
+    BIGIP_NET_ROUTING_DEBUG_NSM_PACKET_RECV,      /**< `packet-recv` */
+    BIGIP_NET_ROUTING_DEBUG_NSM_PACKET_DETAIL,    /**< `packet-detail` */
+    BIGIP_NET_ROUTING_DEBUG_NSM_KERNEL,           /**< `kernel` */
+    BIGIP_NET_ROUTING_DEBUG_NSM_HA,               /**< `ha` */
+    BIGIP_NET_ROUTING_DEBUG_NSM_HA_ALL,           /**< `ha-all` */
+    BIGIP_NET_ROUTING_DEBUG_NSM_BFD,              /**< `bfd` */
+    BIGIP_NET_ROUTING_DEBUG_NSM_ALL,              /**< `all` */
+} bigip_net_routing_debug_nsm;
+
+static const char *const bigip_net_routing_debug_nsm_words[] = {
+    "events", "packet", "packet-send", "packet-recv", "packet-detail",
+    "kernel", "ha",     "ha-all",      "bfd",         "all"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_DEBUG_NSM_UNRECOGNISED. */
+static inline const char *bigip_net_routing_debug_nsm_text(bigip_net_routing_debug_nsm value) {
+    return (int)value > 0 && (int)value <= 10 ? bigip_net_routing_debug_nsm_words[(int)value - 1]
+                                              : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_DEBUG_NSM_UNRECOGNISED. */
+static inline bigip_net_routing_debug_nsm bigip_net_routing_debug_nsm_from(const char *text) {
+    return (bigip_net_routing_debug_nsm)bigip_model_word(text, bigip_net_routing_debug_nsm_words,
+                                                         10);
+}
+
 /** The words of `address-source` of `net/self`. */
 typedef enum bigip_net_self_address_source {
     BIGIP_NET_SELF_ADDRESS_SOURCE_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -1152,6 +1243,26 @@ static inline const char *bigip_net_self_address_source_text(bigip_net_self_addr
 static inline bigip_net_self_address_source bigip_net_self_address_source_from(const char *text) {
     return (bigip_net_self_address_source)bigip_model_word(text,
                                                            bigip_net_self_address_source_words, 2);
+}
+
+/** The words of `defaults` of `net/self-allow`. */
+typedef enum bigip_net_self_allow_defaults {
+    BIGIP_NET_SELF_ALLOW_DEFAULTS_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_NET_SELF_ALLOW_DEFAULTS_ALL,              /**< `all` */
+} bigip_net_self_allow_defaults;
+
+static const char *const bigip_net_self_allow_defaults_words[] = {"all"};
+
+/** The word of a value, or NULL for BIGIP_NET_SELF_ALLOW_DEFAULTS_UNRECOGNISED. */
+static inline const char *bigip_net_self_allow_defaults_text(bigip_net_self_allow_defaults value) {
+    return (int)value > 0 && (int)value <= 1 ? bigip_net_self_allow_defaults_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_SELF_ALLOW_DEFAULTS_UNRECOGNISED. */
+static inline bigip_net_self_allow_defaults bigip_net_self_allow_defaults_from(const char *text) {
+    return (bigip_net_self_allow_defaults)bigip_model_word(text,
+                                                           bigip_net_self_allow_defaults_words, 1);
 }
 
 /** The words of `hopkey` of `net/sfc/chain/hops`. */
@@ -1390,6 +1501,27 @@ bigip_net_tunnels_ipip_ds_lite_text(bigip_net_tunnels_ipip_ds_lite value) {
 static inline bigip_net_tunnels_ipip_ds_lite bigip_net_tunnels_ipip_ds_lite_from(const char *text) {
     return (bigip_net_tunnels_ipip_ds_lite)bigip_model_word(
         text, bigip_net_tunnels_ipip_ds_lite_words, 2);
+}
+
+/** The words of `proto` of `net/tunnels/ipip`. */
+typedef enum bigip_net_tunnels_ipip_proto {
+    BIGIP_NET_TUNNELS_IPIP_PROTO_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_NET_TUNNELS_IPIP_PROTO_IPV4,             /**< `IPv4` */
+    BIGIP_NET_TUNNELS_IPIP_PROTO_IPV6,             /**< `IPv6` */
+} bigip_net_tunnels_ipip_proto;
+
+static const char *const bigip_net_tunnels_ipip_proto_words[] = {"IPv4", "IPv6"};
+
+/** The word of a value, or NULL for BIGIP_NET_TUNNELS_IPIP_PROTO_UNRECOGNISED. */
+static inline const char *bigip_net_tunnels_ipip_proto_text(bigip_net_tunnels_ipip_proto value) {
+    return (int)value > 0 && (int)value <= 2 ? bigip_net_tunnels_ipip_proto_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_TUNNELS_IPIP_PROTO_UNRECOGNISED. */
+static inline bigip_net_tunnels_ipip_proto bigip_net_tunnels_ipip_proto_from(const char *text) {
+    return (bigip_net_tunnels_ipip_proto)bigip_model_word(text, bigip_net_tunnels_ipip_proto_words,
+                                                          2);
 }
 
 /** The words of `auto-lasthop` of `net/tunnels/tunnel`. */
@@ -1988,18 +2120,6 @@ static inline bigip_got bigip_net_address_list_next(const bigip_view *view, size
                                                     bigip_error **error) {
     return bigip_model_next(view, "net/address-list", cursor, &object->object, error);
 }
-/** address-lists. */
-static inline bigip_got bigip_net_address_list_get_address_lists(bigip_net_address_list object,
-                                                                 bigip_texts *value,
-                                                                 bigip_error **error) {
-    return bigip_model_texts(object.object, "address-lists", value, error);
-}
-/** addresses. */
-static inline bigip_got bigip_net_address_list_get_addresses(bigip_net_address_list object,
-                                                             bigip_addresses *value,
-                                                             bigip_error **error) {
-    return bigip_model_addresses(object.object, "addresses", value, error);
-}
 /** app-service. */
 static inline bigip_got
 bigip_net_address_list_get_app_service(bigip_net_address_list object,
@@ -2022,11 +2142,6 @@ static inline bigip_got bigip_net_address_list_get_description(bigip_net_address
 static inline bigip_got bigip_net_address_list_get_fqdns(bigip_net_address_list object,
                                                          bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "fqdns", value, error);
-}
-/** geo. */
-static inline bigip_got bigip_net_address_list_get_geo(bigip_net_address_list object,
-                                                       bigip_texts *value, bigip_error **error) {
-    return bigip_model_texts(object.object, "geo", value, error);
 }
 
 // net/arp
@@ -4507,10 +4622,15 @@ static inline bigip_got bigip_net_ipsec_ike_sa_get_route_domain(bigip_net_ipsec_
     return bigip_model_integer(object.object, "route-domain", value, error);
 }
 /** traffic-selector. */
-static inline bigip_got bigip_net_ipsec_ike_sa_get_traffic_selector(bigip_net_ipsec_ike_sa object,
-                                                                    const char **value,
-                                                                    bigip_error **error) {
-    return bigip_model_text(object.object, "traffic-selector", value, error);
+static inline bigip_got bigip_net_ipsec_ike_sa_get_traffic_selector(
+    bigip_net_ipsec_ike_sa object, bigip_net_ipsec_traffic_selector *target, bigip_error **error) {
+    return bigip_model_link(object.object, "traffic-selector", &target->object, error);
+}
+/** The full path that `traffic-selector` gives. */
+static inline bigip_got
+bigip_net_ipsec_ike_sa_get_traffic_selector_name(bigip_net_ipsec_ike_sa object, const char **value,
+                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "traffic-selector", value, error);
 }
 
 // net/ipsec/ipsec-policy
@@ -4749,9 +4869,16 @@ static inline bigip_got bigip_net_ipsec_ipsec_sa_get_src_addr(bigip_net_ipsec_ip
 }
 /** traffic-selector. */
 static inline bigip_got
-bigip_net_ipsec_ipsec_sa_get_traffic_selector(bigip_net_ipsec_ipsec_sa object, const char **value,
+bigip_net_ipsec_ipsec_sa_get_traffic_selector(bigip_net_ipsec_ipsec_sa object,
+                                              bigip_net_ipsec_traffic_selector *target,
                                               bigip_error **error) {
-    return bigip_model_text(object.object, "traffic-selector", value, error);
+    return bigip_model_link(object.object, "traffic-selector", &target->object, error);
+}
+/** The full path that `traffic-selector` gives. */
+static inline bigip_got
+bigip_net_ipsec_ipsec_sa_get_traffic_selector_name(bigip_net_ipsec_ipsec_sa object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "traffic-selector", value, error);
 }
 
 // net/ipsec/manual-security-association
@@ -5654,12 +5781,6 @@ static inline bigip_got bigip_net_port_list_get_description(bigip_net_port_list 
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** port-lists. */
-static inline bigip_got bigip_net_port_list_get_port_lists(bigip_net_port_list object,
-                                                           bigip_texts *value,
-                                                           bigip_error **error) {
-    return bigip_model_texts(object.object, "port-lists", value, error);
-}
 
 // net/port-mirror
 
@@ -5853,8 +5974,15 @@ bigip_net_rate_shaping_class_get_rate_percentage(bigip_net_rate_shaping_class ob
 /** shaping-policy. */
 static inline bigip_got
 bigip_net_rate_shaping_class_get_shaping_policy(bigip_net_rate_shaping_class object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "shaping-policy", value, error);
+                                                bigip_net_rate_shaping_shaping_policy *target,
+                                                bigip_error **error) {
+    return bigip_model_link(object.object, "shaping-policy", &target->object, error);
+}
+/** The full path that `shaping-policy` gives. */
+static inline bigip_got
+bigip_net_rate_shaping_class_get_shaping_policy_name(bigip_net_rate_shaping_class object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "shaping-policy", value, error);
 }
 
 // net/rate-shaping/color-policer
@@ -6274,9 +6402,16 @@ static inline bigip_got bigip_net_route_get_gw(bigip_net_route object, const big
     return bigip_model_address(object.object, "gw", value, error);
 }
 /** tm-interface. */
-static inline bigip_got bigip_net_route_get_tm_interface(bigip_net_route object, const char **value,
+static inline bigip_got bigip_net_route_get_tm_interface(bigip_net_route object,
+                                                         bigip_object *target,
                                                          bigip_error **error) {
-    return bigip_model_text(object.object, "tm-interface", value, error);
+    return bigip_model_link(object.object, "tm-interface", target, error);
+}
+/** The full path that `tm-interface` gives. */
+static inline bigip_got bigip_net_route_get_tm_interface_name(bigip_net_route object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-interface", value, error);
 }
 /** mtu. */
 static inline bigip_got bigip_net_route_get_mtu(bigip_net_route object, int64_t *value,
@@ -6312,9 +6447,15 @@ static inline bigip_got bigip_net_route_get_pool_name(bigip_net_route object, co
     return bigip_model_link_name(object.object, "pool", value, error);
 }
 /** interface. */
-static inline bigip_got bigip_net_route_get_interface(bigip_net_route object, const char **value,
+static inline bigip_got bigip_net_route_get_interface(bigip_net_route object, bigip_object *target,
                                                       bigip_error **error) {
-    return bigip_model_text(object.object, "interface", value, error);
+    return bigip_model_link(object.object, "interface", target, error);
+}
+/** The full path that `interface` gives. */
+static inline bigip_got bigip_net_route_get_interface_name(bigip_net_route object,
+                                                           const char **value,
+                                                           bigip_error **error) {
+    return bigip_model_link_name(object.object, "interface", value, error);
 }
 
 // net/route-domain
@@ -6417,9 +6558,16 @@ static inline bigip_got bigip_net_route_domain_get_id(bigip_net_route_domain obj
 }
 /** ip-intelligence-policy. */
 static inline bigip_got
-bigip_net_route_domain_get_ip_intelligence_policy(bigip_net_route_domain object, const char **value,
+bigip_net_route_domain_get_ip_intelligence_policy(bigip_net_route_domain object,
+                                                  bigip_security_ip_intelligence_policy *target,
                                                   bigip_error **error) {
-    return bigip_model_text(object.object, "ip-intelligence-policy", value, error);
+    return bigip_model_link(object.object, "ip-intelligence-policy", &target->object, error);
+}
+/** The full path that `ip-intelligence-policy` gives. */
+static inline bigip_got
+bigip_net_route_domain_get_ip_intelligence_policy_name(bigip_net_route_domain object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "ip-intelligence-policy", value, error);
 }
 /** parent. */
 static inline bigip_got bigip_net_route_domain_get_parent(bigip_net_route_domain object,
@@ -6516,13 +6664,12 @@ static inline bigip_got bigip_net_route_domain_get_vlans(bigip_net_route_domain 
     return bigip_model_links(object.object, "vlans", NULL, value, error);
 }
 /** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
- */
+ * Give a kind to get only its objects, or NULL. */
 static inline bigip_got bigip_net_route_domain_next_vlans(bigip_net_route_domain object,
-                                                          size_t *cursor,
-                                                          bigip_net_tunnels_tunnel *target,
+                                                          const char *kind, size_t *cursor,
+                                                          bigip_object *target,
                                                           bigip_error **error) {
-    return bigip_model_next_link(object.object, "vlans", NULL, NULL, cursor, &target->object,
-                                 error);
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
 }
 /** routing-protocol. */
 static inline bigip_got bigip_net_route_domain_get_routing_protocol(bigip_net_route_domain object,
@@ -7292,12 +7439,24 @@ static inline bigip_got bigip_net_routing_as_path_get_route_domain(bigip_net_rou
 
 /** The kind `net/routing/as-path/entries`. */
 #define BIGIP_NET_ROUTING_AS_PATH_ENTRY_KIND "net/routing/as-path/entries"
-/** The access to `net/routing/as-path/entries`: `refer`. */
-#define BIGIP_NET_ROUTING_AS_PATH_ENTRY_ACCESS "refer"
+/** The access to `net/routing/as-path/entries`: `read`. */
+#define BIGIP_NET_ROUTING_AS_PATH_ENTRY_ACCESS "read"
 /** True, and the struct, if an object has the kind `net/routing/as-path/entries`. */
 static inline bool bigip_net_routing_as_path_entry_of(bigip_object any,
                                                       bigip_net_routing_as_path_entry *object) {
     return bigip_model_of(any, "net/routing/as-path/entries", &object->object);
+}
+/** action. */
+static inline bigip_got
+bigip_net_routing_as_path_entry_get_action(bigip_net_routing_as_path_entry object,
+                                           const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** regex. */
+static inline bigip_got
+bigip_net_routing_as_path_entry_get_regex(bigip_net_routing_as_path_entry object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "regex", value, error);
 }
 
 // net/routing/bfd
@@ -8165,17 +8324,17 @@ static inline bigip_got bigip_net_routing_debug_get_app_service_name(bigip_net_r
                                                                      bigip_error **error) {
     return bigip_model_link_name(object.object, "app-service", value, error);
 }
-/** bfd. */
+/** bfd. `bigip_net_routing_debug_bfd_from()` gives the value of each word. */
 static inline bigip_got bigip_net_routing_debug_get_bfd(bigip_net_routing_debug object,
                                                         bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "bfd", value, error);
 }
-/** bgp. */
+/** bgp. `bigip_net_routing_debug_bgp_from()` gives the value of each word. */
 static inline bigip_got bigip_net_routing_debug_get_bgp(bigip_net_routing_debug object,
                                                         bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "bgp", value, error);
 }
-/** nsm. */
+/** nsm. `bigip_net_routing_debug_nsm_from()` gives the value of each word. */
 static inline bigip_got bigip_net_routing_debug_get_nsm(bigip_net_routing_debug object,
                                                         bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "nsm", value, error);
@@ -8821,7 +8980,7 @@ static inline bigip_got bigip_net_self_allow_next(const bigip_view *view, size_t
                                                   bigip_error **error) {
     return bigip_model_next(view, "net/self-allow", cursor, &object->object, error);
 }
-/** defaults. */
+/** defaults. `bigip_net_self_allow_defaults_from()` gives the value of each word. */
 static inline bigip_got bigip_net_self_allow_get_defaults(bigip_net_self_allow object,
                                                           bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "defaults", value, error);
@@ -9526,8 +9685,15 @@ static inline bigip_got bigip_net_sfc_sf_get_pool_name_name(bigip_net_sfc_sf obj
 }
 /** virtual-name. */
 static inline bigip_got bigip_net_sfc_sf_get_virtual_name(bigip_net_sfc_sf object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "virtual-name", value, error);
+                                                          bigip_ltm_virtual *target,
+                                                          bigip_error **error) {
+    return bigip_model_link(object.object, "virtual-name", &target->object, error);
+}
+/** The full path that `virtual-name` gives. */
+static inline bigip_got bigip_net_sfc_sf_get_virtual_name_name(bigip_net_sfc_sf object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "virtual-name", value, error);
 }
 
 // net/stp
@@ -10442,10 +10608,21 @@ static inline bigip_got bigip_net_tunnels_ipip_get_tm_partition_name(bigip_net_t
                                                                      bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** The word of `proto`, also one that this version does not know. */
+static inline bigip_got bigip_net_tunnels_ipip_get_proto_text(bigip_net_tunnels_ipip object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "proto", value, error);
+}
 /** proto. Default: `IPv4`. */
 static inline bigip_got bigip_net_tunnels_ipip_get_proto(bigip_net_tunnels_ipip object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "proto", value, error);
+                                                         bigip_net_tunnels_ipip_proto *value,
+                                                         bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_net_tunnels_ipip_get_proto_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_tunnels_ipip_proto_from(text);
+    return got;
 }
 
 // net/tunnels/ipsec

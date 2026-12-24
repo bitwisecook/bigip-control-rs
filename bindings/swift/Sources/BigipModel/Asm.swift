@@ -1593,8 +1593,13 @@ extension Asm {
         }
 
         /// active-policy-name.
-        public var activePolicyName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("active-policy-name") }
+        public var activePolicyName: BigipModel.Asm.Policy? {
+            get throws(BigipErrors.BigipError) { try activePolicyNameLink?.target }
+        }
+
+        /// The link of `activePolicyName`, with the name of its target. It does not follow the link.
+        public var activePolicyNameLink: BigipModel.Link<BigipModel.Asm.Policy>? {
+            get throws(BigipErrors.BigipError) { try _link("active-policy-name") }
         }
 
         /// app-service.

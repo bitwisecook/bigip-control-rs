@@ -168,7 +168,7 @@ export const {
     ["userPartition", "user-partition", "link", { to: ["auth/partition"] }],
   ]],
   ["RemoteUser", "auth/remote-user", "read", [
-    ["defaultPartition", "default-partition", "text"],
+    ["defaultPartition", "default-partition", "link", { to: ["auth/partition"] }],
     ["defaultRole", "default-role", "text"],
     ["description", "description", "text"],
     ["remoteConsoleAccess", "remote-console-access", "text", { words: ["disabled", "tmsh"] }],

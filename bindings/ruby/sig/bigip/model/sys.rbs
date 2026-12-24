@@ -218,7 +218,7 @@ module BigIP
         def strict_updates?: () -> bool
 
         # template.
-        def template: () -> String?
+        def template: () -> (::BigIP::Model::Sys::ApplicationTemplate)?
 
         # template-modified. Default: <tt>no</tt>.
         def template_modified: () -> String?
@@ -237,6 +237,7 @@ module BigIP
       class ApplicationServiceLinks < ::BigIP::Model::ObjectLinks
         def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def template: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationTemplate]
         def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
       end
 
@@ -557,7 +558,7 @@ module BigIP
         def account_action: () -> (:activate | :deactivate | :update | :none | String)?
 
         # account-key.
-        def account_key: () -> String?
+        def account_key: () -> (::BigIP::Model::Sys::FileSslKey)?
 
         # account-status.
         def account_status: () -> String?
@@ -575,7 +576,7 @@ module BigIP
         def contacts: () -> String?
 
         # crl-name.
-        def crl_name: () -> String?
+        def crl_name: () -> (::BigIP::Model::Sys::FileSslCrl)?
 
         # directory-url.
         def directory_url: () -> String?
@@ -595,7 +596,9 @@ module BigIP
 
       # The state of each link of a <tt>sys/crypto/acme-provider</tt>.
       class CryptoAcmeProviderLinks < ::BigIP::Model::ObjectLinks
+        def account_key: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def crl_name: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCrl]
         def trusted_ca_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
       end
 
@@ -690,7 +693,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cert-validation-options.
-        def cert_validation_options: () -> Array[String]?
+        def cert_validation_options: () -> Array[:ocsp | String]?
 
         # city.
         def city: () -> String?
@@ -784,7 +787,7 @@ module BigIP
         def client_key: () -> String?
 
         # internal-proxy.
-        def internal_proxy: () -> String?
+        def internal_proxy: () -> (::BigIP::Model::Sys::InternalProxy)?
 
         # login-name.
         def login_name: () -> String?
@@ -801,6 +804,7 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def ca_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def client_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def internal_proxy: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::InternalProxy]
       end
 
       # sys/crypto/cert-validation-response/ocsp.
@@ -1800,10 +1804,25 @@ module BigIP
 
       # sys/dynad/rpm.
       #
-      # Kind <tt>sys/dynad/rpm</tt>. Access: refer.
+      # Kind <tt>sys/dynad/rpm</tt>. Access: read.
       class DynadRpm < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # arch. The device sets it.
+        def arch: () -> String?
+
+        # description. The device sets it.
+        def description: () -> String?
+
+        # path. The device sets it.
+        def path: () -> String?
+
+        # release. The device sets it.
+        def release: () -> String?
+
+        # version. The device sets it.
+        def version: () -> String?
       end
 
       # sys/dynad/settings.
@@ -1952,8 +1971,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> FailoverLinks
+
         # device.
-        def device: () -> String?
+        def device: () -> (::BigIP::Model::Cm::DeviceObject)?
 
         # no-persist.
         def no_persist: () -> bool?
@@ -1977,6 +1999,11 @@ module BigIP
 
         # traffic-group.
         def traffic_group: () -> String?
+      end
+
+      # The state of each link of a <tt>sys/failover</tt>.
+      class FailoverLinks < ::BigIP::Model::ObjectLinks
+        def device: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceObject]
       end
 
       # sys/feature-module.
@@ -3074,10 +3101,23 @@ module BigIP
 
       # sys/file/ssl-key/cert-order-manager.
       #
-      # Kind <tt>sys/file/ssl-key/cert-order-manager</tt>. Access: refer.
+      # Kind <tt>sys/file/ssl-key/cert-order-manager</tt>. Access: read.
       class FileSslKeyCertOrderManager < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # check-status.
+        def check_status: () -> bool?
+        def check_status?: () -> bool
+
+        # order-id.
+        def order_id: () -> String?
+
+        # order-type.
+        def order_type: () -> (:cancel | :new | :renew | :revoke | String)?
+
+        # revoke-reason.
+        def revoke_reason: () -> (:aacompromise | :affiliationchanged | :cessationofoperation | :removefromcrl | :unspecified | :cacompromise | :certificatehold | :keycompromise | :privilegewithdrawn | :superseded | String)?
       end
 
       # sys/file/system-ssl-cert.
@@ -3736,7 +3776,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # arguments.
-        def arguments: () -> Array[String]?
+        def arguments: () -> String?
 
         # description.
         def description: () -> String?
@@ -3983,7 +4023,7 @@ module BigIP
         def dns_resolver: () -> (::BigIP::Model::Net::DnsResolver)?
 
         # proxy-server-pool.
-        def proxy_server_pool: () -> String?
+        def proxy_server_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # route-domain.
         def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
@@ -3993,6 +4033,7 @@ module BigIP
       class InternalProxyLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def dns_resolver: () -> ::BigIP::Model::Link[::BigIP::Model::Net::DnsResolver]
+        def proxy_server_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
         def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
       end
 
@@ -4678,7 +4719,7 @@ module BigIP
         def bfd_disabled?: () -> bool
 
         # bfd-route-domain.
-        def bfd_route_domain: () -> String?
+        def bfd_route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
       end
 
       # The state of each link of a <tt>sys/management-ovsdb</tt>.
@@ -4686,6 +4727,7 @@ module BigIP
         def ca_cert_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def cert_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
         def cert_key_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslKey]
+        def bfd_route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
       end
 
       # sys/management-proxy-config.
@@ -5422,6 +5464,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SnmpLinks
+
         # agent-addresses.
         def agent_addresses: () -> Array[String]?
 
@@ -5447,7 +5492,7 @@ module BigIP
         def `include`: () -> String?
 
         # l2forward-vlan.
-        def l2forward_vlan: () -> String?
+        def l2forward_vlan: () -> ::BigIP::Model::Links[::BigIP::Model::Net::Vlan]
 
         # load-max1.
         def load_max1: () -> Integer?
@@ -5491,6 +5536,11 @@ module BigIP
         # snmpv2.
         def snmpv2: () -> bool?
         def snmpv2?: () -> bool
+      end
+
+      # The state of each link of a <tt>sys/snmp</tt>.
+      class SnmpLinks < ::BigIP::Model::ObjectLinks
+        def l2forward_vlan: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::Vlan]]
       end
 
       # sys/snmp/communities.
@@ -5570,7 +5620,7 @@ module BigIP
         def security_name: () -> String?
 
         # version.
-        def version: () -> String?
+        def version: () -> (:n1 | :n2c | :n3 | String)?
       end
 
       # sys/snmp/users.
@@ -5913,7 +5963,7 @@ module BigIP
         def product: () -> String?
 
         # status.
-        def status: () -> String?
+        def status: () -> (:complete | :installing | String)?
 
         # version.
         def version: () -> String?

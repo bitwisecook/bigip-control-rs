@@ -792,8 +792,15 @@ func (o APMAAAHTTPConnectorRequest) SecureVariables() ([]string, error) {
 	return list(o.node, "secure-variables", asWord[string])
 }
 
-// Transport returns transport. transport.
-func (o APMAAAHTTPConnectorRequest) Transport() (string, error) { return text(o.node, "transport") }
+// TransportLink returns the link of [APMAAAHTTPConnectorRequest.Transport] with its state.
+func (o APMAAAHTTPConnectorRequest) TransportLink() Link[APMAAAHTTPConnectorTransport] {
+	return linkOf[APMAAAHTTPConnectorTransport](o.node, "transport")
+}
+
+// Transport follows the link transport. transport.
+func (o APMAAAHTTPConnectorRequest) Transport() (APMAAAHTTPConnectorTransport, error) {
+	return o.TransportLink().Get()
+}
 
 // URL returns url. url.
 func (o APMAAAHTTPConnectorRequest) URL() (string, error) { return text(o.node, "url") }
@@ -829,9 +836,14 @@ func (o APMAAAHTTPConnectorTransport) AppService() (SysApplicationService, error
 	return o.AppServiceLink().Get()
 }
 
-// DNSResolver returns dns-resolver. dns-resolver.
-func (o APMAAAHTTPConnectorTransport) DNSResolver() (string, error) {
-	return text(o.node, "dns-resolver")
+// DNSResolverLink returns the link of [APMAAAHTTPConnectorTransport.DNSResolver] with its state.
+func (o APMAAAHTTPConnectorTransport) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
+}
+
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o APMAAAHTTPConnectorTransport) DNSResolver() (NetDNSResolver, error) {
+	return o.DNSResolverLink().Get()
 }
 
 // MaxResponseSize returns max-response-size. max-response-size. Default: 32768.
@@ -839,9 +851,14 @@ func (o APMAAAHTTPConnectorTransport) MaxResponseSize() (int64, error) {
 	return integer(o.node, "max-response-size")
 }
 
-// SSLProfile returns ssl-profile. ssl-profile.
-func (o APMAAAHTTPConnectorTransport) SSLProfile() (string, error) {
-	return text(o.node, "ssl-profile")
+// SSLProfileLink returns the link of [APMAAAHTTPConnectorTransport.SSLProfile] with its state.
+func (o APMAAAHTTPConnectorTransport) SSLProfileLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "ssl-profile")
+}
+
+// SSLProfile follows the link ssl-profile. ssl-profile.
+func (o APMAAAHTTPConnectorTransport) SSLProfile() (LTMProfileServerSSL, error) {
+	return o.SSLProfileLink().Get()
 }
 
 // TargetVs returns target-vs. target-vs.
@@ -1297,6 +1314,44 @@ func (word APMAAAOauthProviderType) Known() bool {
 	return false
 }
 
+// APMAAAOauthProviderIgnoreExpiredCert is a word of the method IgnoreExpiredCert of [APMAAAOauthProvider]. A device of a later version
+// can give another word.
+type APMAAAOauthProviderIgnoreExpiredCert string
+
+// The words that the catalogue has.
+const (
+	APMAAAOauthProviderIgnoreExpiredCertTrue  APMAAAOauthProviderIgnoreExpiredCert = "true"
+	APMAAAOauthProviderIgnoreExpiredCertFalse APMAAAOauthProviderIgnoreExpiredCert = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOauthProviderIgnoreExpiredCert) Known() bool {
+	switch word {
+	case APMAAAOauthProviderIgnoreExpiredCertTrue, APMAAAOauthProviderIgnoreExpiredCertFalse:
+		return true
+	}
+	return false
+}
+
+// APMAAAOauthProviderUseAutoJWTConfig is a word of the method UseAutoJWTConfig of [APMAAAOauthProvider]. A device of a later version
+// can give another word.
+type APMAAAOauthProviderUseAutoJWTConfig string
+
+// The words that the catalogue has.
+const (
+	APMAAAOauthProviderUseAutoJWTConfigTrue  APMAAAOauthProviderUseAutoJWTConfig = "true"
+	APMAAAOauthProviderUseAutoJWTConfigFalse APMAAAOauthProviderUseAutoJWTConfig = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMAAAOauthProviderUseAutoJWTConfig) Known() bool {
+	switch word {
+	case APMAAAOauthProviderUseAutoJWTConfigTrue, APMAAAOauthProviderUseAutoJWTConfigFalse:
+		return true
+	}
+	return false
+}
+
 // APMAAAOauthProvider is an object of the kind apm/aaa/oauth-provider.
 //
 // apm/aaa/oauth-provider.
@@ -1375,8 +1430,8 @@ func (o APMAAAOauthProvider) DiscoveryInterval() (int64, error) {
 }
 
 // IgnoreExpiredCert returns ignore-expired-cert. ignore-expired-cert. Default: false.
-func (o APMAAAOauthProvider) IgnoreExpiredCert() (string, error) {
-	return text(o.node, "ignore-expired-cert")
+func (o APMAAAOauthProvider) IgnoreExpiredCert() (APMAAAOauthProviderIgnoreExpiredCert, error) {
+	return word[APMAAAOauthProviderIgnoreExpiredCert](o.node, "ignore-expired-cert")
 }
 
 // Introspect returns introspect. introspect. Default: undefined.
@@ -1426,8 +1481,8 @@ func (o APMAAAOauthProvider) TrustedCABundle() (SysFileSSLCert, error) {
 }
 
 // UseAutoJWTConfig returns use-auto-jwt-config. use-auto-jwt-config. Default: true.
-func (o APMAAAOauthProvider) UseAutoJWTConfig() (string, error) {
-	return text(o.node, "use-auto-jwt-config")
+func (o APMAAAOauthProvider) UseAutoJWTConfig() (APMAAAOauthProviderUseAutoJWTConfig, error) {
+	return word[APMAAAOauthProviderUseAutoJWTConfig](o.node, "use-auto-jwt-config")
 }
 
 // UserinfoRequestURI returns userinfo-request-uri. userinfo-request-uri.
@@ -1974,7 +2029,7 @@ const (
 	APMAAARadiusServiceTypeAdministrative         APMAAARadiusServiceType = "administrative"
 	APMAAARadiusServiceTypeNasPrompt              APMAAARadiusServiceType = "nas-prompt"
 	APMAAARadiusServiceTypeAuthenticateOnly       APMAAARadiusServiceType = "authenticate-only"
-	APMAAARadiusServiceTypeCallbackNasPromit      APMAAARadiusServiceType = "callback-nas-promit"
+	APMAAARadiusServiceTypeCallbackNasPrompt      APMAAARadiusServiceType = "callback-nas-prompt"
 	APMAAARadiusServiceTypeCallCheck              APMAAARadiusServiceType = "call-check"
 	APMAAARadiusServiceTypeCallbackAdministrative APMAAARadiusServiceType = "callback-administrative"
 )
@@ -1982,7 +2037,7 @@ const (
 // Known is true for a word that the catalogue has.
 func (word APMAAARadiusServiceType) Known() bool {
 	switch word {
-	case APMAAARadiusServiceTypeDefault, APMAAARadiusServiceTypeLogin, APMAAARadiusServiceTypeFramed, APMAAARadiusServiceTypeCallbackLogin, APMAAARadiusServiceTypeCallbackFramed, APMAAARadiusServiceTypeOutbound, APMAAARadiusServiceTypeAdministrative, APMAAARadiusServiceTypeNasPrompt, APMAAARadiusServiceTypeAuthenticateOnly, APMAAARadiusServiceTypeCallbackNasPromit, APMAAARadiusServiceTypeCallCheck, APMAAARadiusServiceTypeCallbackAdministrative:
+	case APMAAARadiusServiceTypeDefault, APMAAARadiusServiceTypeLogin, APMAAARadiusServiceTypeFramed, APMAAARadiusServiceTypeCallbackLogin, APMAAARadiusServiceTypeCallbackFramed, APMAAARadiusServiceTypeOutbound, APMAAARadiusServiceTypeAdministrative, APMAAARadiusServiceTypeNasPrompt, APMAAARadiusServiceTypeAuthenticateOnly, APMAAARadiusServiceTypeCallbackNasPrompt, APMAAARadiusServiceTypeCallCheck, APMAAARadiusServiceTypeCallbackAdministrative:
 		return true
 	}
 	return false
@@ -3887,8 +3942,13 @@ func (o APMEpsecEpsecPackage) CreateTime() (string, error) { return text(o.node,
 // CreatedBy returns created-by. created-by.
 func (o APMEpsecEpsecPackage) CreatedBy() (string, error) { return text(o.node, "created-by") }
 
-// DeviceGroup returns device-group. device-group.
-func (o APMEpsecEpsecPackage) DeviceGroup() (string, error) { return text(o.node, "device-group") }
+// DeviceGroupLink returns the link of [APMEpsecEpsecPackage.DeviceGroup] with its state.
+func (o APMEpsecEpsecPackage) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o APMEpsecEpsecPackage) DeviceGroup() (CmDeviceGroup, error) { return o.DeviceGroupLink().Get() }
 
 // LastUpdateTime returns last-update-time. last-update-time.
 func (o APMEpsecEpsecPackage) LastUpdateTime() (string, error) {
@@ -4409,11 +4469,102 @@ func (o APMOauthJwkConfig) Modulus() (string, error) { return text(o.node, "modu
 // PublicExponent returns public-exponent. public-exponent.
 func (o APMOauthJwkConfig) PublicExponent() (string, error) { return text(o.node, "public-exponent") }
 
+// UseClientSecret returns use-client-secret. use-client-secret.
+func (o APMOauthJwkConfig) UseClientSecret() (bool, error) { return flag(o.node, "use-client-secret") }
+
 // XCoordinate returns x-coordinate. x-coordinate.
 func (o APMOauthJwkConfig) XCoordinate() (string, error) { return text(o.node, "x-coordinate") }
 
 // YCoordinate returns y-coordinate. y-coordinate.
 func (o APMOauthJwkConfig) YCoordinate() (string, error) { return text(o.node, "y-coordinate") }
+
+// APMOauthJWTConfigAllowedSigningAlgorithms is a word of the method AllowedSigningAlgorithms of [APMOauthJWTConfig]. A device of a later version
+// can give another word.
+type APMOauthJWTConfigAllowedSigningAlgorithms string
+
+// The words that the catalogue has.
+const (
+	APMOauthJWTConfigAllowedSigningAlgorithmsHs256 APMOauthJWTConfigAllowedSigningAlgorithms = "HS256"
+	APMOauthJWTConfigAllowedSigningAlgorithmsHs384 APMOauthJWTConfigAllowedSigningAlgorithms = "HS384"
+	APMOauthJWTConfigAllowedSigningAlgorithmsHs512 APMOauthJWTConfigAllowedSigningAlgorithms = "HS512"
+	APMOauthJWTConfigAllowedSigningAlgorithmsRs256 APMOauthJWTConfigAllowedSigningAlgorithms = "RS256"
+	APMOauthJWTConfigAllowedSigningAlgorithmsRs384 APMOauthJWTConfigAllowedSigningAlgorithms = "RS384"
+	APMOauthJWTConfigAllowedSigningAlgorithmsRs512 APMOauthJWTConfigAllowedSigningAlgorithms = "RS512"
+	APMOauthJWTConfigAllowedSigningAlgorithmsEs256 APMOauthJWTConfigAllowedSigningAlgorithms = "ES256"
+	APMOauthJWTConfigAllowedSigningAlgorithmsEs384 APMOauthJWTConfigAllowedSigningAlgorithms = "ES384"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJWTConfigAllowedSigningAlgorithms) Known() bool {
+	switch word {
+	case APMOauthJWTConfigAllowedSigningAlgorithmsHs256, APMOauthJWTConfigAllowedSigningAlgorithmsHs384, APMOauthJWTConfigAllowedSigningAlgorithmsHs512, APMOauthJWTConfigAllowedSigningAlgorithmsRs256, APMOauthJWTConfigAllowedSigningAlgorithmsRs384, APMOauthJWTConfigAllowedSigningAlgorithmsRs512, APMOauthJWTConfigAllowedSigningAlgorithmsEs256, APMOauthJWTConfigAllowedSigningAlgorithmsEs384:
+		return true
+	}
+	return false
+}
+
+// APMOauthJWTConfigAutoGenerated is a word of the method AutoGenerated of [APMOauthJWTConfig]. A device of a later version
+// can give another word.
+type APMOauthJWTConfigAutoGenerated string
+
+// The words that the catalogue has.
+const (
+	APMOauthJWTConfigAutoGeneratedTrue  APMOauthJWTConfigAutoGenerated = "true"
+	APMOauthJWTConfigAutoGeneratedFalse APMOauthJWTConfigAutoGenerated = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJWTConfigAutoGenerated) Known() bool {
+	switch word {
+	case APMOauthJWTConfigAutoGeneratedTrue, APMOauthJWTConfigAutoGeneratedFalse:
+		return true
+	}
+	return false
+}
+
+// APMOauthJWTConfigBlockedSigningAlgorithms is a word of the method BlockedSigningAlgorithms of [APMOauthJWTConfig]. A device of a later version
+// can give another word.
+type APMOauthJWTConfigBlockedSigningAlgorithms string
+
+// The words that the catalogue has.
+const (
+	APMOauthJWTConfigBlockedSigningAlgorithmsHs256 APMOauthJWTConfigBlockedSigningAlgorithms = "HS256"
+	APMOauthJWTConfigBlockedSigningAlgorithmsHs384 APMOauthJWTConfigBlockedSigningAlgorithms = "HS384"
+	APMOauthJWTConfigBlockedSigningAlgorithmsHs512 APMOauthJWTConfigBlockedSigningAlgorithms = "HS512"
+	APMOauthJWTConfigBlockedSigningAlgorithmsRs256 APMOauthJWTConfigBlockedSigningAlgorithms = "RS256"
+	APMOauthJWTConfigBlockedSigningAlgorithmsRs384 APMOauthJWTConfigBlockedSigningAlgorithms = "RS384"
+	APMOauthJWTConfigBlockedSigningAlgorithmsRs512 APMOauthJWTConfigBlockedSigningAlgorithms = "RS512"
+	APMOauthJWTConfigBlockedSigningAlgorithmsEs256 APMOauthJWTConfigBlockedSigningAlgorithms = "ES256"
+	APMOauthJWTConfigBlockedSigningAlgorithmsEs384 APMOauthJWTConfigBlockedSigningAlgorithms = "ES384"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJWTConfigBlockedSigningAlgorithms) Known() bool {
+	switch word {
+	case APMOauthJWTConfigBlockedSigningAlgorithmsHs256, APMOauthJWTConfigBlockedSigningAlgorithmsHs384, APMOauthJWTConfigBlockedSigningAlgorithmsHs512, APMOauthJWTConfigBlockedSigningAlgorithmsRs256, APMOauthJWTConfigBlockedSigningAlgorithmsRs384, APMOauthJWTConfigBlockedSigningAlgorithmsRs512, APMOauthJWTConfigBlockedSigningAlgorithmsEs256, APMOauthJWTConfigBlockedSigningAlgorithmsEs384:
+		return true
+	}
+	return false
+}
+
+// APMOauthJWTConfigUseJWTProviderListSettings is a word of the method UseJWTProviderListSettings of [APMOauthJWTConfig]. A device of a later version
+// can give another word.
+type APMOauthJWTConfigUseJWTProviderListSettings string
+
+// The words that the catalogue has.
+const (
+	APMOauthJWTConfigUseJWTProviderListSettingsTrue  APMOauthJWTConfigUseJWTProviderListSettings = "true"
+	APMOauthJWTConfigUseJWTProviderListSettingsFalse APMOauthJWTConfigUseJWTProviderListSettings = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthJWTConfigUseJWTProviderListSettings) Known() bool {
+	switch word {
+	case APMOauthJWTConfigUseJWTProviderListSettingsTrue, APMOauthJWTConfigUseJWTProviderListSettingsFalse:
+		return true
+	}
+	return false
+}
 
 // APMOauthJWTConfig is an object of the kind apm/oauth/jwt-config.
 //
@@ -4442,8 +4593,8 @@ func (o APMOauthJWTConfig) AllowedKeys() (Parts[APMOauthJWTConfigAllowedKey], er
 }
 
 // AllowedSigningAlgorithms returns allowed-signing-algorithms. allowed-signing-algorithms.
-func (o APMOauthJWTConfig) AllowedSigningAlgorithms() ([]string, error) {
-	return list(o.node, "allowed-signing-algorithms", asWord[string])
+func (o APMOauthJWTConfig) AllowedSigningAlgorithms() ([]APMOauthJWTConfigAllowedSigningAlgorithms, error) {
+	return list(o.node, "allowed-signing-algorithms", asWord[APMOauthJWTConfigAllowedSigningAlgorithms])
 }
 
 // AppServiceLink returns the link of [APMOauthJWTConfig.AppService] with its state.
@@ -4462,7 +4613,9 @@ func (o APMOauthJWTConfig) Audience() ([]string, error) {
 }
 
 // AutoGenerated returns auto-generated. auto-generated. Default: false.
-func (o APMOauthJWTConfig) AutoGenerated() (string, error) { return text(o.node, "auto-generated") }
+func (o APMOauthJWTConfig) AutoGenerated() (APMOauthJWTConfigAutoGenerated, error) {
+	return word[APMOauthJWTConfigAutoGenerated](o.node, "auto-generated")
+}
 
 // BlockedKeys returns the parts blocked-keys. blocked-keys.
 func (o APMOauthJWTConfig) BlockedKeys() (Parts[APMOauthJWTConfigBlockedKey], error) {
@@ -4470,8 +4623,8 @@ func (o APMOauthJWTConfig) BlockedKeys() (Parts[APMOauthJWTConfigBlockedKey], er
 }
 
 // BlockedSigningAlgorithms returns blocked-signing-algorithms. blocked-signing-algorithms.
-func (o APMOauthJWTConfig) BlockedSigningAlgorithms() ([]string, error) {
-	return list(o.node, "blocked-signing-algorithms", asWord[string])
+func (o APMOauthJWTConfig) BlockedSigningAlgorithms() ([]APMOauthJWTConfigBlockedSigningAlgorithms, error) {
+	return list(o.node, "blocked-signing-algorithms", asWord[APMOauthJWTConfigBlockedSigningAlgorithms])
 }
 
 // Issuer returns issuer. issuer.
@@ -4484,8 +4637,8 @@ func (o APMOauthJWTConfig) JwksURI() (string, error) { return text(o.node, "jwks
 func (o APMOauthJWTConfig) JWTConfig() (string, error) { return text(o.node, "jwt-config") }
 
 // UseJWTProviderListSettings returns use-jwt-provider-list-settings. use-jwt-provider-list-settings. Default: true.
-func (o APMOauthJWTConfig) UseJWTProviderListSettings() (string, error) {
-	return text(o.node, "use-jwt-provider-list-settings")
+func (o APMOauthJWTConfig) UseJWTProviderListSettings() (APMOauthJWTConfigUseJWTProviderListSettings, error) {
+	return word[APMOauthJWTConfigUseJWTProviderListSettings](o.node, "use-jwt-provider-list-settings")
 }
 
 // APMOauthJWTConfigAllowedKey is an object of the kind apm/oauth/jwt-config/allowed-keys.
@@ -4810,6 +4963,11 @@ func (o APMOauthOauthClientApp) Audience() ([]string, error) {
 	return list(o.node, "audience", asWord[string])
 }
 
+// GenerateJWTRefreshToken returns generate-jwt-refresh-token. generate-jwt-refresh-token.
+func (o APMOauthOauthClientApp) GenerateJWTRefreshToken() (bool, error) {
+	return flag(o.node, "generate-jwt-refresh-token")
+}
+
 // IDTokenClaims returns the parts id-token-claims. id-token-claims.
 func (o APMOauthOauthClientApp) IDTokenClaims() (Parts[APMOauthOauthClientAppIDTokenClaim], error) {
 	return partsOf[APMOauthOauthClientAppIDTokenClaim](o.node, "id-token-claims")
@@ -5114,6 +5272,26 @@ func (o APMOauthPurgedEntries) Ref() Ref[APMOauthPurgedEntries] {
 // DBInstance returns db-instance. db-instance. The device sets it.
 func (o APMOauthPurgedEntries) DBInstance() (string, error) { return text(o.node, "db-instance") }
 
+// APMOauthTokenDetailsGrantType is a word of the method GrantType of [APMOauthTokenDetails]. A device of a later version
+// can give another word.
+type APMOauthTokenDetailsGrantType string
+
+// The words that the catalogue has.
+const (
+	APMOauthTokenDetailsGrantTypeRopc     APMOauthTokenDetailsGrantType = "ropc"
+	APMOauthTokenDetailsGrantTypeImplicit APMOauthTokenDetailsGrantType = "implicit"
+	APMOauthTokenDetailsGrantTypeAuthCode APMOauthTokenDetailsGrantType = "auth-code"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMOauthTokenDetailsGrantType) Known() bool {
+	switch word {
+	case APMOauthTokenDetailsGrantTypeRopc, APMOauthTokenDetailsGrantTypeImplicit, APMOauthTokenDetailsGrantTypeAuthCode:
+		return true
+	}
+	return false
+}
+
 // APMOauthTokenDetails is an object of the kind apm/oauth/token-details.
 //
 // apm/oauth/token-details.
@@ -5157,7 +5335,9 @@ func (o APMOauthTokenDetails) ClientID() (string, error) { return text(o.node, "
 func (o APMOauthTokenDetails) DBInstance() (string, error) { return text(o.node, "db-instance") }
 
 // GrantType returns grant-type. grant-type.
-func (o APMOauthTokenDetails) GrantType() (string, error) { return text(o.node, "grant-type") }
+func (o APMOauthTokenDetails) GrantType() (APMOauthTokenDetailsGrantType, error) {
+	return word[APMOauthTokenDetailsGrantType](o.node, "grant-type")
+}
 
 // Offset returns offset. offset. Default: 0. The device sets it.
 func (o APMOauthTokenDetails) Offset() (int64, error) { return integer(o.node, "offset") }
@@ -6411,6 +6591,25 @@ func (o APMPolicyAgentAAAOauth) UsingDynamicServer() (string, error) {
 	return text(o.node, "using-dynamic-server")
 }
 
+// APMPolicyAgentAAAOCSPCertificateType is a word of the method CertificateType of [APMPolicyAgentAAAOCSP]. A device of a later version
+// can give another word.
+type APMPolicyAgentAAAOCSPCertificateType string
+
+// The words that the catalogue has.
+const (
+	APMPolicyAgentAAAOCSPCertificateTypeUser    APMPolicyAgentAAAOCSPCertificateType = "user"
+	APMPolicyAgentAAAOCSPCertificateTypeMachine APMPolicyAgentAAAOCSPCertificateType = "machine"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APMPolicyAgentAAAOCSPCertificateType) Known() bool {
+	switch word {
+	case APMPolicyAgentAAAOCSPCertificateTypeUser, APMPolicyAgentAAAOCSPCertificateTypeMachine:
+		return true
+	}
+	return false
+}
+
 // APMPolicyAgentAAAOCSP is an object of the kind apm/policy/agent/aaa-ocsp.
 //
 // apm/policy/agent/aaa-ocsp.
@@ -6440,8 +6639,8 @@ func (o APMPolicyAgentAAAOCSP) AppService() (SysApplicationService, error) {
 }
 
 // CertificateType returns certificate-type. certificate-type. Default: user.
-func (o APMPolicyAgentAAAOCSP) CertificateType() (string, error) {
-	return text(o.node, "certificate-type")
+func (o APMPolicyAgentAAAOCSP) CertificateType() (APMPolicyAgentAAAOCSPCertificateType, error) {
+	return word[APMPolicyAgentAAAOCSPCertificateType](o.node, "certificate-type")
 }
 
 // OCSPResponderLink returns the link of [APMPolicyAgentAAAOCSP.OCSPResponder] with its state.
@@ -12827,6 +13026,11 @@ func (o APMProfileOauth) DynamicClientSecretExpiresIn() (int64, error) {
 	return integer(o.node, "dynamic-client-secret-expires-in")
 }
 
+// GenerateJWTRefreshToken returns generate-jwt-refresh-token. generate-jwt-refresh-token.
+func (o APMProfileOauth) GenerateJWTRefreshToken() (bool, error) {
+	return flag(o.node, "generate-jwt-refresh-token")
+}
+
 // IatClientApps returns the parts iat-client-apps. iat-client-apps.
 func (o APMProfileOauth) IatClientApps() (Parts[APMProfileOauthIatClientApp], error) {
 	return partsOf[APMProfileOauthIatClientApp](o.node, "iat-client-apps")
@@ -12888,8 +13092,14 @@ func (o APMProfileOauth) JWTRefreshTokenLifetime() (int64, error) {
 	return integer(o.node, "jwt-refresh-token-lifetime")
 }
 
+// JWTToken returns jwt-token. jwt-token.
+func (o APMProfileOauth) JWTToken() (bool, error) { return flag(o.node, "jwt-token") }
+
 // JWTType returns jwt-type. jwt-type.
 func (o APMProfileOauth) JWTType() (string, error) { return text(o.node, "jwt-type") }
+
+// OpaqueToken returns opaque-token. opaque-token.
+func (o APMProfileOauth) OpaqueToken() (bool, error) { return flag(o.node, "opaque-token") }
 
 // OpenidCfgURL returns openid-cfg-url. openid-cfg-url.
 func (o APMProfileOauth) OpenidCfgURL() (string, error) { return text(o.node, "openid-cfg-url") }
@@ -13220,8 +13430,8 @@ func (o APMProfileRemoteDesktop) DefaultsFrom() (APMProfileRemoteDesktop, error)
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMProfileRemoteDesktop) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMProfileRemoteDesktop) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // TmPartitionLink returns the link of [APMProfileRemoteDesktop.TmPartition] with its state.
@@ -13914,8 +14124,8 @@ func (o APMResourceClientTrafficClassifier) AppService() (SysApplicationService,
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: true.
-func (o APMResourceClientTrafficClassifier) LocationSpecific() (string, error) {
-	return text(o.node, "location-specific")
+func (o APMResourceClientTrafficClassifier) LocationSpecific() (bool, error) {
+	return flag(o.node, "location-specific")
 }
 
 // TmPartitionLink returns the link of [APMResourceClientTrafficClassifier.TmPartition] with its state.
@@ -16443,7 +16653,7 @@ func (o APMSSOBasic) ExternalAccessManagement() (string, error) {
 }
 
 // LocationSpecific returns location-specific. location-specific. Default: false.
-func (o APMSSOBasic) LocationSpecific() (string, error) { return text(o.node, "location-specific") }
+func (o APMSSOBasic) LocationSpecific() (bool, error) { return flag(o.node, "location-specific") }
 
 // Method returns method. method. Default: none.
 func (o APMSSOBasic) Method() (string, error) { return text(o.node, "method") }

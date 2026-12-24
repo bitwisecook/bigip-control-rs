@@ -682,7 +682,9 @@ export class HttpclassAsm extends $kinds.KindObject<
   static readonly KIND: "asm/httpclass-asm";
   static readonly ACCESS: "read";
   /** active-policy-name. */
-  get activePolicyName(): string | null;
+  get activePolicyName(): Policy | null;
+  /** The full path that `activePolicyName` gives, also if the load did not read the object. */
+  get activePolicyNameName(): string | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */

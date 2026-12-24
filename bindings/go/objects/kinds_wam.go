@@ -268,8 +268,11 @@ func (o WamApplication) PerfMonitorDataRetentionPeriod() (int64, error) {
 	return integer(o.node, "perf-monitor-data-retention-period")
 }
 
-// Policy returns policy. policy.
-func (o WamApplication) Policy() (string, error) { return text(o.node, "policy") }
+// PolicyLink returns the link of [WamApplication.Policy] with its state.
+func (o WamApplication) PolicyLink() Link[WamPolicy] { return linkOf[WamPolicy](o.node, "policy") }
+
+// Policy follows the link policy. policy.
+func (o WamApplication) Policy() (WamPolicy, error) { return o.PolicyLink().Get() }
 
 // Predefined returns predefined. predefined. Default: no.
 func (o WamApplication) Predefined() (string, error) { return text(o.node, "predefined") }
@@ -297,9 +300,14 @@ func (o WamApplication) RoiReportNextTime() (string, error) {
 	return text(o.node, "roi-report-next-time")
 }
 
-// RoiReportSMTPConfig returns roi-report-smtp-config. roi-report-smtp-config.
-func (o WamApplication) RoiReportSMTPConfig() (string, error) {
-	return text(o.node, "roi-report-smtp-config")
+// RoiReportSMTPConfigLink returns the link of [WamApplication.RoiReportSMTPConfig] with its state.
+func (o WamApplication) RoiReportSMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "roi-report-smtp-config")
+}
+
+// RoiReportSMTPConfig follows the link roi-report-smtp-config. roi-report-smtp-config.
+func (o WamApplication) RoiReportSMTPConfig() (SysSMTPServer, error) {
+	return o.RoiReportSMTPConfigLink().Get()
 }
 
 // SendMetadata returns send-metadata. send-metadata. Default: always.
@@ -437,8 +445,11 @@ func (o WamPolicy) AppService() (SysApplicationService, error) { return o.AppSer
 // Code returns code. code.
 func (o WamPolicy) Code() (int64, error) { return integer(o.node, "code") }
 
-// CopyFrom returns copy-from. copy-from.
-func (o WamPolicy) CopyFrom() (string, error) { return text(o.node, "copy-from") }
+// CopyFromLink returns the link of [WamPolicy.CopyFrom] with its state.
+func (o WamPolicy) CopyFromLink() Link[WamPolicy] { return linkOf[WamPolicy](o.node, "copy-from") }
+
+// CopyFrom follows the link copy-from. copy-from.
+func (o WamPolicy) CopyFrom() (WamPolicy, error) { return o.CopyFromLink().Get() }
 
 // Description returns description. description.
 func (o WamPolicy) Description() (string, error) { return text(o.node, "description") }

@@ -153,12 +153,24 @@ public final class ProfileDiameterEndpoint extends TypedObject
     /**
      * pem-protocol-profile-gx.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pemProtocolProfileGx() {
-        return readText("pem-protocol-profile-gx");
+    public Optional<ProtocolProfileGx> pemProtocolProfileGx() {
+        return pemProtocolProfileGxLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pemProtocolProfileGx}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProtocolProfileGx>> pemProtocolProfileGxLink() {
+        return readLink("pem-protocol-profile-gx", ProtocolProfileGx.class);
     }
 
     /**

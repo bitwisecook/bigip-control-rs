@@ -18,6 +18,34 @@ extern "C" {
  * for each kind that the library can manage. kinds.h has the rules.
  */
 
+/** The words of `dns-mode` of `api-protection/profile/apiprotection`. */
+typedef enum bigip_api_protection_profile_apiprotection_dns_mode {
+    BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_DNS_MODE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_DNS_MODE_IPV4_ONLY,   /**< `ipv4-only` */
+    BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_DNS_MODE_IPV6_ONLY,   /**< `ipv6-only` */
+    BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_DNS_MODE_IPV6_PREFER, /**< `ipv6-prefer` */
+} bigip_api_protection_profile_apiprotection_dns_mode;
+
+static const char *const bigip_api_protection_profile_apiprotection_dns_mode_words[] = {
+    "ipv4-only", "ipv6-only", "ipv6-prefer"};
+
+/** The word of a value, or NULL for
+ * BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_DNS_MODE_UNRECOGNISED. */
+static inline const char *bigip_api_protection_profile_apiprotection_dns_mode_text(
+    bigip_api_protection_profile_apiprotection_dns_mode value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_api_protection_profile_apiprotection_dns_mode_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_API_PROTECTION_PROFILE_APIPROTECTION_DNS_MODE_UNRECOGNISED. */
+static inline bigip_api_protection_profile_apiprotection_dns_mode
+bigip_api_protection_profile_apiprotection_dns_mode_from(const char *text) {
+    return (bigip_api_protection_profile_apiprotection_dns_mode)bigip_model_word(
+        text, bigip_api_protection_profile_apiprotection_dns_mode_words, 3);
+}
+
 // api-protection
 
 /** The kind `api-protection`. */
@@ -160,10 +188,21 @@ static inline bigip_got bigip_api_protection_profile_apiprotection_get_descripti
     bigip_api_protection_profile_apiprotection object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
 }
-/** dns-mode. */
-static inline bigip_got bigip_api_protection_profile_apiprotection_get_dns_mode(
+/** The word of `dns-mode`, also one that this version does not know. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_dns_mode_text(
     bigip_api_protection_profile_apiprotection object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "dns-mode", value, error);
+}
+/** dns-mode. */
+static inline bigip_got bigip_api_protection_profile_apiprotection_get_dns_mode(
+    bigip_api_protection_profile_apiprotection object,
+    bigip_api_protection_profile_apiprotection_dns_mode *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_api_protection_profile_apiprotection_get_dns_mode_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_api_protection_profile_apiprotection_dns_mode_from(text);
+    return got;
 }
 /** dns-resolver. */
 static inline bigip_got bigip_api_protection_profile_apiprotection_get_dns_resolver(

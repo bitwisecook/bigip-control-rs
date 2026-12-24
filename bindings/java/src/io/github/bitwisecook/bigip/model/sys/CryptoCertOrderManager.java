@@ -164,12 +164,23 @@ public final class CryptoCertOrderManager extends TypedObject
     /**
      * internal-proxy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> internalProxy() {
-        return readText("internal-proxy");
+    public Optional<InternalProxy> internalProxy() {
+        return internalProxyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #internalProxy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<InternalProxy>> internalProxyLink() {
+        return readLink("internal-proxy", InternalProxy.class);
     }
 
     /**

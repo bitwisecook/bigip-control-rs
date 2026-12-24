@@ -85,7 +85,7 @@ module BigIP
         def sym_unit_key: () -> String?
 
         # traffic-profile.
-        def traffic_profile: () -> String?
+        def traffic_profile: () -> (::BigIP::Model::Vcmp::TrafficProfile)?
 
         # virtual-disk.
         def virtual_disk: () -> String?
@@ -97,6 +97,7 @@ module BigIP
       # The state of each link of a <tt>vcmp/guest</tt>.
       class GuestLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def traffic_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Vcmp::TrafficProfile]
         def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::Vlan]]
       end
 

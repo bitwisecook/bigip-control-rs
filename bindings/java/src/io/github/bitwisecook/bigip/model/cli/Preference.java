@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
@@ -224,8 +225,8 @@ public final class Preference extends TypedObject implements Named<Preference> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> suppressWarnings() {
-        return readList("suppress-warnings", text -> text);
+    public Optional<List<ValueOrText<SuppressWarnings>>> suppressWarnings() {
+        return readList("suppress-warnings", text -> openWord(text, SuppressWarnings.values()));
     }
 
     /**
@@ -379,6 +380,26 @@ public final class Preference extends TypedObject implements Named<Preference> {
         private final String text;
 
         StatUnits(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>suppress-warnings</code>. */
+    public enum SuppressWarnings implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>config-version</code>. */
+        CONFIG_VERSION("config-version"),
+        ;
+
+        private final String text;
+
+        SuppressWarnings(String text) {
             this.text = text;
         }
 

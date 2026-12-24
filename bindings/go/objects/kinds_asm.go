@@ -1289,10 +1289,13 @@ func (ASMHttpclassASM) Kind() string { return KindASMHttpclassASM }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMHttpclassASM) Ref() Ref[ASMHttpclassASM] { return Ref[ASMHttpclassASM]{o.NativeKey()} }
 
-// ActivePolicyName returns active-policy-name. active-policy-name.
-func (o ASMHttpclassASM) ActivePolicyName() (string, error) {
-	return text(o.node, "active-policy-name")
+// ActivePolicyNameLink returns the link of [ASMHttpclassASM.ActivePolicyName] with its state.
+func (o ASMHttpclassASM) ActivePolicyNameLink() Link[ASMPolicy] {
+	return linkOf[ASMPolicy](o.node, "active-policy-name")
 }
+
+// ActivePolicyName follows the link active-policy-name. active-policy-name.
+func (o ASMHttpclassASM) ActivePolicyName() (ASMPolicy, error) { return o.ActivePolicyNameLink().Get() }
 
 // AppServiceLink returns the link of [ASMHttpclassASM.AppService] with its state.
 func (o ASMHttpclassASM) AppServiceLink() Link[SysApplicationService] {

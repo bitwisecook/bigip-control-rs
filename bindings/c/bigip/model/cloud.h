@@ -101,8 +101,8 @@ static inline bigip_got bigip_cloud_ltm_pool_members_next(const bigip_view *view
 
 /** The kind `cloud/ltm/pools`. */
 #define BIGIP_CLOUD_LTM_POOLS_KIND "cloud/ltm/pools"
-/** The access to `cloud/ltm/pools`: `refer`. */
-#define BIGIP_CLOUD_LTM_POOLS_ACCESS "refer"
+/** The access to `cloud/ltm/pools`: `read`. */
+#define BIGIP_CLOUD_LTM_POOLS_ACCESS "read"
 /** True, and the struct, if an object has the kind `cloud/ltm/pools`. */
 static inline bool bigip_cloud_ltm_pools_of(bigip_object any, bigip_cloud_ltm_pools *object) {
     return bigip_model_of(any, "cloud/ltm/pools", &object->object);
@@ -121,13 +121,58 @@ static inline bigip_got bigip_cloud_ltm_pools_next(const bigip_view *view, size_
                                                    bigip_error **error) {
     return bigip_model_next(view, "cloud/ltm/pools", cursor, &object->object, error);
 }
+/** auth-partition. */
+static inline bigip_got bigip_cloud_ltm_pools_get_auth_partition(bigip_cloud_ltm_pools object,
+                                                                 bigip_auth_partition *target,
+                                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "auth-partition", &target->object, error);
+}
+/** The full path that `auth-partition` gives. */
+static inline bigip_got bigip_cloud_ltm_pools_get_auth_partition_name(bigip_cloud_ltm_pools object,
+                                                                      const char **value,
+                                                                      bigip_error **error) {
+    return bigip_model_link_name(object.object, "auth-partition", value, error);
+}
+/** description. */
+static inline bigip_got bigip_cloud_ltm_pools_get_description(bigip_cloud_ltm_pools object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** last-update-micros. */
+static inline bigip_got bigip_cloud_ltm_pools_get_last_update_micros(bigip_cloud_ltm_pools object,
+                                                                     int64_t *value,
+                                                                     bigip_error **error) {
+    return bigip_model_integer(object.object, "last-update-micros", value, error);
+}
+/** object-id. */
+static inline bigip_got bigip_cloud_ltm_pools_get_object_id(bigip_cloud_ltm_pools object,
+                                                            int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "object-id", value, error);
+}
+/** pool-member-references. It gives the links, with the name of each target. bigip_links_count()
+ * counts them. */
+static inline bigip_got
+bigip_cloud_ltm_pools_get_pool_member_references(bigip_cloud_ltm_pools object,
+                                                 const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "pool-member-references", NULL, value, error);
+}
+/** The next target of `pool-member-references`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_cloud_ltm_pools_next_pool_member_references(bigip_cloud_ltm_pools object, size_t *cursor,
+                                                  bigip_cloud_ltm_pool_members *target,
+                                                  bigip_error **error) {
+    return bigip_model_next_link(object.object, "pool-member-references", NULL, NULL, cursor,
+                                 &target->object, error);
+}
 
 // cloud/ltm/virtual-servers
 
 /** The kind `cloud/ltm/virtual-servers`. */
 #define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_KIND "cloud/ltm/virtual-servers"
-/** The access to `cloud/ltm/virtual-servers`: `refer`. */
-#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_ACCESS "refer"
+/** The access to `cloud/ltm/virtual-servers`: `read`. */
+#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_ACCESS "read"
 /** True, and the struct, if an object has the kind `cloud/ltm/virtual-servers`. */
 static inline bool bigip_cloud_ltm_virtual_servers_of(bigip_object any,
                                                       bigip_cloud_ltm_virtual_servers *object) {
@@ -146,6 +191,58 @@ static inline bigip_got
 bigip_cloud_ltm_virtual_servers_next(const bigip_view *view, size_t *cursor,
                                      bigip_cloud_ltm_virtual_servers *object, bigip_error **error) {
     return bigip_model_next(view, "cloud/ltm/virtual-servers", cursor, &object->object, error);
+}
+/** address. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_address(bigip_cloud_ltm_virtual_servers object,
+                                            const bigip_endpoint **value, bigip_error **error) {
+    return bigip_model_address(object.object, "address", value, error);
+}
+/** auth-partition. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_get_auth_partition(
+    bigip_cloud_ltm_virtual_servers object, bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "auth-partition", &target->object, error);
+}
+/** The full path that `auth-partition` gives. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_auth_partition_name(bigip_cloud_ltm_virtual_servers object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "auth-partition", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_description(bigip_cloud_ltm_virtual_servers object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** last-update-micros. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_last_update_micros(bigip_cloud_ltm_virtual_servers object,
+                                                       int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "last-update-micros", value, error);
+}
+/** object-id. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_object_id(bigip_cloud_ltm_virtual_servers object,
+                                              int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "object-id", value, error);
+}
+/** pool-reference. */
+static inline bigip_got bigip_cloud_ltm_virtual_servers_get_pool_reference(
+    bigip_cloud_ltm_virtual_servers object, bigip_cloud_ltm_pools *target, bigip_error **error) {
+    return bigip_model_link(object.object, "pool-reference", &target->object, error);
+}
+/** The full path that `pool-reference` gives. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_pool_reference_name(bigip_cloud_ltm_virtual_servers object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool-reference", value, error);
+}
+/** port. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_port(bigip_cloud_ltm_virtual_servers object, int64_t *value,
+                                         bigip_error **error) {
+    return bigip_model_integer(object.object, "port", value, error);
 }
 
 // cloud/services/iapp

@@ -4123,8 +4123,8 @@ impl<'v> MonitorNone<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ignore_down_response(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ignore-down-response")
+    pub fn ignore_down_response(&self) -> Result<Option<MonitorNoneIgnoreDownResponse>, Error> {
+        self.0.word("ignore-down-response")
     }
 
     /// interval.
@@ -4183,6 +4183,14 @@ impl<'v> MonitorNone<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn up_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("up-interval")
+    }
+}
+
+words! {
+    /// The words of `ignore-down-response` of `gtm/monitor/none`.
+    MonitorNoneIgnoreDownResponse {
+        Enabled = "enabled",
+        Disabled = "disabled",
     }
 }
 
@@ -10716,6 +10724,7 @@ words! {
     ServerVirtualServerDiscovery {
         Disabled = "disabled",
         Enabled = "enabled",
+        EnabledNoDelete = "enabled-no-delete",
     }
 }
 

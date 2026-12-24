@@ -1725,8 +1725,15 @@ bigip_wam_application_get_perf_monitor_data_retention_period(bigip_wam_applicati
 }
 /** policy. */
 static inline bigip_got bigip_wam_application_get_policy(bigip_wam_application object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "policy", value, error);
+                                                         bigip_wam_policy *target,
+                                                         bigip_error **error) {
+    return bigip_model_link(object.object, "policy", &target->object, error);
+}
+/** The full path that `policy` gives. */
+static inline bigip_got bigip_wam_application_get_policy_name(bigip_wam_application object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "policy", value, error);
 }
 /** predefined. Default: `no`. */
 static inline bigip_got bigip_wam_application_get_predefined(bigip_wam_application object,
@@ -1777,10 +1784,15 @@ static inline bigip_got bigip_wam_application_get_roi_report_next_time(bigip_wam
     return bigip_model_text(object.object, "roi-report-next-time", value, error);
 }
 /** roi-report-smtp-config. */
+static inline bigip_got bigip_wam_application_get_roi_report_smtp_config(
+    bigip_wam_application object, bigip_sys_smtp_server *target, bigip_error **error) {
+    return bigip_model_link(object.object, "roi-report-smtp-config", &target->object, error);
+}
+/** The full path that `roi-report-smtp-config` gives. */
 static inline bigip_got
-bigip_wam_application_get_roi_report_smtp_config(bigip_wam_application object, const char **value,
-                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "roi-report-smtp-config", value, error);
+bigip_wam_application_get_roi_report_smtp_config_name(bigip_wam_application object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "roi-report-smtp-config", value, error);
 }
 /** The word of `send-metadata`, also one that this version does not know. */
 static inline bigip_got bigip_wam_application_get_send_metadata_text(bigip_wam_application object,
@@ -1978,9 +1990,16 @@ static inline bigip_got bigip_wam_policy_get_code(bigip_wam_policy object, int64
     return bigip_model_integer(object.object, "code", value, error);
 }
 /** copy-from. */
-static inline bigip_got bigip_wam_policy_get_copy_from(bigip_wam_policy object, const char **value,
+static inline bigip_got bigip_wam_policy_get_copy_from(bigip_wam_policy object,
+                                                       bigip_wam_policy *target,
                                                        bigip_error **error) {
-    return bigip_model_text(object.object, "copy-from", value, error);
+    return bigip_model_link(object.object, "copy-from", &target->object, error);
+}
+/** The full path that `copy-from` gives. */
+static inline bigip_got bigip_wam_policy_get_copy_from_name(bigip_wam_policy object,
+                                                            const char **value,
+                                                            bigip_error **error) {
+    return bigip_model_link_name(object.object, "copy-from", value, error);
 }
 /** description. */
 static inline bigip_got bigip_wam_policy_get_description(bigip_wam_policy object,

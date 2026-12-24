@@ -389,8 +389,8 @@ public final class Pool extends TypedObject implements Named<Pool> {
         FASTEST_APP_RESPONSE("fastest-app-response"),
         /** <code>fastest-node</code>. */
         FASTEST_NODE("fastest-node"),
-        /** <code>least-connections-members</code>. */
-        LEAST_CONNECTIONS_MEMBERS("least-connections-members"),
+        /** <code>least-connections-member</code>. */
+        LEAST_CONNECTIONS_MEMBER("least-connections-member"),
         /** <code>least-connections-node</code>. */
         LEAST_CONNECTIONS_NODE("least-connections-node"),
         /** <code>least-sessions</code>. */

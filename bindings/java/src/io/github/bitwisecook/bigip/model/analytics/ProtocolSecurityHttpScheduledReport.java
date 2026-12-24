@@ -244,12 +244,23 @@ public final class ProtocolSecurityHttpScheduledReport extends TypedObject
     /**
      * device-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> deviceGroup() {
-        return readText("device-group");
+    public Optional<io.github.bitwisecook.bigip.model.cm.DeviceGroup> deviceGroup() {
+        return deviceGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #deviceGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>> deviceGroupLink() {
+        return readLink("device-group", io.github.bitwisecook.bigip.model.cm.DeviceGroup.class);
     }
 
     /** The words of <code>frequency</code>. */

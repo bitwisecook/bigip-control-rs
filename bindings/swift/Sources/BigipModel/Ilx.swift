@@ -136,8 +136,13 @@ extension Ilx {
         }
 
         /// from-workspace.
-        public var fromWorkspace: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("from-workspace") }
+        public var fromWorkspace: BigipModel.Ilx.Workspace? {
+            get throws(BigipErrors.BigipError) { try fromWorkspaceLink?.target }
+        }
+
+        /// The link of `fromWorkspace`, with the name of its target. It does not follow the link.
+        public var fromWorkspaceLink: BigipModel.Link<BigipModel.Ilx.Workspace>? {
+            get throws(BigipErrors.BigipError) { try _link("from-workspace") }
         }
 
         /// log-publisher. Default: `/Common/local-db-publisher`.
@@ -398,8 +403,13 @@ extension Ilx {
         }
 
         /// from-plugin.
-        public var fromPlugin: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("from-plugin") }
+        public var fromPlugin: BigipModel.Ilx.Plugin? {
+            get throws(BigipErrors.BigipError) { try fromPluginLink?.target }
+        }
+
+        /// The link of `fromPlugin`, with the name of its target. It does not follow the link.
+        public var fromPluginLink: BigipModel.Link<BigipModel.Ilx.Plugin>? {
+            get throws(BigipErrors.BigipError) { try _link("from-plugin") }
         }
 
         /// from-uri.
@@ -408,8 +418,13 @@ extension Ilx {
         }
 
         /// from-workspace.
-        public var fromWorkspace: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("from-workspace") }
+        public var fromWorkspace: BigipModel.Ilx.Workspace? {
+            get throws(BigipErrors.BigipError) { try fromWorkspaceLink?.target }
+        }
+
+        /// The link of `fromWorkspace`, with the name of its target. It does not follow the link.
+        public var fromWorkspaceLink: BigipModel.Link<BigipModel.Ilx.Workspace>? {
+            get throws(BigipErrors.BigipError) { try _link("from-workspace") }
         }
 
         /// node-version.

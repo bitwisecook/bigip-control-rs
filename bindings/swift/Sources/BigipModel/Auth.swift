@@ -1300,8 +1300,8 @@ extension Auth {
         }
 
         /// default-partition.
-        public var defaultPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("default-partition") }
+        public var defaultPartition: BigipModel.LinkOrWord<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _linkOrWord("default-partition") }
         }
 
         /// default-role.

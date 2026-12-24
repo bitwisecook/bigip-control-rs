@@ -62,6 +62,18 @@ class ApiProtection : public ::bigip::model::Typed<ApiProtection> {
         : ::bigip::model::Typed<ApiProtection>(::std::move(view), observation) {}
 };
 
+/** The words of `dns-mode` of `api-protection/profile/apiprotection`. A field gives them as a bigip::model::Word. */
+enum class ProfileApiprotectionDnsMode {
+    ipv4_only,   /**< `ipv4-only` */
+    ipv6_only,   /**< `ipv6-only` */
+    ipv6_prefer, /**< `ipv6-prefer` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileApiprotectionDnsMode) noexcept {
+    return {{"ipv4-only", "ipv6-only", "ipv6-prefer"}};
+}
+
 /**
  * api-protection/profile/apiprotection.
  *
@@ -109,7 +121,9 @@ class ProfileApiprotection : public ::bigip::model::Typed<ProfileApiprotection> 
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** dns-mode. */
-    ::std::optional<::std::string> dns_mode() const { return text_("dns-mode"); }
+    ::std::optional<::bigip::model::Word<ProfileApiprotectionDnsMode>> dns_mode() const {
+        return word_<ProfileApiprotectionDnsMode>("dns-mode");
+    }
     /** dns-resolver. */
     ::bigip::model::Link<::bigip::model::net::DnsResolver> dns_resolver() const {
         return link_<::bigip::model::net::DnsResolver>("dns-resolver");

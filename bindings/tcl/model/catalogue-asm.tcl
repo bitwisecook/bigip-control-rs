@@ -274,7 +274,7 @@
         method_name {method-name text 1 {} {} 0 {}}
     }}
     HttpclassAsm {read {
-        active_policy_name {active-policy-name text 1 {} {} 0 {}}
+        active_policy_name {active-policy-name link 1 asm/policy {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         language {language text 1 {} {} 0 {}}
         predefined_policy {predefined-policy link 1 asm/predefined-policy {} 0 {}}

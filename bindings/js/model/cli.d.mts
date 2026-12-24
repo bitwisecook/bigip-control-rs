@@ -35,7 +35,9 @@ export class AdminPartitions extends $kinds.KindObject<
   static readonly KIND: "cli/admin-partitions";
   static readonly ACCESS: "read";
   /** update-partition. */
-  get updatePartition(): string | null;
+  get updatePartition(): $auth.Partition | null;
+  /** The full path that `updatePartition` gives, also if the load did not read the object. */
+  get updatePartitionName(): string | null;
 }
 
 /**
@@ -107,11 +109,11 @@ export class GlobalSettings extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `0`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | "disabled" | null;
   /** scf-backup-number. */
   get scfBackupNumber(): number | null;
   /** service. */
-  get service(): string | null;
+  get service(): $kinds.Word<"number" | "name"> | null;
 }
 
 /**
@@ -182,7 +184,9 @@ export class Preference extends $kinds.KindObject<
     >
     | null;
   /** suppress-warnings. Default: `none`. */
-  get suppressWarnings(): readonly string[] | null;
+  get suppressWarnings():
+    | readonly $kinds.Word<"all" | "config-version">[]
+    | null;
   /** table-indent-width. Default: `2`. */
   get tableIndentWidth(): number | null;
   /** tcl-syntax-highlighting. Default: `disabled`. */

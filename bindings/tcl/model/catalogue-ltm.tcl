@@ -252,7 +252,7 @@
         last_update_user {last-update-user text 1 {} {} 0 {}}
         message {message text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
-        progress_status {progress-status text 1 {} {} 0 {}}
+        progress_status {progress-status words 1 {} {none success failure} 0 {}}
     }}
     ClassificationSignatureUpdateSchedule {read {
         auto_update_disabled {auto-update-disabled flag 1 {} {} 0 {}}
@@ -892,7 +892,7 @@
         max_pending_messages {max-pending-messages integer 1 {} {} 0 {}}
         max_retries {max-retries integer 1 {} {} 0 {}}
         per_peer_stats {per-peer-stats switch 1 {} {enabled disabled} 1 {}}
-        route {route text 1 {} {} 0 {}}
+        route {route links 1 ltm/message-routing/mqtt/route {} 0 {}}
         traffic_group {traffic-group link 1 cm/traffic-group {} 0 {}}
         use_local_connection {use-local-connection switch 1 {} {enabled disabled} 1 {}}
     }}
@@ -2340,7 +2340,7 @@
     Pool {manage {
         allow_nat {allow-nat switch 1 {} {yes no} 1 {}}
         description {description text 1 {} {} 0 {}}
-        load_balancing_mode {load-balancing-mode words 1 {} {dynamic-ratio-member dynamic-ratio-node fastest-app-response fastest-node least-connections-members least-connections-node least-sessions observed-member observed-node predictive-member predictive-node ratio-least-connections-member ratio-least-connections-node ratio-member ratio-node ratio-session round-robin weighted-least-connections-member weighted-least-connections-node} 0 {}}
+        load_balancing_mode {load-balancing-mode words 1 {} {dynamic-ratio-member dynamic-ratio-node fastest-app-response fastest-node least-connections-member least-connections-node least-sessions observed-member observed-node predictive-member predictive-node ratio-least-connections-member ratio-least-connections-node ratio-member ratio-node ratio-session round-robin weighted-least-connections-member weighted-least-connections-node} 0 {}}
         min_active_members {min-active-members integer 1 {} {} 0 {}}
         allow_snat {allow-snat switch 1 {} {yes no} 1 {}}
         monitor {monitor monitors 1 {ltm/monitor/arp ltm/monitor/diameter ltm/monitor/dns ltm/monitor/external ltm/monitor/firepass ltm/monitor/ftp ltm/monitor/gateway-icmp ltm/monitor/http ltm/monitor/http2 ltm/monitor/https ltm/monitor/icmp ltm/monitor/imap ltm/monitor/inband ltm/monitor/ldap ltm/monitor/module-score ltm/monitor/mqtt ltm/monitor/mssql ltm/monitor/mysql ltm/monitor/nntp ltm/monitor/none ltm/monitor/oracle ltm/monitor/pop3 ltm/monitor/postgresql ltm/monitor/radius ltm/monitor/radius-accounting ltm/monitor/real-server ltm/monitor/rpc ltm/monitor/sasp ltm/monitor/scripted ltm/monitor/sip ltm/monitor/smb ltm/monitor/smtp ltm/monitor/snmp-dca ltm/monitor/snmp-dca-base ltm/monitor/soap ltm/monitor/tcp ltm/monitor/tcp-echo ltm/monitor/tcp-half-open ltm/monitor/udp ltm/monitor/virtual-location ltm/monitor/wap ltm/monitor/wmi} {} 0 {}}
@@ -2727,7 +2727,7 @@
         ip_ttl_mode {ip-ttl-mode words 1 {} {proxy preserve decrement set} 1 {}}
         ip_ttl_v4 {ip-ttl-v4 integer 1 {} {} 0 {}}
         ip_ttl_v6 {ip-ttl-v6 integer 1 {} {} 0 {}}
-        keep_alive_interval {keep-alive-interval text 1 {} {} 0 {}}
+        keep_alive_interval {keep-alive-interval integer-or-word 1 {} disabled 0 {}}
         late_binding {late-binding switch 1 {} {enabled disabled} 1 {}}
         link_qos_to_client {link-qos-to-client integer-or-word 1 {} pass-through 0 {}}
         link_qos_to_server {link-qos-to-server integer-or-word 1 {} pass-through 0 {}}
@@ -2755,7 +2755,7 @@
         syn_cookie_enable {syn-cookie-enable switch 1 {} {enabled disabled} 1 {}}
         syn_cookie_whitelist {syn-cookie-whitelist switch 1 {} {enabled disabled} 1 {}}
         tcp_close_timeout {tcp-close-timeout integer-or-word 1 {} {immediate indefinite} 0 {}}
-        tcp_generate_isn {tcp-generate-isn text 1 {} {} 0 {}}
+        tcp_generate_isn {tcp-generate-isn words 1 {} {enabled disabled} 0 {}}
         tcp_handshake_timeout {tcp-handshake-timeout integer-or-word 1 {} {immediate indefinite} 0 {}}
         tcp_strip_sack {tcp-strip-sack switch 1 {} {enabled disabled} 1 {}}
         tcp_time_wait_timeout {tcp-time-wait-timeout integer 1 {} {} 0 {}}
@@ -3499,7 +3499,7 @@
     ProfileStream {manage {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         chunk_size {chunk-size integer 1 {} {} 0 {}}
-        chunking {chunking text 1 {} {} 0 {}}
+        chunking {chunking words 1 {} {enabled disabled} 0 {}}
         defaults_from {defaults-from link 1 ltm/profile/stream {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}

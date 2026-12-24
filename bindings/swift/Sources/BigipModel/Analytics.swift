@@ -211,8 +211,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -327,8 +332,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -400,8 +410,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// email-addresses.
@@ -511,8 +526,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -627,8 +647,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -750,8 +775,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -836,8 +866,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -952,8 +987,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -1075,8 +1115,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1191,8 +1236,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -1314,8 +1364,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1430,8 +1485,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -1553,8 +1613,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1669,8 +1734,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -1792,8 +1862,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1878,8 +1953,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -1964,8 +2044,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2080,8 +2165,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -2203,8 +2293,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2289,8 +2384,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2325,8 +2425,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// first-time.
@@ -2478,8 +2583,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2580,8 +2690,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -2696,8 +2811,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -2775,8 +2895,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// first-time.
@@ -2928,8 +3053,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3044,8 +3174,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -3167,8 +3302,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3253,8 +3393,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3339,8 +3484,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3425,8 +3575,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3451,8 +3606,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// first-time.
@@ -3620,8 +3780,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3736,8 +3901,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -3859,8 +4029,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -3975,8 +4150,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -4098,8 +4278,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4184,8 +4369,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4270,8 +4460,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4356,8 +4551,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4398,8 +4598,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// first-time.
@@ -4662,8 +4867,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4839,8 +5049,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -4955,8 +5170,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -5078,8 +5298,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5194,8 +5419,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -5317,8 +5547,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5433,8 +5668,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -5556,8 +5796,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5672,8 +5917,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -5811,8 +6061,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -5927,8 +6182,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -6050,8 +6310,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -6166,8 +6431,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -6330,8 +6600,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -6446,8 +6721,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -6569,8 +6849,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -6685,8 +6970,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -6919,8 +7209,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7035,8 +7330,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -7174,8 +7474,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7290,8 +7595,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -7413,8 +7723,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7529,8 +7844,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -7652,8 +7972,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7738,8 +8063,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -7854,8 +8184,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -7977,8 +8312,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -8093,8 +8433,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -8172,8 +8517,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// first-time.
@@ -8325,8 +8675,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -8441,8 +8796,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -8564,8 +8924,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -8680,8 +9045,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -8803,8 +9173,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -8919,8 +9294,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -9042,8 +9422,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -9128,8 +9513,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -9244,8 +9634,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -9367,8 +9762,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -9483,8 +9883,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -9606,8 +10011,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -9692,8 +10102,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -9808,8 +10223,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -9931,8 +10351,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -10047,8 +10472,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -10201,8 +10631,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -10317,8 +10752,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.
@@ -10440,8 +10880,13 @@ extension Analytics {
         }
 
         /// smtp-config-override.
-        public var smtpConfigOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("smtp-config-override") }
+        public var smtpConfigOverride: BigipModel.Sys.SmtpServer? {
+            get throws(BigipErrors.BigipError) { try smtpConfigOverrideLink?.target }
+        }
+
+        /// The link of `smtpConfigOverride`, with the name of its target. It does not follow the link.
+        public var smtpConfigOverrideLink: BigipModel.Link<BigipModel.Sys.SmtpServer>? {
+            get throws(BigipErrors.BigipError) { try _link("smtp-config-override") }
         }
 
         /// view-by.
@@ -10556,8 +11001,13 @@ extension Analytics {
         }
 
         /// device-group.
-        public var deviceGroup: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("device-group") }
+        public var deviceGroup: BigipModel.Cm.DeviceGroup? {
+            get throws(BigipErrors.BigipError) { try deviceGroupLink?.target }
+        }
+
+        /// The link of `deviceGroup`, with the name of its target. It does not follow the link.
+        public var deviceGroupLink: BigipModel.Link<BigipModel.Cm.DeviceGroup>? {
+            get throws(BigipErrors.BigipError) { try _link("device-group") }
         }
 
         /// The words of `frequency`.

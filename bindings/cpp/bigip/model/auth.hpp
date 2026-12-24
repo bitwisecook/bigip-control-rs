@@ -694,7 +694,9 @@ class RemoteUser : public ::bigip::model::Typed<RemoteUser> {
     RemoteUser(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<RemoteUser>(::std::move(view), observation) {}
     /** default-partition. */
-    ::std::optional<::std::string> default_partition() const { return text_("default-partition"); }
+    ::bigip::model::LinkOrWord<::bigip::model::auth::Partition> default_partition() const {
+        return link_or_word_<::bigip::model::auth::Partition>("default-partition");
+    }
     /** default-role. */
     ::std::optional<::bigip::model::Word<RemoteUserDefaultRole>> default_role() const {
         return word_<RemoteUserDefaultRole>("default-role");

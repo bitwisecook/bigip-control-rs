@@ -22,10 +22,13 @@ class Listener;
 }
 namespace bigip::model::ltm {
 class Pool;
-}
+class Snatpool;
+class Virtual;
+} // namespace bigip::model::ltm
 namespace bigip::model::sys {
 class ApplicationService;
-}
+class LogConfigPublisher;
+} // namespace bigip::model::sys
 
 /** The kinds of the module `pem`. */
 namespace bigip::model::pem {
@@ -135,7 +138,9 @@ class ForwardingEndpoint : public ::bigip::model::Typed<ForwardingEndpoint> {
     /** pool. */
     ::bigip::model::Link<::bigip::model::ltm::Pool> pool() const { return link_<::bigip::model::ltm::Pool>("pool"); }
     /** snat-pool. */
-    ::std::optional<::std::string> snat_pool() const { return text_("snat-pool"); }
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> snat_pool() const {
+        return link_<::bigip::model::ltm::Snatpool>("snat-pool");
+    }
     /** source-port. Default: `preserve`. */
     ::std::optional<::bigip::model::Word<ForwardingEndpointSourcePort>> source_port() const {
         return word_<ForwardingEndpointSourcePort>("source-port");
@@ -209,17 +214,19 @@ class GlobalSettingsHslFlow : public ::bigip::model::Typed<GlobalSettingsHslFlow
 /**
  * pem/global-settings/hsl-report.
  *
- * Kind `pem/global-settings/hsl-report`. Access: refer.
+ * Kind `pem/global-settings/hsl-report`. Access: read.
  */
 class GlobalSettingsHslReport : public ::bigip::model::Typed<GlobalSettingsHslReport> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "pem/global-settings/hsl-report";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
     /** Reads an observation of the kind. View::at() and View::all() do it. */
     GlobalSettingsHslReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<GlobalSettingsHslReport>(::std::move(view), observation) {}
+    /** format-version. */
+    ::std::optional<::std::string> format_version() const { return text_("format-version"); }
 };
 
 /**
@@ -321,7 +328,9 @@ class GlobalSettingsSubscriberActivityLog : public ::bigip::model::Typed<GlobalS
     /** tm-name. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
     /** publisher. */
-    ::std::optional<::std::string> publisher() const { return text_("publisher"); }
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("publisher");
+    }
     /** static-subscriber-ids. */
     ::bigip::model::Links<::bigip::model::pem::Subscriber> static_subscriber_ids() const {
         return links_<::bigip::model::pem::Subscriber>("static-subscriber-ids");
@@ -421,9 +430,13 @@ class Listener : public ::bigip::model::Typed<Listener> {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** profile-spm. */
-    ::std::optional<::std::string> profile_spm() const { return text_("profile-spm"); }
+    ::bigip::model::Link<::bigip::model::pem::ProfileSpm> profile_spm() const {
+        return link_<::bigip::model::pem::ProfileSpm>("profile-spm");
+    }
     /** profile-subscriber-mgmt. */
-    ::std::optional<::std::string> profile_subscriber_mgmt() const { return text_("profile-subscriber-mgmt"); }
+    ::bigip::model::Link<::bigip::model::pem::ProfileSubscriberMgmt> profile_subscriber_mgmt() const {
+        return link_<::bigip::model::pem::ProfileSubscriberMgmt>("profile-subscriber-mgmt");
+    }
     /** virtual-servers. */
     ::bigip::model::Links<::bigip::model::gtm::Listener> virtual_servers() const {
         return links_<::bigip::model::gtm::Listener>("virtual-servers");
@@ -645,7 +658,9 @@ class ProfileDiameterEndpoint : public ::bigip::model::Typed<ProfileDiameterEndp
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** pem-protocol-profile-gx. */
-    ::std::optional<::std::string> pem_protocol_profile_gx() const { return text_("pem-protocol-profile-gx"); }
+    ::bigip::model::Link<::bigip::model::pem::ProtocolProfileGx> pem_protocol_profile_gx() const {
+        return link_<::bigip::model::pem::ProtocolProfileGx>("pem-protocol-profile-gx");
+    }
     /** pem-protocol-profile-gy. */
     ::std::optional<::std::string> pem_protocol_profile_gy() const { return text_("pem-protocol-profile-gy"); }
     /** product-name. */
@@ -727,7 +742,9 @@ class ProfileSpm : public ::bigip::model::Typed<ProfileSpm> {
     /** fast-pem. Default: `enabled`. */
     ::std::optional<::std::string> fast_pem() const { return text_("fast-pem"); }
     /** fast-vs-name. */
-    ::std::optional<::std::string> fast_vs_name() const { return text_("fast-vs-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> fast_vs_name() const {
+        return link_<::bigip::model::ltm::Virtual>("fast-vs-name");
+    }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");

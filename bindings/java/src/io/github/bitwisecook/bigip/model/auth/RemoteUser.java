@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.auth;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.LinkOrWord;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
@@ -45,8 +46,8 @@ public final class RemoteUser extends TypedObject implements Named<RemoteUser> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultPartition() {
-        return readText("default-partition");
+    public Optional<LinkOrWord<Partition>> defaultPartition() {
+        return readLinkOrWord("default-partition", Partition.class);
     }
 
     /**

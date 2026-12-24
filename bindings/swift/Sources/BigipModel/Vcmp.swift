@@ -164,8 +164,13 @@ extension Vcmp {
         }
 
         /// traffic-profile.
-        public var trafficProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("traffic-profile") }
+        public var trafficProfile: BigipModel.Vcmp.TrafficProfile? {
+            get throws(BigipErrors.BigipError) { try trafficProfileLink?.target }
+        }
+
+        /// The link of `trafficProfile`, with the name of its target. It does not follow the link.
+        public var trafficProfileLink: BigipModel.Link<BigipModel.Vcmp.TrafficProfile>? {
+            get throws(BigipErrors.BigipError) { try _link("traffic-profile") }
         }
 
         /// virtual-disk.

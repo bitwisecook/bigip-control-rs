@@ -3309,9 +3309,15 @@ static inline bigip_got bigip_asm_httpclass_asm_next(const bigip_view *view, siz
 }
 /** active-policy-name. */
 static inline bigip_got
-bigip_asm_httpclass_asm_get_active_policy_name(bigip_asm_httpclass_asm object, const char **value,
-                                               bigip_error **error) {
-    return bigip_model_text(object.object, "active-policy-name", value, error);
+bigip_asm_httpclass_asm_get_active_policy_name(bigip_asm_httpclass_asm object,
+                                               bigip_asm_policy *target, bigip_error **error) {
+    return bigip_model_link(object.object, "active-policy-name", &target->object, error);
+}
+/** The full path that `active-policy-name` gives. */
+static inline bigip_got
+bigip_asm_httpclass_asm_get_active_policy_name_name(bigip_asm_httpclass_asm object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "active-policy-name", value, error);
 }
 /** app-service. */
 static inline bigip_got bigip_asm_httpclass_asm_get_app_service(

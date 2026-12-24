@@ -222,6 +222,9 @@ class ApplicationServiceLinks(ObjectLinks):
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
     @property
+    def template(self) -> Link[ApplicationTemplate]:
+        """template."""
+    @property
     def traffic_group(self) -> Link[_cm.TrafficGroup]:
         """traffic-group. Default: ``default``."""
 
@@ -256,7 +259,7 @@ class ApplicationService(Object):
     def strict_updates(self) -> bool | None:
         """strict-updates. Default: ``enabled``."""
     @property
-    def template(self) -> str | None:
+    def template(self) -> ApplicationTemplate | None:
         """template."""
     @property
     def template_modified(self) -> str | None:
@@ -582,8 +585,14 @@ class CryptoAcmeProviderLinks(ObjectLinks):
     """The state of each link of a ``sys/crypto/acme-provider``."""
 
     @property
+    def account_key(self) -> Link[FileSslKey]:
+        """account-key."""
+    @property
     def app_service(self) -> Link[ApplicationService]:
         """app-service."""
+    @property
+    def crl_name(self) -> Link[FileSslCrl]:
+        """crl-name."""
     @property
     def trusted_ca_cert(self) -> Link[FileSslCert]:
         """trusted-ca-cert."""
@@ -604,7 +613,7 @@ class CryptoAcmeProvider(Object):
     def account_action(self) -> CryptoAcmeProviderAccountAction | None:
         """account-action. Default: ``none``."""
     @property
-    def account_key(self) -> str | None:
+    def account_key(self) -> FileSslKey | None:
         """account-key."""
     @property
     def account_status(self) -> str | None:
@@ -622,7 +631,7 @@ class CryptoAcmeProvider(Object):
     def contacts(self) -> str | None:
         """contacts."""
     @property
-    def crl_name(self) -> str | None:
+    def crl_name(self) -> FileSslCrl | None:
         """crl-name."""
     @property
     def directory_url(self) -> str | None:
@@ -724,6 +733,11 @@ class CryptoCaBundleManager(Object):
     def include_url(self) -> tuple[str, ...] | None:
         """include-url."""
 
+class CryptoCertCertValidationOptions(Word):
+    """The words of ``CryptoCert.cert_validation_options``."""
+
+    OCSP = "ocsp"
+
 class CryptoCertConsumer(Word):
     """The words of ``CryptoCert.consumer``."""
 
@@ -759,7 +773,9 @@ class CryptoCert(Object):
     def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
-    def cert_validation_options(self) -> tuple[str, ...] | None:
+    def cert_validation_options(
+        self,
+    ) -> tuple[CryptoCertCertValidationOptions, ...] | None:
         """cert-validation-options."""
     @property
     def city(self) -> str | None:
@@ -830,6 +846,9 @@ class CryptoCertOrderManagerLinks(ObjectLinks):
     @property
     def client_cert(self) -> Link[FileSslCert]:
         """client-cert."""
+    @property
+    def internal_proxy(self) -> Link[InternalProxy]:
+        """internal-proxy."""
 
 class CryptoCertOrderManager(Object):
     """sys/crypto/cert-order-manager.
@@ -865,7 +884,7 @@ class CryptoCertOrderManager(Object):
     def client_key(self) -> str | None:
         """client-key."""
     @property
-    def internal_proxy(self) -> str | None:
+    def internal_proxy(self) -> InternalProxy | None:
         """internal-proxy."""
     @property
     def login_name(self) -> str | None:
@@ -2122,8 +2141,24 @@ class DynadKey(Object):
 class DynadRpm(Object):
     """sys/dynad/rpm.
 
-    Kind ``sys/dynad/rpm``. Access: refer.
+    Kind ``sys/dynad/rpm``. Access: read.
     """
+
+    @property
+    def arch(self) -> str | None:
+        """arch. The device sets it."""
+    @property
+    def description(self) -> str | None:
+        """description. The device sets it."""
+    @property
+    def path(self) -> str | None:
+        """path. The device sets it."""
+    @property
+    def release(self) -> str | None:
+        """release. The device sets it."""
+    @property
+    def version(self) -> str | None:
+        """version. The device sets it."""
 
 class DynadSettings(Object):
     """sys/dynad/settings.
@@ -2265,6 +2300,13 @@ class EcmRegister(Object):
     Kind ``sys/ecm/register``. Access: refer.
     """
 
+class FailoverLinks(ObjectLinks):
+    """The state of each link of a ``sys/failover``."""
+
+    @property
+    def device(self) -> Link[_cm.DeviceObject]:
+        """device."""
+
 class Failover(Object):
     """sys/failover.
 
@@ -2272,7 +2314,10 @@ class Failover(Object):
     """
 
     @property
-    def device(self) -> str | None:
+    def links(self) -> FailoverLinks:
+        """Each link of the object with its state."""
+    @property
+    def device(self) -> _cm.DeviceObject | None:
         """device."""
     @property
     def no_persist(self) -> bool | None:
@@ -3468,11 +3513,46 @@ class FileSslKeyAcmeProvider(Object):
     Kind ``sys/file/ssl-key/acme-provider``. Access: refer.
     """
 
+class FileSslKeyCertOrderManagerOrderType(Word):
+    """The words of ``FileSslKeyCertOrderManager.order_type``."""
+
+    CANCEL = "cancel"
+    NEW = "new"
+    RENEW = "renew"
+    REVOKE = "revoke"
+
+class FileSslKeyCertOrderManagerRevokeReason(Word):
+    """The words of ``FileSslKeyCertOrderManager.revoke_reason``."""
+
+    AACOMPROMISE = "AACompromise"
+    AFFILIATIONCHANGED = "affiliationChanged"
+    CESSATIONOFOPERATION = "cessationOfOperation"
+    REMOVEFROMCRL = "removeFromCRL"
+    UNSPECIFIED = "unspecified"
+    CACOMPROMISE = "CACompromise"
+    CERTIFICATEHOLD = "certificateHold"
+    KEYCOMPROMISE = "keyCompromise"
+    PRIVILEGEWITHDRAWN = "privilegeWithdrawn"
+    SUPERSEDED = "superseded"
+
 class FileSslKeyCertOrderManager(Object):
     """sys/file/ssl-key/cert-order-manager.
 
-    Kind ``sys/file/ssl-key/cert-order-manager``. Access: refer.
+    Kind ``sys/file/ssl-key/cert-order-manager``. Access: read.
     """
+
+    @property
+    def check_status(self) -> bool | None:
+        """check-status."""
+    @property
+    def order_id(self) -> str | None:
+        """order-id."""
+    @property
+    def order_type(self) -> FileSslKeyCertOrderManagerOrderType | None:
+        """order-type."""
+    @property
+    def revoke_reason(self) -> FileSslKeyCertOrderManagerRevokeReason | None:
+        """revoke-reason."""
 
 class FileSystemSslCertLinks(ObjectLinks):
     """The state of each link of a ``sys/file/system-ssl-cert``."""
@@ -4226,7 +4306,7 @@ class IcallHandlerPeriodic(Object):
     def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
-    def arguments(self) -> tuple[str, ...] | None:
+    def arguments(self) -> str | None:
         """arguments."""
     @property
     def description(self) -> str | None:
@@ -4472,6 +4552,9 @@ class InternalProxyLinks(ObjectLinks):
     def dns_resolver(self) -> Link[_net.DnsResolver]:
         """dns-resolver."""
     @property
+    def proxy_server_pool(self) -> Link[_ltm.Pool]:
+        """proxy-server-pool."""
+    @property
     def route_domain(self) -> Link[_net.RouteDomain]:
         """route-domain."""
 
@@ -4494,7 +4577,7 @@ class InternalProxy(Object):
     def dns_resolver(self) -> _net.DnsResolver | None:
         """dns-resolver."""
     @property
-    def proxy_server_pool(self) -> str | None:
+    def proxy_server_pool(self) -> _ltm.Pool | None:
         """proxy-server-pool."""
     @property
     def route_domain(self) -> _net.RouteDomain | None:
@@ -5503,6 +5586,9 @@ class ManagementOvsdbLinks(ObjectLinks):
     @property
     def cert_key_file(self) -> Link[FileSslKey]:
         """cert-key-file."""
+    @property
+    def bfd_route_domain(self) -> Link[_net.RouteDomain]:
+        """bfd-route-domain."""
 
 class ManagementOvsdb(Object):
     """sys/management-ovsdb.
@@ -5559,7 +5645,7 @@ class ManagementOvsdb(Object):
     def bfd_disabled(self) -> bool | None:
         """bfd-disabled. Default: ``true``."""
     @property
-    def bfd_route_domain(self) -> str | None:
+    def bfd_route_domain(self) -> _net.RouteDomain | None:
         """bfd-route-domain."""
 
 class ManagementProxyConfig(Object):
@@ -6386,12 +6472,22 @@ class SnmpSnmpv1(Word):
     DISABLED = "disabled"
     ENABLE = "enable"
 
+class SnmpLinks(ObjectLinks):
+    """The state of each link of a ``sys/snmp``."""
+
+    @property
+    def l2forward_vlan(self) -> tuple[Link[_net.Vlan], ...]:
+        """l2forward-vlan."""
+
 class Snmp(Object):
     """sys/snmp.
 
     Kind ``sys/snmp``. Access: read.
     """
 
+    @property
+    def links(self) -> SnmpLinks:
+        """Each link of the object with its state."""
     @property
     def agent_addresses(self) -> tuple[str, ...] | None:
         """agent-addresses."""
@@ -6414,7 +6510,7 @@ class Snmp(Object):
     def include(self) -> str | None:
         """include."""
     @property
-    def l2forward_vlan(self) -> str | None:
+    def l2forward_vlan(self) -> Links[_net.Vlan]:
         """l2forward-vlan."""
     @property
     def load_max1(self) -> int | None:
@@ -6511,6 +6607,13 @@ class SnmpTrapsSecurityLevel(Word):
     AUTH_PRIVACY = "auth-privacy"
     NO_AUTH_NO_PRIVACY = "no-auth-no-privacy"
 
+class SnmpTrapsVersion(Word):
+    """The words of ``SnmpTraps.version``."""
+
+    N1 = "1"
+    N2C = "2c"
+    N3 = "3"
+
 class SnmpTraps(Object):
     """sys/snmp/traps.
 
@@ -6560,7 +6663,7 @@ class SnmpTraps(Object):
     def security_name(self) -> str | None:
         """security-name."""
     @property
-    def version(self) -> str | None:
+    def version(self) -> SnmpTrapsVersion | None:
         """version."""
 
 class SnmpUsersAccess(Word):
@@ -6909,6 +7012,12 @@ class SoftwareUpdateStatus(Object):
     def url_supplement(self) -> str | None:
         """url-supplement."""
 
+class SoftwareVolumeStatus(Word):
+    """The words of ``SoftwareVolume.status``."""
+
+    COMPLETE = "complete"
+    INSTALLING = "installing"
+
 class SoftwareVolume(Object):
     """sys/software/volume.
 
@@ -6931,7 +7040,7 @@ class SoftwareVolume(Object):
     def product(self) -> str | None:
         """product."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> SoftwareVolumeStatus | None:
         """status."""
     @property
     def version(self) -> str | None:
@@ -7552,6 +7661,7 @@ __all__ = [
     "CryptoCaBundleManager",
     "CryptoCaBundleManagerLinks",
     "CryptoCert",
+    "CryptoCertCertValidationOptions",
     "CryptoCertCertValidator",
     "CryptoCertConsumer",
     "CryptoCertLinks",
@@ -7645,6 +7755,7 @@ __all__ = [
     "EcmConfigLinks",
     "EcmRegister",
     "Failover",
+    "FailoverLinks",
     "FeatureModule",
     "FileApacheSslCert",
     "FileApacheSslCertBundleCertificate",
@@ -7681,6 +7792,8 @@ __all__ = [
     "FileSslKey",
     "FileSslKeyAcmeProvider",
     "FileSslKeyCertOrderManager",
+    "FileSslKeyCertOrderManagerOrderType",
+    "FileSslKeyCertOrderManagerRevokeReason",
     "FileSslKeyKeyType",
     "FileSslKeyLinks",
     "FileSystemSslCert",
@@ -7872,11 +7985,13 @@ __all__ = [
     "Snmp",
     "SnmpCommunities",
     "SnmpCommunitiesAccess",
+    "SnmpLinks",
     "SnmpSnmpv1",
     "SnmpTraps",
     "SnmpTrapsAuthProtocol",
     "SnmpTrapsPrivacyProtocol",
     "SnmpTrapsSecurityLevel",
+    "SnmpTrapsVersion",
     "SnmpUsers",
     "SnmpUsersAccess",
     "SnmpUsersAuthProtocol",
@@ -7898,6 +8013,7 @@ __all__ = [
     "SoftwareUpdateStatus",
     "SoftwareUpdateStatusLinks",
     "SoftwareVolume",
+    "SoftwareVolumeStatus",
     "Sshd",
     "SshdLogLevel",
     "StateMirroring",

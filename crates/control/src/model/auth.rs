@@ -1335,7 +1335,16 @@ impl<'v> RemoteUser<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn default_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn default_partition(&self) -> Result<Option<OrKeyword<'v, Partition<'v>>>, Error> {
+        self.0.link_or("default-partition")
+    }
+
+    /// The full path of the target of [`default_partition`](Self::default_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn default_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("default-partition")
     }
 

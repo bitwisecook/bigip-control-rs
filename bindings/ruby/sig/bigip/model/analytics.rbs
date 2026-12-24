@@ -22,6 +22,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AfmSweeperReportLinks
+
         # device.
         def device: () -> String?
 
@@ -59,10 +62,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/afm-sweeper/report</tt>.
+      class AfmSweeperReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/afm-sweeper/scheduled-report.
@@ -119,7 +127,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/afm-sweeper/scheduled-report</tt>.
@@ -128,6 +136,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/apm-api-protection/scheduled-report.
@@ -144,7 +153,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
         # email-addresses.
         def email_addresses: () -> Array[String]?
@@ -168,6 +177,7 @@ module BigIP
       # The state of each link of a <tt>analytics/apm-api-protection/scheduled-report</tt>.
       class ApmApiProtectionScheduledReportLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/application-security-anomalies/report.
@@ -176,6 +186,9 @@ module BigIP
       class ApplicationSecurityAnomaliesReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityAnomaliesReportLinks
 
         # device.
         def device: () -> String?
@@ -214,10 +227,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/application-security-anomalies/report</tt>.
+      class ApplicationSecurityAnomaliesReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/application-security-anomalies/scheduled-report.
@@ -274,7 +292,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/application-security-anomalies/scheduled-report</tt>.
@@ -283,6 +301,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/application-security-incidents/report.
@@ -292,6 +311,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityIncidentsReportLinks
+
         # device.
         def device: () -> String?
 
@@ -329,10 +351,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/application-security-incidents/report</tt>.
+      class ApplicationSecurityIncidentsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/application-security-network/report.
@@ -342,6 +369,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityNetworkReportLinks
+
         # device.
         def device: () -> String?
 
@@ -379,10 +409,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/application-security-network/report</tt>.
+      class ApplicationSecurityNetworkReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/application-security-network/scheduled-report.
@@ -439,7 +474,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/application-security-network/scheduled-report</tt>.
@@ -448,6 +483,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/application-security/report.
@@ -456,6 +492,9 @@ module BigIP
       class ApplicationSecurityReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityReportLinks
 
         # device.
         def device: () -> String?
@@ -494,10 +533,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/application-security/report</tt>.
+      class ApplicationSecurityReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/application-security/scheduled-report.
@@ -554,7 +598,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/application-security/scheduled-report</tt>.
@@ -563,6 +607,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/asm-bypass/report.
@@ -571,6 +616,9 @@ module BigIP
       class AsmBypassReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AsmBypassReportLinks
 
         # device.
         def device: () -> String?
@@ -609,10 +657,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-bypass/report</tt>.
+      class AsmBypassReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-bypass/scheduled-report.
@@ -669,7 +722,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/asm-bypass/scheduled-report</tt>.
@@ -678,6 +731,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/asm-cpu/report.
@@ -686,6 +740,9 @@ module BigIP
       class AsmCpuReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AsmCpuReportLinks
 
         # device.
         def device: () -> String?
@@ -724,10 +781,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-cpu/report</tt>.
+      class AsmCpuReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-cpu/scheduled-report.
@@ -784,7 +846,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/asm-cpu/scheduled-report</tt>.
@@ -793,6 +855,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/asm-enforced-entities/report.
@@ -802,6 +865,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmEnforcedEntitiesReportLinks
+
         # device.
         def device: () -> String?
 
@@ -839,10 +905,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-enforced-entities/report</tt>.
+      class AsmEnforcedEntitiesReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-learning-suggestions/report.
@@ -852,6 +923,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmLearningSuggestionsReportLinks
+
         # device.
         def device: () -> String?
 
@@ -889,10 +963,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-learning-suggestions/report</tt>.
+      class AsmLearningSuggestionsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-memory/report.
@@ -902,6 +981,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmMemoryReportLinks
+
         # device.
         def device: () -> String?
 
@@ -939,10 +1021,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-memory/report</tt>.
+      class AsmMemoryReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-memory/scheduled-report.
@@ -999,7 +1086,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/asm-memory/scheduled-report</tt>.
@@ -1008,6 +1095,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/asm-policy-changes/report.
@@ -1016,6 +1104,9 @@ module BigIP
       class AsmPolicyChangesReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AsmPolicyChangesReportLinks
 
         # device.
         def device: () -> String?
@@ -1054,10 +1145,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-policy-changes/report</tt>.
+      class AsmPolicyChangesReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-violation/report.
@@ -1066,6 +1162,9 @@ module BigIP
       class AsmViolationReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AsmViolationReportLinks
 
         # device.
         def device: () -> String?
@@ -1104,10 +1203,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-violation/report</tt>.
+      class AsmViolationReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-violation/scheduled-report.
@@ -1124,7 +1228,7 @@ module BigIP
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
         # first-time.
         def first_time: () -> String?
@@ -1146,6 +1250,7 @@ module BigIP
       # The state of each link of a <tt>analytics/asm-violation/scheduled-report</tt>.
       class AsmViolationScheduledReportLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
@@ -1155,6 +1260,9 @@ module BigIP
       class BotDefenseEventReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseEventReportLinks
 
         # device.
         def device: () -> String?
@@ -1193,10 +1301,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/bot-defense-event/report</tt>.
+      class BotDefenseEventReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/cpu-per-vip/report.
@@ -1213,6 +1326,9 @@ module BigIP
       class CpuReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> CpuReportLinks
 
         # device.
         def device: () -> String?
@@ -1251,10 +1367,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/cpu/report</tt>.
+      class CpuReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/cpu/scheduled-report.
@@ -1311,7 +1432,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/cpu/scheduled-report</tt>.
@@ -1320,6 +1441,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/device-traffic/report.
@@ -1341,7 +1463,7 @@ module BigIP
         def links: () -> DeviceTrafficScheduledReportLinks
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
         # first-time.
         def first_time: () -> String?
@@ -1362,6 +1484,7 @@ module BigIP
 
       # The state of each link of a <tt>analytics/device-traffic/scheduled-report</tt>.
       class DeviceTrafficScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
@@ -1371,6 +1494,9 @@ module BigIP
       class DiskInfoReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DiskInfoReportLinks
 
         # device.
         def device: () -> String?
@@ -1409,10 +1535,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/disk-info/report</tt>.
+      class DiskInfoReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/disk-info/scheduled-report.
@@ -1469,7 +1600,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/disk-info/scheduled-report</tt>.
@@ -1478,6 +1609,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/dns-cache-resolver/report.
@@ -1487,6 +1619,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsCacheResolverReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1524,10 +1659,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dns-cache-resolver/report</tt>.
+      class DnsCacheResolverReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns-dos/report.
@@ -1537,6 +1677,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsDosReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1574,10 +1717,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dns-dos/report</tt>.
+      class DnsDosReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns-profile/report.
@@ -1587,6 +1735,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsProfileReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1624,10 +1775,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dns-profile/report</tt>.
+      class DnsProfileReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns-protocol/report.
@@ -1637,6 +1793,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsProtocolReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1674,10 +1833,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dns-protocol/report</tt>.
+      class DnsProtocolReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns-protocol/scheduled-report.
@@ -1691,7 +1855,7 @@ module BigIP
         def links: () -> DnsProtocolScheduledReportLinks
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
         # first-time.
         def first_time: () -> String?
@@ -1712,6 +1876,7 @@ module BigIP
 
       # The state of each link of a <tt>analytics/dns-protocol/scheduled-report</tt>.
       class DnsProtocolScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
@@ -1729,6 +1894,9 @@ module BigIP
       class DnsReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DnsReportLinks
 
         # device.
         def device: () -> String?
@@ -1767,10 +1935,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dns/report</tt>.
+      class DnsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns/scheduled-report.
@@ -1827,7 +2000,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/dns/scheduled-report</tt>.
@@ -1836,6 +2009,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/dos-l3/report.
@@ -1844,6 +2018,9 @@ module BigIP
       class DosL3Report < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DosL3ReportLinks
 
         # device.
         def device: () -> String?
@@ -1882,10 +2059,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dos-l3/report</tt>.
+      class DosL3ReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dos-l3/scheduled-report.
@@ -1942,7 +2124,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/dos-l3/scheduled-report</tt>.
@@ -1951,6 +2133,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/dos-l7/report.
@@ -1960,6 +2143,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosL7ReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1997,10 +2183,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dos-l7/report</tt>.
+      class DosL7ReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dos-vis-attacks/report.
@@ -2010,6 +2201,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosVisAttacksReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2047,10 +2241,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dos-vis-attacks/report</tt>.
+      class DosVisAttacksReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dos-vis-common/report.
@@ -2060,6 +2259,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosVisCommonReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2097,10 +2299,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dos-vis-common/report</tt>.
+      class DosVisCommonReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dos-vis-vips/report.
@@ -2110,6 +2317,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosVisVipsReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2147,10 +2357,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dos-vis-vips/report</tt>.
+      class DosVisVipsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/fw-nat/report.
@@ -2172,7 +2387,7 @@ module BigIP
         def links: () -> FwNatScheduledReportLinks
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
         # first-time.
         def first_time: () -> String?
@@ -2193,6 +2408,7 @@ module BigIP
 
       # The state of each link of a <tt>analytics/fw-nat/scheduled-report</tt>.
       class FwNatScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
@@ -2273,6 +2489,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> GtmWideipReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2310,10 +2529,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/gtm-wideip/report</tt>.
+      class GtmWideipReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/gui-widget.
@@ -2381,6 +2605,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> HttpReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2418,10 +2645,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/http/report</tt>.
+      class HttpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/http/scheduled-report.
@@ -2478,7 +2710,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/http/scheduled-report</tt>.
@@ -2487,6 +2719,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/ip-intelligence/report.
@@ -2495,6 +2728,9 @@ module BigIP
       class IpIntelligenceReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> IpIntelligenceReportLinks
 
         # device.
         def device: () -> String?
@@ -2533,10 +2769,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/ip-intelligence/report</tt>.
+      class IpIntelligenceReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/ip-intelligence/scheduled-report.
@@ -2593,7 +2834,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/ip-intelligence/scheduled-report</tt>.
@@ -2602,6 +2843,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/ip-layer/report.
@@ -2610,6 +2852,9 @@ module BigIP
       class IpLayerReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> IpLayerReportLinks
 
         # device.
         def device: () -> String?
@@ -2648,10 +2893,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/ip-layer/report</tt>.
+      class IpLayerReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/ip-layer/scheduled-report.
@@ -2708,7 +2958,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/ip-layer/scheduled-report</tt>.
@@ -2717,6 +2967,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/lsn-pool/report.
@@ -2725,6 +2976,9 @@ module BigIP
       class LsnPoolReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> LsnPoolReportLinks
 
         # device.
         def device: () -> String?
@@ -2763,10 +3017,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/lsn-pool/report</tt>.
+      class LsnPoolReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/lsn-pool/scheduled-report.
@@ -2823,7 +3082,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/lsn-pool/scheduled-report</tt>.
@@ -2832,6 +3091,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/memory-per-process/report.
@@ -2848,6 +3108,9 @@ module BigIP
       class MemoryReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MemoryReportLinks
 
         # device.
         def device: () -> String?
@@ -2886,10 +3149,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/memory/report</tt>.
+      class MemoryReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/memory/scheduled-report.
@@ -2946,7 +3214,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/memory/scheduled-report</tt>.
@@ -2955,6 +3223,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/network/report.
@@ -2963,6 +3232,9 @@ module BigIP
       class NetworkReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> NetworkReportLinks
 
         # device.
         def device: () -> String?
@@ -3001,10 +3273,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/network/report</tt>.
+      class NetworkReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/network/scheduled-report.
@@ -3061,7 +3338,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/network/scheduled-report</tt>.
@@ -3070,6 +3347,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/network/stale-rules.
@@ -3101,6 +3379,9 @@ module BigIP
       class PemReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PemReportLinks
 
         # device.
         def device: () -> String?
@@ -3139,10 +3420,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/pem/report</tt>.
+      class PemReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/pem/scheduled-report.
@@ -3199,7 +3485,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/pem/scheduled-report</tt>.
@@ -3208,6 +3494,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/pool-traffic/report.
@@ -3216,6 +3503,9 @@ module BigIP
       class PoolTrafficReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolTrafficReportLinks
 
         # device.
         def device: () -> String?
@@ -3254,10 +3544,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/pool-traffic/report</tt>.
+      class PoolTrafficReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/pool-traffic/scheduled-report.
@@ -3314,7 +3609,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/pool-traffic/scheduled-report</tt>.
@@ -3323,6 +3618,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/predefined-report.
@@ -3400,6 +3696,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProcCpuReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3437,10 +3736,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/proc-cpu/report</tt>.
+      class ProcCpuReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/proc-cpu/scheduled-report.
@@ -3497,7 +3801,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/proc-cpu/scheduled-report</tt>.
@@ -3506,6 +3810,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/protocol-inspection/report.
@@ -3522,6 +3827,9 @@ module BigIP
       class ProtocolSecurityHttpReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProtocolSecurityHttpReportLinks
 
         # device.
         def device: () -> String?
@@ -3560,10 +3868,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/protocol-security-http/report</tt>.
+      class ProtocolSecurityHttpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/protocol-security-http/scheduled-report.
@@ -3620,7 +3933,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/protocol-security-http/scheduled-report</tt>.
@@ -3629,6 +3942,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/protocol-security/report.
@@ -3637,6 +3951,9 @@ module BigIP
       class ProtocolSecurityReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProtocolSecurityReportLinks
 
         # device.
         def device: () -> String?
@@ -3675,10 +3992,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/protocol-security/report</tt>.
+      class ProtocolSecurityReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/protocol-security/scheduled-report.
@@ -3735,7 +4057,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/protocol-security/scheduled-report</tt>.
@@ -3744,6 +4066,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/report.
@@ -3752,6 +4075,9 @@ module BigIP
       class Report < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ReportLinks
 
         # device.
         def device: () -> String?
@@ -3790,10 +4116,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/report</tt>.
+      class ReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/sip-dos/report.
@@ -3802,6 +4133,9 @@ module BigIP
       class SipDosReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SipDosReportLinks
 
         # device.
         def device: () -> String?
@@ -3840,10 +4174,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/sip-dos/report</tt>.
+      class SipDosReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/sip-dos/scheduled-report.
@@ -3900,7 +4239,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/sip-dos/scheduled-report</tt>.
@@ -3909,6 +4248,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/sip/report.
@@ -3917,6 +4257,9 @@ module BigIP
       class SipReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SipReportLinks
 
         # device.
         def device: () -> String?
@@ -3955,10 +4298,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/sip/report</tt>.
+      class SipReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/sip/scheduled-report.
@@ -4015,7 +4363,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/sip/scheduled-report</tt>.
@@ -4024,6 +4372,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/ssl-orchestrator-service-virtual/report.
@@ -4045,7 +4394,7 @@ module BigIP
         def links: () -> SslOrchestratorServiceVirtualScheduledReportLinks
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
         # first-time.
         def first_time: () -> String?
@@ -4066,6 +4415,7 @@ module BigIP
 
       # The state of each link of a <tt>analytics/ssl-orchestrator-service-virtual/scheduled-report</tt>.
       class SslOrchestratorServiceVirtualScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
@@ -4075,6 +4425,9 @@ module BigIP
       class SslOrchestratorReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SslOrchestratorReportLinks
 
         # device.
         def device: () -> String?
@@ -4113,10 +4466,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/ssl-orchestrator/report</tt>.
+      class SslOrchestratorReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/ssl-orchestrator/scheduled-report.
@@ -4173,7 +4531,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/ssl-orchestrator/scheduled-report</tt>.
@@ -4182,6 +4540,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/swg-blocked/report.
@@ -4190,6 +4549,9 @@ module BigIP
       class SwgBlockedReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SwgBlockedReportLinks
 
         # device.
         def device: () -> String?
@@ -4228,10 +4590,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/swg-blocked/report</tt>.
+      class SwgBlockedReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/swg-blocked/scheduled-report.
@@ -4288,7 +4655,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/swg-blocked/scheduled-report</tt>.
@@ -4297,6 +4664,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/swg/report.
@@ -4305,6 +4673,9 @@ module BigIP
       class SwgReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SwgReportLinks
 
         # device.
         def device: () -> String?
@@ -4343,10 +4714,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/swg/report</tt>.
+      class SwgReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/swg/scheduled-report.
@@ -4403,7 +4779,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/swg/scheduled-report</tt>.
@@ -4412,6 +4788,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/system-monitor/report.
@@ -4420,6 +4797,9 @@ module BigIP
       class SystemMonitorReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SystemMonitorReportLinks
 
         # device.
         def device: () -> String?
@@ -4458,10 +4838,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/system-monitor/report</tt>.
+      class SystemMonitorReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/tcp-analytics/report.
@@ -4470,6 +4855,9 @@ module BigIP
       class TcpAnalyticsReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> TcpAnalyticsReportLinks
 
         # device.
         def device: () -> String?
@@ -4508,10 +4896,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/tcp-analytics/report</tt>.
+      class TcpAnalyticsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/tcp-analytics/scheduled-report.
@@ -4568,7 +4961,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/tcp-analytics/scheduled-report</tt>.
@@ -4577,6 +4970,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/tcp/report.
@@ -4585,6 +4979,9 @@ module BigIP
       class TcpReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> TcpReportLinks
 
         # device.
         def device: () -> String?
@@ -4623,10 +5020,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/tcp/report</tt>.
+      class TcpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/tcp/scheduled-report.
@@ -4683,7 +5085,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/tcp/scheduled-report</tt>.
@@ -4692,6 +5094,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/tmm-dns-zone/report.
@@ -4700,6 +5103,9 @@ module BigIP
       class TmmDnsZoneReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> TmmDnsZoneReportLinks
 
         # device.
         def device: () -> String?
@@ -4738,10 +5144,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/tmm-dns-zone/report</tt>.
+      class TmmDnsZoneReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/traffic-classification/report.
@@ -4750,6 +5161,9 @@ module BigIP
       class TrafficClassificationReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> TrafficClassificationReportLinks
 
         # device.
         def device: () -> String?
@@ -4788,10 +5202,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/traffic-classification/report</tt>.
+      class TrafficClassificationReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/traffic-classification/scheduled-report.
@@ -4848,7 +5267,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/traffic-classification/scheduled-report</tt>.
@@ -4857,6 +5276,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/udp/report.
@@ -4865,6 +5285,9 @@ module BigIP
       class UdpReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> UdpReportLinks
 
         # device.
         def device: () -> String?
@@ -4903,10 +5326,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/udp/report</tt>.
+      class UdpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/udp/scheduled-report.
@@ -4963,7 +5391,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/udp/scheduled-report</tt>.
@@ -4972,6 +5400,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/uri-type.
@@ -5002,6 +5431,9 @@ module BigIP
       class VcmpReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VcmpReportLinks
 
         # device.
         def device: () -> String?
@@ -5040,10 +5472,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/vcmp/report</tt>.
+      class VcmpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/vcmp/scheduled-report.
@@ -5100,7 +5537,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/vcmp/scheduled-report</tt>.
@@ -5109,6 +5546,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/virtual/report.
@@ -5117,6 +5555,9 @@ module BigIP
       class VirtualReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualReportLinks
 
         # device.
         def device: () -> String?
@@ -5155,10 +5596,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/virtual/report</tt>.
+      class VirtualReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/virtual/scheduled-report.
@@ -5215,7 +5661,7 @@ module BigIP
         def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # device-group.
-        def device_group: () -> String?
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
       end
 
       # The state of each link of a <tt>analytics/virtual/scheduled-report</tt>.
@@ -5224,6 +5670,7 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
         def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
     end
   end

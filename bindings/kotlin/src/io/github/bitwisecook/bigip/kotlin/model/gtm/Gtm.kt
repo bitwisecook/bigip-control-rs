@@ -1850,7 +1850,7 @@ val MonitorNone.destination: String?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
-val MonitorNone.ignoreDownResponse: String?
+val MonitorNone.ignoreDownResponse: ValueOrText<MonitorNone.IgnoreDownResponse>?
     get() = ignoreDownResponse().orElse(null)
 
 /** interval. */

@@ -30,14 +30,14 @@
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         perf_monitor {perf-monitor switch 1 {} {enabled disabled} 1 {}}
         perf_monitor_data_retention_period {perf-monitor-data-retention-period integer 1 {} {} 0 {}}
-        policy {policy text 1 {} {} 0 {}}
+        policy {policy link 1 wam/policy {} 0 {}}
         predefined {predefined text 1 {} {} 0 {}}
         roi_report_collect_statistics {roi-report-collect-statistics texts 1 {} {caching-bytes-saved client-ibred-links compression-bytes-saved icc-refed-links inlined-links caching-requests-saved client-ibred-links-recd icc-inlined-links image-opt-bytes-saved minification-bytes-saved} 1 {}}
         roi_report_email_addresses {roi-report-email-addresses texts 1 {} {} 0 {}}
         roi_report_frequency {roi-report-frequency words 1 {} {every-month every-week} 1 {}}
         roi_report_name {roi-report-name text 1 {} {} 0 {}}
         roi_report_next_time {roi-report-next-time text 1 {} {} 0 {}}
-        roi_report_smtp_config {roi-report-smtp-config text 1 {} {} 0 {}}
+        roi_report_smtp_config {roi-report-smtp-config link 1 sys/smtp-server {} 0 {}}
         send_metadata {send-metadata words 1 {} {never always uncompressed} 1 {}}
     }}
     DomainList {read {
@@ -58,7 +58,7 @@
     Policy {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         code {code integer 1 {} {} 0 {}}
-        copy_from {copy-from text 1 {} {} 0 {}}
+        copy_from {copy-from link 1 wam/policy {} 0 {}}
         description {description text 1 {} {} 0 {}}
         hints {hints text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}

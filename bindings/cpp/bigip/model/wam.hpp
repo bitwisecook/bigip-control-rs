@@ -19,7 +19,8 @@ class Partition;
 }
 namespace bigip::model::sys {
 class ApplicationService;
-}
+class SmtpServer;
+} // namespace bigip::model::sys
 
 /** The kinds of the module `wam`. */
 namespace bigip::model::wam {
@@ -222,7 +223,9 @@ class Application : public ::bigip::model::Typed<Application> {
         return integer_("perf-monitor-data-retention-period");
     }
     /** policy. */
-    ::std::optional<::std::string> policy() const { return text_("policy"); }
+    ::bigip::model::Link<::bigip::model::wam::Policy> policy() const {
+        return link_<::bigip::model::wam::Policy>("policy");
+    }
     /** predefined. Default: `no`. */
     ::std::optional<::std::string> predefined() const { return text_("predefined"); }
     /** roi-report-collect-statistics. */
@@ -243,7 +246,9 @@ class Application : public ::bigip::model::Typed<Application> {
     /** roi-report-next-time. */
     ::std::optional<::std::string> roi_report_next_time() const { return text_("roi-report-next-time"); }
     /** roi-report-smtp-config. */
-    ::std::optional<::std::string> roi_report_smtp_config() const { return text_("roi-report-smtp-config"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> roi_report_smtp_config() const {
+        return link_<::bigip::model::sys::SmtpServer>("roi-report-smtp-config");
+    }
     /** send-metadata. Default: `always`. */
     ::std::optional<::bigip::model::Word<ApplicationSendMetadata>> send_metadata() const {
         return word_<ApplicationSendMetadata>("send-metadata");
@@ -344,7 +349,9 @@ class Policy : public ::bigip::model::Typed<Policy> {
     /** code. */
     ::std::optional<::std::int64_t> code() const { return integer_("code"); }
     /** copy-from. */
-    ::std::optional<::std::string> copy_from() const { return text_("copy-from"); }
+    ::bigip::model::Link<::bigip::model::wam::Policy> copy_from() const {
+        return link_<::bigip::model::wam::Policy>("copy-from");
+    }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** hints. Default: `0`. */

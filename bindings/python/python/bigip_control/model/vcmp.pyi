@@ -61,6 +61,9 @@ class GuestLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def traffic_profile(self) -> Link[TrafficProfile]:
+        """traffic-profile."""
+    @property
     def vlans(self) -> tuple[Link[_net.Vlan], ...]:
         """vlans."""
 
@@ -125,7 +128,7 @@ class Guest(Object):
     def sym_unit_key(self) -> str | None:
         """sym-unit-key."""
     @property
-    def traffic_profile(self) -> str | None:
+    def traffic_profile(self) -> TrafficProfile | None:
         """traffic-profile."""
     @property
     def virtual_disk(self) -> str | None:

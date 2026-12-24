@@ -157,8 +157,12 @@ val AfmSweeperReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AfmSweeperReport.smtpConfigOverride: String?
+val AfmSweeperReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AfmSweeperReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AfmSweeperReport.viewBy: String?
@@ -240,8 +244,13 @@ val AfmSweeperScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val AfmSweeperScheduledReport.deviceGroup: String?
+val AfmSweeperScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AfmSweeperScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** app-service. */
 val ApmApiProtectionScheduledReport.appService:
@@ -254,8 +263,13 @@ val ApmApiProtectionScheduledReport.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** device-group. */
-val ApmApiProtectionScheduledReport.deviceGroup: String?
+val ApmApiProtectionScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ApmApiProtectionScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** email-addresses. */
 val ApmApiProtectionScheduledReport.emailAddresses: List<String>?
@@ -330,8 +344,14 @@ val ApplicationSecurityAnomaliesReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityAnomaliesReport.smtpConfigOverride: String?
+val ApplicationSecurityAnomaliesReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ApplicationSecurityAnomaliesReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val ApplicationSecurityAnomaliesReport.viewBy: String?
@@ -417,8 +437,14 @@ val ApplicationSecurityAnomaliesScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val ApplicationSecurityAnomaliesScheduledReport.deviceGroup: String?
+val ApplicationSecurityAnomaliesScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ApplicationSecurityAnomaliesScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val ApplicationSecurityIncidentsReport.device: String?
@@ -469,8 +495,14 @@ val ApplicationSecurityIncidentsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityIncidentsReport.smtpConfigOverride: String?
+val ApplicationSecurityIncidentsReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ApplicationSecurityIncidentsReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val ApplicationSecurityIncidentsReport.viewBy: String?
@@ -525,8 +557,14 @@ val ApplicationSecurityNetworkReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityNetworkReport.smtpConfigOverride: String?
+val ApplicationSecurityNetworkReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ApplicationSecurityNetworkReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val ApplicationSecurityNetworkReport.viewBy: String?
@@ -612,8 +650,14 @@ val ApplicationSecurityNetworkScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val ApplicationSecurityNetworkScheduledReport.deviceGroup: String?
+val ApplicationSecurityNetworkScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ApplicationSecurityNetworkScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val ApplicationSecurityReport.device: String?
@@ -664,8 +708,13 @@ val ApplicationSecurityReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityReport.smtpConfigOverride: String?
+val ApplicationSecurityReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ApplicationSecurityReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val ApplicationSecurityReport.viewBy: String?
@@ -749,8 +798,14 @@ val ApplicationSecurityScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val ApplicationSecurityScheduledReport.deviceGroup: String?
+val ApplicationSecurityScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ApplicationSecurityScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val AsmBypassReport.device: String?
@@ -801,8 +856,12 @@ val AsmBypassReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmBypassReport.smtpConfigOverride: String?
+val AsmBypassReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmBypassReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmBypassReport.viewBy: String?
@@ -883,8 +942,13 @@ val AsmBypassScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.mo
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val AsmBypassScheduledReport.deviceGroup: String?
+val AsmBypassScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AsmBypassScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val AsmCpuReport.device: String?
@@ -935,8 +999,12 @@ val AsmCpuReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmCpuReport.smtpConfigOverride: String?
+val AsmCpuReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmCpuReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmCpuReport.viewBy: String?
@@ -1016,8 +1084,12 @@ val AsmCpuScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val AsmCpuScheduledReport.deviceGroup: String?
+val AsmCpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AsmCpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val AsmEnforcedEntitiesReport.device: String?
@@ -1068,8 +1140,13 @@ val AsmEnforcedEntitiesReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmEnforcedEntitiesReport.smtpConfigOverride: String?
+val AsmEnforcedEntitiesReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmEnforcedEntitiesReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmEnforcedEntitiesReport.viewBy: String?
@@ -1124,8 +1201,14 @@ val AsmLearningSuggestionsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmLearningSuggestionsReport.smtpConfigOverride: String?
+val AsmLearningSuggestionsReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmLearningSuggestionsReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmLearningSuggestionsReport.viewBy: String?
@@ -1180,8 +1263,12 @@ val AsmMemoryReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmMemoryReport.smtpConfigOverride: String?
+val AsmMemoryReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmMemoryReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmMemoryReport.viewBy: String?
@@ -1262,8 +1349,13 @@ val AsmMemoryScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.mo
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val AsmMemoryScheduledReport.deviceGroup: String?
+val AsmMemoryScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AsmMemoryScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val AsmPolicyChangesReport.device: String?
@@ -1314,8 +1406,13 @@ val AsmPolicyChangesReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmPolicyChangesReport.smtpConfigOverride: String?
+val AsmPolicyChangesReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmPolicyChangesReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmPolicyChangesReport.viewBy: String?
@@ -1370,8 +1467,13 @@ val AsmViolationReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmViolationReport.smtpConfigOverride: String?
+val AsmViolationReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmViolationReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmViolationReport.viewBy: String?
@@ -1388,8 +1490,13 @@ val AsmViolationScheduledReport.appServiceLink:
     get() = appServiceLink().orElse(null)
 
 /** device-group. */
-val AsmViolationScheduledReport.deviceGroup: String?
+val AsmViolationScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AsmViolationScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** first-time. */
 val AsmViolationScheduledReport.firstTime: String?
@@ -1465,8 +1572,13 @@ val BotDefenseEventReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val BotDefenseEventReport.smtpConfigOverride: String?
+val BotDefenseEventReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val BotDefenseEventReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val BotDefenseEventReport.viewBy: String?
@@ -1521,8 +1633,12 @@ val CpuReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val CpuReport.smtpConfigOverride: String?
+val CpuReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val CpuReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val CpuReport.viewBy: String?
@@ -1602,12 +1718,21 @@ val CpuScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sy
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val CpuScheduledReport.deviceGroup: String?
+val CpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
 
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val CpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
 /** device-group. */
-val DeviceTrafficScheduledReport.deviceGroup: String?
+val DeviceTrafficScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DeviceTrafficScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** first-time. */
 val DeviceTrafficScheduledReport.firstTime: String?
@@ -1683,8 +1808,12 @@ val DiskInfoReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DiskInfoReport.smtpConfigOverride: String?
+val DiskInfoReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DiskInfoReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DiskInfoReport.viewBy: String?
@@ -1764,8 +1893,12 @@ val DiskInfoScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.mod
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val DiskInfoScheduledReport.deviceGroup: String?
+val DiskInfoScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DiskInfoScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val DnsCacheResolverReport.device: String?
@@ -1816,8 +1949,13 @@ val DnsCacheResolverReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsCacheResolverReport.smtpConfigOverride: String?
+val DnsCacheResolverReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsCacheResolverReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DnsCacheResolverReport.viewBy: String?
@@ -1872,8 +2010,12 @@ val DnsDosReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsDosReport.smtpConfigOverride: String?
+val DnsDosReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsDosReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DnsDosReport.viewBy: String?
@@ -1928,8 +2070,12 @@ val DnsProfileReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsProfileReport.smtpConfigOverride: String?
+val DnsProfileReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsProfileReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DnsProfileReport.viewBy: String?
@@ -1984,16 +2130,26 @@ val DnsProtocolReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsProtocolReport.smtpConfigOverride: String?
+val DnsProtocolReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsProtocolReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DnsProtocolReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** device-group. */
-val DnsProtocolScheduledReport.deviceGroup: String?
+val DnsProtocolScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DnsProtocolScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** first-time. */
 val DnsProtocolScheduledReport.firstTime: String?
@@ -2069,8 +2225,12 @@ val DnsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsReport.smtpConfigOverride: String?
+val DnsReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DnsReport.viewBy: String?
@@ -2150,8 +2310,12 @@ val DnsScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sy
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val DnsScheduledReport.deviceGroup: String?
+val DnsScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DnsScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val DosL3Report.device: String?
@@ -2202,8 +2366,12 @@ val DosL3Report.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosL3Report.smtpConfigOverride: String?
+val DosL3Report.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosL3Report.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DosL3Report.viewBy: String?
@@ -2283,8 +2451,12 @@ val DosL3ScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val DosL3ScheduledReport.deviceGroup: String?
+val DosL3ScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DosL3ScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val DosL7Report.device: String?
@@ -2335,8 +2507,12 @@ val DosL7Report.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosL7Report.smtpConfigOverride: String?
+val DosL7Report.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosL7Report.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DosL7Report.viewBy: String?
@@ -2391,8 +2567,13 @@ val DosVisAttacksReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosVisAttacksReport.smtpConfigOverride: String?
+val DosVisAttacksReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosVisAttacksReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DosVisAttacksReport.viewBy: String?
@@ -2447,8 +2628,13 @@ val DosVisCommonReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosVisCommonReport.smtpConfigOverride: String?
+val DosVisCommonReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosVisCommonReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DosVisCommonReport.viewBy: String?
@@ -2503,16 +2689,24 @@ val DosVisVipsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosVisVipsReport.smtpConfigOverride: String?
+val DosVisVipsReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosVisVipsReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DosVisVipsReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** device-group. */
-val FwNatScheduledReport.deviceGroup: String?
+val FwNatScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val FwNatScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** first-time. */
 val FwNatScheduledReport.firstTime: String?
@@ -2663,8 +2857,12 @@ val GtmWideipReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val GtmWideipReport.smtpConfigOverride: String?
+val GtmWideipReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val GtmWideipReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val GtmWideipReport.viewBy: String?
@@ -2779,8 +2977,12 @@ val HttpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val HttpReport.smtpConfigOverride: String?
+val HttpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val HttpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val HttpReport.viewBy: String?
@@ -2860,8 +3062,12 @@ val HttpScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.s
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val HttpScheduledReport.deviceGroup: String?
+val HttpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val HttpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val IpIntelligenceReport.device: String?
@@ -2912,8 +3118,13 @@ val IpIntelligenceReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val IpIntelligenceReport.smtpConfigOverride: String?
+val IpIntelligenceReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val IpIntelligenceReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val IpIntelligenceReport.viewBy: String?
@@ -2996,8 +3207,13 @@ val IpIntelligenceScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val IpIntelligenceScheduledReport.deviceGroup: String?
+val IpIntelligenceScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val IpIntelligenceScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val IpLayerReport.device: String?
@@ -3048,8 +3264,12 @@ val IpLayerReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val IpLayerReport.smtpConfigOverride: String?
+val IpLayerReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val IpLayerReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val IpLayerReport.viewBy: String?
@@ -3129,8 +3349,12 @@ val IpLayerScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.mode
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val IpLayerScheduledReport.deviceGroup: String?
+val IpLayerScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val IpLayerScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val LsnPoolReport.device: String?
@@ -3181,8 +3405,12 @@ val LsnPoolReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val LsnPoolReport.smtpConfigOverride: String?
+val LsnPoolReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val LsnPoolReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val LsnPoolReport.viewBy: String?
@@ -3262,8 +3490,12 @@ val LsnPoolScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.mode
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val LsnPoolScheduledReport.deviceGroup: String?
+val LsnPoolScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val LsnPoolScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val MemoryReport.device: String?
@@ -3314,8 +3546,12 @@ val MemoryReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val MemoryReport.smtpConfigOverride: String?
+val MemoryReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val MemoryReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val MemoryReport.viewBy: String?
@@ -3395,8 +3631,12 @@ val MemoryScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val MemoryScheduledReport.deviceGroup: String?
+val MemoryScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val MemoryScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val NetworkReport.device: String?
@@ -3447,8 +3687,12 @@ val NetworkReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val NetworkReport.smtpConfigOverride: String?
+val NetworkReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val NetworkReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val NetworkReport.viewBy: String?
@@ -3528,8 +3772,12 @@ val NetworkScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.mode
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val NetworkScheduledReport.deviceGroup: String?
+val NetworkScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val NetworkScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** drilldown. */
 val NetworkStaleRules.drilldown: String?
@@ -3600,8 +3848,12 @@ val PemReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val PemReport.smtpConfigOverride: String?
+val PemReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val PemReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val PemReport.viewBy: String?
@@ -3681,8 +3933,12 @@ val PemScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sy
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val PemScheduledReport.deviceGroup: String?
+val PemScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val PemScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val PoolTrafficReport.device: String?
@@ -3733,8 +3989,13 @@ val PoolTrafficReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val PoolTrafficReport.smtpConfigOverride: String?
+val PoolTrafficReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val PoolTrafficReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val PoolTrafficReport.viewBy: String?
@@ -3816,8 +4077,13 @@ val PoolTrafficScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val PoolTrafficScheduledReport.deviceGroup: String?
+val PoolTrafficScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val PoolTrafficScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** absolute-time-range. */
 val PredefinedReport.absoluteTimeRange: String?
@@ -3944,8 +4210,12 @@ val ProcCpuReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ProcCpuReport.smtpConfigOverride: String?
+val ProcCpuReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ProcCpuReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val ProcCpuReport.viewBy: String?
@@ -4025,8 +4295,12 @@ val ProcCpuScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.mode
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val ProcCpuScheduledReport.deviceGroup: String?
+val ProcCpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ProcCpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val ProtocolSecurityHttpReport.device: String?
@@ -4077,8 +4351,13 @@ val ProtocolSecurityHttpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ProtocolSecurityHttpReport.smtpConfigOverride: String?
+val ProtocolSecurityHttpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ProtocolSecurityHttpReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val ProtocolSecurityHttpReport.viewBy: String?
@@ -4163,8 +4442,14 @@ val ProtocolSecurityHttpScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val ProtocolSecurityHttpScheduledReport.deviceGroup: String?
+val ProtocolSecurityHttpScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ProtocolSecurityHttpScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val ProtocolSecurityReport.device: String?
@@ -4215,8 +4500,13 @@ val ProtocolSecurityReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ProtocolSecurityReport.smtpConfigOverride: String?
+val ProtocolSecurityReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ProtocolSecurityReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val ProtocolSecurityReport.viewBy: String?
@@ -4299,8 +4589,13 @@ val ProtocolSecurityScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val ProtocolSecurityScheduledReport.deviceGroup: String?
+val ProtocolSecurityScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ProtocolSecurityScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val Report.device: String?
@@ -4351,8 +4646,12 @@ val Report.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val Report.smtpConfigOverride: String?
+val Report.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val Report.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val Report.viewBy: String?
@@ -4407,8 +4706,12 @@ val SipDosReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SipDosReport.smtpConfigOverride: String?
+val SipDosReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SipDosReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val SipDosReport.viewBy: String?
@@ -4488,8 +4791,12 @@ val SipDosScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val SipDosScheduledReport.deviceGroup: String?
+val SipDosScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SipDosScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val SipReport.device: String?
@@ -4540,8 +4847,12 @@ val SipReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SipReport.smtpConfigOverride: String?
+val SipReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SipReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val SipReport.viewBy: String?
@@ -4621,12 +4932,22 @@ val SipScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sy
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val SipScheduledReport.deviceGroup: String?
+val SipScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
 
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SipScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
 /** device-group. */
-val SslOrchestratorServiceVirtualScheduledReport.deviceGroup: String?
+val SslOrchestratorServiceVirtualScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SslOrchestratorServiceVirtualScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** first-time. */
 val SslOrchestratorServiceVirtualScheduledReport.firstTime: String?
@@ -4704,8 +5025,13 @@ val SslOrchestratorReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SslOrchestratorReport.smtpConfigOverride: String?
+val SslOrchestratorReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SslOrchestratorReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val SslOrchestratorReport.viewBy: String?
@@ -4788,8 +5114,13 @@ val SslOrchestratorScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val SslOrchestratorScheduledReport.deviceGroup: String?
+val SslOrchestratorScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SslOrchestratorScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val SwgBlockedReport.device: String?
@@ -4840,8 +5171,12 @@ val SwgBlockedReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SwgBlockedReport.smtpConfigOverride: String?
+val SwgBlockedReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SwgBlockedReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val SwgBlockedReport.viewBy: String?
@@ -4923,8 +5258,13 @@ val SwgBlockedScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val SwgBlockedScheduledReport.deviceGroup: String?
+val SwgBlockedScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SwgBlockedScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val SwgReport.device: String?
@@ -4975,8 +5315,12 @@ val SwgReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SwgReport.smtpConfigOverride: String?
+val SwgReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SwgReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val SwgReport.viewBy: String?
@@ -5056,8 +5400,12 @@ val SwgScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sy
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val SwgScheduledReport.deviceGroup: String?
+val SwgScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SwgScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val SystemMonitorReport.device: String?
@@ -5108,8 +5456,13 @@ val SystemMonitorReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SystemMonitorReport.smtpConfigOverride: String?
+val SystemMonitorReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SystemMonitorReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val SystemMonitorReport.viewBy: String?
@@ -5164,8 +5517,13 @@ val TcpAnalyticsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TcpAnalyticsReport.smtpConfigOverride: String?
+val TcpAnalyticsReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val TcpAnalyticsReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val TcpAnalyticsReport.viewBy: String?
@@ -5248,8 +5606,13 @@ val TcpAnalyticsScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val TcpAnalyticsScheduledReport.deviceGroup: String?
+val TcpAnalyticsScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val TcpAnalyticsScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val TcpReport.device: String?
@@ -5300,8 +5663,12 @@ val TcpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TcpReport.smtpConfigOverride: String?
+val TcpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val TcpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val TcpReport.viewBy: String?
@@ -5381,8 +5748,12 @@ val TcpScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sy
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val TcpScheduledReport.deviceGroup: String?
+val TcpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val TcpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val TmmDnsZoneReport.device: String?
@@ -5433,8 +5804,12 @@ val TmmDnsZoneReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TmmDnsZoneReport.smtpConfigOverride: String?
+val TmmDnsZoneReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val TmmDnsZoneReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val TmmDnsZoneReport.viewBy: String?
@@ -5489,8 +5864,14 @@ val TrafficClassificationReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TrafficClassificationReport.smtpConfigOverride: String?
+val TrafficClassificationReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val TrafficClassificationReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val TrafficClassificationReport.viewBy: String?
@@ -5575,8 +5956,14 @@ val TrafficClassificationScheduledReport.smtpConfigLink:
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val TrafficClassificationScheduledReport.deviceGroup: String?
+val TrafficClassificationScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val TrafficClassificationScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val UdpReport.device: String?
@@ -5627,8 +6014,12 @@ val UdpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val UdpReport.smtpConfigOverride: String?
+val UdpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val UdpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val UdpReport.viewBy: String?
@@ -5708,8 +6099,12 @@ val UdpScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sy
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val UdpScheduledReport.deviceGroup: String?
+val UdpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val UdpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** app-service. */
 val UriType.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -5772,8 +6167,12 @@ val VcmpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val VcmpReport.smtpConfigOverride: String?
+val VcmpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val VcmpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val VcmpReport.viewBy: String?
@@ -5853,8 +6252,12 @@ val VcmpScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.s
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val VcmpScheduledReport.deviceGroup: String?
+val VcmpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val VcmpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val VirtualReport.device: String?
@@ -5905,8 +6308,12 @@ val VirtualReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val VirtualReport.smtpConfigOverride: String?
+val VirtualReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val VirtualReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val VirtualReport.viewBy: String?
@@ -5986,5 +6393,9 @@ val VirtualScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.mode
     get() = smtpConfigLink().orElse(null)
 
 /** device-group. */
-val VirtualScheduledReport.deviceGroup: String?
+val VirtualScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
     get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val VirtualScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)

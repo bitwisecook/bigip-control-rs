@@ -364,8 +364,15 @@ func (o SysApplicationService) TmPartition() (AuthPartition, error) { return o.T
 // StrictUpdates returns strict-updates. strict-updates. Default: enabled.
 func (o SysApplicationService) StrictUpdates() (bool, error) { return flag(o.node, "strict-updates") }
 
-// Template returns template. template.
-func (o SysApplicationService) Template() (string, error) { return text(o.node, "template") }
+// TemplateLink returns the link of [SysApplicationService.Template] with its state.
+func (o SysApplicationService) TemplateLink() Link[SysApplicationTemplate] {
+	return linkOf[SysApplicationTemplate](o.node, "template")
+}
+
+// Template follows the link template. template.
+func (o SysApplicationService) Template() (SysApplicationTemplate, error) {
+	return o.TemplateLink().Get()
+}
 
 // TemplateModified returns template-modified. template-modified. Default: no.
 func (o SysApplicationService) TemplateModified() (string, error) {
@@ -950,8 +957,13 @@ func (o SysCryptoAcmeProvider) AccountAction() (SysCryptoAcmeProviderAccountActi
 	return word[SysCryptoAcmeProviderAccountAction](o.node, "account-action")
 }
 
-// AccountKey returns account-key. account-key.
-func (o SysCryptoAcmeProvider) AccountKey() (string, error) { return text(o.node, "account-key") }
+// AccountKeyLink returns the link of [SysCryptoAcmeProvider.AccountKey] with its state.
+func (o SysCryptoAcmeProvider) AccountKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "account-key")
+}
+
+// AccountKey follows the link account-key. account-key.
+func (o SysCryptoAcmeProvider) AccountKey() (SysFileSSLKey, error) { return o.AccountKeyLink().Get() }
 
 // AccountStatus returns account-status. account-status.
 func (o SysCryptoAcmeProvider) AccountStatus() (string, error) { return text(o.node, "account-status") }
@@ -977,8 +989,13 @@ func (o SysCryptoAcmeProvider) ChallengeType() ([]string, error) {
 // Contacts returns contacts. contacts.
 func (o SysCryptoAcmeProvider) Contacts() (string, error) { return text(o.node, "contacts") }
 
-// CRLName returns crl-name. crl-name.
-func (o SysCryptoAcmeProvider) CRLName() (string, error) { return text(o.node, "crl-name") }
+// CRLNameLink returns the link of [SysCryptoAcmeProvider.CRLName] with its state.
+func (o SysCryptoAcmeProvider) CRLNameLink() Link[SysFileSSLCRL] {
+	return linkOf[SysFileSSLCRL](o.node, "crl-name")
+}
+
+// CRLName follows the link crl-name. crl-name.
+func (o SysCryptoAcmeProvider) CRLName() (SysFileSSLCRL, error) { return o.CRLNameLink().Get() }
 
 // DirectoryURL returns directory-url. directory-url.
 func (o SysCryptoAcmeProvider) DirectoryURL() (string, error) { return text(o.node, "directory-url") }
@@ -1119,6 +1136,24 @@ func (o SysCryptoCABundleManager) IncludeURL() ([]string, error) {
 	return list(o.node, "include-url", asWord[string])
 }
 
+// SysCryptoCertCertValidationOptions is a word of the method CertValidationOptions of [SysCryptoCert]. A device of a later version
+// can give another word.
+type SysCryptoCertCertValidationOptions string
+
+// The words that the catalogue has.
+const (
+	SysCryptoCertCertValidationOptionsOCSP SysCryptoCertCertValidationOptions = "ocsp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoCertCertValidationOptions) Known() bool {
+	switch word {
+	case SysCryptoCertCertValidationOptionsOCSP:
+		return true
+	}
+	return false
+}
+
 // SysCryptoCertConsumer is a word of the method Consumer of [SysCryptoCert]. A device of a later version
 // can give another word.
 type SysCryptoCertConsumer string
@@ -1166,8 +1201,8 @@ func (o SysCryptoCert) AppServiceLink() Link[SysApplicationService] {
 func (o SysCryptoCert) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CertValidationOptions returns cert-validation-options. cert-validation-options.
-func (o SysCryptoCert) CertValidationOptions() ([]string, error) {
-	return list(o.node, "cert-validation-options", asWord[string])
+func (o SysCryptoCert) CertValidationOptions() ([]SysCryptoCertCertValidationOptions, error) {
+	return list(o.node, "cert-validation-options", asWord[SysCryptoCertCertValidationOptions])
 }
 
 // City returns city. city.
@@ -1316,9 +1351,14 @@ func (o SysCryptoCertOrderManager) ClientCert() (SysFileSSLCert, error) {
 // ClientKey returns client-key. client-key.
 func (o SysCryptoCertOrderManager) ClientKey() (string, error) { return text(o.node, "client-key") }
 
-// InternalProxy returns internal-proxy. internal-proxy.
-func (o SysCryptoCertOrderManager) InternalProxy() (string, error) {
-	return text(o.node, "internal-proxy")
+// InternalProxyLink returns the link of [SysCryptoCertOrderManager.InternalProxy] with its state.
+func (o SysCryptoCertOrderManager) InternalProxyLink() Link[SysInternalProxy] {
+	return linkOf[SysInternalProxy](o.node, "internal-proxy")
+}
+
+// InternalProxy follows the link internal-proxy. internal-proxy.
+func (o SysCryptoCertOrderManager) InternalProxy() (SysInternalProxy, error) {
+	return o.InternalProxyLink().Get()
 }
 
 // LoginName returns login-name. login-name.
@@ -3477,7 +3517,7 @@ func (o SysDynadKey) Key() (string, error) { return text(o.node, "key") }
 //
 // sys/dynad/rpm.
 //
-// Kind sys/dynad/rpm. Access: refer.
+// Kind sys/dynad/rpm. Access: read.
 type SysDynadRpm struct{ node }
 
 // KindSysDynadRpm is the kind of [SysDynadRpm], for a load.
@@ -3488,6 +3528,21 @@ func (SysDynadRpm) Kind() string { return KindSysDynadRpm }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysDynadRpm) Ref() Ref[SysDynadRpm] { return Ref[SysDynadRpm]{o.NativeKey()} }
+
+// Arch returns arch. arch. The device sets it.
+func (o SysDynadRpm) Arch() (string, error) { return text(o.node, "arch") }
+
+// Description returns description. description. The device sets it.
+func (o SysDynadRpm) Description() (string, error) { return text(o.node, "description") }
+
+// Path returns path. path. The device sets it.
+func (o SysDynadRpm) Path() (string, error) { return text(o.node, "path") }
+
+// Release returns release. release. The device sets it.
+func (o SysDynadRpm) Release() (string, error) { return text(o.node, "release") }
+
+// Version returns version. version. The device sets it.
+func (o SysDynadRpm) Version() (string, error) { return text(o.node, "version") }
 
 // SysDynadSettings is an object of the kind sys/dynad/settings.
 //
@@ -3694,8 +3749,11 @@ func (SysFailover) Kind() string { return KindSysFailover }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFailover) Ref() Ref[SysFailover] { return Ref[SysFailover]{o.NativeKey()} }
 
-// Device returns device. device.
-func (o SysFailover) Device() (string, error) { return text(o.node, "device") }
+// DeviceLink returns the link of [SysFailover.Device] with its state.
+func (o SysFailover) DeviceLink() Link[CmDevice] { return linkOf[CmDevice](o.node, "device") }
+
+// Device follows the link device. device.
+func (o SysFailover) Device() (CmDevice, error) { return o.DeviceLink().Get() }
 
 // NoPersist returns no-persist. no-persist.
 func (o SysFailover) NoPersist() (bool, error) { return flag(o.node, "no-persist") }
@@ -5267,11 +5325,59 @@ func (o SysFileSSLKeyAcmeProvider) Ref() Ref[SysFileSSLKeyAcmeProvider] {
 	return Ref[SysFileSSLKeyAcmeProvider]{o.NativeKey()}
 }
 
+// SysFileSSLKeyCertOrderManagerOrderType is a word of the method OrderType of [SysFileSSLKeyCertOrderManager]. A device of a later version
+// can give another word.
+type SysFileSSLKeyCertOrderManagerOrderType string
+
+// The words that the catalogue has.
+const (
+	SysFileSSLKeyCertOrderManagerOrderTypeCancel SysFileSSLKeyCertOrderManagerOrderType = "cancel"
+	SysFileSSLKeyCertOrderManagerOrderTypeNew    SysFileSSLKeyCertOrderManagerOrderType = "new"
+	SysFileSSLKeyCertOrderManagerOrderTypeRenew  SysFileSSLKeyCertOrderManagerOrderType = "renew"
+	SysFileSSLKeyCertOrderManagerOrderTypeRevoke SysFileSSLKeyCertOrderManagerOrderType = "revoke"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFileSSLKeyCertOrderManagerOrderType) Known() bool {
+	switch word {
+	case SysFileSSLKeyCertOrderManagerOrderTypeCancel, SysFileSSLKeyCertOrderManagerOrderTypeNew, SysFileSSLKeyCertOrderManagerOrderTypeRenew, SysFileSSLKeyCertOrderManagerOrderTypeRevoke:
+		return true
+	}
+	return false
+}
+
+// SysFileSSLKeyCertOrderManagerRevokeReason is a word of the method RevokeReason of [SysFileSSLKeyCertOrderManager]. A device of a later version
+// can give another word.
+type SysFileSSLKeyCertOrderManagerRevokeReason string
+
+// The words that the catalogue has.
+const (
+	SysFileSSLKeyCertOrderManagerRevokeReasonAacompromise         SysFileSSLKeyCertOrderManagerRevokeReason = "AACompromise"
+	SysFileSSLKeyCertOrderManagerRevokeReasonAffiliationchanged   SysFileSSLKeyCertOrderManagerRevokeReason = "affiliationChanged"
+	SysFileSSLKeyCertOrderManagerRevokeReasonCessationofoperation SysFileSSLKeyCertOrderManagerRevokeReason = "cessationOfOperation"
+	SysFileSSLKeyCertOrderManagerRevokeReasonRemovefromcrl        SysFileSSLKeyCertOrderManagerRevokeReason = "removeFromCRL"
+	SysFileSSLKeyCertOrderManagerRevokeReasonUnspecified          SysFileSSLKeyCertOrderManagerRevokeReason = "unspecified"
+	SysFileSSLKeyCertOrderManagerRevokeReasonCacompromise         SysFileSSLKeyCertOrderManagerRevokeReason = "CACompromise"
+	SysFileSSLKeyCertOrderManagerRevokeReasonCertificatehold      SysFileSSLKeyCertOrderManagerRevokeReason = "certificateHold"
+	SysFileSSLKeyCertOrderManagerRevokeReasonKeycompromise        SysFileSSLKeyCertOrderManagerRevokeReason = "keyCompromise"
+	SysFileSSLKeyCertOrderManagerRevokeReasonPrivilegewithdrawn   SysFileSSLKeyCertOrderManagerRevokeReason = "privilegeWithdrawn"
+	SysFileSSLKeyCertOrderManagerRevokeReasonSuperseded           SysFileSSLKeyCertOrderManagerRevokeReason = "superseded"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFileSSLKeyCertOrderManagerRevokeReason) Known() bool {
+	switch word {
+	case SysFileSSLKeyCertOrderManagerRevokeReasonAacompromise, SysFileSSLKeyCertOrderManagerRevokeReasonAffiliationchanged, SysFileSSLKeyCertOrderManagerRevokeReasonCessationofoperation, SysFileSSLKeyCertOrderManagerRevokeReasonRemovefromcrl, SysFileSSLKeyCertOrderManagerRevokeReasonUnspecified, SysFileSSLKeyCertOrderManagerRevokeReasonCacompromise, SysFileSSLKeyCertOrderManagerRevokeReasonCertificatehold, SysFileSSLKeyCertOrderManagerRevokeReasonKeycompromise, SysFileSSLKeyCertOrderManagerRevokeReasonPrivilegewithdrawn, SysFileSSLKeyCertOrderManagerRevokeReasonSuperseded:
+		return true
+	}
+	return false
+}
+
 // SysFileSSLKeyCertOrderManager is an object of the kind sys/file/ssl-key/cert-order-manager.
 //
 // sys/file/ssl-key/cert-order-manager.
 //
-// Kind sys/file/ssl-key/cert-order-manager. Access: refer.
+// Kind sys/file/ssl-key/cert-order-manager. Access: read.
 type SysFileSSLKeyCertOrderManager struct{ node }
 
 // KindSysFileSSLKeyCertOrderManager is the kind of [SysFileSSLKeyCertOrderManager], for a load.
@@ -5283,6 +5389,24 @@ func (SysFileSSLKeyCertOrderManager) Kind() string { return KindSysFileSSLKeyCer
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFileSSLKeyCertOrderManager) Ref() Ref[SysFileSSLKeyCertOrderManager] {
 	return Ref[SysFileSSLKeyCertOrderManager]{o.NativeKey()}
+}
+
+// CheckStatus returns check-status. check-status.
+func (o SysFileSSLKeyCertOrderManager) CheckStatus() (bool, error) {
+	return flag(o.node, "check-status")
+}
+
+// OrderID returns order-id. order-id.
+func (o SysFileSSLKeyCertOrderManager) OrderID() (string, error) { return text(o.node, "order-id") }
+
+// OrderType returns order-type. order-type.
+func (o SysFileSSLKeyCertOrderManager) OrderType() (SysFileSSLKeyCertOrderManagerOrderType, error) {
+	return word[SysFileSSLKeyCertOrderManagerOrderType](o.node, "order-type")
+}
+
+// RevokeReason returns revoke-reason. revoke-reason.
+func (o SysFileSSLKeyCertOrderManager) RevokeReason() (SysFileSSLKeyCertOrderManagerRevokeReason, error) {
+	return word[SysFileSSLKeyCertOrderManagerRevokeReason](o.node, "revoke-reason")
 }
 
 // SysFileSystemSSLCert is an object of the kind sys/file/system-ssl-cert.
@@ -6504,9 +6628,7 @@ func (o SysIcallHandlerPeriodic) AppService() (SysApplicationService, error) {
 }
 
 // Arguments returns arguments. arguments.
-func (o SysIcallHandlerPeriodic) Arguments() ([]string, error) {
-	return list(o.node, "arguments", asWord[string])
-}
+func (o SysIcallHandlerPeriodic) Arguments() (string, error) { return text(o.node, "arguments") }
 
 // Description returns description. description.
 func (o SysIcallHandlerPeriodic) Description() (string, error) { return text(o.node, "description") }
@@ -6924,8 +7046,13 @@ func (o SysInternalProxy) DNSResolverLink() Link[NetDNSResolver] {
 // DNSResolver follows the link dns-resolver. dns-resolver.
 func (o SysInternalProxy) DNSResolver() (NetDNSResolver, error) { return o.DNSResolverLink().Get() }
 
-// ProxyServerPool returns proxy-server-pool. proxy-server-pool.
-func (o SysInternalProxy) ProxyServerPool() (string, error) { return text(o.node, "proxy-server-pool") }
+// ProxyServerPoolLink returns the link of [SysInternalProxy.ProxyServerPool] with its state.
+func (o SysInternalProxy) ProxyServerPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "proxy-server-pool")
+}
+
+// ProxyServerPool follows the link proxy-server-pool. proxy-server-pool.
+func (o SysInternalProxy) ProxyServerPool() (LTMPool, error) { return o.ProxyServerPoolLink().Get() }
 
 // RouteDomainLink returns the link of [SysInternalProxy.RouteDomain] with its state.
 func (o SysInternalProxy) RouteDomainLink() Link[NetRouteDomain] {
@@ -8533,8 +8660,15 @@ func (o SysManagementOvsdb) TunnelMaintenanceMode() (SysManagementOvsdbTunnelMai
 // BfdDisabled returns bfd-disabled. bfd-disabled. Default: true.
 func (o SysManagementOvsdb) BfdDisabled() (bool, error) { return flag(o.node, "bfd-disabled") }
 
-// BfdRouteDomain returns bfd-route-domain. bfd-route-domain.
-func (o SysManagementOvsdb) BfdRouteDomain() (string, error) { return text(o.node, "bfd-route-domain") }
+// BfdRouteDomainLink returns the link of [SysManagementOvsdb.BfdRouteDomain] with its state.
+func (o SysManagementOvsdb) BfdRouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "bfd-route-domain")
+}
+
+// BfdRouteDomain follows the link bfd-route-domain. bfd-route-domain.
+func (o SysManagementOvsdb) BfdRouteDomain() (NetRouteDomain, error) {
+	return o.BfdRouteDomainLink().Get()
+}
 
 // SysManagementProxyConfig is an object of the kind sys/management-proxy-config.
 //
@@ -10156,8 +10290,10 @@ func (o SysSNMP) Description() (string, error) { return text(o.node, "descriptio
 // Include returns include. include.
 func (o SysSNMP) Include() (string, error) { return text(o.node, "include") }
 
-// L2forwardVLAN returns l2forward-vlan. l2forward-vlan.
-func (o SysSNMP) L2forwardVLAN() (string, error) { return text(o.node, "l2forward-vlan") }
+// L2forwardVLAN follows the links l2forward-vlan. l2forward-vlan.
+func (o SysSNMP) L2forwardVLAN() Links[NetVLAN] {
+	return linksOf[NetVLAN](o.node, "l2forward-vlan", "")
+}
 
 // LoadMax1 returns load-max1. load-max1.
 func (o SysSNMP) LoadMax1() (int64, error) { return integer(o.node, "load-max1") }
@@ -10318,6 +10454,26 @@ func (word SysSNMPTrapsSecurityLevel) Known() bool {
 	return false
 }
 
+// SysSNMPTrapsVersion is a word of the method Version of [SysSNMPTraps]. A device of a later version
+// can give another word.
+type SysSNMPTrapsVersion string
+
+// The words that the catalogue has.
+const (
+	SysSNMPTrapsVersionN1  SysSNMPTrapsVersion = "1"
+	SysSNMPTrapsVersionN2c SysSNMPTrapsVersion = "2c"
+	SysSNMPTrapsVersionN3  SysSNMPTrapsVersion = "3"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPTrapsVersion) Known() bool {
+	switch word {
+	case SysSNMPTrapsVersionN1, SysSNMPTrapsVersionN2c, SysSNMPTrapsVersionN3:
+		return true
+	}
+	return false
+}
+
 // SysSNMPTraps is an object of the kind sys/snmp/traps.
 //
 // sys/snmp/traps.
@@ -10387,7 +10543,9 @@ func (o SysSNMPTraps) SecurityLevel() (SysSNMPTrapsSecurityLevel, error) {
 func (o SysSNMPTraps) SecurityName() (string, error) { return text(o.node, "security-name") }
 
 // Version returns version. version.
-func (o SysSNMPTraps) Version() (string, error) { return text(o.node, "version") }
+func (o SysSNMPTraps) Version() (SysSNMPTrapsVersion, error) {
+	return word[SysSNMPTrapsVersion](o.node, "version")
+}
 
 // SysSNMPUsersAccess is a word of the method AccessValue of [SysSNMPUsers]. A device of a later version
 // can give another word.
@@ -10951,6 +11109,25 @@ func (o SysSoftwareUpdateStatus) URLSupplement() (string, error) {
 	return text(o.node, "url-supplement")
 }
 
+// SysSoftwareVolumeStatus is a word of the method Status of [SysSoftwareVolume]. A device of a later version
+// can give another word.
+type SysSoftwareVolumeStatus string
+
+// The words that the catalogue has.
+const (
+	SysSoftwareVolumeStatusComplete   SysSoftwareVolumeStatus = "complete"
+	SysSoftwareVolumeStatusInstalling SysSoftwareVolumeStatus = "installing"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSoftwareVolumeStatus) Known() bool {
+	switch word {
+	case SysSoftwareVolumeStatusComplete, SysSoftwareVolumeStatusInstalling:
+		return true
+	}
+	return false
+}
+
 // SysSoftwareVolume is an object of the kind sys/software/volume.
 //
 // sys/software/volume.
@@ -10983,7 +11160,9 @@ func (o SysSoftwareVolume) Edition() (string, error) { return text(o.node, "edit
 func (o SysSoftwareVolume) Product() (string, error) { return text(o.node, "product") }
 
 // Status returns status. status.
-func (o SysSoftwareVolume) Status() (string, error) { return text(o.node, "status") }
+func (o SysSoftwareVolume) Status() (SysSoftwareVolumeStatus, error) {
+	return word[SysSoftwareVolumeStatus](o.node, "status")
+}
 
 // Version returns version. version.
 func (o SysSoftwareVolume) Version() (string, error) { return text(o.node, "version") }

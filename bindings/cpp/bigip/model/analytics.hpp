@@ -17,6 +17,9 @@
 namespace bigip::model::auth {
 class Partition;
 }
+namespace bigip::model::cm {
+class DeviceGroup;
+}
 namespace bigip::model::sys {
 class ApplicationService;
 class SmtpServer;
@@ -186,7 +189,9 @@ class AfmSweeperReport : public ::bigip::model::Typed<AfmSweeperReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -260,7 +265,9 @@ class AfmSweeperScheduledReport : public ::bigip::model::Typed<AfmSweeperSchedul
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -282,7 +289,9 @@ class ApmApiProtectionScheduledReport : public ::bigip::model::Typed<ApmApiProte
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
     /** email-addresses. */
     ::std::optional<::std::vector<::std::string>> email_addresses() const {
         return list_<::std::string>("email-addresses");
@@ -340,7 +349,9 @@ class ApplicationSecurityAnomaliesReport : public ::bigip::model::Typed<Applicat
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -417,7 +428,9 @@ class ApplicationSecurityAnomaliesScheduledReport
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -461,7 +474,9 @@ class ApplicationSecurityIncidentsReport : public ::bigip::model::Typed<Applicat
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -507,7 +522,9 @@ class ApplicationSecurityNetworkReport : public ::bigip::model::Typed<Applicatio
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -584,7 +601,9 @@ class ApplicationSecurityNetworkScheduledReport
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -628,7 +647,9 @@ class ApplicationSecurityReport : public ::bigip::model::Typed<ApplicationSecuri
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -703,7 +724,9 @@ class ApplicationSecurityScheduledReport : public ::bigip::model::Typed<Applicat
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -747,7 +770,9 @@ class AsmBypassReport : public ::bigip::model::Typed<AsmBypassReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -821,7 +846,9 @@ class AsmBypassScheduledReport : public ::bigip::model::Typed<AsmBypassScheduled
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -865,7 +892,9 @@ class AsmCpuReport : public ::bigip::model::Typed<AsmCpuReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -939,7 +968,9 @@ class AsmCpuScheduledReport : public ::bigip::model::Typed<AsmCpuScheduledReport
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -983,7 +1014,9 @@ class AsmEnforcedEntitiesReport : public ::bigip::model::Typed<AsmEnforcedEntiti
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1029,7 +1062,9 @@ class AsmLearningSuggestionsReport : public ::bigip::model::Typed<AsmLearningSug
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1075,7 +1110,9 @@ class AsmMemoryReport : public ::bigip::model::Typed<AsmMemoryReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1149,7 +1186,9 @@ class AsmMemoryScheduledReport : public ::bigip::model::Typed<AsmMemoryScheduled
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -1193,7 +1232,9 @@ class AsmPolicyChangesReport : public ::bigip::model::Typed<AsmPolicyChangesRepo
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1239,7 +1280,9 @@ class AsmViolationReport : public ::bigip::model::Typed<AsmViolationReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1278,7 +1321,9 @@ class AsmViolationScheduledReport : public ::bigip::model::Typed<AsmViolationSch
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
@@ -1336,7 +1381,9 @@ class BotDefenseEventReport : public ::bigip::model::Typed<BotDefenseEventReport
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1398,7 +1445,9 @@ class CpuReport : public ::bigip::model::Typed<CpuReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1472,7 +1521,9 @@ class CpuScheduledReport : public ::bigip::model::Typed<CpuScheduledReport> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -1521,7 +1572,9 @@ class DeviceTrafficScheduledReport : public ::bigip::model::Typed<DeviceTrafficS
     DeviceTrafficScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DeviceTrafficScheduledReport>(::std::move(view), observation) {}
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
@@ -1579,7 +1632,9 @@ class DiskInfoReport : public ::bigip::model::Typed<DiskInfoReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1653,7 +1708,9 @@ class DiskInfoScheduledReport : public ::bigip::model::Typed<DiskInfoScheduledRe
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -1697,7 +1754,9 @@ class DnsCacheResolverReport : public ::bigip::model::Typed<DnsCacheResolverRepo
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1743,7 +1802,9 @@ class DnsDosReport : public ::bigip::model::Typed<DnsDosReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1789,7 +1850,9 @@ class DnsProfileReport : public ::bigip::model::Typed<DnsProfileReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1835,7 +1898,9 @@ class DnsProtocolReport : public ::bigip::model::Typed<DnsProtocolReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -1870,7 +1935,9 @@ class DnsProtocolScheduledReport : public ::bigip::model::Typed<DnsProtocolSched
     DnsProtocolScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<DnsProtocolScheduledReport>(::std::move(view), observation) {}
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
@@ -1944,7 +2011,9 @@ class DnsReport : public ::bigip::model::Typed<DnsReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2018,7 +2087,9 @@ class DnsScheduledReport : public ::bigip::model::Typed<DnsScheduledReport> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -2062,7 +2133,9 @@ class DosL3Report : public ::bigip::model::Typed<DosL3Report> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2136,7 +2209,9 @@ class DosL3ScheduledReport : public ::bigip::model::Typed<DosL3ScheduledReport> 
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -2180,7 +2255,9 @@ class DosL7Report : public ::bigip::model::Typed<DosL7Report> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2226,7 +2303,9 @@ class DosVisAttacksReport : public ::bigip::model::Typed<DosVisAttacksReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2272,7 +2351,9 @@ class DosVisCommonReport : public ::bigip::model::Typed<DosVisCommonReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2318,7 +2399,9 @@ class DosVisVipsReport : public ::bigip::model::Typed<DosVisVipsReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2368,7 +2451,9 @@ class FwNatScheduledReport : public ::bigip::model::Typed<FwNatScheduledReport> 
     FwNatScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<FwNatScheduledReport>(::std::move(view), observation) {}
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
@@ -2486,7 +2571,9 @@ class GtmWideipReport : public ::bigip::model::Typed<GtmWideipReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2580,7 +2667,9 @@ class HttpReport : public ::bigip::model::Typed<HttpReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2654,7 +2743,9 @@ class HttpScheduledReport : public ::bigip::model::Typed<HttpScheduledReport> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -2698,7 +2789,9 @@ class IpIntelligenceReport : public ::bigip::model::Typed<IpIntelligenceReport> 
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2773,7 +2866,9 @@ class IpIntelligenceScheduledReport : public ::bigip::model::Typed<IpIntelligenc
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -2817,7 +2912,9 @@ class IpLayerReport : public ::bigip::model::Typed<IpLayerReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -2891,7 +2988,9 @@ class IpLayerScheduledReport : public ::bigip::model::Typed<IpLayerScheduledRepo
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -2935,7 +3034,9 @@ class LsnPoolReport : public ::bigip::model::Typed<LsnPoolReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -3009,7 +3110,9 @@ class LsnPoolScheduledReport : public ::bigip::model::Typed<LsnPoolScheduledRepo
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -3069,7 +3172,9 @@ class MemoryReport : public ::bigip::model::Typed<MemoryReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -3143,7 +3248,9 @@ class MemoryScheduledReport : public ::bigip::model::Typed<MemoryScheduledReport
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -3187,7 +3294,9 @@ class NetworkReport : public ::bigip::model::Typed<NetworkReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -3261,7 +3370,9 @@ class NetworkScheduledReport : public ::bigip::model::Typed<NetworkScheduledRepo
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -3331,7 +3442,9 @@ class PemReport : public ::bigip::model::Typed<PemReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -3405,7 +3518,9 @@ class PemScheduledReport : public ::bigip::model::Typed<PemScheduledReport> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -3449,7 +3564,9 @@ class PoolTrafficReport : public ::bigip::model::Typed<PoolTrafficReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -3524,7 +3641,9 @@ class PoolTrafficScheduledReport : public ::bigip::model::Typed<PoolTrafficSched
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -3624,7 +3743,9 @@ class ProcCpuReport : public ::bigip::model::Typed<ProcCpuReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -3698,7 +3819,9 @@ class ProcCpuScheduledReport : public ::bigip::model::Typed<ProcCpuScheduledRepo
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -3758,7 +3881,9 @@ class ProtocolSecurityHttpReport : public ::bigip::model::Typed<ProtocolSecurity
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -3833,7 +3958,9 @@ class ProtocolSecurityHttpScheduledReport : public ::bigip::model::Typed<Protoco
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -3877,7 +4004,9 @@ class ProtocolSecurityReport : public ::bigip::model::Typed<ProtocolSecurityRepo
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -3952,7 +4081,9 @@ class ProtocolSecurityScheduledReport : public ::bigip::model::Typed<ProtocolSec
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -3996,7 +4127,9 @@ class Report : public ::bigip::model::Typed<Report> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -4042,7 +4175,9 @@ class SipDosReport : public ::bigip::model::Typed<SipDosReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -4116,7 +4251,9 @@ class SipDosScheduledReport : public ::bigip::model::Typed<SipDosScheduledReport
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -4160,7 +4297,9 @@ class SipReport : public ::bigip::model::Typed<SipReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -4234,7 +4373,9 @@ class SipScheduledReport : public ::bigip::model::Typed<SipScheduledReport> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -4285,7 +4426,9 @@ class SslOrchestratorServiceVirtualScheduledReport
     SslOrchestratorServiceVirtualScheduledReport(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<SslOrchestratorServiceVirtualScheduledReport>(::std::move(view), observation) {}
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
     /** first-time. */
     ::std::optional<::std::string> first_time() const { return text_("first-time"); }
     /** frequency. */
@@ -4343,7 +4486,9 @@ class SslOrchestratorReport : public ::bigip::model::Typed<SslOrchestratorReport
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -4418,7 +4563,9 @@ class SslOrchestratorScheduledReport : public ::bigip::model::Typed<SslOrchestra
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -4462,7 +4609,9 @@ class SwgBlockedReport : public ::bigip::model::Typed<SwgBlockedReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -4536,7 +4685,9 @@ class SwgBlockedScheduledReport : public ::bigip::model::Typed<SwgBlockedSchedul
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -4580,7 +4731,9 @@ class SwgReport : public ::bigip::model::Typed<SwgReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -4654,7 +4807,9 @@ class SwgScheduledReport : public ::bigip::model::Typed<SwgScheduledReport> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -4698,7 +4853,9 @@ class SystemMonitorReport : public ::bigip::model::Typed<SystemMonitorReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -4744,7 +4901,9 @@ class TcpAnalyticsReport : public ::bigip::model::Typed<TcpAnalyticsReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -4819,7 +4978,9 @@ class TcpAnalyticsScheduledReport : public ::bigip::model::Typed<TcpAnalyticsSch
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -4863,7 +5024,9 @@ class TcpReport : public ::bigip::model::Typed<TcpReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -4937,7 +5100,9 @@ class TcpScheduledReport : public ::bigip::model::Typed<TcpScheduledReport> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -4981,7 +5146,9 @@ class TmmDnsZoneReport : public ::bigip::model::Typed<TmmDnsZoneReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -5027,7 +5194,9 @@ class TrafficClassificationReport : public ::bigip::model::Typed<TrafficClassifi
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -5102,7 +5271,9 @@ class TrafficClassificationScheduledReport : public ::bigip::model::Typed<Traffi
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -5146,7 +5317,9 @@ class UdpReport : public ::bigip::model::Typed<UdpReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -5220,7 +5393,9 @@ class UdpScheduledReport : public ::bigip::model::Typed<UdpScheduledReport> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -5288,7 +5463,9 @@ class VcmpReport : public ::bigip::model::Typed<VcmpReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -5362,7 +5539,9 @@ class VcmpScheduledReport : public ::bigip::model::Typed<VcmpScheduledReport> {
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 /**
@@ -5406,7 +5585,9 @@ class VirtualReport : public ::bigip::model::Typed<VirtualReport> {
     /** range. */
     ::std::optional<::std::string> range() const { return text_("range"); }
     /** smtp-config-override. */
-    ::std::optional<::std::string> smtp_config_override() const { return text_("smtp-config-override"); }
+    ::bigip::model::Link<::bigip::model::sys::SmtpServer> smtp_config_override() const {
+        return link_<::bigip::model::sys::SmtpServer>("smtp-config-override");
+    }
     /** view-by. */
     ::std::optional<::std::string> view_by() const { return text_("view-by"); }
 };
@@ -5480,7 +5661,9 @@ class VirtualScheduledReport : public ::bigip::model::Typed<VirtualScheduledRepo
         return link_<::bigip::model::sys::SmtpServer>("smtp-config");
     }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
 };
 
 } // namespace bigip::model::analytics

@@ -192,6 +192,25 @@ func (o SecurityAntiFraudEngineUpdate) ProgressStatusDatetime() (string, error) 
 // Readme returns readme. readme.
 func (o SecurityAntiFraudEngineUpdate) Readme() (string, error) { return text(o.node, "readme") }
 
+// SecurityAntiFraudProfileTriggerIrule is a word of the method TriggerIrule of [SecurityAntiFraudProfile]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileTriggerIrule string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileTriggerIruleEnabled  SecurityAntiFraudProfileTriggerIrule = "enabled"
+	SecurityAntiFraudProfileTriggerIruleDisabled SecurityAntiFraudProfileTriggerIrule = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileTriggerIrule) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileTriggerIruleEnabled, SecurityAntiFraudProfileTriggerIruleDisabled:
+		return true
+	}
+	return false
+}
+
 // SecurityAntiFraudProfile is an object of the kind security/anti-fraud/profile.
 //
 // security/anti-fraud/profile.
@@ -350,8 +369,8 @@ func (o SecurityAntiFraudProfile) SuggestedUsernameHeader() (string, error) {
 }
 
 // TriggerIrule returns trigger-irule. trigger-irule. Default: disabled.
-func (o SecurityAntiFraudProfile) TriggerIrule() (string, error) {
-	return text(o.node, "trigger-irule")
+func (o SecurityAntiFraudProfile) TriggerIrule() (SecurityAntiFraudProfileTriggerIrule, error) {
+	return word[SecurityAntiFraudProfileTriggerIrule](o.node, "trigger-irule")
 }
 
 // WhitelistCustomAlerts returns whitelist-custom-alerts. whitelist-custom-alerts.
@@ -3713,10 +3732,13 @@ func (o SecurityDosDosSignature) ParentContextType() (string, error) {
 	return text(o.node, "parent-context-type")
 }
 
-// ParentProfile returns parent-profile. parent-profile.
-func (o SecurityDosDosSignature) ParentProfile() (string, error) {
-	return text(o.node, "parent-profile")
+// ParentProfileLink returns the link of [SecurityDosDosSignature.ParentProfile] with its state.
+func (o SecurityDosDosSignature) ParentProfileLink() Link[Object] {
+	return linkOf[Object](o.node, "parent-profile")
 }
+
+// ParentProfile follows the link parent-profile. parent-profile.
+func (o SecurityDosDosSignature) ParentProfile() (Object, error) { return o.ParentProfileLink().Get() }
 
 // Predicates returns predicates. predicates.
 func (o SecurityDosDosSignature) Predicates() ([]string, error) {
@@ -3889,9 +3911,14 @@ func (o SecurityDosL4bdosFileObject) CertificateVerification() (bool, error) {
 	return flag(o.node, "certificate-verification")
 }
 
-// ContextName returns context-name. context-name.
-func (o SecurityDosL4bdosFileObject) ContextName() (string, error) {
-	return text(o.node, "context-name")
+// ContextNameLink returns the link of [SecurityDosL4bdosFileObject.ContextName] with its state.
+func (o SecurityDosL4bdosFileObject) ContextNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "context-name")
+}
+
+// ContextName follows the link context-name. context-name.
+func (o SecurityDosL4bdosFileObject) ContextName() (LTMVirtual, error) {
+	return o.ContextNameLink().Get()
 }
 
 // SourcePath returns source-path. source-path.
@@ -5111,8 +5138,15 @@ func (o SecurityFirewallPolicy) AppService() (SysApplicationService, error) {
 	return o.AppServiceLink().Get()
 }
 
-// CopyFrom returns copy-from. copy-from.
-func (o SecurityFirewallPolicy) CopyFrom() (string, error) { return text(o.node, "copy-from") }
+// CopyFromLink returns the link of [SecurityFirewallPolicy.CopyFrom] with its state.
+func (o SecurityFirewallPolicy) CopyFromLink() Link[SecurityFirewallPolicy] {
+	return linkOf[SecurityFirewallPolicy](o.node, "copy-from")
+}
+
+// CopyFrom follows the link copy-from. copy-from.
+func (o SecurityFirewallPolicy) CopyFrom() (SecurityFirewallPolicy, error) {
+	return o.CopyFromLink().Get()
+}
 
 // Description returns description. description.
 func (o SecurityFirewallPolicy) Description() (string, error) { return text(o.node, "description") }
@@ -5161,8 +5195,8 @@ func (e SecurityFirewallPolicyEdit) ClearAppService() SecurityFirewallPolicyEdit
 }
 
 // SetCopyFrom sets copy-from. copy-from.
-func (e SecurityFirewallPolicyEdit) SetCopyFrom(value string) SecurityFirewallPolicyEdit {
-	e.set("copy-from", native.Text(value))
+func (e SecurityFirewallPolicyEdit) SetCopyFrom(target Named[SecurityFirewallPolicy]) SecurityFirewallPolicyEdit {
+	linkTo(e.edit, "copy-from", target)
 	return e
 }
 
@@ -5839,6 +5873,30 @@ func (o SecurityFirewallRuleStat) Ref() Ref[SecurityFirewallRuleStat] {
 	return Ref[SecurityFirewallRuleStat]{o.NativeKey()}
 }
 
+// SecurityFirewallScheduleDaysOfWeek is a word of the method DaysOfWeek of [SecurityFirewallSchedule]. A device of a later version
+// can give another word.
+type SecurityFirewallScheduleDaysOfWeek string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallScheduleDaysOfWeekMonday    SecurityFirewallScheduleDaysOfWeek = "monday"
+	SecurityFirewallScheduleDaysOfWeekTuesday   SecurityFirewallScheduleDaysOfWeek = "tuesday"
+	SecurityFirewallScheduleDaysOfWeekWednesday SecurityFirewallScheduleDaysOfWeek = "wednesday"
+	SecurityFirewallScheduleDaysOfWeekThursday  SecurityFirewallScheduleDaysOfWeek = "thursday"
+	SecurityFirewallScheduleDaysOfWeekFriday    SecurityFirewallScheduleDaysOfWeek = "friday"
+	SecurityFirewallScheduleDaysOfWeekSaturday  SecurityFirewallScheduleDaysOfWeek = "saturday"
+	SecurityFirewallScheduleDaysOfWeekSunday    SecurityFirewallScheduleDaysOfWeek = "sunday"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallScheduleDaysOfWeek) Known() bool {
+	switch word {
+	case SecurityFirewallScheduleDaysOfWeekMonday, SecurityFirewallScheduleDaysOfWeekTuesday, SecurityFirewallScheduleDaysOfWeekWednesday, SecurityFirewallScheduleDaysOfWeekThursday, SecurityFirewallScheduleDaysOfWeekFriday, SecurityFirewallScheduleDaysOfWeekSaturday, SecurityFirewallScheduleDaysOfWeekSunday:
+		return true
+	}
+	return false
+}
+
 // SecurityFirewallSchedule is an object of the kind security/firewall/schedule.
 //
 // security/firewall/schedule.
@@ -5888,7 +5946,9 @@ func (o SecurityFirewallSchedule) DateValidStart() (string, error) {
 }
 
 // DaysOfWeek returns days-of-week. days-of-week. Default: 127.
-func (o SecurityFirewallSchedule) DaysOfWeek() (string, error) { return text(o.node, "days-of-week") }
+func (o SecurityFirewallSchedule) DaysOfWeek() ([]SecurityFirewallScheduleDaysOfWeek, error) {
+	return list(o.node, "days-of-week", asWord[SecurityFirewallScheduleDaysOfWeek])
+}
 
 // Description returns description. description.
 func (o SecurityFirewallSchedule) Description() (string, error) { return text(o.node, "description") }
@@ -6134,9 +6194,14 @@ func (o SecurityFlowspecRouteInjectorProfile) Rules() (Parts[SecurityFlowspecRou
 	return partsOf[SecurityFlowspecRouteInjectorProfileRule](o.node, "rules")
 }
 
-// SecurityLogProfile returns security-log-profile. security-log-profile.
-func (o SecurityFlowspecRouteInjectorProfile) SecurityLogProfile() (string, error) {
-	return text(o.node, "security-log-profile")
+// SecurityLogProfileLink returns the link of [SecurityFlowspecRouteInjectorProfile.SecurityLogProfile] with its state.
+func (o SecurityFlowspecRouteInjectorProfile) SecurityLogProfileLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "security-log-profile")
+}
+
+// SecurityLogProfile follows the link security-log-profile. security-log-profile.
+func (o SecurityFlowspecRouteInjectorProfile) SecurityLogProfile() (SysLogConfigPublisher, error) {
+	return o.SecurityLogProfileLink().Get()
 }
 
 // SecurityFlowspecRouteInjectorProfileNeighbor is an object of the kind security/flowspec-route-injector/profile/neighbor.
@@ -8321,7 +8386,7 @@ func (o SecurityProtocolInspectionAutoUpdateSettings) Ref() Ref[SecurityProtocol
 //
 // security/protocol-inspection/auto-update/status.
 //
-// Kind security/protocol-inspection/auto-update/status. Access: refer.
+// Kind security/protocol-inspection/auto-update/status. Access: read.
 type SecurityProtocolInspectionAutoUpdateStatus struct{ node }
 
 // KindSecurityProtocolInspectionAutoUpdateStatus is the kind of [SecurityProtocolInspectionAutoUpdateStatus], for a load.
@@ -8335,6 +8400,21 @@ func (SecurityProtocolInspectionAutoUpdateStatus) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityProtocolInspectionAutoUpdateStatus) Ref() Ref[SecurityProtocolInspectionAutoUpdateStatus] {
 	return Ref[SecurityProtocolInspectionAutoUpdateStatus]{o.NativeKey()}
+}
+
+// LastUpdatedTime returns last-updated-time. last-updated-time. The device sets it.
+func (o SecurityProtocolInspectionAutoUpdateStatus) LastUpdatedTime() (string, error) {
+	return text(o.node, "last-updated-time")
+}
+
+// Message returns message. message. The device sets it.
+func (o SecurityProtocolInspectionAutoUpdateStatus) Message() (string, error) {
+	return text(o.node, "message")
+}
+
+// ProgressStatus returns progress-status. progress-status. The device sets it.
+func (o SecurityProtocolInspectionAutoUpdateStatus) ProgressStatus() (string, error) {
+	return text(o.node, "progress-status")
 }
 
 // SecurityProtocolInspectionCommonConfig is an object of the kind security/protocol-inspection/common-config.
@@ -8542,6 +8622,101 @@ func (o SecurityProtocolInspectionLearningSuggestions) Ref() Ref[SecurityProtoco
 	return Ref[SecurityProtocolInspectionLearningSuggestions]{o.NativeKey()}
 }
 
+// SecurityProtocolInspectionProfileAutoAddNewInspections is a word of the method AutoAddNewInspections of [SecurityProtocolInspectionProfile]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionProfileAutoAddNewInspections string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionProfileAutoAddNewInspectionsTrue  SecurityProtocolInspectionProfileAutoAddNewInspections = "true"
+	SecurityProtocolInspectionProfileAutoAddNewInspectionsFalse SecurityProtocolInspectionProfileAutoAddNewInspections = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionProfileAutoAddNewInspections) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionProfileAutoAddNewInspectionsTrue, SecurityProtocolInspectionProfileAutoAddNewInspectionsFalse:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionProfileAutoPublishSuggestion is a word of the method AutoPublishSuggestion of [SecurityProtocolInspectionProfile]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionProfileAutoPublishSuggestion string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionProfileAutoPublishSuggestionTrue  SecurityProtocolInspectionProfileAutoPublishSuggestion = "true"
+	SecurityProtocolInspectionProfileAutoPublishSuggestionFalse SecurityProtocolInspectionProfileAutoPublishSuggestion = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionProfileAutoPublishSuggestion) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionProfileAutoPublishSuggestionTrue, SecurityProtocolInspectionProfileAutoPublishSuggestionFalse:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionProfileAvrStatCollect is a word of the method AvrStatCollect of [SecurityProtocolInspectionProfile]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionProfileAvrStatCollect string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionProfileAvrStatCollectTrue  SecurityProtocolInspectionProfileAvrStatCollect = "true"
+	SecurityProtocolInspectionProfileAvrStatCollectFalse SecurityProtocolInspectionProfileAvrStatCollect = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionProfileAvrStatCollect) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionProfileAvrStatCollectTrue, SecurityProtocolInspectionProfileAvrStatCollectFalse:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionProfileComplianceEnable is a word of the method ComplianceEnable of [SecurityProtocolInspectionProfile]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionProfileComplianceEnable string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionProfileComplianceEnableTrue  SecurityProtocolInspectionProfileComplianceEnable = "true"
+	SecurityProtocolInspectionProfileComplianceEnableFalse SecurityProtocolInspectionProfileComplianceEnable = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionProfileComplianceEnable) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionProfileComplianceEnableTrue, SecurityProtocolInspectionProfileComplianceEnableFalse:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionProfileSignatureEnable is a word of the method SignatureEnable of [SecurityProtocolInspectionProfile]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionProfileSignatureEnable string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionProfileSignatureEnableTrue  SecurityProtocolInspectionProfileSignatureEnable = "true"
+	SecurityProtocolInspectionProfileSignatureEnableFalse SecurityProtocolInspectionProfileSignatureEnable = "false"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionProfileSignatureEnable) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionProfileSignatureEnableTrue, SecurityProtocolInspectionProfileSignatureEnableFalse:
+		return true
+	}
+	return false
+}
+
 // SecurityProtocolInspectionProfile is an object of the kind security/protocol-inspection/profile.
 //
 // security/protocol-inspection/profile.
@@ -8571,18 +8746,18 @@ func (o SecurityProtocolInspectionProfile) AppService() (SysApplicationService, 
 }
 
 // AutoAddNewInspections returns auto-add-new-inspections. auto-add-new-inspections.
-func (o SecurityProtocolInspectionProfile) AutoAddNewInspections() (string, error) {
-	return text(o.node, "auto-add-new-inspections")
+func (o SecurityProtocolInspectionProfile) AutoAddNewInspections() (SecurityProtocolInspectionProfileAutoAddNewInspections, error) {
+	return word[SecurityProtocolInspectionProfileAutoAddNewInspections](o.node, "auto-add-new-inspections")
 }
 
 // AutoPublishSuggestion returns auto-publish-suggestion. auto-publish-suggestion.
-func (o SecurityProtocolInspectionProfile) AutoPublishSuggestion() (string, error) {
-	return text(o.node, "auto-publish-suggestion")
+func (o SecurityProtocolInspectionProfile) AutoPublishSuggestion() (SecurityProtocolInspectionProfileAutoPublishSuggestion, error) {
+	return word[SecurityProtocolInspectionProfileAutoPublishSuggestion](o.node, "auto-publish-suggestion")
 }
 
 // AvrStatCollect returns avr-stat-collect. avr-stat-collect.
-func (o SecurityProtocolInspectionProfile) AvrStatCollect() (string, error) {
-	return text(o.node, "avr-stat-collect")
+func (o SecurityProtocolInspectionProfile) AvrStatCollect() (SecurityProtocolInspectionProfileAvrStatCollect, error) {
+	return word[SecurityProtocolInspectionProfileAvrStatCollect](o.node, "avr-stat-collect")
 }
 
 // CommonConfigLink returns the link of [SecurityProtocolInspectionProfile.CommonConfig] with its state.
@@ -8601,8 +8776,8 @@ func (o SecurityProtocolInspectionProfile) CommonConfigMergeType() (string, erro
 }
 
 // ComplianceEnable returns compliance-enable. compliance-enable.
-func (o SecurityProtocolInspectionProfile) ComplianceEnable() (string, error) {
-	return text(o.node, "compliance-enable")
+func (o SecurityProtocolInspectionProfile) ComplianceEnable() (SecurityProtocolInspectionProfileComplianceEnable, error) {
+	return word[SecurityProtocolInspectionProfileComplianceEnable](o.node, "compliance-enable")
 }
 
 // DefaultsFromLink returns the link of [SecurityProtocolInspectionProfile.DefaultsFrom] with its state.
@@ -8626,8 +8801,8 @@ func (o SecurityProtocolInspectionProfile) Services() ([]string, error) {
 }
 
 // SignatureEnable returns signature-enable. signature-enable.
-func (o SecurityProtocolInspectionProfile) SignatureEnable() (string, error) {
-	return text(o.node, "signature-enable")
+func (o SecurityProtocolInspectionProfile) SignatureEnable() (SecurityProtocolInspectionProfileSignatureEnable, error) {
+	return word[SecurityProtocolInspectionProfileSignatureEnable](o.node, "signature-enable")
 }
 
 // StagingPeriod returns staging-period. staging-period.

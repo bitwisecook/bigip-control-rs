@@ -56,7 +56,7 @@
         inherited_traffic_group {inherited-traffic-group text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         strict_updates {strict-updates switch 1 {} {enabled disabled} 1 {}}
-        template {template text 1 {} {} 0 {}}
+        template {template link 1 sys/application/template {} 0 {}}
         template_modified {template-modified text 1 {} {} 0 {}}
         template_prerequisite_errors {template-prerequisite-errors text 1 {} {} 0 {}}
         traffic_group {traffic-group link-or-word 1 cm/traffic-group {default non-default} 0 {}}
@@ -151,13 +151,13 @@
     CryptoAcmeProvider {read {
         accepted_tos {accepted-tos switch 1 {} {true false} 1 {}}
         account_action {account-action words 1 {} {activate deactivate update none} 1 {}}
-        account_key {account-key text 1 {} {} 0 {}}
+        account_key {account-key link 1 sys/file/ssl-key {} 0 {}}
         account_status {account-status text 1 {} {} 0 {}}
         account_url {account-url text 1 {} {} 0 {}}
         app_service {app-service link 1 sys/application/service {} 0 {}}
         challenge_type {challenge-type texts 1 {} {} 0 {}}
         contacts {contacts text 1 {} {} 0 {}}
-        crl_name {crl-name text 1 {} {} 0 {}}
+        crl_name {crl-name link 1 sys/file/ssl-crl {} 0 {}}
         directory_url {directory-url text 1 {} {} 0 {}}
         eab_algorithm {eab-algorithm text 1 {} {} 0 {}}
         eab_kid {eab-kid text 1 {} {} 0 {}}
@@ -186,7 +186,7 @@
     }}
     CryptoCert {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        cert_validation_options {cert-validation-options texts 1 {} {} 0 {}}
+        cert_validation_options {cert-validation-options texts 1 {} ocsp 0 {}}
         city {city text 1 {} {} 0 {}}
         common_name {common-name text 1 {} {} 0 {}}
         consumer {consumer words 1 {} {enterprise-manager iquery iquery-big3d ltm webserver} 1 {}}
@@ -213,7 +213,7 @@
         ca_cert {ca-cert link 1 sys/file/ssl-cert {} 0 {}}
         client_cert {client-cert link 1 sys/file/ssl-cert {} 0 {}}
         client_key {client-key text 1 {} {} 0 {}}
-        internal_proxy {internal-proxy text 1 {} {} 0 {}}
+        internal_proxy {internal-proxy link 1 sys/internal-proxy {} 0 {}}
         login_name {login-name text 1 {} {} 0 {}}
         order_info {order-info text 1 {} {} 0 {}}
         validity_days {validity-days integer 1 {} {} 0 {}}
@@ -337,7 +337,7 @@
         check_status {check-status switch 1 {} {yes no} 1 {}}
         order_id {order-id text 1 {} {} 0 {}}
         order_type {order-type words 1 {} {cancel new renew revoke} 1 {}}
-        revoke_reason {revoke-reason words 1 {} {AACompromise affiliationChanged cessationOfOperation removeFromCRL unspecified CACompromise certificateHold keyCompromise privilegeWithdrawn superseded} 0 {}}
+        revoke_reason {revoke-reason words 1 {} {AACompromise affiliationChanged cessationOfOperation removeFromCRL unspecified CACompromise certificateHold keyCompromise privilegeWithdrawn superseded} 1 {}}
     }}
     CryptoMasterKey {refer {
     }}
@@ -488,7 +488,12 @@
     DynadKey {read {
         key {key secret 1 {} {} 0 {}}
     }}
-    DynadRpm {refer {
+    DynadRpm {read {
+        arch {arch text 0 {} {} 0 {}}
+        description {description text 0 {} {} 0 {}}
+        path {path text 0 {} {} 0 {}}
+        release {release text 0 {} {} 0 {}}
+        version {version text 0 {} {} 0 {}}
     }}
     DynadSettings {read {
         development_mode {development-mode text 1 {} {} 0 {}}
@@ -528,7 +533,7 @@
     EcmRegister {refer {
     }}
     Failover {read {
-        device {device text 1 {} {} 0 {}}
+        device {device link 1 cm/device {} 0 {}}
         no_persist {no-persist flag 1 {} {} 0 {}}
         offline {offline flag 1 {} {} 0 {}}
         online {online flag 1 {} {} 0 {}}
@@ -826,7 +831,11 @@
     }}
     FileSslKeyAcmeProvider {refer {
     }}
-    FileSslKeyCertOrderManager {refer {
+    FileSslKeyCertOrderManager {read {
+        check_status {check-status switch 1 {} {yes no} 1 {}}
+        order_id {order-id text 1 {} {} 0 {}}
+        order_type {order-type words 1 {} {cancel new renew revoke} 1 {}}
+        revoke_reason {revoke-reason words 1 {} {AACompromise affiliationChanged cessationOfOperation removeFromCRL unspecified CACompromise certificateHold keyCompromise privilegeWithdrawn superseded} 1 {}}
     }}
     FileSystemSslCert {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1013,7 +1022,7 @@
     }}
     IcallHandlerPeriodic {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
-        arguments {arguments texts 1 {} {} 0 {}}
+        arguments {arguments text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
         first_occurrence {first-occurrence text 1 {} {} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
@@ -1071,7 +1080,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         dns_resolver {dns-resolver link 1 net/dns-resolver {} 0 {}}
-        proxy_server_pool {proxy-server-pool text 1 {} {} 0 {}}
+        proxy_server_pool {proxy-server-pool link 1 ltm/pool {} 0 {}}
         route_domain {route-domain link 1 net/route-domain {} 0 {}}
     }}
     IpAddress {refer {
@@ -1245,7 +1254,7 @@
         tunnel_local_address {tunnel-local-address address 1 {} any6 0 {}}
         tunnel_maintenance_mode {tunnel-maintenance-mode words 1 {} {active passive} 1 {}}
         bfd_disabled {bfd-disabled flag 1 {} {} 0 {}}
-        bfd_route_domain {bfd-route-domain text 1 {} {} 0 {}}
+        bfd_route_domain {bfd-route-domain link 1 net/route-domain {} 0 {}}
     }}
     ManagementProxyConfig {read {
         description {description text 1 {} {} 0 {}}
@@ -1441,7 +1450,7 @@
         bigip_traps {bigip-traps switch 1 {} {enabled disabled} 1 {}}
         description {description text 1 {} {} 0 {}}
         include {include text 1 {} {} 0 {}}
-        l2forward_vlan {l2forward-vlan text 1 {} {} 0 {}}
+        l2forward_vlan {l2forward-vlan links 1 net/vlan {} 0 {}}
         load_max1 {load-max1 integer 1 {} {} 0 {}}
         load_max15 {load-max15 integer 1 {} {} 0 {}}
         load_max5 {load-max5 integer 1 {} {} 0 {}}
@@ -1480,7 +1489,7 @@
         privacy_protocol {privacy-protocol words 1 {} {aes des none} 0 {}}
         security_level {security-level words 1 {} {auth-no-privacy auth-privacy no-auth-no-privacy} 1 {}}
         security_name {security-name text 1 {} {} 0 {}}
-        version {version text 1 {} 2c 0 {}}
+        version {version words 1 {} {1 2c 3} 0 {}}
     }}
     SnmpUsers {read {
         access_value {access words 1 {} {ro rw} 1 {}}
@@ -1578,7 +1587,7 @@
         build {build text 1 {} {} 0 {}}
         edition {edition text 1 {} {} 0 {}}
         product {product text 1 {} {} 0 {}}
-        status {status text 1 {} {} 0 {}}
+        status {status words 1 {} {complete installing} 0 {}}
         version {version text 1 {} {} 0 {}}
     }}
     Sshd {read {

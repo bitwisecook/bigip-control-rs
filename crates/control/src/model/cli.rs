@@ -37,7 +37,17 @@ impl<'v> AdminPartitions<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn update_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn update_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("update-partition")
+    }
+
+    /// The full path of the target of [`update_partition`](Self::update_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn update_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("update-partition")
     }
 }
@@ -216,8 +226,8 @@ impl<'v> GlobalSettings<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn idle_timeout(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("idle-timeout")
+    pub fn idle_timeout(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("idle-timeout")
     }
 
     /// scf-backup-number.
@@ -232,8 +242,16 @@ impl<'v> GlobalSettings<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn service(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("service")
+    pub fn service(&self) -> Result<Option<GlobalSettingsService>, Error> {
+        self.0.word("service")
+    }
+}
+
+words! {
+    /// The words of `service` of `cli/global-settings`.
+    GlobalSettingsService {
+        Number = "number",
+        Name = "name",
     }
 }
 
@@ -387,8 +405,8 @@ impl<'v> Preference<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn suppress_warnings(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("suppress-warnings")
+    pub fn suppress_warnings(&self) -> Result<Option<Vec<PreferenceSuppressWarnings>>, Error> {
+        self.0.words("suppress-warnings")
     }
 
     /// table-indent-width. Default: `2`.
@@ -480,6 +498,14 @@ words! {
         Tera = "tera",
         Yotta = "yotta",
         Zetta = "zetta",
+    }
+}
+
+words! {
+    /// The words of `suppress-warnings` of `cli/preference`.
+    PreferenceSuppressWarnings {
+        All = "all",
+        ConfigVersion = "config-version",
     }
 }
 

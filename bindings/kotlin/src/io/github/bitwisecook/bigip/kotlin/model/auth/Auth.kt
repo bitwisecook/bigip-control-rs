@@ -12,6 +12,7 @@ package io.github.bitwisecook.bigip.kotlin.model.auth
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.LinkOrWord
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.auth.ApmAuth
@@ -563,7 +564,7 @@ val RemoteRoleRoleInfo.userPartitionLink: Link<Partition>?
     get() = userPartitionLink().orElse(null)
 
 /** default-partition. */
-val RemoteUser.defaultPartition: String?
+val RemoteUser.defaultPartition: LinkOrWord<Partition>?
     get() = defaultPartition().orElse(null)
 
 /** default-role. */

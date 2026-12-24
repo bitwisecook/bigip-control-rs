@@ -13,9 +13,21 @@
     }}
     LtmPoolMembers {refer {
     }}
-    LtmPools {refer {
+    LtmPools {read {
+        auth_partition {auth-partition link 1 auth/partition {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        last_update_micros {last-update-micros integer 1 {} {} 0 {}}
+        object_id {object-id integer 1 {} {} 0 {}}
+        pool_member_references {pool-member-references links 1 cloud/ltm/pool-members {} 0 {}}
     }}
-    LtmVirtualServers {refer {
+    LtmVirtualServers {read {
+        address {address address 1 {} {} 0 {}}
+        auth_partition {auth-partition link 1 auth/partition {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        last_update_micros {last-update-micros integer 1 {} {} 0 {}}
+        object_id {object-id integer 1 {} {} 0 {}}
+        pool_reference {pool-reference link 1 cloud/ltm/pools {} 0 {}}
+        port {port integer 1 {} {} 0 {}}
     }}
     ServicesIapp {refer {
     }}

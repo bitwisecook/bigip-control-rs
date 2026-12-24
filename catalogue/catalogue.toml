@@ -109,6 +109,10 @@ path = "types/cli.toml"
 form = "pack"
 
 [[input]]
+path = "types/cloud.toml"
+form = "pack"
+
+[[input]]
 path = "types/cm.toml"
 form = "pack"
 

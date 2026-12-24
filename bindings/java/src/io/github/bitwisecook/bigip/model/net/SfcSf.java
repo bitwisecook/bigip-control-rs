@@ -142,11 +142,22 @@ public final class SfcSf extends TypedObject implements Named<SfcSf> {
     /**
      * virtual-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> virtualName() {
-        return readText("virtual-name");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Virtual> virtualName() {
+        return virtualNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #virtualName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Virtual>> virtualNameLink() {
+        return readLink("virtual-name", io.github.bitwisecook.bigip.model.ltm.Virtual.class);
     }
 }

@@ -1892,6 +1892,12 @@ class MonitorNntp(Object):
     def username(self) -> str | None:
         """username."""
 
+class MonitorNoneIgnoreDownResponse(Word):
+    """The words of ``MonitorNone.ignore_down_response``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
 class MonitorNoneLinks(ObjectLinks):
     """The state of each link of a ``gtm/monitor/none``."""
 
@@ -1924,7 +1930,7 @@ class MonitorNone(Object):
     def destination(self) -> str | None:
         """destination."""
     @property
-    def ignore_down_response(self) -> str | None:
+    def ignore_down_response(self) -> MonitorNoneIgnoreDownResponse | None:
         """ignore-down-response."""
     @property
     def interval(self) -> int | None:
@@ -4943,6 +4949,7 @@ class ServerVirtualServerDiscovery(Word):
 
     DISABLED = "disabled"
     ENABLED = "enabled"
+    ENABLED_NO_DELETE = "enabled-no-delete"
 
 class ServerLinks(ObjectLinks):
     """The state of each link of a ``gtm/server``."""
@@ -6210,6 +6217,7 @@ __all__ = [
     "MonitorNntp",
     "MonitorNntpLinks",
     "MonitorNone",
+    "MonitorNoneIgnoreDownResponse",
     "MonitorNoneLinks",
     "MonitorOracle",
     "MonitorOracleCount",

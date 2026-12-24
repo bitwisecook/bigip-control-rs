@@ -49,12 +49,6 @@ class AddressList(Object):
     def links(self) -> AddressListLinks:
         """Each link of the object with its state."""
     @property
-    def address_lists(self) -> tuple[str, ...] | None:
-        """address-lists."""
-    @property
-    def addresses(self) -> tuple[addresses.Address | str, ...] | None:
-        """addresses."""
-    @property
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
@@ -63,9 +57,6 @@ class AddressList(Object):
     @property
     def fqdns(self) -> tuple[str, ...] | None:
         """fqdns."""
-    @property
-    def geo(self) -> tuple[str, ...] | None:
-        """geo."""
 
 class ArpLinks(ObjectLinks):
     """The state of each link of a ``net/arp``."""
@@ -1359,12 +1350,22 @@ class IpsecIkePeer(Object):
     def remote_port(self) -> int | None:
         """remote-port. Default: ``0``."""
 
+class IpsecIkeSaLinks(ObjectLinks):
+    """The state of each link of a ``net/ipsec/ike-sa``."""
+
+    @property
+    def traffic_selector(self) -> Link[IpsecTrafficSelector]:
+        """traffic-selector."""
+
 class IpsecIkeSa(Object):
     """net/ipsec/ike-sa.
 
     Kind ``net/ipsec/ike-sa``. Access: read.
     """
 
+    @property
+    def links(self) -> IpsecIkeSaLinks:
+        """Each link of the object with its state."""
     @property
     def peer_ip(self) -> str | None:
         """peer-ip."""
@@ -1375,7 +1376,7 @@ class IpsecIkeSa(Object):
     def route_domain(self) -> int | None:
         """route-domain."""
     @property
-    def traffic_selector(self) -> str | None:
+    def traffic_selector(self) -> IpsecTrafficSelector | None:
         """traffic-selector."""
 
 class IpsecIpsecPolicyIkePhase2AuthAlgorithm(Word):
@@ -1511,12 +1512,22 @@ class IpsecIpsecPolicy(Object):
     def is_access_ipsec(self) -> str | None:
         """is-access-ipsec. Default: ``false``."""
 
+class IpsecIpsecSaLinks(ObjectLinks):
+    """The state of each link of a ``net/ipsec/ipsec-sa``."""
+
+    @property
+    def traffic_selector(self) -> Link[IpsecTrafficSelector]:
+        """traffic-selector."""
+
 class IpsecIpsecSa(Object):
     """net/ipsec/ipsec-sa.
 
     Kind ``net/ipsec/ipsec-sa``. Access: read.
     """
 
+    @property
+    def links(self) -> IpsecIpsecSaLinks:
+        """Each link of the object with its state."""
     @property
     def dst_addr(self) -> str | None:
         """dst-addr."""
@@ -1530,7 +1541,7 @@ class IpsecIpsecSa(Object):
     def src_addr(self) -> str | None:
         """src-addr."""
     @property
-    def traffic_selector(self) -> str | None:
+    def traffic_selector(self) -> IpsecTrafficSelector | None:
         """traffic-selector."""
 
 class IpsecManualSecurityAssociationEncryptAlgorithm(Word):
@@ -1967,9 +1978,6 @@ class PortList(Object):
     @property
     def description(self) -> str | None:
         """description."""
-    @property
-    def port_lists(self) -> tuple[str, ...] | None:
-        """port-lists."""
 
 class PortMirrorLinks(ObjectLinks):
     """The state of each link of a ``net/port-mirror``."""
@@ -2026,6 +2034,9 @@ class RateShapingClassLinks(ObjectLinks):
     @property
     def parent_value(self) -> Link[RateShapingClass]:
         """parent."""
+    @property
+    def shaping_policy(self) -> Link[RateShapingShapingPolicy]:
+        """shaping-policy."""
 
 class RateShapingClass(Object):
     """net/rate-shaping/class.
@@ -2070,7 +2081,7 @@ class RateShapingClass(Object):
     def rate_percentage(self) -> int | None:
         """rate-percentage. Default: ``0``."""
     @property
-    def shaping_policy(self) -> str | None:
+    def shaping_policy(self) -> RateShapingShapingPolicy | None:
         """shaping-policy."""
 
 class RateShapingColorPolicerLinks(ObjectLinks):
@@ -2266,11 +2277,17 @@ class RouteLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def tm_interface(self) -> Link[TunnelsTunnel | Vlan | VlanGroup]:
+        """tm-interface."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
     @property
     def pool(self) -> Link[_ltm.Pool]:
         """pool."""
+    @property
+    def interface(self) -> Link[TunnelsTunnel | Vlan | VlanGroup]:
+        """interface."""
 
 class Route(Object):
     """net/route.
@@ -2294,7 +2311,7 @@ class Route(Object):
     def gw(self) -> addresses.Address | None:
         """gw."""
     @property
-    def tm_interface(self) -> str | None:
+    def tm_interface(self) -> TunnelsTunnel | Vlan | VlanGroup | None:
         """tm-interface."""
     @property
     def mtu(self) -> int | None:
@@ -2309,7 +2326,7 @@ class Route(Object):
     def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
-    def interface(self) -> str | None:
+    def interface(self) -> TunnelsTunnel | Vlan | VlanGroup | None:
         """interface."""
 
 class RouteDomainLinks(ObjectLinks):
@@ -2331,6 +2348,9 @@ class RouteDomainLinks(ObjectLinks):
     def fw_staged_policy(self) -> Link[_security.FirewallPolicy]:
         """fw-staged-policy."""
     @property
+    def ip_intelligence_policy(self) -> Link[_security.IpIntelligencePolicy]:
+        """ip-intelligence-policy."""
+    @property
     def parent_value(self) -> Link[RouteDomain]:
         """parent."""
     @property
@@ -2343,7 +2363,7 @@ class RouteDomainLinks(ObjectLinks):
     def service_policy(self) -> Link[ServicePolicy]:
         """service-policy."""
     @property
-    def vlans(self) -> tuple[Link[TunnelsTunnel], ...]:
+    def vlans(self) -> tuple[Link[TunnelsTunnel | Vlan], ...]:
         """vlans."""
 
 class RouteDomain(Object):
@@ -2380,7 +2400,7 @@ class RouteDomain(Object):
     def id(self) -> int | None:
         """id."""
     @property
-    def ip_intelligence_policy(self) -> str | None:
+    def ip_intelligence_policy(self) -> _security.IpIntelligencePolicy | None:
         """ip-intelligence-policy."""
     @property
     def parent_value(self) -> RouteDomain | None:
@@ -2416,7 +2436,7 @@ class RouteDomain(Object):
     def undefined(self) -> str | None:
         """undefined."""
     @property
-    def vlans(self) -> Links[TunnelsTunnel]:
+    def vlans(self) -> Links[TunnelsTunnel | Vlan]:
         """vlans."""
     @property
     def routing_protocol(self) -> tuple[str, ...] | None:
@@ -2847,8 +2867,15 @@ class RoutingAsPath(Object):
 class RoutingAsPathEntry(Object):
     """net/routing/as-path/entries.
 
-    Kind ``net/routing/as-path/entries``. Access: refer.
+    Kind ``net/routing/as-path/entries``. Access: read.
     """
+
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def regex(self) -> str | None:
+        """regex."""
 
 class RoutingBfdLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bfd``."""
@@ -3265,6 +3292,47 @@ class RoutingCommunityListEntry(Object):
     def regex(self) -> str | None:
         """regex."""
 
+class RoutingDebugBfd(Word):
+    """The words of ``RoutingDebug.bfd``."""
+
+    EVENT = "event"
+    IPC_ERROR = "ipc-error"
+    IPC_EVENT = "ipc-event"
+    NSM = "nsm"
+    PACKET = "packet"
+    SESSION = "session"
+    ALL = "all"
+
+class RoutingDebugBgp(Word):
+    """The words of ``RoutingDebug.bgp``."""
+
+    BFD = "bfd"
+    DAMPENING = "dampening"
+    EVENTS = "events"
+    FILTERS = "filters"
+    FSM = "fsm"
+    KEEPALIVES = "keepalives"
+    NHT = "nht"
+    NSM = "nsm"
+    UPDATES_IN = "updates-in"
+    UPDATES_OUT = "updates-out"
+    UPDATES = "updates"
+    ALL = "all"
+
+class RoutingDebugNsm(Word):
+    """The words of ``RoutingDebug.nsm``."""
+
+    EVENTS = "events"
+    PACKET = "packet"
+    PACKET_SEND = "packet-send"
+    PACKET_RECV = "packet-recv"
+    PACKET_DETAIL = "packet-detail"
+    KERNEL = "kernel"
+    HA = "ha"
+    HA_ALL = "ha-all"
+    BFD = "bfd"
+    ALL = "all"
+
 class RoutingDebugLinks(ObjectLinks):
     """The state of each link of a ``net/routing/debug``."""
 
@@ -3288,13 +3356,13 @@ class RoutingDebug(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def bfd(self) -> tuple[str, ...] | None:
+    def bfd(self) -> tuple[RoutingDebugBfd, ...] | None:
         """bfd."""
     @property
-    def bgp(self) -> tuple[str, ...] | None:
+    def bgp(self) -> tuple[RoutingDebugBgp, ...] | None:
         """bgp."""
     @property
-    def nsm(self) -> tuple[str, ...] | None:
+    def nsm(self) -> tuple[RoutingDebugNsm, ...] | None:
         """nsm."""
     @property
     def route_domain(self) -> RouteDomain | None:
@@ -3592,6 +3660,11 @@ class Self(Object):
     def allow_service(self) -> tuple[str, ...] | None:
         """allow-service."""
 
+class SelfAllowDefaults(Word):
+    """The words of ``SelfAllow.defaults``."""
+
+    ALL = "all"
+
 class SelfAllow(Object):
     """net/self-allow.
 
@@ -3599,7 +3672,7 @@ class SelfAllow(Object):
     """
 
     @property
-    def defaults(self) -> tuple[str, ...] | None:
+    def defaults(self) -> tuple[SelfAllowDefaults, ...] | None:
         """defaults."""
 
 class SelfFwActiveLinks(ObjectLinks):
@@ -3961,6 +4034,9 @@ class SfcSfLinks(ObjectLinks):
     @property
     def pool_name(self) -> Link[_ltm.Pool]:
         """pool-name."""
+    @property
+    def virtual_name(self) -> Link[_ltm.Virtual]:
+        """virtual-name."""
 
 class SfcSf(Object):
     """net/sfc/sf.
@@ -3993,7 +4069,7 @@ class SfcSf(Object):
     def pool_name(self) -> _ltm.Pool | None:
         """pool-name."""
     @property
-    def virtual_name(self) -> str | None:
+    def virtual_name(self) -> _ltm.Virtual | None:
         """virtual-name."""
 
 class StpLinks(ObjectLinks):
@@ -4437,6 +4513,12 @@ class TunnelsIpipDsLite(Word):
     DISABLED = "disabled"
     ENABLED = "enabled"
 
+class TunnelsIpipProto(Word):
+    """The words of ``TunnelsIpip.proto``."""
+
+    IPV4 = "IPv4"
+    IPV6 = "IPv6"
+
 class TunnelsIpipLinks(ObjectLinks):
     """The state of each link of a ``net/tunnels/ipip``."""
 
@@ -4475,7 +4557,7 @@ class TunnelsIpip(Object):
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def proto(self) -> str | None:
+    def proto(self) -> TunnelsIpipProto | None:
         """proto. Default: ``IPv4``."""
 
 class TunnelsIpsecLinks(ObjectLinks):
@@ -5546,6 +5628,7 @@ __all__ = [
     "IpsecIkePeerPrf",
     "IpsecIkePeerVersion",
     "IpsecIkeSa",
+    "IpsecIkeSaLinks",
     "IpsecIpsecPolicy",
     "IpsecIpsecPolicyIkePhase2AuthAlgorithm",
     "IpsecIpsecPolicyIkePhase2EncryptAlgorithm",
@@ -5554,6 +5637,7 @@ __all__ = [
     "IpsecIpsecPolicyLinks",
     "IpsecIpsecPolicyMode",
     "IpsecIpsecSa",
+    "IpsecIpsecSaLinks",
     "IpsecManualSecurityAssociation",
     "IpsecManualSecurityAssociationEncryptAlgorithm",
     "IpsecManualSecurityAssociationLinks",
@@ -5636,7 +5720,10 @@ __all__ = [
     "RoutingCommunityListEntry",
     "RoutingCommunityListLinks",
     "RoutingDebug",
+    "RoutingDebugBfd",
+    "RoutingDebugBgp",
     "RoutingDebugLinks",
+    "RoutingDebugNsm",
     "RoutingExtcommunityList",
     "RoutingExtcommunityListEntry",
     "RoutingExtcommunityListLinks",
@@ -5652,6 +5739,7 @@ __all__ = [
     "Self",
     "SelfAddressSource",
     "SelfAllow",
+    "SelfAllowDefaults",
     "SelfFwActive",
     "SelfFwActiveLinks",
     "SelfFwEnforcedPolicyRule",
@@ -5699,6 +5787,7 @@ __all__ = [
     "TunnelsIpip",
     "TunnelsIpipDsLite",
     "TunnelsIpipLinks",
+    "TunnelsIpipProto",
     "TunnelsIpsec",
     "TunnelsIpsecLinks",
     "TunnelsLw4o6",

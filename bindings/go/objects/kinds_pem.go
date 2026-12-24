@@ -94,8 +94,13 @@ func (o PEMForwardingEndpoint) PoolLink() Link[LTMPool] { return linkOf[LTMPool]
 // Pool follows the link pool. pool.
 func (o PEMForwardingEndpoint) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
-// SNATPool returns snat-pool. snat-pool.
-func (o PEMForwardingEndpoint) SNATPool() (string, error) { return text(o.node, "snat-pool") }
+// SNATPoolLink returns the link of [PEMForwardingEndpoint.SNATPool] with its state.
+func (o PEMForwardingEndpoint) SNATPoolLink() Link[LTMSnatpool] {
+	return linkOf[LTMSnatpool](o.node, "snat-pool")
+}
+
+// SNATPool follows the link snat-pool. snat-pool.
+func (o PEMForwardingEndpoint) SNATPool() (LTMSnatpool, error) { return o.SNATPoolLink().Get() }
 
 // SourcePort returns source-port. source-port. Default: preserve.
 func (o PEMForwardingEndpoint) SourcePort() (PEMForwardingEndpointSourcePort, error) {
@@ -198,7 +203,7 @@ func (o PEMGlobalSettingsHslFlow) ReportOnStart() (bool, error) {
 //
 // pem/global-settings/hsl-report.
 //
-// Kind pem/global-settings/hsl-report. Access: refer.
+// Kind pem/global-settings/hsl-report. Access: read.
 type PEMGlobalSettingsHslReport struct{ node }
 
 // KindPEMGlobalSettingsHslReport is the kind of [PEMGlobalSettingsHslReport], for a load.
@@ -210,6 +215,11 @@ func (PEMGlobalSettingsHslReport) Kind() string { return KindPEMGlobalSettingsHs
 // Ref returns the name of the object with its kind, which needs no view.
 func (o PEMGlobalSettingsHslReport) Ref() Ref[PEMGlobalSettingsHslReport] {
 	return Ref[PEMGlobalSettingsHslReport]{o.NativeKey()}
+}
+
+// FormatVersion returns format-version. format-version.
+func (o PEMGlobalSettingsHslReport) FormatVersion() (string, error) {
+	return text(o.node, "format-version")
 }
 
 // PEMGlobalSettingsInsertContent is an object of the kind pem/global-settings/insert-content.
@@ -352,9 +362,14 @@ func (o PEMGlobalSettingsSubscriberActivityLog) TmName() (string, error) {
 	return text(o.node, "tm-name")
 }
 
-// Publisher returns publisher. publisher.
-func (o PEMGlobalSettingsSubscriberActivityLog) Publisher() (string, error) {
-	return text(o.node, "publisher")
+// PublisherLink returns the link of [PEMGlobalSettingsSubscriberActivityLog.Publisher] with its state.
+func (o PEMGlobalSettingsSubscriberActivityLog) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o PEMGlobalSettingsSubscriberActivityLog) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
 }
 
 // StaticSubscriberIDs follows the links static-subscriber-ids. static-subscriber-ids.
@@ -499,12 +514,22 @@ func (o PEMListener) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o PEMListener) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
-// ProfileSpm returns profile-spm. profile-spm.
-func (o PEMListener) ProfileSpm() (string, error) { return text(o.node, "profile-spm") }
+// ProfileSpmLink returns the link of [PEMListener.ProfileSpm] with its state.
+func (o PEMListener) ProfileSpmLink() Link[PEMProfileSpm] {
+	return linkOf[PEMProfileSpm](o.node, "profile-spm")
+}
 
-// ProfileSubscriberMgmt returns profile-subscriber-mgmt. profile-subscriber-mgmt.
-func (o PEMListener) ProfileSubscriberMgmt() (string, error) {
-	return text(o.node, "profile-subscriber-mgmt")
+// ProfileSpm follows the link profile-spm. profile-spm.
+func (o PEMListener) ProfileSpm() (PEMProfileSpm, error) { return o.ProfileSpmLink().Get() }
+
+// ProfileSubscriberMgmtLink returns the link of [PEMListener.ProfileSubscriberMgmt] with its state.
+func (o PEMListener) ProfileSubscriberMgmtLink() Link[PEMProfileSubscriberMgmt] {
+	return linkOf[PEMProfileSubscriberMgmt](o.node, "profile-subscriber-mgmt")
+}
+
+// ProfileSubscriberMgmt follows the link profile-subscriber-mgmt. profile-subscriber-mgmt.
+func (o PEMListener) ProfileSubscriberMgmt() (PEMProfileSubscriberMgmt, error) {
+	return o.ProfileSubscriberMgmtLink().Get()
 }
 
 // VirtualServers follows the links virtual-servers. virtual-servers.
@@ -866,9 +891,14 @@ func (o PEMProfileDiameterEndpoint) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
 
-// PEMProtocolProfileGx returns pem-protocol-profile-gx. pem-protocol-profile-gx.
-func (o PEMProfileDiameterEndpoint) PEMProtocolProfileGx() (string, error) {
-	return text(o.node, "pem-protocol-profile-gx")
+// PEMProtocolProfileGxLink returns the link of [PEMProfileDiameterEndpoint.PEMProtocolProfileGx] with its state.
+func (o PEMProfileDiameterEndpoint) PEMProtocolProfileGxLink() Link[PEMProtocolProfileGx] {
+	return linkOf[PEMProtocolProfileGx](o.node, "pem-protocol-profile-gx")
+}
+
+// PEMProtocolProfileGx follows the link pem-protocol-profile-gx. pem-protocol-profile-gx.
+func (o PEMProfileDiameterEndpoint) PEMProtocolProfileGx() (PEMProtocolProfileGx, error) {
+	return o.PEMProtocolProfileGxLink().Get()
 }
 
 // PEMProtocolProfileGy returns pem-protocol-profile-gy. pem-protocol-profile-gy.
@@ -1004,8 +1034,13 @@ func (o PEMProfileSpm) Description() (string, error) { return text(o.node, "desc
 // FastPEM returns fast-pem. fast-pem. Default: enabled.
 func (o PEMProfileSpm) FastPEM() (string, error) { return text(o.node, "fast-pem") }
 
-// FastVsName returns fast-vs-name. fast-vs-name.
-func (o PEMProfileSpm) FastVsName() (string, error) { return text(o.node, "fast-vs-name") }
+// FastVsNameLink returns the link of [PEMProfileSpm.FastVsName] with its state.
+func (o PEMProfileSpm) FastVsNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "fast-vs-name")
+}
+
+// FastVsName follows the link fast-vs-name. fast-vs-name.
+func (o PEMProfileSpm) FastVsName() (LTMVirtual, error) { return o.FastVsNameLink().Get() }
 
 // TmPartitionLink returns the link of [PEMProfileSpm.TmPartition] with its state.
 func (o PEMProfileSpm) TmPartitionLink() Link[AuthPartition] {

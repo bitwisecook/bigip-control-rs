@@ -134,8 +134,13 @@ extension Pem {
         }
 
         /// snat-pool.
-        public var snatPool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("snat-pool") }
+        public var snatPool: BigipModel.Ltm.Snatpool? {
+            get throws(BigipErrors.BigipError) { try snatPoolLink?.target }
+        }
+
+        /// The link of `snatPool`, with the name of its target. It does not follow the link.
+        public var snatPoolLink: BigipModel.Link<BigipModel.Ltm.Snatpool>? {
+            get throws(BigipErrors.BigipError) { try _link("snat-pool") }
         }
 
         /// source-port. Default: `preserve`.
@@ -268,17 +273,22 @@ extension Pem {
 
     /// pem/global-settings/hsl-report.
     ///
-    /// Kind `pem/global-settings/hsl-report`. Access: refer.
+    /// Kind `pem/global-settings/hsl-report`. Access: read.
     public struct GlobalSettingsHslReport: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "pem/global-settings/hsl-report"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// format-version.
+        public var formatVersion: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("format-version") }
         }
     }
 
@@ -412,8 +422,13 @@ extension Pem {
         }
 
         /// publisher.
-        public var publisher: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("publisher") }
+        public var publisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try publisherLink?.target }
+        }
+
+        /// The link of `publisher`, with the name of its target. It does not follow the link.
+        public var publisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("publisher") }
         }
 
         /// static-subscriber-ids.
@@ -589,13 +604,23 @@ extension Pem {
         }
 
         /// profile-spm.
-        public var profileSpm: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("profile-spm") }
+        public var profileSpm: BigipModel.Pem.ProfileSpm? {
+            get throws(BigipErrors.BigipError) { try profileSpmLink?.target }
+        }
+
+        /// The link of `profileSpm`, with the name of its target. It does not follow the link.
+        public var profileSpmLink: BigipModel.Link<BigipModel.Pem.ProfileSpm>? {
+            get throws(BigipErrors.BigipError) { try _link("profile-spm") }
         }
 
         /// profile-subscriber-mgmt.
-        public var profileSubscriberMgmt: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("profile-subscriber-mgmt") }
+        public var profileSubscriberMgmt: BigipModel.Pem.ProfileSubscriberMgmt? {
+            get throws(BigipErrors.BigipError) { try profileSubscriberMgmtLink?.target }
+        }
+
+        /// The link of `profileSubscriberMgmt`, with the name of its target. It does not follow the link.
+        public var profileSubscriberMgmtLink: BigipModel.Link<BigipModel.Pem.ProfileSubscriberMgmt>? {
+            get throws(BigipErrors.BigipError) { try _link("profile-subscriber-mgmt") }
         }
 
         /// virtual-servers.
@@ -1012,8 +1037,13 @@ extension Pem {
         }
 
         /// pem-protocol-profile-gx.
-        public var pemProtocolProfileGx: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pem-protocol-profile-gx") }
+        public var pemProtocolProfileGx: BigipModel.Pem.ProtocolProfileGx? {
+            get throws(BigipErrors.BigipError) { try pemProtocolProfileGxLink?.target }
+        }
+
+        /// The link of `pemProtocolProfileGx`, with the name of its target. It does not follow the link.
+        public var pemProtocolProfileGxLink: BigipModel.Link<BigipModel.Pem.ProtocolProfileGx>? {
+            get throws(BigipErrors.BigipError) { try _link("pem-protocol-profile-gx") }
         }
 
         /// pem-protocol-profile-gy.
@@ -1198,8 +1228,13 @@ extension Pem {
         }
 
         /// fast-vs-name.
-        public var fastVsName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fast-vs-name") }
+        public var fastVsName: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try fastVsNameLink?.target }
+        }
+
+        /// The link of `fastVsName`, with the name of its target. It does not follow the link.
+        public var fastVsNameLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("fast-vs-name") }
         }
 
         /// tm-partition.

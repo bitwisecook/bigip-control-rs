@@ -131,12 +131,23 @@ public final class ForwardingEndpoint extends TypedObject implements Named<Forwa
     /**
      * snat-pool.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> snatPool() {
-        return readText("snat-pool");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Snatpool> snatPool() {
+        return snatPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #snatPool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Snatpool>> snatPoolLink() {
+        return readLink("snat-pool", io.github.bitwisecook.bigip.model.ltm.Snatpool.class);
     }
 
     /**

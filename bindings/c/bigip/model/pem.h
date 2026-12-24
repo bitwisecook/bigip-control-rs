@@ -486,8 +486,14 @@ bigip_pem_forwarding_endpoint_get_pool_name(bigip_pem_forwarding_endpoint object
 /** snat-pool. */
 static inline bigip_got
 bigip_pem_forwarding_endpoint_get_snat_pool(bigip_pem_forwarding_endpoint object,
-                                            const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "snat-pool", value, error);
+                                            bigip_ltm_snatpool *target, bigip_error **error) {
+    return bigip_model_link(object.object, "snat-pool", &target->object, error);
+}
+/** The full path that `snat-pool` gives. */
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_snat_pool_name(bigip_pem_forwarding_endpoint object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "snat-pool", value, error);
 }
 /** The word of `source-port`, also one that this version does not know. */
 static inline bigip_got
@@ -643,8 +649,8 @@ bigip_pem_global_settings_hsl_flow_get_report_on_start(bigip_pem_global_settings
 
 /** The kind `pem/global-settings/hsl-report`. */
 #define BIGIP_PEM_GLOBAL_SETTINGS_HSL_REPORT_KIND "pem/global-settings/hsl-report"
-/** The access to `pem/global-settings/hsl-report`: `refer`. */
-#define BIGIP_PEM_GLOBAL_SETTINGS_HSL_REPORT_ACCESS "refer"
+/** The access to `pem/global-settings/hsl-report`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_HSL_REPORT_ACCESS "read"
 /** True, and the struct, if an object has the kind `pem/global-settings/hsl-report`. */
 static inline bool
 bigip_pem_global_settings_hsl_report_of(bigip_object any,
@@ -666,6 +672,12 @@ bigip_pem_global_settings_hsl_report_next(const bigip_view *view, size_t *cursor
                                           bigip_pem_global_settings_hsl_report *object,
                                           bigip_error **error) {
     return bigip_model_next(view, "pem/global-settings/hsl-report", cursor, &object->object, error);
+}
+/** format-version. */
+static inline bigip_got
+bigip_pem_global_settings_hsl_report_get_format_version(bigip_pem_global_settings_hsl_report object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format-version", value, error);
 }
 
 // pem/global-settings/insert-content
@@ -871,9 +883,15 @@ static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_tm
 }
 /** publisher. */
 static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_publisher(
+    bigip_pem_global_settings_subscriber_activity_log object,
+    bigip_sys_log_config_publisher *target, bigip_error **error) {
+    return bigip_model_link(object.object, "publisher", &target->object, error);
+}
+/** The full path that `publisher` gives. */
+static inline bigip_got bigip_pem_global_settings_subscriber_activity_log_get_publisher_name(
     bigip_pem_global_settings_subscriber_activity_log object, const char **value,
     bigip_error **error) {
-    return bigip_model_text(object.object, "publisher", value, error);
+    return bigip_model_link_name(object.object, "publisher", value, error);
 }
 /** static-subscriber-ids. It gives the links, with the name of each target. bigip_links_count()
  * counts them. */
@@ -1076,15 +1094,26 @@ static inline bigip_got bigip_pem_listener_get_tm_partition_name(bigip_pem_liste
 }
 /** profile-spm. */
 static inline bigip_got bigip_pem_listener_get_profile_spm(bigip_pem_listener object,
-                                                           const char **value,
+                                                           bigip_pem_profile_spm *target,
                                                            bigip_error **error) {
-    return bigip_model_text(object.object, "profile-spm", value, error);
+    return bigip_model_link(object.object, "profile-spm", &target->object, error);
+}
+/** The full path that `profile-spm` gives. */
+static inline bigip_got bigip_pem_listener_get_profile_spm_name(bigip_pem_listener object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_link_name(object.object, "profile-spm", value, error);
 }
 /** profile-subscriber-mgmt. */
-static inline bigip_got bigip_pem_listener_get_profile_subscriber_mgmt(bigip_pem_listener object,
-                                                                       const char **value,
-                                                                       bigip_error **error) {
-    return bigip_model_text(object.object, "profile-subscriber-mgmt", value, error);
+static inline bigip_got bigip_pem_listener_get_profile_subscriber_mgmt(
+    bigip_pem_listener object, bigip_pem_profile_subscriber_mgmt *target, bigip_error **error) {
+    return bigip_model_link(object.object, "profile-subscriber-mgmt", &target->object, error);
+}
+/** The full path that `profile-subscriber-mgmt` gives. */
+static inline bigip_got
+bigip_pem_listener_get_profile_subscriber_mgmt_name(bigip_pem_listener object, const char **value,
+                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "profile-subscriber-mgmt", value, error);
 }
 /** virtual-servers. It gives the links, with the name of each target. bigip_links_count() counts
  * them. */
@@ -1495,8 +1524,14 @@ static inline bigip_got bigip_pem_profile_diameter_endpoint_get_tm_partition_nam
 }
 /** pem-protocol-profile-gx. */
 static inline bigip_got bigip_pem_profile_diameter_endpoint_get_pem_protocol_profile_gx(
+    bigip_pem_profile_diameter_endpoint object, bigip_pem_protocol_profile_gx *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "pem-protocol-profile-gx", &target->object, error);
+}
+/** The full path that `pem-protocol-profile-gx` gives. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_pem_protocol_profile_gx_name(
     bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "pem-protocol-profile-gx", value, error);
+    return bigip_model_link_name(object.object, "pem-protocol-profile-gx", value, error);
 }
 /** pem-protocol-profile-gy. */
 static inline bigip_got bigip_pem_profile_diameter_endpoint_get_pem_protocol_profile_gy(
@@ -1697,9 +1732,15 @@ static inline bigip_got bigip_pem_profile_spm_get_fast_pem(bigip_pem_profile_spm
 }
 /** fast-vs-name. */
 static inline bigip_got bigip_pem_profile_spm_get_fast_vs_name(bigip_pem_profile_spm object,
-                                                               const char **value,
+                                                               bigip_ltm_virtual *target,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "fast-vs-name", value, error);
+    return bigip_model_link(object.object, "fast-vs-name", &target->object, error);
+}
+/** The full path that `fast-vs-name` gives. */
+static inline bigip_got bigip_pem_profile_spm_get_fast_vs_name_name(bigip_pem_profile_spm object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "fast-vs-name", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_pem_profile_spm_get_tm_partition(bigip_pem_profile_spm object,

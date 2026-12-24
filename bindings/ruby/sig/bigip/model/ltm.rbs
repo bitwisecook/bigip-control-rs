@@ -1072,7 +1072,7 @@ module BigIP
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # progress-status. Default: <tt>none</tt>.
-        def progress_status: () -> String?
+        def progress_status: () -> (:none | :success | :failure | String)?
       end
 
       # The state of each link of a <tt>ltm/classification/signature-definition</tt>.
@@ -3702,7 +3702,7 @@ module BigIP
         def per_peer_stats?: () -> bool
 
         # route.
-        def route: () -> String?
+        def route: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::MessageRoutingMqttRoute]
 
         # traffic-group.
         def traffic_group: () -> (::BigIP::Model::Cm::TrafficGroup)?
@@ -3716,6 +3716,7 @@ module BigIP
       class MessageRoutingMqttProfileRouterLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::MessageRoutingMqttProfileRouter]
+        def route: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::MessageRoutingMqttRoute]]
         def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
       end
 
@@ -9412,7 +9413,7 @@ module BigIP
         def description: () -> String?
 
         # Load balancing method. Default: <tt>round-robin</tt>.
-        def load_balancing_mode: () -> (:dynamic_ratio_member | :dynamic_ratio_node | :fastest_app_response | :fastest_node | :least_connections_members | :least_connections_node | :least_sessions | :observed_member | :observed_node | :predictive_member | :predictive_node | :ratio_least_connections_member | :ratio_least_connections_node | :ratio_member | :ratio_node | :ratio_session | :round_robin | :weighted_least_connections_member | :weighted_least_connections_node | String)?
+        def load_balancing_mode: () -> (:dynamic_ratio_member | :dynamic_ratio_node | :fastest_app_response | :fastest_node | :least_connections_member | :least_connections_node | :least_sessions | :observed_member | :observed_node | :predictive_member | :predictive_node | :ratio_least_connections_member | :ratio_least_connections_node | :ratio_member | :ratio_node | :ratio_session | :round_robin | :weighted_least_connections_member | :weighted_least_connections_node | String)?
 
         # Priority group activation. Default: <tt>0</tt>.
         def min_active_members: () -> Integer?
@@ -9515,7 +9516,7 @@ module BigIP
         def clear_description: () -> self
 
         # Load balancing method. Default: <tt>round-robin</tt>.
-        def load_balancing_mode=: ((:dynamic_ratio_member | :dynamic_ratio_node | :fastest_app_response | :fastest_node | :least_connections_members | :least_connections_node | :least_sessions | :observed_member | :observed_node | :predictive_member | :predictive_node | :ratio_least_connections_member | :ratio_least_connections_node | :ratio_member | :ratio_node | :ratio_session | :round_robin | :weighted_least_connections_member | :weighted_least_connections_node | String | ::BigIP::Model::later) value) -> void
+        def load_balancing_mode=: ((:dynamic_ratio_member | :dynamic_ratio_node | :fastest_app_response | :fastest_node | :least_connections_member | :least_connections_node | :least_sessions | :observed_member | :observed_node | :predictive_member | :predictive_node | :ratio_least_connections_member | :ratio_least_connections_node | :ratio_member | :ratio_node | :ratio_session | :round_robin | :weighted_least_connections_member | :weighted_least_connections_node | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>load-balancing-mode</tt> its default.
         def clear_load_balancing_mode: () -> self
 
@@ -11610,7 +11611,7 @@ module BigIP
         def ip_ttl_v6: () -> Integer?
 
         # keep-alive-interval. Default: <tt>0</tt>.
-        def keep_alive_interval: () -> String?
+        def keep_alive_interval: () -> (Integer | :disabled | String)?
 
         # late-binding. Default: <tt>disabled</tt>.
         def late_binding: () -> bool?
@@ -11709,7 +11710,7 @@ module BigIP
         def tcp_close_timeout: () -> (Integer | :immediate | :indefinite | String)?
 
         # tcp-generate-isn.
-        def tcp_generate_isn: () -> String?
+        def tcp_generate_isn: () -> (:enabled | :disabled | String)?
 
         # tcp-handshake-timeout. Default: <tt>5</tt>.
         def tcp_handshake_timeout: () -> (Integer | :immediate | :indefinite | String)?
@@ -11850,7 +11851,7 @@ module BigIP
         def clear_ip_ttl_v6: () -> self
 
         # keep-alive-interval. Default: <tt>0</tt>.
-        def keep_alive_interval=: ((String | ::BigIP::Model::later) value) -> void
+        def keep_alive_interval=: ((Integer | :disabled | ::BigIP::Model::later) value) -> void
         # Gives <tt>keep-alive-interval</tt> its default.
         def clear_keep_alive_interval: () -> self
 
@@ -11990,7 +11991,7 @@ module BigIP
         def clear_tcp_close_timeout: () -> self
 
         # tcp-generate-isn.
-        def tcp_generate_isn=: ((String | ::BigIP::Model::later) value) -> void
+        def tcp_generate_isn=: ((:enabled | :disabled | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>tcp-generate-isn</tt> its default.
         def clear_tcp_generate_isn: () -> self
 
@@ -15682,7 +15683,7 @@ module BigIP
         def chunk_size: () -> Integer?
 
         # chunking. Default: <tt>disabled</tt>.
-        def chunking: () -> String?
+        def chunking: () -> (:enabled | :disabled | String)?
 
         # defaults-from.
         def defaults_from: () -> (::BigIP::Model::Ltm::ProfileStream)?
@@ -15730,7 +15731,7 @@ module BigIP
         def clear_chunk_size: () -> self
 
         # chunking. Default: <tt>disabled</tt>.
-        def chunking=: ((String | ::BigIP::Model::later) value) -> void
+        def chunking=: ((:enabled | :disabled | String | ::BigIP::Model::later) value) -> void
         # Gives <tt>chunking</tt> its default.
         def clear_chunking: () -> self
 

@@ -133,7 +133,17 @@ impl<'v> AfmSweeperReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -309,7 +319,17 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -355,7 +375,17 @@ impl<'v> ApmApiProtectionScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 
@@ -516,7 +546,17 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -694,7 +734,17 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -818,7 +868,17 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -939,7 +999,17 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -1117,7 +1187,17 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -1241,7 +1321,17 @@ impl<'v> ApplicationSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -1417,7 +1507,17 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -1541,7 +1641,17 @@ impl<'v> AsmBypassReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -1717,7 +1827,17 @@ impl<'v> AsmBypassScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -1841,7 +1961,17 @@ impl<'v> AsmCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -2017,7 +2147,17 @@ impl<'v> AsmCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -2141,7 +2281,17 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -2262,7 +2412,17 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -2383,7 +2543,17 @@ impl<'v> AsmMemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -2559,7 +2729,17 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -2683,7 +2863,17 @@ impl<'v> AsmPolicyChangesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -2804,7 +2994,17 @@ impl<'v> AsmViolationReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -2847,7 +3047,17 @@ impl<'v> AsmViolationScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 
@@ -3021,7 +3231,17 @@ impl<'v> BotDefenseEventReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3149,7 +3369,17 @@ impl<'v> CpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3325,7 +3555,17 @@ impl<'v> CpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -3360,7 +3600,17 @@ impl<'v> DeviceTrafficScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 
@@ -3534,7 +3784,17 @@ impl<'v> DiskInfoReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3710,7 +3970,17 @@ impl<'v> DiskInfoScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -3834,7 +4104,17 @@ impl<'v> DnsCacheResolverReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3955,7 +4235,17 @@ impl<'v> DnsDosReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -4076,7 +4366,17 @@ impl<'v> DnsProfileReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -4197,7 +4497,17 @@ impl<'v> DnsProtocolReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -4222,7 +4532,17 @@ impl<'v> DnsProtocolScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 
@@ -4403,7 +4723,17 @@ impl<'v> DnsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -4579,7 +4909,17 @@ impl<'v> DnsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -4703,7 +5043,17 @@ impl<'v> DosL3Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -4879,7 +5229,17 @@ impl<'v> DosL3ScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -5003,7 +5363,17 @@ impl<'v> DosL7Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -5124,7 +5494,17 @@ impl<'v> DosVisAttacksReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -5245,7 +5625,17 @@ impl<'v> DosVisCommonReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -5366,7 +5756,17 @@ impl<'v> DosVisVipsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -5398,7 +5798,17 @@ impl<'v> FwNatScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 
@@ -5735,7 +6145,17 @@ impl<'v> GtmWideipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -5987,7 +6407,17 @@ impl<'v> HttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -6163,7 +6593,17 @@ impl<'v> HttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -6287,7 +6727,17 @@ impl<'v> IpIntelligenceReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -6463,7 +6913,17 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -6587,7 +7047,17 @@ impl<'v> IpLayerReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -6763,7 +7233,17 @@ impl<'v> IpLayerScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -6887,7 +7367,17 @@ impl<'v> LsnPoolReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -7063,7 +7553,17 @@ impl<'v> LsnPoolScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -7194,7 +7694,17 @@ impl<'v> MemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -7370,7 +7880,17 @@ impl<'v> MemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -7494,7 +8014,17 @@ impl<'v> NetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -7670,7 +8200,17 @@ impl<'v> NetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -7843,7 +8383,17 @@ impl<'v> PemReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -8019,7 +8569,17 @@ impl<'v> PemScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -8143,7 +8703,17 @@ impl<'v> PoolTrafficReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -8319,7 +8889,17 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -8608,7 +9188,17 @@ impl<'v> ProcCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -8784,7 +9374,17 @@ impl<'v> ProcCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -8915,7 +9515,17 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -9091,7 +9701,17 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -9215,7 +9835,17 @@ impl<'v> ProtocolSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -9391,7 +10021,17 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -9515,7 +10155,17 @@ impl<'v> Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -9636,7 +10286,17 @@ impl<'v> SipDosReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -9812,7 +10472,17 @@ impl<'v> SipDosScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -9936,7 +10606,17 @@ impl<'v> SipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -10112,7 +10792,17 @@ impl<'v> SipScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -10147,7 +10837,17 @@ impl<'v> SslOrchestratorServiceVirtualScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 
@@ -10323,7 +11023,17 @@ impl<'v> SslOrchestratorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -10499,7 +11209,17 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -10623,7 +11343,17 @@ impl<'v> SwgBlockedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -10799,7 +11529,17 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -10923,7 +11663,17 @@ impl<'v> SwgReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -11099,7 +11849,17 @@ impl<'v> SwgScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -11223,7 +11983,17 @@ impl<'v> SystemMonitorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -11344,7 +12114,17 @@ impl<'v> TcpAnalyticsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -11520,7 +12300,17 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -11644,7 +12434,17 @@ impl<'v> TcpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -11820,7 +12620,17 @@ impl<'v> TcpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -11944,7 +12754,17 @@ impl<'v> TmmDnsZoneReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -12065,7 +12885,17 @@ impl<'v> TrafficClassificationReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -12243,7 +13073,17 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -12367,7 +13207,17 @@ impl<'v> UdpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -12543,7 +13393,17 @@ impl<'v> UdpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -12702,7 +13562,17 @@ impl<'v> VcmpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -12878,7 +13748,17 @@ impl<'v> VcmpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }
@@ -13002,7 +13882,17 @@ impl<'v> VirtualReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -13178,7 +14068,17 @@ impl<'v> VirtualScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 }

@@ -409,6 +409,17 @@ public final class OauthOauthClientApp extends TypedObject implements Named<Oaut
     }
 
     /**
+     * generate-jwt-refresh-token.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> generateJwtRefreshToken() {
+        return readFlag("generate-jwt-refresh-token");
+    }
+
+    /**
      * id-token-claims.
      *
      * @return each part by its name, in order

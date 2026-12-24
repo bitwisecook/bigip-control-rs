@@ -1208,7 +1208,16 @@ impl<'v> AaaHttpConnectorRequest<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn transport(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn transport(&self) -> Result<Option<AaaHttpConnectorTransport<'v>>, Error> {
+        self.0.link("transport")
+    }
+
+    /// The full path of the target of [`transport`](Self::transport), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn transport_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("transport")
     }
 
@@ -1259,7 +1268,17 @@ impl<'v> AaaHttpConnectorTransport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn dns_resolver(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-net")]
+    pub fn dns_resolver(&self) -> Result<Option<super::net::DnsResolver<'v>>, Error> {
+        self.0.link("dns-resolver")
+    }
+
+    /// The full path of the target of [`dns_resolver`](Self::dns_resolver), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn dns_resolver_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dns-resolver")
     }
 
@@ -1275,7 +1294,17 @@ impl<'v> AaaHttpConnectorTransport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ssl_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn ssl_profile(&self) -> Result<Option<super::ltm::ProfileServerSsl<'v>>, Error> {
+        self.0.link("ssl-profile")
+    }
+
+    /// The full path of the target of [`ssl_profile`](Self::ssl_profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ssl_profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ssl-profile")
     }
 
@@ -2121,8 +2150,8 @@ impl<'v> AaaOauthProvider<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn ignore_expired_cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("ignore-expired-cert")
+    pub fn ignore_expired_cert(&self) -> Result<Option<AaaOauthProviderIgnoreExpiredCert>, Error> {
+        self.0.word("ignore-expired-cert")
     }
 
     /// introspect. Default: `undefined`.
@@ -2212,8 +2241,8 @@ impl<'v> AaaOauthProvider<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn use_auto_jwt_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("use-auto-jwt-config")
+    pub fn use_auto_jwt_config(&self) -> Result<Option<AaaOauthProviderUseAutoJwtConfig>, Error> {
+        self.0.word("use-auto-jwt-config")
     }
 
     /// userinfo-request-uri.
@@ -2237,6 +2266,22 @@ words! {
         AzureAdB2c = "azure-ad-b2c",
         MsIdentityPlatform2 = "ms-identity-platform2",
         Okta = "okta",
+    }
+}
+
+words! {
+    /// The words of `ignore-expired-cert` of `apm/aaa/oauth-provider`.
+    AaaOauthProviderIgnoreExpiredCert {
+        True = "true",
+        False = "false",
+    }
+}
+
+words! {
+    /// The words of `use-auto-jwt-config` of `apm/aaa/oauth-provider`.
+    AaaOauthProviderUseAutoJwtConfig {
+        True = "true",
+        False = "false",
     }
 }
 
@@ -3244,7 +3289,7 @@ words! {
         Administrative = "administrative",
         NasPrompt = "nas-prompt",
         AuthenticateOnly = "authenticate-only",
-        CallbackNasPromit = "callback-nas-promit",
+        CallbackNasPrompt = "callback-nas-prompt",
         CallCheck = "call-check",
         CallbackAdministrative = "callback-administrative",
     }
@@ -5682,7 +5727,17 @@ impl<'v> EpsecEpsecPackage<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
 
@@ -6414,6 +6469,14 @@ impl<'v> OauthJwkConfig<'v> {
         self.0.text("public-exponent")
     }
 
+    /// use-client-secret.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_client_secret(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("use-client-secret")
+    }
+
     /// x-coordinate.
     ///
     /// # Errors
@@ -6481,8 +6544,10 @@ impl<'v> OauthJwtConfig<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn allowed_signing_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("allowed-signing-algorithms")
+    pub fn allowed_signing_algorithms(
+        &self,
+    ) -> Result<Option<Vec<OauthJwtConfigAllowedSigningAlgorithms>>, Error> {
+        self.0.words("allowed-signing-algorithms")
     }
 
     /// app-service.
@@ -6515,8 +6580,8 @@ impl<'v> OauthJwtConfig<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn auto_generated(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("auto-generated")
+    pub fn auto_generated(&self) -> Result<Option<OauthJwtConfigAutoGenerated>, Error> {
+        self.0.word("auto-generated")
     }
 
     /// blocked-keys.
@@ -6529,8 +6594,10 @@ impl<'v> OauthJwtConfig<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn blocked_signing_algorithms(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("blocked-signing-algorithms")
+    pub fn blocked_signing_algorithms(
+        &self,
+    ) -> Result<Option<Vec<OauthJwtConfigBlockedSigningAlgorithms>>, Error> {
+        self.0.words("blocked-signing-algorithms")
     }
 
     /// issuer.
@@ -6561,8 +6628,54 @@ impl<'v> OauthJwtConfig<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn use_jwt_provider_list_settings(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("use-jwt-provider-list-settings")
+    pub fn use_jwt_provider_list_settings(
+        &self,
+    ) -> Result<Option<OauthJwtConfigUseJwtProviderListSettings>, Error> {
+        self.0.word("use-jwt-provider-list-settings")
+    }
+}
+
+words! {
+    /// The words of `allowed-signing-algorithms` of `apm/oauth/jwt-config`.
+    OauthJwtConfigAllowedSigningAlgorithms {
+        Hs256 = "HS256",
+        Hs384 = "HS384",
+        Hs512 = "HS512",
+        Rs256 = "RS256",
+        Rs384 = "RS384",
+        Rs512 = "RS512",
+        Es256 = "ES256",
+        Es384 = "ES384",
+    }
+}
+
+words! {
+    /// The words of `auto-generated` of `apm/oauth/jwt-config`.
+    OauthJwtConfigAutoGenerated {
+        True = "true",
+        False = "false",
+    }
+}
+
+words! {
+    /// The words of `blocked-signing-algorithms` of `apm/oauth/jwt-config`.
+    OauthJwtConfigBlockedSigningAlgorithms {
+        Hs256 = "HS256",
+        Hs384 = "HS384",
+        Hs512 = "HS512",
+        Rs256 = "RS256",
+        Rs384 = "RS384",
+        Rs512 = "RS512",
+        Es256 = "ES256",
+        Es384 = "ES384",
+    }
+}
+
+words! {
+    /// The words of `use-jwt-provider-list-settings` of `apm/oauth/jwt-config`.
+    OauthJwtConfigUseJwtProviderListSettings {
+        True = "true",
+        False = "false",
     }
 }
 
@@ -6970,6 +7083,14 @@ impl<'v> OauthOauthClientApp<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn audience(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("audience")
+    }
+
+    /// generate-jwt-refresh-token.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn generate_jwt_refresh_token(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("generate-jwt-refresh-token")
     }
 
     /// id-token-claims.
@@ -7383,8 +7504,8 @@ impl<'v> OauthTokenDetails<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn grant_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("grant-type")
+    pub fn grant_type(&self) -> Result<Option<OauthTokenDetailsGrantType>, Error> {
+        self.0.word("grant-type")
     }
 
     /// offset. Default: `0`. The device sets it.
@@ -7433,6 +7554,15 @@ impl<'v> OauthTokenDetails<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn user_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("user-id")
+    }
+}
+
+words! {
+    /// The words of `grant-type` of `apm/oauth/token-details`.
+    OauthTokenDetailsGrantType {
+        Ropc = "ropc",
+        Implicit = "implicit",
+        AuthCode = "auth-code",
     }
 }
 
@@ -9038,8 +9168,8 @@ impl<'v> PolicyAgentAaaOcsp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn certificate_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("certificate-type")
+    pub fn certificate_type(&self) -> Result<Option<PolicyAgentAaaOcspCertificateType>, Error> {
+        self.0.word("certificate-type")
     }
 
     /// ocsp-responder.
@@ -9075,6 +9205,14 @@ impl<'v> PolicyAgentAaaOcsp<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+}
+
+words! {
+    /// The words of `certificate-type` of `apm/policy/agent/aaa-ocsp`.
+    PolicyAgentAaaOcspCertificateType {
+        User = "user",
+        Machine = "machine",
     }
 }
 
@@ -17398,6 +17536,14 @@ impl<'v> ProfileOauth<'v> {
         self.0.integer("dynamic-client-secret-expires-in")
     }
 
+    /// generate-jwt-refresh-token.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn generate_jwt_refresh_token(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("generate-jwt-refresh-token")
+    }
+
     /// iat-client-apps.
     #[must_use]
     pub fn iat_client_apps(&self) -> BTreeMap<&'v str, ProfileOauthIatClientApp<'v>> {
@@ -17501,12 +17647,28 @@ impl<'v> ProfileOauth<'v> {
         self.0.integer("jwt-refresh-token-lifetime")
     }
 
+    /// jwt-token.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn jwt_token(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("jwt-token")
+    }
+
     /// jwt-type.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn jwt_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("jwt-type")
+    }
+
+    /// opaque-token.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn opaque_token(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("opaque-token")
     }
 
     /// openid-cfg-url.
@@ -17866,8 +18028,8 @@ impl<'v> ProfileRemoteDesktop<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn location_specific(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("location-specific")
+    pub fn location_specific(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("location-specific")
     }
 
     /// tm-partition.
@@ -18792,8 +18954,8 @@ impl<'v> ResourceClientTrafficClassifier<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn location_specific(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("location-specific")
+    pub fn location_specific(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("location-specific")
     }
 
     /// tm-partition.
@@ -22168,8 +22330,8 @@ impl<'v> SsoBasic<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn location_specific(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("location-specific")
+    pub fn location_specific(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("location-specific")
     }
 
     /// method. Default: `none`.

@@ -429,6 +429,35 @@ bigip_ltm_classification_ce_flow_bundling_from(const char *text) {
         text, bigip_ltm_classification_ce_flow_bundling_words, 2);
 }
 
+/** The words of `progress-status` of `ltm/classification/signature-definition`. */
+typedef enum bigip_ltm_classification_signature_definition_progress_status {
+    BIGIP_LTM_CLASSIFICATION_SIGNATURE_DEFINITION_PROGRESS_STATUS_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_CLASSIFICATION_SIGNATURE_DEFINITION_PROGRESS_STATUS_NONE,    /**< `none` */
+    BIGIP_LTM_CLASSIFICATION_SIGNATURE_DEFINITION_PROGRESS_STATUS_SUCCESS, /**< `success` */
+    BIGIP_LTM_CLASSIFICATION_SIGNATURE_DEFINITION_PROGRESS_STATUS_FAILURE, /**< `failure` */
+} bigip_ltm_classification_signature_definition_progress_status;
+
+static const char *const bigip_ltm_classification_signature_definition_progress_status_words[] = {
+    "none", "success", "failure"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_CLASSIFICATION_SIGNATURE_DEFINITION_PROGRESS_STATUS_UNRECOGNISED. */
+static inline const char *bigip_ltm_classification_signature_definition_progress_status_text(
+    bigip_ltm_classification_signature_definition_progress_status value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_classification_signature_definition_progress_status_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_CLASSIFICATION_SIGNATURE_DEFINITION_PROGRESS_STATUS_UNRECOGNISED. */
+static inline bigip_ltm_classification_signature_definition_progress_status
+bigip_ltm_classification_signature_definition_progress_status_from(const char *text) {
+    return (bigip_ltm_classification_signature_definition_progress_status)bigip_model_word(
+        text, bigip_ltm_classification_signature_definition_progress_status_words, 3);
+}
+
 /** The words of `auto-update-interval` of `ltm/classification/signature-update-schedule`. */
 typedef enum bigip_ltm_classification_signature_update_schedule_auto_update_interval {
     BIGIP_LTM_CLASSIFICATION_SIGNATURE_UPDATE_SCHEDULE_AUTO_UPDATE_INTERVAL_UNRECOGNISED =
@@ -2529,18 +2558,17 @@ bigip_ltm_persistence_universal_method_from(const char *text) {
 typedef enum bigip_ltm_pool_load_balancing_mode {
     BIGIP_LTM_POOL_LOAD_BALANCING_MODE_UNRECOGNISED =
         0, /**< A word that this version does not know. */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_DYNAMIC_RATIO_MEMBER,      /**< `dynamic-ratio-member` */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_DYNAMIC_RATIO_NODE,        /**< `dynamic-ratio-node` */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_FASTEST_APP_RESPONSE,      /**< `fastest-app-response` */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_FASTEST_NODE,              /**< `fastest-node` */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_LEAST_CONNECTIONS_MEMBERS, /**< `least-connections-members`
-                                                                   */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_LEAST_CONNECTIONS_NODE,    /**< `least-connections-node` */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_LEAST_SESSIONS,            /**< `least-sessions` */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_OBSERVED_MEMBER,           /**< `observed-member` */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_OBSERVED_NODE,             /**< `observed-node` */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_PREDICTIVE_MEMBER,         /**< `predictive-member` */
-    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_PREDICTIVE_NODE,           /**< `predictive-node` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_DYNAMIC_RATIO_MEMBER,     /**< `dynamic-ratio-member` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_DYNAMIC_RATIO_NODE,       /**< `dynamic-ratio-node` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_FASTEST_APP_RESPONSE,     /**< `fastest-app-response` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_FASTEST_NODE,             /**< `fastest-node` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_LEAST_CONNECTIONS_MEMBER, /**< `least-connections-member` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_LEAST_CONNECTIONS_NODE,   /**< `least-connections-node` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_LEAST_SESSIONS,           /**< `least-sessions` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_OBSERVED_MEMBER,          /**< `observed-member` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_OBSERVED_NODE,            /**< `observed-node` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_PREDICTIVE_MEMBER,        /**< `predictive-member` */
+    BIGIP_LTM_POOL_LOAD_BALANCING_MODE_PREDICTIVE_NODE,          /**< `predictive-node` */
     BIGIP_LTM_POOL_LOAD_BALANCING_MODE_RATIO_LEAST_CONNECTIONS_MEMBER,    /**<
                                                                              `ratio-least-connections-member`
                                                                            */
@@ -2564,7 +2592,7 @@ static const char *const bigip_ltm_pool_load_balancing_mode_words[] = {
     "dynamic-ratio-node",
     "fastest-app-response",
     "fastest-node",
-    "least-connections-members",
+    "least-connections-member",
     "least-connections-node",
     "least-sessions",
     "observed-member",
@@ -3866,6 +3894,32 @@ bigip_ltm_profile_fastl4_pva_offload_state_from(const char *text) {
         text, bigip_ltm_profile_fastl4_pva_offload_state_words, 2);
 }
 
+/** The words of `tcp-generate-isn` of `ltm/profile/fastl4`. */
+typedef enum bigip_ltm_profile_fastl4_tcp_generate_isn {
+    BIGIP_LTM_PROFILE_FASTL4_TCP_GENERATE_ISN_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_FASTL4_TCP_GENERATE_ISN_ENABLED,  /**< `enabled` */
+    BIGIP_LTM_PROFILE_FASTL4_TCP_GENERATE_ISN_DISABLED, /**< `disabled` */
+} bigip_ltm_profile_fastl4_tcp_generate_isn;
+
+static const char *const bigip_ltm_profile_fastl4_tcp_generate_isn_words[] = {"enabled",
+                                                                              "disabled"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_FASTL4_TCP_GENERATE_ISN_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_profile_fastl4_tcp_generate_isn_text(bigip_ltm_profile_fastl4_tcp_generate_isn value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_fastl4_tcp_generate_isn_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_FASTL4_TCP_GENERATE_ISN_UNRECOGNISED. */
+static inline bigip_ltm_profile_fastl4_tcp_generate_isn
+bigip_ltm_profile_fastl4_tcp_generate_isn_from(const char *text) {
+    return (bigip_ltm_profile_fastl4_tcp_generate_isn)bigip_model_word(
+        text, bigip_ltm_profile_fastl4_tcp_generate_isn_words, 2);
+}
+
 /** The words of `tcp-timestamp-mode` of `ltm/profile/fastl4`. */
 typedef enum bigip_ltm_profile_fastl4_tcp_timestamp_mode {
     BIGIP_LTM_PROFILE_FASTL4_TCP_TIMESTAMP_MODE_UNRECOGNISED =
@@ -5080,6 +5134,31 @@ static inline bigip_ltm_profile_socks_protocol_versions
 bigip_ltm_profile_socks_protocol_versions_from(const char *text) {
     return (bigip_ltm_profile_socks_protocol_versions)bigip_model_word(
         text, bigip_ltm_profile_socks_protocol_versions_words, 3);
+}
+
+/** The words of `chunking` of `ltm/profile/stream`. */
+typedef enum bigip_ltm_profile_stream_chunking {
+    BIGIP_LTM_PROFILE_STREAM_CHUNKING_UNRECOGNISED =
+        0,                                      /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_STREAM_CHUNKING_ENABLED,  /**< `enabled` */
+    BIGIP_LTM_PROFILE_STREAM_CHUNKING_DISABLED, /**< `disabled` */
+} bigip_ltm_profile_stream_chunking;
+
+static const char *const bigip_ltm_profile_stream_chunking_words[] = {"enabled", "disabled"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_STREAM_CHUNKING_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_profile_stream_chunking_text(bigip_ltm_profile_stream_chunking value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_stream_chunking_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_STREAM_CHUNKING_UNRECOGNISED. */
+static inline bigip_ltm_profile_stream_chunking
+bigip_ltm_profile_stream_chunking_from(const char *text) {
+    return (bigip_ltm_profile_stream_chunking)bigip_model_word(
+        text, bigip_ltm_profile_stream_chunking_words, 2);
 }
 
 /** The changes to one `ltm/profile/stream` in a transaction. */
@@ -8220,10 +8299,21 @@ static inline bigip_got bigip_ltm_classification_signature_definition_get_tm_par
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
-/** progress-status. Default: `none`. */
-static inline bigip_got bigip_ltm_classification_signature_definition_get_progress_status(
+/** The word of `progress-status`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_classification_signature_definition_get_progress_status_text(
     bigip_ltm_classification_signature_definition object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "progress-status", value, error);
+}
+/** progress-status. Default: `none`. */
+static inline bigip_got bigip_ltm_classification_signature_definition_get_progress_status(
+    bigip_ltm_classification_signature_definition object,
+    bigip_ltm_classification_signature_definition_progress_status *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_classification_signature_definition_get_progress_status_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_classification_signature_definition_progress_status_from(text);
+    return got;
 }
 
 // ltm/classification/signature-update-schedule
@@ -14164,10 +14254,19 @@ static inline bigip_got bigip_ltm_message_routing_mqtt_profile_router_get_per_pe
     bigip_ltm_message_routing_mqtt_profile_router object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "per-peer-stats", value, error);
 }
-/** route. */
+/** route. It gives the links, with the name of each target. bigip_links_count() counts them. */
 static inline bigip_got bigip_ltm_message_routing_mqtt_profile_router_get_route(
-    bigip_ltm_message_routing_mqtt_profile_router object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "route", value, error);
+    bigip_ltm_message_routing_mqtt_profile_router object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "route", NULL, value, error);
+}
+/** The next target of `route`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_message_routing_mqtt_profile_router_next_route(
+    bigip_ltm_message_routing_mqtt_profile_router object, size_t *cursor,
+    bigip_ltm_message_routing_mqtt_route *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "route", NULL, NULL, cursor, &target->object,
+                                 error);
 }
 /** traffic-group. */
 static inline bigip_got bigip_ltm_message_routing_mqtt_profile_router_get_traffic_group(
@@ -30638,8 +30737,8 @@ static inline bigip_got bigip_ltm_profile_fastl4_get_ip_ttl_v6(bigip_ltm_profile
 /** keep-alive-interval. Default: `0`. */
 static inline bigip_got
 bigip_ltm_profile_fastl4_get_keep_alive_interval(bigip_ltm_profile_fastl4 object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "keep-alive-interval", value, error);
+                                                 bigip_number_or_word *value, bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "keep-alive-interval", value, error);
 }
 /** late-binding. Default: `disabled`. */
 static inline bigip_got bigip_ltm_profile_fastl4_get_late_binding(bigip_ltm_profile_fastl4 object,
@@ -30829,11 +30928,22 @@ bigip_ltm_profile_fastl4_get_tcp_close_timeout(bigip_ltm_profile_fastl4 object,
                                                bigip_number_or_word *value, bigip_error **error) {
     return bigip_model_integer_or_word(object.object, "tcp-close-timeout", value, error);
 }
+/** The word of `tcp-generate-isn`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_profile_fastl4_get_tcp_generate_isn_text(bigip_ltm_profile_fastl4 object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tcp-generate-isn", value, error);
+}
 /** tcp-generate-isn. */
 static inline bigip_got
-bigip_ltm_profile_fastl4_get_tcp_generate_isn(bigip_ltm_profile_fastl4 object, const char **value,
+bigip_ltm_profile_fastl4_get_tcp_generate_isn(bigip_ltm_profile_fastl4 object,
+                                              bigip_ltm_profile_fastl4_tcp_generate_isn *value,
                                               bigip_error **error) {
-    return bigip_model_text(object.object, "tcp-generate-isn", value, error);
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_fastl4_get_tcp_generate_isn_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_fastl4_tcp_generate_isn_from(text);
+    return got;
 }
 /** tcp-handshake-timeout. Default: `5`. */
 static inline bigip_got bigip_ltm_profile_fastl4_get_tcp_handshake_timeout(
@@ -31246,9 +31356,15 @@ bigip_ltm_profile_fastl4_clear_ip_ttl_v6(bigip_ltm_profile_fastl4_edit edit, big
 }
 /** Sets `keep-alive-interval`. */
 static inline bigip_result
-bigip_ltm_profile_fastl4_set_keep_alive_interval(bigip_ltm_profile_fastl4_edit edit,
-                                                 const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "keep-alive-interval", value, error);
+bigip_ltm_profile_fastl4_set_keep_alive_interval(bigip_ltm_profile_fastl4_edit edit, int64_t value,
+                                                 bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "keep-alive-interval", value, error);
+}
+/** Sets `keep-alive-interval`. It takes a word in place of the number. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_keep_alive_interval_word(bigip_ltm_profile_fastl4_edit edit,
+                                                      const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "keep-alive-interval", word, error);
 }
 /** Gives `keep-alive-interval` back its default. */
 static inline bigip_result
@@ -31628,9 +31744,17 @@ bigip_ltm_profile_fastl4_clear_tcp_close_timeout(bigip_ltm_profile_fastl4_edit e
 }
 /** Sets `tcp-generate-isn`. */
 static inline bigip_result
-bigip_ltm_profile_fastl4_set_tcp_generate_isn(bigip_ltm_profile_fastl4_edit edit, const char *value,
+bigip_ltm_profile_fastl4_set_tcp_generate_isn(bigip_ltm_profile_fastl4_edit edit,
+                                              bigip_ltm_profile_fastl4_tcp_generate_isn value,
                                               bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "tcp-generate-isn", value, error);
+    return bigip_model_set_word(&edit.edit, "tcp-generate-isn",
+                                bigip_ltm_profile_fastl4_tcp_generate_isn_text(value), error);
+}
+/** Sets `tcp-generate-isn`. The word can be one that this version does not know. */
+static inline bigip_result
+bigip_ltm_profile_fastl4_set_tcp_generate_isn_text(bigip_ltm_profile_fastl4_edit edit,
+                                                   const char *word, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tcp-generate-isn", word, error);
 }
 /** Gives `tcp-generate-isn` back its default. */
 static inline bigip_result
@@ -39937,11 +40061,22 @@ static inline bigip_got bigip_ltm_profile_stream_get_chunk_size(bigip_ltm_profil
                                                                 bigip_error **error) {
     return bigip_model_integer(object.object, "chunk-size", value, error);
 }
-/** chunking. Default: `disabled`. */
-static inline bigip_got bigip_ltm_profile_stream_get_chunking(bigip_ltm_profile_stream object,
-                                                              const char **value,
-                                                              bigip_error **error) {
+/** The word of `chunking`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_stream_get_chunking_text(bigip_ltm_profile_stream object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
     return bigip_model_text(object.object, "chunking", value, error);
+}
+/** chunking. Default: `disabled`. */
+static inline bigip_got
+bigip_ltm_profile_stream_get_chunking(bigip_ltm_profile_stream object,
+                                      bigip_ltm_profile_stream_chunking *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_stream_get_chunking_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_stream_chunking_from(text);
+    return got;
 }
 /** defaults-from. */
 static inline bigip_got bigip_ltm_profile_stream_get_defaults_from(bigip_ltm_profile_stream object,
@@ -40029,10 +40164,18 @@ bigip_ltm_profile_stream_clear_chunk_size(bigip_ltm_profile_stream_edit edit, bi
     return bigip_model_clear(&edit.edit, "chunk-size", error);
 }
 /** Sets `chunking`. */
-static inline bigip_result bigip_ltm_profile_stream_set_chunking(bigip_ltm_profile_stream_edit edit,
-                                                                 const char *value,
-                                                                 bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "chunking", value, error);
+static inline bigip_result
+bigip_ltm_profile_stream_set_chunking(bigip_ltm_profile_stream_edit edit,
+                                      bigip_ltm_profile_stream_chunking value,
+                                      bigip_error **error) {
+    return bigip_model_set_word(&edit.edit, "chunking",
+                                bigip_ltm_profile_stream_chunking_text(value), error);
+}
+/** Sets `chunking`. The word can be one that this version does not know. */
+static inline bigip_result
+bigip_ltm_profile_stream_set_chunking_text(bigip_ltm_profile_stream_edit edit, const char *word,
+                                           bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "chunking", word, error);
 }
 /** Gives `chunking` back its default. */
 static inline bigip_result

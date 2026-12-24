@@ -40,12 +40,24 @@ public final class HttpclassAsm extends TypedObject implements Named<HttpclassAs
     /**
      * active-policy-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> activePolicyName() {
-        return readText("active-policy-name");
+    public Optional<Policy> activePolicyName() {
+        return activePolicyNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #activePolicyName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Policy>> activePolicyNameLink() {
+        return readLink("active-policy-name", Policy.class);
     }
 
     /**

@@ -534,8 +534,8 @@ impl<'v> AntiFraudProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn trigger_irule(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("trigger-irule")
+    pub fn trigger_irule(&self) -> Result<Option<AntiFraudProfileTriggerIrule>, Error> {
+        self.0.word("trigger-irule")
     }
 
     /// whitelist-custom-alerts.
@@ -604,6 +604,14 @@ impl<'v> AntiFraudProfile<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn local_syslog_publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("local-syslog-publisher")
+    }
+}
+
+words! {
+    /// The words of `trigger-irule` of `security/anti-fraud/profile`.
+    AntiFraudProfileTriggerIrule {
+        Enabled = "enabled",
+        Disabled = "disabled",
     }
 }
 
@@ -3971,7 +3979,16 @@ impl<'v> DosDosSignature<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn parent_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn parent_profile(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("parent-profile")
+    }
+
+    /// The full path of the target of [`parent_profile`](Self::parent_profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn parent_profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("parent-profile")
     }
 
@@ -4251,7 +4268,17 @@ impl<'v> DosL4bdosFileObject<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn context_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn context_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("context-name")
+    }
+
+    /// The full path of the target of [`context_name`](Self::context_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn context_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("context-name")
     }
 
@@ -5585,7 +5612,16 @@ impl<'v> FirewallPolicy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn copy_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn copy_from(&self) -> Result<Option<FirewallPolicy<'v>>, Error> {
+        self.0.link("copy-from")
+    }
+
+    /// The full path of the target of [`copy_from`](Self::copy_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn copy_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("copy-from")
     }
 
@@ -5645,8 +5681,8 @@ impl FirewallPolicyEdit<'_> {
     /// Sets `copy-from`.
     ///
     /// copy-from.
-    pub fn set_copy_from(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("copy-from", Value::Text(value.into()));
+    pub fn set_copy_from(&mut self, path: &str) -> &mut Self {
+        self.0.set("copy-from", link(path));
         self
     }
 
@@ -6585,8 +6621,8 @@ impl<'v> FirewallSchedule<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn days_of_week(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("days-of-week")
+    pub fn days_of_week(&self) -> Result<Option<Vec<FirewallScheduleDaysOfWeek>>, Error> {
+        self.0.words("days-of-week")
     }
 
     /// description.
@@ -6613,6 +6649,19 @@ impl<'v> FirewallSchedule<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+}
+
+words! {
+    /// The words of `days-of-week` of `security/firewall/schedule`.
+    FirewallScheduleDaysOfWeek {
+        Monday = "monday",
+        Tuesday = "tuesday",
+        Wednesday = "wednesday",
+        Thursday = "thursday",
+        Friday = "friday",
+        Saturday = "saturday",
+        Sunday = "sunday",
     }
 }
 
@@ -6881,7 +6930,19 @@ impl<'v> FlowspecRouteInjectorProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn security_log_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn security_log_profile(
+        &self,
+    ) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("security-log-profile")
+    }
+
+    /// The full path of the target of [`security_log_profile`](Self::security_log_profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn security_log_profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("security-log-profile")
     }
 }
@@ -8960,8 +9021,34 @@ read_kind! {
 read_kind! {
     /// security/protocol-inspection/auto-update/status.
     ///
-    /// Kind `security/protocol-inspection/auto-update/status`. Access: refer.
-    ProtocolInspectionAutoUpdateStatus, "security/protocol-inspection/auto-update/status", Refer
+    /// Kind `security/protocol-inspection/auto-update/status`. Access: read.
+    ProtocolInspectionAutoUpdateStatus, "security/protocol-inspection/auto-update/status", Read
+}
+
+impl<'v> ProtocolInspectionAutoUpdateStatus<'v> {
+    /// last-updated-time. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_updated_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("last-updated-time")
+    }
+
+    /// message. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("message")
+    }
+
+    /// progress-status. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn progress_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("progress-status")
+    }
 }
 
 read_kind! {
@@ -9101,24 +9188,30 @@ impl<'v> ProtocolInspectionProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn auto_add_new_inspections(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("auto-add-new-inspections")
+    pub fn auto_add_new_inspections(
+        &self,
+    ) -> Result<Option<ProtocolInspectionProfileAutoAddNewInspections>, Error> {
+        self.0.word("auto-add-new-inspections")
     }
 
     /// auto-publish-suggestion.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn auto_publish_suggestion(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("auto-publish-suggestion")
+    pub fn auto_publish_suggestion(
+        &self,
+    ) -> Result<Option<ProtocolInspectionProfileAutoPublishSuggestion>, Error> {
+        self.0.word("auto-publish-suggestion")
     }
 
     /// avr-stat-collect.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn avr_stat_collect(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("avr-stat-collect")
+    pub fn avr_stat_collect(
+        &self,
+    ) -> Result<Option<ProtocolInspectionProfileAvrStatCollect>, Error> {
+        self.0.word("avr-stat-collect")
     }
 
     /// common-config.
@@ -9150,8 +9243,10 @@ impl<'v> ProtocolInspectionProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn compliance_enable(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("compliance-enable")
+    pub fn compliance_enable(
+        &self,
+    ) -> Result<Option<ProtocolInspectionProfileComplianceEnable>, Error> {
+        self.0.word("compliance-enable")
     }
 
     /// defaults-from.
@@ -9191,8 +9286,10 @@ impl<'v> ProtocolInspectionProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn signature_enable(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("signature-enable")
+    pub fn signature_enable(
+        &self,
+    ) -> Result<Option<ProtocolInspectionProfileSignatureEnable>, Error> {
+        self.0.word("signature-enable")
     }
 
     /// staging-period.
@@ -9201,6 +9298,46 @@ impl<'v> ProtocolInspectionProfile<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn staging_period(&self) -> Result<Option<i64>, Error> {
         self.0.integer("staging-period")
+    }
+}
+
+words! {
+    /// The words of `auto-add-new-inspections` of `security/protocol-inspection/profile`.
+    ProtocolInspectionProfileAutoAddNewInspections {
+        True = "true",
+        False = "false",
+    }
+}
+
+words! {
+    /// The words of `auto-publish-suggestion` of `security/protocol-inspection/profile`.
+    ProtocolInspectionProfileAutoPublishSuggestion {
+        True = "true",
+        False = "false",
+    }
+}
+
+words! {
+    /// The words of `avr-stat-collect` of `security/protocol-inspection/profile`.
+    ProtocolInspectionProfileAvrStatCollect {
+        True = "true",
+        False = "false",
+    }
+}
+
+words! {
+    /// The words of `compliance-enable` of `security/protocol-inspection/profile`.
+    ProtocolInspectionProfileComplianceEnable {
+        True = "true",
+        False = "false",
+    }
+}
+
+words! {
+    /// The words of `signature-enable` of `security/protocol-inspection/profile`.
+    ProtocolInspectionProfileSignatureEnable {
+        True = "true",
+        False = "false",
     }
 }
 

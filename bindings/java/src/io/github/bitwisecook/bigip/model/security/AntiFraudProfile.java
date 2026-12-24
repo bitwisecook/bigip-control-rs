@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -375,8 +377,8 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> triggerIrule() {
-        return readText("trigger-irule");
+    public Optional<ValueOrText<TriggerIrule>> triggerIrule() {
+        return readOpenWord("trigger-irule", TriggerIrule.values());
     }
 
     /**
@@ -470,5 +472,25 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
         return readLink(
                 "local-syslog-publisher",
                 io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
+    }
+
+    /** The words of <code>trigger-irule</code>. */
+    public enum TriggerIrule implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        TriggerIrule(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

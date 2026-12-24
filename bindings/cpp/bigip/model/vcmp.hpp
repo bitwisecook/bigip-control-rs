@@ -156,7 +156,9 @@ class Guest : public ::bigip::model::Typed<Guest> {
     /** sym-unit-key. */
     ::std::optional<::std::string> sym_unit_key() const { return text_("sym-unit-key"); }
     /** traffic-profile. */
-    ::std::optional<::std::string> traffic_profile() const { return text_("traffic-profile"); }
+    ::bigip::model::Link<::bigip::model::vcmp::TrafficProfile> traffic_profile() const {
+        return link_<::bigip::model::vcmp::TrafficProfile>("traffic-profile");
+    }
     /** virtual-disk. */
     ::std::optional<::std::string> virtual_disk() const { return text_("virtual-disk"); }
     /** vlans. */

@@ -65,6 +65,9 @@ class PluginLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def from_workspace(self) -> Link[Workspace]:
+        """from-workspace."""
+    @property
     def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
         """log-publisher. Default: ``/Common/local-db-publisher``."""
     @property
@@ -99,7 +102,7 @@ class Plugin(Object):
     def enabled(self) -> bool | None:
         """enabled. Default: ``enabled``."""
     @property
-    def from_workspace(self) -> str | None:
+    def from_workspace(self) -> Workspace | None:
         """from-workspace."""
     @property
     def log_publisher(self) -> _sys.LogConfigPublisher | None:
@@ -209,6 +212,12 @@ class WorkspaceLinks(ObjectLinks):
     @property
     def ca_file(self) -> Link[_sys.FileSslCert]:
         """ca-file."""
+    @property
+    def from_plugin(self) -> Link[Plugin]:
+        """from-plugin."""
+    @property
+    def from_workspace(self) -> Link[Workspace]:
+        """from-workspace."""
 
 class Workspace(Object):
     """ilx/workspace.
@@ -247,13 +256,13 @@ class Workspace(Object):
     def from_archive(self) -> str | None:
         """from-archive."""
     @property
-    def from_plugin(self) -> str | None:
+    def from_plugin(self) -> Plugin | None:
         """from-plugin."""
     @property
     def from_uri(self) -> str | None:
         """from-uri."""
     @property
-    def from_workspace(self) -> str | None:
+    def from_workspace(self) -> Workspace | None:
         """from-workspace."""
     @property
     def node_version(self) -> str | None:

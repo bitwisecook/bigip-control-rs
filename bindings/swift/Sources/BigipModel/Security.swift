@@ -582,8 +582,8 @@ extension Security {
         }
 
         /// trigger-irule. Default: `disabled`.
-        public var triggerIrule: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("trigger-irule") }
+        public var triggerIrule: TriggerIrule? {
+            get throws(BigipErrors.BigipError) { try _word("trigger-irule") }
         }
 
         /// whitelist-custom-alerts.
@@ -624,6 +624,36 @@ extension Security {
         /// The link of `localSyslogPublisher`, with the name of its target. It does not follow the link.
         public var localSyslogPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
             get throws(BigipErrors.BigipError) { try _link("local-syslog-publisher") }
+        }
+
+        /// The words of `trigger-irule`.
+        public enum TriggerIrule: BigipModel.Word {
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4074,8 +4104,13 @@ extension Security {
         }
 
         /// parent-profile.
-        public var parentProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("parent-profile") }
+        public var parentProfile: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try parentProfileLink?.target }
+        }
+
+        /// The link of `parentProfile`, with the name of its target. It does not follow the link.
+        public var parentProfileLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("parent-profile") }
         }
 
         /// predicates.
@@ -4482,8 +4517,13 @@ extension Security {
         }
 
         /// context-name.
-        public var contextName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("context-name") }
+        public var contextName: BigipModel.Ltm.Virtual? {
+            get throws(BigipErrors.BigipError) { try contextNameLink?.target }
+        }
+
+        /// The link of `contextName`, with the name of its target. It does not follow the link.
+        public var contextNameLink: BigipModel.Link<BigipModel.Ltm.Virtual>? {
+            get throws(BigipErrors.BigipError) { try _link("context-name") }
         }
 
         /// source-path.
@@ -5760,8 +5800,13 @@ extension Security {
         }
 
         /// copy-from.
-        public var copyFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("copy-from") }
+        public var copyFrom: BigipModel.Security.FirewallPolicy? {
+            get throws(BigipErrors.BigipError) { try copyFromLink?.target }
+        }
+
+        /// The link of `copyFrom`, with the name of its target. It does not follow the link.
+        public var copyFromLink: BigipModel.Link<BigipModel.Security.FirewallPolicy>? {
+            get throws(BigipErrors.BigipError) { try _link("copy-from") }
         }
 
         /// description.
@@ -5799,9 +5844,9 @@ extension Security {
         }
 
         /// copy-from.
-        public var copyFrom: Swift.String? {
+        public var copyFrom: (any BigipModel.Named<BigipModel.Security.FirewallPolicy>)? {
             get { _get("copy-from") }
-            nonmutating set { _set("copy-from", newValue) }
+            nonmutating set { _set("copy-from", link: newValue) }
         }
 
         /// description.
@@ -6471,8 +6516,8 @@ extension Security {
         }
 
         /// days-of-week. Default: `127`.
-        public var daysOfWeek: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("days-of-week") }
+        public var daysOfWeek: [DaysOfWeek]? {
+            get throws(BigipErrors.BigipError) { try _words("days-of-week") }
         }
 
         /// description.
@@ -6488,6 +6533,56 @@ extension Security {
         /// The link of `tmPartition`, with the name of its target. It does not follow the link.
         public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
+        }
+
+        /// The words of `days-of-week`.
+        public enum DaysOfWeek: BigipModel.Word {
+            /// `monday`
+            case monday
+            /// `tuesday`
+            case tuesday
+            /// `wednesday`
+            case wednesday
+            /// `thursday`
+            case thursday
+            /// `friday`
+            case friday
+            /// `saturday`
+            case saturday
+            /// `sunday`
+            case sunday
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "monday": self = .monday
+                case "tuesday": self = .tuesday
+                case "wednesday": self = .wednesday
+                case "thursday": self = .thursday
+                case "friday": self = .friday
+                case "saturday": self = .saturday
+                case "sunday": self = .sunday
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .monday: "monday"
+                case .tuesday: "tuesday"
+                case .wednesday: "wednesday"
+                case .thursday: "thursday"
+                case .friday: "friday"
+                case .saturday: "saturday"
+                case .sunday: "sunday"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6712,8 +6807,13 @@ extension Security {
         }
 
         /// security-log-profile.
-        public var securityLogProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("security-log-profile") }
+        public var securityLogProfile: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try securityLogProfileLink?.target }
+        }
+
+        /// The link of `securityLogProfile`, with the name of its target. It does not follow the link.
+        public var securityLogProfileLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("security-log-profile") }
         }
     }
 
@@ -9001,17 +9101,32 @@ extension Security {
 
     /// security/protocol-inspection/auto-update/status.
     ///
-    /// Kind `security/protocol-inspection/auto-update/status`. Access: refer.
+    /// Kind `security/protocol-inspection/auto-update/status`. Access: read.
     public struct ProtocolInspectionAutoUpdateStatus: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "security/protocol-inspection/auto-update/status"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// last-updated-time. The device sets it.
+        public var lastUpdatedTime: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("last-updated-time") }
+        }
+
+        /// message. The device sets it.
+        public var message: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("message") }
+        }
+
+        /// progress-status. The device sets it.
+        public var progressStatus: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("progress-status") }
         }
     }
 
@@ -9210,18 +9325,18 @@ extension Security {
         }
 
         /// auto-add-new-inspections.
-        public var autoAddNewInspections: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("auto-add-new-inspections") }
+        public var autoAddNewInspections: AutoAddNewInspections? {
+            get throws(BigipErrors.BigipError) { try _word("auto-add-new-inspections") }
         }
 
         /// auto-publish-suggestion.
-        public var autoPublishSuggestion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("auto-publish-suggestion") }
+        public var autoPublishSuggestion: AutoPublishSuggestion? {
+            get throws(BigipErrors.BigipError) { try _word("auto-publish-suggestion") }
         }
 
         /// avr-stat-collect.
-        public var avrStatCollect: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("avr-stat-collect") }
+        public var avrStatCollect: AvrStatCollect? {
+            get throws(BigipErrors.BigipError) { try _word("avr-stat-collect") }
         }
 
         /// common-config.
@@ -9240,8 +9355,8 @@ extension Security {
         }
 
         /// compliance-enable.
-        public var complianceEnable: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("compliance-enable") }
+        public var complianceEnable: ComplianceEnable? {
+            get throws(BigipErrors.BigipError) { try _word("compliance-enable") }
         }
 
         /// defaults-from.
@@ -9265,13 +9380,163 @@ extension Security {
         }
 
         /// signature-enable.
-        public var signatureEnable: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("signature-enable") }
+        public var signatureEnable: SignatureEnable? {
+            get throws(BigipErrors.BigipError) { try _word("signature-enable") }
         }
 
         /// staging-period.
         public var stagingPeriod: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("staging-period") }
+        }
+
+        /// The words of `auto-add-new-inspections`.
+        public enum AutoAddNewInspections: BigipModel.Word {
+            /// `true`
+            case true_
+            /// `false`
+            case false_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "true": self = .true_
+                case "false": self = .false_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .true_: "true"
+                case .false_: "false"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `auto-publish-suggestion`.
+        public enum AutoPublishSuggestion: BigipModel.Word {
+            /// `true`
+            case true_
+            /// `false`
+            case false_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "true": self = .true_
+                case "false": self = .false_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .true_: "true"
+                case .false_: "false"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `avr-stat-collect`.
+        public enum AvrStatCollect: BigipModel.Word {
+            /// `true`
+            case true_
+            /// `false`
+            case false_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "true": self = .true_
+                case "false": self = .false_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .true_: "true"
+                case .false_: "false"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `compliance-enable`.
+        public enum ComplianceEnable: BigipModel.Word {
+            /// `true`
+            case true_
+            /// `false`
+            case false_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "true": self = .true_
+                case "false": self = .false_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .true_: "true"
+                case .false_: "false"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `signature-enable`.
+        public enum SignatureEnable: BigipModel.Word {
+            /// `true`
+            case true_
+            /// `false`
+            case false_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "true": self = .true_
+                case "false": self = .false_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .true_: "true"
+                case .false_: "false"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 

@@ -40,7 +40,7 @@ export const {
     ["defaultServer", "default-server", "link", { to: ["api-protection/server"] }],
     ["defaultsFrom", "defaults-from", "link", { to: ["api-protection/profile/apiprotection"] }],
     ["description", "description", "text"],
-    ["dnsMode", "dns-mode", "text"],
+    ["dnsMode", "dns-mode", "text", { words: ["ipv4-only", "ipv6-only", "ipv6-prefer"] }],
     ["dnsResolver", "dns-resolver", "link", { to: ["net/dns-resolver"] }],
     ["lastGeneratedPathId", "last-generated-path-id", "integer"],
     ["maxConcurrentSubsessions", "max-concurrent-subsessions", "integer"],

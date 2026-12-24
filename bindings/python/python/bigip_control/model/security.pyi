@@ -144,6 +144,12 @@ class AntiFraudEngineUpdate(Object):
     def readme(self) -> str | None:
         """readme."""
 
+class AntiFraudProfileTriggerIrule(Word):
+    """The words of ``AntiFraudProfile.trigger_irule``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
 class AntiFraudProfileLinks(ObjectLinks):
     """The state of each link of a ``security/anti-fraud/profile``."""
 
@@ -248,7 +254,7 @@ class AntiFraudProfile(Object):
     def suggested_username_header(self) -> str | None:
         """suggested-username-header. Default: ``Ajax-Username``."""
     @property
-    def trigger_irule(self) -> str | None:
+    def trigger_irule(self) -> AntiFraudProfileTriggerIrule | None:
         """trigger-irule. Default: ``disabled``."""
     @property
     def whitelist_custom_alerts(self) -> str | None:
@@ -2063,6 +2069,9 @@ class DosDosSignatureLinks(ObjectLinks):
     @property
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
+    @property
+    def parent_profile(self) -> Link[DosDeviceConfig | DosProfile]:
+        """parent-profile."""
 
 class DosDosSignature(Object):
     """security/dos/dos-signature.
@@ -2110,7 +2119,7 @@ class DosDosSignature(Object):
     def parent_context_type(self) -> str | None:
         """parent-context-type. Default: ``unspecified``."""
     @property
-    def parent_profile(self) -> str | None:
+    def parent_profile(self) -> DosDeviceConfig | DosProfile | None:
         """parent-profile."""
     @property
     def predicates(self) -> tuple[str, ...] | None:
@@ -2198,6 +2207,9 @@ class DosL4bdosFileObjectLinks(ObjectLinks):
     @property
     def ca_file(self) -> Link[_sys.FileSslCert]:
         """ca-file."""
+    @property
+    def context_name(self) -> Link[_ltm.Virtual]:
+        """context-name."""
 
 class DosL4bdosFileObject(Object):
     """security/dos/l4bdos-file-object.
@@ -2218,7 +2230,7 @@ class DosL4bdosFileObject(Object):
     def certificate_verification(self) -> bool | None:
         """certificate-verification."""
     @property
-    def context_name(self) -> str | None:
+    def context_name(self) -> _ltm.Virtual | None:
         """context-name."""
     @property
     def source_path(self) -> str | None:
@@ -2926,6 +2938,9 @@ class FirewallPolicyLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def copy_from(self) -> Link[FirewallPolicy]:
+        """copy-from."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
@@ -2945,7 +2960,7 @@ class FirewallPolicy(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def copy_from(self) -> str | None:
+    def copy_from(self) -> FirewallPolicy | None:
         """copy-from."""
     @property
     def description(self) -> str | None:
@@ -2975,7 +2990,7 @@ class FirewallPolicyEdit(Edit):
     def copy_from(self) -> str | None:
         """copy-from."""
     @copy_from.setter
-    def copy_from(self, value: str) -> None: ...
+    def copy_from(self, value: FirewallPolicy | Key[FirewallPolicy] | str) -> None: ...
     def clear_copy_from(self) -> None: ...
     @property
     def description(self) -> str | None:
@@ -3390,6 +3405,17 @@ class FirewallRuleStat(Object):
     Kind ``security/firewall/rule-stat``. Access: refer.
     """
 
+class FirewallScheduleDaysOfWeek(Word):
+    """The words of ``FirewallSchedule.days_of_week``."""
+
+    MONDAY = "monday"
+    TUESDAY = "tuesday"
+    WEDNESDAY = "wednesday"
+    THURSDAY = "thursday"
+    FRIDAY = "friday"
+    SATURDAY = "saturday"
+    SUNDAY = "sunday"
+
 class FirewallScheduleLinks(ObjectLinks):
     """The state of each link of a ``security/firewall/schedule``."""
 
@@ -3425,7 +3451,7 @@ class FirewallSchedule(Object):
     def date_valid_start(self) -> str | None:
         """date-valid-start. Default: ``0``."""
     @property
-    def days_of_week(self) -> str | None:
+    def days_of_week(self) -> tuple[FirewallScheduleDaysOfWeek, ...] | None:
         """days-of-week. Default: ``127``."""
     @property
     def description(self) -> str | None:
@@ -3548,6 +3574,9 @@ class FlowspecRouteInjectorProfileLinks(ObjectLinks):
     @property
     def route_domain(self) -> Link[_net.RouteDomain]:
         """route-domain."""
+    @property
+    def security_log_profile(self) -> Link[_sys.LogConfigPublisher]:
+        """security-log-profile."""
 
 class FlowspecRouteInjectorProfile(Object):
     """security/flowspec-route-injector/profile.
@@ -3577,7 +3606,7 @@ class FlowspecRouteInjectorProfile(Object):
     def rules(self) -> Mapping[str, FlowspecRouteInjectorProfileRule]:
         """rules."""
     @property
-    def security_log_profile(self) -> str | None:
+    def security_log_profile(self) -> _sys.LogConfigPublisher | None:
         """security-log-profile."""
 
 class FlowspecRouteInjectorProfileNeighbor(Object):
@@ -4767,8 +4796,18 @@ class ProtocolInspectionAutoUpdateSettings(Object):
 class ProtocolInspectionAutoUpdateStatus(Object):
     """security/protocol-inspection/auto-update/status.
 
-    Kind ``security/protocol-inspection/auto-update/status``. Access: refer.
+    Kind ``security/protocol-inspection/auto-update/status``. Access: read.
     """
+
+    @property
+    def last_updated_time(self) -> str | None:
+        """last-updated-time. The device sets it."""
+    @property
+    def message(self) -> str | None:
+        """message. The device sets it."""
+    @property
+    def progress_status(self) -> str | None:
+        """progress-status. The device sets it."""
 
 class ProtocolInspectionCommonConfigLinks(ObjectLinks):
     """The state of each link of a ``security/protocol-inspection/common-config``."""
@@ -4847,6 +4886,36 @@ class ProtocolInspectionLearningSuggestions(Object):
     Kind ``security/protocol-inspection/learning-suggestions``. Access: refer.
     """
 
+class ProtocolInspectionProfileAutoAddNewInspections(Word):
+    """The words of ``ProtocolInspectionProfile.auto_add_new_inspections``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class ProtocolInspectionProfileAutoPublishSuggestion(Word):
+    """The words of ``ProtocolInspectionProfile.auto_publish_suggestion``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class ProtocolInspectionProfileAvrStatCollect(Word):
+    """The words of ``ProtocolInspectionProfile.avr_stat_collect``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class ProtocolInspectionProfileComplianceEnable(Word):
+    """The words of ``ProtocolInspectionProfile.compliance_enable``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class ProtocolInspectionProfileSignatureEnable(Word):
+    """The words of ``ProtocolInspectionProfile.signature_enable``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
 class ProtocolInspectionProfileLinks(ObjectLinks):
     """The state of each link of a ``security/protocol-inspection/profile``."""
 
@@ -4873,13 +4942,17 @@ class ProtocolInspectionProfile(Object):
     def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auto_add_new_inspections(self) -> str | None:
+    def auto_add_new_inspections(
+        self,
+    ) -> ProtocolInspectionProfileAutoAddNewInspections | None:
         """auto-add-new-inspections."""
     @property
-    def auto_publish_suggestion(self) -> str | None:
+    def auto_publish_suggestion(
+        self,
+    ) -> ProtocolInspectionProfileAutoPublishSuggestion | None:
         """auto-publish-suggestion."""
     @property
-    def avr_stat_collect(self) -> str | None:
+    def avr_stat_collect(self) -> ProtocolInspectionProfileAvrStatCollect | None:
         """avr-stat-collect."""
     @property
     def common_config(self) -> ProtocolInspectionCommonConfig | None:
@@ -4888,7 +4961,7 @@ class ProtocolInspectionProfile(Object):
     def common_config_merge_type(self) -> str | None:
         """common-config-merge-type."""
     @property
-    def compliance_enable(self) -> str | None:
+    def compliance_enable(self) -> ProtocolInspectionProfileComplianceEnable | None:
         """compliance-enable."""
     @property
     def defaults_from(self) -> ProtocolInspectionProfile | None:
@@ -4900,7 +4973,7 @@ class ProtocolInspectionProfile(Object):
     def services(self) -> tuple[str, ...] | None:
         """services."""
     @property
-    def signature_enable(self) -> str | None:
+    def signature_enable(self) -> ProtocolInspectionProfileSignatureEnable | None:
         """signature-enable."""
     @property
     def staging_period(self) -> int | None:
@@ -5443,6 +5516,7 @@ __all__ = [
     "AntiFraudProfile",
     "AntiFraudProfileLinks",
     "AntiFraudProfileRule",
+    "AntiFraudProfileTriggerIrule",
     "AntiFraudProfileUrl",
     "AntiFraudProfileUser",
     "AntiFraudProfileUserMode",
@@ -5644,6 +5718,7 @@ __all__ = [
     "FirewallRuleListRuleUuid",
     "FirewallRuleStat",
     "FirewallSchedule",
+    "FirewallScheduleDaysOfWeek",
     "FirewallScheduleLinks",
     "FirewallUserDomain",
     "FirewallUserDomainLinks",
@@ -5763,7 +5838,12 @@ __all__ = [
     "ProtocolInspectionLearningStats",
     "ProtocolInspectionLearningSuggestions",
     "ProtocolInspectionProfile",
+    "ProtocolInspectionProfileAutoAddNewInspections",
+    "ProtocolInspectionProfileAutoPublishSuggestion",
+    "ProtocolInspectionProfileAvrStatCollect",
+    "ProtocolInspectionProfileComplianceEnable",
     "ProtocolInspectionProfileLinks",
+    "ProtocolInspectionProfileSignatureEnable",
     "ProtocolInspectionProfileStatus",
     "ProtocolInspectionService",
     "ProtocolInspectionServiceConfigEnums",

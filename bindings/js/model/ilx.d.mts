@@ -79,7 +79,9 @@ export class Plugin extends $kinds.KindObject<
   /** enabled. Default: `enabled`. */
   get enabled(): boolean | null;
   /** from-workspace. */
-  get fromWorkspace(): string | null;
+  get fromWorkspace(): Workspace | null;
+  /** The full path that `fromWorkspace` gives, also if the load did not read the object. */
+  get fromWorkspaceName(): string | null;
   /** log-publisher. Default: `/Common/local-db-publisher`. */
   get logPublisher(): $sys.LogConfigPublisher | null;
   /** The full path that `logPublisher` gives, also if the load did not read the object. */
@@ -183,11 +185,15 @@ export class Workspace extends $kinds.KindObject<
   /** from-archive. */
   get fromArchive(): string | null;
   /** from-plugin. */
-  get fromPlugin(): string | null;
+  get fromPlugin(): Plugin | null;
+  /** The full path that `fromPlugin` gives, also if the load did not read the object. */
+  get fromPluginName(): string | null;
   /** from-uri. */
   get fromUri(): string | null;
   /** from-workspace. */
-  get fromWorkspace(): string | null;
+  get fromWorkspace(): Workspace | null;
+  /** The full path that `fromWorkspace` gives, also if the load did not read the object. */
+  get fromWorkspaceName(): string | null;
   /** node-version. */
   get nodeVersion(): string | null;
   /** rule. */

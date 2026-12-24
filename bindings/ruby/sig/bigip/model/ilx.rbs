@@ -76,7 +76,7 @@ module BigIP
         def enabled?: () -> bool
 
         # from-workspace.
-        def from_workspace: () -> String?
+        def from_workspace: () -> (::BigIP::Model::Ilx::Workspace)?
 
         # log-publisher. Default: <tt>/Common/local-db-publisher</tt>.
         def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
@@ -100,6 +100,7 @@ module BigIP
       # The state of each link of a <tt>ilx/plugin</tt>.
       class PluginLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def from_workspace: () -> ::BigIP::Model::Link[::BigIP::Model::Ilx::Workspace]
         def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
@@ -215,13 +216,13 @@ module BigIP
         def from_archive: () -> String?
 
         # from-plugin.
-        def from_plugin: () -> String?
+        def from_plugin: () -> (::BigIP::Model::Ilx::Plugin)?
 
         # from-uri.
         def from_uri: () -> String?
 
         # from-workspace.
-        def from_workspace: () -> String?
+        def from_workspace: () -> (::BigIP::Model::Ilx::Workspace)?
 
         # node-version.
         def node_version: () -> String?
@@ -234,6 +235,8 @@ module BigIP
       class WorkspaceLinks < ::BigIP::Model::ObjectLinks
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def ca_file: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::FileSslCert]
+        def from_plugin: () -> ::BigIP::Model::Link[::BigIP::Model::Ilx::Plugin]
+        def from_workspace: () -> ::BigIP::Model::Link[::BigIP::Model::Ilx::Workspace]
       end
     end
   end

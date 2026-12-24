@@ -99,7 +99,7 @@ module BigIP
         def perf_monitor_data_retention_period: () -> Integer?
 
         # policy.
-        def policy: () -> String?
+        def policy: () -> (::BigIP::Model::Wam::Policy)?
 
         # predefined. Default: <tt>no</tt>.
         def predefined: () -> String?
@@ -120,7 +120,7 @@ module BigIP
         def roi_report_next_time: () -> String?
 
         # roi-report-smtp-config.
-        def roi_report_smtp_config: () -> String?
+        def roi_report_smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # send-metadata. Default: <tt>always</tt>.
         def send_metadata: () -> (:never | :always | :uncompressed | String)?
@@ -130,6 +130,8 @@ module BigIP
       class ApplicationLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def policy: () -> ::BigIP::Model::Link[::BigIP::Model::Wam::Policy]
+        def roi_report_smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # wam/domain/list.
@@ -216,7 +218,7 @@ module BigIP
         def code: () -> Integer?
 
         # copy-from.
-        def copy_from: () -> String?
+        def copy_from: () -> (::BigIP::Model::Wam::Policy)?
 
         # description.
         def description: () -> String?
@@ -249,6 +251,7 @@ module BigIP
       # The state of each link of a <tt>wam/policy</tt>.
       class PolicyLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def copy_from: () -> ::BigIP::Model::Link[::BigIP::Model::Wam::Policy]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 

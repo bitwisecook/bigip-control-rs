@@ -132,7 +132,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["AfmSweeperScheduledReport", "analytics/afm-sweeper/scheduled-report", "read", [
@@ -150,11 +150,11 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["ApmApiProtectionScheduledReport", "analytics/apm-api-protection/scheduled-report", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
     ["emailAddresses", "email-addresses", "list"],
     ["firstTime", "first-time", "text"],
     ["frequency", "frequency", "text"],
@@ -175,7 +175,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["ApplicationSecurityAnomaliesScheduledReport", "analytics/application-security-anomalies/scheduled-report", "read", [
@@ -193,7 +193,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["ApplicationSecurityIncidentsReport", "analytics/application-security-incidents/report", "read", [
     ["device", "device", "text"],
@@ -208,7 +208,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["ApplicationSecurityNetworkReport", "analytics/application-security-network/report", "read", [
@@ -224,7 +224,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["ApplicationSecurityNetworkScheduledReport", "analytics/application-security-network/scheduled-report", "read", [
@@ -242,7 +242,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["ApplicationSecurityReport", "analytics/application-security/report", "read", [
     ["device", "device", "text"],
@@ -257,7 +257,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["ApplicationSecurityScheduledReport", "analytics/application-security/scheduled-report", "read", [
@@ -275,7 +275,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["AsmBypassReport", "analytics/asm-bypass/report", "read", [
     ["device", "device", "text"],
@@ -290,7 +290,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["AsmBypassScheduledReport", "analytics/asm-bypass/scheduled-report", "read", [
@@ -308,7 +308,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["AsmCpuReport", "analytics/asm-cpu/report", "read", [
     ["device", "device", "text"],
@@ -323,7 +323,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["AsmCpuScheduledReport", "analytics/asm-cpu/scheduled-report", "read", [
@@ -341,7 +341,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["AsmEnforcedEntitiesReport", "analytics/asm-enforced-entities/report", "read", [
     ["device", "device", "text"],
@@ -356,7 +356,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["AsmLearningSuggestionsReport", "analytics/asm-learning-suggestions/report", "read", [
@@ -372,7 +372,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["AsmMemoryReport", "analytics/asm-memory/report", "read", [
@@ -388,7 +388,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["AsmMemoryScheduledReport", "analytics/asm-memory/scheduled-report", "read", [
@@ -406,7 +406,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["AsmPolicyChangesReport", "analytics/asm-policy-changes/report", "read", [
     ["device", "device", "text"],
@@ -421,7 +421,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["AsmViolationReport", "analytics/asm-violation/report", "read", [
@@ -437,12 +437,12 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["AsmViolationScheduledReport", "analytics/asm-violation/scheduled-report", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
     ["firstTime", "first-time", "text"],
     ["frequency", "frequency", "text", { words: ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"] }],
     ["includeTotal", "include-total", "text", { switch: ["enabled", "disabled"] }],
@@ -462,7 +462,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["CpuPerVipReport", "analytics/cpu-per-vip/report", "refer", []],
@@ -479,7 +479,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["CpuScheduledReport", "analytics/cpu/scheduled-report", "read", [
@@ -497,11 +497,11 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["DeviceTrafficReport", "analytics/device-traffic/report", "refer", []],
   ["DeviceTrafficScheduledReport", "analytics/device-traffic/scheduled-report", "read", [
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
     ["firstTime", "first-time", "text"],
     ["frequency", "frequency", "text", { words: ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"] }],
     ["includeTotal", "include-total", "text", { switch: ["enabled", "disabled"] }],
@@ -521,7 +521,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DiskInfoScheduledReport", "analytics/disk-info/scheduled-report", "read", [
@@ -539,7 +539,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["DnsCacheResolverReport", "analytics/dns-cache-resolver/report", "read", [
     ["device", "device", "text"],
@@ -554,7 +554,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DnsDosReport", "analytics/dns-dos/report", "read", [
@@ -570,7 +570,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DnsProfileReport", "analytics/dns-profile/report", "read", [
@@ -586,7 +586,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DnsProtocolReport", "analytics/dns-protocol/report", "read", [
@@ -602,11 +602,11 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DnsProtocolScheduledReport", "analytics/dns-protocol/scheduled-report", "read", [
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
     ["firstTime", "first-time", "text"],
     ["frequency", "frequency", "text", { words: ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"] }],
     ["includeTotal", "include-total", "text", { switch: ["enabled", "disabled"] }],
@@ -627,7 +627,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DnsScheduledReport", "analytics/dns/scheduled-report", "read", [
@@ -645,7 +645,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["DosL3Report", "analytics/dos-l3/report", "read", [
     ["device", "device", "text"],
@@ -660,7 +660,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DosL3ScheduledReport", "analytics/dos-l3/scheduled-report", "read", [
@@ -678,7 +678,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["DosL7Report", "analytics/dos-l7/report", "read", [
     ["device", "device", "text"],
@@ -693,7 +693,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DosVisAttacksReport", "analytics/dos-vis-attacks/report", "read", [
@@ -709,7 +709,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DosVisCommonReport", "analytics/dos-vis-common/report", "read", [
@@ -725,7 +725,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["DosVisVipsReport", "analytics/dos-vis-vips/report", "read", [
@@ -741,12 +741,12 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["FwNatReport", "analytics/fw-nat/report", "refer", []],
   ["FwNatScheduledReport", "analytics/fw-nat/scheduled-report", "read", [
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
     ["firstTime", "first-time", "text"],
     ["frequency", "frequency", "text", { words: ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"] }],
     ["includeTotal", "include-total", "text", { switch: ["enabled", "disabled"] }],
@@ -786,7 +786,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["GuiWidget", "analytics/gui-widget", "read", [
@@ -818,7 +818,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["HttpScheduledReport", "analytics/http/scheduled-report", "read", [
@@ -836,7 +836,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["IpIntelligenceReport", "analytics/ip-intelligence/report", "read", [
     ["device", "device", "text"],
@@ -851,7 +851,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["IpIntelligenceScheduledReport", "analytics/ip-intelligence/scheduled-report", "read", [
@@ -869,7 +869,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["IpLayerReport", "analytics/ip-layer/report", "read", [
     ["device", "device", "text"],
@@ -884,7 +884,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["IpLayerScheduledReport", "analytics/ip-layer/scheduled-report", "read", [
@@ -902,7 +902,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["LsnPoolReport", "analytics/lsn-pool/report", "read", [
     ["device", "device", "text"],
@@ -917,7 +917,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["LsnPoolScheduledReport", "analytics/lsn-pool/scheduled-report", "read", [
@@ -935,7 +935,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["MemoryPerProcessReport", "analytics/memory-per-process/report", "refer", []],
   ["MemoryReport", "analytics/memory/report", "read", [
@@ -951,7 +951,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["MemoryScheduledReport", "analytics/memory/scheduled-report", "read", [
@@ -969,7 +969,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["NetworkReport", "analytics/network/report", "read", [
     ["device", "device", "text"],
@@ -984,7 +984,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["NetworkScheduledReport", "analytics/network/scheduled-report", "read", [
@@ -1002,7 +1002,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["NetworkStaleRules", "analytics/network/stale-rules", "read", [
     ["drilldown", "drilldown", "text"],
@@ -1024,7 +1024,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["PemScheduledReport", "analytics/pem/scheduled-report", "read", [
@@ -1042,7 +1042,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["PoolTrafficReport", "analytics/pool-traffic/report", "read", [
     ["device", "device", "text"],
@@ -1057,7 +1057,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["PoolTrafficScheduledReport", "analytics/pool-traffic/scheduled-report", "read", [
@@ -1075,7 +1075,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["PredefinedReport", "analytics/predefined-report", "read", [
     ["absoluteTimeRange", "absolute-time-range", "text"],
@@ -1109,7 +1109,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["ProcCpuScheduledReport", "analytics/proc-cpu/scheduled-report", "read", [
@@ -1127,7 +1127,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["ProtocolInspectionReport", "analytics/protocol-inspection/report", "refer", []],
   ["ProtocolSecurityHttpReport", "analytics/protocol-security-http/report", "read", [
@@ -1143,7 +1143,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["ProtocolSecurityHttpScheduledReport", "analytics/protocol-security-http/scheduled-report", "read", [
@@ -1161,7 +1161,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["ProtocolSecurityReport", "analytics/protocol-security/report", "read", [
     ["device", "device", "text"],
@@ -1176,7 +1176,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["ProtocolSecurityScheduledReport", "analytics/protocol-security/scheduled-report", "read", [
@@ -1194,7 +1194,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["Report", "analytics/report", "read", [
     ["device", "device", "text"],
@@ -1209,7 +1209,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["SipDosReport", "analytics/sip-dos/report", "read", [
@@ -1225,7 +1225,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["SipDosScheduledReport", "analytics/sip-dos/scheduled-report", "read", [
@@ -1243,7 +1243,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["SipReport", "analytics/sip/report", "read", [
     ["device", "device", "text"],
@@ -1258,7 +1258,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["SipScheduledReport", "analytics/sip/scheduled-report", "read", [
@@ -1276,11 +1276,11 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["SslOrchestratorServiceVirtualReport", "analytics/ssl-orchestrator-service-virtual/report", "refer", []],
   ["SslOrchestratorServiceVirtualScheduledReport", "analytics/ssl-orchestrator-service-virtual/scheduled-report", "read", [
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
     ["firstTime", "first-time", "text"],
     ["frequency", "frequency", "text", { words: ["every-6-hours", "every-12-hours", "every-24-hours", "every-week", "every-month"] }],
     ["includeTotal", "include-total", "text", { switch: ["enabled", "disabled"] }],
@@ -1300,7 +1300,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["SslOrchestratorScheduledReport", "analytics/ssl-orchestrator/scheduled-report", "read", [
@@ -1318,7 +1318,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["SwgBlockedReport", "analytics/swg-blocked/report", "read", [
     ["device", "device", "text"],
@@ -1333,7 +1333,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["SwgBlockedScheduledReport", "analytics/swg-blocked/scheduled-report", "read", [
@@ -1351,7 +1351,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["SwgReport", "analytics/swg/report", "read", [
     ["device", "device", "text"],
@@ -1366,7 +1366,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["SwgScheduledReport", "analytics/swg/scheduled-report", "read", [
@@ -1384,7 +1384,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["SystemMonitorReport", "analytics/system-monitor/report", "read", [
     ["device", "device", "text"],
@@ -1399,7 +1399,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["TcpAnalyticsReport", "analytics/tcp-analytics/report", "read", [
@@ -1415,7 +1415,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["TcpAnalyticsScheduledReport", "analytics/tcp-analytics/scheduled-report", "read", [
@@ -1433,7 +1433,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["TcpReport", "analytics/tcp/report", "read", [
     ["device", "device", "text"],
@@ -1448,7 +1448,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["TcpScheduledReport", "analytics/tcp/scheduled-report", "read", [
@@ -1466,7 +1466,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["TmmDnsZoneReport", "analytics/tmm-dns-zone/report", "read", [
     ["device", "device", "text"],
@@ -1481,7 +1481,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["TrafficClassificationReport", "analytics/traffic-classification/report", "read", [
@@ -1497,7 +1497,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["TrafficClassificationScheduledReport", "analytics/traffic-classification/scheduled-report", "read", [
@@ -1515,7 +1515,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["UdpReport", "analytics/udp/report", "read", [
     ["device", "device", "text"],
@@ -1530,7 +1530,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["UdpScheduledReport", "analytics/udp/scheduled-report", "read", [
@@ -1548,7 +1548,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["UriType", "analytics/uri-type", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -1567,7 +1567,7 @@ export const {
     ["measures", "measures", "text"],
     ["orderBy", "order-by", "text"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["VcmpScheduledReport", "analytics/vcmp/scheduled-report", "read", [
@@ -1585,7 +1585,7 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
   ["VirtualReport", "analytics/virtual/report", "read", [
     ["device", "device", "text"],
@@ -1600,7 +1600,7 @@ export const {
     ["measures", "measures", "list"],
     ["orderBy", "order-by", "list"],
     ["range", "range", "text"],
-    ["smtpConfigOverride", "smtp-config-override", "text"],
+    ["smtpConfigOverride", "smtp-config-override", "link", { to: ["sys/smtp-server"] }],
     ["viewBy", "view-by", "text"],
   ]],
   ["VirtualScheduledReport", "analytics/virtual/scheduled-report", "read", [
@@ -1618,6 +1618,6 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefinedReportName", "predefined-report-name", "link", { to: ["analytics/predefined-report"] }],
     ["smtpConfig", "smtp-config", "link", { to: ["sys/smtp-server"] }],
-    ["deviceGroup", "device-group", "text"],
+    ["deviceGroup", "device-group", "link", { to: ["cm/device-group"] }],
   ]],
 ]);

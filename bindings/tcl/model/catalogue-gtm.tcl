@@ -434,7 +434,7 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         defaults_from {defaults-from link 1 gtm/monitor/none {} 0 {}}
         destination {destination text 1 {} {} 0 {}}
-        ignore_down_response {ignore-down-response text 1 {} {} 0 {}}
+        ignore_down_response {ignore-down-response words 1 {} {enabled disabled} 0 {}}
         interval {interval integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         probe_timeout {probe-timeout integer 1 {} {} 0 {}}
@@ -1095,7 +1095,7 @@
         prober_pool {prober-pool link 1 gtm/prober-pool {} 0 {}}
         prober_preference {prober-preference words 1 {} {inherit inside-datacenter outside-datacenter pool} 1 {}}
         product {product text 1 {} {} 0 {}}
-        virtual_server_discovery {virtual-server-discovery words 1 {} {disabled enabled} 0 {}}
+        virtual_server_discovery {virtual-server-discovery words 1 {} {disabled enabled enabled-no-delete} 0 {}}
         devices {devices parts 1 gtm/server/devices {} 0 {}}
         virtual_servers {virtual-servers parts 1 gtm/server/virtual-servers {} 0 {}}
         from {from texts 1 {} {} 0 {}}

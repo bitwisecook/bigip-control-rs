@@ -669,7 +669,7 @@ export const {
     ["origin", "origin", "text", { words: ["dynamic-bdos", "user-defined"] }],
     ["parentContext", "parent-context", "text"],
     ["parentContextType", "parent-context-type", "text"],
-    ["parentProfile", "parent-profile", "text"],
+    ["parentProfile", "parent-profile", "link", { to: ["security/dos/device-config", "security/dos/profile"] }],
     ["predicates", "predicates", "list"],
     ["shareabilityState", "shareability-state", "text", { words: ["not-shareable", "fully-shareable"] }],
     ["state", "state", "text", { words: ["disabled", "learn-only", "detect-only", "mitigate"] }],
@@ -696,7 +696,7 @@ export const {
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["caFile", "ca-file", "link", { to: ["sys/file/ssl-cert"] }],
     ["certificateVerification", "certificate-verification", "text", { switch: ["true", "false"] }],
-    ["contextName", "context-name", "text"],
+    ["contextName", "context-name", "link", { to: ["ltm/virtual"] }],
     ["sourcePath", "source-path", "text"],
   ]],
   ["DosNetworkWhitelist", "security/dos/network-whitelist", "read", [
@@ -847,7 +847,7 @@ export const {
   ["FirewallPolicy", "security/firewall/policy", "manage", [
     ["rules", "rules", "parts", { to: ["security/firewall/policy/rules"] }],
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
-    ["copyFrom", "copy-from", "text"],
+    ["copyFrom", "copy-from", "link", { to: ["security/firewall/policy"] }],
     ["description", "description", "text"],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
   ]],
@@ -912,7 +912,7 @@ export const {
     ["dailyHourStart", "daily-hour-start", "text"],
     ["dateValidEnd", "date-valid-end", "text"],
     ["dateValidStart", "date-valid-start", "text"],
-    ["daysOfWeek", "days-of-week", "text"],
+    ["daysOfWeek", "days-of-week", "list"],
     ["description", "description", "text"],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
   ]],
@@ -942,7 +942,7 @@ export const {
     ["neighbor", "neighbor", "parts", { to: ["security/flowspec-route-injector/profile/neighbor"], fixed: true }],
     ["routeDomain", "route-domain", "link", { to: ["net/route-domain"] }],
     ["rules", "rules", "parts", { to: ["security/flowspec-route-injector/profile/rules"], fixed: true }],
-    ["securityLogProfile", "security-log-profile", "text"],
+    ["securityLogProfile", "security-log-profile", "link", { to: ["sys/log-config/publisher"] }],
   ]],
   ["FlowspecRouteInjectorProfileNeighbor", "security/flowspec-route-injector/profile/neighbor", "read", [
     ["adjOut", "adj-out", "text", { switch: ["enabled", "disabled"] }],
@@ -1161,7 +1161,11 @@ export const {
   ["ProtectedServersTrafficMatchingCriteria", "security/protected-servers/traffic-matching-criteria", "refer", []],
   ["ProtectedZone", "security/protected-zone", "refer", []],
   ["ProtocolInspectionAutoUpdateSettings", "security/protocol-inspection/auto-update/settings", "refer", []],
-  ["ProtocolInspectionAutoUpdateStatus", "security/protocol-inspection/auto-update/status", "refer", []],
+  ["ProtocolInspectionAutoUpdateStatus", "security/protocol-inspection/auto-update/status", "read", [
+    ["lastUpdatedTime", "last-updated-time", "text", { fixed: true }],
+    ["message", "message", "text", { fixed: true }],
+    ["progressStatus", "progress-status", "text", { fixed: true }],
+  ]],
   ["ProtocolInspectionCommonConfig", "security/protocol-inspection/common-config", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["compliance", "compliance", "list"],

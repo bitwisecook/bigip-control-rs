@@ -25,6 +25,7 @@ import io.github.bitwisecook.bigip.model.pem.ForwardingEndpoint
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsAnalytics
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsGx
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsHslFlow
+import io.github.bitwisecook.bigip.model.pem.GlobalSettingsHslReport
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsInsertContent
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsPolicy
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsQuotaMgmt
@@ -87,8 +88,12 @@ val ForwardingEndpoint.poolLink: Link<io.github.bitwisecook.bigip.model.ltm.Pool
     get() = poolLink().orElse(null)
 
 /** snat-pool. */
-val ForwardingEndpoint.snatPool: String?
+val ForwardingEndpoint.snatPool: io.github.bitwisecook.bigip.model.ltm.Snatpool?
     get() = snatPool().orElse(null)
+
+/** The link of [snatPool], with the name of its target. It does not follow the link. */
+val ForwardingEndpoint.snatPoolLink: Link<io.github.bitwisecook.bigip.model.ltm.Snatpool>?
+    get() = snatPoolLink().orElse(null)
 
 /** source-port. Default: `preserve`. */
 val ForwardingEndpoint.sourcePort: ForwardingEndpoint.SourcePort?
@@ -125,6 +130,10 @@ val GlobalSettingsHslFlow.reportOnInterim: Boolean?
 /** report-on-start. */
 val GlobalSettingsHslFlow.reportOnStart: Boolean?
     get() = reportOnStart().orElse(null)
+
+/** format-version. */
+val GlobalSettingsHslReport.formatVersion: String?
+    get() = formatVersion().orElse(null)
 
 /** max-duration. Default: `86400`. */
 val GlobalSettingsInsertContent.maxDuration: Long?
@@ -167,8 +176,14 @@ val GlobalSettingsSubscriberActivityLog.tmName: String?
     get() = tmName().orElse(null)
 
 /** publisher. */
-val GlobalSettingsSubscriberActivityLog.publisher: String?
+val GlobalSettingsSubscriberActivityLog.publisher:
+    io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
     get() = publisher().orElse(null)
+
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val GlobalSettingsSubscriberActivityLog.publisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
 
 /** static-subscriber-ids. */
 val GlobalSettingsSubscriberActivityLog.staticSubscriberIds: Links<Subscriber>
@@ -244,12 +259,22 @@ val Listener.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partit
     get() = tmPartitionLink().orElse(null)
 
 /** profile-spm. */
-val Listener.profileSpm: String?
+val Listener.profileSpm: ProfileSpm?
     get() = profileSpm().orElse(null)
 
+/** The link of [profileSpm], with the name of its target. It does not follow the link. */
+val Listener.profileSpmLink: Link<ProfileSpm>?
+    get() = profileSpmLink().orElse(null)
+
 /** profile-subscriber-mgmt. */
-val Listener.profileSubscriberMgmt: String?
+val Listener.profileSubscriberMgmt: ProfileSubscriberMgmt?
     get() = profileSubscriberMgmt().orElse(null)
+
+/**
+ * The link of [profileSubscriberMgmt], with the name of its target. It does not follow the link.
+ */
+val Listener.profileSubscriberMgmtLink: Link<ProfileSubscriberMgmt>?
+    get() = profileSubscriberMgmtLink().orElse(null)
 
 /** virtual-servers. */
 val Listener.virtualServers: Links<io.github.bitwisecook.bigip.model.gtm.Listener>
@@ -457,8 +482,12 @@ val ProfileDiameterEndpoint.tmPartitionLink: Link<io.github.bitwisecook.bigip.mo
     get() = tmPartitionLink().orElse(null)
 
 /** pem-protocol-profile-gx. */
-val ProfileDiameterEndpoint.pemProtocolProfileGx: String?
+val ProfileDiameterEndpoint.pemProtocolProfileGx: ProtocolProfileGx?
     get() = pemProtocolProfileGx().orElse(null)
+
+/** The link of [pemProtocolProfileGx], with the name of its target. It does not follow the link. */
+val ProfileDiameterEndpoint.pemProtocolProfileGxLink: Link<ProtocolProfileGx>?
+    get() = pemProtocolProfileGxLink().orElse(null)
 
 /** pem-protocol-profile-gy. */
 val ProfileDiameterEndpoint.pemProtocolProfileGy: String?
@@ -553,8 +582,12 @@ val ProfileSpm.fastPem: String?
     get() = fastPem().orElse(null)
 
 /** fast-vs-name. */
-val ProfileSpm.fastVsName: String?
+val ProfileSpm.fastVsName: io.github.bitwisecook.bigip.model.ltm.Virtual?
     get() = fastVsName().orElse(null)
+
+/** The link of [fastVsName], with the name of its target. It does not follow the link. */
+val ProfileSpm.fastVsNameLink: Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = fastVsNameLink().orElse(null)
 
 /** tm-partition. */
 val ProfileSpm.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?

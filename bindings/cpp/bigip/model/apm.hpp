@@ -21,6 +21,9 @@ class Server;
 namespace bigip::model::auth {
 class Partition;
 }
+namespace bigip::model::cm {
+class DeviceGroup;
+}
 namespace bigip::model::ltm {
 class AuthOcspResponder;
 class Pool;
@@ -772,7 +775,9 @@ class AaaHttpConnectorRequest : public ::bigip::model::Typed<AaaHttpConnectorReq
         return list_<::std::string>("secure-variables");
     }
     /** transport. */
-    ::std::optional<::std::string> transport() const { return text_("transport"); }
+    ::bigip::model::Link<::bigip::model::apm::AaaHttpConnectorTransport> transport() const {
+        return link_<::bigip::model::apm::AaaHttpConnectorTransport>("transport");
+    }
     /** url. */
     ::std::optional<::std::string> url() const { return text_("url"); }
     /** username. */
@@ -798,11 +803,15 @@ class AaaHttpConnectorTransport : public ::bigip::model::Typed<AaaHttpConnectorT
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** dns-resolver. */
-    ::std::optional<::std::string> dns_resolver() const { return text_("dns-resolver"); }
+    ::bigip::model::Link<::bigip::model::net::DnsResolver> dns_resolver() const {
+        return link_<::bigip::model::net::DnsResolver>("dns-resolver");
+    }
     /** max-response-size. Default: `32768`. */
     ::std::optional<::std::int64_t> max_response_size() const { return integer_("max-response-size"); }
     /** ssl-profile. */
-    ::std::optional<::std::string> ssl_profile() const { return text_("ssl-profile"); }
+    ::bigip::model::Link<::bigip::model::ltm::ProfileServerSsl> ssl_profile() const {
+        return link_<::bigip::model::ltm::ProfileServerSsl>("ssl-profile");
+    }
     /** target-vs. */
     ::std::optional<::std::string> target_vs() const { return text_("target-vs"); }
     /** timeout. Default: `5`. */
@@ -1105,6 +1114,28 @@ constexpr ::std::array<::std::string_view, 9> catalogue_words(AaaOauthProviderTy
         {"custom", "f5", "facebook", "google", "ping", "azure-ad", "azure-ad-b2c", "ms-identity-platform2", "okta"}};
 }
 
+/** The words of `ignore-expired-cert` of `apm/aaa/oauth-provider`. A field gives them as a bigip::model::Word. */
+enum class AaaOauthProviderIgnoreExpiredCert {
+    true_,       /**< `true` */
+    false_,      /**< `false` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaOauthProviderIgnoreExpiredCert) noexcept {
+    return {{"true", "false"}};
+}
+
+/** The words of `use-auto-jwt-config` of `apm/aaa/oauth-provider`. A field gives them as a bigip::model::Word. */
+enum class AaaOauthProviderUseAutoJwtConfig {
+    true_,       /**< `true` */
+    false_,      /**< `false` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(AaaOauthProviderUseAutoJwtConfig) noexcept {
+    return {{"true", "false"}};
+}
+
 /**
  * apm/aaa/oauth-provider.
  *
@@ -1148,7 +1179,9 @@ class AaaOauthProvider : public ::bigip::model::Typed<AaaOauthProvider> {
     /** discovery-interval. Default: `0`. */
     ::std::optional<::std::int64_t> discovery_interval() const { return integer_("discovery-interval"); }
     /** ignore-expired-cert. Default: `false`. */
-    ::std::optional<::std::string> ignore_expired_cert() const { return text_("ignore-expired-cert"); }
+    ::std::optional<::bigip::model::Word<AaaOauthProviderIgnoreExpiredCert>> ignore_expired_cert() const {
+        return word_<AaaOauthProviderIgnoreExpiredCert>("ignore-expired-cert");
+    }
     /** introspect. Default: `undefined`. */
     ::std::optional<::std::string> introspect() const { return text_("introspect"); }
     /** last-discovery-time. */
@@ -1170,7 +1203,9 @@ class AaaOauthProvider : public ::bigip::model::Typed<AaaOauthProvider> {
         return link_<::bigip::model::sys::FileSslCert>("trusted-ca-bundle");
     }
     /** use-auto-jwt-config. Default: `true`. */
-    ::std::optional<::std::string> use_auto_jwt_config() const { return text_("use-auto-jwt-config"); }
+    ::std::optional<::bigip::model::Word<AaaOauthProviderUseAutoJwtConfig>> use_auto_jwt_config() const {
+        return word_<AaaOauthProviderUseAutoJwtConfig>("use-auto-jwt-config");
+    }
     /** userinfo-request-uri. */
     ::std::optional<::std::string> userinfo_request_uri() const { return text_("userinfo-request-uri"); }
 };
@@ -1501,7 +1536,7 @@ enum class AaaRadiusServiceType {
     administrative,          /**< `administrative` */
     nas_prompt,              /**< `nas-prompt` */
     authenticate_only,       /**< `authenticate-only` */
-    callback_nas_promit,     /**< `callback-nas-promit` */
+    callback_nas_prompt,     /**< `callback-nas-prompt` */
     call_check,              /**< `call-check` */
     callback_administrative, /**< `callback-administrative` */
     unrecognised             /**< A word that this version does not know. */
@@ -1509,7 +1544,7 @@ enum class AaaRadiusServiceType {
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 12> catalogue_words(AaaRadiusServiceType) noexcept {
     return {{"default", "login", "framed", "callback-login", "callback-framed", "outbound", "administrative",
-             "nas-prompt", "authenticate-only", "callback-nas-promit", "call-check", "callback-administrative"}};
+             "nas-prompt", "authenticate-only", "callback-nas-prompt", "call-check", "callback-administrative"}};
 }
 
 /**
@@ -2727,7 +2762,9 @@ class EpsecEpsecPackage : public ::bigip::model::Typed<EpsecEpsecPackage> {
     /** created-by. */
     ::std::optional<::std::string> created_by() const { return text_("created-by"); }
     /** device-group. */
-    ::std::optional<::std::string> device_group() const { return text_("device-group"); }
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> device_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("device-group");
+    }
     /** last-update-time. */
     ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
     /** local-path. */
@@ -3062,11 +3099,70 @@ class OauthJwkConfig : public ::bigip::model::Typed<OauthJwkConfig> {
     ::std::optional<::std::string> modulus() const { return text_("modulus"); }
     /** public-exponent. */
     ::std::optional<::std::string> public_exponent() const { return text_("public-exponent"); }
+    /** use-client-secret. */
+    ::std::optional<bool> use_client_secret() const { return flag_("use-client-secret"); }
     /** x-coordinate. */
     ::std::optional<::std::string> x_coordinate() const { return text_("x-coordinate"); }
     /** y-coordinate. */
     ::std::optional<::std::string> y_coordinate() const { return text_("y-coordinate"); }
 };
+
+/** The words of `allowed-signing-algorithms` of `apm/oauth/jwt-config`. A field gives them as a bigip::model::Word. */
+enum class OauthJwtConfigAllowedSigningAlgorithms {
+    hs256,       /**< `HS256` */
+    hs384,       /**< `HS384` */
+    hs512,       /**< `HS512` */
+    rs256,       /**< `RS256` */
+    rs384,       /**< `RS384` */
+    rs512,       /**< `RS512` */
+    es256,       /**< `ES256` */
+    es384,       /**< `ES384` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(OauthJwtConfigAllowedSigningAlgorithms) noexcept {
+    return {{"HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "ES256", "ES384"}};
+}
+
+/** The words of `auto-generated` of `apm/oauth/jwt-config`. A field gives them as a bigip::model::Word. */
+enum class OauthJwtConfigAutoGenerated {
+    true_,       /**< `true` */
+    false_,      /**< `false` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(OauthJwtConfigAutoGenerated) noexcept {
+    return {{"true", "false"}};
+}
+
+/** The words of `blocked-signing-algorithms` of `apm/oauth/jwt-config`. A field gives them as a bigip::model::Word. */
+enum class OauthJwtConfigBlockedSigningAlgorithms {
+    hs256,       /**< `HS256` */
+    hs384,       /**< `HS384` */
+    hs512,       /**< `HS512` */
+    rs256,       /**< `RS256` */
+    rs384,       /**< `RS384` */
+    rs512,       /**< `RS512` */
+    es256,       /**< `ES256` */
+    es384,       /**< `ES384` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(OauthJwtConfigBlockedSigningAlgorithms) noexcept {
+    return {{"HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "ES256", "ES384"}};
+}
+
+/** The words of `use-jwt-provider-list-settings` of `apm/oauth/jwt-config`. A field gives them as a bigip::model::Word.
+ */
+enum class OauthJwtConfigUseJwtProviderListSettings {
+    true_,       /**< `true` */
+    false_,      /**< `false` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(OauthJwtConfigUseJwtProviderListSettings) noexcept {
+    return {{"true", "false"}};
+}
 
 /**
  * apm/oauth/jwt-config.
@@ -3090,8 +3186,9 @@ class OauthJwtConfig : public ::bigip::model::Typed<OauthJwtConfig> {
                                                                      "apm/oauth/jwt-config/allowed-keys");
     }
     /** allowed-signing-algorithms. */
-    ::std::optional<::std::vector<::std::string>> allowed_signing_algorithms() const {
-        return list_<::std::string>("allowed-signing-algorithms");
+    ::std::optional<::std::vector<::bigip::model::Word<OauthJwtConfigAllowedSigningAlgorithms>>>
+    allowed_signing_algorithms() const {
+        return list_<::bigip::model::Word<OauthJwtConfigAllowedSigningAlgorithms>>("allowed-signing-algorithms");
     }
     /** app-service. */
     ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
@@ -3100,15 +3197,18 @@ class OauthJwtConfig : public ::bigip::model::Typed<OauthJwtConfig> {
     /** audience. */
     ::std::optional<::std::vector<::std::string>> audience() const { return list_<::std::string>("audience"); }
     /** auto-generated. Default: `false`. */
-    ::std::optional<::std::string> auto_generated() const { return text_("auto-generated"); }
+    ::std::optional<::bigip::model::Word<OauthJwtConfigAutoGenerated>> auto_generated() const {
+        return word_<OauthJwtConfigAutoGenerated>("auto-generated");
+    }
     /** blocked-keys. */
     ::bigip::model::Parts<::bigip::model::apm::OauthJwtConfigBlockedKey> blocked_keys() const {
         return parts_<::bigip::model::apm::OauthJwtConfigBlockedKey>("blocked-keys",
                                                                      "apm/oauth/jwt-config/blocked-keys");
     }
     /** blocked-signing-algorithms. */
-    ::std::optional<::std::vector<::std::string>> blocked_signing_algorithms() const {
-        return list_<::std::string>("blocked-signing-algorithms");
+    ::std::optional<::std::vector<::bigip::model::Word<OauthJwtConfigBlockedSigningAlgorithms>>>
+    blocked_signing_algorithms() const {
+        return list_<::bigip::model::Word<OauthJwtConfigBlockedSigningAlgorithms>>("blocked-signing-algorithms");
     }
     /** issuer. */
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
@@ -3117,8 +3217,9 @@ class OauthJwtConfig : public ::bigip::model::Typed<OauthJwtConfig> {
     /** jwt-config. */
     ::std::optional<::std::string> jwt_config() const { return text_("jwt-config"); }
     /** use-jwt-provider-list-settings. Default: `true`. */
-    ::std::optional<::std::string> use_jwt_provider_list_settings() const {
-        return text_("use-jwt-provider-list-settings");
+    ::std::optional<::bigip::model::Word<OauthJwtConfigUseJwtProviderListSettings>>
+    use_jwt_provider_list_settings() const {
+        return word_<OauthJwtConfigUseJwtProviderListSettings>("use-jwt-provider-list-settings");
     }
 };
 
@@ -3325,6 +3426,8 @@ class OauthOauthClientApp : public ::bigip::model::Typed<OauthOauthClientApp> {
     ::std::optional<bool> allow_plain_code_challenge() const { return flag_("allow-plain-code-challenge"); }
     /** audience. */
     ::std::optional<::std::vector<::std::string>> audience() const { return list_<::std::string>("audience"); }
+    /** generate-jwt-refresh-token. */
+    ::std::optional<bool> generate_jwt_refresh_token() const { return flag_("generate-jwt-refresh-token"); }
     /** id-token-claims. */
     ::bigip::model::Parts<::bigip::model::apm::OauthOauthClientAppIdTokenClaim> id_token_claims() const {
         return parts_<::bigip::model::apm::OauthOauthClientAppIdTokenClaim>(
@@ -3536,6 +3639,18 @@ class OauthPurgedEntries : public ::bigip::model::Typed<OauthPurgedEntries> {
     ::std::optional<::std::string> db_instance() const { return text_("db-instance"); }
 };
 
+/** The words of `grant-type` of `apm/oauth/token-details`. A field gives them as a bigip::model::Word. */
+enum class OauthTokenDetailsGrantType {
+    ropc,        /**< `ropc` */
+    implicit,    /**< `implicit` */
+    auth_code,   /**< `auth-code` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(OauthTokenDetailsGrantType) noexcept {
+    return {{"ropc", "implicit", "auth-code"}};
+}
+
 /**
  * apm/oauth/token-details.
  *
@@ -3563,7 +3678,9 @@ class OauthTokenDetails : public ::bigip::model::Typed<OauthTokenDetails> {
     /** db-instance. */
     ::std::optional<::std::string> db_instance() const { return text_("db-instance"); }
     /** grant-type. */
-    ::std::optional<::std::string> grant_type() const { return text_("grant-type"); }
+    ::std::optional<::bigip::model::Word<OauthTokenDetailsGrantType>> grant_type() const {
+        return word_<OauthTokenDetailsGrantType>("grant-type");
+    }
     /** offset. Default: `0`. The device sets it. */
     ::std::optional<::std::int64_t> offset() const { return integer_("offset"); }
     /** refresh-token-expires-at. */
@@ -4322,6 +4439,17 @@ class PolicyAgentAaaOauth : public ::bigip::model::Typed<PolicyAgentAaaOauth> {
     ::std::optional<::std::string> using_dynamic_server() const { return text_("using-dynamic-server"); }
 };
 
+/** The words of `certificate-type` of `apm/policy/agent/aaa-ocsp`. A field gives them as a bigip::model::Word. */
+enum class PolicyAgentAaaOcspCertificateType {
+    user,        /**< `user` */
+    machine,     /**< `machine` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyAgentAaaOcspCertificateType) noexcept {
+    return {{"user", "machine"}};
+}
+
 /**
  * apm/policy/agent/aaa-ocsp.
  *
@@ -4341,7 +4469,9 @@ class PolicyAgentAaaOcsp : public ::bigip::model::Typed<PolicyAgentAaaOcsp> {
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** certificate-type. Default: `user`. */
-    ::std::optional<::std::string> certificate_type() const { return text_("certificate-type"); }
+    ::std::optional<::bigip::model::Word<PolicyAgentAaaOcspCertificateType>> certificate_type() const {
+        return word_<PolicyAgentAaaOcspCertificateType>("certificate-type");
+    }
     /** ocsp-responder. */
     ::bigip::model::Link<::bigip::model::apm::AaaOcsp> ocsp_responder() const {
         return link_<::bigip::model::apm::AaaOcsp>("ocsp-responder");
@@ -8430,6 +8560,8 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
     ::std::optional<::std::int64_t> dynamic_client_secret_expires_in() const {
         return integer_("dynamic-client-secret-expires-in");
     }
+    /** generate-jwt-refresh-token. */
+    ::std::optional<bool> generate_jwt_refresh_token() const { return flag_("generate-jwt-refresh-token"); }
     /** iat-client-apps. */
     ::bigip::model::Parts<::bigip::model::apm::ProfileOauthIatClientApp> iat_client_apps() const {
         return parts_<::bigip::model::apm::ProfileOauthIatClientApp>("iat-client-apps",
@@ -8469,8 +8601,12 @@ class ProfileOauth : public ::bigip::model::Typed<ProfileOauth> {
     ::std::optional<::std::int64_t> jwt_refresh_token_lifetime() const {
         return integer_("jwt-refresh-token-lifetime");
     }
+    /** jwt-token. */
+    ::std::optional<bool> jwt_token() const { return flag_("jwt-token"); }
     /** jwt-type. */
     ::std::optional<::std::string> jwt_type() const { return text_("jwt-type"); }
+    /** opaque-token. */
+    ::std::optional<bool> opaque_token() const { return flag_("opaque-token"); }
     /** openid-cfg-url. */
     ::std::optional<::std::string> openid_cfg_url() const { return text_("openid-cfg-url"); }
     /** openid-connect. */
@@ -8711,7 +8847,7 @@ class ProfileRemoteDesktop : public ::bigip::model::Typed<ProfileRemoteDesktop> 
         return link_<::bigip::model::apm::ProfileRemoteDesktop>("defaults-from");
     }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -9149,7 +9285,7 @@ class ResourceClientTrafficClassifier : public ::bigip::model::Typed<ResourceCli
         return link_<::bigip::model::sys::ApplicationService>("app-service");
     }
     /** location-specific. Default: `true`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
@@ -10645,7 +10781,7 @@ class SsoBasic : public ::bigip::model::Typed<SsoBasic> {
     /** external-access-management. Default: `none`. */
     ::std::optional<::std::string> external_access_management() const { return text_("external-access-management"); }
     /** location-specific. Default: `false`. */
-    ::std::optional<::std::string> location_specific() const { return text_("location-specific"); }
+    ::std::optional<bool> location_specific() const { return flag_("location-specific"); }
     /** method. Default: `none`. */
     ::std::optional<::std::string> method() const { return text_("method"); }
     /** oam-server. */

@@ -58,8 +58,12 @@ val Plugin.enabled: Boolean?
     get() = enabled().orElse(null)
 
 /** from-workspace. */
-val Plugin.fromWorkspace: String?
+val Plugin.fromWorkspace: Workspace?
     get() = fromWorkspace().orElse(null)
+
+/** The link of [fromWorkspace], with the name of its target. It does not follow the link. */
+val Plugin.fromWorkspaceLink: Link<Workspace>?
+    get() = fromWorkspaceLink().orElse(null)
 
 /** log-publisher. Default: `/Common/local-db-publisher`. */
 val Plugin.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
@@ -219,16 +223,24 @@ val Workspace.fromArchive: String?
     get() = fromArchive().orElse(null)
 
 /** from-plugin. */
-val Workspace.fromPlugin: String?
+val Workspace.fromPlugin: Plugin?
     get() = fromPlugin().orElse(null)
+
+/** The link of [fromPlugin], with the name of its target. It does not follow the link. */
+val Workspace.fromPluginLink: Link<Plugin>?
+    get() = fromPluginLink().orElse(null)
 
 /** from-uri. */
 val Workspace.fromUri: String?
     get() = fromUri().orElse(null)
 
 /** from-workspace. */
-val Workspace.fromWorkspace: String?
+val Workspace.fromWorkspace: Workspace?
     get() = fromWorkspace().orElse(null)
+
+/** The link of [fromWorkspace], with the name of its target. It does not follow the link. */
+val Workspace.fromWorkspaceLink: Link<Workspace>?
+    get() = fromWorkspaceLink().orElse(null)
 
 /** node-version. */
 val Workspace.nodeVersion: String?

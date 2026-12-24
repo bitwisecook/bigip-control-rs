@@ -65,7 +65,7 @@ export class ProfileApiprotection extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** dns-mode. */
-  get dnsMode(): string | null;
+  get dnsMode(): $kinds.Word<"ipv4-only" | "ipv6-only" | "ipv6-prefer"> | null;
   /** dns-resolver. */
   get dnsResolver(): $net.DnsResolver | null;
   /** The full path that `dnsResolver` gives, also if the load did not read the object. */

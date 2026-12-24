@@ -69,7 +69,7 @@ export const {
     ["endpointType", "endpoint-type", "text"],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["pool", "pool", "link", { to: ["ltm/pool"] }],
-    ["snatPool", "snat-pool", "text"],
+    ["snatPool", "snat-pool", "link", { to: ["ltm/snatpool"] }],
     ["sourcePort", "source-port", "text", { words: ["change", "preserve", "preserve-strict"] }],
     ["translateAddress", "translate-address", "text", { switch: ["enabled", "disabled"] }],
     ["translateService", "translate-service", "text", { switch: ["enabled", "disabled"] }],
@@ -86,7 +86,9 @@ export const {
     ["reportOnInterim", "report-on-interim", "text", { switch: ["enabled", "disabled"] }],
     ["reportOnStart", "report-on-start", "text", { switch: ["enabled", "disabled"] }],
   ]],
-  ["GlobalSettingsHslReport", "pem/global-settings/hsl-report", "refer", []],
+  ["GlobalSettingsHslReport", "pem/global-settings/hsl-report", "read", [
+    ["formatVersion", "format-version", "text"],
+  ]],
   ["GlobalSettingsInsertContent", "pem/global-settings/insert-content", "read", [
     ["maxDuration", "max-duration", "integer"],
   ]],
@@ -106,7 +108,7 @@ export const {
   ]],
   ["GlobalSettingsSubscriberActivityLog", "pem/global-settings/subscriber-activity-log", "read", [
     ["tmName", "tm-name", "text"],
-    ["publisher", "publisher", "text"],
+    ["publisher", "publisher", "link", { to: ["sys/log-config/publisher"] }],
     ["staticSubscriberIds", "static-subscriber-ids", "links", { to: ["pem/subscriber"] }],
   ]],
   ["InterceptionEndpoint", "pem/interception-endpoint", "read", [
@@ -125,8 +127,8 @@ export const {
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["description", "description", "text"],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
-    ["profileSpm", "profile-spm", "text"],
-    ["profileSubscriberMgmt", "profile-subscriber-mgmt", "text"],
+    ["profileSpm", "profile-spm", "link", { to: ["pem/profile/spm"] }],
+    ["profileSubscriberMgmt", "profile-subscriber-mgmt", "link", { to: ["pem/profile/subscriber-mgmt"] }],
     ["virtualServers", "virtual-servers", "links", { to: ["gtm/listener"] }],
   ]],
   ["Policy", "pem/policy", "read", [
@@ -179,7 +181,7 @@ export const {
     ["originHost", "origin-host", "text"],
     ["originRealm", "origin-realm", "text"],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
-    ["pemProtocolProfileGx", "pem-protocol-profile-gx", "text"],
+    ["pemProtocolProfileGx", "pem-protocol-profile-gx", "link", { to: ["pem/protocol/profile/gx"] }],
     ["pemProtocolProfileGy", "pem-protocol-profile-gy", "text"],
     ["productName", "product-name", "text"],
     ["supportedApps", "supported-apps", "text", { words: ["Gx", "Gy", "Sd"] }],
@@ -202,7 +204,7 @@ export const {
     ["defaultsFrom", "defaults-from", "link", { to: ["pem/profile/spm"] }],
     ["description", "description", "text"],
     ["fastPem", "fast-pem", "text"],
-    ["fastVsName", "fast-vs-name", "text"],
+    ["fastVsName", "fast-vs-name", "link", { to: ["ltm/virtual"] }],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["globalPoliciesHighPrecedence", "global-policies-high-precedence", "links", { to: ["pem/policy"] }],
     ["globalPoliciesLowPrecedence", "global-policies-low-precedence", "links", { to: ["pem/policy"] }],

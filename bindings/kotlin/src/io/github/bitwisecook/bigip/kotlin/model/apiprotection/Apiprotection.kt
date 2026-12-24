@@ -82,7 +82,7 @@ val ProfileApiprotection.description: String?
     get() = description().orElse(null)
 
 /** dns-mode. */
-val ProfileApiprotection.dnsMode: String?
+val ProfileApiprotection.dnsMode: ProfileApiprotection.DnsMode?
     get() = dnsMode().orElse(null)
 
 /** dns-resolver. */

@@ -154,8 +154,8 @@ impl<'v> ProfileApiprotection<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn dns_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("dns-mode")
+    pub fn dns_mode(&self) -> Result<Option<ProfileApiprotectionDnsMode>, Error> {
+        self.0.word("dns-mode")
     }
 
     /// dns-resolver.
@@ -264,6 +264,15 @@ impl<'v> ProfileApiprotection<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn use_pool(&self) -> Result<Option<bool>, Error> {
         self.0.flag("use-pool")
+    }
+}
+
+words! {
+    /// The words of `dns-mode` of `api-protection/profile/apiprotection`.
+    ProfileApiprotectionDnsMode {
+        Ipv4Only = "ipv4-only",
+        Ipv6Only = "ipv6-only",
+        Ipv6Prefer = "ipv6-prefer",
     }
 }
 

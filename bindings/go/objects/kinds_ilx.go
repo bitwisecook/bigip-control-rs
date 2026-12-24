@@ -107,8 +107,13 @@ func (o IlxPlugin) DiskSpace() (int64, error) { return integer(o.node, "disk-spa
 // Enabled returns enabled. enabled. Default: enabled.
 func (o IlxPlugin) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
-// FromWorkspace returns from-workspace. from-workspace.
-func (o IlxPlugin) FromWorkspace() (string, error) { return text(o.node, "from-workspace") }
+// FromWorkspaceLink returns the link of [IlxPlugin.FromWorkspace] with its state.
+func (o IlxPlugin) FromWorkspaceLink() Link[IlxWorkspace] {
+	return linkOf[IlxWorkspace](o.node, "from-workspace")
+}
+
+// FromWorkspace follows the link from-workspace. from-workspace.
+func (o IlxPlugin) FromWorkspace() (IlxWorkspace, error) { return o.FromWorkspaceLink().Get() }
 
 // LogPublisherLink returns the link of [IlxPlugin.LogPublisher] with its state.
 func (o IlxPlugin) LogPublisherLink() Link[SysLogConfigPublisher] {
@@ -316,14 +321,24 @@ func (o IlxWorkspace) File() (string, error) { return text(o.node, "file") }
 // FromArchive returns from-archive. from-archive.
 func (o IlxWorkspace) FromArchive() (string, error) { return text(o.node, "from-archive") }
 
-// FromPlugin returns from-plugin. from-plugin.
-func (o IlxWorkspace) FromPlugin() (string, error) { return text(o.node, "from-plugin") }
+// FromPluginLink returns the link of [IlxWorkspace.FromPlugin] with its state.
+func (o IlxWorkspace) FromPluginLink() Link[IlxPlugin] {
+	return linkOf[IlxPlugin](o.node, "from-plugin")
+}
+
+// FromPlugin follows the link from-plugin. from-plugin.
+func (o IlxWorkspace) FromPlugin() (IlxPlugin, error) { return o.FromPluginLink().Get() }
 
 // FromURI returns from-uri. from-uri.
 func (o IlxWorkspace) FromURI() (string, error) { return text(o.node, "from-uri") }
 
-// FromWorkspace returns from-workspace. from-workspace.
-func (o IlxWorkspace) FromWorkspace() (string, error) { return text(o.node, "from-workspace") }
+// FromWorkspaceLink returns the link of [IlxWorkspace.FromWorkspace] with its state.
+func (o IlxWorkspace) FromWorkspaceLink() Link[IlxWorkspace] {
+	return linkOf[IlxWorkspace](o.node, "from-workspace")
+}
+
+// FromWorkspace follows the link from-workspace. from-workspace.
+func (o IlxWorkspace) FromWorkspace() (IlxWorkspace, error) { return o.FromWorkspaceLink().Get() }
 
 // NodeVersion returns node-version. node-version.
 func (o IlxWorkspace) NodeVersion() (string, error) { return text(o.node, "node-version") }

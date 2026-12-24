@@ -238,7 +238,16 @@ impl<'v> Application<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn policy(&self) -> Result<Option<Policy<'v>>, Error> {
+        self.0.link("policy")
+    }
+
+    /// The full path of the target of [`policy`](Self::policy), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("policy")
     }
 
@@ -296,7 +305,17 @@ impl<'v> Application<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn roi_report_smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn roi_report_smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("roi-report-smtp-config")
+    }
+
+    /// The full path of the target of [`roi_report_smtp_config`](Self::roi_report_smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn roi_report_smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("roi-report-smtp-config")
     }
 
@@ -542,7 +561,16 @@ impl<'v> Policy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn copy_from(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn copy_from(&self) -> Result<Option<Policy<'v>>, Error> {
+        self.0.link("copy-from")
+    }
+
+    /// The full path of the target of [`copy_from`](Self::copy_from), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn copy_from_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("copy-from")
     }
 

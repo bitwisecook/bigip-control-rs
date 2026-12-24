@@ -176,7 +176,7 @@ export class AntiFraudProfile extends $kinds.KindObject<
   /** suggested-username-header. Default: `Ajax-Username`. */
   get suggestedUsernameHeader(): string | null;
   /** trigger-irule. Default: `disabled`. */
-  get triggerIrule(): string | null;
+  get triggerIrule(): $kinds.Word<"enabled" | "disabled"> | null;
   /** whitelist-custom-alerts. */
   get whitelistCustomAlerts(): string | null;
   /** users. */
@@ -1772,7 +1772,9 @@ export class DosDosSignature extends $kinds.KindObject<
     | $kinds.Word<"device" | "virtual-server" | "device-netflow">
     | null;
   /** parent-profile. */
-  get parentProfile(): string | null;
+  get parentProfile(): DosDeviceConfig | DosProfile | null;
+  /** The full path that `parentProfile` gives, also if the load did not read the object. */
+  get parentProfileName(): string | null;
   /** predicates. */
   get predicates(): readonly string[] | null;
   /** shareability-state. Default: `not-shareable`. */
@@ -1875,7 +1877,9 @@ export class DosL4bdosFileObject extends $kinds.KindObject<
   /** certificate-verification. */
   get certificateVerification(): boolean | null;
   /** context-name. */
-  get contextName(): string | null;
+  get contextName(): $ltm.Virtual | null;
+  /** The full path that `contextName` gives, also if the load did not read the object. */
+  get contextNameName(): string | null;
   /** source-path. */
   get sourcePath(): string | null;
 }
@@ -2503,7 +2507,9 @@ export class FirewallPolicy extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** copy-from. */
-  get copyFrom(): string | null;
+  get copyFrom(): FirewallPolicy | null;
+  /** The full path that `copyFrom` gives, also if the load did not read the object. */
+  get copyFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
@@ -2517,7 +2523,7 @@ export interface FirewallPolicyFields {
   /** app-service. */
   appService?: $kinds.LinkInput<"sys/application/service">;
   /** copy-from. */
-  copyFrom?: string;
+  copyFrom?: $kinds.LinkInput<"security/firewall/policy">;
   /** description. */
   description?: string;
   /** tm-partition. */
@@ -2821,7 +2827,7 @@ export class FirewallSchedule extends $kinds.KindObject<
   get dateValidStart(): string | null;
   /** days-of-week. Default: `127`. */
   get daysOfWeek():
-    | $kinds.Word<
+    | readonly $kinds.Word<
       | "monday"
       | "tuesday"
       | "wednesday"
@@ -2829,7 +2835,7 @@ export class FirewallSchedule extends $kinds.KindObject<
       | "friday"
       | "saturday"
       | "sunday"
-    >
+    >[]
     | null;
   /** description. */
   get description(): string | null;
@@ -2962,7 +2968,9 @@ export class FlowspecRouteInjectorProfile extends $kinds.KindObject<
   /** rules. */
   get rules(): $kinds.Parts<FlowspecRouteInjectorProfileRule>;
   /** security-log-profile. */
-  get securityLogProfile(): string | null;
+  get securityLogProfile(): $sys.LogConfigPublisher | null;
+  /** The full path that `securityLogProfile` gives, also if the load did not read the object. */
+  get securityLogProfileName(): string | null;
 }
 
 /**
@@ -4043,13 +4051,19 @@ export class ProtocolInspectionAutoUpdateSettings extends $kinds.KindObject<
 /**
  * security/protocol-inspection/auto-update/status.
  *
- * Kind `security/protocol-inspection/auto-update/status`. Access: refer.
+ * Kind `security/protocol-inspection/auto-update/status`. Access: read.
  */
 export class ProtocolInspectionAutoUpdateStatus extends $kinds.KindObject<
   "security/protocol-inspection/auto-update/status"
 > {
   static readonly KIND: "security/protocol-inspection/auto-update/status";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** last-updated-time. The device sets it. */
+  get lastUpdatedTime(): string | null;
+  /** message. The device sets it. */
+  get message(): string | null;
+  /** progress-status. The device sets it. */
+  get progressStatus(): string | null;
 }
 
 /**
@@ -4189,11 +4203,11 @@ export class ProtocolInspectionProfile extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** auto-add-new-inspections. */
-  get autoAddNewInspections(): string | null;
+  get autoAddNewInspections(): $kinds.Word<"true" | "false"> | null;
   /** auto-publish-suggestion. */
-  get autoPublishSuggestion(): string | null;
+  get autoPublishSuggestion(): $kinds.Word<"true" | "false"> | null;
   /** avr-stat-collect. */
-  get avrStatCollect(): string | null;
+  get avrStatCollect(): $kinds.Word<"true" | "false"> | null;
   /** common-config. */
   get commonConfig(): ProtocolInspectionCommonConfig | null;
   /** The full path that `commonConfig` gives, also if the load did not read the object. */
@@ -4201,7 +4215,7 @@ export class ProtocolInspectionProfile extends $kinds.KindObject<
   /** common-config-merge-type. */
   get commonConfigMergeType(): string | null;
   /** compliance-enable. */
-  get complianceEnable(): string | null;
+  get complianceEnable(): $kinds.Word<"true" | "false"> | null;
   /** defaults-from. */
   get defaultsFrom(): ProtocolInspectionProfile | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -4211,7 +4225,7 @@ export class ProtocolInspectionProfile extends $kinds.KindObject<
   /** services. */
   get services(): readonly string[] | null;
   /** signature-enable. */
-  get signatureEnable(): string | null;
+  get signatureEnable(): $kinds.Word<"true" | "false"> | null;
   /** staging-period. */
   get stagingPeriod(): number | null;
 }

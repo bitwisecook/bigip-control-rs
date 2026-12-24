@@ -107,7 +107,17 @@ impl<'v> ForwardingEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn snat_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn snat_pool(&self) -> Result<Option<super::ltm::Snatpool<'v>>, Error> {
+        self.0.link("snat-pool")
+    }
+
+    /// The full path of the target of [`snat_pool`](Self::snat_pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn snat_pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("snat-pool")
     }
 
@@ -223,8 +233,18 @@ impl GlobalSettingsHslFlow<'_> {
 read_kind! {
     /// pem/global-settings/hsl-report.
     ///
-    /// Kind `pem/global-settings/hsl-report`. Access: refer.
-    GlobalSettingsHslReport, "pem/global-settings/hsl-report", Refer
+    /// Kind `pem/global-settings/hsl-report`. Access: read.
+    GlobalSettingsHslReport, "pem/global-settings/hsl-report", Read
+}
+
+impl<'v> GlobalSettingsHslReport<'v> {
+    /// format-version.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_version(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format-version")
+    }
 }
 
 read_kind! {
@@ -355,7 +375,17 @@ impl<'v> GlobalSettingsSubscriberActivityLog<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn publisher(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("publisher")
+    }
+
+    /// The full path of the target of [`publisher`](Self::publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("publisher")
     }
 
@@ -555,7 +585,16 @@ impl<'v> Listener<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn profile_spm(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn profile_spm(&self) -> Result<Option<ProfileSpm<'v>>, Error> {
+        self.0.link("profile-spm")
+    }
+
+    /// The full path of the target of [`profile_spm`](Self::profile_spm), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn profile_spm_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("profile-spm")
     }
 
@@ -563,7 +602,16 @@ impl<'v> Listener<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn profile_subscriber_mgmt(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn profile_subscriber_mgmt(&self) -> Result<Option<ProfileSubscriberMgmt<'v>>, Error> {
+        self.0.link("profile-subscriber-mgmt")
+    }
+
+    /// The full path of the target of [`profile_subscriber_mgmt`](Self::profile_subscriber_mgmt), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn profile_subscriber_mgmt_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("profile-subscriber-mgmt")
     }
 
@@ -1053,7 +1101,16 @@ impl<'v> ProfileDiameterEndpoint<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn pem_protocol_profile_gx(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn pem_protocol_profile_gx(&self) -> Result<Option<ProtocolProfileGx<'v>>, Error> {
+        self.0.link("pem-protocol-profile-gx")
+    }
+
+    /// The full path of the target of [`pem_protocol_profile_gx`](Self::pem_protocol_profile_gx), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pem_protocol_profile_gx_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("pem-protocol-profile-gx")
     }
 
@@ -1280,7 +1337,17 @@ impl<'v> ProfileSpm<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn fast_vs_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn fast_vs_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("fast-vs-name")
+    }
+
+    /// The full path of the target of [`fast_vs_name`](Self::fast_vs_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn fast_vs_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fast-vs-name")
     }
 

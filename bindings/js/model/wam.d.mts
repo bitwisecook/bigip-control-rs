@@ -91,7 +91,9 @@ export class Application extends $kinds.KindObject<
   /** perf-monitor-data-retention-period. Default: `30`. */
   get perfMonitorDataRetentionPeriod(): number | null;
   /** policy. */
-  get policy(): string | null;
+  get policy(): Policy | null;
+  /** The full path that `policy` gives, also if the load did not read the object. */
+  get policyName(): string | null;
   /** predefined. Default: `no`. */
   get predefined(): string | null;
   /** roi-report-collect-statistics. */
@@ -118,7 +120,9 @@ export class Application extends $kinds.KindObject<
   /** roi-report-next-time. */
   get roiReportNextTime(): string | null;
   /** roi-report-smtp-config. */
-  get roiReportSmtpConfig(): string | null;
+  get roiReportSmtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `roiReportSmtpConfig` gives, also if the load did not read the object. */
+  get roiReportSmtpConfigName(): string | null;
   /** send-metadata. Default: `always`. */
   get sendMetadata(): $kinds.Word<"never" | "always" | "uncompressed"> | null;
 }
@@ -192,7 +196,9 @@ export class Policy extends $kinds.KindObject<
   /** code. */
   get code(): number | null;
   /** copy-from. */
-  get copyFrom(): string | null;
+  get copyFrom(): Policy | null;
+  /** The full path that `copyFrom` gives, also if the load did not read the object. */
+  get copyFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** hints. Default: `0`. */

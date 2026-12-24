@@ -218,7 +218,9 @@ export class ApplicationService extends $kinds.KindObject<
   /** strict-updates. Default: `enabled`. */
   get strictUpdates(): boolean | null;
   /** template. */
-  get template(): string | null;
+  get template(): ApplicationTemplate | null;
+  /** The full path that `template` gives, also if the load did not read the object. */
+  get templateName(): string | null;
   /** template-modified. Default: `no`. */
   get templateModified(): string | null;
   /** template-prerequisite-errors. */
@@ -536,7 +538,9 @@ export class CryptoAcmeProvider extends $kinds.KindObject<
     | $kinds.Word<"activate" | "deactivate" | "update" | "none">
     | null;
   /** account-key. */
-  get accountKey(): string | null;
+  get accountKey(): FileSslKey | null;
+  /** The full path that `accountKey` gives, also if the load did not read the object. */
+  get accountKeyName(): string | null;
   /** account-status. */
   get accountStatus(): string | null;
   /** account-url. */
@@ -550,7 +554,9 @@ export class CryptoAcmeProvider extends $kinds.KindObject<
   /** contacts. */
   get contacts(): string | null;
   /** crl-name. */
-  get crlName(): string | null;
+  get crlName(): FileSslCrl | null;
+  /** The full path that `crlName` gives, also if the load did not read the object. */
+  get crlNameName(): string | null;
   /** directory-url. */
   get directoryUrl(): string | null;
   /** eab-algorithm. Default: `HS256`. */
@@ -642,7 +648,7 @@ export class CryptoCert extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** cert-validation-options. */
-  get certValidationOptions(): readonly string[] | null;
+  get certValidationOptions(): readonly $kinds.Word<"ocsp">[] | null;
   /** city. */
   get city(): string | null;
   /** common-name. */
@@ -720,7 +726,9 @@ export class CryptoCertOrderManager extends $kinds.KindObject<
   /** client-key. */
   get clientKey(): string | null;
   /** internal-proxy. */
-  get internalProxy(): string | null;
+  get internalProxy(): InternalProxy | null;
+  /** The full path that `internalProxy` gives, also if the load did not read the object. */
+  get internalProxyName(): string | null;
   /** login-name. */
   get loginName(): string | null;
   /** order-info. Default: `none`. */
@@ -1519,6 +1527,15 @@ export class Db extends $kinds.KindObject<
   get realm(): string | null;
   /** Description. The device sets it. */
   get description(): string | null;
+  /**
+   * The value in its own type, from the range of the device. `value` is the text of the device. It throws for a
+   * secret, and if the source does not give the range, such as an SCF.
+   */
+  get typedValue(): $kinds.VariableValue;
+  /** The default of the device in its own type. It throws as `typedValue` does. */
+  get typedDefault(): $kinds.VariableValue;
+  /** The values that the device permits. */
+  get permits(): $kinds.VariableRange;
 }
 
 /** The fields of `sys/db` that an edit can set. */
@@ -1775,13 +1792,23 @@ export class DynadKey extends $kinds.KindObject<
 /**
  * sys/dynad/rpm.
  *
- * Kind `sys/dynad/rpm`. Access: refer.
+ * Kind `sys/dynad/rpm`. Access: read.
  */
 export class DynadRpm extends $kinds.KindObject<
   "sys/dynad/rpm"
 > {
   static readonly KIND: "sys/dynad/rpm";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** arch. The device sets it. */
+  get arch(): string | null;
+  /** description. The device sets it. */
+  get description(): string | null;
+  /** path. The device sets it. */
+  get path(): string | null;
+  /** release. The device sets it. */
+  get release(): string | null;
+  /** version. The device sets it. */
+  get version(): string | null;
 }
 
 /**
@@ -1921,7 +1948,9 @@ export class Failover extends $kinds.KindObject<
   static readonly KIND: "sys/failover";
   static readonly ACCESS: "read";
   /** device. */
-  get device(): string | null;
+  get device(): $cm.DeviceObject | null;
+  /** The full path that `device` gives, also if the load did not read the object. */
+  get deviceName(): string | null;
   /** no-persist. */
   get noPersist(): boolean | null;
   /** offline. */
@@ -2788,13 +2817,34 @@ export class FileSslKeyAcmeProvider extends $kinds.KindObject<
 /**
  * sys/file/ssl-key/cert-order-manager.
  *
- * Kind `sys/file/ssl-key/cert-order-manager`. Access: refer.
+ * Kind `sys/file/ssl-key/cert-order-manager`. Access: read.
  */
 export class FileSslKeyCertOrderManager extends $kinds.KindObject<
   "sys/file/ssl-key/cert-order-manager"
 > {
   static readonly KIND: "sys/file/ssl-key/cert-order-manager";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** check-status. */
+  get checkStatus(): boolean | null;
+  /** order-id. */
+  get orderId(): string | null;
+  /** order-type. */
+  get orderType(): $kinds.Word<"cancel" | "new" | "renew" | "revoke"> | null;
+  /** revoke-reason. */
+  get revokeReason():
+    | $kinds.Word<
+      | "AACompromise"
+      | "affiliationChanged"
+      | "cessationOfOperation"
+      | "removeFromCRL"
+      | "unspecified"
+      | "CACompromise"
+      | "certificateHold"
+      | "keyCompromise"
+      | "privilegeWithdrawn"
+      | "superseded"
+    >
+    | null;
 }
 
 /**
@@ -3384,7 +3434,7 @@ export class IcallHandlerPeriodic extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** arguments. */
-  get arguments(): readonly string[] | null;
+  get arguments(): string | null;
   /** description. */
   get description(): string | null;
   /** first-occurrence. Default: `0`. */
@@ -3608,7 +3658,9 @@ export class InternalProxy extends $kinds.KindObject<
   /** The full path that `dnsResolver` gives, also if the load did not read the object. */
   get dnsResolverName(): string | null;
   /** proxy-server-pool. */
-  get proxyServerPool(): string | null;
+  get proxyServerPool(): $ltm.Pool | null;
+  /** The full path that `proxyServerPool` gives, also if the load did not read the object. */
+  get proxyServerPoolName(): string | null;
   /** route-domain. */
   get routeDomain(): $net.RouteDomain | null;
   /** The full path that `routeDomain` gives, also if the load did not read the object. */
@@ -4525,7 +4577,9 @@ export class ManagementOvsdb extends $kinds.KindObject<
   /** bfd-disabled. Default: `true`. */
   get bfdDisabled(): boolean | null;
   /** bfd-route-domain. */
-  get bfdRouteDomain(): string | null;
+  get bfdRouteDomain(): $net.RouteDomain | null;
+  /** The full path that `bfdRouteDomain` gives, also if the load did not read the object. */
+  get bfdRouteDomainName(): string | null;
 }
 
 /**
@@ -5299,7 +5353,7 @@ export class Snmp extends $kinds.KindObject<
   /** include. */
   get include(): string | null;
   /** l2forward-vlan. */
-  get l2forwardVlan(): string | null;
+  get l2forwardVlan(): $kinds.Links<$net.Vlan>;
   /** load-max1. */
   get loadMax1(): number | null;
   /** load-max15. */
@@ -5423,7 +5477,7 @@ export class SnmpTraps extends $kinds.KindObject<
   /** security-name. */
   get securityName(): string | null;
   /** version. */
-  get version(): $kinds.Word<"2c"> | null;
+  get version(): $kinds.Word<"1" | "2c" | "3"> | null;
 }
 
 /**
@@ -5739,7 +5793,7 @@ export class SoftwareVolume extends $kinds.KindObject<
   /** product. */
   get product(): string | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"complete" | "installing"> | null;
   /** version. */
   get version(): string | null;
 }

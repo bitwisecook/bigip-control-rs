@@ -546,8 +546,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> RemoteUserLinks
+
         # default-partition.
-        def default_partition: () -> String?
+        def default_partition: () -> (::BigIP::Model::Auth::Partition | :all | String)?
 
         # default-role.
         def default_role: () -> (:acceleration_policy_editor | :admin | :fraud_protection_manager | :application_editor | :auditor | :firewall_manager | :guest | :irule_manager | :log_manager | :manager | :no_access | :operator | :resource_admin | :user_manager | :web_application_security_administrator | :web_application_security_editor | :web_application_security_operations_administrator | String)?
@@ -557,6 +560,11 @@ module BigIP
 
         # remote-console-access.
         def remote_console_access: () -> (:disabled | :tmsh | String)?
+      end
+
+      # The state of each link of a <tt>auth/remote-user</tt>.
+      class RemoteUserLinks < ::BigIP::Model::ObjectLinks
+        def default_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # auth/source.

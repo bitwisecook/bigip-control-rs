@@ -1633,11 +1633,17 @@ static inline bigip_got bigip_auth_remote_user_next(const bigip_view *view, size
                                                     bigip_error **error) {
     return bigip_model_next(view, "auth/remote-user", cursor, &object->object, error);
 }
-/** default-partition. */
+/** default-partition. It gives BIGIP_GOT_WORD for a word in place of the link. */
 static inline bigip_got bigip_auth_remote_user_get_default_partition(bigip_auth_remote_user object,
-                                                                     const char **value,
+                                                                     bigip_auth_partition *target,
                                                                      bigip_error **error) {
-    return bigip_model_text(object.object, "default-partition", value, error);
+    return bigip_model_link_or_word(object.object, "default-partition", &target->object, error);
+}
+/** The full path that `default-partition` gives, or the word in its place. */
+static inline bigip_got
+bigip_auth_remote_user_get_default_partition_name(bigip_auth_remote_user object, const char **value,
+                                                  bigip_error **error) {
+    return bigip_model_link_or_word_name(object.object, "default-partition", value, error);
 }
 /** The word of `default-role`, also one that this version does not know. */
 static inline bigip_got bigip_auth_remote_user_get_default_role_text(bigip_auth_remote_user object,

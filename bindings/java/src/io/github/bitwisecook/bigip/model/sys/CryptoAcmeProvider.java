@@ -64,12 +64,23 @@ public final class CryptoAcmeProvider extends TypedObject implements Named<Crypt
     /**
      * account-key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> accountKey() {
-        return readText("account-key");
+    public Optional<FileSslKey> accountKey() {
+        return accountKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #accountKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslKey>> accountKeyLink() {
+        return readLink("account-key", FileSslKey.class);
     }
 
     /**
@@ -141,12 +152,23 @@ public final class CryptoAcmeProvider extends TypedObject implements Named<Crypt
     /**
      * crl-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> crlName() {
-        return readText("crl-name");
+    public Optional<FileSslCrl> crlName() {
+        return crlNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #crlName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslCrl>> crlNameLink() {
+        return readLink("crl-name", FileSslCrl.class);
     }
 
     /**

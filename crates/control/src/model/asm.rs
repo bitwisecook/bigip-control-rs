@@ -2037,7 +2037,16 @@ impl<'v> HttpclassAsm<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn active_policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn active_policy_name(&self) -> Result<Option<Policy<'v>>, Error> {
+        self.0.link("active-policy-name")
+    }
+
+    /// The full path of the target of [`active_policy_name`](Self::active_policy_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn active_policy_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("active-policy-name")
     }
 

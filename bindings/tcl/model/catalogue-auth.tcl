@@ -145,7 +145,7 @@
         user_partition {user-partition link 1 auth/partition {} 0 {}}
     }}
     RemoteUser {read {
-        default_partition {default-partition text 1 {} {} 0 {}}
+        default_partition {default-partition link-or-word 1 auth/partition all 0 {}}
         default_role {default-role words 1 {} {acceleration-policy-editor admin fraud-protection-manager application-editor auditor firewall-manager guest irule-manager log-manager manager no-access operator resource-admin user-manager web-application-security-administrator web-application-security-editor web-application-security-operations-administrator} 0 {}}
         description {description text 1 {} {} 0 {}}
         remote_console_access {remote-console-access words 1 {} {disabled tmsh} 1 {}}

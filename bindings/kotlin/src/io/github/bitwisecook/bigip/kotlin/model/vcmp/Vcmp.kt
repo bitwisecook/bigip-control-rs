@@ -93,8 +93,12 @@ val Guest.symUnitKey: String?
     get() = symUnitKey().orElse(null)
 
 /** traffic-profile. */
-val Guest.trafficProfile: String?
+val Guest.trafficProfile: TrafficProfile?
     get() = trafficProfile().orElse(null)
+
+/** The link of [trafficProfile], with the name of its target. It does not follow the link. */
+val Guest.trafficProfileLink: Link<TrafficProfile>?
+    get() = trafficProfileLink().orElse(null)
 
 /** virtual-disk. */
 val Guest.virtualDisk: String?

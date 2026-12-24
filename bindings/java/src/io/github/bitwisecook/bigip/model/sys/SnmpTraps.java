@@ -200,8 +200,8 @@ public final class SnmpTraps extends TypedObject implements Named<SnmpTraps> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> version() {
-        return readText("version");
+    public Optional<ValueOrText<VersionWord>> version() {
+        return readOpenWord("version", VersionWord.values());
     }
 
     /** The words of <code>auth-protocol</code>. */
@@ -262,6 +262,28 @@ public final class SnmpTraps extends TypedObject implements Named<SnmpTraps> {
         private final String text;
 
         SecurityLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>version</code>. */
+    public enum VersionWord implements Word {
+        /** <code>1</code>. */
+        N1("1"),
+        /** <code>2c</code>. */
+        N2C("2c"),
+        /** <code>3</code>. */
+        N3("3"),
+        ;
+
+        private final String text;
+
+        VersionWord(String text) {
             this.text = text;
         }
 

@@ -215,8 +215,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> keepAliveInterval() {
-        return readText("keep-alive-interval");
+    public Optional<NumberOrWord> keepAliveInterval() {
+        return readNumberOrWord("keep-alive-interval");
     }
 
     /**
@@ -534,8 +534,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpGenerateIsn() {
-        return readText("tcp-generate-isn");
+    public Optional<ValueOrText<TcpGenerateIsn>> tcpGenerateIsn() {
+        return readOpenWord("tcp-generate-isn", TcpGenerateIsn.values());
     }
 
     /**
@@ -831,6 +831,26 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
         private final String text;
 
         PvaOffloadState(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>tcp-generate-isn</code>. */
+    public enum TcpGenerateIsn implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        TcpGenerateIsn(String text) {
             this.text = text;
         }
 

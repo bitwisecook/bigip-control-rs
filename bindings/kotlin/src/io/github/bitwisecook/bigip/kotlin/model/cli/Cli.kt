@@ -17,6 +17,7 @@ import io.github.bitwisecook.bigip.kotlin.model.writeOnly
 import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.Named
+import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.cli.AdminPartitions
 import io.github.bitwisecook.bigip.model.cli.AliasPrivate
@@ -28,8 +29,12 @@ import io.github.bitwisecook.bigip.model.cli.ScriptEdit
 import io.github.bitwisecook.bigip.model.cli.Version
 
 /** update-partition. */
-val AdminPartitions.updatePartition: String?
+val AdminPartitions.updatePartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = updatePartition().orElse(null)
+
+/** The link of [updatePartition], with the name of its target. It does not follow the link. */
+val AdminPartitions.updatePartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = updatePartitionLink().orElse(null)
 
 /** tm-command. */
 val AliasPrivate.tmCommand: String?
@@ -100,7 +105,7 @@ val GlobalSettings.description: String?
     get() = description().orElse(null)
 
 /** idle-timeout. Default: `0`. */
-val GlobalSettings.idleTimeout: String?
+val GlobalSettings.idleTimeout: NumberOrWord?
     get() = idleTimeout().orElse(null)
 
 /** scf-backup-number. */
@@ -108,7 +113,7 @@ val GlobalSettings.scfBackupNumber: Long?
     get() = scfBackupNumber().orNull()
 
 /** service. */
-val GlobalSettings.service: String?
+val GlobalSettings.service: GlobalSettings.Service?
     get() = service().orElse(null)
 
 /** alias-path. */
@@ -176,7 +181,7 @@ val Preference.statUnits: Preference.StatUnits?
     get() = statUnits().orElse(null)
 
 /** suppress-warnings. Default: `none`. */
-val Preference.suppressWarnings: List<String>?
+val Preference.suppressWarnings: List<ValueOrText<Preference.SuppressWarnings>>?
     get() = suppressWarnings().orElse(null)
 
 /** table-indent-width. Default: `2`. */

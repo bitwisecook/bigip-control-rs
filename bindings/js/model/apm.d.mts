@@ -11,6 +11,7 @@
 import * as $kinds from "./_kinds.mjs";
 import type * as $apiProtection from "./apiProtection.mjs";
 import type * as $auth from "./auth.mjs";
+import type * as $cm from "./cm.mjs";
 import type * as $ltm from "./ltm.mjs";
 import type * as $net from "./net.mjs";
 import type * as $sys from "./sys.mjs";
@@ -400,7 +401,9 @@ export class AaaHttpConnectorRequest extends $kinds.KindObject<
   /** secure-variables. */
   get secureVariables(): readonly string[] | null;
   /** transport. */
-  get transport(): string | null;
+  get transport(): AaaHttpConnectorTransport | null;
+  /** The full path that `transport` gives, also if the load did not read the object. */
+  get transportName(): string | null;
   /** url. */
   get url(): string | null;
   /** username. */
@@ -422,11 +425,15 @@ export class AaaHttpConnectorTransport extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** dns-resolver. */
-  get dnsResolver(): string | null;
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
   /** max-response-size. Default: `32768`. */
   get maxResponseSize(): number | null;
   /** ssl-profile. */
-  get sslProfile(): string | null;
+  get sslProfile(): $ltm.ProfileServerSsl | null;
+  /** The full path that `sslProfile` gives, also if the load did not read the object. */
+  get sslProfileName(): string | null;
   /** target-vs. */
   get targetVs(): string | null;
   /** timeout. Default: `5`. */
@@ -714,7 +721,7 @@ export class AaaOauthProvider extends $kinds.KindObject<
     >
     | null;
   /** allow-self-signed-jwk-cert. Default: `yes`. */
-  get allowSelfSignedJwkCert(): string | null;
+  get allowSelfSignedJwkCert(): $kinds.Word<"true" | "false"> | null;
   /** auto-jwt-config-name. */
   get autoJwtConfigName(): OauthJwtConfig | null;
   /** The full path that `autoJwtConfigName` gives, also if the load did not read the object. */
@@ -722,7 +729,7 @@ export class AaaOauthProvider extends $kinds.KindObject<
   /** discovery-interval. Default: `0`. */
   get discoveryInterval(): number | null;
   /** ignore-expired-cert. Default: `false`. */
-  get ignoreExpiredCert(): string | null;
+  get ignoreExpiredCert(): $kinds.Word<"true" | "false"> | null;
   /** introspect. Default: `undefined`. */
   get introspect(): string | null;
   /** last-discovery-time. */
@@ -744,7 +751,7 @@ export class AaaOauthProvider extends $kinds.KindObject<
   /** The full path that `trustedCaBundle` gives, also if the load did not read the object. */
   get trustedCaBundleName(): string | null;
   /** use-auto-jwt-config. Default: `true`. */
-  get useAutoJwtConfig(): string | null;
+  get useAutoJwtConfig(): $kinds.Word<"true" | "false"> | null;
   /** userinfo-request-uri. */
   get userinfoRequestUri(): string | null;
 }
@@ -1057,7 +1064,7 @@ export class AaaRadius extends $kinds.KindObject<
       | "administrative"
       | "nas-prompt"
       | "authenticate-only"
-      | "callback-nas-promit"
+      | "callback-nas-prompt"
       | "call-check"
       | "callback-administrative"
     >
@@ -1940,7 +1947,9 @@ export class EpsecEpsecPackage extends $kinds.KindObject<
   /** created-by. */
   get createdBy(): string | null;
   /** device-group. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
   /** last-update-time. */
   get lastUpdateTime(): string | null;
   /** local-path. */
@@ -2213,6 +2222,12 @@ export class OauthJwkConfig extends $kinds.KindObject<
   get modulus(): string | null;
   /** public-exponent. */
   get publicExponent(): string | null;
+  /**
+   * use-client-secret.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get useClientSecret(): never;
   /** x-coordinate. */
   get xCoordinate(): string | null;
   /** y-coordinate. */
@@ -2234,7 +2249,18 @@ export class OauthJwtConfig extends $kinds.KindObject<
   /** allowed-keys. */
   get allowedKeys(): $kinds.Parts<OauthJwtConfigAllowedKey>;
   /** allowed-signing-algorithms. */
-  get allowedSigningAlgorithms(): readonly string[] | null;
+  get allowedSigningAlgorithms():
+    | readonly $kinds.Word<
+      | "HS256"
+      | "HS384"
+      | "HS512"
+      | "RS256"
+      | "RS384"
+      | "RS512"
+      | "ES256"
+      | "ES384"
+    >[]
+    | null;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -2242,11 +2268,22 @@ export class OauthJwtConfig extends $kinds.KindObject<
   /** audience. */
   get audience(): readonly string[] | null;
   /** auto-generated. Default: `false`. */
-  get autoGenerated(): string | null;
+  get autoGenerated(): $kinds.Word<"true" | "false"> | null;
   /** blocked-keys. */
   get blockedKeys(): $kinds.Parts<OauthJwtConfigBlockedKey>;
   /** blocked-signing-algorithms. */
-  get blockedSigningAlgorithms(): readonly string[] | null;
+  get blockedSigningAlgorithms():
+    | readonly $kinds.Word<
+      | "HS256"
+      | "HS384"
+      | "HS512"
+      | "RS256"
+      | "RS384"
+      | "RS512"
+      | "ES256"
+      | "ES384"
+    >[]
+    | null;
   /** issuer. */
   get issuer(): string | null;
   /** jwks-uri. */
@@ -2254,7 +2291,7 @@ export class OauthJwtConfig extends $kinds.KindObject<
   /** jwt-config. */
   get jwtConfig(): string | null;
   /** use-jwt-provider-list-settings. Default: `true`. */
-  get useJwtProviderListSettings(): string | null;
+  get useJwtProviderListSettings(): $kinds.Word<"true" | "false"> | null;
 }
 
 /**
@@ -2437,6 +2474,8 @@ export class OauthOauthClientApp extends $kinds.KindObject<
   get allowPlainCodeChallenge(): boolean | null;
   /** audience. */
   get audience(): readonly string[] | null;
+  /** generate-jwt-refresh-token. */
+  get generateJwtRefreshToken(): boolean | null;
   /** id-token-claims. */
   get idTokenClaims(): $kinds.Parts<OauthOauthClientAppIdTokenClaim>;
   /** id-token-lifetime. Default: `5`. */
@@ -2634,7 +2673,7 @@ export class OauthTokenDetails extends $kinds.KindObject<
   /** db-instance. */
   get dbInstance(): string | null;
   /** grant-type. */
-  get grantType(): string | null;
+  get grantType(): $kinds.Word<"ropc" | "implicit" | "auth-code"> | null;
   /** offset. Default: `0`. The device sets it. */
   get offset(): number | null;
   /** refresh-token-expires-at. */
@@ -3176,7 +3215,7 @@ export class PolicyAgentAaaOcsp extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** certificate-type. Default: `user`. */
-  get certificateType(): string | null;
+  get certificateType(): $kinds.Word<"user" | "machine"> | null;
   /** ocsp-responder. */
   get ocspResponder(): AaaOcsp | null;
   /** The full path that `ocspResponder` gives, also if the load did not read the object. */
@@ -6032,6 +6071,8 @@ export class ProfileOauth extends $kinds.KindObject<
   get dynamicClientScopes(): $kinds.Parts<ProfileOauthDynamicClientScope>;
   /** dynamic-client-secret-expires-in. */
   get dynamicClientSecretExpiresIn(): number | null;
+  /** generate-jwt-refresh-token. */
+  get generateJwtRefreshToken(): boolean | null;
   /** iat-client-apps. */
   get iatClientApps(): $kinds.Parts<ProfileOauthIatClientApp>;
   /** id-token-claims. */
@@ -6062,8 +6103,12 @@ export class ProfileOauth extends $kinds.KindObject<
   get jwtRefreshTokenEncKey(): never;
   /** jwt-refresh-token-lifetime. */
   get jwtRefreshTokenLifetime(): number | null;
+  /** jwt-token. */
+  get jwtToken(): boolean | null;
   /** jwt-type. */
   get jwtType(): string | null;
+  /** opaque-token. */
+  get opaqueToken(): boolean | null;
   /** openid-cfg-url. */
   get openidCfgUrl(): string | null;
   /** openid-connect. */
@@ -6269,7 +6314,7 @@ export class ProfileRemoteDesktop extends $kinds.KindObject<
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
   get defaultsFromName(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -6607,7 +6652,7 @@ export class ResourceClientTrafficClassifier extends $kinds.KindObject<
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
   /** location-specific. Default: `true`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
@@ -7687,7 +7732,7 @@ export class SsoBasic extends $kinds.KindObject<
   /** external-access-management. Default: `none`. */
   get externalAccessManagement(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** method. Default: `none`. */
   get method(): string | null;
   /** oam-server. */

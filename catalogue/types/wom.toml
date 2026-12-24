@@ -13,7 +13,7 @@ layer = "reviewed"
 part = "model"
 record = "field"
 id = "wom/advertised-route#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -115,7 +115,7 @@ facts = { keywords = ["local", "none", "remote"], closed = true }
 part = "model"
 record = "field"
 id = "wom/profile/cifs#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -169,7 +169,7 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 part = "model"
 record = "field"
 id = "wom/profile/isession#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -223,7 +223,7 @@ facts = { keywords = ["none", "host-match-all", "host-match-no-isession", "virtu
 part = "model"
 record = "field"
 id = "wom/profile/mapi#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -259,7 +259,7 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 part = "model"
 record = "field"
 id = "wom/remote-endpoint#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"

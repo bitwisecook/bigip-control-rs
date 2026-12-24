@@ -139,12 +139,9 @@ export const {
 } = define([
   ["Net", "net", "refer", []],
   ["AddressList", "net/address-list", "read", [
-    ["addressLists", "address-lists", "list"],
-    ["addresses", "addresses", "list"],
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["description", "description", "text"],
     ["fqdns", "fqdns", "list"],
-    ["geo", "geo", "list"],
   ]],
   ["Arp", "net/arp", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -419,7 +416,7 @@ export const {
     ["peerIp", "peer-ip", "text"],
     ["peerName", "peer-name", "text"],
     ["routeDomain", "route-domain", "integer"],
-    ["trafficSelector", "traffic-selector", "text"],
+    ["trafficSelector", "traffic-selector", "link", { to: ["net/ipsec/traffic-selector"] }],
   ]],
   ["IpsecIpsecPolicy", "net/ipsec/ipsec-policy", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -445,7 +442,7 @@ export const {
     ["routeDomain", "route-domain", "integer"],
     ["spi", "spi", "integer"],
     ["srcAddr", "src-addr", "text"],
-    ["trafficSelector", "traffic-selector", "text"],
+    ["trafficSelector", "traffic-selector", "link", { to: ["net/ipsec/traffic-selector"] }],
   ]],
   ["IpsecManualSecurityAssociation", "net/ipsec/manual-security-association", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -548,7 +545,6 @@ export const {
   ["PortList", "net/port-list", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["description", "description", "text"],
-    ["portLists", "port-lists", "list"],
   ]],
   ["PortMirror", "net/port-mirror", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -566,7 +562,7 @@ export const {
     ["queue", "queue", "text"],
     ["rate", "rate", "integer"],
     ["ratePercentage", "rate-percentage", "integer"],
-    ["shapingPolicy", "shaping-policy", "text"],
+    ["shapingPolicy", "shaping-policy", "link", { to: ["net/rate-shaping/shaping-policy"] }],
   ]],
   ["RateShapingColorPolicer", "net/rate-shaping/color-policer", "read", [
     ["action", "action", "text"],
@@ -614,12 +610,12 @@ export const {
     ["blackhole", "blackhole", "flag"],
     ["description", "description", "text"],
     ["gw", "gw", "address"],
-    ["tmInterface", "tm-interface", "text"],
+    ["tmInterface", "tm-interface", "link", { to: ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }],
     ["mtu", "mtu", "integer"],
     ["network", "network", "network"],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["pool", "pool", "link", { to: ["ltm/pool"] }],
-    ["interface", "interface", "text"],
+    ["interface", "interface", "link", { to: ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }],
   ]],
   ["RouteDomain", "net/route-domain", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -630,7 +626,7 @@ export const {
     ["fwEnforcedPolicy", "fw-enforced-policy", "link", { to: ["security/firewall/policy"] }],
     ["fwStagedPolicy", "fw-staged-policy", "link", { to: ["security/firewall/policy"] }],
     ["id", "id", "integer"],
-    ["ipIntelligencePolicy", "ip-intelligence-policy", "text"],
+    ["ipIntelligencePolicy", "ip-intelligence-policy", "link", { to: ["security/ip-intelligence/policy"] }],
     ["parentValue", "parent", "link", { to: ["net/route-domain"] }],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["securityNatPolicy", "security-nat-policy", "link", { to: ["security/nat/policy"] }],
@@ -642,7 +638,7 @@ export const {
     ["fwStagedPolicyRules", "fw-staged-policy-rules", "structure"],
     ["securityNatRules", "security-nat-rules", "structure"],
     ["undefined", "undefined", "structure"],
-    ["vlans", "vlans", "links", { to: ["net/tunnels/tunnel"] }],
+    ["vlans", "vlans", "links", { to: ["net/tunnels/tunnel", "net/vlan"] }],
     ["routingProtocol", "routing-protocol", "list"],
     ["securityPacketFilterPolicy", "security-packet-filter-policy", "text"],
   ]],
@@ -753,7 +749,10 @@ export const {
     ["entries", "entries", "parts", { to: ["net/routing/as-path/entries"], fixed: true }],
     ["routeDomain", "route-domain", "text"],
   ]],
-  ["RoutingAsPathEntry", "net/routing/as-path/entries", "refer", []],
+  ["RoutingAsPathEntry", "net/routing/as-path/entries", "read", [
+    ["action", "action", "text"],
+    ["regex", "regex", "text"],
+  ]],
   ["RoutingBfd", "net/routing/bfd", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["gtsm", "gtsm", "text", { switch: ["enabled", "disabled"] }],
@@ -868,9 +867,9 @@ export const {
   ]],
   ["RoutingDebug", "net/routing/debug", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
-    ["bfd", "bfd", "list"],
-    ["bgp", "bgp", "list"],
-    ["nsm", "nsm", "list"],
+    ["bfd", "bfd", "list", { words: ["event", "ipc-error", "ipc-event", "nsm", "packet", "session", "all"] }],
+    ["bgp", "bgp", "list", { words: ["bfd", "dampening", "events", "filters", "fsm", "keepalives", "nht", "nsm", "updates-in", "updates-out", "updates", "all"] }],
+    ["nsm", "nsm", "list", { words: ["events", "packet", "packet-send", "packet-recv", "packet-detail", "kernel", "ha", "ha-all", "bfd", "all"] }],
     ["routeDomain", "route-domain", "link", { to: ["net/route-domain"] }],
   ]],
   ["RoutingExtcommunityList", "net/routing/extcommunity-list", "read", [
@@ -1032,7 +1031,7 @@ export const {
     ["ipAddress", "ip-address", "address"],
     ["nshAware", "nsh-aware", "text", { switch: ["enabled", "disabled"] }],
     ["poolName", "pool-name", "link", { to: ["ltm/pool"] }],
-    ["virtualName", "virtual-name", "text"],
+    ["virtualName", "virtual-name", "link", { to: ["ltm/virtual"] }],
   ]],
   ["Stp", "net/stp", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -1129,7 +1128,7 @@ export const {
     ["description", "description", "text"],
     ["dsLite", "ds-lite", "text"],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
-    ["proto", "proto", "text"],
+    ["proto", "proto", "text", { words: ["IPv4", "IPv6"] }],
   ]],
   ["TunnelsIpsec", "net/tunnels/ipsec", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],

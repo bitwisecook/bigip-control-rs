@@ -140,12 +140,23 @@ public final class ApplicationService extends TypedObject implements Named<Appli
     /**
      * template.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> template() {
-        return readText("template");
+    public Optional<ApplicationTemplate> template() {
+        return templateLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #template}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationTemplate>> templateLink() {
+        return readLink("template", ApplicationTemplate.class);
     }
 
     /**

@@ -58,8 +58,13 @@ extension Cli {
         }
 
         /// update-partition.
-        public var updatePartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("update-partition") }
+        public var updatePartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try updatePartitionLink?.target }
+        }
+
+        /// The link of `updatePartition`, with the name of its target. It does not follow the link.
+        public var updatePartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("update-partition") }
         }
     }
 
@@ -196,8 +201,8 @@ extension Cli {
         }
 
         /// idle-timeout. Default: `0`.
-        public var idleTimeout: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("idle-timeout") }
+        public var idleTimeout: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("idle-timeout") }
         }
 
         /// scf-backup-number.
@@ -206,8 +211,38 @@ extension Cli {
         }
 
         /// service.
-        public var service: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("service") }
+        public var service: Service? {
+            get throws(BigipErrors.BigipError) { try _word("service") }
+        }
+
+        /// The words of `service`.
+        public enum Service: BigipModel.Word {
+            /// `number`
+            case number
+            /// `name`
+            case nameValue
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "number": self = .number
+                case "name": self = .nameValue
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .number: "number"
+                case .nameValue: "name"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -323,8 +358,8 @@ extension Cli {
         }
 
         /// suppress-warnings. Default: `none`.
-        public var suppressWarnings: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try _texts("suppress-warnings") }
+        public var suppressWarnings: [SuppressWarnings]? {
+            get throws(BigipErrors.BigipError) { try _words("suppress-warnings") }
         }
 
         /// table-indent-width. Default: `2`.
@@ -479,6 +514,36 @@ extension Cli {
                 case .tera: "tera"
                 case .yotta: "yotta"
                 case .zetta: "zetta"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `suppress-warnings`.
+        public enum SuppressWarnings: BigipModel.Word {
+            /// `all`
+            case all
+            /// `config-version`
+            case configVersion
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all": self = .all
+                case "config-version": self = .configVersion
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .all: "all"
+                case .configVersion: "config-version"
                 case .unrecognised(let text): text
                 }
             }

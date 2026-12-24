@@ -454,7 +454,16 @@ impl<'v> ApplicationService<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn template(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn template(&self) -> Result<Option<ApplicationTemplate<'v>>, Error> {
+        self.0.link("template")
+    }
+
+    /// The full path of the target of [`template`](Self::template), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn template_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("template")
     }
 
@@ -1156,7 +1165,16 @@ impl<'v> CryptoAcmeProvider<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn account_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn account_key(&self) -> Result<Option<FileSslKey<'v>>, Error> {
+        self.0.link("account-key")
+    }
+
+    /// The full path of the target of [`account_key`](Self::account_key), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn account_key_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("account-key")
     }
 
@@ -1213,7 +1231,16 @@ impl<'v> CryptoAcmeProvider<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn crl_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn crl_name(&self) -> Result<Option<FileSslCrl<'v>>, Error> {
+        self.0.link("crl-name")
+    }
+
+    /// The full path of the target of [`crl_name`](Self::crl_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn crl_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("crl-name")
     }
 
@@ -1480,8 +1507,10 @@ impl<'v> CryptoCert<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn cert_validation_options(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("cert-validation-options")
+    pub fn cert_validation_options(
+        &self,
+    ) -> Result<Option<Vec<CryptoCertCertValidationOptions>>, Error> {
+        self.0.words("cert-validation-options")
     }
 
     /// city.
@@ -1632,6 +1661,13 @@ impl<'v> CryptoCert<'v> {
 }
 
 words! {
+    /// The words of `cert-validation-options` of `sys/crypto/cert`.
+    CryptoCertCertValidationOptions {
+        Ocsp = "ocsp",
+    }
+}
+
+words! {
     /// The words of `consumer` of `sys/crypto/cert`.
     CryptoCertConsumer {
         EnterpriseManager = "enterprise-manager",
@@ -1745,7 +1781,16 @@ impl<'v> CryptoCertOrderManager<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn internal_proxy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn internal_proxy(&self) -> Result<Option<InternalProxy<'v>>, Error> {
+        self.0.link("internal-proxy")
+    }
+
+    /// The full path of the target of [`internal_proxy`](Self::internal_proxy), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn internal_proxy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("internal-proxy")
     }
 
@@ -4167,8 +4212,50 @@ impl<'v> DynadKey<'v> {
 read_kind! {
     /// sys/dynad/rpm.
     ///
-    /// Kind `sys/dynad/rpm`. Access: refer.
-    DynadRpm, "sys/dynad/rpm", Refer
+    /// Kind `sys/dynad/rpm`. Access: read.
+    DynadRpm, "sys/dynad/rpm", Read
+}
+
+impl<'v> DynadRpm<'v> {
+    /// arch. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn arch(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("arch")
+    }
+
+    /// description. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// path. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("path")
+    }
+
+    /// release. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn release(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("release")
+    }
+
+    /// version. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("version")
+    }
 }
 
 read_kind! {
@@ -4479,7 +4566,17 @@ impl<'v> Failover<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-cm")]
+    pub fn device(&self) -> Result<Option<super::cm::DeviceObject<'v>>, Error> {
+        self.0.link("device")
+    }
+
+    /// The full path of the target of [`device`](Self::device), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
 
@@ -7213,8 +7310,68 @@ read_kind! {
 read_kind! {
     /// sys/file/ssl-key/cert-order-manager.
     ///
-    /// Kind `sys/file/ssl-key/cert-order-manager`. Access: refer.
-    FileSslKeyCertOrderManager, "sys/file/ssl-key/cert-order-manager", Refer
+    /// Kind `sys/file/ssl-key/cert-order-manager`. Access: read.
+    FileSslKeyCertOrderManager, "sys/file/ssl-key/cert-order-manager", Read
+}
+
+impl<'v> FileSslKeyCertOrderManager<'v> {
+    /// check-status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn check_status(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("check-status")
+    }
+
+    /// order-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("order-id")
+    }
+
+    /// order-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_type(&self) -> Result<Option<FileSslKeyCertOrderManagerOrderType>, Error> {
+        self.0.word("order-type")
+    }
+
+    /// revoke-reason.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn revoke_reason(&self) -> Result<Option<FileSslKeyCertOrderManagerRevokeReason>, Error> {
+        self.0.word("revoke-reason")
+    }
+}
+
+words! {
+    /// The words of `order-type` of `sys/file/ssl-key/cert-order-manager`.
+    FileSslKeyCertOrderManagerOrderType {
+        Cancel = "cancel",
+        New = "new",
+        Renew = "renew",
+        Revoke = "revoke",
+    }
+}
+
+words! {
+    /// The words of `revoke-reason` of `sys/file/ssl-key/cert-order-manager`.
+    FileSslKeyCertOrderManagerRevokeReason {
+        Aacompromise = "AACompromise",
+        Affiliationchanged = "affiliationChanged",
+        Cessationofoperation = "cessationOfOperation",
+        Removefromcrl = "removeFromCRL",
+        Unspecified = "unspecified",
+        Cacompromise = "CACompromise",
+        Certificatehold = "certificateHold",
+        Keycompromise = "keyCompromise",
+        Privilegewithdrawn = "privilegeWithdrawn",
+        Superseded = "superseded",
+    }
 }
 
 read_kind! {
@@ -8790,8 +8947,8 @@ impl<'v> IcallHandlerPeriodic<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn arguments(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.list("arguments")
+    pub fn arguments(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("arguments")
     }
 
     /// description.
@@ -9289,7 +9446,17 @@ impl<'v> InternalProxy<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn proxy_server_pool(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-ltm")]
+    pub fn proxy_server_pool(&self) -> Result<Option<super::ltm::Pool<'v>>, Error> {
+        self.0.link("proxy-server-pool")
+    }
+
+    /// The full path of the target of [`proxy_server_pool`](Self::proxy_server_pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn proxy_server_pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("proxy-server-pool")
     }
 
@@ -11056,7 +11223,17 @@ impl<'v> ManagementOvsdb<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn bfd_route_domain(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-net")]
+    pub fn bfd_route_domain(&self) -> Result<Option<super::net::RouteDomain<'v>>, Error> {
+        self.0.link("bfd-route-domain")
+    }
+
+    /// The full path of the target of [`bfd_route_domain`](Self::bfd_route_domain), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn bfd_route_domain_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("bfd-route-domain")
     }
 }
@@ -12618,8 +12795,9 @@ impl<'v> Snmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn l2forward_vlan(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("l2forward-vlan")
+    #[cfg(feature = "model-net")]
+    pub fn l2forward_vlan(&self) -> Result<Links<'v, super::net::Vlan<'v>>, Error> {
+        self.0.links("l2forward-vlan")
     }
 
     /// load-max1.
@@ -12933,8 +13111,8 @@ impl<'v> SnmpTraps<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("version")
+    pub fn version(&self) -> Result<Option<SnmpTrapsVersion>, Error> {
+        self.0.word("version")
     }
 }
 
@@ -12962,6 +13140,15 @@ words! {
         AuthNoPrivacy = "auth-no-privacy",
         AuthPrivacy = "auth-privacy",
         NoAuthNoPrivacy = "no-auth-no-privacy",
+    }
+}
+
+words! {
+    /// The words of `version` of `sys/snmp/traps`.
+    SnmpTrapsVersion {
+        N1 = "1",
+        N2c = "2c",
+        N3 = "3",
     }
 }
 
@@ -13730,8 +13917,8 @@ impl<'v> SoftwareVolume<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("status")
+    pub fn status(&self) -> Result<Option<SoftwareVolumeStatus>, Error> {
+        self.0.word("status")
     }
 
     /// version.
@@ -13740,6 +13927,14 @@ impl<'v> SoftwareVolume<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("version")
+    }
+}
+
+words! {
+    /// The words of `status` of `sys/software/volume`.
+    SoftwareVolumeStatus {
+        Complete = "complete",
+        Installing = "installing",
     }
 }
 

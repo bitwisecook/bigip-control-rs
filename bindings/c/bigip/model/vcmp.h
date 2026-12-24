@@ -282,9 +282,15 @@ static inline bigip_got bigip_vcmp_guest_get_sym_unit_key(bigip_vcmp_guest objec
 }
 /** traffic-profile. */
 static inline bigip_got bigip_vcmp_guest_get_traffic_profile(bigip_vcmp_guest object,
-                                                             const char **value,
+                                                             bigip_vcmp_traffic_profile *target,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "traffic-profile", value, error);
+    return bigip_model_link(object.object, "traffic-profile", &target->object, error);
+}
+/** The full path that `traffic-profile` gives. */
+static inline bigip_got bigip_vcmp_guest_get_traffic_profile_name(bigip_vcmp_guest object,
+                                                                  const char **value,
+                                                                  bigip_error **error) {
+    return bigip_model_link_name(object.object, "traffic-profile", value, error);
 }
 /** virtual-disk. */
 static inline bigip_got bigip_vcmp_guest_get_virtual_disk(bigip_vcmp_guest object,

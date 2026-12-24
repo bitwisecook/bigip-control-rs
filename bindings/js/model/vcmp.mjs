@@ -45,7 +45,7 @@ export const {
     ["sslMode", "ssl-mode", "text"],
     ["state", "state", "text", { words: ["configured", "provisioned", "deployed"] }],
     ["symUnitKey", "sym-unit-key", "secret"],
-    ["trafficProfile", "traffic-profile", "text"],
+    ["trafficProfile", "traffic-profile", "link", { to: ["vcmp/traffic-profile"] }],
     ["virtualDisk", "virtual-disk", "text"],
     ["vlans", "vlans", "links", { to: ["net/vlan"] }],
   ]],

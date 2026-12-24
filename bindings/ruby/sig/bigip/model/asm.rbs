@@ -861,7 +861,7 @@ module BigIP
         def links: () -> HttpclassAsmLinks
 
         # active-policy-name.
-        def active_policy_name: () -> String?
+        def active_policy_name: () -> (::BigIP::Model::Asm::Policy)?
 
         # app-service.
         def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
@@ -875,6 +875,7 @@ module BigIP
 
       # The state of each link of a <tt>asm/httpclass-asm</tt>.
       class HttpclassAsmLinks < ::BigIP::Model::ObjectLinks
+        def active_policy_name: () -> ::BigIP::Model::Link[::BigIP::Model::Asm::Policy]
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def predefined_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Asm::PredefinedPolicy]
       end

@@ -175,8 +175,13 @@ func (o VcmpGuest) State() (VcmpGuestState, error) { return word[VcmpGuestState]
 // SymUnitKey returns sym-unit-key. sym-unit-key.
 func (o VcmpGuest) SymUnitKey() (string, error) { return text(o.node, "sym-unit-key") }
 
-// TrafficProfile returns traffic-profile. traffic-profile.
-func (o VcmpGuest) TrafficProfile() (string, error) { return text(o.node, "traffic-profile") }
+// TrafficProfileLink returns the link of [VcmpGuest.TrafficProfile] with its state.
+func (o VcmpGuest) TrafficProfileLink() Link[VcmpTrafficProfile] {
+	return linkOf[VcmpTrafficProfile](o.node, "traffic-profile")
+}
+
+// TrafficProfile follows the link traffic-profile. traffic-profile.
+func (o VcmpGuest) TrafficProfile() (VcmpTrafficProfile, error) { return o.TrafficProfileLink().Get() }
 
 // VirtualDisk returns virtual-disk. virtual-disk.
 func (o VcmpGuest) VirtualDisk() (string, error) { return text(o.node, "virtual-disk") }

@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -71,8 +73,8 @@ public final class ProtocolInspectionProfile extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoAddNewInspections() {
-        return readText("auto-add-new-inspections");
+    public Optional<ValueOrText<AutoAddNewInspections>> autoAddNewInspections() {
+        return readOpenWord("auto-add-new-inspections", AutoAddNewInspections.values());
     }
 
     /**
@@ -82,8 +84,8 @@ public final class ProtocolInspectionProfile extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoPublishSuggestion() {
-        return readText("auto-publish-suggestion");
+    public Optional<ValueOrText<AutoPublishSuggestion>> autoPublishSuggestion() {
+        return readOpenWord("auto-publish-suggestion", AutoPublishSuggestion.values());
     }
 
     /**
@@ -93,8 +95,8 @@ public final class ProtocolInspectionProfile extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> avrStatCollect() {
-        return readText("avr-stat-collect");
+    public Optional<ValueOrText<AvrStatCollect>> avrStatCollect() {
+        return readOpenWord("avr-stat-collect", AvrStatCollect.values());
     }
 
     /**
@@ -137,8 +139,8 @@ public final class ProtocolInspectionProfile extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> complianceEnable() {
-        return readText("compliance-enable");
+    public Optional<ValueOrText<ComplianceEnable>> complianceEnable() {
+        return readOpenWord("compliance-enable", ComplianceEnable.values());
     }
 
     /**
@@ -192,8 +194,8 @@ public final class ProtocolInspectionProfile extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signatureEnable() {
-        return readText("signature-enable");
+    public Optional<ValueOrText<SignatureEnable>> signatureEnable() {
+        return readOpenWord("signature-enable", SignatureEnable.values());
     }
 
     /**
@@ -205,5 +207,105 @@ public final class ProtocolInspectionProfile extends TypedObject
      */
     public OptionalLong stagingPeriod() {
         return readInteger("staging-period");
+    }
+
+    /** The words of <code>auto-add-new-inspections</code>. */
+    public enum AutoAddNewInspections implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        AutoAddNewInspections(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>auto-publish-suggestion</code>. */
+    public enum AutoPublishSuggestion implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        AutoPublishSuggestion(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>avr-stat-collect</code>. */
+    public enum AvrStatCollect implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        AvrStatCollect(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>compliance-enable</code>. */
+    public enum ComplianceEnable implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        ComplianceEnable(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>signature-enable</code>. */
+    public enum SignatureEnable implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        SignatureEnable(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

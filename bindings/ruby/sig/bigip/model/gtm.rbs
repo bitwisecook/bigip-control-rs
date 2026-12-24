@@ -1647,7 +1647,7 @@ module BigIP
         def destination: () -> String?
 
         # ignore-down-response.
-        def ignore_down_response: () -> String?
+        def ignore_down_response: () -> (:enabled | :disabled | String)?
 
         # interval.
         def interval: () -> Integer?
@@ -4133,7 +4133,7 @@ module BigIP
         def product: () -> String?
 
         # virtual-server-discovery. Default: <tt>disabled</tt>.
-        def virtual_server_discovery: () -> (:disabled | :enabled | String)?
+        def virtual_server_discovery: () -> (:disabled | :enabled | :enabled_no_delete | String)?
 
         # devices.
         def devices: () -> Hash[String, ::BigIP::Model::Gtm::ServerDevice]

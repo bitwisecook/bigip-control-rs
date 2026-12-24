@@ -117,6 +117,12 @@ class ApplicationLinks(ObjectLinks):
     @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
+    @property
+    def policy(self) -> Link[Policy]:
+        """policy."""
+    @property
+    def roi_report_smtp_config(self) -> Link[_sys.SmtpServer]:
+        """roi-report-smtp-config."""
 
 class Application(Object):
     """wam/application.
@@ -170,7 +176,7 @@ class Application(Object):
     def perf_monitor_data_retention_period(self) -> int | None:
         """perf-monitor-data-retention-period. Default: ``30``."""
     @property
-    def policy(self) -> str | None:
+    def policy(self) -> Policy | None:
         """policy."""
     @property
     def predefined(self) -> str | None:
@@ -193,7 +199,7 @@ class Application(Object):
     def roi_report_next_time(self) -> str | None:
         """roi-report-next-time."""
     @property
-    def roi_report_smtp_config(self) -> str | None:
+    def roi_report_smtp_config(self) -> _sys.SmtpServer | None:
         """roi-report-smtp-config."""
     @property
     def send_metadata(self) -> ApplicationSendMetadata | None:
@@ -282,6 +288,9 @@ class PolicyLinks(ObjectLinks):
     def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
     @property
+    def copy_from(self) -> Link[Policy]:
+        """copy-from."""
+    @property
     def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
@@ -301,7 +310,7 @@ class Policy(Object):
     def code(self) -> int | None:
         """code."""
     @property
-    def copy_from(self) -> str | None:
+    def copy_from(self) -> Policy | None:
         """copy-from."""
     @property
     def description(self) -> str | None:

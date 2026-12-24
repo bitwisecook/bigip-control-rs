@@ -1565,6 +1565,20 @@ class ClassificationCe : public ::bigip::model::Typed<ClassificationCe> {
     }
 };
 
+/** The words of `progress-status` of `ltm/classification/signature-definition`. A field gives them as a
+ * bigip::model::Word. */
+enum class ClassificationSignatureDefinitionProgressStatus {
+    none,        /**< `none` */
+    success,     /**< `success` */
+    failure,     /**< `failure` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(ClassificationSignatureDefinitionProgressStatus) noexcept {
+    return {{"none", "success", "failure"}};
+}
+
 /**
  * ltm/classification/signature-definition.
  *
@@ -1598,7 +1612,9 @@ class ClassificationSignatureDefinition : public ::bigip::model::Typed<Classific
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
     /** progress-status. Default: `none`. */
-    ::std::optional<::std::string> progress_status() const { return text_("progress-status"); }
+    ::std::optional<::bigip::model::Word<ClassificationSignatureDefinitionProgressStatus>> progress_status() const {
+        return word_<ClassificationSignatureDefinitionProgressStatus>("progress-status");
+    }
 };
 
 /** The words of `auto-update-interval` of `ltm/classification/signature-update-schedule`. A field gives them as a
@@ -4564,7 +4580,9 @@ class MessageRoutingMqttProfileRouter : public ::bigip::model::Typed<MessageRout
     /** per-peer-stats. */
     ::std::optional<bool> per_peer_stats() const { return flag_("per-peer-stats"); }
     /** route. */
-    ::std::optional<::std::string> route() const { return text_("route"); }
+    ::bigip::model::Links<::bigip::model::ltm::MessageRoutingMqttRoute> route() const {
+        return links_<::bigip::model::ltm::MessageRoutingMqttRoute>("route");
+    }
     /** traffic-group. */
     ::bigip::model::Link<::bigip::model::cm::TrafficGroup> traffic_group() const {
         return link_<::bigip::model::cm::TrafficGroup>("traffic-group");
@@ -9659,7 +9677,7 @@ enum class PoolLoadBalancingMode {
     dynamic_ratio_node,                /**< `dynamic-ratio-node` */
     fastest_app_response,              /**< `fastest-app-response` */
     fastest_node,                      /**< `fastest-node` */
-    least_connections_members,         /**< `least-connections-members` */
+    least_connections_member,          /**< `least-connections-member` */
     least_connections_node,            /**< `least-connections-node` */
     least_sessions,                    /**< `least-sessions` */
     observed_member,                   /**< `observed-member` */
@@ -9679,10 +9697,10 @@ enum class PoolLoadBalancingMode {
 /** The words of the BIG-IP, in the order of the enum. */
 constexpr ::std::array<::std::string_view, 19> catalogue_words(PoolLoadBalancingMode) noexcept {
     return {{"dynamic-ratio-member", "dynamic-ratio-node", "fastest-app-response", "fastest-node",
-             "least-connections-members", "least-connections-node", "least-sessions", "observed-member",
-             "observed-node", "predictive-member", "predictive-node", "ratio-least-connections-member",
-             "ratio-least-connections-node", "ratio-member", "ratio-node", "ratio-session", "round-robin",
-             "weighted-least-connections-member", "weighted-least-connections-node"}};
+             "least-connections-member", "least-connections-node", "least-sessions", "observed-member", "observed-node",
+             "predictive-member", "predictive-node", "ratio-least-connections-member", "ratio-least-connections-node",
+             "ratio-member", "ratio-node", "ratio-session", "round-robin", "weighted-least-connections-member",
+             "weighted-least-connections-node"}};
 }
 
 /** The words of `min-up-members-action` of `ltm/pool`. A field gives them as a bigip::model::Word. */
@@ -12942,6 +12960,17 @@ constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileFastl4PvaOf
     return {{"embryonic", "establish"}};
 }
 
+/** The words of `tcp-generate-isn` of `ltm/profile/fastl4`. A field gives them as a bigip::model::Word. */
+enum class ProfileFastl4TcpGenerateIsn {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileFastl4TcpGenerateIsn) noexcept {
+    return {{"enabled", "disabled"}};
+}
+
 /** The words of `tcp-timestamp-mode` of `ltm/profile/fastl4`. A field gives them as a bigip::model::Word. */
 enum class ProfileFastl4TcpTimestampMode {
     preserve,    /**< `preserve` */
@@ -13109,7 +13138,7 @@ class ProfileFastl4 : public ::bigip::model::Typed<ProfileFastl4> {
     /** ip-ttl-v6. Default: `64`. */
     ::std::optional<::std::int64_t> ip_ttl_v6() const { return integer_("ip-ttl-v6"); }
     /** keep-alive-interval. Default: `0`. */
-    ::std::optional<::std::string> keep_alive_interval() const { return text_("keep-alive-interval"); }
+    ::std::optional<::bigip::model::NumberOrWord> keep_alive_interval() const { return number_("keep-alive-interval"); }
     /** late-binding. Default: `disabled`. */
     ::std::optional<bool> late_binding() const { return flag_("late-binding"); }
     /** link-qos-to-client. Default: `65535`. */
@@ -13175,7 +13204,9 @@ class ProfileFastl4 : public ::bigip::model::Typed<ProfileFastl4> {
     /** tcp-close-timeout. Default: `5`. */
     ::std::optional<::bigip::model::NumberOrWord> tcp_close_timeout() const { return number_("tcp-close-timeout"); }
     /** tcp-generate-isn. */
-    ::std::optional<::std::string> tcp_generate_isn() const { return text_("tcp-generate-isn"); }
+    ::std::optional<::bigip::model::Word<ProfileFastl4TcpGenerateIsn>> tcp_generate_isn() const {
+        return word_<ProfileFastl4TcpGenerateIsn>("tcp-generate-isn");
+    }
     /** tcp-handshake-timeout. Default: `5`. */
     ::std::optional<::bigip::model::NumberOrWord> tcp_handshake_timeout() const {
         return number_("tcp-handshake-timeout");
@@ -13389,8 +13420,8 @@ class ProfileFastl4Edit : public ::bigip::model::Edit {
         return *this;
     }
     /** keep-alive-interval. Default: `0`. */
-    ProfileFastl4Edit &keep_alive_interval(::std::string_view value) {
-        assign_("keep-alive-interval", ::bigip::Value(value));
+    ProfileFastl4Edit &keep_alive_interval(const ::bigip::model::NumberOrWord &value) {
+        number_("keep-alive-interval", value);
         return *this;
     }
     /** Gives `keep-alive-interval` back its default. */
@@ -13684,8 +13715,8 @@ class ProfileFastl4Edit : public ::bigip::model::Edit {
         return *this;
     }
     /** tcp-generate-isn. */
-    ProfileFastl4Edit &tcp_generate_isn(::std::string_view value) {
-        assign_("tcp-generate-isn", ::bigip::Value(value));
+    ProfileFastl4Edit &tcp_generate_isn(const ::bigip::model::Word<ProfileFastl4TcpGenerateIsn> &value) {
+        assign_("tcp-generate-isn", ::bigip::Value(value.text()));
         return *this;
     }
     /** Gives `tcp-generate-isn` back its default. */
@@ -18262,6 +18293,17 @@ class ProfileStatistics : public ::bigip::model::Typed<ProfileStatistics> {
     }
 };
 
+/** The words of `chunking` of `ltm/profile/stream`. A field gives them as a bigip::model::Word. */
+enum class ProfileStreamChunking {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileStreamChunking) noexcept {
+    return {{"enabled", "disabled"}};
+}
+
 /**
  * ltm/profile/stream.
  *
@@ -18285,7 +18327,9 @@ class ProfileStream : public ::bigip::model::Typed<ProfileStream> {
     /** chunk-size. Default: `4096`. */
     ::std::optional<::std::int64_t> chunk_size() const { return integer_("chunk-size"); }
     /** chunking. Default: `disabled`. */
-    ::std::optional<::std::string> chunking() const { return text_("chunking"); }
+    ::std::optional<::bigip::model::Word<ProfileStreamChunking>> chunking() const {
+        return word_<ProfileStreamChunking>("chunking");
+    }
     /** defaults-from. */
     ::bigip::model::Link<::bigip::model::ltm::ProfileStream> defaults_from() const {
         return link_<::bigip::model::ltm::ProfileStream>("defaults-from");
@@ -18341,8 +18385,8 @@ class ProfileStreamEdit : public ::bigip::model::Edit {
         return *this;
     }
     /** chunking. Default: `disabled`. */
-    ProfileStreamEdit &chunking(::std::string_view value) {
-        assign_("chunking", ::bigip::Value(value));
+    ProfileStreamEdit &chunking(const ::bigip::model::Word<ProfileStreamChunking> &value) {
+        assign_("chunking", ::bigip::Value(value.text()));
         return *this;
     }
     /** Gives `chunking` back its default. */

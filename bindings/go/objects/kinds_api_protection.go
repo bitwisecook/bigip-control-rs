@@ -21,6 +21,26 @@ func (APIProtection) Kind() string { return KindAPIProtection }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o APIProtection) Ref() Ref[APIProtection] { return Ref[APIProtection]{o.NativeKey()} }
 
+// APIProtectionProfileApiprotectionDNSMode is a word of the method DNSMode of [APIProtectionProfileApiprotection]. A device of a later version
+// can give another word.
+type APIProtectionProfileApiprotectionDNSMode string
+
+// The words that the catalogue has.
+const (
+	APIProtectionProfileApiprotectionDNSModeIpv4Only   APIProtectionProfileApiprotectionDNSMode = "ipv4-only"
+	APIProtectionProfileApiprotectionDNSModeIpv6Only   APIProtectionProfileApiprotectionDNSMode = "ipv6-only"
+	APIProtectionProfileApiprotectionDNSModeIpv6Prefer APIProtectionProfileApiprotectionDNSMode = "ipv6-prefer"
+)
+
+// Known is true for a word that the catalogue has.
+func (word APIProtectionProfileApiprotectionDNSMode) Known() bool {
+	switch word {
+	case APIProtectionProfileApiprotectionDNSModeIpv4Only, APIProtectionProfileApiprotectionDNSModeIpv6Only, APIProtectionProfileApiprotectionDNSModeIpv6Prefer:
+		return true
+	}
+	return false
+}
+
 // APIProtectionProfileApiprotection is an object of the kind api-protection/profile/apiprotection.
 //
 // api-protection/profile/apiprotection.
@@ -110,7 +130,9 @@ func (o APIProtectionProfileApiprotection) Description() (string, error) {
 }
 
 // DNSMode returns dns-mode. dns-mode.
-func (o APIProtectionProfileApiprotection) DNSMode() (string, error) { return text(o.node, "dns-mode") }
+func (o APIProtectionProfileApiprotection) DNSMode() (APIProtectionProfileApiprotectionDNSMode, error) {
+	return word[APIProtectionProfileApiprotectionDNSMode](o.node, "dns-mode")
+}
 
 // DNSResolverLink returns the link of [APIProtectionProfileApiprotection.DNSResolver] with its state.
 func (o APIProtectionProfileApiprotection) DNSResolverLink() Link[NetDNSResolver] {
