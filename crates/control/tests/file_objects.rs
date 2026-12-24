@@ -166,6 +166,10 @@ impl State {
 
 impl TmshCarrier for Fixture {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let as3 = bigip_transport_fixture::without_as3_tmsh;
+        if let Some(reply) = request.command.as_deref().and_then(as3) {
+            return Ok(reply);
+        }
         let mut state = self.state.lock().unwrap();
         if let Some(input) = &request.input {
             let lines = input.lines();

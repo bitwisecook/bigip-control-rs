@@ -2400,9 +2400,43 @@ impl State {
     }
 }
 
+/// The folder that AS3 makes. A device of these tests has no AS3. The log does
+/// not have the read, so a count shows only the requests of a change.
+const AS3_FOLDER: &str = "/Common/appsvcs";
+
+/// The answer about [`AS3_FOLDER`], for a test with an exchange of its own.
+#[must_use]
+pub fn without_as3(request: &HttpRequest) -> Option<HttpReply> {
+    let route = request.path.split('?').next();
+    (request.method == "GET" && route == Some("/mgmt/tm/sys/folder/~Common~appsvcs"))
+        .then(|| error(404, &no_folder()))
+}
+
+/// The start of the name of a fence of [`AS3_FOLDER`]. A read over tmsh also
+/// lists the fences of its object.
+const AS3_FOLDER_FENCE: &str = "bigip_fence_8de970035866_";
+
+/// As [`without_as3`], for a command of tmsh.
+#[must_use]
+pub fn without_as3_tmsh(command: &str) -> Option<TmshReply> {
+    if command.contains(AS3_FOLDER_FENCE) {
+        return Some(shown(String::new()));
+    }
+    command
+        .contains(&format!("list sys folder {AS3_FOLDER} "))
+        .then(|| tmsh_listing(Err(no_folder())))
+}
+
+fn no_folder() -> String {
+    format!("01020036:3: The requested folder ({AS3_FOLDER}) was not found.")
+}
+
 impl HttpExchange for Device {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         call.check()?;
+        if let Some(reply) = without_as3(request) {
+            return Ok(reply);
+        }
         let mut state = self.state();
         state
             .log
@@ -2829,6 +2863,9 @@ impl TmshCarrier for Device {
     /// the input.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         call.check()?;
+        if let Some(reply) = request.command.as_deref().and_then(without_as3_tmsh) {
+            return Ok(reply);
+        }
         let text = request.command.as_ref().or(request.input.as_ref());
         let point = {
             let mut state = self.state();

@@ -860,6 +860,7 @@ impl Device {
             typed_intent,
             creation_claims,
             claimed: vec![],
+            partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: stored["audit"]
                 .as_str()
@@ -2098,6 +2099,7 @@ impl Device {
             creation_claims: None,
             owner: None,
             claimed: vec![],
+            partitions: bigip_adaptor::As3Partitions::default(),
             facts: bigip_adaptor::Facts::default(),
             audit: AuditPolicy::OnRecovery,
         }
@@ -2581,6 +2583,8 @@ pub struct Transaction {
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
     claimed: Vec<Problem>,
+    /// What AS3 on the device means for the native changes.
+    partitions: bigip_adaptor::As3Partitions,
     /// What the last load read for the preview besides the baseline.
     facts: bigip_adaptor::Facts,
 }
@@ -2614,6 +2618,7 @@ impl Transaction {
         self.approved.clone_from(&draft.approved);
         self.baseline = None;
         self.claimed.clear();
+        self.partitions = bigip_adaptor::As3Partitions::default();
         self.irreversible = draft.irreversible;
         self.ordered = draft.ordered;
         self.hold_limit = draft.hold_limit;
@@ -2870,6 +2875,8 @@ impl Transaction {
         if let Some(baseline) = &self.baseline {
             self.facts = appliance.facts(call, baseline, &self.preview());
         }
+        self.partitions =
+            appliance.as3_partitions(call, &bigip_execution::changed_partitions(&self.edits));
         self.read_claims()
     }
 
@@ -2960,7 +2967,15 @@ impl Transaction {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => {
                     let mut preview = appliance.preview_on(&baseline, &self.edits, &self.facts);
-                    preview.blockers.extend(self.claimed.iter().cloned());
+                    preview.blockers.extend(
+                        self.claimed
+                            .iter()
+                            .chain(&self.partitions.blockers)
+                            .cloned(),
+                    );
+                    preview
+                        .warnings
+                        .extend(self.partitions.warnings.iter().cloned());
                     if self.creation_claims == Some(bigip_adaptor::CreationClaims::Create) {
                         let units = preview.units_for_execution();
                         let unclaimed = bigip_execution::unclaimable(units, &self.edits);

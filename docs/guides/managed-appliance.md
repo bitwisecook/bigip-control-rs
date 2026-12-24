@@ -180,6 +180,14 @@ A program can deploy an AS3 declaration one tenant at a time. The library needs 
 
 **AS3 owns the full partition.** It deletes each object that is there and not in the declaration, also one that a person made. After the deployment, the owner has the partition. Another change in it is stopped with `bigip.ownership.other`, also a change of the same owner that does not go through AS3. A deployment is stopped in the same way if the partition has an object with a claim.
 
+**A partition that AS3 has, without a claim.** AS3 can have a partition that this library did not deploy. The plan of a different change in a partition asks AS3 for it:
+
+- AS3 has the partition: the plan stops with `bigip.ownership.other`.
+- The account or the route cannot ask AS3: the plan goes on, with the warning `bigip.preview.as3-unchecked`.
+- The read fails for another cause: the plan stops with `bigip.preview.incomplete-baseline`. Load again.
+
+A device without AS3 gets one more read in ten minutes at most, and none for a change in `/Common`.
+
 **What the program does as a step of its own.** The request does not save the configuration, and does not send it to a device group.
 
 **Secrets.** A declaration has a token in place of each secret, with a version. The driver gets the value immediately before the request. AS3 encrypts a secret again for each request, so a comparison always shows it as changed.

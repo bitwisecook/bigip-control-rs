@@ -101,7 +101,7 @@ pub(crate) const EXISTS_ID: &str = "01020066";
 /// The native message ID of a refusal because an object is missing.
 pub(crate) const MISSING_ID: &str = "01020036";
 
-pub use appliance::{Appliance, Capability, Facts, Writes};
+pub use appliance::{Appliance, As3Partitions, Capability, Facts, Writes};
 pub use cache::{CacheOptions, CacheStatus, Cached, Changes};
 pub use codec::dns::corrected_default;
 pub use codec::listener::has_no_fixed_default;
