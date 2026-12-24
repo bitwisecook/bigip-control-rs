@@ -9643,7 +9643,7 @@ facts = { to = ["sys/smtp-server"], form = "link" }
 part = "model"
 record = "member"
 id = "ltm/profile/analytics#subnet-masks"
-facts = { form = "block" }
+facts = { form = "blocks", key = "name" }
 
 [[record]]
 part = "rest"
@@ -9690,25 +9690,13 @@ facts = { name = "ipsForStatCollection" }
 [[record]]
 part = "model"
 record = "member"
-id = "ltm/profile/analytics#subnet-masks/name"
-facts = { form = "block" }
-
-[[record]]
-part = "rest"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/name"
-facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "member"
-id = "ltm/profile/analytics#subnet-masks/name/subnet"
+id = "ltm/profile/analytics#subnet-masks/subnet"
 facts = { form = "text" }
 
 [[record]]
 part = "rest"
 record = "member"
-id = "ltm/profile/analytics#subnet-masks/name/subnet"
+id = "ltm/profile/analytics#subnet-masks/subnet"
 facts = { name = "subnet" }
 
 [[record]]

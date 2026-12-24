@@ -214,7 +214,10 @@ fn each_option_is_made_changed_and_given_back() {
         "cli/script",
     ] {
         let known = schema().get(&Kind::new(kind)).unwrap();
-        let fields = known.fields.iter().filter(|f| !f.device && !f.fixed);
+        let fields = known
+            .fields
+            .iter()
+            .filter(|f| !f.device && !f.fixed && f.form.block().is_none());
         for field in fields.filter(|f| !other.contains(&&*f.name) && !is_secret_field(&f.name)) {
             round(kind, &field.name, &values(field));
         }

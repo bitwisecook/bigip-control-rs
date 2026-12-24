@@ -113,6 +113,10 @@ pub fn list() -> Value {
     let described = catalogue().schema();
     let runtime = catalogue().records_of(Part::Model, "runtime");
     let runtime: BTreeSet<_> = runtime.map(|record| &*record.id).collect();
+    let blocks: BTreeSet<_> = schema()
+        .kinds()
+        .flat_map(|kind| kind.fields.iter().filter_map(|field| field.form.block()))
+        .collect();
     let kinds: BTreeMap<String, Value> = schema()
         .kinds()
         .filter_map(|kind| {
@@ -122,8 +126,11 @@ pub fn list() -> Value {
             }
             // The library itself describes some entries, such as the profiles
             // of a virtual server.
-            let reviewed = if described.get(&kind.kind).is_some() {
-                catalogue().kind(&path)?.reviewed
+            let reviewed = if let Some(entry) = catalogue().kind(&path) {
+                entry.reviewed
+            } else if blocks.contains(&kind.kind) {
+                // A nested block is a value of its object, and no object.
+                return None;
             } else {
                 let (owner, entry) = path.rsplit_once('/')?;
                 if entry == "step" || !owner.contains('/') {

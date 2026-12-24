@@ -487,7 +487,7 @@ mod tests {
             let fields: Vec<&Field> = known
                 .fields
                 .iter()
-                .filter(|f| !ENVELOPE.contains(&&*f.rest))
+                .filter(|f| !ENVELOPE.contains(&&*f.rest) && f.form.block().is_none())
                 .collect();
             let bare = read(&known.kind, &fields, &Value::Null);
             let seen = values.each_ref().map(|v| read(&known.kind, &fields, v));
@@ -518,6 +518,31 @@ mod tests {
             }
         }
         assert!(checked > 5000, "{checked}");
+    }
+
+    /// The JSON of a nested block stays under its REST name, also in a form that
+    /// the catalogue does not know.
+    #[test]
+    fn no_nested_block_loses_its_json() {
+        let mut checked = 0;
+        for known in crate::schema().kinds() {
+            let blocks = known.fields.iter().filter(|f| f.form.block().is_some());
+            let fields: Vec<&Field> = blocks.collect();
+            for value in [
+                json!(["alpha"]),
+                json!([{"a": "alpha"}]),
+                json!({"a": "alpha"}),
+            ] {
+                let seen = read(&known.kind, &fields, &value);
+                for field in &fields {
+                    checked += 1;
+                    let state = seen.field(&field.rest);
+                    let kept = matches!(&state, FieldState::Opaque(text) if text.contains("alpha"));
+                    assert!(kept, "{} {}: {state:?}", known.kind, field.name);
+                }
+            }
+        }
+        assert!(checked > 1000, "{checked}");
     }
 
     fn seen(kind: &str, reply: &Value) -> Observation {
