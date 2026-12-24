@@ -973,7 +973,6 @@ impl Planner<'_> {
         ))
     }
 
-    #[expect(clippy::too_many_lines, reason = "one case for each form of an edit")]
     fn field(&mut self, baseline: &Observation, path: &FieldPath, edit: &FieldEdit<'_>) {
         if !self.present(baseline) {
             return;
