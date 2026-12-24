@@ -170,6 +170,22 @@ pub(crate) fn is_short(field: &Field, text: &str) -> bool {
     }
 }
 
+/// The catalogue names of these native names, of the kind of an object.
+pub(crate) fn catalogue_names<'n>(
+    kind: &Kind,
+    names: impl Iterator<Item = &'n str>,
+    native: impl Fn(&Field) -> &str,
+) -> std::collections::BTreeSet<Box<str>> {
+    let known = crate::schema().get(kind);
+    names
+        .map(|name| {
+            let mut fields = known.into_iter().flat_map(|known| &known.fields);
+            let field = fields.find(|field| native(field) == name);
+            field.map_or(name, |field| &*field.name).into()
+        })
+        .collect()
+}
+
 /// Marks each field that the source of an object did not give.
 pub(crate) fn leave_ungiven(input: &mut Input) {
     let known = crate::schema().get(&input.kind);
