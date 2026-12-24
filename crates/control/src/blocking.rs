@@ -2875,10 +2875,17 @@ pub struct RunStatus {
     pub state: String,
     /// The number of attempts.
     pub attempts: usize,
+    /// Why the run did not commit or is in doubt. `None` for a commit and for
+    /// a run that has not ended.
+    pub cause: Option<Problem>,
 }
 
 impl From<RunRecord> for RunStatus {
     fn from(record: RunRecord) -> Self {
+        let cause = match record.state {
+            RunState::Admitted | RunState::Prepared => None,
+            _ => problem_of(&record),
+        };
         let state = serde_json::to_value(record.state)
             .ok()
             .and_then(|v| v.as_str().map(str::to_owned))
@@ -2887,6 +2894,7 @@ impl From<RunRecord> for RunStatus {
             id: record.id,
             state,
             attempts: record.attempts.len(),
+            cause,
         }
     }
 }

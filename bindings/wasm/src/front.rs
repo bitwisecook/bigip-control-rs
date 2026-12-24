@@ -814,7 +814,11 @@ impl NativeTransaction {
 // Run and outcome.
 
 fn status_out(status: &blocking::RunStatus) -> Json {
-    json!({"id": status.id, "state": status.state, "attempts": status.attempts})
+    let cause = status
+        .cause
+        .as_ref()
+        .map(|p| bigip_control::record::record(&p.clone().into()));
+    json!({"id": status.id, "state": status.state, "attempts": status.attempts, "cause": cause})
 }
 
 /// A durable run, in the journal of the page.

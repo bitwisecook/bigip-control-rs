@@ -240,7 +240,9 @@ proc ::adaptor_test::a_prepared_transaction_switches_on_commit_or_stops {} {
         # A stop gives up the locks and leaves traffic alone.
         set second [switch_transaction $device Again 3]
         set prepared [$second prepare]
-        same [dict get [$prepared stop] state] stopped "state after the stop"
+        set status [$prepared stop]
+        same [dict get $status state] stopped "state after the stop"
+        same [dict get $status cause class] cancelled "class of the cause"
         same [$lab ratio $pool $web1] 7 "web1 after the stop"
         same [$lab locks] 0 "locks after the stop"
         refused {BIGIP CONFLICT bigip.prepare.done} {$prepared commit}

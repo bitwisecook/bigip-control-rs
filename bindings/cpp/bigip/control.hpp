@@ -1131,6 +1131,7 @@ struct RunStatus {
     std::string id; /**< Run ID. */
     std::string state; /**< Such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
     std::uint32_t attempts; /**< Number of attempts. */
+    std::optional<error> cause; /**< Why the run did not commit or is in doubt. */
 };
 
 class Outcome;
@@ -1168,7 +1169,9 @@ private:
         return copy_status(native);
     }
     static RunStatus copy_status(const bigip_run_status *status) {
-        return {bigip_run_status_id(status), bigip_run_status_state(status), bigip_run_status_attempts(status)};
+        const auto *cause = bigip_run_status_cause(status);
+        return {bigip_run_status_id(status), bigip_run_status_state(status), bigip_run_status_attempts(status),
+                cause ? std::optional<error>(detail::error_record(cause)) : std::nullopt};
     }
     detail::Owned<bigip_run, bigip_run_free> run_;
 };

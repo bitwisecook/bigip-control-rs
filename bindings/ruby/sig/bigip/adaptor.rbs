@@ -364,6 +364,7 @@ module BigIP
     attr_reader id: String
     attr_reader state: String
     attr_reader attempts: Integer
+    attr_reader cause: Error?
   end
 
   class Run

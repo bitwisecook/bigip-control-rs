@@ -88,6 +88,9 @@ continues the run. If the run was a change with the activation `copy` and it
 stopped before the switch, traffic is still on the original. The same change in
 a new run uses the unfinished copy.
 
+For a run that did not commit or is in doubt, the `cause` of `run.status()` and
+of each status that `adaptor.recover()` gives is the error that says why.
+
 Keep the original diagnostic, even if compensation also has an error.
 [Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)
 

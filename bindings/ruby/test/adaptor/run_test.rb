@@ -28,7 +28,9 @@ class RunTest < AdaptorCase
     tx = device.transaction.set(device.key("ltm/pool", POOL), ratio_path, 4)
     run = tx.submit
     assert_equal "admitted", run.status.state
-    assert_equal "stopped", run.stop.state
+    assert_nil run.status.cause
+    stopped = run.stop
+    assert_equal ["stopped", "cancelled"], [stopped.state, stopped.cause.error_class]
     assert_equal 2, lab.ratio(POOL, WEB1)
   end
 end

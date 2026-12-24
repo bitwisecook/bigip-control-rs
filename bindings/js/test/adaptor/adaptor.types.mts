@@ -123,7 +123,7 @@ function statisticsDrivers(https: Connection, syncHttps: sync.Connection) {
   const locks: number = portal.locks;
   check(locks === 6, "the prepared run holds its locks");
   const stopped: RunStatus = await prepared.stop();
-  check(stopped.state === "stopped" && portal.locks === 0, "a stop gives up the locks");
+  check(stopped.state === "stopped" && stopped.cause?.class === "cancelled" && portal.locks === 0, "a stop gives up the locks");
 }
 
 {
