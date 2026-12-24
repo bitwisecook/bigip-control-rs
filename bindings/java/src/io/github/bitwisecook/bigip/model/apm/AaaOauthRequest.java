@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -39,12 +42,25 @@ public final class AaaOauthRequest extends TypedObject implements Named<AaaOauth
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -65,19 +81,30 @@ public final class AaaOauthRequest extends TypedObject implements Named<AaaOauth
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> method() {
-        return readText("method");
+    public Optional<Method> method() {
+        return readWord("method", Method.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -87,8 +114,8 @@ public final class AaaOauthRequest extends TypedObject implements Named<AaaOauth
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
     }
 
     /**
@@ -100,5 +127,46 @@ public final class AaaOauthRequest extends TypedObject implements Named<AaaOauth
      */
     public Optional<String> uri() {
         return readText("uri");
+    }
+
+    /** The words of <code>method</code>. */
+    public enum Method implements Word {
+        /** <code>get</code>. */
+        GET("get"),
+        /** <code>post</code>. */
+        POST("post"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Method(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>scope-data-request</code>. */
+        SCOPE_DATA_REQUEST("scope-data-request"),
+        /** <code>token-revocation-request</code>. */
+        TOKEN_REVOCATION_REQUEST("token-revocation-request"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

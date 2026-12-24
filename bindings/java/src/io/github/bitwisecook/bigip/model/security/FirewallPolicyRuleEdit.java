@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -41,6 +42,27 @@ public final class FirewallPolicyRuleEdit extends Edit {
     }
 
     /**
+     * Sets: Description.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit setDescription(String value) {
+        change("description", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit clearDescription() {
+        clearField("description");
+        return this;
+    }
+
+    /**
      * Sets: Source address lists.
      *
      * @param value the value
@@ -68,7 +90,7 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setAction(String value) {
+    public FirewallPolicyRuleEdit setAction(FirewallPolicyRule.Action value) {
         change("action", value);
         return this;
     }
@@ -84,12 +106,35 @@ public final class FirewallPolicyRuleEdit extends Edit {
     }
 
     /**
+     * Sets: action. Default: <code>none</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit setAction(ValueOrText<FirewallPolicyRule.Action> value) {
+        change("action", value);
+        return this;
+    }
+
+    /**
+     * Sets: action. Default: <code>none</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public FirewallPolicyRuleEdit setAction(String value) {
+        change("action", value);
+        return this;
+    }
+
+    /**
      * Sets: app-service.
      *
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setAppService(String value) {
+    public FirewallPolicyRuleEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -101,27 +146,6 @@ public final class FirewallPolicyRuleEdit extends Edit {
      */
     public FirewallPolicyRuleEdit clearAppService() {
         clearField("app-service");
-        return this;
-    }
-
-    /**
-     * Sets: description.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FirewallPolicyRuleEdit setDescription(String value) {
-        change("description", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>description</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FirewallPolicyRuleEdit clearDescription() {
-        clearField("description");
         return this;
     }
 
@@ -152,7 +176,8 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setIrule(String value) {
+    public FirewallPolicyRuleEdit setIrule(
+            Named<io.github.bitwisecook.bigip.model.ltm.Rule> value) {
         change("irule", value);
         return this;
     }
@@ -194,8 +219,8 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setLog(String value) {
-        change("log", value);
+    public FirewallPolicyRuleEdit setLog(boolean value) {
+        change("log", value ? "yes" : "no");
         return this;
     }
 
@@ -257,7 +282,7 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setRuleList(String value) {
+    public FirewallPolicyRuleEdit setRuleList(Named<FirewallRuleList> value) {
         change("rule-list", value);
         return this;
     }
@@ -278,7 +303,7 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setSchedule(String value) {
+    public FirewallPolicyRuleEdit setSchedule(Named<FirewallSchedule> value) {
         change("schedule", value);
         return this;
     }
@@ -299,7 +324,8 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setServicePolicy(String value) {
+    public FirewallPolicyRuleEdit setServicePolicy(
+            Named<io.github.bitwisecook.bigip.model.net.ServicePolicy> value) {
         change("service-policy", value);
         return this;
     }
@@ -320,7 +346,7 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setStatus(String value) {
+    public FirewallPolicyRuleEdit setStatus(FirewallPolicyRule.Status value) {
         change("status", value);
         return this;
     }
@@ -341,7 +367,8 @@ public final class FirewallPolicyRuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyRuleEdit setVirtualServer(String value) {
+    public FirewallPolicyRuleEdit setVirtualServer(
+            Named<io.github.bitwisecook.bigip.model.ltm.Virtual> value) {
         change("virtual-server", value);
         return this;
     }

@@ -210,7 +210,11 @@ impl Names<'_> {
                 continue;
             };
             let items: Vec<_> = items.iter().map(|item| self.part(&part, item)).collect();
-            if matches!(&*rest, "pools" | "records" | ssl::PROPERTY) {
+            let is_field = known.is_some_and(|known| {
+                let mut fields = known.fields.iter();
+                fields.any(|field| *field.rest == *rest && matches!(field.form, Form::Parts(_)))
+            });
+            if !is_field && matches!(&*rest, "pools" | "records" | ssl::PROPERTY) {
                 reply.insert(rest, items.into());
                 continue;
             }
@@ -295,7 +299,7 @@ impl Names<'_> {
 }
 
 /// The REST name and the kind of each list of parts.
-fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
+pub(crate) fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
     let fields = crate::schema()
         .get(kind)
         .into_iter()
@@ -323,7 +327,7 @@ fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
 }
 
 /// Marks each field that the document does not give.
-fn leave_unread(input: &mut Input, reply: &Json) {
+pub(crate) fn leave_unread(input: &mut Input, reply: &Json) {
     if let Some(known) = crate::schema().get(&input.kind) {
         let given = |name: &str| reply.get(name).is_some();
         let missing = known.fields.iter().filter(|field| {

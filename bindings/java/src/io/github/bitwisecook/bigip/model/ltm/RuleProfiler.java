@@ -8,20 +8,25 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/rule-profiler.
  *
- * <p>Kind <code>ltm/rule-profiler</code>. Access: refer.
+ * <p>Kind <code>ltm/rule-profiler</code>. Access: read.
  */
 public final class RuleProfiler extends TypedObject implements Named<RuleProfiler> {
     /** The kind. */
     public static final String KIND = "ltm/rule-profiler";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +37,130 @@ public final class RuleProfiler extends TypedObject implements Named<RuleProfile
      */
     public RuleProfiler(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * event-filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> eventFilter() {
+        return readList("event-filter", text -> text);
+    }
+
+    /**
+     * occ-mask.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> occMask() {
+        return readList("occ-mask", text -> text);
+    }
+
+    /**
+     * period. Default: <code>10000</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong period() {
+        return readInteger("period");
+    }
+
+    /**
+     * publisher.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> publisher() {
+        return publisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #publisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            publisherLink() {
+        return readLink(
+                "publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
+    }
+
+    /**
+     * rule-filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> ruleFilter() {
+        return readList("rule-filter", text -> text);
+    }
+
+    /**
+     * state. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> state() {
+        return readFlag("state");
+    }
+
+    /**
+     * vs-filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> vsFilter() {
+        return readList("vs-filter", text -> text);
     }
 }

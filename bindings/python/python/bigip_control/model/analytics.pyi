@@ -9,6 +9,9 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
+from bigip_control.model import cm as _cm
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -18,6 +21,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -27,12 +31,46 @@ class Analytics(Object):
     Kind ``analytics``. Access: refer.
     """
 
+class AfmSweeperReportFormat(Word):
+    """The words of ``AfmSweeperReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class AfmSweeperReportMeasures(Word):
+    """The words of ``AfmSweeperReport.measures``."""
+
+    AVG_CONNECTIONS_AGE = "avg-connections-age"
+    EVICTED_CONNECTIONS = "evicted-connections"
+    TOTAL_BYTES_IN = "total-bytes-in"
+    TOTAL_BYTES_OUT = "total-bytes-out"
+
+class AfmSweeperReportViewBy(Word):
+    """The words of ``AfmSweeperReport.view_by``."""
+
+    CONTEXT_TYPE = "context-type"
+    EVICTION_REASON = "eviction-reason"
+    CLIENT_IP = "client-ip"
+    POLICY_NAME = "policy-name"
+    CONTEXT_NAME = "context-name"
+
+class AfmSweeperReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/afm-sweeper/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class AfmSweeperReport(Object):
     """analytics/afm-sweeper/report.
 
     Kind ``analytics/afm-sweeper/report``. Access: read.
     """
 
+    @property
+    def links(self) -> AfmSweeperReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -49,19 +87,19 @@ class AfmSweeperReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> AfmSweeperReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[AfmSweeperReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -70,11 +108,39 @@ class AfmSweeperReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> AfmSweeperReportViewBy | None:
         """view-by."""
+
+class AfmSweeperScheduledReportFrequency(Word):
+    """The words of ``AfmSweeperScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class AfmSweeperScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/afm-sweeper/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class AfmSweeperScheduledReport(Object):
     """analytics/afm-sweeper/scheduled-report.
@@ -83,19 +149,22 @@ class AfmSweeperScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AfmSweeperScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> AfmSweeperScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -116,8 +185,55 @@ class AfmSweeperScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def predefined_report_name(self) -> PredefinedReport | None:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> _sys.SmtpServer | None:
+        """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class ApmApiProtectionScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/apm-api-protection/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+
+class ApmApiProtectionScheduledReport(Object):
+    """analytics/apm-api-protection/scheduled-report.
+
+    Kind ``analytics/apm-api-protection/scheduled-report``. Access: read.
+    """
+
+    @property
+    def links(self) -> ApmApiProtectionScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def first_time(self) -> str | None:
+        """first-time."""
+    @property
+    def frequency(self) -> str | None:
+        """frequency."""
+    @property
+    def include_total(self) -> str | None:
+        """include-total. Default: ``disabled``."""
     @property
     def predefined_report_name(self) -> str | None:
         """predefined-report-name."""
@@ -125,11 +241,34 @@ class AfmSweeperScheduledReport(Object):
     def smtp_config(self) -> str | None:
         """smtp-config."""
 
-class ApmApiProtectionScheduledReport(Object):
-    """analytics/apm-api-protection/scheduled-report.
+class ApplicationSecurityAnomaliesReportFormat(Word):
+    """The words of ``ApplicationSecurityAnomaliesReport.format``."""
 
-    Kind ``analytics/apm-api-protection/scheduled-report``. Access: refer.
-    """
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class ApplicationSecurityAnomaliesReportMeasures(Word):
+    """The words of ``ApplicationSecurityAnomaliesReport.measures``."""
+
+    REJECTED_REQUESTS = "rejected-requests"
+    TOTAL_ATTACKS = "total-attacks"
+    TOTAL_VIOLATIONS = "total-violations"
+
+class ApplicationSecurityAnomaliesReportViewBy(Word):
+    """The words of ``ApplicationSecurityAnomaliesReport.view_by``."""
+
+    ANOMALY_TYPE = "anomaly-type"
+    APPLICATION = "application"
+    POLICY = "policy"
+    VIRTUAL = "virtual"
+
+class ApplicationSecurityAnomaliesReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security-anomalies/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ApplicationSecurityAnomaliesReport(Object):
     """analytics/application-security-anomalies/report.
@@ -138,6 +277,9 @@ class ApplicationSecurityAnomaliesReport(Object):
     """
 
     @property
+    def links(self) -> ApplicationSecurityAnomaliesReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -153,19 +295,19 @@ class ApplicationSecurityAnomaliesReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> ApplicationSecurityAnomaliesReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[ApplicationSecurityAnomaliesReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -174,11 +316,39 @@ class ApplicationSecurityAnomaliesReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> ApplicationSecurityAnomaliesReportViewBy | None:
         """view-by."""
+
+class ApplicationSecurityAnomaliesScheduledReportFrequency(Word):
+    """The words of ``ApplicationSecurityAnomaliesScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class ApplicationSecurityAnomaliesScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security-anomalies/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ApplicationSecurityAnomaliesScheduledReport(Object):
     """analytics/application-security-anomalies/scheduled-report.
@@ -187,19 +357,22 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ApplicationSecurityAnomaliesScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> ApplicationSecurityAnomaliesScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -220,14 +393,46 @@ class ApplicationSecurityAnomaliesScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class ApplicationSecurityIncidentsReportFormat(Word):
+    """The words of ``ApplicationSecurityIncidentsReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class ApplicationSecurityIncidentsReportMeasures(Word):
+    """The words of ``ApplicationSecurityIncidentsReport.measures``."""
+
+    REJECTED_REQUESTS = "rejected-requests"
+    TOTAL_ATTACKS = "total-attacks"
+    TOTAL_VIOLATIONS = "total-violations"
+
+class ApplicationSecurityIncidentsReportViewBy(Word):
+    """The words of ``ApplicationSecurityIncidentsReport.view_by``."""
+
+    ANOMALY_TYPE = "anomaly-type"
+    APPLICATION = "application"
+    POLICY = "policy"
+    VIRTUAL = "virtual"
+
+class ApplicationSecurityIncidentsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security-incidents/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ApplicationSecurityIncidentsReport(Object):
     """analytics/application-security-incidents/report.
@@ -236,6 +441,9 @@ class ApplicationSecurityIncidentsReport(Object):
     """
 
     @property
+    def links(self) -> ApplicationSecurityIncidentsReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -251,19 +459,19 @@ class ApplicationSecurityIncidentsReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> ApplicationSecurityIncidentsReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[ApplicationSecurityIncidentsReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -272,11 +480,40 @@ class ApplicationSecurityIncidentsReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> ApplicationSecurityIncidentsReportViewBy | None:
         """view-by."""
+
+class ApplicationSecurityNetworkReportFormat(Word):
+    """The words of ``ApplicationSecurityNetworkReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class ApplicationSecurityNetworkReportMeasures(Word):
+    """The words of ``ApplicationSecurityNetworkReport.measures``."""
+
+    EVENTS = "events"
+    THROUGHPUT = "throughput"
+    TPS = "tps"
+
+class ApplicationSecurityNetworkReportViewBy(Word):
+    """The words of ``ApplicationSecurityNetworkReport.view_by``."""
+
+    APPLICATION = "application"
+    VIRTUAL = "virtual"
+    REQUEST_TYPE = "request-type"
+    POLICY = "policy"
+
+class ApplicationSecurityNetworkReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security-network/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ApplicationSecurityNetworkReport(Object):
     """analytics/application-security-network/report.
@@ -285,6 +522,9 @@ class ApplicationSecurityNetworkReport(Object):
     """
 
     @property
+    def links(self) -> ApplicationSecurityNetworkReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -300,19 +540,19 @@ class ApplicationSecurityNetworkReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> ApplicationSecurityNetworkReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[ApplicationSecurityNetworkReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -321,11 +561,39 @@ class ApplicationSecurityNetworkReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> ApplicationSecurityNetworkReportViewBy | None:
         """view-by."""
+
+class ApplicationSecurityNetworkScheduledReportFrequency(Word):
+    """The words of ``ApplicationSecurityNetworkScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class ApplicationSecurityNetworkScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security-network/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ApplicationSecurityNetworkScheduledReport(Object):
     """analytics/application-security-network/scheduled-report.
@@ -334,19 +602,22 @@ class ApplicationSecurityNetworkScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ApplicationSecurityNetworkScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> ApplicationSecurityNetworkScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -367,14 +638,59 @@ class ApplicationSecurityNetworkScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class ApplicationSecurityReportFormat(Word):
+    """The words of ``ApplicationSecurityReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class ApplicationSecurityReportMeasures(Word):
+    """The words of ``ApplicationSecurityReport.measures``."""
+
+    REQUESTS = "requests"
+    OCCURRENCES = "occurrences"
+
+class ApplicationSecurityReportViewBy(Word):
+    """The words of ``ApplicationSecurityReport.view_by``."""
+
+    APPLICATION = "application"
+    VIRTUAL = "virtual"
+    REQUEST_TYPE = "request-type"
+    SEVERITY = "severity"
+    RATING = "rating"
+    ATTACK_TYPE = "attack-type"
+    IP_ADDRESS_INTELLIGENCE = "ip-address-intelligence"
+    IP = "ip"
+    VIOLATION = "violation"
+    COUNTRY = "country"
+    METHOD = "method"
+    PROTOCOL = "protocol"
+    SESSION_ID = "session-id"
+    URL = "url"
+    VIRUS = "virus"
+    USERNAME = "username"
+    POLICY = "policy"
+    RESPONSE_CODE = "response-code"
+
+class ApplicationSecurityReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ApplicationSecurityReport(Object):
     """analytics/application-security/report.
@@ -383,6 +699,9 @@ class ApplicationSecurityReport(Object):
     """
 
     @property
+    def links(self) -> ApplicationSecurityReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -398,19 +717,19 @@ class ApplicationSecurityReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> ApplicationSecurityReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[ApplicationSecurityReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -419,11 +738,39 @@ class ApplicationSecurityReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> ApplicationSecurityReportViewBy | None:
         """view-by."""
+
+class ApplicationSecurityScheduledReportFrequency(Word):
+    """The words of ``ApplicationSecurityScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class ApplicationSecurityScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/application-security/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ApplicationSecurityScheduledReport(Object):
     """analytics/application-security/scheduled-report.
@@ -432,19 +779,22 @@ class ApplicationSecurityScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ApplicationSecurityScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> ApplicationSecurityScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -465,14 +815,44 @@ class ApplicationSecurityScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class AsmBypassReportFormat(Word):
+    """The words of ``AsmBypassReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class AsmBypassReportMeasures(Word):
+    """The words of ``AsmBypassReport.measures``."""
+
+    BACKLOG_MESSAGES = "backlog-messages"
+    HTTP_REQUESTS = "http-requests"
+    TRANSACTIONS_BYPASS = "transactions-bypass"
+
+class AsmBypassReportViewBy(Word):
+    """The words of ``AsmBypassReport.view_by``."""
+
+    SLOT = "slot"
+    MEMORY = "memory"
+
+class AsmBypassReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-bypass/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmBypassReport(Object):
     """analytics/asm-bypass/report.
@@ -481,6 +861,9 @@ class AsmBypassReport(Object):
     """
 
     @property
+    def links(self) -> AsmBypassReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -496,19 +879,19 @@ class AsmBypassReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> AsmBypassReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[AsmBypassReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -517,11 +900,39 @@ class AsmBypassReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> AsmBypassReportViewBy | None:
         """view-by."""
+
+class AsmBypassScheduledReportFrequency(Word):
+    """The words of ``AsmBypassScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class AsmBypassScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-bypass/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class AsmBypassScheduledReport(Object):
     """analytics/asm-bypass/scheduled-report.
@@ -530,19 +941,22 @@ class AsmBypassScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AsmBypassScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> AsmBypassScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -563,14 +977,43 @@ class AsmBypassScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class AsmCpuReportFormat(Word):
+    """The words of ``AsmCpuReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class AsmCpuReportMeasures(Word):
+    """The words of ``AsmCpuReport.measures``."""
+
+    BD_CPU_UTILIZATION = "bd-cpu-utilization"
+    TMM_CPU_UTILIZATION = "tmm-cpu-utilization"
+
+class AsmCpuReportViewBy(Word):
+    """The words of ``AsmCpuReport.view_by``."""
+
+    VIRTUAL = "virtual"
+    SLOT = "slot"
+
+class AsmCpuReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-cpu/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmCpuReport(Object):
     """analytics/asm-cpu/report.
@@ -579,6 +1022,9 @@ class AsmCpuReport(Object):
     """
 
     @property
+    def links(self) -> AsmCpuReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -594,19 +1040,19 @@ class AsmCpuReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> AsmCpuReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[AsmCpuReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -615,11 +1061,39 @@ class AsmCpuReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> AsmCpuReportViewBy | None:
         """view-by."""
+
+class AsmCpuScheduledReportFrequency(Word):
+    """The words of ``AsmCpuScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class AsmCpuScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-cpu/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class AsmCpuScheduledReport(Object):
     """analytics/asm-cpu/scheduled-report.
@@ -628,19 +1102,22 @@ class AsmCpuScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AsmCpuScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> AsmCpuScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -661,14 +1138,37 @@ class AsmCpuScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class AsmEnforcedEntitiesReportFormat(Word):
+    """The words of ``AsmEnforcedEntitiesReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class AsmEnforcedEntitiesReportMeasures(Word):
+    """The words of ``AsmEnforcedEntitiesReport.measures``."""
+
+    ENFORCED_ENTITIES_COUNT = "enforced-entities-count"
+    NOT_ENFORCED_ENTITIES_COUNT = "not-enforced-entities-count"
+
+class AsmEnforcedEntitiesReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-enforced-entities/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmEnforcedEntitiesReport(Object):
     """analytics/asm-enforced-entities/report.
@@ -677,6 +1177,9 @@ class AsmEnforcedEntitiesReport(Object):
     """
 
     @property
+    def links(self) -> AsmEnforcedEntitiesReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -692,19 +1195,19 @@ class AsmEnforcedEntitiesReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> AsmEnforcedEntitiesReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[AsmEnforcedEntitiesReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -713,11 +1216,33 @@ class AsmEnforcedEntitiesReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class AsmLearningSuggestionsReportFormat(Word):
+    """The words of ``AsmLearningSuggestionsReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class AsmLearningSuggestionsReportMeasures(Word):
+    """The words of ``AsmLearningSuggestionsReport.measures``."""
+
+    ACCEPTED_SUGGESTIONS_COUNT = "accepted-suggestions-count"
+    IGNORED_SUGGESTIONS_COUNT = "ignored-suggestions-count"
+    PENDING_HIGH_SCORE_SUGGESTIONS_COUNT = "pending-high-score-suggestions-count"
+    PENDING_LOW_SCORE_SUGGESTIONS_COUNT = "pending-low-score-suggestions-count"
+
+class AsmLearningSuggestionsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-learning-suggestions/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmLearningSuggestionsReport(Object):
     """analytics/asm-learning-suggestions/report.
@@ -726,6 +1251,9 @@ class AsmLearningSuggestionsReport(Object):
     """
 
     @property
+    def links(self) -> AsmLearningSuggestionsReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -741,19 +1269,19 @@ class AsmLearningSuggestionsReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> AsmLearningSuggestionsReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[AsmLearningSuggestionsReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -762,11 +1290,33 @@ class AsmLearningSuggestionsReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class AsmMemoryReportFormat(Word):
+    """The words of ``AsmMemoryReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class AsmMemoryReportMeasures(Word):
+    """The words of ``AsmMemoryReport.measures``."""
+
+    BD_MEMORY_UTILIZATION = "bd-memory-utilization"
+    TMM_MEMORY_UTIL = "tmm-memory-util"
+    BD_SWAP_SIZE = "bd-swap-size"
+    TOTAL_SWAP_SIZE = "total-swap-size"
+
+class AsmMemoryReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-memory/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmMemoryReport(Object):
     """analytics/asm-memory/report.
@@ -775,6 +1325,9 @@ class AsmMemoryReport(Object):
     """
 
     @property
+    def links(self) -> AsmMemoryReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -790,19 +1343,19 @@ class AsmMemoryReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> AsmMemoryReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[AsmMemoryReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -811,11 +1364,39 @@ class AsmMemoryReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class AsmMemoryScheduledReportFrequency(Word):
+    """The words of ``AsmMemoryScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class AsmMemoryScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-memory/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class AsmMemoryScheduledReport(Object):
     """analytics/asm-memory/scheduled-report.
@@ -824,19 +1405,22 @@ class AsmMemoryScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AsmMemoryScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> AsmMemoryScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -857,14 +1441,42 @@ class AsmMemoryScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class AsmPolicyChangesReportFormat(Word):
+    """The words of ``AsmPolicyChangesReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class AsmPolicyChangesReportMeasures(Word):
+    """The words of ``AsmPolicyChangesReport.measures``."""
+
+    POLICY_CHANGES_COUNT = "policy-changes-count"
+
+class AsmPolicyChangesReportViewBy(Word):
+    """The words of ``AsmPolicyChangesReport.view_by``."""
+
+    POLICY = "policy"
+    USER = "user"
+
+class AsmPolicyChangesReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-policy-changes/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmPolicyChangesReport(Object):
     """analytics/asm-policy-changes/report.
@@ -873,6 +1485,9 @@ class AsmPolicyChangesReport(Object):
     """
 
     @property
+    def links(self) -> AsmPolicyChangesReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -888,19 +1503,19 @@ class AsmPolicyChangesReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> AsmPolicyChangesReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[AsmPolicyChangesReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -909,35 +1524,304 @@ class AsmPolicyChangesReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> AsmPolicyChangesReportViewBy | None:
         """view-by."""
+
+class AsmViolationReportFormat(Word):
+    """The words of ``AsmViolationReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class AsmViolationReportMeasures(Word):
+    """The words of ``AsmViolationReport.measures``."""
+
+    OCCURRENCES = "occurrences"
+    REQUESTS = "requests"
+
+class AsmViolationReportViewBy(Word):
+    """The words of ``AsmViolationReport.view_by``."""
+
+    APPLICATION = "application"
+    ATTACK_TYPE = "attack-type"
+    MICROSERVICE = "microservice"
+    POLICY = "policy"
+    PROTOCOL = "protocol"
+    REQUEST_TYPE = "request-type"
+    SEVERITY = "severity"
+    VIOLATION = "violation"
+    VIOLATION_RATING = "violation-rating"
+    VIRTUAL = "virtual"
+    VIRUS = "virus"
+
+class AsmViolationReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-violation/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class AsmViolationReport(Object):
     """analytics/asm-violation/report.
 
-    Kind ``analytics/asm-violation/report``. Access: refer.
+    Kind ``analytics/asm-violation/report``. Access: read.
     """
+
+    @property
+    def links(self) -> AsmViolationReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def device(self) -> str | None:
+        """device."""
+    @property
+    def device_group(self) -> str | None:
+        """device-group."""
+    @property
+    def device_list(self) -> str | None:
+        """device-list."""
+    @property
+    def displayed_measure(self) -> str | None:
+        """displayed-measure."""
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def format(self) -> AsmViolationReportFormat | None:
+        """format."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``0``."""
+    @property
+    def measures(self) -> tuple[AsmViolationReportMeasures, ...] | None:
+        """measures."""
+    @property
+    def range(self) -> str | None:
+        """range."""
+    @property
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
+        """smtp-config-override."""
+    @property
+    def view_by(self) -> AsmViolationReportViewBy | None:
+        """view-by."""
+
+class AsmViolationScheduledReportFrequency(Word):
+    """The words of ``AsmViolationScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class AsmViolationScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/asm-violation/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
 
 class AsmViolationScheduledReport(Object):
     """analytics/asm-violation/scheduled-report.
 
-    Kind ``analytics/asm-violation/scheduled-report``. Access: refer.
+    Kind ``analytics/asm-violation/scheduled-report``. Access: read.
     """
+
+    @property
+    def links(self) -> AsmViolationScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+    @property
+    def first_time(self) -> str | None:
+        """first-time."""
+    @property
+    def frequency(self) -> AsmViolationScheduledReportFrequency | None:
+        """frequency."""
+    @property
+    def include_total(self) -> bool | None:
+        """include-total. Default: ``disabled``."""
+    @property
+    def predefined_report_name(self) -> str | None:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> _sys.SmtpServer | None:
+        """smtp-config."""
+
+class BotDefenseEventReportFormat(Word):
+    """The words of ``BotDefenseEventReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class BotDefenseEventReportMeasures(Word):
+    """The words of ``BotDefenseEventReport.measures``."""
+
+    OCCURRENCES = "occurrences"
+
+class BotDefenseEventReportViewBy(Word):
+    """The words of ``BotDefenseEventReport.view_by``."""
+
+    BOT_CATEGORY = "bot-category"
+    BOT_CLASSIFICATION = "bot-classification"
+    IMPLIED_MITIGATION_ACTION = "implied-mitigation-action"
+    MICRO_SERVICE_TYPE = "micro-service-type"
+    MOBILE_APP_EMULATION_MODE = "mobile-app-emulation-mode"
+    MOBILE_APP_JAILBROKEN = "mobile-app-jailbroken"
+    MOBILE_APP_VERSION = "mobile-app-version"
+    MOBILE_IS_HUMAN_BEHAVIOR = "mobile-is-human-behavior"
+    PROFILE = "profile"
+    VIRTUAL = "virtual"
+    MICRO_SERVICE_NAME = "micro-service-name"
+    MOBILE_APP_NAME = "mobile-app-name"
+
+class BotDefenseEventReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/bot-defense-event/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class BotDefenseEventReport(Object):
     """analytics/bot-defense-event/report.
 
-    Kind ``analytics/bot-defense-event/report``. Access: refer.
+    Kind ``analytics/bot-defense-event/report``. Access: read.
     """
+
+    @property
+    def links(self) -> BotDefenseEventReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def device(self) -> str | None:
+        """device."""
+    @property
+    def device_group(self) -> str | None:
+        """device-group."""
+    @property
+    def device_list(self) -> str | None:
+        """device-list."""
+    @property
+    def displayed_measure(self) -> str | None:
+        """displayed-measure."""
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def format(self) -> BotDefenseEventReportFormat | None:
+        """format."""
+    @property
+    def limit(self) -> int | None:
+        """limit. Default: ``0``."""
+    @property
+    def measures(self) -> tuple[BotDefenseEventReportMeasures, ...] | None:
+        """measures."""
+    @property
+    def range(self) -> str | None:
+        """range."""
+    @property
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
+        """smtp-config-override."""
+    @property
+    def view_by(self) -> BotDefenseEventReportViewBy | None:
+        """view-by."""
+
+class CpuPerVipReportFormat(Word):
+    """The words of ``CpuPerVipReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class CpuPerVipReportMeasures(Word):
+    """The words of ``CpuPerVipReport.measures``."""
+
+    AVG_1MIN = "avg-1min"
+    AVG_5MIN = "avg-5min"
+    AVG_5SEC = "avg-5sec"
+
+class CpuPerVipReportViewBy(Word):
+    """The words of ``CpuPerVipReport.view_by``."""
+
+    SLOT = "slot"
+    VIRTUAL = "virtual"
 
 class CpuPerVipReport(Object):
     """analytics/cpu-per-vip/report.
 
-    Kind ``analytics/cpu-per-vip/report``. Access: refer.
+    Kind ``analytics/cpu-per-vip/report``. Access: read.
     """
+
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def format(self) -> CpuPerVipReportFormat | None:
+        """format."""
+    @property
+    def limit(self) -> str | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[CpuPerVipReportMeasures, ...] | None:
+        """measures."""
+    @property
+    def range(self) -> str | None:
+        """range."""
+    @property
+    def smtp_config_override(self) -> str | None:
+        """smtp-config-override."""
+    @property
+    def view_by(self) -> CpuPerVipReportViewBy | None:
+        """view-by."""
+
+class CpuReportFormat(Word):
+    """The words of ``CpuReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class CpuReportMeasures(Word):
+    """The words of ``CpuReport.measures``."""
+
+    CPU_USAGE = "cpu-usage"
+    IO = "io"
+    STOLEN = "stolen"
+
+class CpuReportViewBy(Word):
+    """The words of ``CpuReport.view_by``."""
+
+    SLOT = "slot"
+    CPU = "cpu"
+
+class CpuReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/cpu/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class CpuReport(Object):
     """analytics/cpu/report.
@@ -946,6 +1830,9 @@ class CpuReport(Object):
     """
 
     @property
+    def links(self) -> CpuReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -961,19 +1848,19 @@ class CpuReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> CpuReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[CpuReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -982,11 +1869,39 @@ class CpuReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> CpuReportViewBy | None:
         """view-by."""
+
+class CpuScheduledReportFrequency(Word):
+    """The words of ``CpuScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class CpuScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/cpu/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class CpuScheduledReport(Object):
     """analytics/cpu/scheduled-report.
@@ -995,19 +1910,22 @@ class CpuScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> CpuScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> CpuScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -1028,26 +1946,154 @@ class CpuScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class DeviceTrafficReportFormat(Word):
+    """The words of ``DeviceTrafficReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DeviceTrafficReportMeasures(Word):
+    """The words of ``DeviceTrafficReport.measures``."""
+
+    AVG_CLIENT_CONCURRENT_CONNECTIONS = "avg-client-concurrent-connections"
+    AVG_SERVER_CONCURRENT_CONNECTIONS = "avg-server-concurrent-connections"
+    CLIENT_BITS_IN = "client-bits-in"
+    CLIENT_BITS_OUT = "client-bits-out"
+    CLIENT_CONNECTIONS = "client-connections"
+    CLIENT_PACKETS_IN = "client-packets-in"
+    CLIENT_PACKETS_OUT = "client-packets-out"
+    MAX_CLIENT_CONCURRENT_CONNECTIONS = "max-client-concurrent-connections"
+    MAX_SERVER_CONCURRENT_CONNECTIONS = "max-server-concurrent-connections"
+    REQUESTS = "requests"
+    SERVER_BITS_IN = "server-bits-in"
+    SERVER_BITS_OUT = "server-bits-out"
+    SERVER_CONNECTIONS = "server-connections"
+    SERVER_PACKETS_IN = "server-packets-in"
+    SERVER_PACKETS_OUT = "server-packets-out"
+
+class DeviceTrafficReportViewBy(Word):
+    """The words of ``DeviceTrafficReport.view_by``."""
+
+    CPU_NUM = "cpu-num"
+    SLOT_ID = "slot-id"
 
 class DeviceTrafficReport(Object):
     """analytics/device-traffic/report.
 
-    Kind ``analytics/device-traffic/report``. Access: refer.
+    Kind ``analytics/device-traffic/report``. Access: read.
     """
+
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def format(self) -> DeviceTrafficReportFormat | None:
+        """format."""
+    @property
+    def limit(self) -> str | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[DeviceTrafficReportMeasures, ...] | None:
+        """measures."""
+    @property
+    def range(self) -> str | None:
+        """range."""
+    @property
+    def smtp_config_override(self) -> str | None:
+        """smtp-config-override."""
+    @property
+    def view_by(self) -> DeviceTrafficReportViewBy | None:
+        """view-by."""
+
+class DeviceTrafficScheduledReportFrequency(Word):
+    """The words of ``DeviceTrafficScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class DeviceTrafficScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/device-traffic/scheduled-report``."""
+
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
 
 class DeviceTrafficScheduledReport(Object):
     """analytics/device-traffic/scheduled-report.
 
-    Kind ``analytics/device-traffic/scheduled-report``. Access: refer.
+    Kind ``analytics/device-traffic/scheduled-report``. Access: read.
     """
+
+    @property
+    def links(self) -> DeviceTrafficScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+    @property
+    def first_time(self) -> str | None:
+        """first-time."""
+    @property
+    def frequency(self) -> DeviceTrafficScheduledReportFrequency | None:
+        """frequency."""
+    @property
+    def include_total(self) -> bool | None:
+        """include-total."""
+    @property
+    def predefined_report_name(self) -> str | None:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> _sys.SmtpServer | None:
+        """smtp-config."""
+
+class DiskInfoReportFormat(Word):
+    """The words of ``DiskInfoReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DiskInfoReportMeasures(Word):
+    """The words of ``DiskInfoReport.measures``."""
+
+    TOTAL_IOS = "total-ios"
+    READ_OPERATIONS = "read-operations"
+    READ_MERGED = "read-merged"
+    WRITE_OPERATIONS = "write-operations"
+    WRITE_MERGED = "write-merged"
+    READ_BYTES = "read-bytes"
+    WRITE_BYTES = "write-bytes"
+    MAX_READ_LATENCY = "max-read-latency"
+    AVERAGE_READ_LATENCY = "average-read-latency"
+
+class DiskInfoReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/disk-info/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DiskInfoReport(Object):
     """analytics/disk-info/report.
@@ -1056,6 +2102,9 @@ class DiskInfoReport(Object):
     """
 
     @property
+    def links(self) -> DiskInfoReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1071,19 +2120,19 @@ class DiskInfoReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> DiskInfoReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[DiskInfoReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1092,11 +2141,39 @@ class DiskInfoReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class DiskInfoScheduledReportFrequency(Word):
+    """The words of ``DiskInfoScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class DiskInfoScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/disk-info/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class DiskInfoScheduledReport(Object):
     """analytics/disk-info/scheduled-report.
@@ -1105,19 +2182,22 @@ class DiskInfoScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DiskInfoScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> DiskInfoScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -1138,14 +2218,37 @@ class DiskInfoScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class DnsCacheResolverReportFormat(Word):
+    """The words of ``DnsCacheResolverReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DnsCacheResolverReportMeasures(Word):
+    """The words of ``DnsCacheResolverReport.measures``."""
+
+    HIT_RATIO = "hit-ratio"
+    RPZ_REWRITE = "rpz-rewrite"
+
+class DnsCacheResolverReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns-cache-resolver/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DnsCacheResolverReport(Object):
     """analytics/dns-cache-resolver/report.
@@ -1154,6 +2257,9 @@ class DnsCacheResolverReport(Object):
     """
 
     @property
+    def links(self) -> DnsCacheResolverReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1169,19 +2275,19 @@ class DnsCacheResolverReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> DnsCacheResolverReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[DnsCacheResolverReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1190,11 +2296,18 @@ class DnsCacheResolverReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class DnsDosReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns-dos/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DnsDosReport(Object):
     """analytics/dns-dos/report.
@@ -1203,6 +2316,9 @@ class DnsDosReport(Object):
     """
 
     @property
+    def links(self) -> DnsDosReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1218,7 +2334,7 @@ class DnsDosReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
@@ -1239,11 +2355,78 @@ class DnsDosReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class DnsProfileReportFormat(Word):
+    """The words of ``DnsProfileReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DnsProfileReportMeasures(Word):
+    """The words of ``DnsProfileReport.measures``."""
+
+    AVERAGE_A_REQS = "average-a-reqs"
+    AVERAGE_AAAA_REQS = "average-aaaa-reqs"
+    AVERAGE_ANY_REQS = "average-any-reqs"
+    AVERAGE_CNAME_REQS = "average-cname-reqs"
+    AVERAGE_DNS64FAILS = "average-dns64fails"
+    AVERAGE_DNS64REQS = "average-dns64reqs"
+    AVERAGE_DNS64TRANS = "average-dns64trans"
+    AVERAGE_DROPS = "average-drops"
+    AVERAGE_FAST_DNS_ALLOWED = "average-fast-dns-allowed"
+    AVERAGE_FAST_DNS_DROPS = "average-fast-dns-drops"
+    AVERAGE_FAST_DNS_QUERIES = "average-fast-dns-queries"
+    AVERAGE_FAST_DNS_RESP_NE = "average-fast-dns-resp-ne"
+    AVERAGE_FAST_DNS_RESP_NX = "average-fast-dns-resp-nx"
+    AVERAGE_FAST_DNS_RESP_RF = "average-fast-dns-resp-rf"
+    AVERAGE_FAST_DNS_RESP_TC = "average-fast-dns-resp-tc"
+    AVERAGE_FAST_DNS_RESPONSES = "average-fast-dns-responses"
+    AVERAGE_HDR_AA = "average-hdr-aa"
+    AVERAGE_HDR_AD = "average-hdr-ad"
+    AVERAGE_HDR_RA = "average-hdr-ra"
+    AVERAGE_HDR_TC = "average-hdr-tc"
+    AVERAGE_HINTS = "average-hints"
+    AVERAGE_HIT_RATIO = "average-hit-ratio"
+    AVERAGE_HW_INSPECTED = "average-hw-inspected"
+    AVERAGE_IMPROPERLY_FORMATTED = "average-improperly-formatted"
+    AVERAGE_INVALID_AUTHORITY = "average-invalid-authority"
+    AVERAGE_MALFORMED = "average-malformed"
+    AVERAGE_MX_REQS = "average-mx-reqs"
+    AVERAGE_NAPTR_REQS = "average-naptr-reqs"
+    AVERAGE_NS_REQS = "average-ns-reqs"
+    AVERAGE_OTHER_REQS = "average-other-reqs"
+    AVERAGE_PTR_REQS = "average-ptr-reqs"
+    AVERAGE_QUERIES = "average-queries"
+    AVERAGE_R_NOERROR = "average-r-noerror"
+    AVERAGE_R_NXDOMAIN = "average-r-nxdomain"
+    AVERAGE_R_REFUSED = "average-r-refused"
+    AVERAGE_R_SERVFAIL = "average-r-servfail"
+    AVERAGE_REJECTS = "average-rejects"
+    AVERAGE_RESPONSES = "average-responses"
+    AVERAGE_SOA_REQS = "average-soa-reqs"
+    AVERAGE_SRV_REQS = "average-srv-reqs"
+    AVERAGE_SUCCESS_QUERIES = "average-success-queries"
+    AVERAGE_TODNS = "average-todns"
+    AVERAGE_TXT_REQS = "average-txt-reqs"
+
+class DnsProfileReportViewBy(Word):
+    """The words of ``DnsProfileReport.view_by``."""
+
+    NAME = "name"
+    VS_NAME = "vs-name"
+
+class DnsProfileReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns-profile/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DnsProfileReport(Object):
     """analytics/dns-profile/report.
@@ -1252,6 +2435,9 @@ class DnsProfileReport(Object):
     """
 
     @property
+    def links(self) -> DnsProfileReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1267,19 +2453,19 @@ class DnsProfileReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> DnsProfileReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[DnsProfileReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1288,11 +2474,18 @@ class DnsProfileReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> DnsProfileReportViewBy | None:
         """view-by."""
+
+class DnsProtocolReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns-protocol/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DnsProtocolReport(Object):
     """analytics/dns-protocol/report.
@@ -1301,6 +2494,9 @@ class DnsProtocolReport(Object):
     """
 
     @property
+    def links(self) -> DnsProtocolReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1316,7 +2512,7 @@ class DnsProtocolReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
@@ -1337,23 +2533,142 @@ class DnsProtocolReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
+        """smtp-config-override."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
+
+class DnsProtocolScheduledReportFrequency(Word):
+    """The words of ``DnsProtocolScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class DnsProtocolScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns-protocol/scheduled-report``."""
+
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+
+class DnsProtocolScheduledReport(Object):
+    """analytics/dns-protocol/scheduled-report.
+
+    Kind ``analytics/dns-protocol/scheduled-report``. Access: read.
+    """
+
+    @property
+    def links(self) -> DnsProtocolScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+    @property
+    def first_time(self) -> str | None:
+        """first-time."""
+    @property
+    def frequency(self) -> DnsProtocolScheduledReportFrequency | None:
+        """frequency."""
+    @property
+    def include_total(self) -> bool | None:
+        """include-total."""
+    @property
+    def predefined_report_name(self) -> str | None:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> _sys.SmtpServer | None:
+        """smtp-config."""
+
+class DnsRpzReportFormat(Word):
+    """The words of ``DnsRpzReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DnsRpzReportMeasures(Word):
+    """The words of ``DnsRpzReport.measures``."""
+
+    QUERIES = "queries"
+    RPZ_QUERIES = "rpz-queries"
+
+class DnsRpzReport(Object):
+    """analytics/dns-rpz/report.
+
+    Kind ``analytics/dns-rpz/report``. Access: read.
+    """
+
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def format(self) -> DnsRpzReportFormat | None:
+        """format."""
+    @property
+    def limit(self) -> str | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[DnsRpzReportMeasures, ...] | None:
+        """measures."""
+    @property
+    def range(self) -> str | None:
+        """range."""
+    @property
     def smtp_config_override(self) -> str | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
 
-class DnsProtocolScheduledReport(Object):
-    """analytics/dns-protocol/scheduled-report.
+class DnsReportFormat(Word):
+    """The words of ``DnsReport.format``."""
 
-    Kind ``analytics/dns-protocol/scheduled-report``. Access: refer.
-    """
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
 
-class DnsRpzReport(Object):
-    """analytics/dns-rpz/report.
+class DnsReportMeasures(Word):
+    """The words of ``DnsReport.measures``."""
 
-    Kind ``analytics/dns-rpz/report``. Access: refer.
-    """
+    ATTACKS_COUNT = "attacks-count"
+    PACKETS = "packets"
+    PACKETS_PER_SECOND = "packets-per-second"
+
+class DnsReportViewBy(Word):
+    """The words of ``DnsReport.view_by``."""
+
+    ACTIVITY_TYPE = "activity-type"
+    APPLICATION = "application"
+    ATTACK_ID = "attack-id"
+    CLIENT_IP = "client-ip"
+    COUNTRY = "country"
+    COUNTRY_CODE = "country-code"
+    DNS_TRANSACTION_OUTCOME = "dns-transaction-outcome"
+    DOS_PROFILE = "dos-profile"
+    MITIGATION = "mitigation"
+    QUERY_TYPE = "query-type"
+    SUSPECTED_IP = "suspected-ip"
+    TRIGGER = "trigger"
+    VECTOR = "vector"
+    VIRTUAL = "virtual"
+    DOMAIN_NAME = "domain-name"
+
+class DnsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DnsReport(Object):
     """analytics/dns/report.
@@ -1362,6 +2677,9 @@ class DnsReport(Object):
     """
 
     @property
+    def links(self) -> DnsReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1377,19 +2695,19 @@ class DnsReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> DnsReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[DnsReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1398,11 +2716,39 @@ class DnsReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> DnsReportViewBy | None:
         """view-by."""
+
+class DnsScheduledReportFrequency(Word):
+    """The words of ``DnsScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class DnsScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dns/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class DnsScheduledReport(Object):
     """analytics/dns/scheduled-report.
@@ -1411,19 +2757,22 @@ class DnsScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DnsScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> DnsScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -1444,14 +2793,65 @@ class DnsScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class DosL3ReportFormat(Word):
+    """The words of ``DosL3Report.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DosL3ReportMeasures(Word):
+    """The words of ``DosL3Report.measures``."""
+
+    ALLOWED_REQUESTS = "allowed-requests"
+    ALLOWED_REQUESTS_PER_SECOND = "allowed-requests-per-second"
+    ATTACKS_COUNT = "attacks-count"
+    DROPPED_REQUESTS = "dropped-requests"
+    DROPPED_REQUESTS_PER_SECOND = "dropped-requests-per-second"
+    TOTAL_REQUESTS = "total-requests"
+    TOTAL_REQUESTS_PER_SECOND = "total-requests-per-second"
+
+class DosL3ReportViewBy(Word):
+    """The words of ``DosL3Report.view_by``."""
+
+    ACTION = "action"
+    ACTIVITY_TYPE = "activity-type"
+    APPLICATION = "application"
+    ATTACK_ID = "attack-id"
+    CATEGORY = "category"
+    CLIENT_IP = "client-ip"
+    COUNTRY = "country"
+    COUNTRY_CODE = "country-code"
+    DEST_COUNTRY = "dest-country"
+    DEST_COUNTRY_CODE = "dest-country-code"
+    DOS_PROFILE = "dos-profile"
+    MITIGATION = "mitigation"
+    SERVER_IP = "server-ip"
+    SUSPECTED_IP = "suspected-ip"
+    TRIGGER = "trigger"
+    VECTOR = "vector"
+    VIRTUAL = "virtual"
+    VLAN = "vlan"
+    VLAN_GROUP = "vlan-group"
+
+class DosL3ReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-l3/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosL3Report(Object):
     """analytics/dos-l3/report.
@@ -1460,6 +2860,9 @@ class DosL3Report(Object):
     """
 
     @property
+    def links(self) -> DosL3ReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1475,19 +2878,19 @@ class DosL3Report(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> DosL3ReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[DosL3ReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1496,11 +2899,39 @@ class DosL3Report(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> DosL3ReportViewBy | None:
         """view-by."""
+
+class DosL3ScheduledReportFrequency(Word):
+    """The words of ``DosL3ScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class DosL3ScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-l3/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class DosL3ScheduledReport(Object):
     """analytics/dos-l3/scheduled-report.
@@ -1509,19 +2940,22 @@ class DosL3ScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DosL3ScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> DosL3ScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -1542,14 +2976,106 @@ class DosL3ScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class DosL7ReportFormat(Word):
+    """The words of ``DosL7Report.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DosL7ReportMeasures(Word):
+    """The words of ``DosL7Report.measures``."""
+
+    AVERAGE_CONCURRENT_SESSIONS = "average-concurrent-sessions"
+    AVERAGE_NEW_SESSIONS = "average-new-sessions"
+    AVERAGE_PAGE_LOAD_TIME = "average-page-load-time"
+    AVERAGE_REQUEST_THROUGHPUT = "average-request-throughput"
+    AVERAGE_RESPONSE_THROUGHPUT = "average-response-throughput"
+    AVERAGE_SERVER_LATENCY = "average-server-latency"
+    AVERAGE_TPS = "average-tps"
+    CLIENT_SIDE_SAMPLED_TRANSACTIONS = "client-side-sampled-transactions"
+    MAX_PAGE_LOAD_TIME = "max-page-load-time"
+    MAX_REQUEST_THROUGHPUT = "max-request-throughput"
+    MAX_RESPONSE_THROUGHPUT = "max-response-throughput"
+    MAX_SERVER_LATENCY = "max-server-latency"
+    MAX_TPS = "max-tps"
+    TRANSACTIONS = "transactions"
+    MIN_SERVER_LATENCY = "min-server-latency"
+    AVERAGE_REQUEST_SIZE = "average-request-size"
+    AVERAGE_RESPONSE_SIZE = "average-response-size"
+    AVERAGE_APPLICATION_RESPONSE_TIME = "average-application-response-time"
+    MIN_APPLICATION_RESPONSE_TIME = "min-application-response-time"
+    MAX_APPLICATION_RESPONSE_TIME = "max-application-response-time"
+    AVERAGE_CLIENT_TTFB = "average-client-ttfb"
+    MIN_CLIENT_TTFB = "min-client-ttfb"
+    MAX_CLIENT_TTFB = "max-client-ttfb"
+    AVERAGE_CLIENTSIDE_NETWORK_LATENCY = "average-clientside-network-latency"
+    MIN_CLIENTSIDE_NETWORK_LATENCY = "min-clientside-network-latency"
+    MAX_CLIENTSIDE_NETWORK_LATENCY = "max-clientside-network-latency"
+    AVERAGE_SERVERSIDE_NETWORK_LATENCY = "average-serverside-network-latency"
+    MIN_SERVERSIDE_NETWORK_LATENCY = "min-serverside-network-latency"
+    MAX_SERVERSIDE_NETWORK_LATENCY = "max-serverside-network-latency"
+    AVERAGE_REQUEST_DURATION = "average-request-duration"
+    MIN_REQUEST_DURATION = "min-request-duration"
+    MAX_REQUEST_DURATION = "max-request-duration"
+    AVERAGE_RESPONSE_DURATION = "average-response-duration"
+    MIN_RESPONSE_DURATION = "min-response-duration"
+    MAX_RESPONSE_DURATION = "max-response-duration"
+    ATTACKS_COUNT = "attacks-count"
+    VALID = "valid"
+    AVERAGE_VALID_TPS = "average-valid-tps"
+    MITIGATED = "mitigated"
+    AVERAGE_MITIGATED_TPS = "average-mitigated-tps"
+    BLOCKED = "blocked"
+    AVERAGE_BLOCKED_TPS = "average-blocked-tps"
+    INCOMPLETE = "incomplete"
+    AVERAGE_INCOMPLETE_TPS = "average-incomplete-tps"
+
+class DosL7ReportViewBy(Word):
+    """The words of ``DosL7Report.view_by``."""
+
+    ACTIVITY_TYPE = "activity-type"
+    APPLICATION = "application"
+    ATTACK_ID = "attack-id"
+    BEHAVIORAL_SIGNATURE = "behavioral-signature"
+    BROWSER = "browser"
+    CLIENT_IP = "client-ip"
+    CLIENT_SUBNET = "client-subnet"
+    COUNTRY = "country"
+    COUNTRY_CODE = "country-code"
+    DEVICE_ID = "device-id"
+    DOS_PROFILE = "dos-profile"
+    HTTP_METHOD = "http-method"
+    HTTP_TRANSACTION_OUTCOME = "http-transaction-outcome"
+    MITIGATION = "mitigation"
+    OS = "os"
+    POOL_MEMBER = "pool-member"
+    RESPONSE_CODE = "response-code"
+    SUSPECTED_IP = "suspected-ip"
+    TRIGGER = "trigger"
+    URL = "url"
+    USER_AGENT = "user-agent"
+    VECTOR = "vector"
+    VIRTUAL = "virtual"
+
+class DosL7ReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-l7/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosL7Report(Object):
     """analytics/dos-l7/report.
@@ -1558,6 +3084,9 @@ class DosL7Report(Object):
     """
 
     @property
+    def links(self) -> DosL7ReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1573,19 +3102,19 @@ class DosL7Report(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> DosL7ReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[DosL7ReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1594,11 +3123,46 @@ class DosL7Report(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> DosL7ReportViewBy | None:
         """view-by."""
+
+class DosVisAttacksReportFormat(Word):
+    """The words of ``DosVisAttacksReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DosVisAttacksReportMeasures(Word):
+    """The words of ``DosVisAttacksReport.measures``."""
+
+    EVENT_START = "event-start"
+    EVENT_END = "event-end"
+    TOTAL_BLOCKED = "total-blocked"
+    CONCURRENT_IPS = "concurrent-ips"
+    SEVERITY = "severity"
+
+class DosVisAttacksReportViewBy(Word):
+    """The words of ``DosVisAttacksReport.view_by``."""
+
+    ATTACK_ID = "attack-id"
+    EVENT_IDX = "event-idx"
+    PROTOCOL = "protocol"
+    VIRTUAL = "virtual"
+    DOS_PROFILE = "dos-profile"
+    TRIGGER = "trigger"
+    VECTOR = "vector"
+    MITIGATION = "mitigation"
+
+class DosVisAttacksReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-vis-attacks/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosVisAttacksReport(Object):
     """analytics/dos-vis-attacks/report.
@@ -1607,6 +3171,9 @@ class DosVisAttacksReport(Object):
     """
 
     @property
+    def links(self) -> DosVisAttacksReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1622,19 +3189,19 @@ class DosVisAttacksReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> DosVisAttacksReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[DosVisAttacksReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1643,11 +3210,59 @@ class DosVisAttacksReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> DosVisAttacksReportViewBy | None:
         """view-by."""
+
+class DosVisCommonReportFormat(Word):
+    """The words of ``DosVisCommonReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DosVisCommonReportMeasures(Word):
+    """The words of ``DosVisCommonReport.measures``."""
+
+    ATTACKS_COUNT = "attacks-count"
+    AVERAGE_TPS = "average-tps"
+    DNS_HITS_COUNT = "dns-hits-count"
+    HTTP_TRANSACTIONS = "http-transactions"
+    NETWORK_ALLOWED_REQUESTS = "network-allowed-requests"
+    NETWORK_ALLOWED_REQUESTS_PER_SECOND = "network-allowed-requests-per-second"
+    NETWORK_DROPPED_REQUESTS = "network-dropped-requests"
+    NETWORK_DROPPED_REQUESTS_PER_SECOND = "network-dropped-requests-per-second"
+    NETWORK_TOTAL_REQUESTS = "network-total-requests"
+    NETWORK_TOTAL_REQUESTS_PER_SECOND = "network-total-requests-per-second"
+    PACKETS_PER_SECOND = "packets-per-second"
+    SIP_HITS_COUNT = "sip-hits-count"
+    SIP_REQUESTS_PER_SEC = "sip-requests-per-sec"
+
+class DosVisCommonReportViewBy(Word):
+    """The words of ``DosVisCommonReport.view_by``."""
+
+    ACTIVITY_TYPE = "activity-type"
+    APPLICATION = "application"
+    ATTACK_ID = "attack-id"
+    CLIENT_IP = "client-ip"
+    COUNTRY = "country"
+    COUNTRY_CODE = "country-code"
+    DOS_PROFILE = "dos-profile"
+    MITIGATION = "mitigation"
+    PROTOCOL = "protocol"
+    SUSPECTED_IP = "suspected-ip"
+    TRIGGER = "trigger"
+    VECTOR = "vector"
+    VIRTUAL = "virtual"
+
+class DosVisCommonReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-vis-common/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosVisCommonReport(Object):
     """analytics/dos-vis-common/report.
@@ -1656,6 +3271,9 @@ class DosVisCommonReport(Object):
     """
 
     @property
+    def links(self) -> DosVisCommonReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1671,19 +3289,19 @@ class DosVisCommonReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> DosVisCommonReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[DosVisCommonReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1692,11 +3310,66 @@ class DosVisCommonReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> DosVisCommonReportViewBy | None:
         """view-by."""
+
+class DosVisVipsReportFormat(Word):
+    """The words of ``DosVisVipsReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class DosVisVipsReportMeasures(Word):
+    """The words of ``DosVisVipsReport.measures``."""
+
+    AVG_ABANDONED_CONNS = "avg-abandoned-conns"
+    AVG_CLIENT_IN_PPS = "avg-client-in-pps"
+    AVG_CLIENT_IN_THROUGHPUT = "avg-client-in-throughput"
+    AVG_CLIENT_OUT_PPS = "avg-client-out-pps"
+    AVG_CLIENT_OUT_THROUGHPUT = "avg-client-out-throughput"
+    AVG_CLIENT_SIDE_CONCURRENT_CONNS = "avg-client-side-concurrent-conns"
+    AVG_EXPIRED_CONNS = "avg-expired-conns"
+    AVG_FAILED_CONNS = "avg-failed-conns"
+    AVG_NEW_CLIENT_CONNS = "avg-new-client-conns"
+    AVG_NEW_SERVER_CONNS = "avg-new-server-conns"
+    AVG_SERVER_IN_PPS = "avg-server-in-pps"
+    AVG_SERVER_IN_THROUGHPUT = "avg-server-in-throughput"
+    AVG_SERVER_LATENCY = "avg-server-latency"
+    AVG_SERVER_LATENCY_HEALTH = "avg-server-latency-health"
+    AVG_SERVER_OUT_PPS = "avg-server-out-pps"
+    AVG_SERVER_OUT_THROUGHPUT = "avg-server-out-throughput"
+    AVG_SERVER_SIDE_CONCURRENT_CONNS = "avg-server-side-concurrent-conns"
+    AVG_THROUGHPUT_HEALTH = "avg-throughput-health"
+    CONCURRENT_ATTACKING_IPS = "concurrent-attacking-ips"
+    CONCURRENT_BLOCKED_IPS = "concurrent-blocked-ips"
+    CONCURRENT_CONNS_HEALTH = "concurrent-conns-health"
+    CONCURRENT_IPS = "concurrent-ips"
+    MAX_CONCURRENT_ATTACKS = "max-concurrent-attacks"
+    MAX_CONCURRENT_ATTACKS_OVERTIME = "max-concurrent-attacks-overtime"
+    MAX_CONCURRENT_CLIENT_CONNS = "max-concurrent-client-conns"
+    MAX_CONCURRENT_SERVER_CONNS = "max-concurrent-server-conns"
+    SPECIAL_CONCURRENT_IPS_FOR_ALL_VIPS = "special-concurrent-ips-for-all-vips"
+    TOTAL_ABANDONED_CONNS = "total-abandoned-conns"
+    TOTAL_CLIENT_IN_BYTES = "total-client-in-bytes"
+    TOTAL_CLIENT_OUT_BYTES = "total-client-out-bytes"
+    TOTAL_EXPIRED_CONNS = "total-expired-conns"
+    TOTAL_FAILED_CONNS = "total-failed-conns"
+    TOTAL_HEALTH = "total-health"
+    TOTAL_NEW_CLIENT_CONNS = "total-new-client-conns"
+    TOTAL_NEW_SERVER_CONNS = "total-new-server-conns"
+    TOTAL_SERVER_IN_BYTES = "total-server-in-bytes"
+    TOTAL_SERVER_OUT_BYTES = "total-server-out-bytes"
+
+class DosVisVipsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/dos-vis-vips/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class DosVisVipsReport(Object):
     """analytics/dos-vis-vips/report.
@@ -1705,6 +3378,9 @@ class DosVisVipsReport(Object):
     """
 
     @property
+    def links(self) -> DosVisVipsReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -1720,23 +3396,85 @@ class DosVisVipsReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> DosVisVipsReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[DosVisVipsReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
         """order-by."""
+    @property
+    def range(self) -> str | None:
+        """range."""
+    @property
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
+        """smtp-config-override."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
+
+class FwNatReportFormat(Word):
+    """The words of ``FwNatReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class FwNatReportMeasures(Word):
+    """The words of ``FwNatReport.measures``."""
+
+    AVG_SOURCE_TRANSLATION_REQUESTS = "avg-source-translation-requests"
+    AVG_SOURCE_TRANSLATION_REQUEST_FAILURES = "avg-source-translation-request-failures"
+    AVG_DESTINATION_TRANSLATION_REQUESTS = "avg-destination-translation-requests"
+    AVG_DESTINATION_TRANSLATION_REQUEST_FAILURES = (
+        "avg-destination-translation-request-failures"
+    )
+    AVG_ACTIVE_TRANSLATIONS = "avg-active-translations"
+    AVG_BACKUP_POOL_TRANSLATIONS = "avg-backup-pool-translations"
+    AVG_LOG_ATTEMPTS = "avg-log-attempts"
+    AVG_LOG_FAILURES = "avg-log-failures"
+    AVG_ACTIVE_PORT_BLOCKS = "avg-active-port-blocks"
+    AVG_PORT_BLOCK_ALLOCATIONS = "avg-port-block-allocations"
+    AVG_PORT_BLOCK_DEALLOCATIONS = "avg-port-block-deallocations"
+    AVG_ZOMBIE_PORT_BLOCKS_CREATED = "avg-zombie-port-blocks-created"
+    AVG_ZOMBIE_PORT_BLOCKS_DELETED = "avg-zombie-port-blocks-deleted"
+    AVG_ACTIVE_CLIENTS_REACHED_LIMIT = "avg-active-clients-reached-limit"
+    AVG_CLIENTS_REACHED_LIMIT = "avg-clients-reached-limit"
+    AVG_PCP_REQUEST = "avg-pcp-request"
+    AVG_PCP_RESPONSE = "avg-pcp-response"
+    AVG_PCP_ERROR = "avg-pcp-error"
+
+class FwNatReport(Object):
+    """analytics/fw-nat/report.
+
+    Kind ``analytics/fw-nat/report``. Access: read.
+    """
+
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def format(self) -> FwNatReportFormat | None:
+        """format."""
+    @property
+    def limit(self) -> str | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[FwNatReportMeasures, ...] | None:
+        """measures."""
     @property
     def range(self) -> str | None:
         """range."""
@@ -1747,17 +3485,59 @@ class DosVisVipsReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
-class FwNatReport(Object):
-    """analytics/fw-nat/report.
+class FwNatScheduledReportFrequency(Word):
+    """The words of ``FwNatScheduledReport.frequency``."""
 
-    Kind ``analytics/fw-nat/report``. Access: refer.
-    """
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class FwNatScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/fw-nat/scheduled-report``."""
+
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
 
 class FwNatScheduledReport(Object):
     """analytics/fw-nat/scheduled-report.
 
-    Kind ``analytics/fw-nat/scheduled-report``. Access: refer.
+    Kind ``analytics/fw-nat/scheduled-report``. Access: read.
     """
+
+    @property
+    def links(self) -> FwNatScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+    @property
+    def first_time(self) -> str | None:
+        """first-time."""
+    @property
+    def frequency(self) -> FwNatScheduledReportFrequency | None:
+        """frequency."""
+    @property
+    def include_total(self) -> bool | None:
+        """include-total."""
+    @property
+    def predefined_report_name(self) -> str | None:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> _sys.SmtpServer | None:
+        """smtp-config."""
+
+class GlobalSettingsLinks(ObjectLinks):
+    """The state of each link of a ``analytics/global-settings``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class GlobalSettings(Object):
     """analytics/global-settings.
@@ -1765,6 +3545,9 @@ class GlobalSettings(Object):
     Kind ``analytics/global-settings``. Access: read.
     """
 
+    @property
+    def links(self) -> GlobalSettingsLinks:
+        """Each link of the object with its state."""
     @property
     def avrd_debug_mode(self) -> str | None:
         """avrd-debug-mode. Default: ``disabled``."""
@@ -1787,7 +3570,7 @@ class GlobalSettings(Object):
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def use_ecm(self) -> str | None:
@@ -1800,19 +3583,52 @@ class GlobalSettings(Object):
         """use-offbox. Default: ``disabled``."""
     @property
     def enable_bigiq_configuration(self) -> str | None:
-        """enable-bigiq-configuration."""
+        """enable-bigiq-configuration. Default: ``disabled``."""
     @property
     def offbox_protocol(self) -> str | None:
-        """offbox-protocol."""
+        """offbox-protocol. Default: ``none``."""
+    @property
+    def offbox_tcp_addresses(self) -> tuple[str, ...] | None:
+        """offbox-tcp-addresses."""
     @property
     def offbox_tcp_port(self) -> int | None:
-        """offbox-tcp-port."""
+        """offbox-tcp-port. Default: ``0``."""
+    @property
+    def source_id(self) -> str | None:
+        """source-id."""
     @property
     def tenant_id(self) -> str | None:
-        """tenant-id."""
+        """tenant-id. Default: ``default``."""
     @property
     def trigger_configuration_update(self) -> str | None:
-        """trigger-configuration-update."""
+        """trigger-configuration-update. Default: ``disabled``."""
+
+class GtmWideipReportFormat(Word):
+    """The words of ``GtmWideipReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class GtmWideipReportMeasures(Word):
+    """The words of ``GtmWideipReport.measures``."""
+
+    ALTERNATE = "alternate"
+    CNAME_RESOLUTIONS = "cname-resolutions"
+    DROPPED = "dropped"
+    FALLBACK = "fallback"
+    PREFERRED = "preferred"
+    REQUESTS = "requests"
+    RESOLUTIONS = "resolutions"
+    RETURN_FROM_DNS = "return-from-dns"
+    RETURN_TO_DNS = "return-to-dns"
+
+class GtmWideipReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/gtm-wideip/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class GtmWideipReport(Object):
     """analytics/gtm-wideip/report.
@@ -1820,6 +3636,9 @@ class GtmWideipReport(Object):
     Kind ``analytics/gtm-wideip/report``. Access: read.
     """
 
+    @property
+    def links(self) -> GtmWideipReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -1836,19 +3655,19 @@ class GtmWideipReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> GtmWideipReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[GtmWideipReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1857,11 +3676,18 @@ class GtmWideipReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class GuiWidgetLinks(ObjectLinks):
+    """The state of each link of a ``analytics/gui-widget``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class GuiWidget(Object):
     """analytics/gui-widget.
@@ -1870,7 +3696,10 @@ class GuiWidget(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> GuiWidgetLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cent_report_destination_id(self) -> str | None:
@@ -1912,12 +3741,104 @@ class GuiWidget(Object):
     def widget_type(self) -> int | None:
         """widget-type."""
 
+class HttpReportFormat(Word):
+    """The words of ``HttpReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class HttpReportMeasures(Word):
+    """The words of ``HttpReport.measures``."""
+
+    AVERAGE_CONCURRENT_SESSIONS = "average-concurrent-sessions"
+    AVERAGE_NEW_SESSIONS = "average-new-sessions"
+    AVERAGE_PAGE_LOAD_TIME = "average-page-load-time"
+    AVERAGE_REQUEST_THROUGHPUT = "average-request-throughput"
+    AVERAGE_RESPONSE_THROUGHPUT = "average-response-throughput"
+    AVERAGE_SERVER_LATENCY = "average-server-latency"
+    AVERAGE_TPS = "average-tps"
+    CLIENT_SIDE_SAMPLED_TRANSACTIONS = "client-side-sampled-transactions"
+    MAX_PAGE_LOAD_TIME = "max-page-load-time"
+    MAX_REQUEST_THROUGHPUT = "max-request-throughput"
+    MAX_RESPONSE_THROUGHPUT = "max-response-throughput"
+    MAX_SERVER_LATENCY = "max-server-latency"
+    MAX_TPS = "max-tps"
+    TRANSACTIONS = "transactions"
+    MIN_SERVER_LATENCY = "min-server-latency"
+    AVERAGE_REQUEST_SIZE = "average-request-size"
+    AVERAGE_RESPONSE_SIZE = "average-response-size"
+    AVERAGE_APPLICATION_RESPONSE_TIME = "average-application-response-time"
+    MIN_APPLICATION_RESPONSE_TIME = "min-application-response-time"
+    MAX_APPLICATION_RESPONSE_TIME = "max-application-response-time"
+    AVERAGE_CLIENT_TTFB = "average-client-ttfb"
+    MIN_CLIENT_TTFB = "min-client-ttfb"
+    MAX_CLIENT_TTFB = "max-client-ttfb"
+    AVERAGE_CLIENTSIDE_NETWORK_LATENCY = "average-clientside-network-latency"
+    MIN_CLIENTSIDE_NETWORK_LATENCY = "min-clientside-network-latency"
+    MAX_CLIENTSIDE_NETWORK_LATENCY = "max-clientside-network-latency"
+    AVERAGE_SERVERSIDE_NETWORK_LATENCY = "average-serverside-network-latency"
+    MIN_SERVERSIDE_NETWORK_LATENCY = "min-serverside-network-latency"
+    MAX_SERVERSIDE_NETWORK_LATENCY = "max-serverside-network-latency"
+    AVERAGE_REQUEST_DURATION = "average-request-duration"
+    MIN_REQUEST_DURATION = "min-request-duration"
+    MAX_REQUEST_DURATION = "max-request-duration"
+    AVERAGE_RESPONSE_DURATION = "average-response-duration"
+    MIN_RESPONSE_DURATION = "min-response-duration"
+    MAX_RESPONSE_DURATION = "max-response-duration"
+    ATTACKS_COUNT = "attacks-count"
+    VALID = "valid"
+    AVERAGE_VALID_TPS = "average-valid-tps"
+    MITIGATED = "mitigated"
+    AVERAGE_MITIGATED_TPS = "average-mitigated-tps"
+    BLOCKED = "blocked"
+    AVERAGE_BLOCKED_TPS = "average-blocked-tps"
+    INCOMPLETE = "incomplete"
+    AVERAGE_INCOMPLETE_TPS = "average-incomplete-tps"
+
+class HttpReportViewBy(Word):
+    """The words of ``HttpReport.view_by``."""
+
+    ACTIVITY_TYPE = "activity-type"
+    APPLICATION = "application"
+    ATTACK_ID = "attack-id"
+    BEHAVIORAL_SIGNATURE = "behavioral-signature"
+    BROWSER = "browser"
+    CLIENT_IP = "client-ip"
+    CLIENT_SUBNET = "client-subnet"
+    COUNTRY = "country"
+    COUNTRY_CODE = "country-code"
+    DEVICE_ID = "device-id"
+    DOS_PROFILE = "dos-profile"
+    HTTP_METHOD = "http-method"
+    HTTP_TRANSACTION_OUTCOME = "http-transaction-outcome"
+    MITIGATION = "mitigation"
+    OS = "os"
+    POOL_MEMBER = "pool-member"
+    RESPONSE_CODE = "response-code"
+    SUSPECTED_IP = "suspected-ip"
+    TRIGGER = "trigger"
+    URL = "url"
+    USER_AGENT = "user-agent"
+    VECTOR = "vector"
+    VIRTUAL = "virtual"
+
+class HttpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/http/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class HttpReport(Object):
     """analytics/http/report.
 
     Kind ``analytics/http/report``. Access: read.
     """
 
+    @property
+    def links(self) -> HttpReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -1934,19 +3855,19 @@ class HttpReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> HttpReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[HttpReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -1955,11 +3876,39 @@ class HttpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> HttpReportViewBy | None:
         """view-by."""
+
+class HttpScheduledReportFrequency(Word):
+    """The words of ``HttpScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class HttpScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/http/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class HttpScheduledReport(Object):
     """analytics/http/scheduled-report.
@@ -1968,19 +3917,22 @@ class HttpScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HttpScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> HttpScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2001,14 +3953,50 @@ class HttpScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class IpIntelligenceReportFormat(Word):
+    """The words of ``IpIntelligenceReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class IpIntelligenceReportMeasures(Word):
+    """The words of ``IpIntelligenceReport.measures``."""
+
+    COUNT_CLASS = "count-class"
+    REQUEST_COUNT = "request-count"
+
+class IpIntelligenceReportViewBy(Word):
+    """The words of ``IpIntelligenceReport.view_by``."""
+
+    ACTIONS = "actions"
+    CONTEXT_TYPE = "context-type"
+    HIT_TYPE = "hit-type"
+    POLICY = "policy"
+    PROTOCOL = "protocol"
+    SOURCE_IP = "source-ip"
+    VLAN = "vlan"
+    CLASS_NAME = "class-name"
+    CONTEXT_NAME = "context-name"
+
+class IpIntelligenceReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ip-intelligence/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class IpIntelligenceReport(Object):
     """analytics/ip-intelligence/report.
@@ -2017,6 +4005,9 @@ class IpIntelligenceReport(Object):
     """
 
     @property
+    def links(self) -> IpIntelligenceReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -2032,19 +4023,19 @@ class IpIntelligenceReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> IpIntelligenceReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[IpIntelligenceReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -2053,11 +4044,39 @@ class IpIntelligenceReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> IpIntelligenceReportViewBy | None:
         """view-by."""
+
+class IpIntelligenceScheduledReportFrequency(Word):
+    """The words of ``IpIntelligenceScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class IpIntelligenceScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ip-intelligence/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class IpIntelligenceScheduledReport(Object):
     """analytics/ip-intelligence/scheduled-report.
@@ -2066,19 +4085,22 @@ class IpIntelligenceScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IpIntelligenceScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> IpIntelligenceScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2099,14 +4121,50 @@ class IpIntelligenceScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class IpLayerReportFormat(Word):
+    """The words of ``IpLayerReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class IpLayerReportMeasures(Word):
+    """The words of ``IpLayerReport.measures``."""
+
+    TRANSMITTED_PKTS = "transmitted-pkts"
+    RECEIVED_PKTS = "received-pkts"
+    DROPPED_PKTS = "dropped-pkts"
+    ERR_INVALID_LEN = "err-invalid-len"
+    ERR_MEMORY = "err-memory"
+    ERR_RETRANSMITTED = "err-retransmitted"
+    ERR_PROTOCOL = "err-protocol"
+    ERR_OPTIONS = "err-options"
+    ERR_CHECKSUM = "err-checksum"
+    RECEIVED_FRAGS = "received-frags"
+    RECEIVED_DROPPED_FRAGS = "received_dropped_frags"
+    TRANSMITTED_FRAGS = "transmitted-frags"
+    TRANSMITTED_DROPPED_FRAGS = "transmitted-dropped-frags"
+    REASSEMBLED_FRAGS = "reassembled-frags"
+    REASSEMBLED_DROPPED_FRAGS = "reassembled-dropped-frags"
+
+class IpLayerReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ip-layer/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class IpLayerReport(Object):
     """analytics/ip-layer/report.
@@ -2115,6 +4173,9 @@ class IpLayerReport(Object):
     """
 
     @property
+    def links(self) -> IpLayerReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -2130,19 +4191,19 @@ class IpLayerReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> IpLayerReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[IpLayerReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -2151,11 +4212,39 @@ class IpLayerReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class IpLayerScheduledReportFrequency(Word):
+    """The words of ``IpLayerScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class IpLayerScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ip-layer/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class IpLayerScheduledReport(Object):
     """analytics/ip-layer/scheduled-report.
@@ -2164,19 +4253,22 @@ class IpLayerScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IpLayerScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> IpLayerScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2197,14 +4289,51 @@ class IpLayerScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class LsnPoolReportFormat(Word):
+    """The words of ``LsnPoolReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class LsnPoolReportMeasures(Word):
+    """The words of ``LsnPoolReport.measures``."""
+
+    ACTIVE_TRANSLATIONS = "active-translations"
+    TRANSLATION_REQUEST = "translation-request"
+    TRANSLATION_FAILURE = "translation-failure"
+    TRANSLATION_FROM_BACKUP = "translation-from-backup"
+    ACTIVE_PB = "active-pb"
+    PB_ALLOCATIONS = "pb-allocations"
+    PB_FREED = "pb-freed"
+    ZOMBIE_BLOCK_CREATED = "zombie-block-created"
+    ZOMBIE_BLOCK_DELETED = "zombie-block-deleted"
+    ACTIVE_PB_CLIENTS_REACHED_LIMIT = "active-pb-clients-reached-limit"
+    PB_CLIENT_REACHED_LIMIT = "pb-client-reached-limit"
+    PCP_REQUESTS = "pcp-requests"
+    PCP_RESPONSES = "pcp-responses"
+    PCP_ERRORS = "pcp-errors"
+    LOG_ATTEMPTS = "log-attempts"
+    LOG_FAILURES = "log-failures"
+
+class LsnPoolReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/lsn-pool/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class LsnPoolReport(Object):
     """analytics/lsn-pool/report.
@@ -2213,6 +4342,9 @@ class LsnPoolReport(Object):
     """
 
     @property
+    def links(self) -> LsnPoolReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -2228,19 +4360,19 @@ class LsnPoolReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> LsnPoolReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[LsnPoolReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -2249,11 +4381,39 @@ class LsnPoolReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class LsnPoolScheduledReportFrequency(Word):
+    """The words of ``LsnPoolScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class LsnPoolScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/lsn-pool/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class LsnPoolScheduledReport(Object):
     """analytics/lsn-pool/scheduled-report.
@@ -2262,19 +4422,22 @@ class LsnPoolScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LsnPoolScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> LsnPoolScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2295,20 +4458,82 @@ class LsnPoolScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class MemoryPerProcessReportFormat(Word):
+    """The words of ``MemoryPerProcessReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class MemoryPerProcessReportMeasures(Word):
+    """The words of ``MemoryPerProcessReport.measures``."""
+
+    RSS = "rss"
+    VSZ = "vsz"
+
+class MemoryPerProcessReportViewBy(Word):
+    """The words of ``MemoryPerProcessReport.view_by``."""
+
+    PID = "pid"
+    SLOT = "slot"
+    PROC_NAME = "proc-name"
 
 class MemoryPerProcessReport(Object):
     """analytics/memory-per-process/report.
 
-    Kind ``analytics/memory-per-process/report``. Access: refer.
+    Kind ``analytics/memory-per-process/report``. Access: read.
     """
+
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def format(self) -> MemoryPerProcessReportFormat | None:
+        """format."""
+    @property
+    def limit(self) -> str | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[MemoryPerProcessReportMeasures, ...] | None:
+        """measures."""
+    @property
+    def range(self) -> str | None:
+        """range."""
+    @property
+    def smtp_config_override(self) -> str | None:
+        """smtp-config-override."""
+    @property
+    def view_by(self) -> MemoryPerProcessReportViewBy | None:
+        """view-by."""
+
+class MemoryReportFormat(Word):
+    """The words of ``MemoryReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class MemoryReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/memory/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class MemoryReport(Object):
     """analytics/memory/report.
@@ -2317,6 +4542,9 @@ class MemoryReport(Object):
     """
 
     @property
+    def links(self) -> MemoryReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -2332,19 +4560,19 @@ class MemoryReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> MemoryReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[str, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -2353,11 +4581,39 @@ class MemoryReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class MemoryScheduledReportFrequency(Word):
+    """The words of ``MemoryScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class MemoryScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/memory/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class MemoryScheduledReport(Object):
     """analytics/memory/scheduled-report.
@@ -2366,19 +4622,22 @@ class MemoryScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> MemoryScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> MemoryScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2399,14 +4658,85 @@ class MemoryScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class NetworkReportFormat(Word):
+    """The words of ``NetworkReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class NetworkReportMeasures(Word):
+    """The words of ``NetworkReport.measures``."""
+
+    ACL_MATCHES = "acl-matches"
+    ERRORS = "errors"
+
+class NetworkReportViewBy(Word):
+    """The words of ``NetworkReport.view_by``."""
+
+    L3L4_ERRORS_ERROR_REASON = "l3l4-errors-error-reason"
+    L3L4_ERRORS_NETWORK_PROTOCOL = "l3l4-errors-network-protocol"
+    L3L4_ERRORS_ACTION = "l3l4-errors-action"
+    L3L4_ERRORS_SOURCE_IP = "l3l4-errors-source-ip"
+    L3L4_ERRORS_DESTINATION_IP = "l3l4-errors-destination-ip"
+    L3L4_ERRORS_VLAN = "l3l4-errors-vlan"
+    ACL_ENFORCED_APPLICATION = "acl-enforced-application"
+    ACL_ENFORCED_DESTINATION_IP = "acl-enforced-destination-ip"
+    ACL_ENFORCED_DESTINATION_PORT = "acl-enforced-destination-port"
+    ACL_ENFORCED_POLICY = "acl-enforced-policy"
+    ACL_ENFORCED_RULE = "acl-enforced-rule"
+    ACL_ENFORCED_RULE_ACTION = "acl-enforced-rule-action"
+    ACL_ENFORCED_RULE_CONTEXT = "acl-enforced-rule-context"
+    ACL_ENFORCED_RULE_CONTEXT_TYPE = "acl-enforced-rule-context-type"
+    ACL_ENFORCED_SELF_IP = "acl-enforced-self-ip"
+    ACL_ENFORCED_SERVER_IP = "acl-enforced-server-ip"
+    ACL_ENFORCED_SOURCE_IP = "acl-enforced-source-ip"
+    ACL_ENFORCED_SOURCE_PORT = "acl-enforced-source-port"
+    ACL_ENFORCED_TRANSLATION_POOL = "acl-enforced-translation-pool"
+    ACL_ENFORCED_TRANSLATION_TYPE = "acl-enforced-translation-type"
+    ACL_ENFORCED_VLAN = "acl-enforced-vlan"
+    ACL_MGMT_APPLICATION = "acl-mgmt-application"
+    ACL_MGMT_DESTINATION_IP = "acl-mgmt-destination-ip"
+    ACL_MGMT_DESTINATION_PORT = "acl-mgmt-destination-port"
+    ACL_MGMT_RULE = "acl-mgmt-rule"
+    ACL_MGMT_RULE_ACTION = "acl-mgmt-rule-action"
+    ACL_MGMT_RULE_CONTEXT = "acl-mgmt-rule-context"
+    ACL_MGMT_SOURCE_IP = "acl-mgmt-source-ip"
+    ACL_MGMT_SOURCE_PORT = "acl-mgmt-source-port"
+    ACL_STAGED_APPLICATION = "acl-staged-application"
+    ACL_STAGED_DESTINATION_IP = "acl-staged-destination-ip"
+    ACL_STAGED_DESTINATION_PORT = "acl-staged-destination-port"
+    ACL_STAGED_POLICY = "acl-staged-policy"
+    ACL_STAGED_RULE = "acl-staged-rule"
+    ACL_STAGED_RULE_ACTION = "acl-staged-rule-action"
+    ACL_STAGED_RULE_CONTEXT = "acl-staged-rule-context"
+    ACL_STAGED_RULE_CONTEXT_TYPE = "acl-staged-rule-context-type"
+    ACL_STAGED_SELF_IP = "acl-staged-self-ip"
+    ACL_STAGED_SERVER_IP = "acl-staged-server-ip"
+    ACL_STAGED_SOURCE_IP = "acl-staged-source-ip"
+    ACL_STAGED_SOURCE_PORT = "acl-staged-source-port"
+    ACL_STAGED_TRANSLATION_POOL = "acl-staged-translation-pool"
+    ACL_STAGED_TRANSLATION_TYPE = "acl-staged-translation-type"
+    ACL_STAGED_VLAN = "acl-staged-vlan"
+
+class NetworkReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/network/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class NetworkReport(Object):
     """analytics/network/report.
@@ -2414,6 +4744,9 @@ class NetworkReport(Object):
     Kind ``analytics/network/report``. Access: read.
     """
 
+    @property
+    def links(self) -> NetworkReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2430,19 +4763,19 @@ class NetworkReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> NetworkReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[NetworkReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -2451,11 +4784,39 @@ class NetworkReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> NetworkReportViewBy | None:
         """view-by."""
+
+class NetworkScheduledReportFrequency(Word):
+    """The words of ``NetworkScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class NetworkScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/network/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class NetworkScheduledReport(Object):
     """analytics/network/scheduled-report.
@@ -2464,19 +4825,22 @@ class NetworkScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> NetworkScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> NetworkScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2497,14 +4861,17 @@ class NetworkScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
 
 class NetworkStaleRules(Object):
     """analytics/network/stale-rules.
@@ -2528,12 +4895,62 @@ class NetworkStaleRules(Object):
     def type(self) -> str | None:
         """type. Default: ``enforced``."""
 
+class PemReportFormat(Word):
+    """The words of ``PemReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class PemReportMeasures(Word):
+    """The words of ``PemReport.measures``."""
+
+    HITCOUNT = "hitcount"
+    TOTAL_BYTES_IN = "total-bytes-in"
+    TOTAL_BYTES_OUT = "total-bytes-out"
+    TOTAL_FLOWS_OPENED = "total-flows-opened"
+    TOTAL_FLOWS_CLOSED = "total-flows-closed"
+    TOTAL_SUBSCRIBERS_LOGIN = "total-subscribers-login"
+    TOTAL_SUBSCRIBERS_LOGOUT = "total-subscribers-logout"
+    AVG_DISTINCT_APPS = "avg-distinct-apps"
+    AVG_DISTINCT_CATEGORIES = "avg-distinct-categories"
+
+class PemReportViewBy(Word):
+    """The words of ``PemReport.view_by``."""
+
+    APPLICATION = "application"
+    CATEGORY = "category"
+    URL_CATEGORY = "url-category"
+    POLICY = "policy"
+    SERVICE = "service"
+    ACTION = "action"
+    TOWER = "tower"
+    SUBSCRIBERS = "subscribers"
+    IP_LIST = "ip-list"
+    DEVICE_OS = "device-os"
+    CALLED_STATION = "called-station"
+    CALLING_STATION = "calling-station"
+    SUBSCRIBER_TYPE = "subscriber-type"
+    SUBSCRIBER_NAME = "subscriber-name"
+    DEVICE_NAME = "device-name"
+    USER_NAME = "user-name"
+
+class PemReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/pem/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class PemReport(Object):
     """analytics/pem/report.
 
     Kind ``analytics/pem/report``. Access: read.
     """
 
+    @property
+    def links(self) -> PemReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2550,19 +4967,19 @@ class PemReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> PemReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[PemReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -2571,11 +4988,39 @@ class PemReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> PemReportViewBy | None:
         """view-by."""
+
+class PemScheduledReportFrequency(Word):
+    """The words of ``PemScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class PemScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/pem/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class PemScheduledReport(Object):
     """analytics/pem/scheduled-report.
@@ -2584,19 +5029,22 @@ class PemScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PemScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> PemScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2617,14 +5065,48 @@ class PemScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class PoolTrafficReportFormat(Word):
+    """The words of ``PoolTrafficReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class PoolTrafficReportMeasures(Word):
+    """The words of ``PoolTrafficReport.measures``."""
+
+    MAX_SERVER_CONCURRENT_CONNECTIONS = "max-server-concurrent-connections"
+    SERVER_BITS_IN = "server-bits-in"
+    SERVER_BITS_OUT = "server-bits-out"
+    SERVER_CONCURRENT_CONNECTIONS = "server-concurrent-connections"
+    SERVER_CONNECTIONS = "server-connections"
+    SERVER_PACKETS_IN = "server-packets-in"
+    SERVER_PACKETS_OUT = "server-packets-out"
+
+class PoolTrafficReportViewBy(Word):
+    """The words of ``PoolTrafficReport.view_by``."""
+
+    POOL_ADDRESS = "pool-address"
+    POOL_NAME = "pool-name"
+
+class PoolTrafficReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/pool-traffic/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class PoolTrafficReport(Object):
     """analytics/pool-traffic/report.
@@ -2632,6 +5114,9 @@ class PoolTrafficReport(Object):
     Kind ``analytics/pool-traffic/report``. Access: read.
     """
 
+    @property
+    def links(self) -> PoolTrafficReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2648,19 +5133,19 @@ class PoolTrafficReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> PoolTrafficReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[PoolTrafficReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -2669,11 +5154,39 @@ class PoolTrafficReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> PoolTrafficReportViewBy | None:
         """view-by."""
+
+class PoolTrafficScheduledReportFrequency(Word):
+    """The words of ``PoolTrafficScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class PoolTrafficScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/pool-traffic/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class PoolTrafficScheduledReport(Object):
     """analytics/pool-traffic/scheduled-report.
@@ -2682,19 +5195,22 @@ class PoolTrafficScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PoolTrafficScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> PoolTrafficScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2715,14 +5231,27 @@ class PoolTrafficScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class PredefinedReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/predefined-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PredefinedReport(Object):
     """analytics/predefined-report.
@@ -2731,10 +5260,13 @@ class PredefinedReport(Object):
     """
 
     @property
+    def links(self) -> PredefinedReportLinks:
+        """Each link of the object with its state."""
+    @property
     def absolute_time_range(self) -> str | None:
         """absolute-time-range."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -2770,7 +5302,7 @@ class PredefinedReport(Object):
     def order_by(self) -> str | None:
         """order-by."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def relative_time_range(self) -> int | None:
@@ -2782,12 +5314,41 @@ class PredefinedReport(Object):
     def view_by(self) -> str | None:
         """view-by."""
 
+class ProcCpuReportFormat(Word):
+    """The words of ``ProcCpuReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class ProcCpuReportMeasures(Word):
+    """The words of ``ProcCpuReport.measures``."""
+
+    CPU_USAGE = "cpu-usage"
+
+class ProcCpuReportViewBy(Word):
+    """The words of ``ProcCpuReport.view_by``."""
+
+    BLADE_NUM = "blade-num"
+    PROCESS_ID = "process-id"
+    PROCESS_NAME = "process-name"
+
+class ProcCpuReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/proc-cpu/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
+
 class ProcCpuReport(Object):
     """analytics/proc-cpu/report.
 
     Kind ``analytics/proc-cpu/report``. Access: read.
     """
 
+    @property
+    def links(self) -> ProcCpuReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -2804,19 +5365,19 @@ class ProcCpuReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> ProcCpuReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[ProcCpuReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -2825,11 +5386,39 @@ class ProcCpuReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> ProcCpuReportViewBy | None:
         """view-by."""
+
+class ProcCpuScheduledReportFrequency(Word):
+    """The words of ``ProcCpuScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class ProcCpuScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/proc-cpu/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ProcCpuScheduledReport(Object):
     """analytics/proc-cpu/scheduled-report.
@@ -2838,19 +5427,22 @@ class ProcCpuScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProcCpuScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> ProcCpuScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2871,20 +5463,117 @@ class ProcCpuScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class ProtocolInspectionReportFormat(Word):
+    """The words of ``ProtocolInspectionReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class ProtocolInspectionReportMeasures(Word):
+    """The words of ``ProtocolInspectionReport.measures``."""
+
+    DEST_IP_COUNT = "dest-ip-count"
+    LAST_UPDATED = "last-updated"
+    OCCURRENCES = "occurrences"
+    SOURCE_IP_COUNT = "source-ip-count"
+    VIRTUAL_COUNT = "virtual-count"
+
+class ProtocolInspectionReportViewBy(Word):
+    """The words of ``ProtocolInspectionReport.view_by``."""
+
+    ACCURACY = "accuracy"
+    ACTION = "action"
+    ATTACK_TYPE = "attack-type"
+    DEST_IP = "dest-ip"
+    DEST_PORT = "dest-port"
+    INSPECTION_ID = "inspection-id"
+    PERFIMPACT = "perfimpact"
+    PROFILE = "profile"
+    PROTOCOL = "protocol"
+    REFERENCE = "reference"
+    RISK = "risk"
+    SERVICE = "service"
+    SOURCE_COUNTRY = "source-country"
+    SRC_IP = "src-ip"
+    SUBSCRIBER = "subscriber"
+    SUPPORT_ID = "support-id"
+    VIRTUAL = "virtual"
+    VLAN = "vlan"
+    INSPECTION_NAME = "inspection-name"
 
 class ProtocolInspectionReport(Object):
     """analytics/protocol-inspection/report.
 
-    Kind ``analytics/protocol-inspection/report``. Access: refer.
+    Kind ``analytics/protocol-inspection/report``. Access: read.
     """
+
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def format(self) -> ProtocolInspectionReportFormat | None:
+        """format."""
+    @property
+    def limit(self) -> str | None:
+        """limit."""
+    @property
+    def measures(self) -> tuple[ProtocolInspectionReportMeasures, ...] | None:
+        """measures."""
+    @property
+    def range(self) -> str | None:
+        """range."""
+    @property
+    def smtp_config_override(self) -> str | None:
+        """smtp-config-override."""
+    @property
+    def view_by(self) -> ProtocolInspectionReportViewBy | None:
+        """view-by."""
+
+class ProtocolSecurityHttpReportFormat(Word):
+    """The words of ``ProtocolSecurityHttpReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class ProtocolSecurityHttpReportMeasures(Word):
+    """The words of ``ProtocolSecurityHttpReport.measures``."""
+
+    OCCURRENCES = "occurrences"
+    REQUESTS = "requests"
+
+class ProtocolSecurityHttpReportViewBy(Word):
+    """The words of ``ProtocolSecurityHttpReport.view_by``."""
+
+    ACTION = "action"
+    APPLICATION = "application"
+    CLIENT_IP = "client-ip"
+    URL = "url"
+    VIOLATION = "violation"
+    VIRTUAL = "virtual"
+
+class ProtocolSecurityHttpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/protocol-security-http/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ProtocolSecurityHttpReport(Object):
     """analytics/protocol-security-http/report.
@@ -2893,6 +5582,9 @@ class ProtocolSecurityHttpReport(Object):
     """
 
     @property
+    def links(self) -> ProtocolSecurityHttpReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -2908,19 +5600,19 @@ class ProtocolSecurityHttpReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> ProtocolSecurityHttpReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[ProtocolSecurityHttpReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -2929,11 +5621,39 @@ class ProtocolSecurityHttpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> ProtocolSecurityHttpReportViewBy | None:
         """view-by."""
+
+class ProtocolSecurityHttpScheduledReportFrequency(Word):
+    """The words of ``ProtocolSecurityHttpScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class ProtocolSecurityHttpScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/protocol-security-http/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ProtocolSecurityHttpScheduledReport(Object):
     """analytics/protocol-security-http/scheduled-report.
@@ -2942,19 +5662,22 @@ class ProtocolSecurityHttpScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProtocolSecurityHttpScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> ProtocolSecurityHttpScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -2975,14 +5698,47 @@ class ProtocolSecurityHttpScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class ProtocolSecurityReportFormat(Word):
+    """The words of ``ProtocolSecurityReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class ProtocolSecurityReportMeasures(Word):
+    """The words of ``ProtocolSecurityReport.measures``."""
+
+    REQUESTS = "requests"
+    OCCURRENCES = "occurrences"
+
+class ProtocolSecurityReportViewBy(Word):
+    """The words of ``ProtocolSecurityReport.view_by``."""
+
+    APPLICATION = "application"
+    VIRTUAL_SERVER = "virtual-server"
+    IP = "ip"
+    VIOLATION = "violation"
+    REQUEST_TYPE = "request-type"
+    PROTOCOL_TYPE = "protocol-type"
+
+class ProtocolSecurityReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/protocol-security/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class ProtocolSecurityReport(Object):
     """analytics/protocol-security/report.
@@ -2991,6 +5747,9 @@ class ProtocolSecurityReport(Object):
     """
 
     @property
+    def links(self) -> ProtocolSecurityReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3006,19 +5765,19 @@ class ProtocolSecurityReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> ProtocolSecurityReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[ProtocolSecurityReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3027,11 +5786,39 @@ class ProtocolSecurityReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> ProtocolSecurityReportViewBy | None:
         """view-by."""
+
+class ProtocolSecurityScheduledReportFrequency(Word):
+    """The words of ``ProtocolSecurityScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class ProtocolSecurityScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/protocol-security/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class ProtocolSecurityScheduledReport(Object):
     """analytics/protocol-security/scheduled-report.
@@ -3040,19 +5827,22 @@ class ProtocolSecurityScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProtocolSecurityScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> ProtocolSecurityScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -3073,14 +5863,106 @@ class ProtocolSecurityScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class ReportFormat(Word):
+    """The words of ``Report.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class ReportMeasures(Word):
+    """The words of ``Report.measures``."""
+
+    AVERAGE_CONCURRENT_SESSIONS = "average-concurrent-sessions"
+    AVERAGE_NEW_SESSIONS = "average-new-sessions"
+    AVERAGE_PAGE_LOAD_TIME = "average-page-load-time"
+    AVERAGE_REQUEST_THROUGHPUT = "average-request-throughput"
+    AVERAGE_RESPONSE_THROUGHPUT = "average-response-throughput"
+    AVERAGE_SERVER_LATENCY = "average-server-latency"
+    AVERAGE_TPS = "average-tps"
+    CLIENT_SIDE_SAMPLED_TRANSACTIONS = "client-side-sampled-transactions"
+    MAX_PAGE_LOAD_TIME = "max-page-load-time"
+    MAX_REQUEST_THROUGHPUT = "max-request-throughput"
+    MAX_RESPONSE_THROUGHPUT = "max-response-throughput"
+    MAX_SERVER_LATENCY = "max-server-latency"
+    MAX_TPS = "max-tps"
+    TRANSACTIONS = "transactions"
+    MIN_SERVER_LATENCY = "min-server-latency"
+    AVERAGE_REQUEST_SIZE = "average-request-size"
+    AVERAGE_RESPONSE_SIZE = "average-response-size"
+    AVERAGE_APPLICATION_RESPONSE_TIME = "average-application-response-time"
+    MIN_APPLICATION_RESPONSE_TIME = "min-application-response-time"
+    MAX_APPLICATION_RESPONSE_TIME = "max-application-response-time"
+    AVERAGE_CLIENT_TTFB = "average-client-ttfb"
+    MIN_CLIENT_TTFB = "min-client-ttfb"
+    MAX_CLIENT_TTFB = "max-client-ttfb"
+    AVERAGE_CLIENTSIDE_NETWORK_LATENCY = "average-clientside-network-latency"
+    MIN_CLIENTSIDE_NETWORK_LATENCY = "min-clientside-network-latency"
+    MAX_CLIENTSIDE_NETWORK_LATENCY = "max-clientside-network-latency"
+    AVERAGE_SERVERSIDE_NETWORK_LATENCY = "average-serverside-network-latency"
+    MIN_SERVERSIDE_NETWORK_LATENCY = "min-serverside-network-latency"
+    MAX_SERVERSIDE_NETWORK_LATENCY = "max-serverside-network-latency"
+    AVERAGE_REQUEST_DURATION = "average-request-duration"
+    MIN_REQUEST_DURATION = "min-request-duration"
+    MAX_REQUEST_DURATION = "max-request-duration"
+    AVERAGE_RESPONSE_DURATION = "average-response-duration"
+    MIN_RESPONSE_DURATION = "min-response-duration"
+    MAX_RESPONSE_DURATION = "max-response-duration"
+    ATTACKS_COUNT = "attacks-count"
+    VALID = "valid"
+    AVERAGE_VALID_TPS = "average-valid-tps"
+    MITIGATED = "mitigated"
+    AVERAGE_MITIGATED_TPS = "average-mitigated-tps"
+    BLOCKED = "blocked"
+    AVERAGE_BLOCKED_TPS = "average-blocked-tps"
+    INCOMPLETE = "incomplete"
+    AVERAGE_INCOMPLETE_TPS = "average-incomplete-tps"
+
+class ReportViewBy(Word):
+    """The words of ``Report.view_by``."""
+
+    ACTIVITY_TYPE = "activity-type"
+    APPLICATION = "application"
+    ATTACK_ID = "attack-id"
+    BEHAVIORAL_SIGNATURE = "behavioral-signature"
+    BROWSER = "browser"
+    CLIENT_IP = "client-ip"
+    CLIENT_SUBNET = "client-subnet"
+    COUNTRY = "country"
+    COUNTRY_CODE = "country-code"
+    DEVICE_ID = "device-id"
+    DOS_PROFILE = "dos-profile"
+    HTTP_METHOD = "http-method"
+    HTTP_TRANSACTION_OUTCOME = "http-transaction-outcome"
+    MITIGATION = "mitigation"
+    OS = "os"
+    POOL_MEMBER = "pool-member"
+    RESPONSE_CODE = "response-code"
+    SUSPECTED_IP = "suspected-ip"
+    TRIGGER = "trigger"
+    URL = "url"
+    USER_AGENT = "user-agent"
+    VECTOR = "vector"
+    VIRTUAL = "virtual"
+
+class ReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class Report(Object):
     """analytics/report.
@@ -3089,6 +5971,9 @@ class Report(Object):
     """
 
     @property
+    def links(self) -> ReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3104,19 +5989,19 @@ class Report(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> ReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[ReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3125,11 +6010,53 @@ class Report(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> ReportViewBy | None:
         """view-by."""
+
+class SipDosReportFormat(Word):
+    """The words of ``SipDosReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class SipDosReportMeasures(Word):
+    """The words of ``SipDosReport.measures``."""
+
+    ATTACKS_COUNT = "attacks-count"
+    REQUESTS_COUNT = "requests-count"
+    REQUESTS_PER_SEC = "requests-per-sec"
+
+class SipDosReportViewBy(Word):
+    """The words of ``SipDosReport.view_by``."""
+
+    ACTIVITY_TYPE = "activity-type"
+    APPLICATION = "application"
+    ATTACK_ID = "attack-id"
+    CALLEE = "callee"
+    CALLER = "caller"
+    CLIENT_IP = "client-ip"
+    COUNTRY = "country"
+    COUNTRY_CODE = "country-code"
+    DOS_PROFILE = "dos-profile"
+    MITIGATION = "mitigation"
+    SIP_METHOD = "sip-method"
+    SIP_TRANSACTION_OUTCOME = "sip-transaction-outcome"
+    SUSPECTED_IP = "suspected-ip"
+    TRIGGER = "trigger"
+    VECTOR = "vector"
+    VIRTUAL = "virtual"
+    VLAN = "vlan"
+
+class SipDosReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/sip-dos/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SipDosReport(Object):
     """analytics/sip-dos/report.
@@ -3138,6 +6065,9 @@ class SipDosReport(Object):
     """
 
     @property
+    def links(self) -> SipDosReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3153,19 +6083,19 @@ class SipDosReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> SipDosReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[SipDosReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3174,11 +6104,39 @@ class SipDosReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> SipDosReportViewBy | None:
         """view-by."""
+
+class SipDosScheduledReportFrequency(Word):
+    """The words of ``SipDosScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class SipDosScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/sip-dos/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SipDosScheduledReport(Object):
     """analytics/sip-dos/scheduled-report.
@@ -3187,19 +6145,22 @@ class SipDosScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SipDosScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> SipDosScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -3220,14 +6181,59 @@ class SipDosScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class SipReportFormat(Word):
+    """The words of ``SipReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class SipReportMeasures(Word):
+    """The words of ``SipReport.measures``."""
+
+    ATTACKS_COUNT = "attacks-count"
+    REQUESTS_COUNT = "requests-count"
+    REQUESTS_PER_SEC = "requests-per-sec"
+
+class SipReportViewBy(Word):
+    """The words of ``SipReport.view_by``."""
+
+    ACTIVITY_TYPE = "activity-type"
+    APPLICATION = "application"
+    ATTACK_ID = "attack-id"
+    CALLEE = "callee"
+    CALLER = "caller"
+    CLIENT_IP = "client-ip"
+    COUNTRY = "country"
+    COUNTRY_CODE = "country-code"
+    DOS_PROFILE = "dos-profile"
+    MITIGATION = "mitigation"
+    SIP_METHOD = "sip-method"
+    SIP_TRANSACTION_OUTCOME = "sip-transaction-outcome"
+    SUSPECTED_IP = "suspected-ip"
+    TRIGGER = "trigger"
+    VECTOR = "vector"
+    VIRTUAL = "virtual"
+    VLAN = "vlan"
+
+class SipReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/sip/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SipReport(Object):
     """analytics/sip/report.
@@ -3236,6 +6242,9 @@ class SipReport(Object):
     """
 
     @property
+    def links(self) -> SipReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3251,19 +6260,19 @@ class SipReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> SipReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[SipReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3272,11 +6281,39 @@ class SipReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> SipReportViewBy | None:
         """view-by."""
+
+class SipScheduledReportFrequency(Word):
+    """The words of ``SipScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class SipScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/sip/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SipScheduledReport(Object):
     """analytics/sip/scheduled-report.
@@ -3285,19 +6322,22 @@ class SipScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SipScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> SipScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -3318,26 +6358,161 @@ class SipScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class SslOrchestratorServiceVirtualReportFormat(Word):
+    """The words of ``SslOrchestratorServiceVirtualReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class SslOrchestratorServiceVirtualReportMeasures(Word):
+    """The words of ``SslOrchestratorServiceVirtualReport.measures``."""
+
+    AVG_SERVER_SIDE_CONCURRENT_CONNS = "avg-server-side-concurrent-conns"
+    MAX_SERVER_SIDE_CONCURRENT_CONNS = "max-server-side-concurrent-conns"
+    SERVER_SIDE_BITS_IN = "server-side-bits-in"
+    SERVER_SIDE_BITS_OUT = "server-side-bits-out"
+    SERVER_SIDE_CONNS = "server-side-conns"
 
 class SslOrchestratorServiceVirtualReport(Object):
     """analytics/ssl-orchestrator-service-virtual/report.
 
-    Kind ``analytics/ssl-orchestrator-service-virtual/report``. Access: refer.
+    Kind ``analytics/ssl-orchestrator-service-virtual/report``. Access: read.
     """
+
+    @property
+    def email_addresses(self) -> tuple[str, ...] | None:
+        """email-addresses."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def format(self) -> SslOrchestratorServiceVirtualReportFormat | None:
+        """format."""
+    @property
+    def limit(self) -> str | None:
+        """limit."""
+    @property
+    def measures(
+        self,
+    ) -> tuple[SslOrchestratorServiceVirtualReportMeasures, ...] | None:
+        """measures."""
+    @property
+    def range(self) -> str | None:
+        """range."""
+    @property
+    def smtp_config_override(self) -> str | None:
+        """smtp-config-override."""
+    @property
+    def view_by(self) -> str | None:
+        """view-by."""
+
+class SslOrchestratorServiceVirtualScheduledReportFrequency(Word):
+    """The words of ``SslOrchestratorServiceVirtualScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class SslOrchestratorServiceVirtualScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ssl-orchestrator-service-virtual/scheduled-report``."""
+
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
 
 class SslOrchestratorServiceVirtualScheduledReport(Object):
     """analytics/ssl-orchestrator-service-virtual/scheduled-report.
 
-    Kind ``analytics/ssl-orchestrator-service-virtual/scheduled-report``. Access: refer.
+    Kind ``analytics/ssl-orchestrator-service-virtual/scheduled-report``. Access: read.
     """
+
+    @property
+    def links(self) -> SslOrchestratorServiceVirtualScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+    @property
+    def first_time(self) -> str | None:
+        """first-time."""
+    @property
+    def frequency(self) -> SslOrchestratorServiceVirtualScheduledReportFrequency | None:
+        """frequency."""
+    @property
+    def include_total(self) -> bool | None:
+        """include-total."""
+    @property
+    def predefined_report_name(self) -> str | None:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> _sys.SmtpServer | None:
+        """smtp-config."""
+
+class SslOrchestratorReportFormat(Word):
+    """The words of ``SslOrchestratorReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class SslOrchestratorReportMeasures(Word):
+    """The words of ``SslOrchestratorReport.measures``."""
+
+    CLIENT_BYTES_IN = "client-bytes-in"
+    CLIENT_BYTES_IN_PER_SEC = "client-bytes-in-per-sec"
+    CLIENT_BYTES_OUT = "client-bytes-out"
+    CLIENT_BYTES_PER_SEC = "client-bytes-per-sec"
+    DURATION = "duration"
+    HITS_COUNT = "hits-count"
+    HITS_COUNT_PER_SEC = "hits-count-per-sec"
+    SERVER_BYTES_IN = "server-bytes-in"
+    SERVER_BYTES_IN_PER_SEC = "server-bytes-in-per-sec"
+    SERVER_BYTES_OUT = "server-bytes-out"
+    SERVER_BYTES_OUT_PER_SEC = "server-bytes-out-per-sec"
+
+class SslOrchestratorReportViewBy(Word):
+    """The words of ``SslOrchestratorReport.view_by``."""
+
+    APPLICATION = "application"
+    APPLICATION_FAMILY = "application-family"
+    CLIENT_CIPHER_VERSION = "client-cipher-version"
+    DECRYPTION_STATUS = "decryption-status"
+    DEST_COUNTRY = "dest-country"
+    IP_REPUTATION = "ip-reputation"
+    POLICY_ACTION = "policy-action"
+    SERVER_CIPHER_VERSION = "server-cipher-version"
+    SERVICE_PATH = "service-path"
+    SITE_IP = "site-ip"
+    TRAFFIC_TYPE = "traffic-type"
+    URL_CATEGORY = "url-category"
+    VIRTUAL = "virtual"
+    CLIENT_CIPHER_NAME = "client-cipher-name"
+    SERVER_CIPHER_NAME = "server-cipher-name"
+
+class SslOrchestratorReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ssl-orchestrator/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SslOrchestratorReport(Object):
     """analytics/ssl-orchestrator/report.
@@ -3346,6 +6521,9 @@ class SslOrchestratorReport(Object):
     """
 
     @property
+    def links(self) -> SslOrchestratorReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3361,19 +6539,19 @@ class SslOrchestratorReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> SslOrchestratorReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[SslOrchestratorReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3382,11 +6560,39 @@ class SslOrchestratorReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> SslOrchestratorReportViewBy | None:
         """view-by."""
+
+class SslOrchestratorScheduledReportFrequency(Word):
+    """The words of ``SslOrchestratorScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class SslOrchestratorScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/ssl-orchestrator/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SslOrchestratorScheduledReport(Object):
     """analytics/ssl-orchestrator/scheduled-report.
@@ -3395,19 +6601,22 @@ class SslOrchestratorScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SslOrchestratorScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> SslOrchestratorScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -3428,14 +6637,49 @@ class SslOrchestratorScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class SwgBlockedReportFormat(Word):
+    """The words of ``SwgBlockedReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class SwgBlockedReportMeasures(Word):
+    """The words of ``SwgBlockedReport.measures``."""
+
+    BLOCKED_COUNT = "blocked-count"
+
+class SwgBlockedReportViewBy(Word):
+    """The words of ``SwgBlockedReport.view_by``."""
+
+    SSL_BYPASS = "ssl_bypass"
+    CLIENT_IP = "client_ip"
+    URL = "url"
+    CATEGORY = "category"
+    URL_FILTER = "url_filter"
+    FILTER_POLICY = "filter_policy"
+    SECURITY_CATEGORY = "security-category"
+    USERNAME = "username"
+    HOST_NAME = "host-name"
+
+class SwgBlockedReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/swg-blocked/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SwgBlockedReport(Object):
     """analytics/swg-blocked/report.
@@ -3444,6 +6688,9 @@ class SwgBlockedReport(Object):
     """
 
     @property
+    def links(self) -> SwgBlockedReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3459,19 +6706,19 @@ class SwgBlockedReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> SwgBlockedReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[SwgBlockedReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3480,11 +6727,39 @@ class SwgBlockedReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> SwgBlockedReportViewBy | None:
         """view-by."""
+
+class SwgBlockedScheduledReportFrequency(Word):
+    """The words of ``SwgBlockedScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class SwgBlockedScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/swg-blocked/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SwgBlockedScheduledReport(Object):
     """analytics/swg-blocked/scheduled-report.
@@ -3493,19 +6768,22 @@ class SwgBlockedScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SwgBlockedScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> SwgBlockedScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -3526,14 +6804,49 @@ class SwgBlockedScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class SwgReportFormat(Word):
+    """The words of ``SwgReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class SwgReportMeasures(Word):
+    """The words of ``SwgReport.measures``."""
+
+    REQUEST_COUNT = "request-count"
+
+class SwgReportViewBy(Word):
+    """The words of ``SwgReport.view_by``."""
+
+    ACTION = "action"
+    SSL_BYPASS = "ssl_bypass"
+    CLIENT_IP = "client_ip"
+    URL = "url"
+    CATEGORY = "category"
+    URL_FILTER = "url_filter"
+    FILTER_POLICY = "filter_policy"
+    USERNAME = "username"
+    HOST_NAME = "host-name"
+
+class SwgReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/swg/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SwgReport(Object):
     """analytics/swg/report.
@@ -3542,6 +6855,9 @@ class SwgReport(Object):
     """
 
     @property
+    def links(self) -> SwgReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3557,19 +6873,19 @@ class SwgReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> SwgReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[SwgReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3578,11 +6894,39 @@ class SwgReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> SwgReportViewBy | None:
         """view-by."""
+
+class SwgScheduledReportFrequency(Word):
+    """The words of ``SwgScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class SwgScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/swg/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class SwgScheduledReport(Object):
     """analytics/swg/scheduled-report.
@@ -3591,19 +6935,22 @@ class SwgScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SwgScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> SwgScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -3624,14 +6971,47 @@ class SwgScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class SystemMonitorReportFormat(Word):
+    """The words of ``SystemMonitorReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class SystemMonitorReportMeasures(Word):
+    """The words of ``SystemMonitorReport.measures``."""
+
+    AVG_CONCURRENT_CONNECTIONS = "avg-concurrent-connections"
+    AVG_CPU = "avg-cpu"
+    AVG_MEMORY = "avg-memory"
+    AVG_THROUGHPUT = "avg-throughput"
+    CONCURRENT_CONNECTIONS_HEALTH = "concurrent-connections-health"
+    CPU_HEALTH = "cpu-health"
+    MAX_CONCURRENT_CONNECTIONS = "max-concurrent-connections"
+    MAX_CPU = "max-cpu"
+    MAX_MEMORY = "max-memory"
+    MAX_THROUGHPUT = "max-throughput"
+    MEMORY_HEALTH = "memory-health"
+    THROUGHPUT_HEALTH = "throughput-health"
+
+class SystemMonitorReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/system-monitor/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class SystemMonitorReport(Object):
     """analytics/system-monitor/report.
@@ -3640,6 +7020,9 @@ class SystemMonitorReport(Object):
     """
 
     @property
+    def links(self) -> SystemMonitorReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3655,19 +7038,19 @@ class SystemMonitorReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> SystemMonitorReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[SystemMonitorReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3676,11 +7059,72 @@ class SystemMonitorReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class TcpAnalyticsReportFormat(Word):
+    """The words of ``TcpAnalyticsReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class TcpAnalyticsReportMeasures(Word):
+    """The words of ``TcpAnalyticsReport.measures``."""
+
+    AVG_CONNECTION_GOODPUT_RECEIVED = "avg-connection-goodput-received"
+    AVG_CONNECTION_GOODPUT_SENT = "avg-connection-goodput-sent"
+    CONNECTIONS_CLOSED = "connections-closed"
+    CONNECTIONS_LENGTH_MEAN = "connections-length-mean"
+    CONNECTIONS_OPENED = "connections-opened"
+    DELAYSTATE_3WHS = "delaystate-3whs"
+    DELAYSTATE_APP = "delaystate-app"
+    DELAYSTATE_CLOSING = "delaystate-closing"
+    DELAYSTATE_CWND = "delaystate-cwnd"
+    DELAYSTATE_NAGLE = "delaystate-nagle"
+    DELAYSTATE_RATEPACE = "delaystate-ratepace"
+    DELAYSTATE_RETX = "delaystate-retx"
+    DELAYSTATE_RWND = "delaystate-rwnd"
+    DELAYSTATE_SNDBUF = "delaystate-sndbuf"
+    DELAYSTATE_WAITFORACK = "delaystate-waitforack"
+    GOODPUT_RECEIVED = "goodput-received"
+    GOODPUT_SENT = "goodput-sent"
+    MAX_CONNECTION_GOODPUT_RECEIVED = "max-connection-goodput-received"
+    MAX_CONNECTION_GOODPUT_SENT = "max-connection-goodput-sent"
+    MIN_CONNECTION_GOODPUT_RECEIVED = "min-connection-goodput-received"
+    MIN_CONNECTION_GOODPUT_SENT = "min-connection-goodput-sent"
+    PACKET_LOSS_RATE = "packet-loss-rate"
+    PACKETS_LOST = "packets-lost"
+    PACKETS_RECEIVED = "packets-received"
+    PACKETS_SENT = "packets-sent"
+    RTT_AVG = "rtt-avg"
+    RTT_MAX = "rtt-max"
+    RTT_MIN = "rtt-min"
+    RTTVAR_MEAN = "rttvar-mean"
+
+class TcpAnalyticsReportViewBy(Word):
+    """The words of ``TcpAnalyticsReport.view_by``."""
+
+    APPLICATION = "application"
+    CITY_POSTCODE = "city-postcode"
+    CONTINENT_CODE = "continent-code"
+    COUNTRY_REGION = "country-region"
+    NEXTHOP = "nexthop"
+    REMOTE_ADDRESS = "remote-address"
+    REQUEST_SIDE = "request-side"
+    SUBNET = "subnet"
+    USER_KEY = "user-key"
+    VIRTUAL = "virtual"
+
+class TcpAnalyticsReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/tcp-analytics/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class TcpAnalyticsReport(Object):
     """analytics/tcp-analytics/report.
@@ -3689,6 +7133,9 @@ class TcpAnalyticsReport(Object):
     """
 
     @property
+    def links(self) -> TcpAnalyticsReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3704,19 +7151,19 @@ class TcpAnalyticsReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> TcpAnalyticsReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[TcpAnalyticsReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3725,11 +7172,39 @@ class TcpAnalyticsReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> TcpAnalyticsReportViewBy | None:
         """view-by."""
+
+class TcpAnalyticsScheduledReportFrequency(Word):
+    """The words of ``TcpAnalyticsScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class TcpAnalyticsScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/tcp-analytics/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class TcpAnalyticsScheduledReport(Object):
     """analytics/tcp-analytics/scheduled-report.
@@ -3738,19 +7213,22 @@ class TcpAnalyticsScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TcpAnalyticsScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> TcpAnalyticsScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -3771,14 +7249,58 @@ class TcpAnalyticsScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class TcpReportFormat(Word):
+    """The words of ``TcpReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class TcpReportMeasures(Word):
+    """The words of ``TcpReport.measures``."""
+
+    AVG_ACTIVE_CONNS = "avg-active-conns"
+    MAX_ACTIVE_CONNS = "max-active-conns"
+    TOTAL_ACCEPTS = "total-accepts"
+    TOTAL_ACCEPT_FAILS = "total-accept_fails"
+    TOTAL_NEW_CONNS = "total-new-conns"
+    TOTAL_FAILED_CONNS = "total-failed-conns"
+    TOTAL_EXPIRED_CONNS = "total-expired-conns"
+    TOTAL_ABANDONED_CONNECTIONS = "total-abandoned-connections"
+    TOTAL_RST_PACKETS = "total-rst-packets"
+    TOTAL_MALFORMED_SEGMENTS = "total-malformed-segments"
+    TOTAL_OO_SEGS = "total-oo-segs"
+    TOTAL_RX_COOKIE = "total-rx-cookie"
+    TOTAL_RXBADCOOKIES = "total-rxbadcookies"
+    TOTAL_HW_COOKIES = "total-hw-cookies"
+    TOTAL_SYNCACHEOVER = "total-syncacheover"
+    TOTAL_TXREXMITS = "total-txrexmits"
+    TOTAL_SNDPACK = "total-sndpack"
+
+class TcpReportViewBy(Word):
+    """The words of ``TcpReport.view_by``."""
+
+    VIRTUAL = "virtual"
+    TCP = "tcp"
+
+class TcpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/tcp/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class TcpReport(Object):
     """analytics/tcp/report.
@@ -3787,6 +7309,9 @@ class TcpReport(Object):
     """
 
     @property
+    def links(self) -> TcpReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3802,19 +7327,19 @@ class TcpReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> TcpReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[TcpReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3823,11 +7348,39 @@ class TcpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> TcpReportViewBy | None:
         """view-by."""
+
+class TcpScheduledReportFrequency(Word):
+    """The words of ``TcpScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class TcpScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/tcp/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class TcpScheduledReport(Object):
     """analytics/tcp/scheduled-report.
@@ -3836,19 +7389,22 @@ class TcpScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TcpScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> TcpScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -3869,14 +7425,55 @@ class TcpScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class TmmDnsZoneReportFormat(Word):
+    """The words of ``TmmDnsZoneReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class TmmDnsZoneReportMeasures(Word):
+    """The words of ``TmmDnsZoneReport.measures``."""
+
+    A_QUERIES = "a-queries"
+    AAAA_QUERIES = "aaaa-queries"
+    ANY_QUERIES = "any-queries"
+    AXFR_QUERIES = "axfr-queries"
+    CNAME_QUERIES = "cname-queries"
+    IXFR_QUERIES = "ixfr-queries"
+    MX_QUERIES = "mx-queries"
+    NS_QUERIES = "ns-queries"
+    OTHER_QUERIES = "other-queries"
+    QUERIES = "queries"
+    RESPONSES = "responses"
+    SOA_QUERIES = "soa-queries"
+    SRV_QUERIES = "srv-queries"
+    TSIG_BAD_KEY = "tsig-bad-key"
+    TSIG_BAD_SIG = "tsig-bad-sig"
+    TSIG_BAD_TIME = "tsig-bad-time"
+    TSIG_MISSING = "tsig-missing"
+    TSIG_NOT_REQUIRED = "tsig-not-required"
+    TSIG_VERIFIED = "tsig-verified"
+    TXT_QUERIES = "txt-queries"
+
+class TmmDnsZoneReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/tmm-dns-zone/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class TmmDnsZoneReport(Object):
     """analytics/tmm-dns-zone/report.
@@ -3885,6 +7482,9 @@ class TmmDnsZoneReport(Object):
     """
 
     @property
+    def links(self) -> TmmDnsZoneReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3900,19 +7500,19 @@ class TmmDnsZoneReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> TmmDnsZoneReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[TmmDnsZoneReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3921,11 +7521,53 @@ class TmmDnsZoneReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class TrafficClassificationReportFormat(Word):
+    """The words of ``TrafficClassificationReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class TrafficClassificationReportMeasures(Word):
+    """The words of ``TrafficClassificationReport.measures``."""
+
+    AVERAGE_THROUGHPUT = "average-throughput"
+    AVERAGE_THROUGHPUT_IN = "average-throughput-in"
+    AVERAGE_THROUGHPUT_OUT = "average-throughput-out"
+    FLOWS = "flows"
+    TOTAL_BYTES = "total-bytes"
+    TOTAL_BYTES_IN = "total-bytes-in"
+    TOTAL_BYTES_OUT = "total-bytes-out"
+
+class TrafficClassificationReportViewBy(Word):
+    """The words of ``TrafficClassificationReport.view_by``."""
+
+    APPLICATION = "application"
+    APPLICATION_CATEGORY = "application-category"
+    DESTINATION_COUNTRY = "destination-country"
+    DESTINATION_IP = "destination-ip"
+    DESTINATION_PORT = "destination-port"
+    PROFILES = "profiles"
+    RISK = "risk"
+    SOURCE_COUNTRY = "source-country"
+    SOURCE_IP = "source-ip"
+    URL_CATEGORY = "url-category"
+    VIRTUAL = "virtual"
+    ACTION_NAME = "action-name"
+    USER_NAME = "user-name"
+
+class TrafficClassificationReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/traffic-classification/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class TrafficClassificationReport(Object):
     """analytics/traffic-classification/report.
@@ -3934,6 +7576,9 @@ class TrafficClassificationReport(Object):
     """
 
     @property
+    def links(self) -> TrafficClassificationReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -3949,19 +7594,19 @@ class TrafficClassificationReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> TrafficClassificationReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[TrafficClassificationReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -3970,11 +7615,39 @@ class TrafficClassificationReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> TrafficClassificationReportViewBy | None:
         """view-by."""
+
+class TrafficClassificationScheduledReportFrequency(Word):
+    """The words of ``TrafficClassificationScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class TrafficClassificationScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/traffic-classification/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class TrafficClassificationScheduledReport(Object):
     """analytics/traffic-classification/scheduled-report.
@@ -3983,19 +7656,22 @@ class TrafficClassificationScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> TrafficClassificationScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> TrafficClassificationScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -4016,14 +7692,54 @@ class TrafficClassificationScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class UdpReportFormat(Word):
+    """The words of ``UdpReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class UdpReportMeasures(Word):
+    """The words of ``UdpReport.measures``."""
+
+    AVG_ACTIVE_CONNS = "avg-active-conns"
+    MAX_ACTIVE_CONNS = "max-active-conns"
+    TOTAL_ACCEPTS = "total-accepts"
+    TOTAL_ACCEPT_FAILS = "total-accept_fails"
+    TOTAL_NEW_CONNS = "total-new-conns"
+    TOTAL_FAILED_CONNS = "total-failed-conns"
+    TOTAL_EXPIRED_CONNS = "total-expired-conns"
+    TOTAL_RECEIVED_DATAGRAMS = "total-received-datagrams"
+    TOTAL_MALFORMED_DATAGRAMS = "total-malformed-datagrams"
+    TOTAL_ICMP_UNREACHABLE = "total-icmp-unreachable"
+    TOTAL_BAD_SUM_DATAGRAMS = "total-bad-sum-datagrams"
+    TOTAL_NO_SUM_DATAGRAMS = "total-no-sum-datagrams"
+    TOTAL_TRANSMITTED_DATAGRAMS = "total-transmitted-datagrams"
+
+class UdpReportViewBy(Word):
+    """The words of ``UdpReport.view_by``."""
+
+    VIRTUAL = "virtual"
+    UDP = "udp"
+
+class UdpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/udp/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class UdpReport(Object):
     """analytics/udp/report.
@@ -4032,6 +7748,9 @@ class UdpReport(Object):
     """
 
     @property
+    def links(self) -> UdpReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -4047,19 +7766,19 @@ class UdpReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> UdpReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[UdpReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -4068,11 +7787,39 @@ class UdpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> UdpReportViewBy | None:
         """view-by."""
+
+class UdpScheduledReportFrequency(Word):
+    """The words of ``UdpScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class UdpScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/udp/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class UdpScheduledReport(Object):
     """analytics/udp/scheduled-report.
@@ -4081,19 +7828,22 @@ class UdpScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> UdpScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> UdpScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -4114,20 +7864,118 @@ class UdpScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class UriTypeLinks(ObjectLinks):
+    """The state of each link of a ``analytics/uri-type``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class UriType(Object):
     """analytics/uri-type.
 
-    Kind ``analytics/uri-type``. Access: refer.
+    Kind ``analytics/uri-type``. Access: read.
     """
+
+    @property
+    def links(self) -> UriTypeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def file_extensions(self) -> tuple[str, ...] | None:
+        """file-extensions."""
+
+class VcmpReportFormat(Word):
+    """The words of ``VcmpReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class VcmpReportMeasures(Word):
+    """The words of ``VcmpReport.measures``."""
+
+    NETWORK_BYTES_IN = "network-bytes-in"
+    NETWORK_BYTES_OUT = "network-bytes-out"
+    NETWORK_AVERAGE_IN_THROUGHPUT = "network-average-in-throughput"
+    NETWORK_AVERAGE_OUT_THROUGHPUT = "network-average-out-throughput"
+    AVERAGE_GUEST_CPU_USAGE = "average-guest-cpu-usage"
+    DISKIO_BYTES_READ = "diskio-bytes-read"
+    DISKIO_BYTES_WRITTEN = "diskio-bytes-written"
+    DISKIO_REQUESTS_READ = "diskio-requests-read"
+    DISKIO_REQUESTS_WRITTEN = "diskio-requests-written"
+    AVERAGE_PROCESS_CPU_USAGE = "average-process-cpu-usage"
+    TRAFFIC_CLIENT_NEW_CONNECTIONS = "traffic-client-new-connections"
+    TRAFFIC_CLIENT_AVG_CONNECTIONS = "traffic-client-avg-connections"
+    TRAFFIC_CLIENT_PACKETS_IN = "traffic-client-packets-in"
+    TRAFFIC_CLIENT_PACKETS_OUT = "traffic-client-packets-out"
+    TRAFFIC_CLIENT_BYTES_IN = "traffic-client-bytes-in"
+    TRAFFIC_CLIENT_BYTES_OUT = "traffic-client-bytes-out"
+    TRAFFIC_SERVER_NEW_CONNECTIONS = "traffic-server-new-connections"
+    TRAFFIC_SERVER_AVG_CONNECTIONS = "traffic-server-avg-connections"
+    TRAFFIC_SERVER_PACKETS_IN = "traffic-server-packets-in"
+    TRAFFIC_SERVER_PACKETS_OUT = "traffic-server-packets-out"
+    TRAFFIC_SERVER_BYTES_IN = "traffic-server-bytes-in"
+    TRAFFIC_SERVER_BYTES_OUT = "traffic-server-bytes-out"
+    TOTAL_ASSISTED_CONNECTIONS = "total-assisted-connections"
+    CURRENT_ASSISTED_CONNECTIONS = "current-assisted-connections"
+    HARDWARE_SYNCOOKIES_GENERATED = "hardware-syncookies-generated"
+    HARDWARE_SYNCOOKIES_DETECTED = "hardware-syncookies-detected"
+    HW_ACCEL_CLIENT_PACKETS_IN = "hw-accel-client-packets-in"
+    HW_ACCEL_CLIENT_PACKETS_OUT = "hw-accel-client-packets-out"
+    HW_ACCEL_CLIENT_BYTES_IN = "hw-accel-client-bytes-in"
+    HW_ACCEL_CLIENT_BYTES_OUT = "hw-accel-client-bytes-out"
+    HW_ACCEL_CLIENT_MAX_CONNECTIONS = "hw-accel-client-max-connections"
+    HW_ACCEL_CLIENT_NEW_CONNECTIONS = "hw-accel-client-new-connections"
+    HW_ACCEL_CLIENT_CURRENT_CONNECTIONS = "hw-accel-client-current-connections"
+    HW_ACCEL_SERVER_PACKETS_IN = "hw-accel-server-packets-in"
+    HW_ACCEL_SERVER_PACKETS_OUT = "hw-accel-server-packets-out"
+    HW_ACCEL_SERVER_BYTES_IN = "hw-accel-server-bytes-in"
+    HW_ACCEL_SERVER_BYTES_OUT = "hw-accel-server-bytes-out"
+    HW_ACCEL_SERVER_MAX_CONNECTIONS = "hw-accel-server-max-connections"
+    HW_ACCEL_SERVER_NEW_CONNECTIONS = "hw-accel-server-new-connections"
+    HW_ACCEL_SERVER_CURRENT_CONNECTIONS = "hw-accel-server-current-connections"
+    TMM_TOTAL_RAM = "tmm-total-ram"
+    TMM_USED_RAM = "tmm-used-ram"
+    TMM_FREE_RAM = "tmm-free-ram"
+    OTHER_TOTAL_RAM = "other-total-ram"
+    OTHER_USED_RAM = "other-used-ram"
+    OTHER_FREE_RAM = "other-free-ram"
+    SYSTEM_TOTAL_RAM = "system-total-ram"
+    SYSTEM_USED_RAM = "system-used-ram"
+    SYSTEM_FREE_RAM = "system-free-ram"
+    SWAP_TOTAL_RAM = "swap-total-ram"
+    SWAP_USED_RAM = "swap-used-ram"
+    SWAP_FREE_RAM = "swap-free-ram"
+
+class VcmpReportViewBy(Word):
+    """The words of ``VcmpReport.view_by``."""
+
+    GUEST = "guest"
+    SLOT = "slot"
+    INTERFACE = "interface"
+    PROCESS_NAME = "process-name"
+
+class VcmpReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/vcmp/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class VcmpReport(Object):
     """analytics/vcmp/report.
@@ -4136,6 +7984,9 @@ class VcmpReport(Object):
     """
 
     @property
+    def links(self) -> VcmpReportLinks:
+        """Each link of the object with its state."""
+    @property
     def device(self) -> str | None:
         """device."""
     @property
@@ -4151,19 +8002,19 @@ class VcmpReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> VcmpReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[VcmpReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -4172,11 +8023,39 @@ class VcmpReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
-    def view_by(self) -> str | None:
+    def view_by(self) -> VcmpReportViewBy | None:
         """view-by."""
+
+class VcmpScheduledReportFrequency(Word):
+    """The words of ``VcmpScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class VcmpScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/vcmp/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class VcmpScheduledReport(Object):
     """analytics/vcmp/scheduled-report.
@@ -4185,19 +8064,22 @@ class VcmpScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> VcmpScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> VcmpScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -4218,14 +8100,54 @@ class VcmpScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
+
+class VirtualReportFormat(Word):
+    """The words of ``VirtualReport.format``."""
+
+    CSV_AGGREGATED = "csv-aggregated"
+    CSV_TIME_SERIES = "csv-time-series"
+    PDF = "pdf"
+
+class VirtualReportMeasures(Word):
+    """The words of ``VirtualReport.measures``."""
+
+    TOTAL_CLIENT_PACKETS_IN = "total-client-packets-in"
+    TOTAL_CLIENT_PACKETS_OUT = "total-client-packets-out"
+    TOTAL_SERVER_PACKETS_IN = "total-server-packets-in"
+    TOTAL_SERVER_PACKETS_OUT = "total-server-packets-out"
+    TOTAL_CLIENT_BITS_IN = "total-client-bits-in"
+    TOTAL_CLIENT_BITS_OUT = "total-client-bits-out"
+    TOTAL_SERVER_BITS_IN = "total-server-bits-in"
+    TOTAL_SERVER_BITS_OUT = "total-server-bits-out"
+    TOTAL_CLIENT_CONNS = "total-client-conns"
+    AVG_CLIENT_CONCURRENT_CONNS = "avg-client-concurrent-conns"
+    MAX_CLIENT_CONCURRENT_CONNS = "max-client-concurrent-conns"
+    TOTAL_SERVER_CONNS = "total-server-conns"
+    AVG_SERVER_CONCURRENT_CONNS = "avg-server-concurrent-conns"
+    MAX_SERVER_CONCURRENT_CONNS = "max-server-concurrent-conns"
+    TOTAL_SYNCOOKIES = "total-syncookies"
+    TOTAL_SYNCOOKIES_ACCEPTS = "total-syncookies-accepts"
+    TOTAL_SYNCOOKIES_REJECTS = "total-syncookies-rejects"
+    TOTAL_HW_SYNCOOKIES = "total-hw-syncookies"
+    TOTAL_HW_SYNCOOKIES_ACCEPTS = "total-hw-syncookies-accepts"
+
+class VirtualReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/virtual/report``."""
+
+    @property
+    def smtp_config_override(self) -> Link[_sys.SmtpServer]:
+        """smtp-config-override."""
 
 class VirtualReport(Object):
     """analytics/virtual/report.
@@ -4233,6 +8155,9 @@ class VirtualReport(Object):
     Kind ``analytics/virtual/report``. Access: read.
     """
 
+    @property
+    def links(self) -> VirtualReportLinks:
+        """Each link of the object with its state."""
     @property
     def device(self) -> str | None:
         """device."""
@@ -4249,19 +8174,19 @@ class VirtualReport(Object):
     def drilldown(self) -> str | None:
         """drilldown."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def file(self) -> str | None:
         """file."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> VirtualReportFormat | None:
         """format. Default: ``csv-aggregated``."""
     @property
     def limit(self) -> int | None:
         """limit."""
     @property
-    def measures(self) -> str | None:
+    def measures(self) -> tuple[VirtualReportMeasures, ...] | None:
         """measures."""
     @property
     def order_by(self) -> str | None:
@@ -4270,11 +8195,39 @@ class VirtualReport(Object):
     def range(self) -> str | None:
         """range."""
     @property
-    def smtp_config_override(self) -> str | None:
+    def smtp_config_override(self) -> _sys.SmtpServer | None:
         """smtp-config-override."""
     @property
     def view_by(self) -> str | None:
         """view-by."""
+
+class VirtualScheduledReportFrequency(Word):
+    """The words of ``VirtualScheduledReport.frequency``."""
+
+    EVERY_6_HOURS = "every-6-hours"
+    EVERY_12_HOURS = "every-12-hours"
+    EVERY_24_HOURS = "every-24-hours"
+    EVERY_WEEK = "every-week"
+    EVERY_MONTH = "every-month"
+
+class VirtualScheduledReportLinks(ObjectLinks):
+    """The state of each link of a ``analytics/virtual/scheduled-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def predefined_report_name(self) -> Link[PredefinedReport]:
+        """predefined-report-name."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
 
 class VirtualScheduledReport(Object):
     """analytics/virtual/scheduled-report.
@@ -4283,19 +8236,22 @@ class VirtualScheduledReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> VirtualScheduledReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def email_addresses(self) -> str | None:
+    def email_addresses(self) -> tuple[str, ...] | None:
         """email-addresses."""
     @property
     def first_time(self) -> str | None:
         """first-time."""
     @property
-    def frequency(self) -> str | None:
+    def frequency(self) -> VirtualScheduledReportFrequency | None:
         """frequency."""
     @property
-    def include_total(self) -> str | None:
+    def include_total(self) -> bool | None:
         """include-total. Default: ``disabled``."""
     @property
     def last_failure_time(self) -> str | None:
@@ -4316,117 +8272,403 @@ class VirtualScheduledReport(Object):
     def next_time(self) -> str | None:
         """next-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def predefined_report_name(self) -> str | None:
+    def predefined_report_name(self) -> PredefinedReport | None:
         """predefined-report-name."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
+    @property
+    def device_group(self) -> _cm.DeviceGroup | None:
+        """device-group."""
 
 __all__ = [
     "AfmSweeperReport",
+    "AfmSweeperReportFormat",
+    "AfmSweeperReportLinks",
+    "AfmSweeperReportMeasures",
+    "AfmSweeperReportViewBy",
     "AfmSweeperScheduledReport",
+    "AfmSweeperScheduledReportFrequency",
+    "AfmSweeperScheduledReportLinks",
     "Analytics",
     "ApmApiProtectionScheduledReport",
+    "ApmApiProtectionScheduledReportLinks",
     "ApplicationSecurityAnomaliesReport",
+    "ApplicationSecurityAnomaliesReportFormat",
+    "ApplicationSecurityAnomaliesReportLinks",
+    "ApplicationSecurityAnomaliesReportMeasures",
+    "ApplicationSecurityAnomaliesReportViewBy",
     "ApplicationSecurityAnomaliesScheduledReport",
+    "ApplicationSecurityAnomaliesScheduledReportFrequency",
+    "ApplicationSecurityAnomaliesScheduledReportLinks",
     "ApplicationSecurityIncidentsReport",
+    "ApplicationSecurityIncidentsReportFormat",
+    "ApplicationSecurityIncidentsReportLinks",
+    "ApplicationSecurityIncidentsReportMeasures",
+    "ApplicationSecurityIncidentsReportViewBy",
     "ApplicationSecurityNetworkReport",
+    "ApplicationSecurityNetworkReportFormat",
+    "ApplicationSecurityNetworkReportLinks",
+    "ApplicationSecurityNetworkReportMeasures",
+    "ApplicationSecurityNetworkReportViewBy",
     "ApplicationSecurityNetworkScheduledReport",
+    "ApplicationSecurityNetworkScheduledReportFrequency",
+    "ApplicationSecurityNetworkScheduledReportLinks",
     "ApplicationSecurityReport",
+    "ApplicationSecurityReportFormat",
+    "ApplicationSecurityReportLinks",
+    "ApplicationSecurityReportMeasures",
+    "ApplicationSecurityReportViewBy",
     "ApplicationSecurityScheduledReport",
+    "ApplicationSecurityScheduledReportFrequency",
+    "ApplicationSecurityScheduledReportLinks",
     "AsmBypassReport",
+    "AsmBypassReportFormat",
+    "AsmBypassReportLinks",
+    "AsmBypassReportMeasures",
+    "AsmBypassReportViewBy",
     "AsmBypassScheduledReport",
+    "AsmBypassScheduledReportFrequency",
+    "AsmBypassScheduledReportLinks",
     "AsmCpuReport",
+    "AsmCpuReportFormat",
+    "AsmCpuReportLinks",
+    "AsmCpuReportMeasures",
+    "AsmCpuReportViewBy",
     "AsmCpuScheduledReport",
+    "AsmCpuScheduledReportFrequency",
+    "AsmCpuScheduledReportLinks",
     "AsmEnforcedEntitiesReport",
+    "AsmEnforcedEntitiesReportFormat",
+    "AsmEnforcedEntitiesReportLinks",
+    "AsmEnforcedEntitiesReportMeasures",
     "AsmLearningSuggestionsReport",
+    "AsmLearningSuggestionsReportFormat",
+    "AsmLearningSuggestionsReportLinks",
+    "AsmLearningSuggestionsReportMeasures",
     "AsmMemoryReport",
+    "AsmMemoryReportFormat",
+    "AsmMemoryReportLinks",
+    "AsmMemoryReportMeasures",
     "AsmMemoryScheduledReport",
+    "AsmMemoryScheduledReportFrequency",
+    "AsmMemoryScheduledReportLinks",
     "AsmPolicyChangesReport",
+    "AsmPolicyChangesReportFormat",
+    "AsmPolicyChangesReportLinks",
+    "AsmPolicyChangesReportMeasures",
+    "AsmPolicyChangesReportViewBy",
     "AsmViolationReport",
+    "AsmViolationReportFormat",
+    "AsmViolationReportLinks",
+    "AsmViolationReportMeasures",
+    "AsmViolationReportViewBy",
     "AsmViolationScheduledReport",
+    "AsmViolationScheduledReportFrequency",
+    "AsmViolationScheduledReportLinks",
     "BotDefenseEventReport",
+    "BotDefenseEventReportFormat",
+    "BotDefenseEventReportLinks",
+    "BotDefenseEventReportMeasures",
+    "BotDefenseEventReportViewBy",
     "CpuPerVipReport",
+    "CpuPerVipReportFormat",
+    "CpuPerVipReportMeasures",
+    "CpuPerVipReportViewBy",
     "CpuReport",
+    "CpuReportFormat",
+    "CpuReportLinks",
+    "CpuReportMeasures",
+    "CpuReportViewBy",
     "CpuScheduledReport",
+    "CpuScheduledReportFrequency",
+    "CpuScheduledReportLinks",
     "DeviceTrafficReport",
+    "DeviceTrafficReportFormat",
+    "DeviceTrafficReportMeasures",
+    "DeviceTrafficReportViewBy",
     "DeviceTrafficScheduledReport",
+    "DeviceTrafficScheduledReportFrequency",
+    "DeviceTrafficScheduledReportLinks",
     "DiskInfoReport",
+    "DiskInfoReportFormat",
+    "DiskInfoReportLinks",
+    "DiskInfoReportMeasures",
     "DiskInfoScheduledReport",
+    "DiskInfoScheduledReportFrequency",
+    "DiskInfoScheduledReportLinks",
     "DnsCacheResolverReport",
+    "DnsCacheResolverReportFormat",
+    "DnsCacheResolverReportLinks",
+    "DnsCacheResolverReportMeasures",
     "DnsDosReport",
+    "DnsDosReportLinks",
     "DnsProfileReport",
+    "DnsProfileReportFormat",
+    "DnsProfileReportLinks",
+    "DnsProfileReportMeasures",
+    "DnsProfileReportViewBy",
     "DnsProtocolReport",
+    "DnsProtocolReportLinks",
     "DnsProtocolScheduledReport",
+    "DnsProtocolScheduledReportFrequency",
+    "DnsProtocolScheduledReportLinks",
     "DnsReport",
+    "DnsReportFormat",
+    "DnsReportLinks",
+    "DnsReportMeasures",
+    "DnsReportViewBy",
     "DnsRpzReport",
+    "DnsRpzReportFormat",
+    "DnsRpzReportMeasures",
     "DnsScheduledReport",
+    "DnsScheduledReportFrequency",
+    "DnsScheduledReportLinks",
     "DosL3Report",
+    "DosL3ReportFormat",
+    "DosL3ReportLinks",
+    "DosL3ReportMeasures",
+    "DosL3ReportViewBy",
     "DosL3ScheduledReport",
+    "DosL3ScheduledReportFrequency",
+    "DosL3ScheduledReportLinks",
     "DosL7Report",
+    "DosL7ReportFormat",
+    "DosL7ReportLinks",
+    "DosL7ReportMeasures",
+    "DosL7ReportViewBy",
     "DosVisAttacksReport",
+    "DosVisAttacksReportFormat",
+    "DosVisAttacksReportLinks",
+    "DosVisAttacksReportMeasures",
+    "DosVisAttacksReportViewBy",
     "DosVisCommonReport",
+    "DosVisCommonReportFormat",
+    "DosVisCommonReportLinks",
+    "DosVisCommonReportMeasures",
+    "DosVisCommonReportViewBy",
     "DosVisVipsReport",
+    "DosVisVipsReportFormat",
+    "DosVisVipsReportLinks",
+    "DosVisVipsReportMeasures",
     "FwNatReport",
+    "FwNatReportFormat",
+    "FwNatReportMeasures",
     "FwNatScheduledReport",
+    "FwNatScheduledReportFrequency",
+    "FwNatScheduledReportLinks",
     "GlobalSettings",
+    "GlobalSettingsLinks",
     "GtmWideipReport",
+    "GtmWideipReportFormat",
+    "GtmWideipReportLinks",
+    "GtmWideipReportMeasures",
     "GuiWidget",
+    "GuiWidgetLinks",
     "HttpReport",
+    "HttpReportFormat",
+    "HttpReportLinks",
+    "HttpReportMeasures",
+    "HttpReportViewBy",
     "HttpScheduledReport",
+    "HttpScheduledReportFrequency",
+    "HttpScheduledReportLinks",
     "IpIntelligenceReport",
+    "IpIntelligenceReportFormat",
+    "IpIntelligenceReportLinks",
+    "IpIntelligenceReportMeasures",
+    "IpIntelligenceReportViewBy",
     "IpIntelligenceScheduledReport",
+    "IpIntelligenceScheduledReportFrequency",
+    "IpIntelligenceScheduledReportLinks",
     "IpLayerReport",
+    "IpLayerReportFormat",
+    "IpLayerReportLinks",
+    "IpLayerReportMeasures",
     "IpLayerScheduledReport",
+    "IpLayerScheduledReportFrequency",
+    "IpLayerScheduledReportLinks",
     "LsnPoolReport",
+    "LsnPoolReportFormat",
+    "LsnPoolReportLinks",
+    "LsnPoolReportMeasures",
     "LsnPoolScheduledReport",
+    "LsnPoolScheduledReportFrequency",
+    "LsnPoolScheduledReportLinks",
     "MemoryPerProcessReport",
+    "MemoryPerProcessReportFormat",
+    "MemoryPerProcessReportMeasures",
+    "MemoryPerProcessReportViewBy",
     "MemoryReport",
+    "MemoryReportFormat",
+    "MemoryReportLinks",
     "MemoryScheduledReport",
+    "MemoryScheduledReportFrequency",
+    "MemoryScheduledReportLinks",
     "NetworkReport",
+    "NetworkReportFormat",
+    "NetworkReportLinks",
+    "NetworkReportMeasures",
+    "NetworkReportViewBy",
     "NetworkScheduledReport",
+    "NetworkScheduledReportFrequency",
+    "NetworkScheduledReportLinks",
     "NetworkStaleRules",
     "PemReport",
+    "PemReportFormat",
+    "PemReportLinks",
+    "PemReportMeasures",
+    "PemReportViewBy",
     "PemScheduledReport",
+    "PemScheduledReportFrequency",
+    "PemScheduledReportLinks",
     "PoolTrafficReport",
+    "PoolTrafficReportFormat",
+    "PoolTrafficReportLinks",
+    "PoolTrafficReportMeasures",
+    "PoolTrafficReportViewBy",
     "PoolTrafficScheduledReport",
+    "PoolTrafficScheduledReportFrequency",
+    "PoolTrafficScheduledReportLinks",
     "PredefinedReport",
+    "PredefinedReportLinks",
     "ProcCpuReport",
+    "ProcCpuReportFormat",
+    "ProcCpuReportLinks",
+    "ProcCpuReportMeasures",
+    "ProcCpuReportViewBy",
     "ProcCpuScheduledReport",
+    "ProcCpuScheduledReportFrequency",
+    "ProcCpuScheduledReportLinks",
     "ProtocolInspectionReport",
+    "ProtocolInspectionReportFormat",
+    "ProtocolInspectionReportMeasures",
+    "ProtocolInspectionReportViewBy",
     "ProtocolSecurityHttpReport",
+    "ProtocolSecurityHttpReportFormat",
+    "ProtocolSecurityHttpReportLinks",
+    "ProtocolSecurityHttpReportMeasures",
+    "ProtocolSecurityHttpReportViewBy",
     "ProtocolSecurityHttpScheduledReport",
+    "ProtocolSecurityHttpScheduledReportFrequency",
+    "ProtocolSecurityHttpScheduledReportLinks",
     "ProtocolSecurityReport",
+    "ProtocolSecurityReportFormat",
+    "ProtocolSecurityReportLinks",
+    "ProtocolSecurityReportMeasures",
+    "ProtocolSecurityReportViewBy",
     "ProtocolSecurityScheduledReport",
+    "ProtocolSecurityScheduledReportFrequency",
+    "ProtocolSecurityScheduledReportLinks",
     "Report",
+    "ReportFormat",
+    "ReportLinks",
+    "ReportMeasures",
+    "ReportViewBy",
     "SipDosReport",
+    "SipDosReportFormat",
+    "SipDosReportLinks",
+    "SipDosReportMeasures",
+    "SipDosReportViewBy",
     "SipDosScheduledReport",
+    "SipDosScheduledReportFrequency",
+    "SipDosScheduledReportLinks",
     "SipReport",
+    "SipReportFormat",
+    "SipReportLinks",
+    "SipReportMeasures",
+    "SipReportViewBy",
     "SipScheduledReport",
+    "SipScheduledReportFrequency",
+    "SipScheduledReportLinks",
     "SslOrchestratorReport",
+    "SslOrchestratorReportFormat",
+    "SslOrchestratorReportLinks",
+    "SslOrchestratorReportMeasures",
+    "SslOrchestratorReportViewBy",
     "SslOrchestratorScheduledReport",
+    "SslOrchestratorScheduledReportFrequency",
+    "SslOrchestratorScheduledReportLinks",
     "SslOrchestratorServiceVirtualReport",
+    "SslOrchestratorServiceVirtualReportFormat",
+    "SslOrchestratorServiceVirtualReportMeasures",
     "SslOrchestratorServiceVirtualScheduledReport",
+    "SslOrchestratorServiceVirtualScheduledReportFrequency",
+    "SslOrchestratorServiceVirtualScheduledReportLinks",
     "SwgBlockedReport",
+    "SwgBlockedReportFormat",
+    "SwgBlockedReportLinks",
+    "SwgBlockedReportMeasures",
+    "SwgBlockedReportViewBy",
     "SwgBlockedScheduledReport",
+    "SwgBlockedScheduledReportFrequency",
+    "SwgBlockedScheduledReportLinks",
     "SwgReport",
+    "SwgReportFormat",
+    "SwgReportLinks",
+    "SwgReportMeasures",
+    "SwgReportViewBy",
     "SwgScheduledReport",
+    "SwgScheduledReportFrequency",
+    "SwgScheduledReportLinks",
     "SystemMonitorReport",
+    "SystemMonitorReportFormat",
+    "SystemMonitorReportLinks",
+    "SystemMonitorReportMeasures",
     "TcpAnalyticsReport",
+    "TcpAnalyticsReportFormat",
+    "TcpAnalyticsReportLinks",
+    "TcpAnalyticsReportMeasures",
+    "TcpAnalyticsReportViewBy",
     "TcpAnalyticsScheduledReport",
+    "TcpAnalyticsScheduledReportFrequency",
+    "TcpAnalyticsScheduledReportLinks",
     "TcpReport",
+    "TcpReportFormat",
+    "TcpReportLinks",
+    "TcpReportMeasures",
+    "TcpReportViewBy",
     "TcpScheduledReport",
+    "TcpScheduledReportFrequency",
+    "TcpScheduledReportLinks",
     "TmmDnsZoneReport",
+    "TmmDnsZoneReportFormat",
+    "TmmDnsZoneReportLinks",
+    "TmmDnsZoneReportMeasures",
     "TrafficClassificationReport",
+    "TrafficClassificationReportFormat",
+    "TrafficClassificationReportLinks",
+    "TrafficClassificationReportMeasures",
+    "TrafficClassificationReportViewBy",
     "TrafficClassificationScheduledReport",
+    "TrafficClassificationScheduledReportFrequency",
+    "TrafficClassificationScheduledReportLinks",
     "UdpReport",
+    "UdpReportFormat",
+    "UdpReportLinks",
+    "UdpReportMeasures",
+    "UdpReportViewBy",
     "UdpScheduledReport",
+    "UdpScheduledReportFrequency",
+    "UdpScheduledReportLinks",
     "UriType",
+    "UriTypeLinks",
     "VcmpReport",
+    "VcmpReportFormat",
+    "VcmpReportLinks",
+    "VcmpReportMeasures",
+    "VcmpReportViewBy",
     "VcmpScheduledReport",
+    "VcmpScheduledReportFrequency",
+    "VcmpScheduledReportLinks",
     "VirtualReport",
+    "VirtualReportFormat",
+    "VirtualReportLinks",
+    "VirtualReportMeasures",
     "VirtualScheduledReport",
+    "VirtualScheduledReportFrequency",
+    "VirtualScheduledReportLinks",
 ]

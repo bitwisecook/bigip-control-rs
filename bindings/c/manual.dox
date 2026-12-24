@@ -304,9 +304,8 @@
  * @endcode
  *
  * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. One bigip_device_load() reads the
- * pool with its members. bigip_pool_member_endpoint() gives NULL if it
- * cannot resolve the address. The fields of a member are valid until you call
- * bigip_view_free().
+ * pool with its members. bigip_ltm_pool_member_get_endpoint() gives the address and the
+ * port of a member. The fields of a member are valid until you call bigip_view_free().
  *
  * @section c_pool_result_members Members and revision
  * bigip_ltm_pool_next_members() gives one member at a time, and
@@ -314,9 +313,9 @@
  *
  * @section c_pool_result_policy Monitor policy
  * Put `--with-monitor` after the pool to show its monitors.
- * bigip_monitor_policy_parse() reads the mode, the minimum number of monitors and the
- * full path of each monitor from the text of the pool. Free the policy with
- * bigip_monitor_policy_free().
+ * bigip_ltm_pool_get_monitor() gives the mode, the minimum number of monitors and the full
+ * path of each monitor. bigip_ltm_pool_next_monitor() gives each monitor as an object. The
+ * view lends the policy.
  *
  * @include pool_members.c
  */
@@ -337,6 +336,22 @@
  * interval and the timeout are in seconds. Free the view with bigip_view_free().
  *
  * @include monitor_timing.c
+ */
+
+/**
+ * @page c_certificate_path_example Go from a virtual server to its certificate and key
+ *
+ * The program reads a UCS archive, and changes nothing. From the Unix SDK folder, compile
+ * the program and run it:
+ * @code{.sh}
+ * cc -std=c11 -Iinclude c/examples/adaptor/certificate_path.c lib/libbigip-control.a -lpthread -ldl -lm -o c_certificate_path
+ * ./c_certificate_path backup.ucs /Shop/checkout
+ * @endcode
+ *
+ * The program shows the serial number of each certificate, and tells if the key is the key
+ * of the certificate. It never shows the key.
+ *
+ * @include certificate_path.c
  */
 
 /**

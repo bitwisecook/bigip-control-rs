@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -78,8 +79,8 @@ public final class IpsecIkeDaemon extends TypedObject implements Named<IpsecIkeD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logLevel() {
-        return readText("log-level");
+    public Optional<LogLevel> logLevel() {
+        return readWord("log-level", LogLevel.values());
     }
 
     /**
@@ -115,5 +116,34 @@ public final class IpsecIkeDaemon extends TypedObject implements Named<IpsecIkeD
      */
     public OptionalLong nattKeepAlive() {
         return readInteger("natt-keep-alive");
+    }
+
+    /** The words of <code>log-level</code>. */
+    public enum LogLevel implements Word {
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        /** <code>notify</code>. */
+        NOTIFY("notify"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>debug2</code>. */
+        DEBUG2("debug2"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

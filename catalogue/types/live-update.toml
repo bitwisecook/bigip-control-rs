@@ -49,7 +49,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/asm-attack-signatures/installations#status"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["install-complete"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -181,7 +181,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/behavioral-waf/installations#status"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["install-complete"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -313,7 +313,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/bot-signatures/installations#status"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["install-complete"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -445,7 +445,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/browser-challenges/installations#status"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["install-complete"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -577,7 +577,7 @@ facts = { name = "loadDateTime" }
 part = "model"
 record = "field"
 id = "live-update/server-technologies/installations#status"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["install-complete"], unstated = "unread" }
 
 [[record]]
 part = "rest"

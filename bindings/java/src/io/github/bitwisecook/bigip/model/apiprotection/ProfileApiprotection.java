@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.apiprotection;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.LinkOrWord;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -39,6 +42,64 @@ public final class ProfileApiprotection extends TypedObject implements Named<Pro
     }
 
     /**
+     * access-profile.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.apm.ProfileAccess> accessProfile() {
+        return accessProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #accessProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.apm.ProfileAccess>> accessProfileLink() {
+        return readLink(
+                "access-profile", io.github.bitwisecook.bigip.model.apm.ProfileAccess.class);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * base-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> basePath() {
+        return readText("base-path");
+    }
+
+    /**
      * black-white-lists.
      *
      * @return each part by its name, in order
@@ -56,8 +117,75 @@ public final class ProfileApiprotection extends TypedObject implements Named<Pro
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> createSecurityPolicy() {
-        return readText("create-security-policy");
+    public Optional<Boolean> createSecurityPolicy() {
+        return readFlag("create-security-policy");
+    }
+
+    /**
+     * default-response.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Response> defaultResponse() {
+        return defaultResponseLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultResponse}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Response>> defaultResponseLink() {
+        return readLink("default-response", Response.class);
+    }
+
+    /**
+     * default-server.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Server> defaultServer() {
+        return defaultServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultServer}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Server>> defaultServerLink() {
+        return readLink("default-server", Server.class);
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LinkOrWord<ProfileApiprotection>> defaultsFrom() {
+        return readLinkOrWord("defaults-from", ProfileApiprotection.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
     }
 
     /**
@@ -67,8 +195,30 @@ public final class ProfileApiprotection extends TypedObject implements Named<Pro
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsMode() {
-        return readText("dns-mode");
+    public Optional<DnsMode> dnsMode() {
+        return readWord("dns-mode", DnsMode.values());
+    }
+
+    /**
+     * dns-resolver.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.net.DnsResolver> dnsResolver() {
+        return dnsResolverLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dnsResolver}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.DnsResolver>> dnsResolverLink() {
+        return readLink("dns-resolver", io.github.bitwisecook.bigip.model.net.DnsResolver.class);
     }
 
     /**
@@ -94,6 +244,17 @@ public final class ProfileApiprotection extends TypedObject implements Named<Pro
     }
 
     /**
+     * openapi-version.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> openapiVersion() {
+        return readText("openapi-version");
+    }
+
+    /**
      * paths.
      *
      * @return each part by its name, in order
@@ -102,6 +263,32 @@ public final class ProfileApiprotection extends TypedObject implements Named<Pro
      */
     public Map<String, ProfileApiprotectionPath> paths() {
         return readParts("paths", ProfileApiprotectionPath.class);
+    }
+
+    /**
+     * per-request-policy.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy> perRequestPolicy() {
+        return perRequestPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #perRequestPolicy}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy>>
+            perRequestPolicyLink() {
+        return readLink(
+                "per-request-policy",
+                io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy.class);
     }
 
     /**
@@ -166,7 +353,30 @@ public final class ProfileApiprotection extends TypedObject implements Named<Pro
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> usePool() {
-        return readText("use-pool");
+    public Optional<Boolean> usePool() {
+        return readFlag("use-pool");
+    }
+
+    /** The words of <code>dns-mode</code>. */
+    public enum DnsMode implements Word {
+        /** <code>ipv4-only</code>. */
+        IPV4_ONLY("ipv4-only"),
+        /** <code>ipv6-only</code>. */
+        IPV6_ONLY("ipv6-only"),
+        /** <code>ipv6-prefer</code>. */
+        IPV6_PREFER("ipv6-prefer"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DnsMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

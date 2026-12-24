@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.saas;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -43,8 +47,30 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> addConnectingIp() {
-        return readText("add-connecting-ip");
+    public Optional<Boolean> addConnectingIp() {
+        return readFlag("add-connecting-ip");
+    }
+
+    /**
+     * api-domain-pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> apiDomainPool() {
+        return apiDomainPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #apiDomainPool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> apiDomainPoolLink() {
+        return readLink("api-domain-pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
     }
 
     /**
@@ -59,6 +85,40 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
     }
 
     /**
+     * api-ivs-ssl.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl> apiIvsSsl() {
+        return apiIvsSslLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #apiIvsSsl}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>> apiIvsSslLink() {
+        return readLink(
+                "api-ivs-ssl", io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl.class);
+    }
+
+    /**
+     * api-js-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> apiJsPath() {
+        return readText("api-js-path");
+    }
+
+    /**
      * api-proxy-destination.
      *
      * @return the value, or empty when it is not set
@@ -67,6 +127,30 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      */
     public Optional<String> apiProxyDestination() {
         return readText("api-proxy-destination");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -81,14 +165,80 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
     }
 
     /**
+     * customer-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> customerId() {
+        return readText("customer-id");
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CsdProfile> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<CsdProfile>> defaultsFromLink() {
+        return readLink("defaults-from", CsdProfile.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
      * gui-advanced.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guiAdvanced() {
-        return readText("gui-advanced");
+    public Optional<Boolean> guiAdvanced() {
+        return readFlag("gui-advanced");
+    }
+
+    /**
+     * irules.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<io.github.bitwisecook.bigip.model.ltm.Rule> irules() {
+        return readLinks("irules", null, io.github.bitwisecook.bigip.model.ltm.Rule.class);
+    }
+
+    /**
+     * js-inject-exclude-paths.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> jsInjectExcludePaths() {
+        return readList("js-inject-exclude-paths", text -> text);
     }
 
     /**
@@ -98,8 +248,19 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> jsInjectExcludePathsEnable() {
-        return readText("js-inject-exclude-paths-enable");
+    public Optional<Boolean> jsInjectExcludePathsEnable() {
+        return readFlag("js-inject-exclude-paths-enable");
+    }
+
+    /**
+     * js-inject-include-paths.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> jsInjectIncludePaths() {
+        return readList("js-inject-include-paths", text -> text);
     }
 
     /**
@@ -109,8 +270,8 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> jsInjectIncludePathsEnable() {
-        return readText("js-inject-include-paths-enable");
+    public Optional<Boolean> jsInjectIncludePathsEnable() {
+        return readFlag("js-inject-include-paths-enable");
     }
 
     /**
@@ -120,8 +281,8 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> jsInjectLocation() {
-        return readText("js-inject-location");
+    public Optional<JsInjectLocation> jsInjectLocation() {
+        return readWord("js-inject-location", JsInjectLocation.values());
     }
 
     /**
@@ -131,8 +292,64 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> jsInjectScriptAttribute() {
-        return readText("js-inject-script-attribute");
+    public Optional<JsInjectScriptAttribute> jsInjectScriptAttribute() {
+        return readWord("js-inject-script-attribute", JsInjectScriptAttribute.values());
+    }
+
+    /**
+     * proxy-pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> proxyPool() {
+        return proxyPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #proxyPool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> proxyPoolLink() {
+        return readLink("proxy-pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
+    }
+
+    /**
+     * proxy-username.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> proxyUsername() {
+        return readText("proxy-username");
+    }
+
+    /**
+     * telemetry-domain-pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> telemetryDomainPool() {
+        return telemetryDomainPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #telemetryDomainPool}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> telemetryDomainPoolLink() {
+        return readLink("telemetry-domain-pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
     }
 
     /**
@@ -144,6 +361,31 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      */
     public Optional<String> telemetryHostname() {
         return readText("telemetry-hostname");
+    }
+
+    /**
+     * telemetry-ivs-ssl.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl> telemetryIvsSsl() {
+        return telemetryIvsSslLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #telemetryIvsSsl}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>>
+            telemetryIvsSslLink() {
+        return readLink(
+                "telemetry-ivs-ssl", io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl.class);
     }
 
     /**
@@ -175,8 +417,8 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useProxyServer() {
-        return readText("use-proxy-server");
+    public Optional<Boolean> useProxyServer() {
+        return readFlag("use-proxy-server");
     }
 
     /**
@@ -186,7 +428,53 @@ public final class CsdProfile extends TypedObject implements Named<CsdProfile> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useSni() {
-        return readText("use-sni");
+    public Optional<Boolean> useSni() {
+        return readFlag("use-sni");
+    }
+
+    /** The words of <code>js-inject-location</code>. */
+    public enum JsInjectLocation implements Word {
+        /** <code>body</code>. */
+        BODY("body"),
+        /** <code>head</code>. */
+        HEAD("head"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        JsInjectLocation(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>js-inject-script-attribute</code>. */
+    public enum JsInjectScriptAttribute implements Word {
+        /** <code>async</code>. */
+        ASYNC("async"),
+        /** <code>async-defer</code>. */
+        ASYNC_DEFER("async-defer"),
+        /** <code>defer</code>. */
+        DEFER("defer"),
+        /** <code>sync</code>. */
+        SYNC("sync"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        JsInjectScriptAttribute(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

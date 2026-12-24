@@ -40,7 +40,10 @@ fn a_type_reads_typed_fields_of_an_observation() -> Result<(), Error> {
     let checkout: ltm::Pool = model::get(&view, &pool(POOL))?;
     assert_eq!(checkout.name(), Some(POOL));
     assert_eq!(
-        checkout.load_balancing_mode()?.as_deref(),
+        checkout
+            .load_balancing_mode()?
+            .as_ref()
+            .map(ltm::PoolLoadBalancingMode::as_str),
         Some("round-robin")
     );
     assert_eq!(checkout.description()?, None);

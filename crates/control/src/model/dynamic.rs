@@ -4,10 +4,11 @@
 //! The links by the catalogue name of a field, for the bindings of the other
 //! languages, which find the field out when they run.
 
-use bigip_adaptor::{codec::rest::is_subcollection, field::NOT_PROVIDED};
+use bigip_adaptor::{codec::rest::is_subcollection, field::NOT_PROVIDED, variable};
 use bigip_call::{Class, Error, Problem};
 use bigip_object::{
-    FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Reason, Value, View,
+    FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Reason, Value,
+    ValueRange, VariableValue, View,
 };
 
 use super::link::{self, Any, Links, User, broken, name_of};
@@ -188,6 +189,30 @@ pub fn find<'v>(view: &'v View, key: &ObjectRef) -> Result<Option<Object<'v>>, E
 pub fn is_pair(certificate: Object<'_>, key: Object<'_>) -> Result<bool, Error> {
     let certificate = read(certificate)?;
     Ok(bigip_adaptor::tls::is_pair(certificate, read(key)?)?)
+}
+
+/// The value of a database variable in its own type.
+///
+/// # Errors
+/// The source does not give the value or its range, or the value is a secret.
+pub fn typed_value(variable: Object<'_>) -> Result<VariableValue, Error> {
+    Ok(variable::value(read(variable)?)?)
+}
+
+/// The default of a database variable in its own type.
+///
+/// # Errors
+/// As for [`typed_value`].
+pub fn typed_default(variable: Object<'_>) -> Result<VariableValue, Error> {
+    Ok(variable::default_value(read(variable)?)?)
+}
+
+/// The values that the device permits for a database variable, also for a secret.
+///
+/// # Errors
+/// The source does not give the range.
+pub fn permits(variable: Object<'_>) -> Result<ValueRange, Error> {
+    Ok(variable::range(read(variable)?)?)
 }
 
 pub(super) fn read(object: Object<'_>) -> Result<&Observation, Error> {

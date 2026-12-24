@@ -1,11 +1,18 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+// Send requests of the binding protocol to the bigip-control-bridge program, and show the replies.
+//
+// Each argument is a file with one JSON request. The program does not connect to a device.
+//
+//   ./layers request.json
+
 #include "c/bigip.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 
+// Reads one request from its file, sends it, and shows the reply.
 static int run_request(const char *path) {
     FILE *file = fopen(path, "rb");
     if (!file) {
@@ -34,9 +41,11 @@ static int run_request(const char *path) {
     }
     request[size] = '\0';
 
+    // Send the request. The reply is JSON, with a result or with an error of the request.
     char *response = NULL;
     bigip_status status = bigip_invoke(NULL, request, &response);
     free(request);
+    // The bridge program did not start, or it stopped without a reply.
     if (status != BIGIP_OK) {
         fprintf(stderr, "%s: BIG-IP transport status %d\n", path, status);
         return 1;

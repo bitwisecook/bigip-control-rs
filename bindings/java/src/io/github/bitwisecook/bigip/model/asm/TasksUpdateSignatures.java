@@ -10,11 +10,17 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * asm/tasks/update-signatures.
  *
- * <p>Kind <code>asm/tasks/update-signatures</code>. Access: refer.
+ * <p>Kind <code>asm/tasks/update-signatures</code>. Access: read.
  */
 public final class TasksUpdateSignatures extends TypedObject
         implements Named<TasksUpdateSignatures> {
@@ -22,7 +28,7 @@ public final class TasksUpdateSignatures extends TypedObject
     public static final String KIND = "asm/tasks/update-signatures";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +39,159 @@ public final class TasksUpdateSignatures extends TypedObject
      */
     public TasksUpdateSignatures(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * allow-older-timestamp. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> allowOlderTimestamp() {
+        return readFlag("allow-older-timestamp");
+    }
+
+    /**
+     * end-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> endTime() {
+        return readText("end-time");
+    }
+
+    /**
+     * execution-start-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> executionStartTime() {
+        return readText("execution-start-time");
+    }
+
+    /**
+     * file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> file() {
+        return readText("file");
+    }
+
+    /**
+     * filename.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filename() {
+        return readText("filename");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * is-base64. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isBase64() {
+        return readFlag("is-base64");
+    }
+
+    /**
+     * is-user-defined. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isUserDefined() {
+        return readFlag("is-user-defined");
+    }
+
+    /**
+     * last-update-micros. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lastUpdateMicros() {
+        return readInteger("last-update-micros");
+    }
+
+    /**
+     * start-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> startTime() {
+        return readText("start-time");
+    }
+
+    /**
+     * status. Default: <code>NEW</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Status>> status() {
+        return readOpenWord("status", Status.values());
+    }
+
+    /**
+     * status-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> statusEnums() {
+        return readList("status-enums", text -> text);
+    }
+
+    /** The words of <code>status</code>. */
+    public enum Status implements Word {
+        /** <code>NEW</code>. */
+        NEW("NEW"),
+        /** <code>COMPLETED</code>. */
+        COMPLETED("COMPLETED"),
+        /** <code>FAILURE</code>. */
+        FAILURE("FAILURE"),
+        ;
+
+        private final String text;
+
+        Status(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,8 +8,12 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -52,12 +56,25 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -67,8 +84,8 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoLaunch() {
-        return readText("auto-launch");
+    public Optional<Boolean> autoLaunch() {
+        return readFlag("auto-launch");
     }
 
     /**
@@ -78,8 +95,8 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoLogon() {
-        return readText("auto-logon");
+    public Optional<Boolean> autoLogon() {
+        return readFlag("auto-logon");
     }
 
     /**
@@ -89,8 +106,8 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> brokerAuth() {
-        return readText("broker-auth");
+    public Optional<ValueOrText<BrokerAuth>> brokerAuth() {
+        return readOpenWord("broker-auth", BrokerAuth.values());
     }
 
     /**
@@ -107,12 +124,24 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
     /**
      * customization-group.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> customizationGroup() {
-        return readText("customization-group");
+    public Optional<PolicyCustomizationGroup> customizationGroup() {
+        return customizationGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #customizationGroup}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> customizationGroupLink() {
+        return readLink("customization-group", PolicyCustomizationGroup.class);
     }
 
     /**
@@ -133,8 +162,8 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> domainSource() {
-        return readText("domain-source");
+    public Optional<ValueOrText<DomainSource>> domainSource() {
+        return readOpenWord("domain-source", DomainSource.values());
     }
 
     /**
@@ -144,8 +173,8 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableServersideSsl() {
-        return readText("enable-serverside-ssl");
+    public Optional<Boolean> enableServersideSsl() {
+        return readFlag("enable-serverside-ssl");
     }
 
     /**
@@ -166,8 +195,8 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ip() {
-        return readText("ip");
+    public Optional<Address> ip() {
+        return readAddress("ip");
     }
 
     /**
@@ -177,8 +206,8 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
@@ -195,12 +224,23 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -210,19 +250,30 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> passwordSource() {
-        return readText("password-source");
+    public Optional<ValueOrText<PasswordSource>> passwordSource() {
+        return readOpenWord("password-source", PasswordSource.values());
     }
 
     /**
      * pool.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pool() {
-        return readText("pool");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> pool() {
+        return poolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> poolLink() {
+        return readLink("pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
     }
 
     /**
@@ -265,7 +316,91 @@ public final class ResourceRemoteDesktopCitrix extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> usernameSource() {
-        return readText("username-source");
+    public Optional<ValueOrText<UsernameSource>> usernameSource() {
+        return readOpenWord("username-source", UsernameSource.values());
+    }
+
+    /** The words of <code>broker-auth</code>. */
+    public enum BrokerAuth implements Word {
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>anonymous</code>. */
+        ANONYMOUS("anonymous"),
+        /** <code>kerberos</code>. */
+        KERBEROS("kerberos"),
+        /** <code>smartcard</code>. */
+        SMARTCARD("smartcard"),
+        ;
+
+        private final String text;
+
+        BrokerAuth(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>domain-source</code>. */
+    public enum DomainSource implements Word {
+        /** <code>session.logon.last.domain</code>. */
+        SESSION_LOGON_LAST_DOMAIN("session.logon.last.domain"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        DomainSource(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>password-source</code>. */
+    public enum PasswordSource implements Word {
+        /** <code>session.logon.last.password</code>. */
+        SESSION_LOGON_LAST_PASSWORD("session.logon.last.password"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        PasswordSource(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>username-source</code>. */
+    public enum UsernameSource implements Word {
+        /** <code>session.logon.last.username</code>. */
+        SESSION_LOGON_LAST_USERNAME("session.logon.last.username"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        UsernameSource(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

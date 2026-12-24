@@ -27,7 +27,7 @@ export class AsmAttackSignaturesInstallations extends $kinds.KindObject<
   /** load-date-time. */
   get loadDateTime(): string | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
@@ -73,7 +73,7 @@ export class BehavioralWafInstallations extends $kinds.KindObject<
   /** load-date-time. */
   get loadDateTime(): string | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
@@ -119,7 +119,7 @@ export class BotSignaturesInstallations extends $kinds.KindObject<
   /** load-date-time. */
   get loadDateTime(): string | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
@@ -165,7 +165,7 @@ export class BrowserChallengesInstallations extends $kinds.KindObject<
   /** load-date-time. */
   get loadDateTime(): string | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**
@@ -235,7 +235,7 @@ export class ServerTechnologiesInstallations extends $kinds.KindObject<
   /** load-date-time. */
   get loadDateTime(): string | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"install-complete"> | null;
 }
 
 /**

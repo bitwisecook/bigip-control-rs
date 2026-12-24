@@ -1844,6 +1844,7 @@ fn planned(
     crate::codec::listener::leave_out(&mut plan);
     refuse_fixed(&mut plan);
     refuse_device_set(&mut plan);
+    refuse_account(&mut plan);
     let switch_back = crate::copy::successor::settle(&mut plan, baselines, &edits);
     let choices = crate::cycle::Choices {
         activations: activations(&edits, &mut plan),
@@ -2034,6 +2035,26 @@ fn refuse_device_set(plan: &mut bigip_planner::Plan) {
         }
     }
     plan.blockers.extend(refused);
+}
+
+/// Refuses a change of a user account that can lock the user out, such as a new
+/// role or password. Only a change of the description has evidence.
+fn refuse_account(plan: &mut bigip_planner::Plan) {
+    let accounts = plan.operations.iter().filter_map(|op| {
+        let field = op.field.as_deref()?;
+        (op.target.kind.path() == "auth/user" && field != "description").then(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.capability",
+                format!(
+                    "{} {field} has no evidence of a live write, and it can lock the user out",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    plan.blockers.extend(accounts);
 }
 
 /// Refuses the text of an iRule that no BIG-IP takes.

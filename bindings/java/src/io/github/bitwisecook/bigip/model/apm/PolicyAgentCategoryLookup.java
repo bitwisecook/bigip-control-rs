@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -40,12 +43,25 @@ public final class PolicyAgentCategoryLookup extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +71,8 @@ public final class PolicyAgentCategoryLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> input() {
-        return readText("input");
+    public Optional<ValueOrText<Input>> input() {
+        return readOpenWord("input", Input.values());
     }
 
     /**
@@ -66,19 +82,30 @@ public final class PolicyAgentCategoryLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lookupType() {
-        return readText("lookup-type");
+    public Optional<ValueOrText<LookupType>> lookupType() {
+        return readOpenWord("lookup-type", LookupType.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -88,8 +115,8 @@ public final class PolicyAgentCategoryLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> resetOnFailure() {
-        return readText("reset-on-failure");
+    public Optional<ValueOrText<ResetOnFailure>> resetOnFailure() {
+        return readOpenWord("reset-on-failure", ResetOnFailure.values());
     }
 
     /**
@@ -99,7 +126,126 @@ public final class PolicyAgentCategoryLookup extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> safeSearch() {
-        return readText("safe-search");
+    public Optional<ValueOrText<SafeSearch>> safeSearch() {
+        return readOpenWord("safe-search", SafeSearch.values());
+    }
+
+    /**
+     * type. Default: <code>standard</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /** The words of <code>input</code>. */
+    public enum Input implements Word {
+        /** <code>sni</code>. */
+        SNI("sni"),
+        /** <code>http-connect-host</code>. */
+        HTTP_CONNECT_HOST("http-connect-host"),
+        /** <code>http-uri</code>. */
+        HTTP_URI("http-uri"),
+        /** <code>subject-cn</code>. */
+        SUBJECT_CN("subject-cn"),
+        ;
+
+        private final String text;
+
+        Input(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lookup-type</code>. */
+    public enum LookupType implements Word {
+        /** <code>custom-first</code>. */
+        CUSTOM_FIRST("custom-first"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>custom-only</code>. */
+        CUSTOM_ONLY("custom-only"),
+        /** <code>standard</code>. */
+        STANDARD("standard"),
+        ;
+
+        private final String text;
+
+        LookupType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>reset-on-failure</code>. */
+    public enum ResetOnFailure implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        ResetOnFailure(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>safe-search</code>. */
+    public enum SafeSearch implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        SafeSearch(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>standard</code>. */
+        STANDARD("standard"),
+        /** <code>branch-only</code>. */
+        BRANCH_ONLY("branch-only"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

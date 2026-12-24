@@ -8,20 +8,25 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * apm/policy/agent/event-wait.
  *
- * <p>Kind <code>apm/policy/agent/event-wait</code>. Access: refer.
+ * <p>Kind <code>apm/policy/agent/event-wait</code>. Access: read.
  */
 public final class PolicyAgentEventWait extends TypedObject implements Named<PolicyAgentEventWait> {
     /** The kind. */
     public static final String KIND = "apm/policy/agent/event-wait";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +37,60 @@ public final class PolicyAgentEventWait extends TypedObject implements Named<Pol
      */
     public PolicyAgentEventWait(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * event-name. Default: <code>ssl-client-hello</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<EventName>> eventName() {
+        return readOpenWord("event-name", EventName.values());
+    }
+
+    /** The words of <code>event-name</code>. */
+    public enum EventName implements Word {
+        /** <code>ssl-client-hello</code>. */
+        SSL_CLIENT_HELLO("ssl-client-hello"),
+        /** <code>ssl-cert-available</code>. */
+        SSL_CERT_AVAILABLE("ssl-cert-available"),
+        ;
+
+        private final String text;
+
+        EventName(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

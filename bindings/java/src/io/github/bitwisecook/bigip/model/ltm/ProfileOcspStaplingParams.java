@@ -8,8 +8,12 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +45,25 @@ public final class ProfileOcspStaplingParams extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -67,8 +84,8 @@ public final class ProfileOcspStaplingParams extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cacheTimeout() {
-        return readText("cache-timeout");
+    public Optional<NumberOrWord> cacheTimeout() {
+        return readNumberOrWord("cache-timeout");
     }
 
     /**
@@ -96,34 +113,68 @@ public final class ProfileOcspStaplingParams extends TypedObject
     /**
      * dns-resolver.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsResolver() {
-        return readText("dns-resolver");
+    public Optional<io.github.bitwisecook.bigip.model.net.DnsResolver> dnsResolver() {
+        return dnsResolverLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dnsResolver}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.DnsResolver>> dnsResolverLink() {
+        return readLink("dns-resolver", io.github.bitwisecook.bigip.model.net.DnsResolver.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * proxy-server-pool.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proxyServerPool() {
-        return readText("proxy-server-pool");
+    public Optional<Pool> proxyServerPool() {
+        return proxyServerPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #proxyServerPool}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Pool>> proxyServerPoolLink() {
+        return readLink("proxy-server-pool", Pool.class);
     }
 
     /**
@@ -144,30 +195,52 @@ public final class ProfileOcspStaplingParams extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signHash() {
-        return readText("sign-hash");
+    public Optional<ValueOrText<SignHash>> signHash() {
+        return readOpenWord("sign-hash", SignHash.values());
     }
 
     /**
      * signer-cert.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signerCert() {
-        return readText("signer-cert");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> signerCert() {
+        return signerCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #signerCert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> signerCertLink() {
+        return readLink("signer-cert", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * signer-key.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signerKey() {
-        return readText("signer-key");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> signerKey() {
+        return signerKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #signerKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> signerKeyLink() {
+        return readLink("signer-key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**
@@ -199,8 +272,8 @@ public final class ProfileOcspStaplingParams extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> strictRespCertCheck() {
-        return readText("strict-resp-cert-check");
+    public Optional<Boolean> strictRespCertCheck() {
+        return readFlag("strict-resp-cert-check");
     }
 
     /**
@@ -217,23 +290,48 @@ public final class ProfileOcspStaplingParams extends TypedObject
     /**
      * trusted-ca.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trustedCa() {
-        return readText("trusted-ca");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> trustedCa() {
+        return trustedCaLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trustedCa}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> trustedCaLink() {
+        return readLink("trusted-ca", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * trusted-responders.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trustedResponders() {
-        return readText("trusted-responders");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> trustedResponders() {
+        return trustedRespondersLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trustedResponders}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>>
+            trustedRespondersLink() {
+        return readLink(
+                "trusted-responders", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -245,5 +343,25 @@ public final class ProfileOcspStaplingParams extends TypedObject
      */
     public Optional<String> useProxyServer() {
         return readText("use-proxy-server");
+    }
+
+    /** The words of <code>sign-hash</code>. */
+    public enum SignHash implements Word {
+        /** <code>sha256</code>. */
+        SHA256("sha256"),
+        /** <code>sha1</code>. */
+        SHA1("sha1"),
+        ;
+
+        private final String text;
+
+        SignHash(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

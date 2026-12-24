@@ -9,6 +9,7 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -18,6 +19,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -26,6 +28,18 @@ class Asm(Object):
 
     Kind ``asm``. Access: refer.
     """
+
+class ActionItemsSeverity(Word):
+    """The words of ``ActionItems.severity``."""
+
+    HIGH = "high"
+    LOW = "low"
+
+class ActionItemsType(Word):
+    """The words of ``ActionItems.type``."""
+
+    MISSING_SYNC_GROUP = "missing-sync-group"
+    POLICY_SUMMARY = "policy-summary"
 
 class ActionItems(Object):
     """asm/action-items.
@@ -43,11 +57,23 @@ class ActionItems(Object):
     def message(self) -> str | None:
         """message."""
     @property
-    def severity(self) -> str | None:
-        """severity."""
+    def severity(self) -> ActionItemsSeverity | None:
+        """severity. Default: ``low``."""
     @property
-    def type(self) -> str | None:
-        """type."""
+    def severity_enums(self) -> tuple[str, ...] | None:
+        """severity-enums."""
+    @property
+    def type(self) -> ActionItemsType | None:
+        """type. Default: ``policy-summary``."""
+    @property
+    def type_enums(self) -> tuple[str, ...] | None:
+        """type-enums."""
+
+class AdvancedSettingsFormat(Word):
+    """The words of ``AdvancedSettings.format``."""
+
+    INTEGER = "integer"
+    STRING = "string"
 
 class AdvancedSettings(Object):
     """asm/advanced-settings.
@@ -56,23 +82,32 @@ class AdvancedSettings(Object):
     """
 
     @property
-    def format(self) -> str | None:
-        """format."""
+    def format(self) -> AdvancedSettingsFormat | None:
+        """format. Default: ``string``."""
+    @property
+    def format_enums(self) -> tuple[str, ...] | None:
+        """format-enums."""
     @property
     def id(self) -> str | None:
         """id."""
     @property
     def is_user_defined(self) -> bool | None:
-        """is-user-defined."""
+        """is-user-defined. Default: ``true``."""
+    @property
+    def is_user_defined_enums(self) -> tuple[str, ...] | None:
+        """is-user-defined-enums."""
     @property
     def max_value(self) -> int | None:
-        """max-value."""
+        """max-value. Default: ``1000000000``."""
     @property
     def min_value(self) -> int | None:
-        """min-value."""
+        """min-value. Default: ``0``."""
     @property
     def units(self) -> str | None:
         """units."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class AttackTypes(Object):
     """asm/attack-types.
@@ -90,8 +125,30 @@ class AttackTypes(Object):
 class Certificates(Object):
     """asm/certificates.
 
-    Kind ``asm/certificates``. Access: refer.
+    Kind ``asm/certificates``. Access: read.
     """
+
+    @property
+    def certificate_type(self) -> str | None:
+        """certificate-type. Default: ``client``."""
+    @property
+    def certificate_type_enums(self) -> tuple[str, ...] | None:
+        """certificate-type-enums."""
+    @property
+    def contents(self) -> str | None:
+        """contents."""
+    @property
+    def expiration_datetime(self) -> str | None:
+        """expiration-datetime."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_referenced(self) -> bool | None:
+        """is-referenced. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
 
 class DeviceSync(Object):
     """asm/device-sync.
@@ -102,32 +159,643 @@ class DeviceSync(Object):
 class EventsBotDefenseEvents(Object):
     """asm/events/bot-defense-events.
 
-    Kind ``asm/events/bot-defense-events``. Access: refer.
+    Kind ``asm/events/bot-defense-events``. Access: read.
     """
+
+    @property
+    def actual_mitigation_action(self) -> str | None:
+        """actual-mitigation-action."""
+    @property
+    def actual_mitigation_action_reason(self) -> str | None:
+        """actual-mitigation-action-reason."""
+    @property
+    def actual_verification_action_reason(self) -> str | None:
+        """actual-verification-action-reason."""
+    @property
+    def additional_signatures(self) -> str | None:
+        """additional-signatures."""
+    @property
+    def anomaly(self) -> tuple[str, ...] | None:
+        """anomaly."""
+    @property
+    def anomaly_categories(self) -> tuple[str, ...] | None:
+        """anomaly-categories."""
+    @property
+    def bot_name(self) -> str | None:
+        """bot-name."""
+    @property
+    def bot_signature(self) -> str | None:
+        """bot-signature."""
+    @property
+    def bot_signature_category(self) -> str | None:
+        """bot-signature-category."""
+    @property
+    def browser_actual_verification_action(self) -> str | None:
+        """browser-actual-verification-action."""
+    @property
+    def browser_configured_verification_action(self) -> str | None:
+        """browser-configured-verification-action."""
+    @property
+    def browser_verification_status(self) -> str | None:
+        """browser-verification-status."""
+    @property
+    def captcha_status(self) -> str | None:
+        """captcha-status."""
+    @property
+    def challenge_failure_reason(self) -> str | None:
+        """challenge-failure-reason."""
+    @property
+    def classification(self) -> str | None:
+        """classification."""
+    @property
+    def client_ip(self) -> str | None:
+        """client-ip."""
+    @property
+    def configured_mitigation_action(self) -> str | None:
+        """configured-mitigation-action."""
+    @property
+    def configured_mitigation_action_reason(self) -> str | None:
+        """configured-mitigation-action-reason."""
+    @property
+    def country_code(self) -> str | None:
+        """country-code."""
+    @property
+    def destination_ip(self) -> str | None:
+        """destination-ip."""
+    @property
+    def destination_port(self) -> int | None:
+        """destination-port. Default: ``0``."""
+    @property
+    def device_id(self) -> str | None:
+        """device-id."""
+    @property
+    def device_id_action(self) -> str | None:
+        """device-id-action."""
+    @property
+    def device_id_status(self) -> str | None:
+        """device-id-status."""
+    @property
+    def enforced_by(self) -> str | None:
+        """enforced-by."""
+    @property
+    def headless_browser_js_signatures(self) -> str | None:
+        """headless-browser-js-signatures."""
+    @property
+    def host_name(self) -> str | None:
+        """host-name."""
+    @property
+    def http_method(self) -> str | None:
+        """http-method."""
+    @property
+    def http_protocol_info(self) -> str | None:
+        """http-protocol-info."""
+    @property
+    def http_request(self) -> str | None:
+        """http-request."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_human_behaviour(self) -> bool | None:
+        """is-human-behaviour. Default: ``false``."""
+    @property
+    def is_mobile_app(self) -> bool | None:
+        """is-mobile-app. Default: ``false``."""
+    @property
+    def is_mobile_device_debugger_enabled(self) -> bool | None:
+        """is-mobile-device-debugger-enabled. Default: ``false``."""
+    @property
+    def is_visible(self) -> bool | None:
+        """is-visible. Default: ``true``."""
+    @property
+    def is_visible_enums(self) -> tuple[str, ...] | None:
+        """is-visible-enums."""
+    @property
+    def microservice_matched_wildcard_host(self) -> str | None:
+        """microservice-matched-wildcard-host."""
+    @property
+    def microservice_matched_wildcard_url(self) -> str | None:
+        """microservice-matched-wildcard-url."""
+    @property
+    def microservice_name(self) -> str | None:
+        """microservice-name."""
+    @property
+    def microservice_type(self) -> str | None:
+        """microservice-type."""
+    @property
+    def mobile_app_display_name(self) -> str | None:
+        """mobile-app-display-name."""
+    @property
+    def mobile_app_emulation_mode(self) -> str | None:
+        """mobile-app-emulation-mode."""
+    @property
+    def mobile_app_jailbroken_rooted(self) -> str | None:
+        """mobile-app-jailbroken-rooted."""
+    @property
+    def mobile_app_version(self) -> str | None:
+        """mobile-app-version."""
+    @property
+    def mobile_device_debugger_mode(self) -> str | None:
+        """mobile-device-debugger-mode."""
+    @property
+    def mobile_device_debugger_mode_enums(self) -> tuple[str, ...] | None:
+        """mobile-device-debugger-mode-enums."""
+    @property
+    def mobile_human_behavior_mode(self) -> str | None:
+        """mobile-human-behavior-mode."""
+    @property
+    def mobile_human_behavior_mode_enums(self) -> tuple[str, ...] | None:
+        """mobile-human-behavior-mode-enums."""
+    @property
+    def mobile_imei(self) -> str | None:
+        """mobile-imei."""
+    @property
+    def mobile_os_id(self) -> str | None:
+        """mobile-os-id."""
+    @property
+    def previous_initiated_action(self) -> str | None:
+        """previous-initiated-action."""
+    @property
+    def previous_initiated_action_status(self) -> str | None:
+        """previous-initiated-action-status."""
+    @property
+    def previous_request_datetime(self) -> str | None:
+        """previous-request-datetime."""
+    @property
+    def previous_support_id(self) -> str | None:
+        """previous-support-id."""
+    @property
+    def primary_anomaly_category(self) -> str | None:
+        """primary-anomaly-category."""
+    @property
+    def profile_name(self) -> str | None:
+        """profile-name."""
+    @property
+    def reason(self) -> str | None:
+        """reason."""
+    @property
+    def request_datetime(self) -> str | None:
+        """request-datetime."""
+    @property
+    def request_status(self) -> str | None:
+        """request-status."""
+    @property
+    def request_uri(self) -> str | None:
+        """request-uri."""
+    @property
+    def schema(self) -> str | None:
+        """schema. Default: ``http``."""
+    @property
+    def session_id(self) -> str | None:
+        """session-id."""
+    @property
+    def slot(self) -> int | None:
+        """slot. Default: ``0``."""
+    @property
+    def source_port(self) -> int | None:
+        """source-port. Default: ``0``."""
+    @property
+    def support_id(self) -> str | None:
+        """support-id."""
+    @property
+    def virtual_server_name(self) -> str | None:
+        """virtual-server-name."""
 
 class EventsBotIncidents(Object):
     """asm/events/bot-incidents.
 
-    Kind ``asm/events/bot-incidents``. Access: refer.
+    Kind ``asm/events/bot-incidents``. Access: read.
     """
+
+    @property
+    def anomaly(self) -> tuple[str, ...] | None:
+        """anomaly."""
+    @property
+    def anomaly_categories(self) -> tuple[str, ...] | None:
+        """anomaly-categories."""
+    @property
+    def bot_defense_event_references(self) -> tuple[str, ...] | None:
+        """bot-defense-event-references."""
+    @property
+    def bot_incident_id(self) -> str | None:
+        """bot-incident-id."""
+    @property
+    def bot_incident_status(self) -> str | None:
+        """bot-incident-status. Default: ``0``."""
+    @property
+    def bot_incident_status_enums(self) -> tuple[str, ...] | None:
+        """bot-incident-status-enums."""
+    @property
+    def bot_name(self) -> str | None:
+        """bot-name."""
+    @property
+    def bot_profile(self) -> str | None:
+        """bot-profile."""
+    @property
+    def bot_signature(self) -> str | None:
+        """bot-signature."""
+    @property
+    def bot_signature_category(self) -> str | None:
+        """bot-signature-category."""
+    @property
+    def client_class(self) -> str | None:
+        """client-class."""
+    @property
+    def duration_in_seconds(self) -> int | None:
+        """duration-in-seconds. Default: ``0``."""
+    @property
+    def first_request_datetime(self) -> str | None:
+        """first-request-datetime."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def incident_name(self) -> str | None:
+        """incident-name."""
+    @property
+    def last_request_datetime(self) -> str | None:
+        """last-request-datetime."""
+    @property
+    def request_count(self) -> int | None:
+        """request-count. Default: ``0``."""
+    @property
+    def source(self) -> str | None:
+        """source."""
+    @property
+    def top_i_ps(self) -> tuple[str, ...] | None:
+        """top-i-ps."""
+    @property
+    def virtual_server_name(self) -> str | None:
+        """virtual-server-name."""
 
 class EventsBruteForceAttacks(Object):
     """asm/events/brute-force-attacks.
 
-    Kind ``asm/events/brute-force-attacks``. Access: refer.
+    Kind ``asm/events/brute-force-attacks``. Access: read.
     """
+
+    @property
+    def anomaly_attack_type(self) -> str | None:
+        """anomaly-attack-type. Default: ``brute-force-attack``."""
+    @property
+    def anomaly_attack_type_enums(self) -> tuple[str, ...] | None:
+        """anomaly-attack-type-enums."""
+    @property
+    def attack_status(self) -> str | None:
+        """attack-status. Default: ``started``."""
+    @property
+    def attack_status_enums(self) -> tuple[str, ...] | None:
+        """attack-status-enums."""
+    @property
+    def current_mitigation(self) -> str | None:
+        """current-mitigation. Default: ``alarm``."""
+    @property
+    def current_mitigation_enums(self) -> tuple[str, ...] | None:
+        """current-mitigation-enums."""
+    @property
+    def detected_failed_logins(self) -> int | None:
+        """detected-failed-logins. Default: ``0``."""
+    @property
+    def detected_login_attempts(self) -> int | None:
+        """detected-login-attempts. Default: ``0``."""
+    @property
+    def detection_mode(self) -> str | None:
+        """detection-mode. Default: ``number-of-failed-logins-increased``."""
+    @property
+    def detection_mode_enums(self) -> tuple[str, ...] | None:
+        """detection-mode-enums."""
+    @property
+    def failed_logins_threshold(self) -> int | None:
+        """failed-logins-threshold. Default: ``0``."""
+    @property
+    def id(self) -> str | None:
+        """id. Default: ``0``."""
+    @property
+    def is_read(self) -> bool | None:
+        """is-read. Default: ``false``."""
+    @property
+    def login_page_protocol(self) -> str | None:
+        """login-page-protocol. Default: ``http``."""
+    @property
+    def login_page_protocol_enums(self) -> tuple[str, ...] | None:
+        """login-page-protocol-enums."""
+    @property
+    def login_page_url(self) -> str | None:
+        """login-page-url."""
+    @property
+    def mitigation_end_time(self) -> str | None:
+        """mitigation-end-time."""
+    @property
+    def mitigation_start_time(self) -> str | None:
+        """mitigation-start-time."""
+    @property
+    def normal_failed_logins(self) -> int | None:
+        """normal-failed-logins. Default: ``0``."""
+    @property
+    def normal_login_attempts(self) -> int | None:
+        """normal-login-attempts. Default: ``0``."""
+    @property
+    def total_blocking_page_challenges(self) -> int | None:
+        """total-blocking-page-challenges. Default: ``0``."""
+    @property
+    def total_captcha_challenges(self) -> int | None:
+        """total-captcha-challenges. Default: ``0``."""
+    @property
+    def total_client_side_integrity_challenges(self) -> int | None:
+        """total-client-side-integrity-challenges. Default: ``0``."""
+    @property
+    def total_drops(self) -> int | None:
+        """total-drops. Default: ``0``."""
+    @property
+    def total_mitigated_login_attempts(self) -> int | None:
+        """total-mitigated-login-attempts. Default: ``0``."""
+    @property
+    def total_passed_captcha_challenges(self) -> int | None:
+        """total-passed-captcha-challenges. Default: ``0``."""
+    @property
+    def total_passed_client_side_integrity_challenges(self) -> int | None:
+        """total-passed-client-side-integrity-challenges. Default: ``0``."""
+    @property
+    def total_successful_mitigations(self) -> int | None:
+        """total-successful-mitigations. Default: ``0``."""
+    @property
+    def virtual_server_name(self) -> str | None:
+        """virtual-server-name."""
 
 class EventsIncidents(Object):
     """asm/events/incidents.
 
-    Kind ``asm/events/incidents``. Access: refer.
+    Kind ``asm/events/incidents``. Access: read.
     """
+
+    @property
+    def average_violation_rating(self) -> int | None:
+        """average-violation-rating. Default: ``0``."""
+    @property
+    def client_ip(self) -> str | None:
+        """client-ip."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def device_id(self) -> str | None:
+        """device-id."""
+    @property
+    def duration_in_seconds(self) -> int | None:
+        """duration-in-seconds. Default: ``0``."""
+    @property
+    def first_request_datetime(self) -> str | None:
+        """first-request-datetime."""
+    @property
+    def geolocation_country_code(self) -> str | None:
+        """geolocation-country-code."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def incident_severity(self) -> str | None:
+        """incident-severity. Default: ``0``."""
+    @property
+    def incident_severity_enums(self) -> tuple[str, ...] | None:
+        """incident-severity-enums."""
+    @property
+    def incident_status(self) -> str | None:
+        """incident-status. Default: ``0``."""
+    @property
+    def incident_status_enums(self) -> tuple[str, ...] | None:
+        """incident-status-enums."""
+    @property
+    def incident_subtype(self) -> str | None:
+        """incident-subtype."""
+    @property
+    def is_read(self) -> bool | None:
+        """is-read. Default: ``false``."""
+    @property
+    def last_request_datetime(self) -> str | None:
+        """last-request-datetime."""
+    @property
+    def request_count(self) -> int | None:
+        """request-count. Default: ``0``."""
+    @property
+    def request_references(self) -> tuple[str, ...] | None:
+        """request-references."""
+    @property
+    def requests_blocked_percent(self) -> int | None:
+        """requests-blocked-percent. Default: ``0``."""
+    @property
+    def virtual_server_name(self) -> str | None:
+        """virtual-server-name."""
 
 class EventsRequests(Object):
     """asm/events/requests.
 
-    Kind ``asm/events/requests``. Access: refer.
+    Kind ``asm/events/requests``. Access: read.
     """
+
+    @property
+    def accept_status(self) -> str | None:
+        """accept-status. Default: ``none``."""
+    @property
+    def accept_status_enums(self) -> tuple[str, ...] | None:
+        """accept-status-enums."""
+    @property
+    def authentication_type(self) -> str | None:
+        """authentication-type. Default: ``request-body``."""
+    @property
+    def authentication_type_enums(self) -> tuple[str, ...] | None:
+        """authentication-type-enums."""
+    @property
+    def blocking_exception_reason(self) -> str | None:
+        """blocking-exception-reason. Default: ``hostname``."""
+    @property
+    def blocking_exception_reason_enums(self) -> tuple[str, ...] | None:
+        """blocking-exception-reason-enums."""
+    @property
+    def captcha_result(self) -> str | None:
+        """captcha-result. Default: ``captcha-expired``."""
+    @property
+    def captcha_result_enums(self) -> tuple[str, ...] | None:
+        """captcha-result-enums."""
+    @property
+    def challenge_failure_reason(self) -> str | None:
+        """challenge-failure-reason. Default: ``none``."""
+    @property
+    def challenge_failure_reason_enums(self) -> tuple[str, ...] | None:
+        """challenge-failure-reason-enums."""
+    @property
+    def client_ip(self) -> str | None:
+        """client-ip."""
+    @property
+    def client_ip_intelligence(self) -> tuple[str, ...] | None:
+        """client-ip-intelligence."""
+    @property
+    def client_port(self) -> int | None:
+        """client-port. Default: ``0``."""
+    @property
+    def client_type(self) -> str | None:
+        """client-type. Default: ``bot``."""
+    @property
+    def client_type_enums(self) -> tuple[str, ...] | None:
+        """client-type-enums."""
+    @property
+    def comment(self) -> str | None:
+        """comment."""
+    @property
+    def comment_base64_encoded(self) -> bool | None:
+        """comment-base64-encoded. Default: ``false``."""
+    @property
+    def device_id(self) -> str | None:
+        """device-id."""
+    @property
+    def direction(self) -> str | None:
+        """direction. Default: ``serverToClient``."""
+    @property
+    def direction_enums(self) -> tuple[str, ...] | None:
+        """direction-enums."""
+    @property
+    def enforced_by(self) -> str | None:
+        """enforced-by. Default: ``application-security-policy``."""
+    @property
+    def enforced_by_enums(self) -> tuple[str, ...] | None:
+        """enforced-by-enums."""
+    @property
+    def enforcement_action(self) -> str | None:
+        """enforcement-action. Default: ``none``."""
+    @property
+    def enforcement_action_enums(self) -> tuple[str, ...] | None:
+        """enforcement-action-enums."""
+    @property
+    def geolocation_country_code(self) -> str | None:
+        """geolocation-country-code."""
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def injected_deception_traps(self) -> tuple[str, ...] | None:
+        """injected-deception-traps."""
+    @property
+    def is_read(self) -> bool | None:
+        """is-read. Default: ``false``."""
+    @property
+    def is_visible(self) -> bool | None:
+        """is-visible. Default: ``true``."""
+    @property
+    def is_visible_enums(self) -> tuple[str, ...] | None:
+        """is-visible-enums."""
+    @property
+    def login_result(self) -> str | None:
+        """login-result. Default: ``failed``."""
+    @property
+    def login_result_enums(self) -> tuple[str, ...] | None:
+        """login-result-enums."""
+    @property
+    def matched_logging_profile(self) -> bool | None:
+        """matched-logging-profile. Default: ``true``."""
+    @property
+    def matched_microservice(self) -> str | None:
+        """matched-microservice."""
+    @property
+    def max_request_cookie_length(self) -> int | None:
+        """max-request-cookie-length. Default: ``0``."""
+    @property
+    def max_request_header_length(self) -> int | None:
+        """max-request-header-length. Default: ``0``."""
+    @property
+    def method(self) -> str | None:
+        """method. Default: ``GET``."""
+    @property
+    def method_enums(self) -> tuple[str, ...] | None:
+        """method-enums."""
+    @property
+    def microservice_host_name(self) -> str | None:
+        """microservice-host-name."""
+    @property
+    def microservice_url(self) -> str | None:
+        """microservice-url."""
+    @property
+    def mobile_app_name(self) -> str | None:
+        """mobile-app-name."""
+    @property
+    def mobile_app_version(self) -> str | None:
+        """mobile-app-version."""
+    @property
+    def operation_id(self) -> str | None:
+        """operation-id."""
+    @property
+    def protocol_info(self) -> str | None:
+        """protocol-info."""
+    @property
+    def request_content_type(self) -> str | None:
+        """request-content-type."""
+    @property
+    def request_datetime(self) -> str | None:
+        """request-datetime."""
+    @property
+    def request_status(self) -> str | None:
+        """request-status. Default: ``legal``."""
+    @property
+    def request_status_enums(self) -> tuple[str, ...] | None:
+        """request-status-enums."""
+    @property
+    def response_code(self) -> int | None:
+        """response-code. Default: ``0``."""
+    @property
+    def response_content_type(self) -> str | None:
+        """response-content-type."""
+    @property
+    def response_datetime(self) -> str | None:
+        """response-datetime."""
+    @property
+    def schema(self) -> str | None:
+        """schema. Default: ``http``."""
+    @property
+    def schema_enums(self) -> tuple[str, ...] | None:
+        """schema-enums."""
+    @property
+    def server_ip(self) -> str | None:
+        """server-ip."""
+    @property
+    def server_port(self) -> int | None:
+        """server-port. Default: ``0``."""
+    @property
+    def session_awareness_data(self) -> tuple[str, ...] | None:
+        """session-awareness-data."""
+    @property
+    def session_id(self) -> str | None:
+        """session-id."""
+    @property
+    def signatures_cves(self) -> tuple[str, ...] | None:
+        """signatures-cves."""
+    @property
+    def slot(self) -> int | None:
+        """slot. Default: ``0``."""
+    @property
+    def suggestion_references(self) -> tuple[str, ...] | None:
+        """suggestion-references."""
+    @property
+    def tag_references(self) -> tuple[str, ...] | None:
+        """tag-references."""
+    @property
+    def url(self) -> str | None:
+        """url."""
+    @property
+    def username(self) -> str | None:
+        """username."""
+    @property
+    def violations(self) -> tuple[str, ...] | None:
+        """violations."""
+    @property
+    def virtual_server_name(self) -> str | None:
+        """virtual-server-name."""
+    @property
+    def web_socket_message_type(self) -> str | None:
+        """web-socket-message-type. Default: ``continuation``."""
+    @property
+    def web_socket_message_type_enums(self) -> tuple[str, ...] | None:
+        """web-socket-message-type-enums."""
 
 class FileContentDetectionFormats(Object):
     """asm/file-content-detection-formats.
@@ -168,22 +836,57 @@ class HttpMethods(Object):
 
     @property
     def default_act_as(self) -> str | None:
-        """default-act-as."""
+        """default-act-as. Default: ``GET``."""
+    @property
+    def default_act_as_enums(self) -> tuple[str, ...] | None:
+        """default-act-as-enums."""
     @property
     def id(self) -> str | None:
         """id."""
     @property
     def is_user_defined(self) -> bool | None:
-        """is-user-defined."""
+        """is-user-defined. Default: ``false``."""
+    @property
+    def is_user_defined_enums(self) -> tuple[str, ...] | None:
+        """is-user-defined-enums."""
     @property
     def method_name(self) -> str | None:
         """method-name."""
 
+class HttpclassAsmLinks(ObjectLinks):
+    """The state of each link of a ``asm/httpclass-asm``."""
+
+    @property
+    def active_policy_name(self) -> Link[Policy]:
+        """active-policy-name."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def predefined_policy(self) -> Link[PredefinedPolicy]:
+        """predefined-policy."""
+
 class HttpclassAsm(Object):
     """asm/httpclass-asm.
 
-    Kind ``asm/httpclass-asm``. Access: refer.
+    Kind ``asm/httpclass-asm``. Access: read.
     """
+
+    @property
+    def links(self) -> HttpclassAsmLinks:
+        """Each link of the object with its state."""
+    @property
+    def active_policy_name(self) -> Policy | None:
+        """active-policy-name."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def language(self) -> str | None:
+        """language."""
+    @property
+    def predefined_policy(self) -> PredefinedPolicy | None:
+        """predefined-policy."""
 
 class IncidentTypes(Object):
     """asm/incident-types.
@@ -201,14 +904,52 @@ class IncidentTypes(Object):
 class MonitorsBruteForceLoginPages(Object):
     """asm/monitors/brute-force-login-pages.
 
-    Kind ``asm/monitors/brute-force-login-pages``. Access: refer.
+    Kind ``asm/monitors/brute-force-login-pages``. Access: read.
     """
+
+    @property
+    def failed_logins_count(self) -> int | None:
+        """failed-logins-count. Default: ``0``."""
+    @property
+    def failed_logins_threshold(self) -> int | None:
+        """failed-logins-threshold. Default: ``0``."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def login_page_protocol(self) -> str | None:
+        """login-page-protocol. Default: ``http``."""
+    @property
+    def login_page_protocol_enums(self) -> tuple[str, ...] | None:
+        """login-page-protocol-enums."""
+    @property
+    def login_page_url(self) -> str | None:
+        """login-page-url."""
+    @property
+    def login_stress(self) -> int | None:
+        """login-stress. Default: ``0``."""
+    @property
+    def virtual_server_name(self) -> str | None:
+        """virtual-server-name."""
 
 class MonitorsPolicyBuilderCentralConfigurationAddresses(Object):
     """asm/monitors/policy-builder/central-configuration-addresses.
 
-    Kind ``asm/monitors/policy-builder/central-configuration-addresses``. Access: refer.
+    Kind ``asm/monitors/policy-builder/central-configuration-addresses``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def ip_address(self) -> str | None:
+        """ip-address."""
+    @property
+    def is_connected(self) -> bool | None:
+        """is-connected. Default: ``false``."""
+    @property
+    def port(self) -> int | None:
+        """port. Default: ``0``."""
 
 class OwaspPolicyScore(Object):
     """asm/owasp/policy-score.
@@ -220,17 +961,20 @@ class OwaspPolicyScore(Object):
     def error_message(self) -> str | None:
         """error-message."""
     @property
+    def expiration_micros(self) -> int | None:
+        """expiration-micros. Default: ``9223372036854775807``."""
+    @property
     def last_update_micros(self) -> int | None:
-        """last-update-micros."""
+        """last-update-micros. Default: ``9223372036854775807``."""
     @property
     def policy_id(self) -> str | None:
         """policy-id."""
     @property
     def policy_score(self) -> int | None:
-        """policy-score."""
+        """policy-score. Default: ``2147483647``."""
     @property
     def signature_staging_enabled(self) -> bool | None:
-        """signature-staging-enabled."""
+        """signature-staging-enabled. Default: ``false``."""
 
 class OwaspPolicySetting(Object):
     """asm/owasp/policy-setting.
@@ -239,8 +983,17 @@ class OwaspPolicySetting(Object):
     """
 
     @property
+    def enforced_properties(self) -> tuple[str, ...] | None:
+        """enforced-properties."""
+    @property
+    def expiration_micros(self) -> int | None:
+        """expiration-micros. Default: ``9223372036854775807``."""
+    @property
+    def ignored_properties(self) -> tuple[str, ...] | None:
+        """ignored-properties."""
+    @property
     def last_update_micros(self) -> int | None:
-        """last-update-micros."""
+        """last-update-micros. Default: ``9223372036854775807``."""
     @property
     def policy_id(self) -> str | None:
         """policy-id."""
@@ -248,44 +1001,171 @@ class OwaspPolicySetting(Object):
 class PoliciesActionItem(Object):
     """asm/policies/action-items.
 
-    Kind ``asm/policies/action-items``. Access: refer.
+    Kind ``asm/policies/action-items``. Access: read.
     """
+
+    @property
+    def created_date_time(self) -> str | None:
+        """created-date-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def message(self) -> str | None:
+        """message."""
+    @property
+    def severity(self) -> str | None:
+        """severity."""
+    @property
+    def type(self) -> str | None:
+        """type."""
 
 class PoliciesAuditLog(Object):
     """asm/policies/audit-logs.
 
-    Kind ``asm/policies/audit-logs``. Access: refer.
+    Kind ``asm/policies/audit-logs``. Access: read.
     """
+
+    @property
+    def component(self) -> str | None:
+        """component."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def device_name(self) -> str | None:
+        """device-name."""
+    @property
+    def entity_id(self) -> str | None:
+        """entity-id."""
+    @property
+    def entity_kind(self) -> str | None:
+        """entity-kind."""
+    @property
+    def entity_name(self) -> str | None:
+        """entity-name."""
+    @property
+    def entity_type_display_name(self) -> str | None:
+        """entity-type-display-name."""
+    @property
+    def event_type(self) -> str | None:
+        """event-type."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def username(self) -> str | None:
+        """username."""
+    @property
+    def version_event(self) -> bool | None:
+        """version-event."""
 
 class PoliciesBlockingSettingsEvasion(Object):
     """asm/policies/blocking-settings/evasions.
 
-    Kind ``asm/policies/blocking-settings/evasions``. Access: refer.
+    Kind ``asm/policies/blocking-settings/evasions``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def learn(self) -> bool | None:
+        """learn."""
+    @property
+    def max_decoding_passes(self) -> int | None:
+        """max-decoding-passes."""
 
 class PoliciesBlockingSettingsHttpProtocol(Object):
     """asm/policies/blocking-settings/http-protocols.
 
-    Kind ``asm/policies/blocking-settings/http-protocols``. Access: refer.
+    Kind ``asm/policies/blocking-settings/http-protocols``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def learn(self) -> bool | None:
+        """learn."""
+    @property
+    def max_cookies(self) -> int | None:
+        """max-cookies."""
+    @property
+    def max_headers(self) -> int | None:
+        """max-headers."""
+    @property
+    def max_params(self) -> int | None:
+        """max-params."""
 
 class PoliciesBlockingSettingsViolation(Object):
     """asm/policies/blocking-settings/violations.
 
-    Kind ``asm/policies/blocking-settings/violations``. Access: refer.
+    Kind ``asm/policies/blocking-settings/violations``. Access: read.
     """
+
+    @property
+    def alarm(self) -> bool | None:
+        """alarm."""
+    @property
+    def block(self) -> bool | None:
+        """block."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def learn(self) -> bool | None:
+        """learn."""
 
 class PoliciesBlockingSettingsWebServicesSecurity(Object):
     """asm/policies/blocking-settings/web-services-securities.
 
-    Kind ``asm/policies/blocking-settings/web-services-securities``. Access: refer.
+    Kind ``asm/policies/blocking-settings/web-services-securities``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def learn(self) -> bool | None:
+        """learn."""
 
 class PoliciesCharacterSet(Object):
     """asm/policies/character-sets.
 
-    Kind ``asm/policies/character-sets``. Access: refer.
+    Kind ``asm/policies/character-sets``. Access: read.
     """
+
+    @property
+    def character_set(self) -> tuple[str, ...] | None:
+        """character-set."""
+    @property
+    def character_set_type(self) -> str | None:
+        """character-set-type."""
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class PoliciesContentProfile(Object):
     """asm/policies/content-profiles.
@@ -302,44 +1182,213 @@ class PoliciesDisabledActionItem(Object):
 class PoliciesExtraction(Object):
     """asm/policies/extractions.
 
-    Kind ``asm/policies/extractions``. Access: refer.
+    Kind ``asm/policies/extractions``. Access: read.
     """
+
+    @property
+    def extract_from_all_items(self) -> bool | None:
+        """extract-from-all-items."""
+    @property
+    def extract_level(self) -> str | None:
+        """extract-level."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def search_entire_form(self) -> bool | None:
+        """search-entire-form."""
+    @property
+    def search_in_links(self) -> bool | None:
+        """search-in-links."""
+    @property
+    def search_in_response_body(self) -> bool | None:
+        """search-in-response-body."""
+    @property
+    def search_in_xml(self) -> bool | None:
+        """search-in-xml."""
+    @property
+    def search_within_form(self) -> bool | None:
+        """search-within-form."""
 
 class PoliciesGraphqlProfile(Object):
     """asm/policies/graphql-profiles.
 
-    Kind ``asm/policies/graphql-profiles``. Access: refer.
+    Kind ``asm/policies/graphql-profiles``. Access: read.
     """
+
+    @property
+    def attack_signatures_check(self) -> bool | None:
+        """attack-signatures-check."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def has_idl_files(self) -> bool | None:
+        """has-idl-files."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def idl_files(self) -> tuple[str, ...] | None:
+        """idl-files."""
+    @property
+    def is_default(self) -> bool | None:
+        """is-default."""
+    @property
+    def is_referenced(self) -> bool | None:
+        """is-referenced."""
+    @property
+    def metachar_element_check(self) -> bool | None:
+        """metachar-element-check."""
+    @property
+    def metachar_overrides(self) -> tuple[str, ...] | None:
+        """metachar-overrides."""
+    @property
+    def sensitive_data(self) -> tuple[str, ...] | None:
+        """sensitive-data."""
+    @property
+    def signature_overrides(self) -> tuple[str, ...] | None:
+        """signature-overrides."""
 
 class PoliciesGwtProfile(Object):
     """asm/policies/gwt-profiles.
 
-    Kind ``asm/policies/gwt-profiles``. Access: refer.
+    Kind ``asm/policies/gwt-profiles``. Access: read.
     """
+
+    @property
+    def attack_signatures_check(self) -> bool | None:
+        """attack-signatures-check."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_default(self) -> bool | None:
+        """is-default."""
+    @property
+    def is_referenced(self) -> bool | None:
+        """is-referenced."""
+    @property
+    def metachar_element_check(self) -> bool | None:
+        """metachar-element-check."""
+    @property
+    def metachar_overrides(self) -> tuple[str, ...] | None:
+        """metachar-overrides."""
+    @property
+    def signature_overrides(self) -> tuple[str, ...] | None:
+        """signature-overrides."""
 
 class PoliciesHistoryRevision(Object):
     """asm/policies/history-revisions.
 
-    Kind ``asm/policies/history-revisions``. Access: refer.
+    Kind ``asm/policies/history-revisions``. Access: read.
     """
+
+    @property
+    def activated_at_datetime(self) -> str | None:
+        """activated-at-datetime."""
+    @property
+    def active_until_datetime(self) -> str | None:
+        """active-until-datetime."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_available_to_be_restored(self) -> bool | None:
+        """is-available-to-be-restored."""
+    @property
+    def revision(self) -> int | None:
+        """revision."""
+    @property
+    def source_host_name(self) -> str | None:
+        """source-host-name."""
+    @property
+    def source_policy_name(self) -> str | None:
+        """source-policy-name."""
+    @property
+    def username(self) -> str | None:
+        """username."""
+    @property
+    def validation_errors(self) -> str | None:
+        """validation-errors."""
+    @property
+    def version_datetime(self) -> str | None:
+        """version-datetime."""
 
 class PoliciesIdlFile(Object):
     """asm/policies/idl-files.
 
-    Kind ``asm/policies/idl-files``. Access: refer.
+    Kind ``asm/policies/idl-files``. Access: read.
     """
+
+    @property
+    def contents(self) -> str | None:
+        """contents."""
+    @property
+    def file_name(self) -> str | None:
+        """file-name."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_inherited(self) -> bool | None:
+        """is-inherited."""
+    @property
+    def is_referenced(self) -> bool | None:
+        """is-referenced."""
 
 class PoliciesJsonProfile(Object):
     """asm/policies/json-profiles.
 
-    Kind ``asm/policies/json-profiles``. Access: refer.
+    Kind ``asm/policies/json-profiles``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def handle_json_values_as_parameters(self) -> bool | None:
+        """handle-json-values-as-parameters."""
+    @property
+    def has_validation_files(self) -> bool | None:
+        """has-validation-files."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_default(self) -> bool | None:
+        """is-default."""
+    @property
+    def is_referenced(self) -> bool | None:
+        """is-referenced."""
+    @property
+    def validation_files(self) -> tuple[str, ...] | None:
+        """validation-files."""
 
 class PoliciesJsonValidationFile(Object):
     """asm/policies/json-validation-files.
 
-    Kind ``asm/policies/json-validation-files``. Access: refer.
+    Kind ``asm/policies/json-validation-files``. Access: read.
     """
+
+    @property
+    def contents(self) -> str | None:
+        """contents."""
+    @property
+    def file_name(self) -> str | None:
+        """file-name."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_inherited(self) -> bool | None:
+        """is-inherited."""
+    @property
+    def is_referenced(self) -> bool | None:
+        """is-referenced."""
 
 class PoliciesOpenApiFile(Object):
     """asm/policies/open-api-files.
@@ -350,14 +1399,40 @@ class PoliciesOpenApiFile(Object):
 class PoliciesPlainTextProfile(Object):
     """asm/policies/plain-text-profiles.
 
-    Kind ``asm/policies/plain-text-profiles``. Access: refer.
+    Kind ``asm/policies/plain-text-profiles``. Access: read.
     """
+
+    @property
+    def attack_signatures_check(self) -> bool | None:
+        """attack-signatures-check."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_default(self) -> bool | None:
+        """is-default."""
+    @property
+    def is_referenced(self) -> bool | None:
+        """is-referenced."""
+    @property
+    def metachar_element_check(self) -> bool | None:
+        """metachar-element-check."""
+    @property
+    def signature_overrides(self) -> tuple[str, ...] | None:
+        """signature-overrides."""
 
 class PoliciesSensitiveParameter(Object):
     """asm/policies/sensitive-parameters.
 
-    Kind ``asm/policies/sensitive-parameters``. Access: refer.
+    Kind ``asm/policies/sensitive-parameters``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
 
 class PoliciesSessionTrackingStatus(Object):
     """asm/policies/session-tracking-statuses.
@@ -374,8 +1449,30 @@ class PoliciesSignatureRequirement(Object):
 class PoliciesSignature(Object):
     """asm/policies/signatures.
 
-    Kind ``asm/policies/signatures``. Access: refer.
+    Kind ``asm/policies/signatures``. Access: read.
     """
+
+    @property
+    def alarm(self) -> bool | None:
+        """alarm."""
+    @property
+    def block(self) -> bool | None:
+        """block."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_prior_rule_enforced(self) -> bool | None:
+        """is-prior-rule-enforced."""
+    @property
+    def learn(self) -> bool | None:
+        """learn."""
+    @property
+    def perform_staging(self) -> bool | None:
+        """perform-staging."""
 
 class PoliciesSuggestion(Object):
     """asm/policies/suggestions.
@@ -410,8 +1507,24 @@ class PoliciesVulnerabilityAssessmentScannerSyncStatus(Object):
 class PoliciesXmlValidationFile(Object):
     """asm/policies/xml-validation-files.
 
-    Kind ``asm/policies/xml-validation-files``. Access: refer.
+    Kind ``asm/policies/xml-validation-files``. Access: read.
     """
+
+    @property
+    def contents(self) -> str | None:
+        """contents."""
+    @property
+    def file_name(self) -> str | None:
+        """file-name."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_inherited(self) -> bool | None:
+        """is-inherited."""
+    @property
+    def is_referenced(self) -> bool | None:
+        """is-referenced."""
 
 class PolicyEnforcementMode(Word):
     """The words of ``Policy.enforcement_mode``."""
@@ -1283,14 +2396,38 @@ class PolicyBuildingDisallowedFiletypes(Object):
 class PolicyDiffs(Object):
     """asm/policy-diffs.
 
-    Kind ``asm/policy-diffs``. Access: refer.
+    Kind ``asm/policy-diffs``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
 
 class PolicyGroups(Object):
     """asm/policy-groups.
 
-    Kind ``asm/policy-groups``. Access: refer.
+    Kind ``asm/policy-groups``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def policy_references(self) -> tuple[str, ...] | None:
+        """policy-references."""
+
+class PolicyTemplatesTemplateType(Word):
+    """The words of ``PolicyTemplates.template_type``."""
+
+    APPLICATION_READY = "application-ready"
+    GENERIC = "generic"
+    USER_DEFINED = "user-defined"
 
 class PolicyTemplates(Object):
     """asm/policy-templates.
@@ -1306,13 +2443,22 @@ class PolicyTemplates(Object):
         """id."""
     @property
     def is_deprecated(self) -> bool | None:
-        """is-deprecated."""
+        """is-deprecated. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
     @property
     def policy_type(self) -> str | None:
-        """policy-type."""
+        """policy-type. Default: ``security``."""
     @property
-    def template_type(self) -> str | None:
-        """template-type."""
+    def policy_type_enums(self) -> tuple[str, ...] | None:
+        """policy-type-enums."""
+    @property
+    def template_type(self) -> PolicyTemplatesTemplateType | None:
+        """template-type. Default: ``user-defined``."""
+    @property
+    def template_type_enums(self) -> tuple[str, ...] | None:
+        """template-type-enums."""
     @property
     def title(self) -> str | None:
         """title."""
@@ -4559,6 +5705,9 @@ class Refinements(Object):
     def id(self) -> str | None:
         """id."""
     @property
+    def risk(self) -> str | None:
+        """risk."""
+    @property
     def title(self) -> str | None:
         """title."""
 
@@ -4581,8 +5730,48 @@ class ResponseCodes(Object):
 class SavedFilters(Object):
     """asm/saved-filters.
 
-    Kind ``asm/saved-filters``. Access: refer.
+    Kind ``asm/saved-filters``. Access: read.
     """
+
+    @property
+    def filter(self) -> str | None:
+        """filter."""
+    @property
+    def filter_kind(self) -> str | None:
+        """filter-kind."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def order_by(self) -> str | None:
+        """order-by."""
+
+class SectionsSectionType(Word):
+    """The words of ``Sections.section_type``."""
+
+    ANTIVIRUS = "antivirus"
+    ATTACK_SIGNATURES = "attack-signatures"
+    CONTENT_PROFILES = "content-profiles"
+    COOKIES = "cookies"
+    CSRF_PROTECTION = "csrf-protection"
+    DATA_GUARD = "data-guard"
+    DATABASE_PROTECTION = "database-protection"
+    EVASION_TECHNIQUES = "evasion-techniques"
+    FILETYPES = "filetypes"
+    GENERAL_SETTINGS = "general-settings"
+    HEADERS = "headers"
+    HTTP_PROTOCOL_COMPLIANCE = "http-protocol-compliance"
+    IP_ADDRESSES = "ip-addresses"
+    PARAMETERS = "parameters"
+    POLICY_BUILDING = "policy-building"
+    REDIRECTION_PROTECTION = "redirection-protection"
+    SERVER_TECHNOLOGIES = "server-technologies"
+    SESSIONS_AND_LOGINS = "sessions-and-logins"
+    THREAT_CAMPAIGNS = "threat-campaigns"
+    URLS = "urls"
+    VIOLATIONS = "violations"
+    VULNERABILITY_ASSESSMENT = "vulnerability-assessment"
+    WEBSOCKET_PROTOCOL = "websocket-protocol"
 
 class Sections(Object):
     """asm/sections.
@@ -4604,10 +5793,13 @@ class Sections(Object):
         """inheritance-exceptions."""
     @property
     def is_inheritable(self) -> bool | None:
-        """is-inheritable."""
+        """is-inheritable. Default: ``false``."""
     @property
-    def section_type(self) -> str | None:
-        """section-type."""
+    def section_type(self) -> SectionsSectionType | None:
+        """section-type. Default: ``server-technologies``."""
+    @property
+    def section_type_enums(self) -> tuple[str, ...] | None:
+        """section-type-enums."""
 
 class ServerTechnologies(Object):
     """asm/server-technologies.
@@ -4620,13 +5812,13 @@ class ServerTechnologies(Object):
         """description."""
     @property
     def has_deception_responses(self) -> bool | None:
-        """has-deception-responses."""
+        """has-deception-responses. Default: ``false``."""
     @property
     def id(self) -> str | None:
         """id."""
     @property
     def is_learnable(self) -> bool | None:
-        """is-learnable."""
+        """is-learnable. Default: ``false``."""
     @property
     def logo_file_name(self) -> str | None:
         """logo-file-name."""
@@ -4794,58 +5986,73 @@ class SignatureStatuses(Object):
 
     @property
     def bot_sigs_added(self) -> int | None:
-        """bot-sigs-added."""
+        """bot-sigs-added. Default: ``0``."""
     @property
     def bot_sigs_deleted(self) -> int | None:
-        """bot-sigs-deleted."""
+        """bot-sigs-deleted. Default: ``0``."""
     @property
     def bot_sigs_updated(self) -> int | None:
-        """bot-sigs-updated."""
+        """bot-sigs-updated. Default: ``0``."""
     @property
     def id(self) -> str | None:
         """id."""
     @property
     def is_user_defined(self) -> bool | None:
-        """is-user-defined."""
+        """is-user-defined. Default: ``false``."""
     @property
     def load_time(self) -> str | None:
         """load-time."""
+    @property
+    def modified_signatures(self) -> tuple[str, ...] | None:
+        """modified-signatures."""
     @property
     def readme(self) -> str | None:
         """readme."""
     @property
     def server_technologies_added(self) -> int | None:
-        """server-technologies-added."""
+        """server-technologies-added. Default: ``0``."""
     @property
     def server_technologies_deleted(self) -> int | None:
-        """server-technologies-deleted."""
+        """server-technologies-deleted. Default: ``0``."""
     @property
     def server_technologies_updated(self) -> int | None:
-        """server-technologies-updated."""
+        """server-technologies-updated. Default: ``0``."""
     @property
     def sigs_added(self) -> int | None:
-        """sigs-added."""
+        """sigs-added. Default: ``0``."""
     @property
     def sigs_deleted(self) -> int | None:
-        """sigs-deleted."""
+        """sigs-deleted. Default: ``0``."""
     @property
     def sigs_total(self) -> int | None:
-        """sigs-total."""
+        """sigs-total. Default: ``0``."""
     @property
     def sigs_updated(self) -> int | None:
-        """sigs-updated."""
+        """sigs-updated. Default: ``0``."""
     @property
     def sigs_updated_major(self) -> int | None:
-        """sigs-updated-major."""
+        """sigs-updated-major. Default: ``0``."""
     @property
     def sigs_updated_minor(self) -> int | None:
-        """sigs-updated-minor."""
+        """sigs-updated-minor. Default: ``0``."""
     @property
     def tag(self) -> str | None:
         """tag."""
     @property
+    def tag_policy(self) -> str | None:
+        """tag-policy."""
+    @property
     def timestamp(self) -> str | None:
         """timestamp."""
+    @property
+    def update_mode(self) -> str | None:
+        """update-mode. Default: ``Scheduled``."""
+    @property
+    def update_mode_enums(self) -> tuple[str, ...] | None:
+        """update-mode-enums."""
+    @property
+    def updated_by(self) -> str | None:
+        """updated-by."""
 
 class SignatureSystemGroups(Object):
     """asm/signature-system-groups.
@@ -4858,7 +6065,7 @@ class SignatureSystemGroups(Object):
         """display-name."""
     @property
     def display_order(self) -> int | None:
-        """display-order."""
+        """display-order. Default: ``0``."""
     @property
     def id(self) -> str | None:
         """id."""
@@ -4996,7 +6203,7 @@ class SubViolationsEvasions(Object):
 
     @property
     def allow_microservice_override(self) -> bool | None:
-        """allow-microservice-override."""
+        """allow-microservice-override. Default: ``true``."""
     @property
     def description(self) -> str | None:
         """description."""
@@ -5021,7 +6228,7 @@ class SubViolationsHttpProtocols(Object):
 
     @property
     def allow_microservice_override(self) -> bool | None:
-        """allow-microservice-override."""
+        """allow-microservice-override. Default: ``true``."""
     @property
     def description(self) -> str | None:
         """description."""
@@ -5063,14 +6270,57 @@ class SubViolationsWebServicesSecurities(Object):
 class Tags(Object):
     """asm/tags.
 
-    Kind ``asm/tags``. Access: refer.
+    Kind ``asm/tags``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+
+class TasksApiProtectionProfileConfigStatus(Word):
+    """The words of ``TasksApiProtectionProfileConfig.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksApiProtectionProfileConfig(Object):
     """asm/tasks/api-protection-profile-config.
 
-    Kind ``asm/tasks/api-protection-profile-config``. Access: refer.
+    Kind ``asm/tasks/api-protection-profile-config``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def policy_name(self) -> str | None:
+        """policy-name."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksApiProtectionProfileConfigStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksApplyPolicyStatus(Word):
+    """The words of ``TasksApplyPolicy.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksApplyPolicy(Object):
     """asm/tasks/apply-policy.
@@ -5091,37 +6341,67 @@ class TasksApplyPolicy(Object):
     def start_time(self) -> str | None:
         """start-time."""
     @property
-    def status(self) -> str | None:
-        """status."""
+    def status(self) -> TasksApplyPolicyStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksApplyServerTechnologiesStatus(Word):
+    """The words of ``TasksApplyServerTechnologies.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksApplyServerTechnologies(Object):
     """asm/tasks/apply-server-technologies.
 
-    Kind ``asm/tasks/apply-server-technologies``. Access: refer.
+    Kind ``asm/tasks/apply-server-technologies``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def get_messages_only(self) -> bool | None:
+        """get-messages-only. Default: ``false``."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def include_implied_server_technologies(self) -> bool | None:
+        """include-implied-server-technologies. Default: ``true``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def server_technology_references(self) -> tuple[str, ...] | None:
+        """server-technology-references."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksApplyServerTechnologiesStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksAssociateIdlFilesToGraphqlProfileStatus(Word):
+    """The words of ``TasksAssociateIdlFilesToGraphqlProfile.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksAssociateIdlFilesToGraphqlProfile(Object):
     """asm/tasks/associate-idl-files-to-graphql-profile.
 
-    Kind ``asm/tasks/associate-idl-files-to-graphql-profile``. Access: refer.
-    """
-
-class TasksAssociateJsonValidationFilesToJsonProfile(Object):
-    """asm/tasks/associate-json-validation-files-to-json-profile.
-
-    Kind ``asm/tasks/associate-json-validation-files-to-json-profile``. Access: refer.
-    """
-
-class TasksAssociateXmlValidationFilesToXmlProfile(Object):
-    """asm/tasks/associate-xml-validation-files-to-xml-profile.
-
-    Kind ``asm/tasks/associate-xml-validation-files-to-xml-profile``. Access: refer.
-    """
-
-class TasksBulk(Object):
-    """asm/tasks/bulk.
-
-    Kind ``asm/tasks/bulk``. Access: read.
+    Kind ``asm/tasks/associate-idl-files-to-graphql-profile``. Access: read.
     """
 
     @property
@@ -5134,173 +6414,1417 @@ class TasksBulk(Object):
     def id(self) -> str | None:
         """id."""
     @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
     def start_time(self) -> str | None:
         """start-time."""
     @property
-    def status(self) -> str | None:
-        """status."""
+    def status(self) -> TasksAssociateIdlFilesToGraphqlProfileStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksAssociateJsonValidationFilesToJsonProfileStatus(Word):
+    """The words of ``TasksAssociateJsonValidationFilesToJsonProfile.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
+
+class TasksAssociateJsonValidationFilesToJsonProfile(Object):
+    """asm/tasks/associate-json-validation-files-to-json-profile.
+
+    Kind ``asm/tasks/associate-json-validation-files-to-json-profile``. Access: read.
+    """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def follow_schema_links(self) -> bool | None:
+        """follow-schema-links. Default: ``true``."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def json_validation_files(self) -> tuple[str, ...] | None:
+        """json-validation-files."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksAssociateJsonValidationFilesToJsonProfileStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksAssociateXmlValidationFilesToXmlProfileStatus(Word):
+    """The words of ``TasksAssociateXmlValidationFilesToXmlProfile.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
+
+class TasksAssociateXmlValidationFilesToXmlProfile(Object):
+    """asm/tasks/associate-xml-validation-files-to-xml-profile.
+
+    Kind ``asm/tasks/associate-xml-validation-files-to-xml-profile``. Access: read.
+    """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def follow_schema_links(self) -> bool | None:
+        """follow-schema-links. Default: ``true``."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksAssociateXmlValidationFilesToXmlProfileStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+    @property
+    def xml_validation_files(self) -> tuple[str, ...] | None:
+        """xml-validation-files."""
+
+class TasksBulkStatus(Word):
+    """The words of ``TasksBulk.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
+
+class TasksBulk(Object):
+    """asm/tasks/bulk.
+
+    Kind ``asm/tasks/bulk``. Access: read.
+    """
+
+    @property
+    def asm_bulk_deploy_file(self) -> str | None:
+        """asm-bulk-deploy-file."""
+    @property
+    def bulk_deploy_file(self) -> str | None:
+        """bulk-deploy-file."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def errors(self) -> tuple[str, ...] | None:
+        """errors."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksBulkStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
     @property
     def timeout_seconds(self) -> int | None:
-        """timeout-seconds."""
+        """timeout-seconds. Default: ``0``."""
     @property
     def transaction(self) -> bool | None:
-        """transaction."""
+        """transaction. Default: ``true``."""
+
+class TasksCheckSignaturesStatus(Word):
+    """The words of ``TasksCheckSignatures.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksCheckSignatures(Object):
     """asm/tasks/check-signatures.
 
-    Kind ``asm/tasks/check-signatures``. Access: refer.
+    Kind ``asm/tasks/check-signatures``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksCheckSignaturesStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksCheckThreatCampaignsStatus(Word):
+    """The words of ``TasksCheckThreatCampaigns.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksCheckThreatCampaigns(Object):
     """asm/tasks/check-threat-campaigns.
 
-    Kind ``asm/tasks/check-threat-campaigns``. Access: refer.
+    Kind ``asm/tasks/check-threat-campaigns``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksCheckThreatCampaignsStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksExportDataProtectionStatus(Word):
+    """The words of ``TasksExportDataProtection.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksExportDataProtection(Object):
     """asm/tasks/export-data-protection.
 
-    Kind ``asm/tasks/export-data-protection``. Access: refer.
+    Kind ``asm/tasks/export-data-protection``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def inline(self) -> bool | None:
+        """inline. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksExportDataProtectionStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksExportPolicyStatus(Word):
+    """The words of ``TasksExportPolicy.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksExportPolicy(Object):
     """asm/tasks/export-policy.
 
-    Kind ``asm/tasks/export-policy``. Access: refer.
+    Kind ``asm/tasks/export-policy``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def export_suggestions(self) -> bool | None:
+        """export-suggestions. Default: ``false``."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def format(self) -> str | None:
+        """format. Default: ``xml``."""
+    @property
+    def format_enums(self) -> tuple[str, ...] | None:
+        """format-enums."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def include_vulnerability_assessment_configuration_and_data(self) -> bool | None:
+        """include-vulnerability-assessment-configuration-and-data. Default: ``true``."""
+    @property
+    def inline(self) -> bool | None:
+        """inline. Default: ``false``."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def minimal(self) -> bool | None:
+        """minimal. Default: ``false``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksExportPolicyStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksExportPolicyTemplateStatus(Word):
+    """The words of ``TasksExportPolicyTemplate.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksExportPolicyTemplate(Object):
     """asm/tasks/export-policy-template.
 
-    Kind ``asm/tasks/export-policy-template``. Access: refer.
+    Kind ``asm/tasks/export-policy-template``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def inline(self) -> bool | None:
+        """inline. Default: ``false``."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksExportPolicyTemplateStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksExportRequestsStatus(Word):
+    """The words of ``TasksExportRequests.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksExportRequests(Object):
     """asm/tasks/export-requests.
 
-    Kind ``asm/tasks/export-requests``. Access: refer.
+    Kind ``asm/tasks/export-requests``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def filter(self) -> str | None:
+        """filter."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def inline(self) -> bool | None:
+        """inline. Default: ``false``."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def order_by(self) -> str | None:
+        """order-by."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksExportRequestsStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksExportSignaturesStatus(Word):
+    """The words of ``TasksExportSignatures.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksExportSignatures(Object):
     """asm/tasks/export-signatures.
 
-    Kind ``asm/tasks/export-signatures``. Access: refer.
+    Kind ``asm/tasks/export-signatures``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def format(self) -> str | None:
+        """format. Default: ``xml``."""
+    @property
+    def format_enums(self) -> tuple[str, ...] | None:
+        """format-enums."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def inline(self) -> bool | None:
+        """inline. Default: ``false``."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def signatures_filter(self) -> str | None:
+        """signatures-filter."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksExportSignaturesStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+    @property
+    def tag(self) -> str | None:
+        """tag."""
+
+class TasksExportSuggestionsStatus(Word):
+    """The words of ``TasksExportSuggestions.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksExportSuggestions(Object):
     """asm/tasks/export-suggestions.
 
-    Kind ``asm/tasks/export-suggestions``. Access: refer.
+    Kind ``asm/tasks/export-suggestions``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def filter(self) -> str | None:
+        """filter."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def inline(self) -> bool | None:
+        """inline. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksExportSuggestionsStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksExportToFileStatus(Word):
+    """The words of ``TasksExportToFile.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksExportToFile(Object):
     """asm/tasks/export-to-file.
 
-    Kind ``asm/tasks/export-to-file``. Access: refer.
+    Kind ``asm/tasks/export-to-file``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def filter(self) -> str | None:
+        """filter."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def inline(self) -> bool | None:
+        """inline. Default: ``false``."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def order_by(self) -> str | None:
+        """order-by."""
+    @property
+    def rest_path(self) -> str | None:
+        """rest-path."""
+    @property
+    def rest_path_enums(self) -> tuple[str, ...] | None:
+        """rest-path-enums."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksExportToFileStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksGetVulnerabilityAssessmentSubscriptionsStatus(Word):
+    """The words of ``TasksGetVulnerabilityAssessmentSubscriptions.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksGetVulnerabilityAssessmentSubscriptions(Object):
     """asm/tasks/get-vulnerability-assessment-subscriptions.
 
-    Kind ``asm/tasks/get-vulnerability-assessment-subscriptions``. Access: refer.
+    Kind ``asm/tasks/get-vulnerability-assessment-subscriptions``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksGetVulnerabilityAssessmentSubscriptionsStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksImportCertificateStatus(Word):
+    """The words of ``TasksImportCertificate.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksImportCertificate(Object):
     """asm/tasks/import-certificate.
 
-    Kind ``asm/tasks/import-certificate``. Access: refer.
+    Kind ``asm/tasks/import-certificate``. Access: read.
     """
+
+    @property
+    def certificate_name(self) -> str | None:
+        """certificate-name."""
+    @property
+    def certificate_type(self) -> str | None:
+        """certificate-type. Default: ``client``."""
+    @property
+    def certificate_type_enums(self) -> tuple[str, ...] | None:
+        """certificate-type-enums."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def save_expired_or_untrusted_certificate(self) -> bool | None:
+        """save-expired-or-untrusted-certificate. Default: ``false``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksImportCertificateStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksImportDataProtectionStatus(Word):
+    """The words of ``TasksImportDataProtection.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksImportDataProtection(Object):
     """asm/tasks/import-data-protection.
 
-    Kind ``asm/tasks/import-data-protection``. Access: refer.
+    Kind ``asm/tasks/import-data-protection``. Access: read.
     """
+
+    @property
+    def algorithm_selection(self) -> tuple[str, ...] | None:
+        """algorithm-selection."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def grace_accepting_interval_in_minutes(self) -> int | None:
+        """grace-accepting-interval-in-minutes. Default: ``2880``."""
+    @property
+    def grace_signing_interval_in_minutes(self) -> int | None:
+        """grace-signing-interval-in-minutes. Default: ``30``."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def import_text(self) -> str | None:
+        """import-text."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksImportDataProtectionStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksImportOpenApiStatus(Word):
+    """The words of ``TasksImportOpenApi.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksImportOpenApi(Object):
     """asm/tasks/import-open-api.
 
-    Kind ``asm/tasks/import-open-api``. Access: refer.
+    Kind ``asm/tasks/import-open-api``. Access: read.
     """
+
+    @property
+    def api_content_format(self) -> str | None:
+        """api-content-format. Default: ``json``."""
+    @property
+    def api_content_format_enums(self) -> tuple[str, ...] | None:
+        """api-content-format-enums."""
+    @property
+    def api_type(self) -> str | None:
+        """api-type. Default: ``swagger``."""
+    @property
+    def api_type_enums(self) -> tuple[str, ...] | None:
+        """api-type-enums."""
+    @property
+    def application_language(self) -> str | None:
+        """application-language. Default: ``utf-8``."""
+    @property
+    def application_language_enums(self) -> tuple[str, ...] | None:
+        """application-language-enums."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def policy_description(self) -> str | None:
+        """policy-description."""
+    @property
+    def policy_name(self) -> str | None:
+        """policy-name."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksImportOpenApiStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+    @property
+    def username(self) -> str | None:
+        """username."""
+
+class TasksImportPolicyStatus(Word):
+    """The words of ``TasksImportPolicy.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksImportPolicy(Object):
     """asm/tasks/import-policy.
 
-    Kind ``asm/tasks/import-policy``. Access: refer.
+    Kind ``asm/tasks/import-policy``. Access: read.
     """
+
+    @property
+    def application_language_enums(self) -> tuple[str, ...] | None:
+        """application-language-enums."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def get_policy_attributes_only(self) -> bool | None:
+        """get-policy-attributes-only. Default: ``false``."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def policy_description(self) -> str | None:
+        """policy-description."""
+    @property
+    def policy_type(self) -> str | None:
+        """policy-type. Default: ``parent``."""
+    @property
+    def policy_type_enums(self) -> tuple[str, ...] | None:
+        """policy-type-enums."""
+    @property
+    def retain_inheritance_settings(self) -> bool | None:
+        """retain-inheritance-settings. Default: ``false``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksImportPolicyStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksImportPolicyTemplateStatus(Word):
+    """The words of ``TasksImportPolicyTemplate.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksImportPolicyTemplate(Object):
     """asm/tasks/import-policy-template.
 
-    Kind ``asm/tasks/import-policy-template``. Access: refer.
+    Kind ``asm/tasks/import-policy-template``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksImportPolicyTemplateStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+    @property
+    def title(self) -> str | None:
+        """title."""
+
+class TasksImportVulnerabilitiesStatus(Word):
+    """The words of ``TasksImportVulnerabilities.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksImportVulnerabilities(Object):
     """asm/tasks/import-vulnerabilities.
 
-    Kind ``asm/tasks/import-vulnerabilities``. Access: refer.
+    Kind ``asm/tasks/import-vulnerabilities``. Access: read.
     """
+
+    @property
+    def domain_names(self) -> tuple[str, ...] | None:
+        """domain-names."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def import_all_domain_names(self) -> bool | None:
+        """import-all-domain-names. Default: ``false``."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def only_get_domain_names(self) -> bool | None:
+        """only-get-domain-names. Default: ``false``."""
+    @property
+    def scan_id(self) -> str | None:
+        """scan-id."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksImportVulnerabilitiesStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+    @property
+    def subscription_id(self) -> str | None:
+        """subscription-id."""
+
+class TasksInitiateVulnerabilityAssessmentStatus(Word):
+    """The words of ``TasksInitiateVulnerabilityAssessment.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksInitiateVulnerabilityAssessment(Object):
     """asm/tasks/initiate-vulnerability-assessment.
 
-    Kind ``asm/tasks/initiate-vulnerability-assessment``. Access: refer.
+    Kind ``asm/tasks/initiate-vulnerability-assessment``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksInitiateVulnerabilityAssessmentStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+    @property
+    def subscription_id(self) -> str | None:
+        """subscription-id."""
+
+class TasksPolicyDiffStatus(Word):
+    """The words of ``TasksPolicyDiff.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksPolicyDiff(Object):
     """asm/tasks/policy-diff.
 
-    Kind ``asm/tasks/policy-diff``. Access: refer.
+    Kind ``asm/tasks/policy-diff``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksPolicyDiffStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksPolicyMergeStatus(Word):
+    """The words of ``TasksPolicyMerge.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksPolicyMerge(Object):
     """asm/tasks/policy-merge.
 
-    Kind ``asm/tasks/policy-merge``. Access: refer.
+    Kind ``asm/tasks/policy-merge``. Access: read.
     """
+
+    @property
+    def add_missing_entities_to_first(self) -> bool | None:
+        """add-missing-entities-to-first. Default: ``false``."""
+    @property
+    def add_missing_entities_to_second(self) -> bool | None:
+        """add-missing-entities-to-second. Default: ``false``."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def handle_common_entities(self) -> str | None:
+        """handle-common-entities. Default: ``ignore``."""
+    @property
+    def handle_common_entities_enums(self) -> tuple[str, ...] | None:
+        """handle-common-entities-enums."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def item_filter(self) -> str | None:
+        """item-filter."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksPolicyMergeStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksResolveVulnerabilitiesStatus(Word):
+    """The words of ``TasksResolveVulnerabilities.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksResolveVulnerabilities(Object):
     """asm/tasks/resolve-vulnerabilities.
 
-    Kind ``asm/tasks/resolve-vulnerabilities``. Access: refer.
+    Kind ``asm/tasks/resolve-vulnerabilities``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def get_pre_resolve_messages(self) -> bool | None:
+        """get-pre-resolve-messages. Default: ``false``."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def stage_vulnerabilities(self) -> bool | None:
+        """stage-vulnerabilities. Default: ``false``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksResolveVulnerabilitiesStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+    @property
+    def vulnerability_references(self) -> tuple[str, ...] | None:
+        """vulnerability-references."""
+
+class TasksTerminateVulnerabilityAssessmentStatus(Word):
+    """The words of ``TasksTerminateVulnerabilityAssessment.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksTerminateVulnerabilityAssessment(Object):
     """asm/tasks/terminate-vulnerability-assessment.
 
-    Kind ``asm/tasks/terminate-vulnerability-assessment``. Access: refer.
+    Kind ``asm/tasks/terminate-vulnerability-assessment``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksTerminateVulnerabilityAssessmentStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksUpdateEnforcerStatus(Word):
+    """The words of ``TasksUpdateEnforcer.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksUpdateEnforcer(Object):
     """asm/tasks/update-enforcer.
 
-    Kind ``asm/tasks/update-enforcer``. Access: refer.
+    Kind ``asm/tasks/update-enforcer``. Access: read.
     """
+
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksUpdateEnforcerStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksUpdateSignaturesStatus(Word):
+    """The words of ``TasksUpdateSignatures.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksUpdateSignatures(Object):
     """asm/tasks/update-signatures.
 
-    Kind ``asm/tasks/update-signatures``. Access: refer.
+    Kind ``asm/tasks/update-signatures``. Access: read.
     """
+
+    @property
+    def allow_older_timestamp(self) -> bool | None:
+        """allow-older-timestamp. Default: ``false``."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def is_user_defined(self) -> bool | None:
+        """is-user-defined. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksUpdateSignaturesStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+
+class TasksUpdateThreatCampaignsStatus(Word):
+    """The words of ``TasksUpdateThreatCampaigns.status``."""
+
+    NEW = "NEW"
+    COMPLETED = "COMPLETED"
+    FAILURE = "FAILURE"
 
 class TasksUpdateThreatCampaigns(Object):
     """asm/tasks/update-threat-campaigns.
 
-    Kind ``asm/tasks/update-threat-campaigns``. Access: refer.
+    Kind ``asm/tasks/update-threat-campaigns``. Access: read.
     """
+
+    @property
+    def allow_older_timestamp(self) -> bool | None:
+        """allow-older-timestamp. Default: ``false``."""
+    @property
+    def end_time(self) -> str | None:
+        """end-time."""
+    @property
+    def execution_start_time(self) -> str | None:
+        """execution-start-time."""
+    @property
+    def file(self) -> str | None:
+        """file."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def is_base64(self) -> bool | None:
+        """is-base64. Default: ``false``."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def start_time(self) -> str | None:
+        """start-time."""
+    @property
+    def status(self) -> TasksUpdateThreatCampaignsStatus | None:
+        """status. Default: ``NEW``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
 
 class ThreatCampaignStatuses(Object):
     """asm/threat-campaign-statuses.
 
-    Kind ``asm/threat-campaign-statuses``. Access: refer.
+    Kind ``asm/threat-campaign-statuses``. Access: read.
     """
+
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def load_time(self) -> str | None:
+        """load-time."""
+    @property
+    def modified_threat_campaigns(self) -> tuple[str, ...] | None:
+        """modified-threat-campaigns."""
+    @property
+    def threat_campaigns_added(self) -> int | None:
+        """threat-campaigns-added. Default: ``0``."""
+    @property
+    def threat_campaigns_deleted(self) -> int | None:
+        """threat-campaigns-deleted. Default: ``0``."""
+    @property
+    def threat_campaigns_total(self) -> int | None:
+        """threat-campaigns-total. Default: ``0``."""
+    @property
+    def threat_campaigns_updated(self) -> int | None:
+        """threat-campaigns-updated. Default: ``0``."""
+    @property
+    def timestamp(self) -> str | None:
+        """timestamp."""
+    @property
+    def update_mode(self) -> str | None:
+        """update-mode. Default: ``Scheduled``."""
+    @property
+    def update_mode_enums(self) -> tuple[str, ...] | None:
+        """update-mode-enums."""
+    @property
+    def updated_by(self) -> str | None:
+        """updated-by."""
 
 class ThreatCampaigns(Object):
     """asm/threat-campaigns.
 
-    Kind ``asm/threat-campaigns``. Access: refer.
+    Kind ``asm/threat-campaigns``. Access: read.
     """
+
+    @property
+    def collateral_damage(self) -> str | None:
+        """collateral-damage."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def display_name(self) -> str | None:
+        """display-name."""
+    @property
+    def first_observed(self) -> str | None:
+        """first-observed."""
+    @property
+    def id(self) -> str | None:
+        """id."""
+    @property
+    def intent(self) -> str | None:
+        """intent."""
+    @property
+    def last_observed(self) -> str | None:
+        """last-observed."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros. Default: ``0``."""
+    @property
+    def malwares(self) -> tuple[str, ...] | None:
+        """malwares."""
+    @property
+    def payload_analysis(self) -> str | None:
+        """payload-analysis."""
+    @property
+    def payload_tactics(self) -> str | None:
+        """payload-tactics."""
+    @property
+    def prevention(self) -> str | None:
+        """prevention."""
+    @property
+    def references(self) -> tuple[str, ...] | None:
+        """references."""
+    @property
+    def remediation(self) -> str | None:
+        """remediation."""
+    @property
+    def risk(self) -> str | None:
+        """risk. Default: ``high``."""
+    @property
+    def risk_enums(self) -> tuple[str, ...] | None:
+        """risk-enums."""
+    @property
+    def source_datetime(self) -> str | None:
+        """source-datetime."""
+    @property
+    def status(self) -> str | None:
+        """status. Default: ``active``."""
+    @property
+    def status_enums(self) -> tuple[str, ...] | None:
+        """status-enums."""
+    @property
+    def system(self) -> tuple[str, ...] | None:
+        """system."""
+    @property
+    def target_info(self) -> str | None:
+        """target-info."""
+    @property
+    def threat_actor_description(self) -> str | None:
+        """threat-actor-description."""
+    @property
+    def threat_actor_name(self) -> str | None:
+        """threat-actor-name."""
+
+class ViolationsSeverity(Word):
+    """The words of ``Violations.severity``."""
+
+    CRITICAL = "critical"
+    EMERGENCY = "emergency"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class ViolationsType(Word):
+    """The words of ``Violations.type``."""
+
+    ACCESS_VIOLATION = "access-violation"
+    COOKIE_VIOLATION = "cookie-violation"
+    INPUT_VIOLATION = "input-violation"
+    LENGTH_VIOLATION = "length-violation"
+    NEGATIVE_SECURITY_VIOLATION = "negative-security-violation"
+    NONE = "none"
+    RFC_VIOLATION = "rfc-violation"
 
 class Violations(Object):
     """asm/violations.
@@ -5310,10 +7834,16 @@ class Violations(Object):
 
     @property
     def allow_session_tracking(self) -> bool | None:
-        """allow-session-tracking."""
+        """allow-session-tracking. Default: ``true``."""
+    @property
+    def allow_session_tracking_enums(self) -> tuple[str, ...] | None:
+        """allow-session-tracking-enums."""
     @property
     def allow_violation_access(self) -> bool | None:
-        """allow-violation-access."""
+        """allow-violation-access. Default: ``true``."""
+    @property
+    def deleted_datetime(self) -> str | None:
+        """deleted-datetime."""
     @property
     def description(self) -> str | None:
         """description."""
@@ -5324,20 +7854,39 @@ class Violations(Object):
     def id(self) -> str | None:
         """id."""
     @property
+    def is_deleted(self) -> bool | None:
+        """is-deleted. Default: ``false``."""
+    @property
     def is_user_defined(self) -> bool | None:
-        """is-user-defined."""
+        """is-user-defined. Default: ``false``."""
     @property
     def risk(self) -> str | None:
         """risk."""
     @property
-    def severity(self) -> str | None:
-        """severity."""
+    def severity(self) -> ViolationsSeverity | None:
+        """severity. Default: ``emergency``."""
+    @property
+    def severity_enums(self) -> tuple[str, ...] | None:
+        """severity-enums."""
     @property
     def title(self) -> str | None:
         """title."""
     @property
-    def type(self) -> str | None:
-        """type."""
+    def type(self) -> ViolationsType | None:
+        """type. Default: ``none``."""
+    @property
+    def type_enums(self) -> tuple[str, ...] | None:
+        """type-enums."""
+
+class VirtualServerProfilesProfileType(Word):
+    """The words of ``VirtualServerProfiles.profile_type``."""
+
+    ACCESS = "access"
+    BOTDEFENSEASM = "botdefenseasm"
+    HTTP = "http"
+    IPIP = "ipip"
+    TCP = "tcp"
+    WEBSECURITY = "websecurity"
 
 class VirtualServerProfiles(Object):
     """asm/virtual-server-profiles.
@@ -5352,8 +7901,11 @@ class VirtualServerProfiles(Object):
     def profile_name(self) -> str | None:
         """profile-name."""
     @property
-    def profile_type(self) -> str | None:
-        """profile-type."""
+    def profile_type(self) -> VirtualServerProfilesProfileType | None:
+        """profile-type. Default: ``ipip``."""
+    @property
+    def profile_type_enums(self) -> tuple[str, ...] | None:
+        """profile-type-enums."""
     @property
     def virtual_server_name(self) -> str | None:
         """virtual-server-name."""
@@ -5366,7 +7918,10 @@ class WebappLanguage(Object):
 
 __all__ = [
     "ActionItems",
+    "ActionItemsSeverity",
+    "ActionItemsType",
     "AdvancedSettings",
+    "AdvancedSettingsFormat",
     "Asm",
     "AttackTypes",
     "Certificates",
@@ -5382,6 +7937,7 @@ __all__ = [
     "HttpMethod",
     "HttpMethods",
     "HttpclassAsm",
+    "HttpclassAsmLinks",
     "IncidentTypes",
     "MonitorsBruteForceLoginPages",
     "MonitorsPolicyBuilderCentralConfigurationAddresses",
@@ -5504,6 +8060,7 @@ __all__ = [
     "PolicySsrfHostAction",
     "PolicySsrfHostEdit",
     "PolicyTemplates",
+    "PolicyTemplatesTemplateType",
     "PolicyUrl",
     "PolicyUrlCorsAllowOriginsMode",
     "PolicyUrlCorsEnforcementMode",
@@ -5531,6 +8088,7 @@ __all__ = [
     "ResponseCodes",
     "SavedFilters",
     "Sections",
+    "SectionsSectionType",
     "ServerTechnologies",
     "SignatureSets",
     "SignatureSetsEdit",
@@ -5548,39 +8106,73 @@ __all__ = [
     "SubViolationsWebServicesSecurities",
     "Tags",
     "TasksApiProtectionProfileConfig",
+    "TasksApiProtectionProfileConfigStatus",
     "TasksApplyPolicy",
+    "TasksApplyPolicyStatus",
     "TasksApplyServerTechnologies",
+    "TasksApplyServerTechnologiesStatus",
     "TasksAssociateIdlFilesToGraphqlProfile",
+    "TasksAssociateIdlFilesToGraphqlProfileStatus",
     "TasksAssociateJsonValidationFilesToJsonProfile",
+    "TasksAssociateJsonValidationFilesToJsonProfileStatus",
     "TasksAssociateXmlValidationFilesToXmlProfile",
+    "TasksAssociateXmlValidationFilesToXmlProfileStatus",
     "TasksBulk",
+    "TasksBulkStatus",
     "TasksCheckSignatures",
+    "TasksCheckSignaturesStatus",
     "TasksCheckThreatCampaigns",
+    "TasksCheckThreatCampaignsStatus",
     "TasksExportDataProtection",
+    "TasksExportDataProtectionStatus",
     "TasksExportPolicy",
+    "TasksExportPolicyStatus",
     "TasksExportPolicyTemplate",
+    "TasksExportPolicyTemplateStatus",
     "TasksExportRequests",
+    "TasksExportRequestsStatus",
     "TasksExportSignatures",
+    "TasksExportSignaturesStatus",
     "TasksExportSuggestions",
+    "TasksExportSuggestionsStatus",
     "TasksExportToFile",
+    "TasksExportToFileStatus",
     "TasksGetVulnerabilityAssessmentSubscriptions",
+    "TasksGetVulnerabilityAssessmentSubscriptionsStatus",
     "TasksImportCertificate",
+    "TasksImportCertificateStatus",
     "TasksImportDataProtection",
+    "TasksImportDataProtectionStatus",
     "TasksImportOpenApi",
+    "TasksImportOpenApiStatus",
     "TasksImportPolicy",
+    "TasksImportPolicyStatus",
     "TasksImportPolicyTemplate",
+    "TasksImportPolicyTemplateStatus",
     "TasksImportVulnerabilities",
+    "TasksImportVulnerabilitiesStatus",
     "TasksInitiateVulnerabilityAssessment",
+    "TasksInitiateVulnerabilityAssessmentStatus",
     "TasksPolicyDiff",
+    "TasksPolicyDiffStatus",
     "TasksPolicyMerge",
+    "TasksPolicyMergeStatus",
     "TasksResolveVulnerabilities",
+    "TasksResolveVulnerabilitiesStatus",
     "TasksTerminateVulnerabilityAssessment",
+    "TasksTerminateVulnerabilityAssessmentStatus",
     "TasksUpdateEnforcer",
+    "TasksUpdateEnforcerStatus",
     "TasksUpdateSignatures",
+    "TasksUpdateSignaturesStatus",
     "TasksUpdateThreatCampaigns",
+    "TasksUpdateThreatCampaignsStatus",
     "ThreatCampaignStatuses",
     "ThreatCampaigns",
     "Violations",
+    "ViolationsSeverity",
+    "ViolationsType",
     "VirtualServerProfiles",
+    "VirtualServerProfilesProfileType",
     "WebappLanguage",
 ]

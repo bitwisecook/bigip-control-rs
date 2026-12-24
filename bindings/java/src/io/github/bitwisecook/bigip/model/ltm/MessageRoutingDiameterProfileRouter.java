@@ -9,9 +9,11 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -40,14 +42,105 @@ public final class MessageRoutingDiameterProfileRouter extends TypedObject
     }
 
     /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
      * associate-clientside-to-poolmember.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> associateClientsideToPoolmember() {
-        return readText("associate-clientside-to-poolmember");
+    public Optional<Boolean> associateClientsideToPoolmember() {
+        return readFlag("associate-clientside-to-poolmember");
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MessageRoutingDiameterProfileRouter> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MessageRoutingDiameterProfileRouter>> defaultsFromLink() {
+        return readLink("defaults-from", MessageRoutingDiameterProfileRouter.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * dictionary-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DataGroupInternal> dictionaryName() {
+        return dictionaryNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dictionaryName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<DataGroupInternal>> dictionaryNameLink() {
+        return readLink("dictionary-name", DataGroupInternal.class);
+    }
+
+    /**
+     * ha-message-sweeper-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong haMessageSweeperInterval() {
+        return readInteger("ha-message-sweeper-interval");
     }
 
     /**
@@ -57,8 +150,8 @@ public final class MessageRoutingDiameterProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignorePeerPort() {
-        return readText("ignore-peer-port");
+    public Optional<Boolean> ignorePeerPort() {
+        return readFlag("ignore-peer-port");
     }
 
     /**
@@ -79,8 +172,8 @@ public final class MessageRoutingDiameterProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> iruleScopeMessage() {
-        return readText("irule-scope-message");
+    public Optional<Boolean> iruleScopeMessage() {
+        return readFlag("irule-scope-message");
     }
 
     /**
@@ -123,8 +216,19 @@ public final class MessageRoutingDiameterProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mirror() {
-        return readText("mirror");
+    public Optional<Boolean> mirror() {
+        return readFlag("mirror");
+    }
+
+    /**
+     * mirrored.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mirrored() {
+        return readFlag("mirrored");
     }
 
     /**
@@ -156,8 +260,30 @@ public final class MessageRoutingDiameterProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> perPeerStats() {
-        return readText("per-peer-stats");
+    public Optional<Boolean> perPeerStats() {
+        return readFlag("per-peer-stats");
+    }
+
+    /**
+     * routes.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<MessageRoutingDiameterRoute> routes() {
+        return readLinks("routes", null, MessageRoutingDiameterRoute.class);
+    }
+
+    /**
+     * supported-applications.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> supportedApplications() {
+        return readList("supported-applications", text -> text);
     }
 
     /**
@@ -200,7 +326,7 @@ public final class MessageRoutingDiameterProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useLocalConnection() {
-        return readText("use-local-connection");
+    public Optional<Boolean> useLocalConnection() {
+        return readFlag("use-local-connection");
     }
 }

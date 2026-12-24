@@ -21,6 +21,69 @@ func (Analytics) Kind() string { return KindAnalytics }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o Analytics) Ref() Ref[Analytics] { return Ref[Analytics]{o.NativeKey()} }
 
+// AnalyticsAfmSweeperReportFormat is a word of the method Format of [AnalyticsAfmSweeperReport]. A device of a later version
+// can give another word.
+type AnalyticsAfmSweeperReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsAfmSweeperReportFormatCsvAggregated AnalyticsAfmSweeperReportFormat = "csv-aggregated"
+	AnalyticsAfmSweeperReportFormatCsvTimeSeries AnalyticsAfmSweeperReportFormat = "csv-time-series"
+	AnalyticsAfmSweeperReportFormatPdf           AnalyticsAfmSweeperReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsAfmSweeperReportFormat) Known() bool {
+	switch word {
+	case AnalyticsAfmSweeperReportFormatCsvAggregated, AnalyticsAfmSweeperReportFormatCsvTimeSeries, AnalyticsAfmSweeperReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsAfmSweeperReportMeasures is a word of the method Measures of [AnalyticsAfmSweeperReport]. A device of a later version
+// can give another word.
+type AnalyticsAfmSweeperReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsAfmSweeperReportMeasuresAvgConnectionsAge  AnalyticsAfmSweeperReportMeasures = "avg-connections-age"
+	AnalyticsAfmSweeperReportMeasuresEvictedConnections AnalyticsAfmSweeperReportMeasures = "evicted-connections"
+	AnalyticsAfmSweeperReportMeasuresTotalBytesIn       AnalyticsAfmSweeperReportMeasures = "total-bytes-in"
+	AnalyticsAfmSweeperReportMeasuresTotalBytesOut      AnalyticsAfmSweeperReportMeasures = "total-bytes-out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsAfmSweeperReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsAfmSweeperReportMeasuresAvgConnectionsAge, AnalyticsAfmSweeperReportMeasuresEvictedConnections, AnalyticsAfmSweeperReportMeasuresTotalBytesIn, AnalyticsAfmSweeperReportMeasuresTotalBytesOut:
+		return true
+	}
+	return false
+}
+
+// AnalyticsAfmSweeperReportViewBy is a word of the method ViewBy of [AnalyticsAfmSweeperReport]. A device of a later version
+// can give another word.
+type AnalyticsAfmSweeperReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsAfmSweeperReportViewByContextType    AnalyticsAfmSweeperReportViewBy = "context-type"
+	AnalyticsAfmSweeperReportViewByEvictionReason AnalyticsAfmSweeperReportViewBy = "eviction-reason"
+	AnalyticsAfmSweeperReportViewByClientIP       AnalyticsAfmSweeperReportViewBy = "client-ip"
+	AnalyticsAfmSweeperReportViewByPolicyName     AnalyticsAfmSweeperReportViewBy = "policy-name"
+	AnalyticsAfmSweeperReportViewByContextName    AnalyticsAfmSweeperReportViewBy = "context-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsAfmSweeperReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsAfmSweeperReportViewByContextType, AnalyticsAfmSweeperReportViewByEvictionReason, AnalyticsAfmSweeperReportViewByClientIP, AnalyticsAfmSweeperReportViewByPolicyName, AnalyticsAfmSweeperReportViewByContextName:
+		return true
+	}
+	return false
+}
+
 // AnalyticsAfmSweeperReport is an object of the kind analytics/afm-sweeper/report.
 //
 // analytics/afm-sweeper/report.
@@ -57,21 +120,25 @@ func (o AnalyticsAfmSweeperReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsAfmSweeperReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsAfmSweeperReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsAfmSweeperReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsAfmSweeperReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsAfmSweeperReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsAfmSweeperReport) Format() (AnalyticsAfmSweeperReportFormat, error) {
+	return word[AnalyticsAfmSweeperReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsAfmSweeperReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsAfmSweeperReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsAfmSweeperReport) Measures() ([]AnalyticsAfmSweeperReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsAfmSweeperReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsAfmSweeperReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -79,13 +146,42 @@ func (o AnalyticsAfmSweeperReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsAfmSweeperReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsAfmSweeperReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsAfmSweeperReport.SMTPConfigOverride] with its state.
+func (o AnalyticsAfmSweeperReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsAfmSweeperReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsAfmSweeperReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsAfmSweeperReport) ViewBy() (AnalyticsAfmSweeperReportViewBy, error) {
+	return word[AnalyticsAfmSweeperReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsAfmSweeperScheduledReportFrequency is a word of the method Frequency of [AnalyticsAfmSweeperScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsAfmSweeperScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsAfmSweeperScheduledReportFrequencyEvery6Hours  AnalyticsAfmSweeperScheduledReportFrequency = "every-6-hours"
+	AnalyticsAfmSweeperScheduledReportFrequencyEvery12Hours AnalyticsAfmSweeperScheduledReportFrequency = "every-12-hours"
+	AnalyticsAfmSweeperScheduledReportFrequencyEvery24Hours AnalyticsAfmSweeperScheduledReportFrequency = "every-24-hours"
+	AnalyticsAfmSweeperScheduledReportFrequencyEveryWeek    AnalyticsAfmSweeperScheduledReportFrequency = "every-week"
+	AnalyticsAfmSweeperScheduledReportFrequencyEveryMonth   AnalyticsAfmSweeperScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsAfmSweeperScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsAfmSweeperScheduledReportFrequencyEvery6Hours, AnalyticsAfmSweeperScheduledReportFrequencyEvery12Hours, AnalyticsAfmSweeperScheduledReportFrequencyEvery24Hours, AnalyticsAfmSweeperScheduledReportFrequencyEveryWeek, AnalyticsAfmSweeperScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsAfmSweeperScheduledReport is an object of the kind analytics/afm-sweeper/scheduled-report.
 //
@@ -107,14 +203,19 @@ func (o AnalyticsAfmSweeperScheduledReport) Ref() Ref[AnalyticsAfmSweeperSchedul
 	return Ref[AnalyticsAfmSweeperScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsAfmSweeperScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsAfmSweeperScheduledReport.AppService] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsAfmSweeperScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsAfmSweeperScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsAfmSweeperScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -123,13 +224,13 @@ func (o AnalyticsAfmSweeperScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsAfmSweeperScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsAfmSweeperScheduledReport) Frequency() (AnalyticsAfmSweeperScheduledReportFrequency, error) {
+	return word[AnalyticsAfmSweeperScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsAfmSweeperScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsAfmSweeperScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -162,26 +263,51 @@ func (o AnalyticsAfmSweeperScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsAfmSweeperScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsAfmSweeperScheduledReport.TmPartition] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsAfmSweeperScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsAfmSweeperScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsAfmSweeperScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsAfmSweeperScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsAfmSweeperScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsAfmSweeperScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsAfmSweeperScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsAfmSweeperScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsAfmSweeperScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsAfmSweeperScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsAPMAPIProtectionScheduledReport is an object of the kind analytics/apm-api-protection/scheduled-report.
 //
 // analytics/apm-api-protection/scheduled-report.
 //
-// Kind analytics/apm-api-protection/scheduled-report. Access: refer.
+// Kind analytics/apm-api-protection/scheduled-report. Access: read.
 type AnalyticsAPMAPIProtectionScheduledReport struct{ node }
 
 // KindAnalyticsAPMAPIProtectionScheduledReport is the kind of [AnalyticsAPMAPIProtectionScheduledReport], for a load.
@@ -195,6 +321,117 @@ func (AnalyticsAPMAPIProtectionScheduledReport) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsAPMAPIProtectionScheduledReport) Ref() Ref[AnalyticsAPMAPIProtectionScheduledReport] {
 	return Ref[AnalyticsAPMAPIProtectionScheduledReport]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [AnalyticsAPMAPIProtectionScheduledReport.AppService] with its state.
+func (o AnalyticsAPMAPIProtectionScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsAPMAPIProtectionScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsAPMAPIProtectionScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsAPMAPIProtectionScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsAPMAPIProtectionScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsAPMAPIProtectionScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsAPMAPIProtectionScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsAPMAPIProtectionScheduledReport) Frequency() (string, error) {
+	return text(o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total. Default: disabled.
+func (o AnalyticsAPMAPIProtectionScheduledReport) IncludeTotal() (string, error) {
+	return text(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsAPMAPIProtectionScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfig returns smtp-config. smtp-config.
+func (o AnalyticsAPMAPIProtectionScheduledReport) SMTPConfig() (string, error) {
+	return text(o.node, "smtp-config")
+}
+
+// AnalyticsApplicationSecurityAnomaliesReportFormat is a word of the method Format of [AnalyticsApplicationSecurityAnomaliesReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityAnomaliesReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityAnomaliesReportFormatCsvAggregated AnalyticsApplicationSecurityAnomaliesReportFormat = "csv-aggregated"
+	AnalyticsApplicationSecurityAnomaliesReportFormatCsvTimeSeries AnalyticsApplicationSecurityAnomaliesReportFormat = "csv-time-series"
+	AnalyticsApplicationSecurityAnomaliesReportFormatPdf           AnalyticsApplicationSecurityAnomaliesReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityAnomaliesReportFormat) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityAnomaliesReportFormatCsvAggregated, AnalyticsApplicationSecurityAnomaliesReportFormatCsvTimeSeries, AnalyticsApplicationSecurityAnomaliesReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsApplicationSecurityAnomaliesReportMeasures is a word of the method Measures of [AnalyticsApplicationSecurityAnomaliesReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityAnomaliesReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityAnomaliesReportMeasuresRejectedRequests AnalyticsApplicationSecurityAnomaliesReportMeasures = "rejected-requests"
+	AnalyticsApplicationSecurityAnomaliesReportMeasuresTotalAttacks     AnalyticsApplicationSecurityAnomaliesReportMeasures = "total-attacks"
+	AnalyticsApplicationSecurityAnomaliesReportMeasuresTotalViolations  AnalyticsApplicationSecurityAnomaliesReportMeasures = "total-violations"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityAnomaliesReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityAnomaliesReportMeasuresRejectedRequests, AnalyticsApplicationSecurityAnomaliesReportMeasuresTotalAttacks, AnalyticsApplicationSecurityAnomaliesReportMeasuresTotalViolations:
+		return true
+	}
+	return false
+}
+
+// AnalyticsApplicationSecurityAnomaliesReportViewBy is a word of the method ViewBy of [AnalyticsApplicationSecurityAnomaliesReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityAnomaliesReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityAnomaliesReportViewByAnomalyType AnalyticsApplicationSecurityAnomaliesReportViewBy = "anomaly-type"
+	AnalyticsApplicationSecurityAnomaliesReportViewByApplication AnalyticsApplicationSecurityAnomaliesReportViewBy = "application"
+	AnalyticsApplicationSecurityAnomaliesReportViewByPolicy      AnalyticsApplicationSecurityAnomaliesReportViewBy = "policy"
+	AnalyticsApplicationSecurityAnomaliesReportViewByVirtual     AnalyticsApplicationSecurityAnomaliesReportViewBy = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityAnomaliesReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityAnomaliesReportViewByAnomalyType, AnalyticsApplicationSecurityAnomaliesReportViewByApplication, AnalyticsApplicationSecurityAnomaliesReportViewByPolicy, AnalyticsApplicationSecurityAnomaliesReportViewByVirtual:
+		return true
+	}
+	return false
 }
 
 // AnalyticsApplicationSecurityAnomaliesReport is an object of the kind analytics/application-security-anomalies/report.
@@ -243,8 +480,8 @@ func (o AnalyticsApplicationSecurityAnomaliesReport) Drilldown() (string, error)
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityAnomaliesReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityAnomaliesReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -253,8 +490,8 @@ func (o AnalyticsApplicationSecurityAnomaliesReport) File() (string, error) {
 }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsApplicationSecurityAnomaliesReport) Format() (string, error) {
-	return text(o.node, "format")
+func (o AnalyticsApplicationSecurityAnomaliesReport) Format() (AnalyticsApplicationSecurityAnomaliesReportFormat, error) {
+	return word[AnalyticsApplicationSecurityAnomaliesReportFormat](o.node, "format")
 }
 
 // Limit returns limit. limit.
@@ -263,8 +500,8 @@ func (o AnalyticsApplicationSecurityAnomaliesReport) Limit() (int64, error) {
 }
 
 // Measures returns measures. measures.
-func (o AnalyticsApplicationSecurityAnomaliesReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsApplicationSecurityAnomaliesReport) Measures() ([]AnalyticsApplicationSecurityAnomaliesReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsApplicationSecurityAnomaliesReportMeasures])
 }
 
 // OrderBy returns order-by. order-by.
@@ -277,14 +514,41 @@ func (o AnalyticsApplicationSecurityAnomaliesReport) Range() (string, error) {
 	return text(o.node, "range")
 }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityAnomaliesReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityAnomaliesReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityAnomaliesReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsApplicationSecurityAnomaliesReport) ViewBy() (string, error) {
-	return text(o.node, "view-by")
+func (o AnalyticsApplicationSecurityAnomaliesReport) ViewBy() (AnalyticsApplicationSecurityAnomaliesReportViewBy, error) {
+	return word[AnalyticsApplicationSecurityAnomaliesReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency is a word of the method Frequency of [AnalyticsApplicationSecurityAnomaliesScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery6Hours  AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-6-hours"
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery12Hours AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-12-hours"
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery24Hours AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-24-hours"
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEveryWeek    AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-week"
+	AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEveryMonth   AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery6Hours, AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery12Hours, AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEvery24Hours, AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEveryWeek, AnalyticsApplicationSecurityAnomaliesScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
 }
 
 // AnalyticsApplicationSecurityAnomaliesScheduledReport is an object of the kind analytics/application-security-anomalies/scheduled-report.
@@ -307,14 +571,19 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) Ref() Ref[Analytic
 	return Ref[AnalyticsApplicationSecurityAnomaliesScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.AppService] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -323,13 +592,13 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) FirstTime() (strin
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) Frequency() (AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency, error) {
+	return word[AnalyticsApplicationSecurityAnomaliesScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -362,19 +631,105 @@ func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) NextTime() (string
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.TmPartition] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsApplicationSecurityAnomaliesScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsApplicationSecurityAnomaliesScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsApplicationSecurityIncidentsReportFormat is a word of the method Format of [AnalyticsApplicationSecurityIncidentsReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityIncidentsReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityIncidentsReportFormatCsvAggregated AnalyticsApplicationSecurityIncidentsReportFormat = "csv-aggregated"
+	AnalyticsApplicationSecurityIncidentsReportFormatCsvTimeSeries AnalyticsApplicationSecurityIncidentsReportFormat = "csv-time-series"
+	AnalyticsApplicationSecurityIncidentsReportFormatPdf           AnalyticsApplicationSecurityIncidentsReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityIncidentsReportFormat) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityIncidentsReportFormatCsvAggregated, AnalyticsApplicationSecurityIncidentsReportFormatCsvTimeSeries, AnalyticsApplicationSecurityIncidentsReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsApplicationSecurityIncidentsReportMeasures is a word of the method Measures of [AnalyticsApplicationSecurityIncidentsReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityIncidentsReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityIncidentsReportMeasuresRejectedRequests AnalyticsApplicationSecurityIncidentsReportMeasures = "rejected-requests"
+	AnalyticsApplicationSecurityIncidentsReportMeasuresTotalAttacks     AnalyticsApplicationSecurityIncidentsReportMeasures = "total-attacks"
+	AnalyticsApplicationSecurityIncidentsReportMeasuresTotalViolations  AnalyticsApplicationSecurityIncidentsReportMeasures = "total-violations"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityIncidentsReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityIncidentsReportMeasuresRejectedRequests, AnalyticsApplicationSecurityIncidentsReportMeasuresTotalAttacks, AnalyticsApplicationSecurityIncidentsReportMeasuresTotalViolations:
+		return true
+	}
+	return false
+}
+
+// AnalyticsApplicationSecurityIncidentsReportViewBy is a word of the method ViewBy of [AnalyticsApplicationSecurityIncidentsReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityIncidentsReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityIncidentsReportViewByAnomalyType AnalyticsApplicationSecurityIncidentsReportViewBy = "anomaly-type"
+	AnalyticsApplicationSecurityIncidentsReportViewByApplication AnalyticsApplicationSecurityIncidentsReportViewBy = "application"
+	AnalyticsApplicationSecurityIncidentsReportViewByPolicy      AnalyticsApplicationSecurityIncidentsReportViewBy = "policy"
+	AnalyticsApplicationSecurityIncidentsReportViewByVirtual     AnalyticsApplicationSecurityIncidentsReportViewBy = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityIncidentsReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityIncidentsReportViewByAnomalyType, AnalyticsApplicationSecurityIncidentsReportViewByApplication, AnalyticsApplicationSecurityIncidentsReportViewByPolicy, AnalyticsApplicationSecurityIncidentsReportViewByVirtual:
+		return true
+	}
+	return false
 }
 
 // AnalyticsApplicationSecurityIncidentsReport is an object of the kind analytics/application-security-incidents/report.
@@ -423,8 +778,8 @@ func (o AnalyticsApplicationSecurityIncidentsReport) Drilldown() (string, error)
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityIncidentsReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityIncidentsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -433,8 +788,8 @@ func (o AnalyticsApplicationSecurityIncidentsReport) File() (string, error) {
 }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsApplicationSecurityIncidentsReport) Format() (string, error) {
-	return text(o.node, "format")
+func (o AnalyticsApplicationSecurityIncidentsReport) Format() (AnalyticsApplicationSecurityIncidentsReportFormat, error) {
+	return word[AnalyticsApplicationSecurityIncidentsReportFormat](o.node, "format")
 }
 
 // Limit returns limit. limit.
@@ -443,8 +798,8 @@ func (o AnalyticsApplicationSecurityIncidentsReport) Limit() (int64, error) {
 }
 
 // Measures returns measures. measures.
-func (o AnalyticsApplicationSecurityIncidentsReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsApplicationSecurityIncidentsReport) Measures() ([]AnalyticsApplicationSecurityIncidentsReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsApplicationSecurityIncidentsReportMeasures])
 }
 
 // OrderBy returns order-by. order-by.
@@ -457,14 +812,80 @@ func (o AnalyticsApplicationSecurityIncidentsReport) Range() (string, error) {
 	return text(o.node, "range")
 }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityIncidentsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityIncidentsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityIncidentsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityIncidentsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsApplicationSecurityIncidentsReport) ViewBy() (string, error) {
-	return text(o.node, "view-by")
+func (o AnalyticsApplicationSecurityIncidentsReport) ViewBy() (AnalyticsApplicationSecurityIncidentsReportViewBy, error) {
+	return word[AnalyticsApplicationSecurityIncidentsReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsApplicationSecurityNetworkReportFormat is a word of the method Format of [AnalyticsApplicationSecurityNetworkReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityNetworkReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityNetworkReportFormatCsvAggregated AnalyticsApplicationSecurityNetworkReportFormat = "csv-aggregated"
+	AnalyticsApplicationSecurityNetworkReportFormatCsvTimeSeries AnalyticsApplicationSecurityNetworkReportFormat = "csv-time-series"
+	AnalyticsApplicationSecurityNetworkReportFormatPdf           AnalyticsApplicationSecurityNetworkReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityNetworkReportFormat) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityNetworkReportFormatCsvAggregated, AnalyticsApplicationSecurityNetworkReportFormatCsvTimeSeries, AnalyticsApplicationSecurityNetworkReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsApplicationSecurityNetworkReportMeasures is a word of the method Measures of [AnalyticsApplicationSecurityNetworkReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityNetworkReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityNetworkReportMeasuresEvents     AnalyticsApplicationSecurityNetworkReportMeasures = "events"
+	AnalyticsApplicationSecurityNetworkReportMeasuresThroughput AnalyticsApplicationSecurityNetworkReportMeasures = "throughput"
+	AnalyticsApplicationSecurityNetworkReportMeasuresTps        AnalyticsApplicationSecurityNetworkReportMeasures = "tps"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityNetworkReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityNetworkReportMeasuresEvents, AnalyticsApplicationSecurityNetworkReportMeasuresThroughput, AnalyticsApplicationSecurityNetworkReportMeasuresTps:
+		return true
+	}
+	return false
+}
+
+// AnalyticsApplicationSecurityNetworkReportViewBy is a word of the method ViewBy of [AnalyticsApplicationSecurityNetworkReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityNetworkReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityNetworkReportViewByApplication AnalyticsApplicationSecurityNetworkReportViewBy = "application"
+	AnalyticsApplicationSecurityNetworkReportViewByVirtual     AnalyticsApplicationSecurityNetworkReportViewBy = "virtual"
+	AnalyticsApplicationSecurityNetworkReportViewByRequestType AnalyticsApplicationSecurityNetworkReportViewBy = "request-type"
+	AnalyticsApplicationSecurityNetworkReportViewByPolicy      AnalyticsApplicationSecurityNetworkReportViewBy = "policy"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityNetworkReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityNetworkReportViewByApplication, AnalyticsApplicationSecurityNetworkReportViewByVirtual, AnalyticsApplicationSecurityNetworkReportViewByRequestType, AnalyticsApplicationSecurityNetworkReportViewByPolicy:
+		return true
+	}
+	return false
 }
 
 // AnalyticsApplicationSecurityNetworkReport is an object of the kind analytics/application-security-network/report.
@@ -513,8 +934,8 @@ func (o AnalyticsApplicationSecurityNetworkReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityNetworkReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityNetworkReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -523,8 +944,8 @@ func (o AnalyticsApplicationSecurityNetworkReport) File() (string, error) {
 }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsApplicationSecurityNetworkReport) Format() (string, error) {
-	return text(o.node, "format")
+func (o AnalyticsApplicationSecurityNetworkReport) Format() (AnalyticsApplicationSecurityNetworkReportFormat, error) {
+	return word[AnalyticsApplicationSecurityNetworkReportFormat](o.node, "format")
 }
 
 // Limit returns limit. limit.
@@ -533,8 +954,8 @@ func (o AnalyticsApplicationSecurityNetworkReport) Limit() (int64, error) {
 }
 
 // Measures returns measures. measures.
-func (o AnalyticsApplicationSecurityNetworkReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsApplicationSecurityNetworkReport) Measures() ([]AnalyticsApplicationSecurityNetworkReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsApplicationSecurityNetworkReportMeasures])
 }
 
 // OrderBy returns order-by. order-by.
@@ -547,14 +968,41 @@ func (o AnalyticsApplicationSecurityNetworkReport) Range() (string, error) {
 	return text(o.node, "range")
 }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityNetworkReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityNetworkReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityNetworkReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityNetworkReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsApplicationSecurityNetworkReport) ViewBy() (string, error) {
-	return text(o.node, "view-by")
+func (o AnalyticsApplicationSecurityNetworkReport) ViewBy() (AnalyticsApplicationSecurityNetworkReportViewBy, error) {
+	return word[AnalyticsApplicationSecurityNetworkReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsApplicationSecurityNetworkScheduledReportFrequency is a word of the method Frequency of [AnalyticsApplicationSecurityNetworkScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityNetworkScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery6Hours  AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-6-hours"
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery12Hours AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-12-hours"
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery24Hours AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-24-hours"
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEveryWeek    AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-week"
+	AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEveryMonth   AnalyticsApplicationSecurityNetworkScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityNetworkScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery6Hours, AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery12Hours, AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEvery24Hours, AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEveryWeek, AnalyticsApplicationSecurityNetworkScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
 }
 
 // AnalyticsApplicationSecurityNetworkScheduledReport is an object of the kind analytics/application-security-network/scheduled-report.
@@ -577,14 +1025,19 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) Ref() Ref[AnalyticsA
 	return Ref[AnalyticsApplicationSecurityNetworkScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.AppService] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -593,13 +1046,13 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) FirstTime() (string,
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) Frequency() (AnalyticsApplicationSecurityNetworkScheduledReportFrequency, error) {
+	return word[AnalyticsApplicationSecurityNetworkScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -632,19 +1085,118 @@ func (o AnalyticsApplicationSecurityNetworkScheduledReport) NextTime() (string, 
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.TmPartition] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsApplicationSecurityNetworkScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsApplicationSecurityNetworkScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsApplicationSecurityNetworkScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsApplicationSecurityReportFormat is a word of the method Format of [AnalyticsApplicationSecurityReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityReportFormatCsvAggregated AnalyticsApplicationSecurityReportFormat = "csv-aggregated"
+	AnalyticsApplicationSecurityReportFormatCsvTimeSeries AnalyticsApplicationSecurityReportFormat = "csv-time-series"
+	AnalyticsApplicationSecurityReportFormatPdf           AnalyticsApplicationSecurityReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityReportFormat) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityReportFormatCsvAggregated, AnalyticsApplicationSecurityReportFormatCsvTimeSeries, AnalyticsApplicationSecurityReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsApplicationSecurityReportMeasures is a word of the method Measures of [AnalyticsApplicationSecurityReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityReportMeasuresRequests    AnalyticsApplicationSecurityReportMeasures = "requests"
+	AnalyticsApplicationSecurityReportMeasuresOccurrences AnalyticsApplicationSecurityReportMeasures = "occurrences"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityReportMeasuresRequests, AnalyticsApplicationSecurityReportMeasuresOccurrences:
+		return true
+	}
+	return false
+}
+
+// AnalyticsApplicationSecurityReportViewBy is a word of the method ViewBy of [AnalyticsApplicationSecurityReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityReportViewByApplication           AnalyticsApplicationSecurityReportViewBy = "application"
+	AnalyticsApplicationSecurityReportViewByVirtual               AnalyticsApplicationSecurityReportViewBy = "virtual"
+	AnalyticsApplicationSecurityReportViewByRequestType           AnalyticsApplicationSecurityReportViewBy = "request-type"
+	AnalyticsApplicationSecurityReportViewBySeverity              AnalyticsApplicationSecurityReportViewBy = "severity"
+	AnalyticsApplicationSecurityReportViewByRating                AnalyticsApplicationSecurityReportViewBy = "rating"
+	AnalyticsApplicationSecurityReportViewByAttackType            AnalyticsApplicationSecurityReportViewBy = "attack-type"
+	AnalyticsApplicationSecurityReportViewByIPAddressIntelligence AnalyticsApplicationSecurityReportViewBy = "ip-address-intelligence"
+	AnalyticsApplicationSecurityReportViewByIP                    AnalyticsApplicationSecurityReportViewBy = "ip"
+	AnalyticsApplicationSecurityReportViewByViolation             AnalyticsApplicationSecurityReportViewBy = "violation"
+	AnalyticsApplicationSecurityReportViewByCountry               AnalyticsApplicationSecurityReportViewBy = "country"
+	AnalyticsApplicationSecurityReportViewByMethod                AnalyticsApplicationSecurityReportViewBy = "method"
+	AnalyticsApplicationSecurityReportViewByProtocol              AnalyticsApplicationSecurityReportViewBy = "protocol"
+	AnalyticsApplicationSecurityReportViewBySessionID             AnalyticsApplicationSecurityReportViewBy = "session-id"
+	AnalyticsApplicationSecurityReportViewByURL                   AnalyticsApplicationSecurityReportViewBy = "url"
+	AnalyticsApplicationSecurityReportViewByVirus                 AnalyticsApplicationSecurityReportViewBy = "virus"
+	AnalyticsApplicationSecurityReportViewByUsername              AnalyticsApplicationSecurityReportViewBy = "username"
+	AnalyticsApplicationSecurityReportViewByPolicy                AnalyticsApplicationSecurityReportViewBy = "policy"
+	AnalyticsApplicationSecurityReportViewByResponseCode          AnalyticsApplicationSecurityReportViewBy = "response-code"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityReportViewByApplication, AnalyticsApplicationSecurityReportViewByVirtual, AnalyticsApplicationSecurityReportViewByRequestType, AnalyticsApplicationSecurityReportViewBySeverity, AnalyticsApplicationSecurityReportViewByRating, AnalyticsApplicationSecurityReportViewByAttackType, AnalyticsApplicationSecurityReportViewByIPAddressIntelligence, AnalyticsApplicationSecurityReportViewByIP, AnalyticsApplicationSecurityReportViewByViolation, AnalyticsApplicationSecurityReportViewByCountry, AnalyticsApplicationSecurityReportViewByMethod, AnalyticsApplicationSecurityReportViewByProtocol, AnalyticsApplicationSecurityReportViewBySessionID, AnalyticsApplicationSecurityReportViewByURL, AnalyticsApplicationSecurityReportViewByVirus, AnalyticsApplicationSecurityReportViewByUsername, AnalyticsApplicationSecurityReportViewByPolicy, AnalyticsApplicationSecurityReportViewByResponseCode:
+		return true
+	}
+	return false
 }
 
 // AnalyticsApplicationSecurityReport is an object of the kind analytics/application-security/report.
@@ -691,22 +1243,24 @@ func (o AnalyticsApplicationSecurityReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsApplicationSecurityReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsApplicationSecurityReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsApplicationSecurityReport) Format() (AnalyticsApplicationSecurityReportFormat, error) {
+	return word[AnalyticsApplicationSecurityReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsApplicationSecurityReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsApplicationSecurityReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsApplicationSecurityReport) Measures() ([]AnalyticsApplicationSecurityReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsApplicationSecurityReportMeasures])
 }
 
 // OrderBy returns order-by. order-by.
@@ -717,13 +1271,42 @@ func (o AnalyticsApplicationSecurityReport) OrderBy() (string, error) {
 // Range returns range. range.
 func (o AnalyticsApplicationSecurityReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsApplicationSecurityReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsApplicationSecurityReport.SMTPConfigOverride] with its state.
+func (o AnalyticsApplicationSecurityReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsApplicationSecurityReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsApplicationSecurityReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsApplicationSecurityReport) ViewBy() (AnalyticsApplicationSecurityReportViewBy, error) {
+	return word[AnalyticsApplicationSecurityReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsApplicationSecurityScheduledReportFrequency is a word of the method Frequency of [AnalyticsApplicationSecurityScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsApplicationSecurityScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsApplicationSecurityScheduledReportFrequencyEvery6Hours  AnalyticsApplicationSecurityScheduledReportFrequency = "every-6-hours"
+	AnalyticsApplicationSecurityScheduledReportFrequencyEvery12Hours AnalyticsApplicationSecurityScheduledReportFrequency = "every-12-hours"
+	AnalyticsApplicationSecurityScheduledReportFrequencyEvery24Hours AnalyticsApplicationSecurityScheduledReportFrequency = "every-24-hours"
+	AnalyticsApplicationSecurityScheduledReportFrequencyEveryWeek    AnalyticsApplicationSecurityScheduledReportFrequency = "every-week"
+	AnalyticsApplicationSecurityScheduledReportFrequencyEveryMonth   AnalyticsApplicationSecurityScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsApplicationSecurityScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsApplicationSecurityScheduledReportFrequencyEvery6Hours, AnalyticsApplicationSecurityScheduledReportFrequencyEvery12Hours, AnalyticsApplicationSecurityScheduledReportFrequencyEvery24Hours, AnalyticsApplicationSecurityScheduledReportFrequencyEveryWeek, AnalyticsApplicationSecurityScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsApplicationSecurityScheduledReport is an object of the kind analytics/application-security/scheduled-report.
 //
@@ -745,14 +1328,19 @@ func (o AnalyticsApplicationSecurityScheduledReport) Ref() Ref[AnalyticsApplicat
 	return Ref[AnalyticsApplicationSecurityScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsApplicationSecurityScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsApplicationSecurityScheduledReport.AppService] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsApplicationSecurityScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsApplicationSecurityScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsApplicationSecurityScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -761,13 +1349,13 @@ func (o AnalyticsApplicationSecurityScheduledReport) FirstTime() (string, error)
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsApplicationSecurityScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsApplicationSecurityScheduledReport) Frequency() (AnalyticsApplicationSecurityScheduledReportFrequency, error) {
+	return word[AnalyticsApplicationSecurityScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsApplicationSecurityScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsApplicationSecurityScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -800,19 +1388,103 @@ func (o AnalyticsApplicationSecurityScheduledReport) NextTime() (string, error) 
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsApplicationSecurityScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsApplicationSecurityScheduledReport.TmPartition] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsApplicationSecurityScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsApplicationSecurityScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsApplicationSecurityScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsApplicationSecurityScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsApplicationSecurityScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsApplicationSecurityScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsApplicationSecurityScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsApplicationSecurityScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsApplicationSecurityScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsApplicationSecurityScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsASMBypassReportFormat is a word of the method Format of [AnalyticsASMBypassReport]. A device of a later version
+// can give another word.
+type AnalyticsASMBypassReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMBypassReportFormatCsvAggregated AnalyticsASMBypassReportFormat = "csv-aggregated"
+	AnalyticsASMBypassReportFormatCsvTimeSeries AnalyticsASMBypassReportFormat = "csv-time-series"
+	AnalyticsASMBypassReportFormatPdf           AnalyticsASMBypassReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMBypassReportFormat) Known() bool {
+	switch word {
+	case AnalyticsASMBypassReportFormatCsvAggregated, AnalyticsASMBypassReportFormatCsvTimeSeries, AnalyticsASMBypassReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMBypassReportMeasures is a word of the method Measures of [AnalyticsASMBypassReport]. A device of a later version
+// can give another word.
+type AnalyticsASMBypassReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMBypassReportMeasuresBacklogMessages    AnalyticsASMBypassReportMeasures = "backlog-messages"
+	AnalyticsASMBypassReportMeasuresHTTPRequests       AnalyticsASMBypassReportMeasures = "http-requests"
+	AnalyticsASMBypassReportMeasuresTransactionsBypass AnalyticsASMBypassReportMeasures = "transactions-bypass"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMBypassReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsASMBypassReportMeasuresBacklogMessages, AnalyticsASMBypassReportMeasuresHTTPRequests, AnalyticsASMBypassReportMeasuresTransactionsBypass:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMBypassReportViewBy is a word of the method ViewBy of [AnalyticsASMBypassReport]. A device of a later version
+// can give another word.
+type AnalyticsASMBypassReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMBypassReportViewBySlot   AnalyticsASMBypassReportViewBy = "slot"
+	AnalyticsASMBypassReportViewByMemory AnalyticsASMBypassReportViewBy = "memory"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMBypassReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsASMBypassReportViewBySlot, AnalyticsASMBypassReportViewByMemory:
+		return true
+	}
+	return false
 }
 
 // AnalyticsASMBypassReport is an object of the kind analytics/asm-bypass/report.
@@ -851,21 +1523,25 @@ func (o AnalyticsASMBypassReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsASMBypassReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMBypassReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMBypassReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsASMBypassReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsASMBypassReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsASMBypassReport) Format() (AnalyticsASMBypassReportFormat, error) {
+	return word[AnalyticsASMBypassReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsASMBypassReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMBypassReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsASMBypassReport) Measures() ([]AnalyticsASMBypassReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsASMBypassReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsASMBypassReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -873,13 +1549,42 @@ func (o AnalyticsASMBypassReport) OrderBy() (string, error) { return text(o.node
 // Range returns range. range.
 func (o AnalyticsASMBypassReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMBypassReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMBypassReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMBypassReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMBypassReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsASMBypassReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsASMBypassReport) ViewBy() (AnalyticsASMBypassReportViewBy, error) {
+	return word[AnalyticsASMBypassReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsASMBypassScheduledReportFrequency is a word of the method Frequency of [AnalyticsASMBypassScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsASMBypassScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMBypassScheduledReportFrequencyEvery6Hours  AnalyticsASMBypassScheduledReportFrequency = "every-6-hours"
+	AnalyticsASMBypassScheduledReportFrequencyEvery12Hours AnalyticsASMBypassScheduledReportFrequency = "every-12-hours"
+	AnalyticsASMBypassScheduledReportFrequencyEvery24Hours AnalyticsASMBypassScheduledReportFrequency = "every-24-hours"
+	AnalyticsASMBypassScheduledReportFrequencyEveryWeek    AnalyticsASMBypassScheduledReportFrequency = "every-week"
+	AnalyticsASMBypassScheduledReportFrequencyEveryMonth   AnalyticsASMBypassScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMBypassScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsASMBypassScheduledReportFrequencyEvery6Hours, AnalyticsASMBypassScheduledReportFrequencyEvery12Hours, AnalyticsASMBypassScheduledReportFrequencyEvery24Hours, AnalyticsASMBypassScheduledReportFrequencyEveryWeek, AnalyticsASMBypassScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsASMBypassScheduledReport is an object of the kind analytics/asm-bypass/scheduled-report.
 //
@@ -899,14 +1604,19 @@ func (o AnalyticsASMBypassScheduledReport) Ref() Ref[AnalyticsASMBypassScheduled
 	return Ref[AnalyticsASMBypassScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsASMBypassScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsASMBypassScheduledReport.AppService] with its state.
+func (o AnalyticsASMBypassScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsASMBypassScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMBypassScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMBypassScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -915,13 +1625,13 @@ func (o AnalyticsASMBypassScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsASMBypassScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsASMBypassScheduledReport) Frequency() (AnalyticsASMBypassScheduledReportFrequency, error) {
+	return word[AnalyticsASMBypassScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsASMBypassScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsASMBypassScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -954,19 +1664,102 @@ func (o AnalyticsASMBypassScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsASMBypassScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsASMBypassScheduledReport.TmPartition] with its state.
+func (o AnalyticsASMBypassScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsASMBypassScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsASMBypassScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsASMBypassScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsASMBypassScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsASMBypassScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsASMBypassScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsASMBypassScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsASMBypassScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsASMBypassScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsASMBypassScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMBypassScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMBypassScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsASMCPUReportFormat is a word of the method Format of [AnalyticsASMCPUReport]. A device of a later version
+// can give another word.
+type AnalyticsASMCPUReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMCPUReportFormatCsvAggregated AnalyticsASMCPUReportFormat = "csv-aggregated"
+	AnalyticsASMCPUReportFormatCsvTimeSeries AnalyticsASMCPUReportFormat = "csv-time-series"
+	AnalyticsASMCPUReportFormatPdf           AnalyticsASMCPUReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMCPUReportFormat) Known() bool {
+	switch word {
+	case AnalyticsASMCPUReportFormatCsvAggregated, AnalyticsASMCPUReportFormatCsvTimeSeries, AnalyticsASMCPUReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMCPUReportMeasures is a word of the method Measures of [AnalyticsASMCPUReport]. A device of a later version
+// can give another word.
+type AnalyticsASMCPUReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMCPUReportMeasuresBdCPUUtilization  AnalyticsASMCPUReportMeasures = "bd-cpu-utilization"
+	AnalyticsASMCPUReportMeasuresTMMCPUUtilization AnalyticsASMCPUReportMeasures = "tmm-cpu-utilization"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMCPUReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsASMCPUReportMeasuresBdCPUUtilization, AnalyticsASMCPUReportMeasuresTMMCPUUtilization:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMCPUReportViewBy is a word of the method ViewBy of [AnalyticsASMCPUReport]. A device of a later version
+// can give another word.
+type AnalyticsASMCPUReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMCPUReportViewByVirtual AnalyticsASMCPUReportViewBy = "virtual"
+	AnalyticsASMCPUReportViewBySlot    AnalyticsASMCPUReportViewBy = "slot"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMCPUReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsASMCPUReportViewByVirtual, AnalyticsASMCPUReportViewBySlot:
+		return true
+	}
+	return false
 }
 
 // AnalyticsASMCPUReport is an object of the kind analytics/asm-cpu/report.
@@ -1005,21 +1798,25 @@ func (o AnalyticsASMCPUReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsASMCPUReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMCPUReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMCPUReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsASMCPUReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsASMCPUReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsASMCPUReport) Format() (AnalyticsASMCPUReportFormat, error) {
+	return word[AnalyticsASMCPUReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsASMCPUReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMCPUReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsASMCPUReport) Measures() ([]AnalyticsASMCPUReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsASMCPUReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsASMCPUReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -1027,13 +1824,42 @@ func (o AnalyticsASMCPUReport) OrderBy() (string, error) { return text(o.node, "
 // Range returns range. range.
 func (o AnalyticsASMCPUReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMCPUReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMCPUReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMCPUReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMCPUReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsASMCPUReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsASMCPUReport) ViewBy() (AnalyticsASMCPUReportViewBy, error) {
+	return word[AnalyticsASMCPUReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsASMCPUScheduledReportFrequency is a word of the method Frequency of [AnalyticsASMCPUScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsASMCPUScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMCPUScheduledReportFrequencyEvery6Hours  AnalyticsASMCPUScheduledReportFrequency = "every-6-hours"
+	AnalyticsASMCPUScheduledReportFrequencyEvery12Hours AnalyticsASMCPUScheduledReportFrequency = "every-12-hours"
+	AnalyticsASMCPUScheduledReportFrequencyEvery24Hours AnalyticsASMCPUScheduledReportFrequency = "every-24-hours"
+	AnalyticsASMCPUScheduledReportFrequencyEveryWeek    AnalyticsASMCPUScheduledReportFrequency = "every-week"
+	AnalyticsASMCPUScheduledReportFrequencyEveryMonth   AnalyticsASMCPUScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMCPUScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsASMCPUScheduledReportFrequencyEvery6Hours, AnalyticsASMCPUScheduledReportFrequencyEvery12Hours, AnalyticsASMCPUScheduledReportFrequencyEvery24Hours, AnalyticsASMCPUScheduledReportFrequencyEveryWeek, AnalyticsASMCPUScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsASMCPUScheduledReport is an object of the kind analytics/asm-cpu/scheduled-report.
 //
@@ -1053,14 +1879,19 @@ func (o AnalyticsASMCPUScheduledReport) Ref() Ref[AnalyticsASMCPUScheduledReport
 	return Ref[AnalyticsASMCPUScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsASMCPUScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsASMCPUScheduledReport.AppService] with its state.
+func (o AnalyticsASMCPUScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsASMCPUScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMCPUScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMCPUScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -1069,11 +1900,13 @@ func (o AnalyticsASMCPUScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsASMCPUScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsASMCPUScheduledReport) Frequency() (AnalyticsASMCPUScheduledReportFrequency, error) {
+	return word[AnalyticsASMCPUScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsASMCPUScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsASMCPUScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -1104,19 +1937,83 @@ func (o AnalyticsASMCPUScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsASMCPUScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsASMCPUScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsASMCPUScheduledReport.TmPartition] with its state.
+func (o AnalyticsASMCPUScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsASMCPUScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsASMCPUScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsASMCPUScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsASMCPUScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsASMCPUScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsASMCPUScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsASMCPUScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsASMCPUScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsASMCPUScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsASMCPUScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsASMEnforcedEntitiesReportFormat is a word of the method Format of [AnalyticsASMEnforcedEntitiesReport]. A device of a later version
+// can give another word.
+type AnalyticsASMEnforcedEntitiesReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMEnforcedEntitiesReportFormatCsvAggregated AnalyticsASMEnforcedEntitiesReportFormat = "csv-aggregated"
+	AnalyticsASMEnforcedEntitiesReportFormatCsvTimeSeries AnalyticsASMEnforcedEntitiesReportFormat = "csv-time-series"
+	AnalyticsASMEnforcedEntitiesReportFormatPdf           AnalyticsASMEnforcedEntitiesReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMEnforcedEntitiesReportFormat) Known() bool {
+	switch word {
+	case AnalyticsASMEnforcedEntitiesReportFormatCsvAggregated, AnalyticsASMEnforcedEntitiesReportFormatCsvTimeSeries, AnalyticsASMEnforcedEntitiesReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMEnforcedEntitiesReportMeasures is a word of the method Measures of [AnalyticsASMEnforcedEntitiesReport]. A device of a later version
+// can give another word.
+type AnalyticsASMEnforcedEntitiesReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMEnforcedEntitiesReportMeasuresEnforcedEntitiesCount    AnalyticsASMEnforcedEntitiesReportMeasures = "enforced-entities-count"
+	AnalyticsASMEnforcedEntitiesReportMeasuresNotEnforcedEntitiesCount AnalyticsASMEnforcedEntitiesReportMeasures = "not-enforced-entities-count"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMEnforcedEntitiesReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsASMEnforcedEntitiesReportMeasuresEnforcedEntitiesCount, AnalyticsASMEnforcedEntitiesReportMeasuresNotEnforcedEntitiesCount:
+		return true
+	}
+	return false
 }
 
 // AnalyticsASMEnforcedEntitiesReport is an object of the kind analytics/asm-enforced-entities/report.
@@ -1163,22 +2060,24 @@ func (o AnalyticsASMEnforcedEntitiesReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMEnforcedEntitiesReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMEnforcedEntitiesReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsASMEnforcedEntitiesReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsASMEnforcedEntitiesReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsASMEnforcedEntitiesReport) Format() (AnalyticsASMEnforcedEntitiesReportFormat, error) {
+	return word[AnalyticsASMEnforcedEntitiesReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsASMEnforcedEntitiesReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMEnforcedEntitiesReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsASMEnforcedEntitiesReport) Measures() ([]AnalyticsASMEnforcedEntitiesReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsASMEnforcedEntitiesReportMeasures])
 }
 
 // OrderBy returns order-by. order-by.
@@ -1189,13 +2088,59 @@ func (o AnalyticsASMEnforcedEntitiesReport) OrderBy() (string, error) {
 // Range returns range. range.
 func (o AnalyticsASMEnforcedEntitiesReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMEnforcedEntitiesReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMEnforcedEntitiesReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMEnforcedEntitiesReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMEnforcedEntitiesReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsASMEnforcedEntitiesReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsASMLearningSuggestionsReportFormat is a word of the method Format of [AnalyticsASMLearningSuggestionsReport]. A device of a later version
+// can give another word.
+type AnalyticsASMLearningSuggestionsReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMLearningSuggestionsReportFormatCsvAggregated AnalyticsASMLearningSuggestionsReportFormat = "csv-aggregated"
+	AnalyticsASMLearningSuggestionsReportFormatCsvTimeSeries AnalyticsASMLearningSuggestionsReportFormat = "csv-time-series"
+	AnalyticsASMLearningSuggestionsReportFormatPdf           AnalyticsASMLearningSuggestionsReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMLearningSuggestionsReportFormat) Known() bool {
+	switch word {
+	case AnalyticsASMLearningSuggestionsReportFormatCsvAggregated, AnalyticsASMLearningSuggestionsReportFormatCsvTimeSeries, AnalyticsASMLearningSuggestionsReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMLearningSuggestionsReportMeasures is a word of the method Measures of [AnalyticsASMLearningSuggestionsReport]. A device of a later version
+// can give another word.
+type AnalyticsASMLearningSuggestionsReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMLearningSuggestionsReportMeasuresAcceptedSuggestionsCount         AnalyticsASMLearningSuggestionsReportMeasures = "accepted-suggestions-count"
+	AnalyticsASMLearningSuggestionsReportMeasuresIgnoredSuggestionsCount          AnalyticsASMLearningSuggestionsReportMeasures = "ignored-suggestions-count"
+	AnalyticsASMLearningSuggestionsReportMeasuresPendingHighScoreSuggestionsCount AnalyticsASMLearningSuggestionsReportMeasures = "pending-high-score-suggestions-count"
+	AnalyticsASMLearningSuggestionsReportMeasuresPendingLowScoreSuggestionsCount  AnalyticsASMLearningSuggestionsReportMeasures = "pending-low-score-suggestions-count"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMLearningSuggestionsReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsASMLearningSuggestionsReportMeasuresAcceptedSuggestionsCount, AnalyticsASMLearningSuggestionsReportMeasuresIgnoredSuggestionsCount, AnalyticsASMLearningSuggestionsReportMeasuresPendingHighScoreSuggestionsCount, AnalyticsASMLearningSuggestionsReportMeasuresPendingLowScoreSuggestionsCount:
+		return true
+	}
+	return false
+}
 
 // AnalyticsASMLearningSuggestionsReport is an object of the kind analytics/asm-learning-suggestions/report.
 //
@@ -1243,16 +2188,16 @@ func (o AnalyticsASMLearningSuggestionsReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMLearningSuggestionsReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMLearningSuggestionsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsASMLearningSuggestionsReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsASMLearningSuggestionsReport) Format() (string, error) {
-	return text(o.node, "format")
+func (o AnalyticsASMLearningSuggestionsReport) Format() (AnalyticsASMLearningSuggestionsReportFormat, error) {
+	return word[AnalyticsASMLearningSuggestionsReportFormat](o.node, "format")
 }
 
 // Limit returns limit. limit.
@@ -1261,8 +2206,8 @@ func (o AnalyticsASMLearningSuggestionsReport) Limit() (int64, error) {
 }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMLearningSuggestionsReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsASMLearningSuggestionsReport) Measures() ([]AnalyticsASMLearningSuggestionsReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsASMLearningSuggestionsReportMeasures])
 }
 
 // OrderBy returns order-by. order-by.
@@ -1273,14 +2218,60 @@ func (o AnalyticsASMLearningSuggestionsReport) OrderBy() (string, error) {
 // Range returns range. range.
 func (o AnalyticsASMLearningSuggestionsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMLearningSuggestionsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMLearningSuggestionsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMLearningSuggestionsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMLearningSuggestionsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsASMLearningSuggestionsReport) ViewBy() (string, error) {
 	return text(o.node, "view-by")
+}
+
+// AnalyticsASMMemoryReportFormat is a word of the method Format of [AnalyticsASMMemoryReport]. A device of a later version
+// can give another word.
+type AnalyticsASMMemoryReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMMemoryReportFormatCsvAggregated AnalyticsASMMemoryReportFormat = "csv-aggregated"
+	AnalyticsASMMemoryReportFormatCsvTimeSeries AnalyticsASMMemoryReportFormat = "csv-time-series"
+	AnalyticsASMMemoryReportFormatPdf           AnalyticsASMMemoryReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMMemoryReportFormat) Known() bool {
+	switch word {
+	case AnalyticsASMMemoryReportFormatCsvAggregated, AnalyticsASMMemoryReportFormatCsvTimeSeries, AnalyticsASMMemoryReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMMemoryReportMeasures is a word of the method Measures of [AnalyticsASMMemoryReport]. A device of a later version
+// can give another word.
+type AnalyticsASMMemoryReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMMemoryReportMeasuresBdMemoryUtilization AnalyticsASMMemoryReportMeasures = "bd-memory-utilization"
+	AnalyticsASMMemoryReportMeasuresTMMMemoryUtil       AnalyticsASMMemoryReportMeasures = "tmm-memory-util"
+	AnalyticsASMMemoryReportMeasuresBdSwapSize          AnalyticsASMMemoryReportMeasures = "bd-swap-size"
+	AnalyticsASMMemoryReportMeasuresTotalSwapSize       AnalyticsASMMemoryReportMeasures = "total-swap-size"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMMemoryReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsASMMemoryReportMeasuresBdMemoryUtilization, AnalyticsASMMemoryReportMeasuresTMMMemoryUtil, AnalyticsASMMemoryReportMeasuresBdSwapSize, AnalyticsASMMemoryReportMeasuresTotalSwapSize:
+		return true
+	}
+	return false
 }
 
 // AnalyticsASMMemoryReport is an object of the kind analytics/asm-memory/report.
@@ -1319,21 +2310,25 @@ func (o AnalyticsASMMemoryReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsASMMemoryReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMMemoryReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMMemoryReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsASMMemoryReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsASMMemoryReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsASMMemoryReport) Format() (AnalyticsASMMemoryReportFormat, error) {
+	return word[AnalyticsASMMemoryReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsASMMemoryReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMMemoryReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsASMMemoryReport) Measures() ([]AnalyticsASMMemoryReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsASMMemoryReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsASMMemoryReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -1341,13 +2336,40 @@ func (o AnalyticsASMMemoryReport) OrderBy() (string, error) { return text(o.node
 // Range returns range. range.
 func (o AnalyticsASMMemoryReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMMemoryReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMMemoryReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMMemoryReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMMemoryReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsASMMemoryReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsASMMemoryScheduledReportFrequency is a word of the method Frequency of [AnalyticsASMMemoryScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsASMMemoryScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMMemoryScheduledReportFrequencyEvery6Hours  AnalyticsASMMemoryScheduledReportFrequency = "every-6-hours"
+	AnalyticsASMMemoryScheduledReportFrequencyEvery12Hours AnalyticsASMMemoryScheduledReportFrequency = "every-12-hours"
+	AnalyticsASMMemoryScheduledReportFrequencyEvery24Hours AnalyticsASMMemoryScheduledReportFrequency = "every-24-hours"
+	AnalyticsASMMemoryScheduledReportFrequencyEveryWeek    AnalyticsASMMemoryScheduledReportFrequency = "every-week"
+	AnalyticsASMMemoryScheduledReportFrequencyEveryMonth   AnalyticsASMMemoryScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMMemoryScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsASMMemoryScheduledReportFrequencyEvery6Hours, AnalyticsASMMemoryScheduledReportFrequencyEvery12Hours, AnalyticsASMMemoryScheduledReportFrequencyEvery24Hours, AnalyticsASMMemoryScheduledReportFrequencyEveryWeek, AnalyticsASMMemoryScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsASMMemoryScheduledReport is an object of the kind analytics/asm-memory/scheduled-report.
 //
@@ -1367,14 +2389,19 @@ func (o AnalyticsASMMemoryScheduledReport) Ref() Ref[AnalyticsASMMemoryScheduled
 	return Ref[AnalyticsASMMemoryScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsASMMemoryScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsASMMemoryScheduledReport.AppService] with its state.
+func (o AnalyticsASMMemoryScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsASMMemoryScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMMemoryScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMMemoryScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -1383,13 +2410,13 @@ func (o AnalyticsASMMemoryScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsASMMemoryScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsASMMemoryScheduledReport) Frequency() (AnalyticsASMMemoryScheduledReportFrequency, error) {
+	return word[AnalyticsASMMemoryScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsASMMemoryScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsASMMemoryScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -1422,19 +2449,101 @@ func (o AnalyticsASMMemoryScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsASMMemoryScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsASMMemoryScheduledReport.TmPartition] with its state.
+func (o AnalyticsASMMemoryScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsASMMemoryScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsASMMemoryScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsASMMemoryScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsASMMemoryScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsASMMemoryScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsASMMemoryScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsASMMemoryScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsASMMemoryScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsASMMemoryScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsASMMemoryScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMMemoryScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMMemoryScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsASMPolicyChangesReportFormat is a word of the method Format of [AnalyticsASMPolicyChangesReport]. A device of a later version
+// can give another word.
+type AnalyticsASMPolicyChangesReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMPolicyChangesReportFormatCsvAggregated AnalyticsASMPolicyChangesReportFormat = "csv-aggregated"
+	AnalyticsASMPolicyChangesReportFormatCsvTimeSeries AnalyticsASMPolicyChangesReportFormat = "csv-time-series"
+	AnalyticsASMPolicyChangesReportFormatPdf           AnalyticsASMPolicyChangesReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMPolicyChangesReportFormat) Known() bool {
+	switch word {
+	case AnalyticsASMPolicyChangesReportFormatCsvAggregated, AnalyticsASMPolicyChangesReportFormatCsvTimeSeries, AnalyticsASMPolicyChangesReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMPolicyChangesReportMeasures is a word of the method Measures of [AnalyticsASMPolicyChangesReport]. A device of a later version
+// can give another word.
+type AnalyticsASMPolicyChangesReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMPolicyChangesReportMeasuresPolicyChangesCount AnalyticsASMPolicyChangesReportMeasures = "policy-changes-count"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMPolicyChangesReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsASMPolicyChangesReportMeasuresPolicyChangesCount:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMPolicyChangesReportViewBy is a word of the method ViewBy of [AnalyticsASMPolicyChangesReport]. A device of a later version
+// can give another word.
+type AnalyticsASMPolicyChangesReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMPolicyChangesReportViewByPolicy AnalyticsASMPolicyChangesReportViewBy = "policy"
+	AnalyticsASMPolicyChangesReportViewByUser   AnalyticsASMPolicyChangesReportViewBy = "user"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMPolicyChangesReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsASMPolicyChangesReportViewByPolicy, AnalyticsASMPolicyChangesReportViewByUser:
+		return true
+	}
+	return false
 }
 
 // AnalyticsASMPolicyChangesReport is an object of the kind analytics/asm-policy-changes/report.
@@ -1479,21 +2588,25 @@ func (o AnalyticsASMPolicyChangesReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsASMPolicyChangesReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsASMPolicyChangesReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsASMPolicyChangesReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsASMPolicyChangesReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsASMPolicyChangesReport) Format() (AnalyticsASMPolicyChangesReportFormat, error) {
+	return word[AnalyticsASMPolicyChangesReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsASMPolicyChangesReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsASMPolicyChangesReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsASMPolicyChangesReport) Measures() ([]AnalyticsASMPolicyChangesReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsASMPolicyChangesReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsASMPolicyChangesReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -1501,19 +2614,93 @@ func (o AnalyticsASMPolicyChangesReport) OrderBy() (string, error) { return text
 // Range returns range. range.
 func (o AnalyticsASMPolicyChangesReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsASMPolicyChangesReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMPolicyChangesReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMPolicyChangesReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMPolicyChangesReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsASMPolicyChangesReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsASMPolicyChangesReport) ViewBy() (AnalyticsASMPolicyChangesReportViewBy, error) {
+	return word[AnalyticsASMPolicyChangesReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsASMViolationReportFormat is a word of the method Format of [AnalyticsASMViolationReport]. A device of a later version
+// can give another word.
+type AnalyticsASMViolationReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMViolationReportFormatCsvAggregated AnalyticsASMViolationReportFormat = "csv-aggregated"
+	AnalyticsASMViolationReportFormatCsvTimeSeries AnalyticsASMViolationReportFormat = "csv-time-series"
+	AnalyticsASMViolationReportFormatPdf           AnalyticsASMViolationReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMViolationReportFormat) Known() bool {
+	switch word {
+	case AnalyticsASMViolationReportFormatCsvAggregated, AnalyticsASMViolationReportFormatCsvTimeSeries, AnalyticsASMViolationReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMViolationReportMeasures is a word of the method Measures of [AnalyticsASMViolationReport]. A device of a later version
+// can give another word.
+type AnalyticsASMViolationReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMViolationReportMeasuresOccurrences AnalyticsASMViolationReportMeasures = "occurrences"
+	AnalyticsASMViolationReportMeasuresRequests    AnalyticsASMViolationReportMeasures = "requests"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMViolationReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsASMViolationReportMeasuresOccurrences, AnalyticsASMViolationReportMeasuresRequests:
+		return true
+	}
+	return false
+}
+
+// AnalyticsASMViolationReportViewBy is a word of the method ViewBy of [AnalyticsASMViolationReport]. A device of a later version
+// can give another word.
+type AnalyticsASMViolationReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMViolationReportViewByApplication     AnalyticsASMViolationReportViewBy = "application"
+	AnalyticsASMViolationReportViewByAttackType      AnalyticsASMViolationReportViewBy = "attack-type"
+	AnalyticsASMViolationReportViewByMicroservice    AnalyticsASMViolationReportViewBy = "microservice"
+	AnalyticsASMViolationReportViewByPolicy          AnalyticsASMViolationReportViewBy = "policy"
+	AnalyticsASMViolationReportViewByProtocol        AnalyticsASMViolationReportViewBy = "protocol"
+	AnalyticsASMViolationReportViewByRequestType     AnalyticsASMViolationReportViewBy = "request-type"
+	AnalyticsASMViolationReportViewBySeverity        AnalyticsASMViolationReportViewBy = "severity"
+	AnalyticsASMViolationReportViewByViolation       AnalyticsASMViolationReportViewBy = "violation"
+	AnalyticsASMViolationReportViewByViolationRating AnalyticsASMViolationReportViewBy = "violation-rating"
+	AnalyticsASMViolationReportViewByVirtual         AnalyticsASMViolationReportViewBy = "virtual"
+	AnalyticsASMViolationReportViewByVirus           AnalyticsASMViolationReportViewBy = "virus"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMViolationReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsASMViolationReportViewByApplication, AnalyticsASMViolationReportViewByAttackType, AnalyticsASMViolationReportViewByMicroservice, AnalyticsASMViolationReportViewByPolicy, AnalyticsASMViolationReportViewByProtocol, AnalyticsASMViolationReportViewByRequestType, AnalyticsASMViolationReportViewBySeverity, AnalyticsASMViolationReportViewByViolation, AnalyticsASMViolationReportViewByViolationRating, AnalyticsASMViolationReportViewByVirtual, AnalyticsASMViolationReportViewByVirus:
+		return true
+	}
+	return false
+}
 
 // AnalyticsASMViolationReport is an object of the kind analytics/asm-violation/report.
 //
 // analytics/asm-violation/report.
 //
-// Kind analytics/asm-violation/report. Access: refer.
+// Kind analytics/asm-violation/report. Access: read.
 type AnalyticsASMViolationReport struct{ node }
 
 // KindAnalyticsASMViolationReport is the kind of [AnalyticsASMViolationReport], for a load.
@@ -1527,11 +2714,88 @@ func (o AnalyticsASMViolationReport) Ref() Ref[AnalyticsASMViolationReport] {
 	return Ref[AnalyticsASMViolationReport]{o.NativeKey()}
 }
 
+// Device returns device. device.
+func (o AnalyticsASMViolationReport) Device() (string, error) { return text(o.node, "device") }
+
+// DeviceGroup returns device-group. device-group.
+func (o AnalyticsASMViolationReport) DeviceGroup() (string, error) {
+	return text(o.node, "device-group")
+}
+
+// DeviceList returns device-list. device-list.
+func (o AnalyticsASMViolationReport) DeviceList() (string, error) { return text(o.node, "device-list") }
+
+// DisplayedMeasure returns displayed-measure. displayed-measure.
+func (o AnalyticsASMViolationReport) DisplayedMeasure() (string, error) {
+	return text(o.node, "displayed-measure")
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsASMViolationReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsASMViolationReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsASMViolationReport) Format() (AnalyticsASMViolationReportFormat, error) {
+	return word[AnalyticsASMViolationReportFormat](o.node, "format")
+}
+
+// Limit returns limit. limit. Default: 0.
+func (o AnalyticsASMViolationReport) Limit() (int64, error) { return integer(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsASMViolationReport) Measures() ([]AnalyticsASMViolationReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsASMViolationReportMeasures])
+}
+
+// Range returns range. range.
+func (o AnalyticsASMViolationReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverrideLink returns the link of [AnalyticsASMViolationReport.SMTPConfigOverride] with its state.
+func (o AnalyticsASMViolationReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsASMViolationReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsASMViolationReport) ViewBy() (AnalyticsASMViolationReportViewBy, error) {
+	return word[AnalyticsASMViolationReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsASMViolationScheduledReportFrequency is a word of the method Frequency of [AnalyticsASMViolationScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsASMViolationScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsASMViolationScheduledReportFrequencyEvery6Hours  AnalyticsASMViolationScheduledReportFrequency = "every-6-hours"
+	AnalyticsASMViolationScheduledReportFrequencyEvery12Hours AnalyticsASMViolationScheduledReportFrequency = "every-12-hours"
+	AnalyticsASMViolationScheduledReportFrequencyEvery24Hours AnalyticsASMViolationScheduledReportFrequency = "every-24-hours"
+	AnalyticsASMViolationScheduledReportFrequencyEveryWeek    AnalyticsASMViolationScheduledReportFrequency = "every-week"
+	AnalyticsASMViolationScheduledReportFrequencyEveryMonth   AnalyticsASMViolationScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsASMViolationScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsASMViolationScheduledReportFrequencyEvery6Hours, AnalyticsASMViolationScheduledReportFrequencyEvery12Hours, AnalyticsASMViolationScheduledReportFrequencyEvery24Hours, AnalyticsASMViolationScheduledReportFrequencyEveryWeek, AnalyticsASMViolationScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsASMViolationScheduledReport is an object of the kind analytics/asm-violation/scheduled-report.
 //
 // analytics/asm-violation/scheduled-report.
 //
-// Kind analytics/asm-violation/scheduled-report. Access: refer.
+// Kind analytics/asm-violation/scheduled-report. Access: read.
 type AnalyticsASMViolationScheduledReport struct{ node }
 
 // KindAnalyticsASMViolationScheduledReport is the kind of [AnalyticsASMViolationScheduledReport], for a load.
@@ -1547,11 +2811,128 @@ func (o AnalyticsASMViolationScheduledReport) Ref() Ref[AnalyticsASMViolationSch
 	return Ref[AnalyticsASMViolationScheduledReport]{o.NativeKey()}
 }
 
+// AppServiceLink returns the link of [AnalyticsASMViolationScheduledReport.AppService] with its state.
+func (o AnalyticsASMViolationScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsASMViolationScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsASMViolationScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsASMViolationScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsASMViolationScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsASMViolationScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsASMViolationScheduledReport) Frequency() (AnalyticsASMViolationScheduledReportFrequency, error) {
+	return word[AnalyticsASMViolationScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total. Default: disabled.
+func (o AnalyticsASMViolationScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsASMViolationScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsASMViolationScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsASMViolationScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsASMViolationScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// AnalyticsBotDefenseEventReportFormat is a word of the method Format of [AnalyticsBotDefenseEventReport]. A device of a later version
+// can give another word.
+type AnalyticsBotDefenseEventReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsBotDefenseEventReportFormatCsvAggregated AnalyticsBotDefenseEventReportFormat = "csv-aggregated"
+	AnalyticsBotDefenseEventReportFormatCsvTimeSeries AnalyticsBotDefenseEventReportFormat = "csv-time-series"
+	AnalyticsBotDefenseEventReportFormatPdf           AnalyticsBotDefenseEventReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsBotDefenseEventReportFormat) Known() bool {
+	switch word {
+	case AnalyticsBotDefenseEventReportFormatCsvAggregated, AnalyticsBotDefenseEventReportFormatCsvTimeSeries, AnalyticsBotDefenseEventReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsBotDefenseEventReportMeasures is a word of the method Measures of [AnalyticsBotDefenseEventReport]. A device of a later version
+// can give another word.
+type AnalyticsBotDefenseEventReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsBotDefenseEventReportMeasuresOccurrences AnalyticsBotDefenseEventReportMeasures = "occurrences"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsBotDefenseEventReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsBotDefenseEventReportMeasuresOccurrences:
+		return true
+	}
+	return false
+}
+
+// AnalyticsBotDefenseEventReportViewBy is a word of the method ViewBy of [AnalyticsBotDefenseEventReport]. A device of a later version
+// can give another word.
+type AnalyticsBotDefenseEventReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsBotDefenseEventReportViewByBotCategory             AnalyticsBotDefenseEventReportViewBy = "bot-category"
+	AnalyticsBotDefenseEventReportViewByBotClassification       AnalyticsBotDefenseEventReportViewBy = "bot-classification"
+	AnalyticsBotDefenseEventReportViewByImpliedMitigationAction AnalyticsBotDefenseEventReportViewBy = "implied-mitigation-action"
+	AnalyticsBotDefenseEventReportViewByMicroServiceType        AnalyticsBotDefenseEventReportViewBy = "micro-service-type"
+	AnalyticsBotDefenseEventReportViewByMobileAppEmulationMode  AnalyticsBotDefenseEventReportViewBy = "mobile-app-emulation-mode"
+	AnalyticsBotDefenseEventReportViewByMobileAppJailbroken     AnalyticsBotDefenseEventReportViewBy = "mobile-app-jailbroken"
+	AnalyticsBotDefenseEventReportViewByMobileAppVersion        AnalyticsBotDefenseEventReportViewBy = "mobile-app-version"
+	AnalyticsBotDefenseEventReportViewByMobileIsHumanBehavior   AnalyticsBotDefenseEventReportViewBy = "mobile-is-human-behavior"
+	AnalyticsBotDefenseEventReportViewByProfileObject           AnalyticsBotDefenseEventReportViewBy = "profile"
+	AnalyticsBotDefenseEventReportViewByVirtual                 AnalyticsBotDefenseEventReportViewBy = "virtual"
+	AnalyticsBotDefenseEventReportViewByMicroServiceName        AnalyticsBotDefenseEventReportViewBy = "micro-service-name"
+	AnalyticsBotDefenseEventReportViewByMobileAppName           AnalyticsBotDefenseEventReportViewBy = "mobile-app-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsBotDefenseEventReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsBotDefenseEventReportViewByBotCategory, AnalyticsBotDefenseEventReportViewByBotClassification, AnalyticsBotDefenseEventReportViewByImpliedMitigationAction, AnalyticsBotDefenseEventReportViewByMicroServiceType, AnalyticsBotDefenseEventReportViewByMobileAppEmulationMode, AnalyticsBotDefenseEventReportViewByMobileAppJailbroken, AnalyticsBotDefenseEventReportViewByMobileAppVersion, AnalyticsBotDefenseEventReportViewByMobileIsHumanBehavior, AnalyticsBotDefenseEventReportViewByProfileObject, AnalyticsBotDefenseEventReportViewByVirtual, AnalyticsBotDefenseEventReportViewByMicroServiceName, AnalyticsBotDefenseEventReportViewByMobileAppName:
+		return true
+	}
+	return false
+}
+
 // AnalyticsBotDefenseEventReport is an object of the kind analytics/bot-defense-event/report.
 //
 // analytics/bot-defense-event/report.
 //
-// Kind analytics/bot-defense-event/report. Access: refer.
+// Kind analytics/bot-defense-event/report. Access: read.
 type AnalyticsBotDefenseEventReport struct{ node }
 
 // KindAnalyticsBotDefenseEventReport is the kind of [AnalyticsBotDefenseEventReport], for a load.
@@ -1565,11 +2946,127 @@ func (o AnalyticsBotDefenseEventReport) Ref() Ref[AnalyticsBotDefenseEventReport
 	return Ref[AnalyticsBotDefenseEventReport]{o.NativeKey()}
 }
 
+// Device returns device. device.
+func (o AnalyticsBotDefenseEventReport) Device() (string, error) { return text(o.node, "device") }
+
+// DeviceGroup returns device-group. device-group.
+func (o AnalyticsBotDefenseEventReport) DeviceGroup() (string, error) {
+	return text(o.node, "device-group")
+}
+
+// DeviceList returns device-list. device-list.
+func (o AnalyticsBotDefenseEventReport) DeviceList() (string, error) {
+	return text(o.node, "device-list")
+}
+
+// DisplayedMeasure returns displayed-measure. displayed-measure.
+func (o AnalyticsBotDefenseEventReport) DisplayedMeasure() (string, error) {
+	return text(o.node, "displayed-measure")
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsBotDefenseEventReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsBotDefenseEventReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsBotDefenseEventReport) Format() (AnalyticsBotDefenseEventReportFormat, error) {
+	return word[AnalyticsBotDefenseEventReportFormat](o.node, "format")
+}
+
+// Limit returns limit. limit. Default: 0.
+func (o AnalyticsBotDefenseEventReport) Limit() (int64, error) { return integer(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsBotDefenseEventReport) Measures() ([]AnalyticsBotDefenseEventReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsBotDefenseEventReportMeasures])
+}
+
+// Range returns range. range.
+func (o AnalyticsBotDefenseEventReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverrideLink returns the link of [AnalyticsBotDefenseEventReport.SMTPConfigOverride] with its state.
+func (o AnalyticsBotDefenseEventReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsBotDefenseEventReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsBotDefenseEventReport) ViewBy() (AnalyticsBotDefenseEventReportViewBy, error) {
+	return word[AnalyticsBotDefenseEventReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsCPUPerVipReportFormat is a word of the method Format of [AnalyticsCPUPerVipReport]. A device of a later version
+// can give another word.
+type AnalyticsCPUPerVipReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUPerVipReportFormatCsvAggregated AnalyticsCPUPerVipReportFormat = "csv-aggregated"
+	AnalyticsCPUPerVipReportFormatCsvTimeSeries AnalyticsCPUPerVipReportFormat = "csv-time-series"
+	AnalyticsCPUPerVipReportFormatPdf           AnalyticsCPUPerVipReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUPerVipReportFormat) Known() bool {
+	switch word {
+	case AnalyticsCPUPerVipReportFormatCsvAggregated, AnalyticsCPUPerVipReportFormatCsvTimeSeries, AnalyticsCPUPerVipReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsCPUPerVipReportMeasures is a word of the method Measures of [AnalyticsCPUPerVipReport]. A device of a later version
+// can give another word.
+type AnalyticsCPUPerVipReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUPerVipReportMeasuresAvg1min AnalyticsCPUPerVipReportMeasures = "avg-1min"
+	AnalyticsCPUPerVipReportMeasuresAvg5min AnalyticsCPUPerVipReportMeasures = "avg-5min"
+	AnalyticsCPUPerVipReportMeasuresAvg5sec AnalyticsCPUPerVipReportMeasures = "avg-5sec"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUPerVipReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsCPUPerVipReportMeasuresAvg1min, AnalyticsCPUPerVipReportMeasuresAvg5min, AnalyticsCPUPerVipReportMeasuresAvg5sec:
+		return true
+	}
+	return false
+}
+
+// AnalyticsCPUPerVipReportViewBy is a word of the method ViewBy of [AnalyticsCPUPerVipReport]. A device of a later version
+// can give another word.
+type AnalyticsCPUPerVipReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUPerVipReportViewBySlot    AnalyticsCPUPerVipReportViewBy = "slot"
+	AnalyticsCPUPerVipReportViewByVirtual AnalyticsCPUPerVipReportViewBy = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUPerVipReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsCPUPerVipReportViewBySlot, AnalyticsCPUPerVipReportViewByVirtual:
+		return true
+	}
+	return false
+}
+
 // AnalyticsCPUPerVipReport is an object of the kind analytics/cpu-per-vip/report.
 //
 // analytics/cpu-per-vip/report.
 //
-// Kind analytics/cpu-per-vip/report. Access: refer.
+// Kind analytics/cpu-per-vip/report. Access: read.
 type AnalyticsCPUPerVipReport struct{ node }
 
 // KindAnalyticsCPUPerVipReport is the kind of [AnalyticsCPUPerVipReport], for a load.
@@ -1581,6 +3078,99 @@ func (AnalyticsCPUPerVipReport) Kind() string { return KindAnalyticsCPUPerVipRep
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsCPUPerVipReport) Ref() Ref[AnalyticsCPUPerVipReport] {
 	return Ref[AnalyticsCPUPerVipReport]{o.NativeKey()}
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsCPUPerVipReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsCPUPerVipReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsCPUPerVipReport) Format() (AnalyticsCPUPerVipReportFormat, error) {
+	return word[AnalyticsCPUPerVipReportFormat](o.node, "format")
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsCPUPerVipReport) Limit() (string, error) { return text(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsCPUPerVipReport) Measures() ([]AnalyticsCPUPerVipReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsCPUPerVipReportMeasures])
+}
+
+// Range returns range. range.
+func (o AnalyticsCPUPerVipReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
+func (o AnalyticsCPUPerVipReport) SMTPConfigOverride() (string, error) {
+	return text(o.node, "smtp-config-override")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsCPUPerVipReport) ViewBy() (AnalyticsCPUPerVipReportViewBy, error) {
+	return word[AnalyticsCPUPerVipReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsCPUReportFormat is a word of the method Format of [AnalyticsCPUReport]. A device of a later version
+// can give another word.
+type AnalyticsCPUReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUReportFormatCsvAggregated AnalyticsCPUReportFormat = "csv-aggregated"
+	AnalyticsCPUReportFormatCsvTimeSeries AnalyticsCPUReportFormat = "csv-time-series"
+	AnalyticsCPUReportFormatPdf           AnalyticsCPUReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUReportFormat) Known() bool {
+	switch word {
+	case AnalyticsCPUReportFormatCsvAggregated, AnalyticsCPUReportFormatCsvTimeSeries, AnalyticsCPUReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsCPUReportMeasures is a word of the method Measures of [AnalyticsCPUReport]. A device of a later version
+// can give another word.
+type AnalyticsCPUReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUReportMeasuresCPUUsage AnalyticsCPUReportMeasures = "cpu-usage"
+	AnalyticsCPUReportMeasuresIo       AnalyticsCPUReportMeasures = "io"
+	AnalyticsCPUReportMeasuresStolen   AnalyticsCPUReportMeasures = "stolen"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsCPUReportMeasuresCPUUsage, AnalyticsCPUReportMeasuresIo, AnalyticsCPUReportMeasuresStolen:
+		return true
+	}
+	return false
+}
+
+// AnalyticsCPUReportViewBy is a word of the method ViewBy of [AnalyticsCPUReport]. A device of a later version
+// can give another word.
+type AnalyticsCPUReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUReportViewBySlot AnalyticsCPUReportViewBy = "slot"
+	AnalyticsCPUReportViewByCPU  AnalyticsCPUReportViewBy = "cpu"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsCPUReportViewBySlot, AnalyticsCPUReportViewByCPU:
+		return true
+	}
+	return false
 }
 
 // AnalyticsCPUReport is an object of the kind analytics/cpu/report.
@@ -1619,19 +3209,25 @@ func (o AnalyticsCPUReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsCPUReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsCPUReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsCPUReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsCPUReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsCPUReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsCPUReport) Format() (AnalyticsCPUReportFormat, error) {
+	return word[AnalyticsCPUReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsCPUReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsCPUReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsCPUReport) Measures() ([]AnalyticsCPUReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsCPUReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsCPUReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -1639,13 +3235,42 @@ func (o AnalyticsCPUReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsCPUReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsCPUReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsCPUReport.SMTPConfigOverride] with its state.
+func (o AnalyticsCPUReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsCPUReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsCPUReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsCPUReport) ViewBy() (AnalyticsCPUReportViewBy, error) {
+	return word[AnalyticsCPUReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsCPUScheduledReportFrequency is a word of the method Frequency of [AnalyticsCPUScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsCPUScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsCPUScheduledReportFrequencyEvery6Hours  AnalyticsCPUScheduledReportFrequency = "every-6-hours"
+	AnalyticsCPUScheduledReportFrequencyEvery12Hours AnalyticsCPUScheduledReportFrequency = "every-12-hours"
+	AnalyticsCPUScheduledReportFrequencyEvery24Hours AnalyticsCPUScheduledReportFrequency = "every-24-hours"
+	AnalyticsCPUScheduledReportFrequencyEveryWeek    AnalyticsCPUScheduledReportFrequency = "every-week"
+	AnalyticsCPUScheduledReportFrequencyEveryMonth   AnalyticsCPUScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsCPUScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsCPUScheduledReportFrequencyEvery6Hours, AnalyticsCPUScheduledReportFrequencyEvery12Hours, AnalyticsCPUScheduledReportFrequencyEvery24Hours, AnalyticsCPUScheduledReportFrequencyEveryWeek, AnalyticsCPUScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsCPUScheduledReport is an object of the kind analytics/cpu/scheduled-report.
 //
@@ -1665,23 +3290,32 @@ func (o AnalyticsCPUScheduledReport) Ref() Ref[AnalyticsCPUScheduledReport] {
 	return Ref[AnalyticsCPUScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsCPUScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsCPUScheduledReport.AppService] with its state.
+func (o AnalyticsCPUScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsCPUScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsCPUScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsCPUScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsCPUScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsCPUScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsCPUScheduledReport) Frequency() (AnalyticsCPUScheduledReportFrequency, error) {
+	return word[AnalyticsCPUScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsCPUScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsCPUScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -1710,24 +3344,122 @@ func (o AnalyticsCPUScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsCPUScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsCPUScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsCPUScheduledReport.TmPartition] with its state.
+func (o AnalyticsCPUScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsCPUScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsCPUScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsCPUScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsCPUScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsCPUScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsCPUScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsCPUScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsCPUScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsCPUScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsCPUScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsDeviceTrafficReportFormat is a word of the method Format of [AnalyticsDeviceTrafficReport]. A device of a later version
+// can give another word.
+type AnalyticsDeviceTrafficReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDeviceTrafficReportFormatCsvAggregated AnalyticsDeviceTrafficReportFormat = "csv-aggregated"
+	AnalyticsDeviceTrafficReportFormatCsvTimeSeries AnalyticsDeviceTrafficReportFormat = "csv-time-series"
+	AnalyticsDeviceTrafficReportFormatPdf           AnalyticsDeviceTrafficReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDeviceTrafficReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDeviceTrafficReportFormatCsvAggregated, AnalyticsDeviceTrafficReportFormatCsvTimeSeries, AnalyticsDeviceTrafficReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDeviceTrafficReportMeasures is a word of the method Measures of [AnalyticsDeviceTrafficReport]. A device of a later version
+// can give another word.
+type AnalyticsDeviceTrafficReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDeviceTrafficReportMeasuresAvgClientConcurrentConnections AnalyticsDeviceTrafficReportMeasures = "avg-client-concurrent-connections"
+	AnalyticsDeviceTrafficReportMeasuresAvgServerConcurrentConnections AnalyticsDeviceTrafficReportMeasures = "avg-server-concurrent-connections"
+	AnalyticsDeviceTrafficReportMeasuresClientBitsIn                   AnalyticsDeviceTrafficReportMeasures = "client-bits-in"
+	AnalyticsDeviceTrafficReportMeasuresClientBitsOut                  AnalyticsDeviceTrafficReportMeasures = "client-bits-out"
+	AnalyticsDeviceTrafficReportMeasuresClientConnections              AnalyticsDeviceTrafficReportMeasures = "client-connections"
+	AnalyticsDeviceTrafficReportMeasuresClientPacketsIn                AnalyticsDeviceTrafficReportMeasures = "client-packets-in"
+	AnalyticsDeviceTrafficReportMeasuresClientPacketsOut               AnalyticsDeviceTrafficReportMeasures = "client-packets-out"
+	AnalyticsDeviceTrafficReportMeasuresMaxClientConcurrentConnections AnalyticsDeviceTrafficReportMeasures = "max-client-concurrent-connections"
+	AnalyticsDeviceTrafficReportMeasuresMaxServerConcurrentConnections AnalyticsDeviceTrafficReportMeasures = "max-server-concurrent-connections"
+	AnalyticsDeviceTrafficReportMeasuresRequests                       AnalyticsDeviceTrafficReportMeasures = "requests"
+	AnalyticsDeviceTrafficReportMeasuresServerBitsIn                   AnalyticsDeviceTrafficReportMeasures = "server-bits-in"
+	AnalyticsDeviceTrafficReportMeasuresServerBitsOut                  AnalyticsDeviceTrafficReportMeasures = "server-bits-out"
+	AnalyticsDeviceTrafficReportMeasuresServerConnections              AnalyticsDeviceTrafficReportMeasures = "server-connections"
+	AnalyticsDeviceTrafficReportMeasuresServerPacketsIn                AnalyticsDeviceTrafficReportMeasures = "server-packets-in"
+	AnalyticsDeviceTrafficReportMeasuresServerPacketsOut               AnalyticsDeviceTrafficReportMeasures = "server-packets-out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDeviceTrafficReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDeviceTrafficReportMeasuresAvgClientConcurrentConnections, AnalyticsDeviceTrafficReportMeasuresAvgServerConcurrentConnections, AnalyticsDeviceTrafficReportMeasuresClientBitsIn, AnalyticsDeviceTrafficReportMeasuresClientBitsOut, AnalyticsDeviceTrafficReportMeasuresClientConnections, AnalyticsDeviceTrafficReportMeasuresClientPacketsIn, AnalyticsDeviceTrafficReportMeasuresClientPacketsOut, AnalyticsDeviceTrafficReportMeasuresMaxClientConcurrentConnections, AnalyticsDeviceTrafficReportMeasuresMaxServerConcurrentConnections, AnalyticsDeviceTrafficReportMeasuresRequests, AnalyticsDeviceTrafficReportMeasuresServerBitsIn, AnalyticsDeviceTrafficReportMeasuresServerBitsOut, AnalyticsDeviceTrafficReportMeasuresServerConnections, AnalyticsDeviceTrafficReportMeasuresServerPacketsIn, AnalyticsDeviceTrafficReportMeasuresServerPacketsOut:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDeviceTrafficReportViewBy is a word of the method ViewBy of [AnalyticsDeviceTrafficReport]. A device of a later version
+// can give another word.
+type AnalyticsDeviceTrafficReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDeviceTrafficReportViewByCPUNum AnalyticsDeviceTrafficReportViewBy = "cpu-num"
+	AnalyticsDeviceTrafficReportViewBySlotID AnalyticsDeviceTrafficReportViewBy = "slot-id"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDeviceTrafficReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsDeviceTrafficReportViewByCPUNum, AnalyticsDeviceTrafficReportViewBySlotID:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDeviceTrafficReport is an object of the kind analytics/device-traffic/report.
 //
 // analytics/device-traffic/report.
 //
-// Kind analytics/device-traffic/report. Access: refer.
+// Kind analytics/device-traffic/report. Access: read.
 type AnalyticsDeviceTrafficReport struct{ node }
 
 // KindAnalyticsDeviceTrafficReport is the kind of [AnalyticsDeviceTrafficReport], for a load.
@@ -1741,11 +3473,67 @@ func (o AnalyticsDeviceTrafficReport) Ref() Ref[AnalyticsDeviceTrafficReport] {
 	return Ref[AnalyticsDeviceTrafficReport]{o.NativeKey()}
 }
 
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsDeviceTrafficReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsDeviceTrafficReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsDeviceTrafficReport) Format() (AnalyticsDeviceTrafficReportFormat, error) {
+	return word[AnalyticsDeviceTrafficReportFormat](o.node, "format")
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsDeviceTrafficReport) Limit() (string, error) { return text(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsDeviceTrafficReport) Measures() ([]AnalyticsDeviceTrafficReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDeviceTrafficReportMeasures])
+}
+
+// Range returns range. range.
+func (o AnalyticsDeviceTrafficReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
+func (o AnalyticsDeviceTrafficReport) SMTPConfigOverride() (string, error) {
+	return text(o.node, "smtp-config-override")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsDeviceTrafficReport) ViewBy() (AnalyticsDeviceTrafficReportViewBy, error) {
+	return word[AnalyticsDeviceTrafficReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsDeviceTrafficScheduledReportFrequency is a word of the method Frequency of [AnalyticsDeviceTrafficScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDeviceTrafficScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDeviceTrafficScheduledReportFrequencyEvery6Hours  AnalyticsDeviceTrafficScheduledReportFrequency = "every-6-hours"
+	AnalyticsDeviceTrafficScheduledReportFrequencyEvery12Hours AnalyticsDeviceTrafficScheduledReportFrequency = "every-12-hours"
+	AnalyticsDeviceTrafficScheduledReportFrequencyEvery24Hours AnalyticsDeviceTrafficScheduledReportFrequency = "every-24-hours"
+	AnalyticsDeviceTrafficScheduledReportFrequencyEveryWeek    AnalyticsDeviceTrafficScheduledReportFrequency = "every-week"
+	AnalyticsDeviceTrafficScheduledReportFrequencyEveryMonth   AnalyticsDeviceTrafficScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDeviceTrafficScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDeviceTrafficScheduledReportFrequencyEvery6Hours, AnalyticsDeviceTrafficScheduledReportFrequencyEvery12Hours, AnalyticsDeviceTrafficScheduledReportFrequencyEvery24Hours, AnalyticsDeviceTrafficScheduledReportFrequencyEveryWeek, AnalyticsDeviceTrafficScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsDeviceTrafficScheduledReport is an object of the kind analytics/device-traffic/scheduled-report.
 //
 // analytics/device-traffic/scheduled-report.
 //
-// Kind analytics/device-traffic/scheduled-report. Access: refer.
+// Kind analytics/device-traffic/scheduled-report. Access: read.
 type AnalyticsDeviceTrafficScheduledReport struct{ node }
 
 // KindAnalyticsDeviceTrafficScheduledReport is the kind of [AnalyticsDeviceTrafficScheduledReport], for a load.
@@ -1759,6 +3547,92 @@ func (AnalyticsDeviceTrafficScheduledReport) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsDeviceTrafficScheduledReport) Ref() Ref[AnalyticsDeviceTrafficScheduledReport] {
 	return Ref[AnalyticsDeviceTrafficScheduledReport]{o.NativeKey()}
+}
+
+// DeviceGroupLink returns the link of [AnalyticsDeviceTrafficScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDeviceTrafficScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDeviceTrafficScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsDeviceTrafficScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsDeviceTrafficScheduledReport) Frequency() (AnalyticsDeviceTrafficScheduledReportFrequency, error) {
+	return word[AnalyticsDeviceTrafficScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total.
+func (o AnalyticsDeviceTrafficScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsDeviceTrafficScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDeviceTrafficScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDeviceTrafficScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDeviceTrafficScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// AnalyticsDiskInfoReportFormat is a word of the method Format of [AnalyticsDiskInfoReport]. A device of a later version
+// can give another word.
+type AnalyticsDiskInfoReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDiskInfoReportFormatCsvAggregated AnalyticsDiskInfoReportFormat = "csv-aggregated"
+	AnalyticsDiskInfoReportFormatCsvTimeSeries AnalyticsDiskInfoReportFormat = "csv-time-series"
+	AnalyticsDiskInfoReportFormatPdf           AnalyticsDiskInfoReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDiskInfoReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDiskInfoReportFormatCsvAggregated, AnalyticsDiskInfoReportFormatCsvTimeSeries, AnalyticsDiskInfoReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDiskInfoReportMeasures is a word of the method Measures of [AnalyticsDiskInfoReport]. A device of a later version
+// can give another word.
+type AnalyticsDiskInfoReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDiskInfoReportMeasuresTotalIos           AnalyticsDiskInfoReportMeasures = "total-ios"
+	AnalyticsDiskInfoReportMeasuresReadOperations     AnalyticsDiskInfoReportMeasures = "read-operations"
+	AnalyticsDiskInfoReportMeasuresReadMerged         AnalyticsDiskInfoReportMeasures = "read-merged"
+	AnalyticsDiskInfoReportMeasuresWriteOperations    AnalyticsDiskInfoReportMeasures = "write-operations"
+	AnalyticsDiskInfoReportMeasuresWriteMerged        AnalyticsDiskInfoReportMeasures = "write-merged"
+	AnalyticsDiskInfoReportMeasuresReadBytes          AnalyticsDiskInfoReportMeasures = "read-bytes"
+	AnalyticsDiskInfoReportMeasuresWriteBytes         AnalyticsDiskInfoReportMeasures = "write-bytes"
+	AnalyticsDiskInfoReportMeasuresMaxReadLatency     AnalyticsDiskInfoReportMeasures = "max-read-latency"
+	AnalyticsDiskInfoReportMeasuresAverageReadLatency AnalyticsDiskInfoReportMeasures = "average-read-latency"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDiskInfoReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDiskInfoReportMeasuresTotalIos, AnalyticsDiskInfoReportMeasuresReadOperations, AnalyticsDiskInfoReportMeasuresReadMerged, AnalyticsDiskInfoReportMeasuresWriteOperations, AnalyticsDiskInfoReportMeasuresWriteMerged, AnalyticsDiskInfoReportMeasuresReadBytes, AnalyticsDiskInfoReportMeasuresWriteBytes, AnalyticsDiskInfoReportMeasuresMaxReadLatency, AnalyticsDiskInfoReportMeasuresAverageReadLatency:
+		return true
+	}
+	return false
 }
 
 // AnalyticsDiskInfoReport is an object of the kind analytics/disk-info/report.
@@ -1797,21 +3671,25 @@ func (o AnalyticsDiskInfoReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDiskInfoReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDiskInfoReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDiskInfoReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsDiskInfoReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsDiskInfoReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsDiskInfoReport) Format() (AnalyticsDiskInfoReportFormat, error) {
+	return word[AnalyticsDiskInfoReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsDiskInfoReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDiskInfoReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDiskInfoReport) Measures() ([]AnalyticsDiskInfoReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDiskInfoReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsDiskInfoReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -1819,13 +3697,40 @@ func (o AnalyticsDiskInfoReport) OrderBy() (string, error) { return text(o.node,
 // Range returns range. range.
 func (o AnalyticsDiskInfoReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDiskInfoReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDiskInfoReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDiskInfoReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDiskInfoReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDiskInfoReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsDiskInfoScheduledReportFrequency is a word of the method Frequency of [AnalyticsDiskInfoScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDiskInfoScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDiskInfoScheduledReportFrequencyEvery6Hours  AnalyticsDiskInfoScheduledReportFrequency = "every-6-hours"
+	AnalyticsDiskInfoScheduledReportFrequencyEvery12Hours AnalyticsDiskInfoScheduledReportFrequency = "every-12-hours"
+	AnalyticsDiskInfoScheduledReportFrequencyEvery24Hours AnalyticsDiskInfoScheduledReportFrequency = "every-24-hours"
+	AnalyticsDiskInfoScheduledReportFrequencyEveryWeek    AnalyticsDiskInfoScheduledReportFrequency = "every-week"
+	AnalyticsDiskInfoScheduledReportFrequencyEveryMonth   AnalyticsDiskInfoScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDiskInfoScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDiskInfoScheduledReportFrequencyEvery6Hours, AnalyticsDiskInfoScheduledReportFrequencyEvery12Hours, AnalyticsDiskInfoScheduledReportFrequencyEvery24Hours, AnalyticsDiskInfoScheduledReportFrequencyEveryWeek, AnalyticsDiskInfoScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDiskInfoScheduledReport is an object of the kind analytics/disk-info/scheduled-report.
 //
@@ -1845,14 +3750,19 @@ func (o AnalyticsDiskInfoScheduledReport) Ref() Ref[AnalyticsDiskInfoScheduledRe
 	return Ref[AnalyticsDiskInfoScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsDiskInfoScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsDiskInfoScheduledReport.AppService] with its state.
+func (o AnalyticsDiskInfoScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsDiskInfoScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDiskInfoScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDiskInfoScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -1861,13 +3771,13 @@ func (o AnalyticsDiskInfoScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsDiskInfoScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsDiskInfoScheduledReport) Frequency() (AnalyticsDiskInfoScheduledReportFrequency, error) {
+	return word[AnalyticsDiskInfoScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsDiskInfoScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsDiskInfoScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -1900,19 +3810,83 @@ func (o AnalyticsDiskInfoScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsDiskInfoScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsDiskInfoScheduledReport.TmPartition] with its state.
+func (o AnalyticsDiskInfoScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsDiskInfoScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsDiskInfoScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsDiskInfoScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsDiskInfoScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsDiskInfoScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsDiskInfoScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDiskInfoScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDiskInfoScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDiskInfoScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsDiskInfoScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDiskInfoScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDiskInfoScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsDNSCacheResolverReportFormat is a word of the method Format of [AnalyticsDNSCacheResolverReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSCacheResolverReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSCacheResolverReportFormatCsvAggregated AnalyticsDNSCacheResolverReportFormat = "csv-aggregated"
+	AnalyticsDNSCacheResolverReportFormatCsvTimeSeries AnalyticsDNSCacheResolverReportFormat = "csv-time-series"
+	AnalyticsDNSCacheResolverReportFormatPdf           AnalyticsDNSCacheResolverReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSCacheResolverReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDNSCacheResolverReportFormatCsvAggregated, AnalyticsDNSCacheResolverReportFormatCsvTimeSeries, AnalyticsDNSCacheResolverReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDNSCacheResolverReportMeasures is a word of the method Measures of [AnalyticsDNSCacheResolverReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSCacheResolverReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSCacheResolverReportMeasuresHitRatio   AnalyticsDNSCacheResolverReportMeasures = "hit-ratio"
+	AnalyticsDNSCacheResolverReportMeasuresRpzRewrite AnalyticsDNSCacheResolverReportMeasures = "rpz-rewrite"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSCacheResolverReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDNSCacheResolverReportMeasuresHitRatio, AnalyticsDNSCacheResolverReportMeasuresRpzRewrite:
+		return true
+	}
+	return false
 }
 
 // AnalyticsDNSCacheResolverReport is an object of the kind analytics/dns-cache-resolver/report.
@@ -1957,21 +3931,25 @@ func (o AnalyticsDNSCacheResolverReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSCacheResolverReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSCacheResolverReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsDNSCacheResolverReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsDNSCacheResolverReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsDNSCacheResolverReport) Format() (AnalyticsDNSCacheResolverReportFormat, error) {
+	return word[AnalyticsDNSCacheResolverReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsDNSCacheResolverReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDNSCacheResolverReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDNSCacheResolverReport) Measures() ([]AnalyticsDNSCacheResolverReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDNSCacheResolverReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsDNSCacheResolverReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -1979,9 +3957,14 @@ func (o AnalyticsDNSCacheResolverReport) OrderBy() (string, error) { return text
 // Range returns range. range.
 func (o AnalyticsDNSCacheResolverReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSCacheResolverReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSCacheResolverReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSCacheResolverReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSCacheResolverReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2023,8 +4006,8 @@ func (o AnalyticsDNSDosReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDNSDosReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSDosReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSDosReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2045,13 +4028,117 @@ func (o AnalyticsDNSDosReport) OrderBy() (string, error) { return text(o.node, "
 // Range returns range. range.
 func (o AnalyticsDNSDosReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSDosReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSDosReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSDosReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSDosReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDNSDosReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsDNSProfileReportFormat is a word of the method Format of [AnalyticsDNSProfileReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSProfileReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSProfileReportFormatCsvAggregated AnalyticsDNSProfileReportFormat = "csv-aggregated"
+	AnalyticsDNSProfileReportFormatCsvTimeSeries AnalyticsDNSProfileReportFormat = "csv-time-series"
+	AnalyticsDNSProfileReportFormatPdf           AnalyticsDNSProfileReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSProfileReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDNSProfileReportFormatCsvAggregated, AnalyticsDNSProfileReportFormatCsvTimeSeries, AnalyticsDNSProfileReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDNSProfileReportMeasures is a word of the method Measures of [AnalyticsDNSProfileReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSProfileReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSProfileReportMeasuresAverageAReqs               AnalyticsDNSProfileReportMeasures = "average-a-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageAAAAReqs            AnalyticsDNSProfileReportMeasures = "average-aaaa-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageAnyReqs             AnalyticsDNSProfileReportMeasures = "average-any-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageCNAMEReqs           AnalyticsDNSProfileReportMeasures = "average-cname-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageDns64fails          AnalyticsDNSProfileReportMeasures = "average-dns64fails"
+	AnalyticsDNSProfileReportMeasuresAverageDns64reqs           AnalyticsDNSProfileReportMeasures = "average-dns64reqs"
+	AnalyticsDNSProfileReportMeasuresAverageDns64trans          AnalyticsDNSProfileReportMeasures = "average-dns64trans"
+	AnalyticsDNSProfileReportMeasuresAverageDrops               AnalyticsDNSProfileReportMeasures = "average-drops"
+	AnalyticsDNSProfileReportMeasuresAverageFastDNSAllowed      AnalyticsDNSProfileReportMeasures = "average-fast-dns-allowed"
+	AnalyticsDNSProfileReportMeasuresAverageFastDNSDrops        AnalyticsDNSProfileReportMeasures = "average-fast-dns-drops"
+	AnalyticsDNSProfileReportMeasuresAverageFastDNSQueries      AnalyticsDNSProfileReportMeasures = "average-fast-dns-queries"
+	AnalyticsDNSProfileReportMeasuresAverageFastDNSRespNe       AnalyticsDNSProfileReportMeasures = "average-fast-dns-resp-ne"
+	AnalyticsDNSProfileReportMeasuresAverageFastDNSRespNx       AnalyticsDNSProfileReportMeasures = "average-fast-dns-resp-nx"
+	AnalyticsDNSProfileReportMeasuresAverageFastDNSRespRf       AnalyticsDNSProfileReportMeasures = "average-fast-dns-resp-rf"
+	AnalyticsDNSProfileReportMeasuresAverageFastDNSRespTc       AnalyticsDNSProfileReportMeasures = "average-fast-dns-resp-tc"
+	AnalyticsDNSProfileReportMeasuresAverageFastDNSResponses    AnalyticsDNSProfileReportMeasures = "average-fast-dns-responses"
+	AnalyticsDNSProfileReportMeasuresAverageHdrAa               AnalyticsDNSProfileReportMeasures = "average-hdr-aa"
+	AnalyticsDNSProfileReportMeasuresAverageHdrAd               AnalyticsDNSProfileReportMeasures = "average-hdr-ad"
+	AnalyticsDNSProfileReportMeasuresAverageHdrRa               AnalyticsDNSProfileReportMeasures = "average-hdr-ra"
+	AnalyticsDNSProfileReportMeasuresAverageHdrTc               AnalyticsDNSProfileReportMeasures = "average-hdr-tc"
+	AnalyticsDNSProfileReportMeasuresAverageHints               AnalyticsDNSProfileReportMeasures = "average-hints"
+	AnalyticsDNSProfileReportMeasuresAverageHitRatio            AnalyticsDNSProfileReportMeasures = "average-hit-ratio"
+	AnalyticsDNSProfileReportMeasuresAverageHwInspected         AnalyticsDNSProfileReportMeasures = "average-hw-inspected"
+	AnalyticsDNSProfileReportMeasuresAverageImproperlyFormatted AnalyticsDNSProfileReportMeasures = "average-improperly-formatted"
+	AnalyticsDNSProfileReportMeasuresAverageInvalidAuthority    AnalyticsDNSProfileReportMeasures = "average-invalid-authority"
+	AnalyticsDNSProfileReportMeasuresAverageMalformed           AnalyticsDNSProfileReportMeasures = "average-malformed"
+	AnalyticsDNSProfileReportMeasuresAverageMXReqs              AnalyticsDNSProfileReportMeasures = "average-mx-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageNAPTRReqs           AnalyticsDNSProfileReportMeasures = "average-naptr-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageNsReqs              AnalyticsDNSProfileReportMeasures = "average-ns-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageOtherReqs           AnalyticsDNSProfileReportMeasures = "average-other-reqs"
+	AnalyticsDNSProfileReportMeasuresAveragePTRReqs             AnalyticsDNSProfileReportMeasures = "average-ptr-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageQueries             AnalyticsDNSProfileReportMeasures = "average-queries"
+	AnalyticsDNSProfileReportMeasuresAverageRNoerror            AnalyticsDNSProfileReportMeasures = "average-r-noerror"
+	AnalyticsDNSProfileReportMeasuresAverageRNxdomain           AnalyticsDNSProfileReportMeasures = "average-r-nxdomain"
+	AnalyticsDNSProfileReportMeasuresAverageRRefused            AnalyticsDNSProfileReportMeasures = "average-r-refused"
+	AnalyticsDNSProfileReportMeasuresAverageRServfail           AnalyticsDNSProfileReportMeasures = "average-r-servfail"
+	AnalyticsDNSProfileReportMeasuresAverageRejects             AnalyticsDNSProfileReportMeasures = "average-rejects"
+	AnalyticsDNSProfileReportMeasuresAverageResponses           AnalyticsDNSProfileReportMeasures = "average-responses"
+	AnalyticsDNSProfileReportMeasuresAverageSOAReqs             AnalyticsDNSProfileReportMeasures = "average-soa-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageSRVReqs             AnalyticsDNSProfileReportMeasures = "average-srv-reqs"
+	AnalyticsDNSProfileReportMeasuresAverageSuccessQueries      AnalyticsDNSProfileReportMeasures = "average-success-queries"
+	AnalyticsDNSProfileReportMeasuresAverageTodns               AnalyticsDNSProfileReportMeasures = "average-todns"
+	AnalyticsDNSProfileReportMeasuresAverageTxtReqs             AnalyticsDNSProfileReportMeasures = "average-txt-reqs"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSProfileReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDNSProfileReportMeasuresAverageAReqs, AnalyticsDNSProfileReportMeasuresAverageAAAAReqs, AnalyticsDNSProfileReportMeasuresAverageAnyReqs, AnalyticsDNSProfileReportMeasuresAverageCNAMEReqs, AnalyticsDNSProfileReportMeasuresAverageDns64fails, AnalyticsDNSProfileReportMeasuresAverageDns64reqs, AnalyticsDNSProfileReportMeasuresAverageDns64trans, AnalyticsDNSProfileReportMeasuresAverageDrops, AnalyticsDNSProfileReportMeasuresAverageFastDNSAllowed, AnalyticsDNSProfileReportMeasuresAverageFastDNSDrops, AnalyticsDNSProfileReportMeasuresAverageFastDNSQueries, AnalyticsDNSProfileReportMeasuresAverageFastDNSRespNe, AnalyticsDNSProfileReportMeasuresAverageFastDNSRespNx, AnalyticsDNSProfileReportMeasuresAverageFastDNSRespRf, AnalyticsDNSProfileReportMeasuresAverageFastDNSRespTc, AnalyticsDNSProfileReportMeasuresAverageFastDNSResponses, AnalyticsDNSProfileReportMeasuresAverageHdrAa, AnalyticsDNSProfileReportMeasuresAverageHdrAd, AnalyticsDNSProfileReportMeasuresAverageHdrRa, AnalyticsDNSProfileReportMeasuresAverageHdrTc, AnalyticsDNSProfileReportMeasuresAverageHints, AnalyticsDNSProfileReportMeasuresAverageHitRatio, AnalyticsDNSProfileReportMeasuresAverageHwInspected, AnalyticsDNSProfileReportMeasuresAverageImproperlyFormatted, AnalyticsDNSProfileReportMeasuresAverageInvalidAuthority, AnalyticsDNSProfileReportMeasuresAverageMalformed, AnalyticsDNSProfileReportMeasuresAverageMXReqs, AnalyticsDNSProfileReportMeasuresAverageNAPTRReqs, AnalyticsDNSProfileReportMeasuresAverageNsReqs, AnalyticsDNSProfileReportMeasuresAverageOtherReqs, AnalyticsDNSProfileReportMeasuresAveragePTRReqs, AnalyticsDNSProfileReportMeasuresAverageQueries, AnalyticsDNSProfileReportMeasuresAverageRNoerror, AnalyticsDNSProfileReportMeasuresAverageRNxdomain, AnalyticsDNSProfileReportMeasuresAverageRRefused, AnalyticsDNSProfileReportMeasuresAverageRServfail, AnalyticsDNSProfileReportMeasuresAverageRejects, AnalyticsDNSProfileReportMeasuresAverageResponses, AnalyticsDNSProfileReportMeasuresAverageSOAReqs, AnalyticsDNSProfileReportMeasuresAverageSRVReqs, AnalyticsDNSProfileReportMeasuresAverageSuccessQueries, AnalyticsDNSProfileReportMeasuresAverageTodns, AnalyticsDNSProfileReportMeasuresAverageTxtReqs:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDNSProfileReportViewBy is a word of the method ViewBy of [AnalyticsDNSProfileReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSProfileReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSProfileReportViewByName   AnalyticsDNSProfileReportViewBy = "name"
+	AnalyticsDNSProfileReportViewByVsName AnalyticsDNSProfileReportViewBy = "vs-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSProfileReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsDNSProfileReportViewByName, AnalyticsDNSProfileReportViewByVsName:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDNSProfileReport is an object of the kind analytics/dns-profile/report.
 //
@@ -2089,21 +4176,25 @@ func (o AnalyticsDNSProfileReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDNSProfileReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSProfileReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSProfileReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsDNSProfileReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsDNSProfileReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsDNSProfileReport) Format() (AnalyticsDNSProfileReportFormat, error) {
+	return word[AnalyticsDNSProfileReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsDNSProfileReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDNSProfileReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDNSProfileReport) Measures() ([]AnalyticsDNSProfileReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDNSProfileReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsDNSProfileReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -2111,13 +4202,20 @@ func (o AnalyticsDNSProfileReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsDNSProfileReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSProfileReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSProfileReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSProfileReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSProfileReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsDNSProfileReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsDNSProfileReport) ViewBy() (AnalyticsDNSProfileReportViewBy, error) {
+	return word[AnalyticsDNSProfileReportViewBy](o.node, "view-by")
+}
 
 // AnalyticsDNSProtocolReport is an object of the kind analytics/dns-protocol/report.
 //
@@ -2157,8 +4255,8 @@ func (o AnalyticsDNSProtocolReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDNSProtocolReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSProtocolReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSProtocolReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
@@ -2179,19 +4277,46 @@ func (o AnalyticsDNSProtocolReport) OrderBy() (string, error) { return text(o.no
 // Range returns range. range.
 func (o AnalyticsDNSProtocolReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSProtocolReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSProtocolReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSProtocolReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSProtocolReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDNSProtocolReport) ViewBy() (string, error) { return text(o.node, "view-by") }
 
+// AnalyticsDNSProtocolScheduledReportFrequency is a word of the method Frequency of [AnalyticsDNSProtocolScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSProtocolScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSProtocolScheduledReportFrequencyEvery6Hours  AnalyticsDNSProtocolScheduledReportFrequency = "every-6-hours"
+	AnalyticsDNSProtocolScheduledReportFrequencyEvery12Hours AnalyticsDNSProtocolScheduledReportFrequency = "every-12-hours"
+	AnalyticsDNSProtocolScheduledReportFrequencyEvery24Hours AnalyticsDNSProtocolScheduledReportFrequency = "every-24-hours"
+	AnalyticsDNSProtocolScheduledReportFrequencyEveryWeek    AnalyticsDNSProtocolScheduledReportFrequency = "every-week"
+	AnalyticsDNSProtocolScheduledReportFrequencyEveryMonth   AnalyticsDNSProtocolScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSProtocolScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDNSProtocolScheduledReportFrequencyEvery6Hours, AnalyticsDNSProtocolScheduledReportFrequencyEvery12Hours, AnalyticsDNSProtocolScheduledReportFrequencyEvery24Hours, AnalyticsDNSProtocolScheduledReportFrequencyEveryWeek, AnalyticsDNSProtocolScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsDNSProtocolScheduledReport is an object of the kind analytics/dns-protocol/scheduled-report.
 //
 // analytics/dns-protocol/scheduled-report.
 //
-// Kind analytics/dns-protocol/scheduled-report. Access: refer.
+// Kind analytics/dns-protocol/scheduled-report. Access: read.
 type AnalyticsDNSProtocolScheduledReport struct{ node }
 
 // KindAnalyticsDNSProtocolScheduledReport is the kind of [AnalyticsDNSProtocolScheduledReport], for a load.
@@ -2207,11 +4332,90 @@ func (o AnalyticsDNSProtocolScheduledReport) Ref() Ref[AnalyticsDNSProtocolSched
 	return Ref[AnalyticsDNSProtocolScheduledReport]{o.NativeKey()}
 }
 
+// DeviceGroupLink returns the link of [AnalyticsDNSProtocolScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDNSProtocolScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDNSProtocolScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsDNSProtocolScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsDNSProtocolScheduledReport) Frequency() (AnalyticsDNSProtocolScheduledReportFrequency, error) {
+	return word[AnalyticsDNSProtocolScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total.
+func (o AnalyticsDNSProtocolScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsDNSProtocolScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDNSProtocolScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDNSProtocolScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDNSProtocolScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// AnalyticsDNSRpzReportFormat is a word of the method Format of [AnalyticsDNSRpzReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSRpzReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSRpzReportFormatCsvAggregated AnalyticsDNSRpzReportFormat = "csv-aggregated"
+	AnalyticsDNSRpzReportFormatCsvTimeSeries AnalyticsDNSRpzReportFormat = "csv-time-series"
+	AnalyticsDNSRpzReportFormatPdf           AnalyticsDNSRpzReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSRpzReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDNSRpzReportFormatCsvAggregated, AnalyticsDNSRpzReportFormatCsvTimeSeries, AnalyticsDNSRpzReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDNSRpzReportMeasures is a word of the method Measures of [AnalyticsDNSRpzReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSRpzReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSRpzReportMeasuresQueries    AnalyticsDNSRpzReportMeasures = "queries"
+	AnalyticsDNSRpzReportMeasuresRpzQueries AnalyticsDNSRpzReportMeasures = "rpz-queries"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSRpzReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDNSRpzReportMeasuresQueries, AnalyticsDNSRpzReportMeasuresRpzQueries:
+		return true
+	}
+	return false
+}
+
 // AnalyticsDNSRpzReport is an object of the kind analytics/dns-rpz/report.
 //
 // analytics/dns-rpz/report.
 //
-// Kind analytics/dns-rpz/report. Access: refer.
+// Kind analytics/dns-rpz/report. Access: read.
 type AnalyticsDNSRpzReport struct{ node }
 
 // KindAnalyticsDNSRpzReport is the kind of [AnalyticsDNSRpzReport], for a load.
@@ -2223,6 +4427,110 @@ func (AnalyticsDNSRpzReport) Kind() string { return KindAnalyticsDNSRpzReport }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsDNSRpzReport) Ref() Ref[AnalyticsDNSRpzReport] {
 	return Ref[AnalyticsDNSRpzReport]{o.NativeKey()}
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsDNSRpzReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsDNSRpzReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsDNSRpzReport) Format() (AnalyticsDNSRpzReportFormat, error) {
+	return word[AnalyticsDNSRpzReportFormat](o.node, "format")
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsDNSRpzReport) Limit() (string, error) { return text(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsDNSRpzReport) Measures() ([]AnalyticsDNSRpzReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDNSRpzReportMeasures])
+}
+
+// Range returns range. range.
+func (o AnalyticsDNSRpzReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSRpzReport) SMTPConfigOverride() (string, error) {
+	return text(o.node, "smtp-config-override")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsDNSRpzReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsDNSReportFormat is a word of the method Format of [AnalyticsDNSReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSReportFormatCsvAggregated AnalyticsDNSReportFormat = "csv-aggregated"
+	AnalyticsDNSReportFormatCsvTimeSeries AnalyticsDNSReportFormat = "csv-time-series"
+	AnalyticsDNSReportFormatPdf           AnalyticsDNSReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDNSReportFormatCsvAggregated, AnalyticsDNSReportFormatCsvTimeSeries, AnalyticsDNSReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDNSReportMeasures is a word of the method Measures of [AnalyticsDNSReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSReportMeasuresAttacksCount     AnalyticsDNSReportMeasures = "attacks-count"
+	AnalyticsDNSReportMeasuresPackets          AnalyticsDNSReportMeasures = "packets"
+	AnalyticsDNSReportMeasuresPacketsPerSecond AnalyticsDNSReportMeasures = "packets-per-second"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDNSReportMeasuresAttacksCount, AnalyticsDNSReportMeasuresPackets, AnalyticsDNSReportMeasuresPacketsPerSecond:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDNSReportViewBy is a word of the method ViewBy of [AnalyticsDNSReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSReportViewByActivityType          AnalyticsDNSReportViewBy = "activity-type"
+	AnalyticsDNSReportViewByApplication           AnalyticsDNSReportViewBy = "application"
+	AnalyticsDNSReportViewByAttackID              AnalyticsDNSReportViewBy = "attack-id"
+	AnalyticsDNSReportViewByClientIP              AnalyticsDNSReportViewBy = "client-ip"
+	AnalyticsDNSReportViewByCountry               AnalyticsDNSReportViewBy = "country"
+	AnalyticsDNSReportViewByCountryCode           AnalyticsDNSReportViewBy = "country-code"
+	AnalyticsDNSReportViewByDNSTransactionOutcome AnalyticsDNSReportViewBy = "dns-transaction-outcome"
+	AnalyticsDNSReportViewByDosProfile            AnalyticsDNSReportViewBy = "dos-profile"
+	AnalyticsDNSReportViewByMitigation            AnalyticsDNSReportViewBy = "mitigation"
+	AnalyticsDNSReportViewByQueryType             AnalyticsDNSReportViewBy = "query-type"
+	AnalyticsDNSReportViewBySuspectedIP           AnalyticsDNSReportViewBy = "suspected-ip"
+	AnalyticsDNSReportViewByTrigger               AnalyticsDNSReportViewBy = "trigger"
+	AnalyticsDNSReportViewByVector                AnalyticsDNSReportViewBy = "vector"
+	AnalyticsDNSReportViewByVirtual               AnalyticsDNSReportViewBy = "virtual"
+	AnalyticsDNSReportViewByDomainName            AnalyticsDNSReportViewBy = "domain-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsDNSReportViewByActivityType, AnalyticsDNSReportViewByApplication, AnalyticsDNSReportViewByAttackID, AnalyticsDNSReportViewByClientIP, AnalyticsDNSReportViewByCountry, AnalyticsDNSReportViewByCountryCode, AnalyticsDNSReportViewByDNSTransactionOutcome, AnalyticsDNSReportViewByDosProfile, AnalyticsDNSReportViewByMitigation, AnalyticsDNSReportViewByQueryType, AnalyticsDNSReportViewBySuspectedIP, AnalyticsDNSReportViewByTrigger, AnalyticsDNSReportViewByVector, AnalyticsDNSReportViewByVirtual, AnalyticsDNSReportViewByDomainName:
+		return true
+	}
+	return false
 }
 
 // AnalyticsDNSReport is an object of the kind analytics/dns/report.
@@ -2261,19 +4569,25 @@ func (o AnalyticsDNSReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDNSReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsDNSReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsDNSReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsDNSReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsDNSReport) Format() (AnalyticsDNSReportFormat, error) {
+	return word[AnalyticsDNSReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsDNSReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDNSReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDNSReport) Measures() ([]AnalyticsDNSReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDNSReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsDNSReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -2281,13 +4595,42 @@ func (o AnalyticsDNSReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsDNSReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDNSReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDNSReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDNSReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDNSReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsDNSReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsDNSReport) ViewBy() (AnalyticsDNSReportViewBy, error) {
+	return word[AnalyticsDNSReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsDNSScheduledReportFrequency is a word of the method Frequency of [AnalyticsDNSScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDNSScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDNSScheduledReportFrequencyEvery6Hours  AnalyticsDNSScheduledReportFrequency = "every-6-hours"
+	AnalyticsDNSScheduledReportFrequencyEvery12Hours AnalyticsDNSScheduledReportFrequency = "every-12-hours"
+	AnalyticsDNSScheduledReportFrequencyEvery24Hours AnalyticsDNSScheduledReportFrequency = "every-24-hours"
+	AnalyticsDNSScheduledReportFrequencyEveryWeek    AnalyticsDNSScheduledReportFrequency = "every-week"
+	AnalyticsDNSScheduledReportFrequencyEveryMonth   AnalyticsDNSScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDNSScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDNSScheduledReportFrequencyEvery6Hours, AnalyticsDNSScheduledReportFrequencyEvery12Hours, AnalyticsDNSScheduledReportFrequencyEvery24Hours, AnalyticsDNSScheduledReportFrequencyEveryWeek, AnalyticsDNSScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDNSScheduledReport is an object of the kind analytics/dns/scheduled-report.
 //
@@ -2307,23 +4650,32 @@ func (o AnalyticsDNSScheduledReport) Ref() Ref[AnalyticsDNSScheduledReport] {
 	return Ref[AnalyticsDNSScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsDNSScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsDNSScheduledReport.AppService] with its state.
+func (o AnalyticsDNSScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsDNSScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDNSScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDNSScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsDNSScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsDNSScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsDNSScheduledReport) Frequency() (AnalyticsDNSScheduledReportFrequency, error) {
+	return word[AnalyticsDNSScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsDNSScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsDNSScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -2352,18 +4704,125 @@ func (o AnalyticsDNSScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsDNSScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsDNSScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsDNSScheduledReport.TmPartition] with its state.
+func (o AnalyticsDNSScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsDNSScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsDNSScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsDNSScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsDNSScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsDNSScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsDNSScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDNSScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDNSScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDNSScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsDNSScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDNSScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDNSScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsDosL3ReportFormat is a word of the method Format of [AnalyticsDosL3Report]. A device of a later version
+// can give another word.
+type AnalyticsDosL3ReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosL3ReportFormatCsvAggregated AnalyticsDosL3ReportFormat = "csv-aggregated"
+	AnalyticsDosL3ReportFormatCsvTimeSeries AnalyticsDosL3ReportFormat = "csv-time-series"
+	AnalyticsDosL3ReportFormatPdf           AnalyticsDosL3ReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosL3ReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDosL3ReportFormatCsvAggregated, AnalyticsDosL3ReportFormatCsvTimeSeries, AnalyticsDosL3ReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDosL3ReportMeasures is a word of the method Measures of [AnalyticsDosL3Report]. A device of a later version
+// can give another word.
+type AnalyticsDosL3ReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosL3ReportMeasuresAllowedRequests          AnalyticsDosL3ReportMeasures = "allowed-requests"
+	AnalyticsDosL3ReportMeasuresAllowedRequestsPerSecond AnalyticsDosL3ReportMeasures = "allowed-requests-per-second"
+	AnalyticsDosL3ReportMeasuresAttacksCount             AnalyticsDosL3ReportMeasures = "attacks-count"
+	AnalyticsDosL3ReportMeasuresDroppedRequests          AnalyticsDosL3ReportMeasures = "dropped-requests"
+	AnalyticsDosL3ReportMeasuresDroppedRequestsPerSecond AnalyticsDosL3ReportMeasures = "dropped-requests-per-second"
+	AnalyticsDosL3ReportMeasuresTotalRequests            AnalyticsDosL3ReportMeasures = "total-requests"
+	AnalyticsDosL3ReportMeasuresTotalRequestsPerSecond   AnalyticsDosL3ReportMeasures = "total-requests-per-second"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosL3ReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDosL3ReportMeasuresAllowedRequests, AnalyticsDosL3ReportMeasuresAllowedRequestsPerSecond, AnalyticsDosL3ReportMeasuresAttacksCount, AnalyticsDosL3ReportMeasuresDroppedRequests, AnalyticsDosL3ReportMeasuresDroppedRequestsPerSecond, AnalyticsDosL3ReportMeasuresTotalRequests, AnalyticsDosL3ReportMeasuresTotalRequestsPerSecond:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDosL3ReportViewBy is a word of the method ViewBy of [AnalyticsDosL3Report]. A device of a later version
+// can give another word.
+type AnalyticsDosL3ReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosL3ReportViewByAction          AnalyticsDosL3ReportViewBy = "action"
+	AnalyticsDosL3ReportViewByActivityType    AnalyticsDosL3ReportViewBy = "activity-type"
+	AnalyticsDosL3ReportViewByApplication     AnalyticsDosL3ReportViewBy = "application"
+	AnalyticsDosL3ReportViewByAttackID        AnalyticsDosL3ReportViewBy = "attack-id"
+	AnalyticsDosL3ReportViewByCategory        AnalyticsDosL3ReportViewBy = "category"
+	AnalyticsDosL3ReportViewByClientIP        AnalyticsDosL3ReportViewBy = "client-ip"
+	AnalyticsDosL3ReportViewByCountry         AnalyticsDosL3ReportViewBy = "country"
+	AnalyticsDosL3ReportViewByCountryCode     AnalyticsDosL3ReportViewBy = "country-code"
+	AnalyticsDosL3ReportViewByDestCountry     AnalyticsDosL3ReportViewBy = "dest-country"
+	AnalyticsDosL3ReportViewByDestCountryCode AnalyticsDosL3ReportViewBy = "dest-country-code"
+	AnalyticsDosL3ReportViewByDosProfile      AnalyticsDosL3ReportViewBy = "dos-profile"
+	AnalyticsDosL3ReportViewByMitigation      AnalyticsDosL3ReportViewBy = "mitigation"
+	AnalyticsDosL3ReportViewByServerIP        AnalyticsDosL3ReportViewBy = "server-ip"
+	AnalyticsDosL3ReportViewBySuspectedIP     AnalyticsDosL3ReportViewBy = "suspected-ip"
+	AnalyticsDosL3ReportViewByTrigger         AnalyticsDosL3ReportViewBy = "trigger"
+	AnalyticsDosL3ReportViewByVector          AnalyticsDosL3ReportViewBy = "vector"
+	AnalyticsDosL3ReportViewByVirtual         AnalyticsDosL3ReportViewBy = "virtual"
+	AnalyticsDosL3ReportViewByVLAN            AnalyticsDosL3ReportViewBy = "vlan"
+	AnalyticsDosL3ReportViewByVLANGroup       AnalyticsDosL3ReportViewBy = "vlan-group"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosL3ReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsDosL3ReportViewByAction, AnalyticsDosL3ReportViewByActivityType, AnalyticsDosL3ReportViewByApplication, AnalyticsDosL3ReportViewByAttackID, AnalyticsDosL3ReportViewByCategory, AnalyticsDosL3ReportViewByClientIP, AnalyticsDosL3ReportViewByCountry, AnalyticsDosL3ReportViewByCountryCode, AnalyticsDosL3ReportViewByDestCountry, AnalyticsDosL3ReportViewByDestCountryCode, AnalyticsDosL3ReportViewByDosProfile, AnalyticsDosL3ReportViewByMitigation, AnalyticsDosL3ReportViewByServerIP, AnalyticsDosL3ReportViewBySuspectedIP, AnalyticsDosL3ReportViewByTrigger, AnalyticsDosL3ReportViewByVector, AnalyticsDosL3ReportViewByVirtual, AnalyticsDosL3ReportViewByVLAN, AnalyticsDosL3ReportViewByVLANGroup:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDosL3Report is an object of the kind analytics/dos-l3/report.
 //
@@ -2401,21 +4860,25 @@ func (o AnalyticsDosL3Report) DisplayedMeasure() (string, error) {
 func (o AnalyticsDosL3Report) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosL3Report) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosL3Report) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsDosL3Report) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsDosL3Report) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsDosL3Report) Format() (AnalyticsDosL3ReportFormat, error) {
+	return word[AnalyticsDosL3ReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsDosL3Report) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDosL3Report) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDosL3Report) Measures() ([]AnalyticsDosL3ReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDosL3ReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsDosL3Report) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -2423,13 +4886,42 @@ func (o AnalyticsDosL3Report) OrderBy() (string, error) { return text(o.node, "o
 // Range returns range. range.
 func (o AnalyticsDosL3Report) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosL3Report) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosL3Report.SMTPConfigOverride] with its state.
+func (o AnalyticsDosL3Report) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosL3Report) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsDosL3Report) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsDosL3Report) ViewBy() (AnalyticsDosL3ReportViewBy, error) {
+	return word[AnalyticsDosL3ReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsDosL3ScheduledReportFrequency is a word of the method Frequency of [AnalyticsDosL3ScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsDosL3ScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosL3ScheduledReportFrequencyEvery6Hours  AnalyticsDosL3ScheduledReportFrequency = "every-6-hours"
+	AnalyticsDosL3ScheduledReportFrequencyEvery12Hours AnalyticsDosL3ScheduledReportFrequency = "every-12-hours"
+	AnalyticsDosL3ScheduledReportFrequencyEvery24Hours AnalyticsDosL3ScheduledReportFrequency = "every-24-hours"
+	AnalyticsDosL3ScheduledReportFrequencyEveryWeek    AnalyticsDosL3ScheduledReportFrequency = "every-week"
+	AnalyticsDosL3ScheduledReportFrequencyEveryMonth   AnalyticsDosL3ScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosL3ScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsDosL3ScheduledReportFrequencyEvery6Hours, AnalyticsDosL3ScheduledReportFrequencyEvery12Hours, AnalyticsDosL3ScheduledReportFrequencyEvery24Hours, AnalyticsDosL3ScheduledReportFrequencyEveryWeek, AnalyticsDosL3ScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDosL3ScheduledReport is an object of the kind analytics/dos-l3/scheduled-report.
 //
@@ -2449,25 +4941,32 @@ func (o AnalyticsDosL3ScheduledReport) Ref() Ref[AnalyticsDosL3ScheduledReport] 
 	return Ref[AnalyticsDosL3ScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsDosL3ScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsDosL3ScheduledReport.AppService] with its state.
+func (o AnalyticsDosL3ScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsDosL3ScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosL3ScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosL3ScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsDosL3ScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsDosL3ScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsDosL3ScheduledReport) Frequency() (AnalyticsDosL3ScheduledReportFrequency, error) {
+	return word[AnalyticsDosL3ScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsDosL3ScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsDosL3ScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -2498,19 +4997,165 @@ func (o AnalyticsDosL3ScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsDosL3ScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsDosL3ScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsDosL3ScheduledReport.TmPartition] with its state.
+func (o AnalyticsDosL3ScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsDosL3ScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsDosL3ScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsDosL3ScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsDosL3ScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsDosL3ScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsDosL3ScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsDosL3ScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsDosL3ScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsDosL3ScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsDosL3ScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsDosL3ScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsDosL3ScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsDosL7ReportFormat is a word of the method Format of [AnalyticsDosL7Report]. A device of a later version
+// can give another word.
+type AnalyticsDosL7ReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosL7ReportFormatCsvAggregated AnalyticsDosL7ReportFormat = "csv-aggregated"
+	AnalyticsDosL7ReportFormatCsvTimeSeries AnalyticsDosL7ReportFormat = "csv-time-series"
+	AnalyticsDosL7ReportFormatPdf           AnalyticsDosL7ReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosL7ReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDosL7ReportFormatCsvAggregated, AnalyticsDosL7ReportFormatCsvTimeSeries, AnalyticsDosL7ReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDosL7ReportMeasures is a word of the method Measures of [AnalyticsDosL7Report]. A device of a later version
+// can give another word.
+type AnalyticsDosL7ReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosL7ReportMeasuresAverageConcurrentSessions       AnalyticsDosL7ReportMeasures = "average-concurrent-sessions"
+	AnalyticsDosL7ReportMeasuresAverageNewSessions              AnalyticsDosL7ReportMeasures = "average-new-sessions"
+	AnalyticsDosL7ReportMeasuresAveragePageLoadTime             AnalyticsDosL7ReportMeasures = "average-page-load-time"
+	AnalyticsDosL7ReportMeasuresAverageRequestThroughput        AnalyticsDosL7ReportMeasures = "average-request-throughput"
+	AnalyticsDosL7ReportMeasuresAverageResponseThroughput       AnalyticsDosL7ReportMeasures = "average-response-throughput"
+	AnalyticsDosL7ReportMeasuresAverageServerLatency            AnalyticsDosL7ReportMeasures = "average-server-latency"
+	AnalyticsDosL7ReportMeasuresAverageTps                      AnalyticsDosL7ReportMeasures = "average-tps"
+	AnalyticsDosL7ReportMeasuresClientSideSampledTransactions   AnalyticsDosL7ReportMeasures = "client-side-sampled-transactions"
+	AnalyticsDosL7ReportMeasuresMaxPageLoadTime                 AnalyticsDosL7ReportMeasures = "max-page-load-time"
+	AnalyticsDosL7ReportMeasuresMaxRequestThroughput            AnalyticsDosL7ReportMeasures = "max-request-throughput"
+	AnalyticsDosL7ReportMeasuresMaxResponseThroughput           AnalyticsDosL7ReportMeasures = "max-response-throughput"
+	AnalyticsDosL7ReportMeasuresMaxServerLatency                AnalyticsDosL7ReportMeasures = "max-server-latency"
+	AnalyticsDosL7ReportMeasuresMaxTps                          AnalyticsDosL7ReportMeasures = "max-tps"
+	AnalyticsDosL7ReportMeasuresTransactions                    AnalyticsDosL7ReportMeasures = "transactions"
+	AnalyticsDosL7ReportMeasuresMinServerLatency                AnalyticsDosL7ReportMeasures = "min-server-latency"
+	AnalyticsDosL7ReportMeasuresAverageRequestSize              AnalyticsDosL7ReportMeasures = "average-request-size"
+	AnalyticsDosL7ReportMeasuresAverageResponseSize             AnalyticsDosL7ReportMeasures = "average-response-size"
+	AnalyticsDosL7ReportMeasuresAverageApplicationResponseTime  AnalyticsDosL7ReportMeasures = "average-application-response-time"
+	AnalyticsDosL7ReportMeasuresMinApplicationResponseTime      AnalyticsDosL7ReportMeasures = "min-application-response-time"
+	AnalyticsDosL7ReportMeasuresMaxApplicationResponseTime      AnalyticsDosL7ReportMeasures = "max-application-response-time"
+	AnalyticsDosL7ReportMeasuresAverageClientTtfb               AnalyticsDosL7ReportMeasures = "average-client-ttfb"
+	AnalyticsDosL7ReportMeasuresMinClientTtfb                   AnalyticsDosL7ReportMeasures = "min-client-ttfb"
+	AnalyticsDosL7ReportMeasuresMaxClientTtfb                   AnalyticsDosL7ReportMeasures = "max-client-ttfb"
+	AnalyticsDosL7ReportMeasuresAverageClientsideNetworkLatency AnalyticsDosL7ReportMeasures = "average-clientside-network-latency"
+	AnalyticsDosL7ReportMeasuresMinClientsideNetworkLatency     AnalyticsDosL7ReportMeasures = "min-clientside-network-latency"
+	AnalyticsDosL7ReportMeasuresMaxClientsideNetworkLatency     AnalyticsDosL7ReportMeasures = "max-clientside-network-latency"
+	AnalyticsDosL7ReportMeasuresAverageServersideNetworkLatency AnalyticsDosL7ReportMeasures = "average-serverside-network-latency"
+	AnalyticsDosL7ReportMeasuresMinServersideNetworkLatency     AnalyticsDosL7ReportMeasures = "min-serverside-network-latency"
+	AnalyticsDosL7ReportMeasuresMaxServersideNetworkLatency     AnalyticsDosL7ReportMeasures = "max-serverside-network-latency"
+	AnalyticsDosL7ReportMeasuresAverageRequestDuration          AnalyticsDosL7ReportMeasures = "average-request-duration"
+	AnalyticsDosL7ReportMeasuresMinRequestDuration              AnalyticsDosL7ReportMeasures = "min-request-duration"
+	AnalyticsDosL7ReportMeasuresMaxRequestDuration              AnalyticsDosL7ReportMeasures = "max-request-duration"
+	AnalyticsDosL7ReportMeasuresAverageResponseDuration         AnalyticsDosL7ReportMeasures = "average-response-duration"
+	AnalyticsDosL7ReportMeasuresMinResponseDuration             AnalyticsDosL7ReportMeasures = "min-response-duration"
+	AnalyticsDosL7ReportMeasuresMaxResponseDuration             AnalyticsDosL7ReportMeasures = "max-response-duration"
+	AnalyticsDosL7ReportMeasuresAttacksCount                    AnalyticsDosL7ReportMeasures = "attacks-count"
+	AnalyticsDosL7ReportMeasuresValid                           AnalyticsDosL7ReportMeasures = "valid"
+	AnalyticsDosL7ReportMeasuresAverageValidTps                 AnalyticsDosL7ReportMeasures = "average-valid-tps"
+	AnalyticsDosL7ReportMeasuresMitigated                       AnalyticsDosL7ReportMeasures = "mitigated"
+	AnalyticsDosL7ReportMeasuresAverageMitigatedTps             AnalyticsDosL7ReportMeasures = "average-mitigated-tps"
+	AnalyticsDosL7ReportMeasuresBlocked                         AnalyticsDosL7ReportMeasures = "blocked"
+	AnalyticsDosL7ReportMeasuresAverageBlockedTps               AnalyticsDosL7ReportMeasures = "average-blocked-tps"
+	AnalyticsDosL7ReportMeasuresIncomplete                      AnalyticsDosL7ReportMeasures = "incomplete"
+	AnalyticsDosL7ReportMeasuresAverageIncompleteTps            AnalyticsDosL7ReportMeasures = "average-incomplete-tps"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosL7ReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDosL7ReportMeasuresAverageConcurrentSessions, AnalyticsDosL7ReportMeasuresAverageNewSessions, AnalyticsDosL7ReportMeasuresAveragePageLoadTime, AnalyticsDosL7ReportMeasuresAverageRequestThroughput, AnalyticsDosL7ReportMeasuresAverageResponseThroughput, AnalyticsDosL7ReportMeasuresAverageServerLatency, AnalyticsDosL7ReportMeasuresAverageTps, AnalyticsDosL7ReportMeasuresClientSideSampledTransactions, AnalyticsDosL7ReportMeasuresMaxPageLoadTime, AnalyticsDosL7ReportMeasuresMaxRequestThroughput, AnalyticsDosL7ReportMeasuresMaxResponseThroughput, AnalyticsDosL7ReportMeasuresMaxServerLatency, AnalyticsDosL7ReportMeasuresMaxTps, AnalyticsDosL7ReportMeasuresTransactions, AnalyticsDosL7ReportMeasuresMinServerLatency, AnalyticsDosL7ReportMeasuresAverageRequestSize, AnalyticsDosL7ReportMeasuresAverageResponseSize, AnalyticsDosL7ReportMeasuresAverageApplicationResponseTime, AnalyticsDosL7ReportMeasuresMinApplicationResponseTime, AnalyticsDosL7ReportMeasuresMaxApplicationResponseTime, AnalyticsDosL7ReportMeasuresAverageClientTtfb, AnalyticsDosL7ReportMeasuresMinClientTtfb, AnalyticsDosL7ReportMeasuresMaxClientTtfb, AnalyticsDosL7ReportMeasuresAverageClientsideNetworkLatency, AnalyticsDosL7ReportMeasuresMinClientsideNetworkLatency, AnalyticsDosL7ReportMeasuresMaxClientsideNetworkLatency, AnalyticsDosL7ReportMeasuresAverageServersideNetworkLatency, AnalyticsDosL7ReportMeasuresMinServersideNetworkLatency, AnalyticsDosL7ReportMeasuresMaxServersideNetworkLatency, AnalyticsDosL7ReportMeasuresAverageRequestDuration, AnalyticsDosL7ReportMeasuresMinRequestDuration, AnalyticsDosL7ReportMeasuresMaxRequestDuration, AnalyticsDosL7ReportMeasuresAverageResponseDuration, AnalyticsDosL7ReportMeasuresMinResponseDuration, AnalyticsDosL7ReportMeasuresMaxResponseDuration, AnalyticsDosL7ReportMeasuresAttacksCount, AnalyticsDosL7ReportMeasuresValid, AnalyticsDosL7ReportMeasuresAverageValidTps, AnalyticsDosL7ReportMeasuresMitigated, AnalyticsDosL7ReportMeasuresAverageMitigatedTps, AnalyticsDosL7ReportMeasuresBlocked, AnalyticsDosL7ReportMeasuresAverageBlockedTps, AnalyticsDosL7ReportMeasuresIncomplete, AnalyticsDosL7ReportMeasuresAverageIncompleteTps:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDosL7ReportViewBy is a word of the method ViewBy of [AnalyticsDosL7Report]. A device of a later version
+// can give another word.
+type AnalyticsDosL7ReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosL7ReportViewByActivityType           AnalyticsDosL7ReportViewBy = "activity-type"
+	AnalyticsDosL7ReportViewByApplication            AnalyticsDosL7ReportViewBy = "application"
+	AnalyticsDosL7ReportViewByAttackID               AnalyticsDosL7ReportViewBy = "attack-id"
+	AnalyticsDosL7ReportViewByBehavioralSignature    AnalyticsDosL7ReportViewBy = "behavioral-signature"
+	AnalyticsDosL7ReportViewByBrowser                AnalyticsDosL7ReportViewBy = "browser"
+	AnalyticsDosL7ReportViewByClientIP               AnalyticsDosL7ReportViewBy = "client-ip"
+	AnalyticsDosL7ReportViewByClientSubnet           AnalyticsDosL7ReportViewBy = "client-subnet"
+	AnalyticsDosL7ReportViewByCountry                AnalyticsDosL7ReportViewBy = "country"
+	AnalyticsDosL7ReportViewByCountryCode            AnalyticsDosL7ReportViewBy = "country-code"
+	AnalyticsDosL7ReportViewByDeviceID               AnalyticsDosL7ReportViewBy = "device-id"
+	AnalyticsDosL7ReportViewByDosProfile             AnalyticsDosL7ReportViewBy = "dos-profile"
+	AnalyticsDosL7ReportViewByHTTPMethod             AnalyticsDosL7ReportViewBy = "http-method"
+	AnalyticsDosL7ReportViewByHTTPTransactionOutcome AnalyticsDosL7ReportViewBy = "http-transaction-outcome"
+	AnalyticsDosL7ReportViewByMitigation             AnalyticsDosL7ReportViewBy = "mitigation"
+	AnalyticsDosL7ReportViewByOs                     AnalyticsDosL7ReportViewBy = "os"
+	AnalyticsDosL7ReportViewByPoolMember             AnalyticsDosL7ReportViewBy = "pool-member"
+	AnalyticsDosL7ReportViewByResponseCode           AnalyticsDosL7ReportViewBy = "response-code"
+	AnalyticsDosL7ReportViewBySuspectedIP            AnalyticsDosL7ReportViewBy = "suspected-ip"
+	AnalyticsDosL7ReportViewByTrigger                AnalyticsDosL7ReportViewBy = "trigger"
+	AnalyticsDosL7ReportViewByURL                    AnalyticsDosL7ReportViewBy = "url"
+	AnalyticsDosL7ReportViewByUserAgent              AnalyticsDosL7ReportViewBy = "user-agent"
+	AnalyticsDosL7ReportViewByVector                 AnalyticsDosL7ReportViewBy = "vector"
+	AnalyticsDosL7ReportViewByVirtual                AnalyticsDosL7ReportViewBy = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosL7ReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsDosL7ReportViewByActivityType, AnalyticsDosL7ReportViewByApplication, AnalyticsDosL7ReportViewByAttackID, AnalyticsDosL7ReportViewByBehavioralSignature, AnalyticsDosL7ReportViewByBrowser, AnalyticsDosL7ReportViewByClientIP, AnalyticsDosL7ReportViewByClientSubnet, AnalyticsDosL7ReportViewByCountry, AnalyticsDosL7ReportViewByCountryCode, AnalyticsDosL7ReportViewByDeviceID, AnalyticsDosL7ReportViewByDosProfile, AnalyticsDosL7ReportViewByHTTPMethod, AnalyticsDosL7ReportViewByHTTPTransactionOutcome, AnalyticsDosL7ReportViewByMitigation, AnalyticsDosL7ReportViewByOs, AnalyticsDosL7ReportViewByPoolMember, AnalyticsDosL7ReportViewByResponseCode, AnalyticsDosL7ReportViewBySuspectedIP, AnalyticsDosL7ReportViewByTrigger, AnalyticsDosL7ReportViewByURL, AnalyticsDosL7ReportViewByUserAgent, AnalyticsDosL7ReportViewByVector, AnalyticsDosL7ReportViewByVirtual:
+		return true
+	}
+	return false
 }
 
 // AnalyticsDosL7Report is an object of the kind analytics/dos-l7/report.
@@ -2549,21 +5194,25 @@ func (o AnalyticsDosL7Report) DisplayedMeasure() (string, error) {
 func (o AnalyticsDosL7Report) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosL7Report) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosL7Report) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsDosL7Report) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsDosL7Report) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsDosL7Report) Format() (AnalyticsDosL7ReportFormat, error) {
+	return word[AnalyticsDosL7ReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsDosL7Report) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDosL7Report) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDosL7Report) Measures() ([]AnalyticsDosL7ReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDosL7ReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsDosL7Report) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -2571,13 +5220,87 @@ func (o AnalyticsDosL7Report) OrderBy() (string, error) { return text(o.node, "o
 // Range returns range. range.
 func (o AnalyticsDosL7Report) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosL7Report) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosL7Report.SMTPConfigOverride] with its state.
+func (o AnalyticsDosL7Report) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosL7Report) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsDosL7Report) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsDosL7Report) ViewBy() (AnalyticsDosL7ReportViewBy, error) {
+	return word[AnalyticsDosL7ReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsDosVisAttacksReportFormat is a word of the method Format of [AnalyticsDosVisAttacksReport]. A device of a later version
+// can give another word.
+type AnalyticsDosVisAttacksReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosVisAttacksReportFormatCsvAggregated AnalyticsDosVisAttacksReportFormat = "csv-aggregated"
+	AnalyticsDosVisAttacksReportFormatCsvTimeSeries AnalyticsDosVisAttacksReportFormat = "csv-time-series"
+	AnalyticsDosVisAttacksReportFormatPdf           AnalyticsDosVisAttacksReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosVisAttacksReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDosVisAttacksReportFormatCsvAggregated, AnalyticsDosVisAttacksReportFormatCsvTimeSeries, AnalyticsDosVisAttacksReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDosVisAttacksReportMeasures is a word of the method Measures of [AnalyticsDosVisAttacksReport]. A device of a later version
+// can give another word.
+type AnalyticsDosVisAttacksReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosVisAttacksReportMeasuresEventStart    AnalyticsDosVisAttacksReportMeasures = "event-start"
+	AnalyticsDosVisAttacksReportMeasuresEventEnd      AnalyticsDosVisAttacksReportMeasures = "event-end"
+	AnalyticsDosVisAttacksReportMeasuresTotalBlocked  AnalyticsDosVisAttacksReportMeasures = "total-blocked"
+	AnalyticsDosVisAttacksReportMeasuresConcurrentIPs AnalyticsDosVisAttacksReportMeasures = "concurrent-ips"
+	AnalyticsDosVisAttacksReportMeasuresSeverity      AnalyticsDosVisAttacksReportMeasures = "severity"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosVisAttacksReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDosVisAttacksReportMeasuresEventStart, AnalyticsDosVisAttacksReportMeasuresEventEnd, AnalyticsDosVisAttacksReportMeasuresTotalBlocked, AnalyticsDosVisAttacksReportMeasuresConcurrentIPs, AnalyticsDosVisAttacksReportMeasuresSeverity:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDosVisAttacksReportViewBy is a word of the method ViewBy of [AnalyticsDosVisAttacksReport]. A device of a later version
+// can give another word.
+type AnalyticsDosVisAttacksReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosVisAttacksReportViewByAttackID   AnalyticsDosVisAttacksReportViewBy = "attack-id"
+	AnalyticsDosVisAttacksReportViewByEventIdx   AnalyticsDosVisAttacksReportViewBy = "event-idx"
+	AnalyticsDosVisAttacksReportViewByProtocol   AnalyticsDosVisAttacksReportViewBy = "protocol"
+	AnalyticsDosVisAttacksReportViewByVirtual    AnalyticsDosVisAttacksReportViewBy = "virtual"
+	AnalyticsDosVisAttacksReportViewByDosProfile AnalyticsDosVisAttacksReportViewBy = "dos-profile"
+	AnalyticsDosVisAttacksReportViewByTrigger    AnalyticsDosVisAttacksReportViewBy = "trigger"
+	AnalyticsDosVisAttacksReportViewByVector     AnalyticsDosVisAttacksReportViewBy = "vector"
+	AnalyticsDosVisAttacksReportViewByMitigation AnalyticsDosVisAttacksReportViewBy = "mitigation"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosVisAttacksReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsDosVisAttacksReportViewByAttackID, AnalyticsDosVisAttacksReportViewByEventIdx, AnalyticsDosVisAttacksReportViewByProtocol, AnalyticsDosVisAttacksReportViewByVirtual, AnalyticsDosVisAttacksReportViewByDosProfile, AnalyticsDosVisAttacksReportViewByTrigger, AnalyticsDosVisAttacksReportViewByVector, AnalyticsDosVisAttacksReportViewByMitigation:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDosVisAttacksReport is an object of the kind analytics/dos-vis-attacks/report.
 //
@@ -2619,21 +5342,25 @@ func (o AnalyticsDosVisAttacksReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDosVisAttacksReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosVisAttacksReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosVisAttacksReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsDosVisAttacksReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsDosVisAttacksReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsDosVisAttacksReport) Format() (AnalyticsDosVisAttacksReportFormat, error) {
+	return word[AnalyticsDosVisAttacksReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsDosVisAttacksReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDosVisAttacksReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDosVisAttacksReport) Measures() ([]AnalyticsDosVisAttacksReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDosVisAttacksReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsDosVisAttacksReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -2641,13 +5368,100 @@ func (o AnalyticsDosVisAttacksReport) OrderBy() (string, error) { return text(o.
 // Range returns range. range.
 func (o AnalyticsDosVisAttacksReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosVisAttacksReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosVisAttacksReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDosVisAttacksReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosVisAttacksReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsDosVisAttacksReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsDosVisAttacksReport) ViewBy() (AnalyticsDosVisAttacksReportViewBy, error) {
+	return word[AnalyticsDosVisAttacksReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsDosVisCommonReportFormat is a word of the method Format of [AnalyticsDosVisCommonReport]. A device of a later version
+// can give another word.
+type AnalyticsDosVisCommonReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosVisCommonReportFormatCsvAggregated AnalyticsDosVisCommonReportFormat = "csv-aggregated"
+	AnalyticsDosVisCommonReportFormatCsvTimeSeries AnalyticsDosVisCommonReportFormat = "csv-time-series"
+	AnalyticsDosVisCommonReportFormatPdf           AnalyticsDosVisCommonReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosVisCommonReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDosVisCommonReportFormatCsvAggregated, AnalyticsDosVisCommonReportFormatCsvTimeSeries, AnalyticsDosVisCommonReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDosVisCommonReportMeasures is a word of the method Measures of [AnalyticsDosVisCommonReport]. A device of a later version
+// can give another word.
+type AnalyticsDosVisCommonReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosVisCommonReportMeasuresAttacksCount                    AnalyticsDosVisCommonReportMeasures = "attacks-count"
+	AnalyticsDosVisCommonReportMeasuresAverageTps                      AnalyticsDosVisCommonReportMeasures = "average-tps"
+	AnalyticsDosVisCommonReportMeasuresDNSHitsCount                    AnalyticsDosVisCommonReportMeasures = "dns-hits-count"
+	AnalyticsDosVisCommonReportMeasuresHTTPTransactions                AnalyticsDosVisCommonReportMeasures = "http-transactions"
+	AnalyticsDosVisCommonReportMeasuresNetworkAllowedRequests          AnalyticsDosVisCommonReportMeasures = "network-allowed-requests"
+	AnalyticsDosVisCommonReportMeasuresNetworkAllowedRequestsPerSecond AnalyticsDosVisCommonReportMeasures = "network-allowed-requests-per-second"
+	AnalyticsDosVisCommonReportMeasuresNetworkDroppedRequests          AnalyticsDosVisCommonReportMeasures = "network-dropped-requests"
+	AnalyticsDosVisCommonReportMeasuresNetworkDroppedRequestsPerSecond AnalyticsDosVisCommonReportMeasures = "network-dropped-requests-per-second"
+	AnalyticsDosVisCommonReportMeasuresNetworkTotalRequests            AnalyticsDosVisCommonReportMeasures = "network-total-requests"
+	AnalyticsDosVisCommonReportMeasuresNetworkTotalRequestsPerSecond   AnalyticsDosVisCommonReportMeasures = "network-total-requests-per-second"
+	AnalyticsDosVisCommonReportMeasuresPacketsPerSecond                AnalyticsDosVisCommonReportMeasures = "packets-per-second"
+	AnalyticsDosVisCommonReportMeasuresSIPHitsCount                    AnalyticsDosVisCommonReportMeasures = "sip-hits-count"
+	AnalyticsDosVisCommonReportMeasuresSIPRequestsPerSec               AnalyticsDosVisCommonReportMeasures = "sip-requests-per-sec"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosVisCommonReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDosVisCommonReportMeasuresAttacksCount, AnalyticsDosVisCommonReportMeasuresAverageTps, AnalyticsDosVisCommonReportMeasuresDNSHitsCount, AnalyticsDosVisCommonReportMeasuresHTTPTransactions, AnalyticsDosVisCommonReportMeasuresNetworkAllowedRequests, AnalyticsDosVisCommonReportMeasuresNetworkAllowedRequestsPerSecond, AnalyticsDosVisCommonReportMeasuresNetworkDroppedRequests, AnalyticsDosVisCommonReportMeasuresNetworkDroppedRequestsPerSecond, AnalyticsDosVisCommonReportMeasuresNetworkTotalRequests, AnalyticsDosVisCommonReportMeasuresNetworkTotalRequestsPerSecond, AnalyticsDosVisCommonReportMeasuresPacketsPerSecond, AnalyticsDosVisCommonReportMeasuresSIPHitsCount, AnalyticsDosVisCommonReportMeasuresSIPRequestsPerSec:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDosVisCommonReportViewBy is a word of the method ViewBy of [AnalyticsDosVisCommonReport]. A device of a later version
+// can give another word.
+type AnalyticsDosVisCommonReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosVisCommonReportViewByActivityType AnalyticsDosVisCommonReportViewBy = "activity-type"
+	AnalyticsDosVisCommonReportViewByApplication  AnalyticsDosVisCommonReportViewBy = "application"
+	AnalyticsDosVisCommonReportViewByAttackID     AnalyticsDosVisCommonReportViewBy = "attack-id"
+	AnalyticsDosVisCommonReportViewByClientIP     AnalyticsDosVisCommonReportViewBy = "client-ip"
+	AnalyticsDosVisCommonReportViewByCountry      AnalyticsDosVisCommonReportViewBy = "country"
+	AnalyticsDosVisCommonReportViewByCountryCode  AnalyticsDosVisCommonReportViewBy = "country-code"
+	AnalyticsDosVisCommonReportViewByDosProfile   AnalyticsDosVisCommonReportViewBy = "dos-profile"
+	AnalyticsDosVisCommonReportViewByMitigation   AnalyticsDosVisCommonReportViewBy = "mitigation"
+	AnalyticsDosVisCommonReportViewByProtocol     AnalyticsDosVisCommonReportViewBy = "protocol"
+	AnalyticsDosVisCommonReportViewBySuspectedIP  AnalyticsDosVisCommonReportViewBy = "suspected-ip"
+	AnalyticsDosVisCommonReportViewByTrigger      AnalyticsDosVisCommonReportViewBy = "trigger"
+	AnalyticsDosVisCommonReportViewByVector       AnalyticsDosVisCommonReportViewBy = "vector"
+	AnalyticsDosVisCommonReportViewByVirtual      AnalyticsDosVisCommonReportViewBy = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosVisCommonReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsDosVisCommonReportViewByActivityType, AnalyticsDosVisCommonReportViewByApplication, AnalyticsDosVisCommonReportViewByAttackID, AnalyticsDosVisCommonReportViewByClientIP, AnalyticsDosVisCommonReportViewByCountry, AnalyticsDosVisCommonReportViewByCountryCode, AnalyticsDosVisCommonReportViewByDosProfile, AnalyticsDosVisCommonReportViewByMitigation, AnalyticsDosVisCommonReportViewByProtocol, AnalyticsDosVisCommonReportViewBySuspectedIP, AnalyticsDosVisCommonReportViewByTrigger, AnalyticsDosVisCommonReportViewByVector, AnalyticsDosVisCommonReportViewByVirtual:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDosVisCommonReport is an object of the kind analytics/dos-vis-common/report.
 //
@@ -2687,21 +5501,25 @@ func (o AnalyticsDosVisCommonReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDosVisCommonReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosVisCommonReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosVisCommonReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsDosVisCommonReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsDosVisCommonReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsDosVisCommonReport) Format() (AnalyticsDosVisCommonReportFormat, error) {
+	return word[AnalyticsDosVisCommonReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsDosVisCommonReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDosVisCommonReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDosVisCommonReport) Measures() ([]AnalyticsDosVisCommonReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDosVisCommonReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsDosVisCommonReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -2709,13 +5527,94 @@ func (o AnalyticsDosVisCommonReport) OrderBy() (string, error) { return text(o.n
 // Range returns range. range.
 func (o AnalyticsDosVisCommonReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosVisCommonReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosVisCommonReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDosVisCommonReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosVisCommonReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsDosVisCommonReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsDosVisCommonReport) ViewBy() (AnalyticsDosVisCommonReportViewBy, error) {
+	return word[AnalyticsDosVisCommonReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsDosVisVipsReportFormat is a word of the method Format of [AnalyticsDosVisVipsReport]. A device of a later version
+// can give another word.
+type AnalyticsDosVisVipsReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosVisVipsReportFormatCsvAggregated AnalyticsDosVisVipsReportFormat = "csv-aggregated"
+	AnalyticsDosVisVipsReportFormatCsvTimeSeries AnalyticsDosVisVipsReportFormat = "csv-time-series"
+	AnalyticsDosVisVipsReportFormatPdf           AnalyticsDosVisVipsReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosVisVipsReportFormat) Known() bool {
+	switch word {
+	case AnalyticsDosVisVipsReportFormatCsvAggregated, AnalyticsDosVisVipsReportFormatCsvTimeSeries, AnalyticsDosVisVipsReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsDosVisVipsReportMeasures is a word of the method Measures of [AnalyticsDosVisVipsReport]. A device of a later version
+// can give another word.
+type AnalyticsDosVisVipsReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsDosVisVipsReportMeasuresAvgAbandonedConns              AnalyticsDosVisVipsReportMeasures = "avg-abandoned-conns"
+	AnalyticsDosVisVipsReportMeasuresAvgClientInPps                 AnalyticsDosVisVipsReportMeasures = "avg-client-in-pps"
+	AnalyticsDosVisVipsReportMeasuresAvgClientInThroughput          AnalyticsDosVisVipsReportMeasures = "avg-client-in-throughput"
+	AnalyticsDosVisVipsReportMeasuresAvgClientOutPps                AnalyticsDosVisVipsReportMeasures = "avg-client-out-pps"
+	AnalyticsDosVisVipsReportMeasuresAvgClientOutThroughput         AnalyticsDosVisVipsReportMeasures = "avg-client-out-throughput"
+	AnalyticsDosVisVipsReportMeasuresAvgClientSideConcurrentConns   AnalyticsDosVisVipsReportMeasures = "avg-client-side-concurrent-conns"
+	AnalyticsDosVisVipsReportMeasuresAvgExpiredConns                AnalyticsDosVisVipsReportMeasures = "avg-expired-conns"
+	AnalyticsDosVisVipsReportMeasuresAvgFailedConns                 AnalyticsDosVisVipsReportMeasures = "avg-failed-conns"
+	AnalyticsDosVisVipsReportMeasuresAvgNewClientConns              AnalyticsDosVisVipsReportMeasures = "avg-new-client-conns"
+	AnalyticsDosVisVipsReportMeasuresAvgNewServerConns              AnalyticsDosVisVipsReportMeasures = "avg-new-server-conns"
+	AnalyticsDosVisVipsReportMeasuresAvgServerInPps                 AnalyticsDosVisVipsReportMeasures = "avg-server-in-pps"
+	AnalyticsDosVisVipsReportMeasuresAvgServerInThroughput          AnalyticsDosVisVipsReportMeasures = "avg-server-in-throughput"
+	AnalyticsDosVisVipsReportMeasuresAvgServerLatency               AnalyticsDosVisVipsReportMeasures = "avg-server-latency"
+	AnalyticsDosVisVipsReportMeasuresAvgServerLatencyHealth         AnalyticsDosVisVipsReportMeasures = "avg-server-latency-health"
+	AnalyticsDosVisVipsReportMeasuresAvgServerOutPps                AnalyticsDosVisVipsReportMeasures = "avg-server-out-pps"
+	AnalyticsDosVisVipsReportMeasuresAvgServerOutThroughput         AnalyticsDosVisVipsReportMeasures = "avg-server-out-throughput"
+	AnalyticsDosVisVipsReportMeasuresAvgServerSideConcurrentConns   AnalyticsDosVisVipsReportMeasures = "avg-server-side-concurrent-conns"
+	AnalyticsDosVisVipsReportMeasuresAvgThroughputHealth            AnalyticsDosVisVipsReportMeasures = "avg-throughput-health"
+	AnalyticsDosVisVipsReportMeasuresConcurrentAttackingIPs         AnalyticsDosVisVipsReportMeasures = "concurrent-attacking-ips"
+	AnalyticsDosVisVipsReportMeasuresConcurrentBlockedIPs           AnalyticsDosVisVipsReportMeasures = "concurrent-blocked-ips"
+	AnalyticsDosVisVipsReportMeasuresConcurrentConnsHealth          AnalyticsDosVisVipsReportMeasures = "concurrent-conns-health"
+	AnalyticsDosVisVipsReportMeasuresConcurrentIPs                  AnalyticsDosVisVipsReportMeasures = "concurrent-ips"
+	AnalyticsDosVisVipsReportMeasuresMaxConcurrentAttacks           AnalyticsDosVisVipsReportMeasures = "max-concurrent-attacks"
+	AnalyticsDosVisVipsReportMeasuresMaxConcurrentAttacksOvertime   AnalyticsDosVisVipsReportMeasures = "max-concurrent-attacks-overtime"
+	AnalyticsDosVisVipsReportMeasuresMaxConcurrentClientConns       AnalyticsDosVisVipsReportMeasures = "max-concurrent-client-conns"
+	AnalyticsDosVisVipsReportMeasuresMaxConcurrentServerConns       AnalyticsDosVisVipsReportMeasures = "max-concurrent-server-conns"
+	AnalyticsDosVisVipsReportMeasuresSpecialConcurrentIPsForAllVips AnalyticsDosVisVipsReportMeasures = "special-concurrent-ips-for-all-vips"
+	AnalyticsDosVisVipsReportMeasuresTotalAbandonedConns            AnalyticsDosVisVipsReportMeasures = "total-abandoned-conns"
+	AnalyticsDosVisVipsReportMeasuresTotalClientInBytes             AnalyticsDosVisVipsReportMeasures = "total-client-in-bytes"
+	AnalyticsDosVisVipsReportMeasuresTotalClientOutBytes            AnalyticsDosVisVipsReportMeasures = "total-client-out-bytes"
+	AnalyticsDosVisVipsReportMeasuresTotalExpiredConns              AnalyticsDosVisVipsReportMeasures = "total-expired-conns"
+	AnalyticsDosVisVipsReportMeasuresTotalFailedConns               AnalyticsDosVisVipsReportMeasures = "total-failed-conns"
+	AnalyticsDosVisVipsReportMeasuresTotalHealth                    AnalyticsDosVisVipsReportMeasures = "total-health"
+	AnalyticsDosVisVipsReportMeasuresTotalNewClientConns            AnalyticsDosVisVipsReportMeasures = "total-new-client-conns"
+	AnalyticsDosVisVipsReportMeasuresTotalNewServerConns            AnalyticsDosVisVipsReportMeasures = "total-new-server-conns"
+	AnalyticsDosVisVipsReportMeasuresTotalServerInBytes             AnalyticsDosVisVipsReportMeasures = "total-server-in-bytes"
+	AnalyticsDosVisVipsReportMeasuresTotalServerOutBytes            AnalyticsDosVisVipsReportMeasures = "total-server-out-bytes"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsDosVisVipsReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsDosVisVipsReportMeasuresAvgAbandonedConns, AnalyticsDosVisVipsReportMeasuresAvgClientInPps, AnalyticsDosVisVipsReportMeasuresAvgClientInThroughput, AnalyticsDosVisVipsReportMeasuresAvgClientOutPps, AnalyticsDosVisVipsReportMeasuresAvgClientOutThroughput, AnalyticsDosVisVipsReportMeasuresAvgClientSideConcurrentConns, AnalyticsDosVisVipsReportMeasuresAvgExpiredConns, AnalyticsDosVisVipsReportMeasuresAvgFailedConns, AnalyticsDosVisVipsReportMeasuresAvgNewClientConns, AnalyticsDosVisVipsReportMeasuresAvgNewServerConns, AnalyticsDosVisVipsReportMeasuresAvgServerInPps, AnalyticsDosVisVipsReportMeasuresAvgServerInThroughput, AnalyticsDosVisVipsReportMeasuresAvgServerLatency, AnalyticsDosVisVipsReportMeasuresAvgServerLatencyHealth, AnalyticsDosVisVipsReportMeasuresAvgServerOutPps, AnalyticsDosVisVipsReportMeasuresAvgServerOutThroughput, AnalyticsDosVisVipsReportMeasuresAvgServerSideConcurrentConns, AnalyticsDosVisVipsReportMeasuresAvgThroughputHealth, AnalyticsDosVisVipsReportMeasuresConcurrentAttackingIPs, AnalyticsDosVisVipsReportMeasuresConcurrentBlockedIPs, AnalyticsDosVisVipsReportMeasuresConcurrentConnsHealth, AnalyticsDosVisVipsReportMeasuresConcurrentIPs, AnalyticsDosVisVipsReportMeasuresMaxConcurrentAttacks, AnalyticsDosVisVipsReportMeasuresMaxConcurrentAttacksOvertime, AnalyticsDosVisVipsReportMeasuresMaxConcurrentClientConns, AnalyticsDosVisVipsReportMeasuresMaxConcurrentServerConns, AnalyticsDosVisVipsReportMeasuresSpecialConcurrentIPsForAllVips, AnalyticsDosVisVipsReportMeasuresTotalAbandonedConns, AnalyticsDosVisVipsReportMeasuresTotalClientInBytes, AnalyticsDosVisVipsReportMeasuresTotalClientOutBytes, AnalyticsDosVisVipsReportMeasuresTotalExpiredConns, AnalyticsDosVisVipsReportMeasuresTotalFailedConns, AnalyticsDosVisVipsReportMeasuresTotalHealth, AnalyticsDosVisVipsReportMeasuresTotalNewClientConns, AnalyticsDosVisVipsReportMeasuresTotalNewServerConns, AnalyticsDosVisVipsReportMeasuresTotalServerInBytes, AnalyticsDosVisVipsReportMeasuresTotalServerOutBytes:
+		return true
+	}
+	return false
+}
 
 // AnalyticsDosVisVipsReport is an object of the kind analytics/dos-vis-vips/report.
 //
@@ -2753,21 +5652,25 @@ func (o AnalyticsDosVisVipsReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsDosVisVipsReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsDosVisVipsReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsDosVisVipsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsDosVisVipsReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsDosVisVipsReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsDosVisVipsReport) Format() (AnalyticsDosVisVipsReportFormat, error) {
+	return word[AnalyticsDosVisVipsReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsDosVisVipsReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsDosVisVipsReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsDosVisVipsReport) Measures() ([]AnalyticsDosVisVipsReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsDosVisVipsReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsDosVisVipsReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -2775,19 +5678,79 @@ func (o AnalyticsDosVisVipsReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsDosVisVipsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsDosVisVipsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsDosVisVipsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsDosVisVipsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsDosVisVipsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsDosVisVipsReport) ViewBy() (string, error) { return text(o.node, "view-by") }
 
+// AnalyticsFwNATReportFormat is a word of the method Format of [AnalyticsFwNATReport]. A device of a later version
+// can give another word.
+type AnalyticsFwNATReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsFwNATReportFormatCsvAggregated AnalyticsFwNATReportFormat = "csv-aggregated"
+	AnalyticsFwNATReportFormatCsvTimeSeries AnalyticsFwNATReportFormat = "csv-time-series"
+	AnalyticsFwNATReportFormatPdf           AnalyticsFwNATReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsFwNATReportFormat) Known() bool {
+	switch word {
+	case AnalyticsFwNATReportFormatCsvAggregated, AnalyticsFwNATReportFormatCsvTimeSeries, AnalyticsFwNATReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsFwNATReportMeasures is a word of the method Measures of [AnalyticsFwNATReport]. A device of a later version
+// can give another word.
+type AnalyticsFwNATReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsFwNATReportMeasuresAvgSourceTranslationRequests             AnalyticsFwNATReportMeasures = "avg-source-translation-requests"
+	AnalyticsFwNATReportMeasuresAvgSourceTranslationRequestFailures      AnalyticsFwNATReportMeasures = "avg-source-translation-request-failures"
+	AnalyticsFwNATReportMeasuresAvgDestinationTranslationRequests        AnalyticsFwNATReportMeasures = "avg-destination-translation-requests"
+	AnalyticsFwNATReportMeasuresAvgDestinationTranslationRequestFailures AnalyticsFwNATReportMeasures = "avg-destination-translation-request-failures"
+	AnalyticsFwNATReportMeasuresAvgActiveTranslations                    AnalyticsFwNATReportMeasures = "avg-active-translations"
+	AnalyticsFwNATReportMeasuresAvgBackupPoolTranslations                AnalyticsFwNATReportMeasures = "avg-backup-pool-translations"
+	AnalyticsFwNATReportMeasuresAvgLogAttempts                           AnalyticsFwNATReportMeasures = "avg-log-attempts"
+	AnalyticsFwNATReportMeasuresAvgLogFailures                           AnalyticsFwNATReportMeasures = "avg-log-failures"
+	AnalyticsFwNATReportMeasuresAvgActivePortBlocks                      AnalyticsFwNATReportMeasures = "avg-active-port-blocks"
+	AnalyticsFwNATReportMeasuresAvgPortBlockAllocations                  AnalyticsFwNATReportMeasures = "avg-port-block-allocations"
+	AnalyticsFwNATReportMeasuresAvgPortBlockDeallocations                AnalyticsFwNATReportMeasures = "avg-port-block-deallocations"
+	AnalyticsFwNATReportMeasuresAvgZombiePortBlocksCreated               AnalyticsFwNATReportMeasures = "avg-zombie-port-blocks-created"
+	AnalyticsFwNATReportMeasuresAvgZombiePortBlocksDeleted               AnalyticsFwNATReportMeasures = "avg-zombie-port-blocks-deleted"
+	AnalyticsFwNATReportMeasuresAvgActiveClientsReachedLimit             AnalyticsFwNATReportMeasures = "avg-active-clients-reached-limit"
+	AnalyticsFwNATReportMeasuresAvgClientsReachedLimit                   AnalyticsFwNATReportMeasures = "avg-clients-reached-limit"
+	AnalyticsFwNATReportMeasuresAvgPcpRequest                            AnalyticsFwNATReportMeasures = "avg-pcp-request"
+	AnalyticsFwNATReportMeasuresAvgPcpResponse                           AnalyticsFwNATReportMeasures = "avg-pcp-response"
+	AnalyticsFwNATReportMeasuresAvgPcpError                              AnalyticsFwNATReportMeasures = "avg-pcp-error"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsFwNATReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsFwNATReportMeasuresAvgSourceTranslationRequests, AnalyticsFwNATReportMeasuresAvgSourceTranslationRequestFailures, AnalyticsFwNATReportMeasuresAvgDestinationTranslationRequests, AnalyticsFwNATReportMeasuresAvgDestinationTranslationRequestFailures, AnalyticsFwNATReportMeasuresAvgActiveTranslations, AnalyticsFwNATReportMeasuresAvgBackupPoolTranslations, AnalyticsFwNATReportMeasuresAvgLogAttempts, AnalyticsFwNATReportMeasuresAvgLogFailures, AnalyticsFwNATReportMeasuresAvgActivePortBlocks, AnalyticsFwNATReportMeasuresAvgPortBlockAllocations, AnalyticsFwNATReportMeasuresAvgPortBlockDeallocations, AnalyticsFwNATReportMeasuresAvgZombiePortBlocksCreated, AnalyticsFwNATReportMeasuresAvgZombiePortBlocksDeleted, AnalyticsFwNATReportMeasuresAvgActiveClientsReachedLimit, AnalyticsFwNATReportMeasuresAvgClientsReachedLimit, AnalyticsFwNATReportMeasuresAvgPcpRequest, AnalyticsFwNATReportMeasuresAvgPcpResponse, AnalyticsFwNATReportMeasuresAvgPcpError:
+		return true
+	}
+	return false
+}
+
 // AnalyticsFwNATReport is an object of the kind analytics/fw-nat/report.
 //
 // analytics/fw-nat/report.
 //
-// Kind analytics/fw-nat/report. Access: refer.
+// Kind analytics/fw-nat/report. Access: read.
 type AnalyticsFwNATReport struct{ node }
 
 // KindAnalyticsFwNATReport is the kind of [AnalyticsFwNATReport], for a load.
@@ -2801,11 +5764,65 @@ func (o AnalyticsFwNATReport) Ref() Ref[AnalyticsFwNATReport] {
 	return Ref[AnalyticsFwNATReport]{o.NativeKey()}
 }
 
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsFwNATReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsFwNATReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsFwNATReport) Format() (AnalyticsFwNATReportFormat, error) {
+	return word[AnalyticsFwNATReportFormat](o.node, "format")
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsFwNATReport) Limit() (string, error) { return text(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsFwNATReport) Measures() ([]AnalyticsFwNATReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsFwNATReportMeasures])
+}
+
+// Range returns range. range.
+func (o AnalyticsFwNATReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
+func (o AnalyticsFwNATReport) SMTPConfigOverride() (string, error) {
+	return text(o.node, "smtp-config-override")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsFwNATReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsFwNATScheduledReportFrequency is a word of the method Frequency of [AnalyticsFwNATScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsFwNATScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsFwNATScheduledReportFrequencyEvery6Hours  AnalyticsFwNATScheduledReportFrequency = "every-6-hours"
+	AnalyticsFwNATScheduledReportFrequencyEvery12Hours AnalyticsFwNATScheduledReportFrequency = "every-12-hours"
+	AnalyticsFwNATScheduledReportFrequencyEvery24Hours AnalyticsFwNATScheduledReportFrequency = "every-24-hours"
+	AnalyticsFwNATScheduledReportFrequencyEveryWeek    AnalyticsFwNATScheduledReportFrequency = "every-week"
+	AnalyticsFwNATScheduledReportFrequencyEveryMonth   AnalyticsFwNATScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsFwNATScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsFwNATScheduledReportFrequencyEvery6Hours, AnalyticsFwNATScheduledReportFrequencyEvery12Hours, AnalyticsFwNATScheduledReportFrequencyEvery24Hours, AnalyticsFwNATScheduledReportFrequencyEveryWeek, AnalyticsFwNATScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsFwNATScheduledReport is an object of the kind analytics/fw-nat/scheduled-report.
 //
 // analytics/fw-nat/scheduled-report.
 //
-// Kind analytics/fw-nat/scheduled-report. Access: refer.
+// Kind analytics/fw-nat/scheduled-report. Access: read.
 type AnalyticsFwNATScheduledReport struct{ node }
 
 // KindAnalyticsFwNATScheduledReport is the kind of [AnalyticsFwNATScheduledReport], for a load.
@@ -2817,6 +5834,44 @@ func (AnalyticsFwNATScheduledReport) Kind() string { return KindAnalyticsFwNATSc
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsFwNATScheduledReport) Ref() Ref[AnalyticsFwNATScheduledReport] {
 	return Ref[AnalyticsFwNATScheduledReport]{o.NativeKey()}
+}
+
+// DeviceGroupLink returns the link of [AnalyticsFwNATScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsFwNATScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsFwNATScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsFwNATScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsFwNATScheduledReport) Frequency() (AnalyticsFwNATScheduledReportFrequency, error) {
+	return word[AnalyticsFwNATScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total.
+func (o AnalyticsFwNATScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsFwNATScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsFwNATScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsFwNATScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsFwNATScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
 }
 
 // AnalyticsGlobalSettings is an object of the kind analytics/global-settings.
@@ -2866,8 +5921,15 @@ func (o AnalyticsGlobalSettings) ExternalLoggingPublisher() (string, error) {
 // TmName returns tm-name. tm-name.
 func (o AnalyticsGlobalSettings) TmName() (string, error) { return text(o.node, "tm-name") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsGlobalSettings) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AnalyticsGlobalSettings.TmPartition] with its state.
+func (o AnalyticsGlobalSettings) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsGlobalSettings) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // UseEcm returns use-ecm. use-ecm. Default: disabled.
 func (o AnalyticsGlobalSettings) UseEcm() (string, error) { return text(o.node, "use-ecm") }
@@ -2878,27 +5940,81 @@ func (o AnalyticsGlobalSettings) UseHsl() (string, error) { return text(o.node, 
 // UseOffbox returns use-offbox. use-offbox. Default: disabled.
 func (o AnalyticsGlobalSettings) UseOffbox() (string, error) { return text(o.node, "use-offbox") }
 
-// EnableBigiqConfiguration returns enable-bigiq-configuration. enable-bigiq-configuration.
+// EnableBigiqConfiguration returns enable-bigiq-configuration. enable-bigiq-configuration. Default: disabled.
 func (o AnalyticsGlobalSettings) EnableBigiqConfiguration() (string, error) {
 	return text(o.node, "enable-bigiq-configuration")
 }
 
-// OffboxProtocol returns offbox-protocol. offbox-protocol.
+// OffboxProtocol returns offbox-protocol. offbox-protocol. Default: none.
 func (o AnalyticsGlobalSettings) OffboxProtocol() (string, error) {
 	return text(o.node, "offbox-protocol")
 }
 
-// OffboxTCPPort returns offbox-tcp-port. offbox-tcp-port.
+// OffboxTCPAddresses returns offbox-tcp-addresses. offbox-tcp-addresses.
+func (o AnalyticsGlobalSettings) OffboxTCPAddresses() ([]string, error) {
+	return list(o.node, "offbox-tcp-addresses", asWord[string])
+}
+
+// OffboxTCPPort returns offbox-tcp-port. offbox-tcp-port. Default: 0.
 func (o AnalyticsGlobalSettings) OffboxTCPPort() (int64, error) {
 	return integer(o.node, "offbox-tcp-port")
 }
 
-// TenantID returns tenant-id. tenant-id.
+// SourceID returns source-id. source-id.
+func (o AnalyticsGlobalSettings) SourceID() (string, error) { return text(o.node, "source-id") }
+
+// TenantID returns tenant-id. tenant-id. Default: default.
 func (o AnalyticsGlobalSettings) TenantID() (string, error) { return text(o.node, "tenant-id") }
 
-// TriggerConfigurationUpdate returns trigger-configuration-update. trigger-configuration-update.
+// TriggerConfigurationUpdate returns trigger-configuration-update. trigger-configuration-update. Default: disabled.
 func (o AnalyticsGlobalSettings) TriggerConfigurationUpdate() (string, error) {
 	return text(o.node, "trigger-configuration-update")
+}
+
+// AnalyticsGTMWideipReportFormat is a word of the method Format of [AnalyticsGTMWideipReport]. A device of a later version
+// can give another word.
+type AnalyticsGTMWideipReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsGTMWideipReportFormatCsvAggregated AnalyticsGTMWideipReportFormat = "csv-aggregated"
+	AnalyticsGTMWideipReportFormatCsvTimeSeries AnalyticsGTMWideipReportFormat = "csv-time-series"
+	AnalyticsGTMWideipReportFormatPdf           AnalyticsGTMWideipReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsGTMWideipReportFormat) Known() bool {
+	switch word {
+	case AnalyticsGTMWideipReportFormatCsvAggregated, AnalyticsGTMWideipReportFormatCsvTimeSeries, AnalyticsGTMWideipReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsGTMWideipReportMeasures is a word of the method Measures of [AnalyticsGTMWideipReport]. A device of a later version
+// can give another word.
+type AnalyticsGTMWideipReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsGTMWideipReportMeasuresAlternate        AnalyticsGTMWideipReportMeasures = "alternate"
+	AnalyticsGTMWideipReportMeasuresCNAMEResolutions AnalyticsGTMWideipReportMeasures = "cname-resolutions"
+	AnalyticsGTMWideipReportMeasuresDropped          AnalyticsGTMWideipReportMeasures = "dropped"
+	AnalyticsGTMWideipReportMeasuresFallback         AnalyticsGTMWideipReportMeasures = "fallback"
+	AnalyticsGTMWideipReportMeasuresPreferred        AnalyticsGTMWideipReportMeasures = "preferred"
+	AnalyticsGTMWideipReportMeasuresRequests         AnalyticsGTMWideipReportMeasures = "requests"
+	AnalyticsGTMWideipReportMeasuresResolutions      AnalyticsGTMWideipReportMeasures = "resolutions"
+	AnalyticsGTMWideipReportMeasuresReturnFromDNS    AnalyticsGTMWideipReportMeasures = "return-from-dns"
+	AnalyticsGTMWideipReportMeasuresReturnToDNS      AnalyticsGTMWideipReportMeasures = "return-to-dns"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsGTMWideipReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsGTMWideipReportMeasuresAlternate, AnalyticsGTMWideipReportMeasuresCNAMEResolutions, AnalyticsGTMWideipReportMeasuresDropped, AnalyticsGTMWideipReportMeasuresFallback, AnalyticsGTMWideipReportMeasuresPreferred, AnalyticsGTMWideipReportMeasuresRequests, AnalyticsGTMWideipReportMeasuresResolutions, AnalyticsGTMWideipReportMeasuresReturnFromDNS, AnalyticsGTMWideipReportMeasuresReturnToDNS:
+		return true
+	}
+	return false
 }
 
 // AnalyticsGTMWideipReport is an object of the kind analytics/gtm-wideip/report.
@@ -2937,21 +6053,25 @@ func (o AnalyticsGTMWideipReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsGTMWideipReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsGTMWideipReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsGTMWideipReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsGTMWideipReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsGTMWideipReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsGTMWideipReport) Format() (AnalyticsGTMWideipReportFormat, error) {
+	return word[AnalyticsGTMWideipReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsGTMWideipReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsGTMWideipReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsGTMWideipReport) Measures() ([]AnalyticsGTMWideipReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsGTMWideipReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsGTMWideipReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -2959,9 +6079,14 @@ func (o AnalyticsGTMWideipReport) OrderBy() (string, error) { return text(o.node
 // Range returns range. range.
 func (o AnalyticsGTMWideipReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsGTMWideipReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsGTMWideipReport.SMTPConfigOverride] with its state.
+func (o AnalyticsGTMWideipReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsGTMWideipReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
@@ -2985,8 +6110,15 @@ func (o AnalyticsGUIWidget) Ref() Ref[AnalyticsGUIWidget] {
 	return Ref[AnalyticsGUIWidget]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsGUIWidget) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsGUIWidget.AppService] with its state.
+func (o AnalyticsGUIWidget) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsGUIWidget) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CentReportDestinationID returns cent-report-destination-id. cent-report-destination-id.
 func (o AnalyticsGUIWidget) CentReportDestinationID() (string, error) {
@@ -3037,6 +6169,127 @@ func (o AnalyticsGUIWidget) ViewBy() (string, error) { return text(o.node, "view
 // WidgetType returns widget-type. widget-type.
 func (o AnalyticsGUIWidget) WidgetType() (int64, error) { return integer(o.node, "widget-type") }
 
+// AnalyticsHTTPReportFormat is a word of the method Format of [AnalyticsHTTPReport]. A device of a later version
+// can give another word.
+type AnalyticsHTTPReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsHTTPReportFormatCsvAggregated AnalyticsHTTPReportFormat = "csv-aggregated"
+	AnalyticsHTTPReportFormatCsvTimeSeries AnalyticsHTTPReportFormat = "csv-time-series"
+	AnalyticsHTTPReportFormatPdf           AnalyticsHTTPReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsHTTPReportFormat) Known() bool {
+	switch word {
+	case AnalyticsHTTPReportFormatCsvAggregated, AnalyticsHTTPReportFormatCsvTimeSeries, AnalyticsHTTPReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsHTTPReportMeasures is a word of the method Measures of [AnalyticsHTTPReport]. A device of a later version
+// can give another word.
+type AnalyticsHTTPReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsHTTPReportMeasuresAverageConcurrentSessions       AnalyticsHTTPReportMeasures = "average-concurrent-sessions"
+	AnalyticsHTTPReportMeasuresAverageNewSessions              AnalyticsHTTPReportMeasures = "average-new-sessions"
+	AnalyticsHTTPReportMeasuresAveragePageLoadTime             AnalyticsHTTPReportMeasures = "average-page-load-time"
+	AnalyticsHTTPReportMeasuresAverageRequestThroughput        AnalyticsHTTPReportMeasures = "average-request-throughput"
+	AnalyticsHTTPReportMeasuresAverageResponseThroughput       AnalyticsHTTPReportMeasures = "average-response-throughput"
+	AnalyticsHTTPReportMeasuresAverageServerLatency            AnalyticsHTTPReportMeasures = "average-server-latency"
+	AnalyticsHTTPReportMeasuresAverageTps                      AnalyticsHTTPReportMeasures = "average-tps"
+	AnalyticsHTTPReportMeasuresClientSideSampledTransactions   AnalyticsHTTPReportMeasures = "client-side-sampled-transactions"
+	AnalyticsHTTPReportMeasuresMaxPageLoadTime                 AnalyticsHTTPReportMeasures = "max-page-load-time"
+	AnalyticsHTTPReportMeasuresMaxRequestThroughput            AnalyticsHTTPReportMeasures = "max-request-throughput"
+	AnalyticsHTTPReportMeasuresMaxResponseThroughput           AnalyticsHTTPReportMeasures = "max-response-throughput"
+	AnalyticsHTTPReportMeasuresMaxServerLatency                AnalyticsHTTPReportMeasures = "max-server-latency"
+	AnalyticsHTTPReportMeasuresMaxTps                          AnalyticsHTTPReportMeasures = "max-tps"
+	AnalyticsHTTPReportMeasuresTransactions                    AnalyticsHTTPReportMeasures = "transactions"
+	AnalyticsHTTPReportMeasuresMinServerLatency                AnalyticsHTTPReportMeasures = "min-server-latency"
+	AnalyticsHTTPReportMeasuresAverageRequestSize              AnalyticsHTTPReportMeasures = "average-request-size"
+	AnalyticsHTTPReportMeasuresAverageResponseSize             AnalyticsHTTPReportMeasures = "average-response-size"
+	AnalyticsHTTPReportMeasuresAverageApplicationResponseTime  AnalyticsHTTPReportMeasures = "average-application-response-time"
+	AnalyticsHTTPReportMeasuresMinApplicationResponseTime      AnalyticsHTTPReportMeasures = "min-application-response-time"
+	AnalyticsHTTPReportMeasuresMaxApplicationResponseTime      AnalyticsHTTPReportMeasures = "max-application-response-time"
+	AnalyticsHTTPReportMeasuresAverageClientTtfb               AnalyticsHTTPReportMeasures = "average-client-ttfb"
+	AnalyticsHTTPReportMeasuresMinClientTtfb                   AnalyticsHTTPReportMeasures = "min-client-ttfb"
+	AnalyticsHTTPReportMeasuresMaxClientTtfb                   AnalyticsHTTPReportMeasures = "max-client-ttfb"
+	AnalyticsHTTPReportMeasuresAverageClientsideNetworkLatency AnalyticsHTTPReportMeasures = "average-clientside-network-latency"
+	AnalyticsHTTPReportMeasuresMinClientsideNetworkLatency     AnalyticsHTTPReportMeasures = "min-clientside-network-latency"
+	AnalyticsHTTPReportMeasuresMaxClientsideNetworkLatency     AnalyticsHTTPReportMeasures = "max-clientside-network-latency"
+	AnalyticsHTTPReportMeasuresAverageServersideNetworkLatency AnalyticsHTTPReportMeasures = "average-serverside-network-latency"
+	AnalyticsHTTPReportMeasuresMinServersideNetworkLatency     AnalyticsHTTPReportMeasures = "min-serverside-network-latency"
+	AnalyticsHTTPReportMeasuresMaxServersideNetworkLatency     AnalyticsHTTPReportMeasures = "max-serverside-network-latency"
+	AnalyticsHTTPReportMeasuresAverageRequestDuration          AnalyticsHTTPReportMeasures = "average-request-duration"
+	AnalyticsHTTPReportMeasuresMinRequestDuration              AnalyticsHTTPReportMeasures = "min-request-duration"
+	AnalyticsHTTPReportMeasuresMaxRequestDuration              AnalyticsHTTPReportMeasures = "max-request-duration"
+	AnalyticsHTTPReportMeasuresAverageResponseDuration         AnalyticsHTTPReportMeasures = "average-response-duration"
+	AnalyticsHTTPReportMeasuresMinResponseDuration             AnalyticsHTTPReportMeasures = "min-response-duration"
+	AnalyticsHTTPReportMeasuresMaxResponseDuration             AnalyticsHTTPReportMeasures = "max-response-duration"
+	AnalyticsHTTPReportMeasuresAttacksCount                    AnalyticsHTTPReportMeasures = "attacks-count"
+	AnalyticsHTTPReportMeasuresValid                           AnalyticsHTTPReportMeasures = "valid"
+	AnalyticsHTTPReportMeasuresAverageValidTps                 AnalyticsHTTPReportMeasures = "average-valid-tps"
+	AnalyticsHTTPReportMeasuresMitigated                       AnalyticsHTTPReportMeasures = "mitigated"
+	AnalyticsHTTPReportMeasuresAverageMitigatedTps             AnalyticsHTTPReportMeasures = "average-mitigated-tps"
+	AnalyticsHTTPReportMeasuresBlocked                         AnalyticsHTTPReportMeasures = "blocked"
+	AnalyticsHTTPReportMeasuresAverageBlockedTps               AnalyticsHTTPReportMeasures = "average-blocked-tps"
+	AnalyticsHTTPReportMeasuresIncomplete                      AnalyticsHTTPReportMeasures = "incomplete"
+	AnalyticsHTTPReportMeasuresAverageIncompleteTps            AnalyticsHTTPReportMeasures = "average-incomplete-tps"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsHTTPReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsHTTPReportMeasuresAverageConcurrentSessions, AnalyticsHTTPReportMeasuresAverageNewSessions, AnalyticsHTTPReportMeasuresAveragePageLoadTime, AnalyticsHTTPReportMeasuresAverageRequestThroughput, AnalyticsHTTPReportMeasuresAverageResponseThroughput, AnalyticsHTTPReportMeasuresAverageServerLatency, AnalyticsHTTPReportMeasuresAverageTps, AnalyticsHTTPReportMeasuresClientSideSampledTransactions, AnalyticsHTTPReportMeasuresMaxPageLoadTime, AnalyticsHTTPReportMeasuresMaxRequestThroughput, AnalyticsHTTPReportMeasuresMaxResponseThroughput, AnalyticsHTTPReportMeasuresMaxServerLatency, AnalyticsHTTPReportMeasuresMaxTps, AnalyticsHTTPReportMeasuresTransactions, AnalyticsHTTPReportMeasuresMinServerLatency, AnalyticsHTTPReportMeasuresAverageRequestSize, AnalyticsHTTPReportMeasuresAverageResponseSize, AnalyticsHTTPReportMeasuresAverageApplicationResponseTime, AnalyticsHTTPReportMeasuresMinApplicationResponseTime, AnalyticsHTTPReportMeasuresMaxApplicationResponseTime, AnalyticsHTTPReportMeasuresAverageClientTtfb, AnalyticsHTTPReportMeasuresMinClientTtfb, AnalyticsHTTPReportMeasuresMaxClientTtfb, AnalyticsHTTPReportMeasuresAverageClientsideNetworkLatency, AnalyticsHTTPReportMeasuresMinClientsideNetworkLatency, AnalyticsHTTPReportMeasuresMaxClientsideNetworkLatency, AnalyticsHTTPReportMeasuresAverageServersideNetworkLatency, AnalyticsHTTPReportMeasuresMinServersideNetworkLatency, AnalyticsHTTPReportMeasuresMaxServersideNetworkLatency, AnalyticsHTTPReportMeasuresAverageRequestDuration, AnalyticsHTTPReportMeasuresMinRequestDuration, AnalyticsHTTPReportMeasuresMaxRequestDuration, AnalyticsHTTPReportMeasuresAverageResponseDuration, AnalyticsHTTPReportMeasuresMinResponseDuration, AnalyticsHTTPReportMeasuresMaxResponseDuration, AnalyticsHTTPReportMeasuresAttacksCount, AnalyticsHTTPReportMeasuresValid, AnalyticsHTTPReportMeasuresAverageValidTps, AnalyticsHTTPReportMeasuresMitigated, AnalyticsHTTPReportMeasuresAverageMitigatedTps, AnalyticsHTTPReportMeasuresBlocked, AnalyticsHTTPReportMeasuresAverageBlockedTps, AnalyticsHTTPReportMeasuresIncomplete, AnalyticsHTTPReportMeasuresAverageIncompleteTps:
+		return true
+	}
+	return false
+}
+
+// AnalyticsHTTPReportViewBy is a word of the method ViewBy of [AnalyticsHTTPReport]. A device of a later version
+// can give another word.
+type AnalyticsHTTPReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsHTTPReportViewByActivityType           AnalyticsHTTPReportViewBy = "activity-type"
+	AnalyticsHTTPReportViewByApplication            AnalyticsHTTPReportViewBy = "application"
+	AnalyticsHTTPReportViewByAttackID               AnalyticsHTTPReportViewBy = "attack-id"
+	AnalyticsHTTPReportViewByBehavioralSignature    AnalyticsHTTPReportViewBy = "behavioral-signature"
+	AnalyticsHTTPReportViewByBrowser                AnalyticsHTTPReportViewBy = "browser"
+	AnalyticsHTTPReportViewByClientIP               AnalyticsHTTPReportViewBy = "client-ip"
+	AnalyticsHTTPReportViewByClientSubnet           AnalyticsHTTPReportViewBy = "client-subnet"
+	AnalyticsHTTPReportViewByCountry                AnalyticsHTTPReportViewBy = "country"
+	AnalyticsHTTPReportViewByCountryCode            AnalyticsHTTPReportViewBy = "country-code"
+	AnalyticsHTTPReportViewByDeviceID               AnalyticsHTTPReportViewBy = "device-id"
+	AnalyticsHTTPReportViewByDosProfile             AnalyticsHTTPReportViewBy = "dos-profile"
+	AnalyticsHTTPReportViewByHTTPMethod             AnalyticsHTTPReportViewBy = "http-method"
+	AnalyticsHTTPReportViewByHTTPTransactionOutcome AnalyticsHTTPReportViewBy = "http-transaction-outcome"
+	AnalyticsHTTPReportViewByMitigation             AnalyticsHTTPReportViewBy = "mitigation"
+	AnalyticsHTTPReportViewByOs                     AnalyticsHTTPReportViewBy = "os"
+	AnalyticsHTTPReportViewByPoolMember             AnalyticsHTTPReportViewBy = "pool-member"
+	AnalyticsHTTPReportViewByResponseCode           AnalyticsHTTPReportViewBy = "response-code"
+	AnalyticsHTTPReportViewBySuspectedIP            AnalyticsHTTPReportViewBy = "suspected-ip"
+	AnalyticsHTTPReportViewByTrigger                AnalyticsHTTPReportViewBy = "trigger"
+	AnalyticsHTTPReportViewByURL                    AnalyticsHTTPReportViewBy = "url"
+	AnalyticsHTTPReportViewByUserAgent              AnalyticsHTTPReportViewBy = "user-agent"
+	AnalyticsHTTPReportViewByVector                 AnalyticsHTTPReportViewBy = "vector"
+	AnalyticsHTTPReportViewByVirtual                AnalyticsHTTPReportViewBy = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsHTTPReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsHTTPReportViewByActivityType, AnalyticsHTTPReportViewByApplication, AnalyticsHTTPReportViewByAttackID, AnalyticsHTTPReportViewByBehavioralSignature, AnalyticsHTTPReportViewByBrowser, AnalyticsHTTPReportViewByClientIP, AnalyticsHTTPReportViewByClientSubnet, AnalyticsHTTPReportViewByCountry, AnalyticsHTTPReportViewByCountryCode, AnalyticsHTTPReportViewByDeviceID, AnalyticsHTTPReportViewByDosProfile, AnalyticsHTTPReportViewByHTTPMethod, AnalyticsHTTPReportViewByHTTPTransactionOutcome, AnalyticsHTTPReportViewByMitigation, AnalyticsHTTPReportViewByOs, AnalyticsHTTPReportViewByPoolMember, AnalyticsHTTPReportViewByResponseCode, AnalyticsHTTPReportViewBySuspectedIP, AnalyticsHTTPReportViewByTrigger, AnalyticsHTTPReportViewByURL, AnalyticsHTTPReportViewByUserAgent, AnalyticsHTTPReportViewByVector, AnalyticsHTTPReportViewByVirtual:
+		return true
+	}
+	return false
+}
+
 // AnalyticsHTTPReport is an object of the kind analytics/http/report.
 //
 // analytics/http/report.
@@ -3073,19 +6326,25 @@ func (o AnalyticsHTTPReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsHTTPReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsHTTPReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsHTTPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsHTTPReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsHTTPReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsHTTPReport) Format() (AnalyticsHTTPReportFormat, error) {
+	return word[AnalyticsHTTPReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsHTTPReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsHTTPReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsHTTPReport) Measures() ([]AnalyticsHTTPReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsHTTPReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsHTTPReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -3093,13 +6352,42 @@ func (o AnalyticsHTTPReport) OrderBy() (string, error) { return text(o.node, "or
 // Range returns range. range.
 func (o AnalyticsHTTPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsHTTPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsHTTPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsHTTPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsHTTPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsHTTPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsHTTPReport) ViewBy() (AnalyticsHTTPReportViewBy, error) {
+	return word[AnalyticsHTTPReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsHTTPScheduledReportFrequency is a word of the method Frequency of [AnalyticsHTTPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsHTTPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsHTTPScheduledReportFrequencyEvery6Hours  AnalyticsHTTPScheduledReportFrequency = "every-6-hours"
+	AnalyticsHTTPScheduledReportFrequencyEvery12Hours AnalyticsHTTPScheduledReportFrequency = "every-12-hours"
+	AnalyticsHTTPScheduledReportFrequencyEvery24Hours AnalyticsHTTPScheduledReportFrequency = "every-24-hours"
+	AnalyticsHTTPScheduledReportFrequencyEveryWeek    AnalyticsHTTPScheduledReportFrequency = "every-week"
+	AnalyticsHTTPScheduledReportFrequencyEveryMonth   AnalyticsHTTPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsHTTPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsHTTPScheduledReportFrequencyEvery6Hours, AnalyticsHTTPScheduledReportFrequencyEvery12Hours, AnalyticsHTTPScheduledReportFrequencyEvery24Hours, AnalyticsHTTPScheduledReportFrequencyEveryWeek, AnalyticsHTTPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsHTTPScheduledReport is an object of the kind analytics/http/scheduled-report.
 //
@@ -3119,25 +6407,32 @@ func (o AnalyticsHTTPScheduledReport) Ref() Ref[AnalyticsHTTPScheduledReport] {
 	return Ref[AnalyticsHTTPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsHTTPScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsHTTPScheduledReport.AppService] with its state.
+func (o AnalyticsHTTPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsHTTPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsHTTPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsHTTPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsHTTPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsHTTPScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsHTTPScheduledReport) Frequency() (AnalyticsHTTPScheduledReportFrequency, error) {
+	return word[AnalyticsHTTPScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsHTTPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsHTTPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3168,19 +6463,109 @@ func (o AnalyticsHTTPScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsHTTPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsHTTPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsHTTPScheduledReport.TmPartition] with its state.
+func (o AnalyticsHTTPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsHTTPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsHTTPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsHTTPScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsHTTPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsHTTPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsHTTPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsHTTPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsHTTPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsHTTPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsHTTPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsHTTPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsHTTPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsIPIntelligenceReportFormat is a word of the method Format of [AnalyticsIPIntelligenceReport]. A device of a later version
+// can give another word.
+type AnalyticsIPIntelligenceReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsIPIntelligenceReportFormatCsvAggregated AnalyticsIPIntelligenceReportFormat = "csv-aggregated"
+	AnalyticsIPIntelligenceReportFormatCsvTimeSeries AnalyticsIPIntelligenceReportFormat = "csv-time-series"
+	AnalyticsIPIntelligenceReportFormatPdf           AnalyticsIPIntelligenceReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsIPIntelligenceReportFormat) Known() bool {
+	switch word {
+	case AnalyticsIPIntelligenceReportFormatCsvAggregated, AnalyticsIPIntelligenceReportFormatCsvTimeSeries, AnalyticsIPIntelligenceReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsIPIntelligenceReportMeasures is a word of the method Measures of [AnalyticsIPIntelligenceReport]. A device of a later version
+// can give another word.
+type AnalyticsIPIntelligenceReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsIPIntelligenceReportMeasuresCountClass   AnalyticsIPIntelligenceReportMeasures = "count-class"
+	AnalyticsIPIntelligenceReportMeasuresRequestCount AnalyticsIPIntelligenceReportMeasures = "request-count"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsIPIntelligenceReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsIPIntelligenceReportMeasuresCountClass, AnalyticsIPIntelligenceReportMeasuresRequestCount:
+		return true
+	}
+	return false
+}
+
+// AnalyticsIPIntelligenceReportViewBy is a word of the method ViewBy of [AnalyticsIPIntelligenceReport]. A device of a later version
+// can give another word.
+type AnalyticsIPIntelligenceReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsIPIntelligenceReportViewByActions     AnalyticsIPIntelligenceReportViewBy = "actions"
+	AnalyticsIPIntelligenceReportViewByContextType AnalyticsIPIntelligenceReportViewBy = "context-type"
+	AnalyticsIPIntelligenceReportViewByHitType     AnalyticsIPIntelligenceReportViewBy = "hit-type"
+	AnalyticsIPIntelligenceReportViewByPolicy      AnalyticsIPIntelligenceReportViewBy = "policy"
+	AnalyticsIPIntelligenceReportViewByProtocol    AnalyticsIPIntelligenceReportViewBy = "protocol"
+	AnalyticsIPIntelligenceReportViewBySourceIP    AnalyticsIPIntelligenceReportViewBy = "source-ip"
+	AnalyticsIPIntelligenceReportViewByVLAN        AnalyticsIPIntelligenceReportViewBy = "vlan"
+	AnalyticsIPIntelligenceReportViewByClassName   AnalyticsIPIntelligenceReportViewBy = "class-name"
+	AnalyticsIPIntelligenceReportViewByContextName AnalyticsIPIntelligenceReportViewBy = "context-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsIPIntelligenceReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsIPIntelligenceReportViewByActions, AnalyticsIPIntelligenceReportViewByContextType, AnalyticsIPIntelligenceReportViewByHitType, AnalyticsIPIntelligenceReportViewByPolicy, AnalyticsIPIntelligenceReportViewByProtocol, AnalyticsIPIntelligenceReportViewBySourceIP, AnalyticsIPIntelligenceReportViewByVLAN, AnalyticsIPIntelligenceReportViewByClassName, AnalyticsIPIntelligenceReportViewByContextName:
+		return true
+	}
+	return false
 }
 
 // AnalyticsIPIntelligenceReport is an object of the kind analytics/ip-intelligence/report.
@@ -3223,21 +6608,25 @@ func (o AnalyticsIPIntelligenceReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsIPIntelligenceReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsIPIntelligenceReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsIPIntelligenceReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsIPIntelligenceReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsIPIntelligenceReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsIPIntelligenceReport) Format() (AnalyticsIPIntelligenceReportFormat, error) {
+	return word[AnalyticsIPIntelligenceReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsIPIntelligenceReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsIPIntelligenceReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsIPIntelligenceReport) Measures() ([]AnalyticsIPIntelligenceReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsIPIntelligenceReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsIPIntelligenceReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -3245,13 +6634,42 @@ func (o AnalyticsIPIntelligenceReport) OrderBy() (string, error) { return text(o
 // Range returns range. range.
 func (o AnalyticsIPIntelligenceReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsIPIntelligenceReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsIPIntelligenceReport.SMTPConfigOverride] with its state.
+func (o AnalyticsIPIntelligenceReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsIPIntelligenceReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsIPIntelligenceReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsIPIntelligenceReport) ViewBy() (AnalyticsIPIntelligenceReportViewBy, error) {
+	return word[AnalyticsIPIntelligenceReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsIPIntelligenceScheduledReportFrequency is a word of the method Frequency of [AnalyticsIPIntelligenceScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsIPIntelligenceScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsIPIntelligenceScheduledReportFrequencyEvery6Hours  AnalyticsIPIntelligenceScheduledReportFrequency = "every-6-hours"
+	AnalyticsIPIntelligenceScheduledReportFrequencyEvery12Hours AnalyticsIPIntelligenceScheduledReportFrequency = "every-12-hours"
+	AnalyticsIPIntelligenceScheduledReportFrequencyEvery24Hours AnalyticsIPIntelligenceScheduledReportFrequency = "every-24-hours"
+	AnalyticsIPIntelligenceScheduledReportFrequencyEveryWeek    AnalyticsIPIntelligenceScheduledReportFrequency = "every-week"
+	AnalyticsIPIntelligenceScheduledReportFrequencyEveryMonth   AnalyticsIPIntelligenceScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsIPIntelligenceScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsIPIntelligenceScheduledReportFrequencyEvery6Hours, AnalyticsIPIntelligenceScheduledReportFrequencyEvery12Hours, AnalyticsIPIntelligenceScheduledReportFrequencyEvery24Hours, AnalyticsIPIntelligenceScheduledReportFrequencyEveryWeek, AnalyticsIPIntelligenceScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsIPIntelligenceScheduledReport is an object of the kind analytics/ip-intelligence/scheduled-report.
 //
@@ -3273,14 +6691,19 @@ func (o AnalyticsIPIntelligenceScheduledReport) Ref() Ref[AnalyticsIPIntelligenc
 	return Ref[AnalyticsIPIntelligenceScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsIPIntelligenceScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsIPIntelligenceScheduledReport.AppService] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsIPIntelligenceScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsIPIntelligenceScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsIPIntelligenceScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3289,13 +6712,13 @@ func (o AnalyticsIPIntelligenceScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsIPIntelligenceScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsIPIntelligenceScheduledReport) Frequency() (AnalyticsIPIntelligenceScheduledReportFrequency, error) {
+	return word[AnalyticsIPIntelligenceScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsIPIntelligenceScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsIPIntelligenceScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3328,19 +6751,96 @@ func (o AnalyticsIPIntelligenceScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsIPIntelligenceScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsIPIntelligenceScheduledReport.TmPartition] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsIPIntelligenceScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsIPIntelligenceScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsIPIntelligenceScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsIPIntelligenceScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsIPIntelligenceScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsIPIntelligenceScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsIPIntelligenceScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsIPIntelligenceScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsIPIntelligenceScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsIPIntelligenceScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsIPLayerReportFormat is a word of the method Format of [AnalyticsIPLayerReport]. A device of a later version
+// can give another word.
+type AnalyticsIPLayerReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsIPLayerReportFormatCsvAggregated AnalyticsIPLayerReportFormat = "csv-aggregated"
+	AnalyticsIPLayerReportFormatCsvTimeSeries AnalyticsIPLayerReportFormat = "csv-time-series"
+	AnalyticsIPLayerReportFormatPdf           AnalyticsIPLayerReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsIPLayerReportFormat) Known() bool {
+	switch word {
+	case AnalyticsIPLayerReportFormatCsvAggregated, AnalyticsIPLayerReportFormatCsvTimeSeries, AnalyticsIPLayerReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsIPLayerReportMeasures is a word of the method Measures of [AnalyticsIPLayerReport]. A device of a later version
+// can give another word.
+type AnalyticsIPLayerReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsIPLayerReportMeasuresTransmittedPkts         AnalyticsIPLayerReportMeasures = "transmitted-pkts"
+	AnalyticsIPLayerReportMeasuresReceivedPkts            AnalyticsIPLayerReportMeasures = "received-pkts"
+	AnalyticsIPLayerReportMeasuresDroppedPkts             AnalyticsIPLayerReportMeasures = "dropped-pkts"
+	AnalyticsIPLayerReportMeasuresErrInvalidLen           AnalyticsIPLayerReportMeasures = "err-invalid-len"
+	AnalyticsIPLayerReportMeasuresErrMemory               AnalyticsIPLayerReportMeasures = "err-memory"
+	AnalyticsIPLayerReportMeasuresErrRetransmitted        AnalyticsIPLayerReportMeasures = "err-retransmitted"
+	AnalyticsIPLayerReportMeasuresErrProtocol             AnalyticsIPLayerReportMeasures = "err-protocol"
+	AnalyticsIPLayerReportMeasuresErrOptions              AnalyticsIPLayerReportMeasures = "err-options"
+	AnalyticsIPLayerReportMeasuresErrChecksum             AnalyticsIPLayerReportMeasures = "err-checksum"
+	AnalyticsIPLayerReportMeasuresReceivedFrags           AnalyticsIPLayerReportMeasures = "received-frags"
+	AnalyticsIPLayerReportMeasuresReceivedDroppedFrags    AnalyticsIPLayerReportMeasures = "received_dropped_frags"
+	AnalyticsIPLayerReportMeasuresTransmittedFrags        AnalyticsIPLayerReportMeasures = "transmitted-frags"
+	AnalyticsIPLayerReportMeasuresTransmittedDroppedFrags AnalyticsIPLayerReportMeasures = "transmitted-dropped-frags"
+	AnalyticsIPLayerReportMeasuresReassembledFrags        AnalyticsIPLayerReportMeasures = "reassembled-frags"
+	AnalyticsIPLayerReportMeasuresReassembledDroppedFrags AnalyticsIPLayerReportMeasures = "reassembled-dropped-frags"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsIPLayerReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsIPLayerReportMeasuresTransmittedPkts, AnalyticsIPLayerReportMeasuresReceivedPkts, AnalyticsIPLayerReportMeasuresDroppedPkts, AnalyticsIPLayerReportMeasuresErrInvalidLen, AnalyticsIPLayerReportMeasuresErrMemory, AnalyticsIPLayerReportMeasuresErrRetransmitted, AnalyticsIPLayerReportMeasuresErrProtocol, AnalyticsIPLayerReportMeasuresErrOptions, AnalyticsIPLayerReportMeasuresErrChecksum, AnalyticsIPLayerReportMeasuresReceivedFrags, AnalyticsIPLayerReportMeasuresReceivedDroppedFrags, AnalyticsIPLayerReportMeasuresTransmittedFrags, AnalyticsIPLayerReportMeasuresTransmittedDroppedFrags, AnalyticsIPLayerReportMeasuresReassembledFrags, AnalyticsIPLayerReportMeasuresReassembledDroppedFrags:
+		return true
+	}
+	return false
 }
 
 // AnalyticsIPLayerReport is an object of the kind analytics/ip-layer/report.
@@ -3379,21 +6879,25 @@ func (o AnalyticsIPLayerReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsIPLayerReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsIPLayerReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsIPLayerReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsIPLayerReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsIPLayerReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsIPLayerReport) Format() (AnalyticsIPLayerReportFormat, error) {
+	return word[AnalyticsIPLayerReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsIPLayerReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsIPLayerReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsIPLayerReport) Measures() ([]AnalyticsIPLayerReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsIPLayerReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsIPLayerReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -3401,13 +6905,40 @@ func (o AnalyticsIPLayerReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsIPLayerReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsIPLayerReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsIPLayerReport.SMTPConfigOverride] with its state.
+func (o AnalyticsIPLayerReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsIPLayerReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsIPLayerReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsIPLayerScheduledReportFrequency is a word of the method Frequency of [AnalyticsIPLayerScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsIPLayerScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsIPLayerScheduledReportFrequencyEvery6Hours  AnalyticsIPLayerScheduledReportFrequency = "every-6-hours"
+	AnalyticsIPLayerScheduledReportFrequencyEvery12Hours AnalyticsIPLayerScheduledReportFrequency = "every-12-hours"
+	AnalyticsIPLayerScheduledReportFrequencyEvery24Hours AnalyticsIPLayerScheduledReportFrequency = "every-24-hours"
+	AnalyticsIPLayerScheduledReportFrequencyEveryWeek    AnalyticsIPLayerScheduledReportFrequency = "every-week"
+	AnalyticsIPLayerScheduledReportFrequencyEveryMonth   AnalyticsIPLayerScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsIPLayerScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsIPLayerScheduledReportFrequencyEvery6Hours, AnalyticsIPLayerScheduledReportFrequencyEvery12Hours, AnalyticsIPLayerScheduledReportFrequencyEvery24Hours, AnalyticsIPLayerScheduledReportFrequencyEveryWeek, AnalyticsIPLayerScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsIPLayerScheduledReport is an object of the kind analytics/ip-layer/scheduled-report.
 //
@@ -3427,14 +6958,19 @@ func (o AnalyticsIPLayerScheduledReport) Ref() Ref[AnalyticsIPLayerScheduledRepo
 	return Ref[AnalyticsIPLayerScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsIPLayerScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsIPLayerScheduledReport.AppService] with its state.
+func (o AnalyticsIPLayerScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsIPLayerScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsIPLayerScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsIPLayerScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3443,13 +6979,13 @@ func (o AnalyticsIPLayerScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsIPLayerScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsIPLayerScheduledReport) Frequency() (AnalyticsIPLayerScheduledReportFrequency, error) {
+	return word[AnalyticsIPLayerScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsIPLayerScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsIPLayerScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3480,19 +7016,97 @@ func (o AnalyticsIPLayerScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsIPLayerScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsIPLayerScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsIPLayerScheduledReport.TmPartition] with its state.
+func (o AnalyticsIPLayerScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsIPLayerScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsIPLayerScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsIPLayerScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsIPLayerScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsIPLayerScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsIPLayerScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsIPLayerScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsIPLayerScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsIPLayerScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsIPLayerScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsIPLayerScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsIPLayerScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsLSNPoolReportFormat is a word of the method Format of [AnalyticsLSNPoolReport]. A device of a later version
+// can give another word.
+type AnalyticsLSNPoolReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsLSNPoolReportFormatCsvAggregated AnalyticsLSNPoolReportFormat = "csv-aggregated"
+	AnalyticsLSNPoolReportFormatCsvTimeSeries AnalyticsLSNPoolReportFormat = "csv-time-series"
+	AnalyticsLSNPoolReportFormatPdf           AnalyticsLSNPoolReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsLSNPoolReportFormat) Known() bool {
+	switch word {
+	case AnalyticsLSNPoolReportFormatCsvAggregated, AnalyticsLSNPoolReportFormatCsvTimeSeries, AnalyticsLSNPoolReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsLSNPoolReportMeasures is a word of the method Measures of [AnalyticsLSNPoolReport]. A device of a later version
+// can give another word.
+type AnalyticsLSNPoolReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsLSNPoolReportMeasuresActiveTranslations          AnalyticsLSNPoolReportMeasures = "active-translations"
+	AnalyticsLSNPoolReportMeasuresTranslationRequest          AnalyticsLSNPoolReportMeasures = "translation-request"
+	AnalyticsLSNPoolReportMeasuresTranslationFailure          AnalyticsLSNPoolReportMeasures = "translation-failure"
+	AnalyticsLSNPoolReportMeasuresTranslationFromBackup       AnalyticsLSNPoolReportMeasures = "translation-from-backup"
+	AnalyticsLSNPoolReportMeasuresActivePb                    AnalyticsLSNPoolReportMeasures = "active-pb"
+	AnalyticsLSNPoolReportMeasuresPbAllocations               AnalyticsLSNPoolReportMeasures = "pb-allocations"
+	AnalyticsLSNPoolReportMeasuresPbFreed                     AnalyticsLSNPoolReportMeasures = "pb-freed"
+	AnalyticsLSNPoolReportMeasuresZombieBlockCreated          AnalyticsLSNPoolReportMeasures = "zombie-block-created"
+	AnalyticsLSNPoolReportMeasuresZombieBlockDeleted          AnalyticsLSNPoolReportMeasures = "zombie-block-deleted"
+	AnalyticsLSNPoolReportMeasuresActivePbClientsReachedLimit AnalyticsLSNPoolReportMeasures = "active-pb-clients-reached-limit"
+	AnalyticsLSNPoolReportMeasuresPbClientReachedLimit        AnalyticsLSNPoolReportMeasures = "pb-client-reached-limit"
+	AnalyticsLSNPoolReportMeasuresPcpRequests                 AnalyticsLSNPoolReportMeasures = "pcp-requests"
+	AnalyticsLSNPoolReportMeasuresPcpResponses                AnalyticsLSNPoolReportMeasures = "pcp-responses"
+	AnalyticsLSNPoolReportMeasuresPcpErrors                   AnalyticsLSNPoolReportMeasures = "pcp-errors"
+	AnalyticsLSNPoolReportMeasuresLogAttempts                 AnalyticsLSNPoolReportMeasures = "log-attempts"
+	AnalyticsLSNPoolReportMeasuresLogFailures                 AnalyticsLSNPoolReportMeasures = "log-failures"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsLSNPoolReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsLSNPoolReportMeasuresActiveTranslations, AnalyticsLSNPoolReportMeasuresTranslationRequest, AnalyticsLSNPoolReportMeasuresTranslationFailure, AnalyticsLSNPoolReportMeasuresTranslationFromBackup, AnalyticsLSNPoolReportMeasuresActivePb, AnalyticsLSNPoolReportMeasuresPbAllocations, AnalyticsLSNPoolReportMeasuresPbFreed, AnalyticsLSNPoolReportMeasuresZombieBlockCreated, AnalyticsLSNPoolReportMeasuresZombieBlockDeleted, AnalyticsLSNPoolReportMeasuresActivePbClientsReachedLimit, AnalyticsLSNPoolReportMeasuresPbClientReachedLimit, AnalyticsLSNPoolReportMeasuresPcpRequests, AnalyticsLSNPoolReportMeasuresPcpResponses, AnalyticsLSNPoolReportMeasuresPcpErrors, AnalyticsLSNPoolReportMeasuresLogAttempts, AnalyticsLSNPoolReportMeasuresLogFailures:
+		return true
+	}
+	return false
 }
 
 // AnalyticsLSNPoolReport is an object of the kind analytics/lsn-pool/report.
@@ -3531,21 +7145,25 @@ func (o AnalyticsLSNPoolReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsLSNPoolReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsLSNPoolReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsLSNPoolReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsLSNPoolReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsLSNPoolReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsLSNPoolReport) Format() (AnalyticsLSNPoolReportFormat, error) {
+	return word[AnalyticsLSNPoolReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsLSNPoolReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsLSNPoolReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsLSNPoolReport) Measures() ([]AnalyticsLSNPoolReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsLSNPoolReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsLSNPoolReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -3553,13 +7171,40 @@ func (o AnalyticsLSNPoolReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsLSNPoolReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsLSNPoolReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsLSNPoolReport.SMTPConfigOverride] with its state.
+func (o AnalyticsLSNPoolReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsLSNPoolReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsLSNPoolReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsLSNPoolScheduledReportFrequency is a word of the method Frequency of [AnalyticsLSNPoolScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsLSNPoolScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsLSNPoolScheduledReportFrequencyEvery6Hours  AnalyticsLSNPoolScheduledReportFrequency = "every-6-hours"
+	AnalyticsLSNPoolScheduledReportFrequencyEvery12Hours AnalyticsLSNPoolScheduledReportFrequency = "every-12-hours"
+	AnalyticsLSNPoolScheduledReportFrequencyEvery24Hours AnalyticsLSNPoolScheduledReportFrequency = "every-24-hours"
+	AnalyticsLSNPoolScheduledReportFrequencyEveryWeek    AnalyticsLSNPoolScheduledReportFrequency = "every-week"
+	AnalyticsLSNPoolScheduledReportFrequencyEveryMonth   AnalyticsLSNPoolScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsLSNPoolScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsLSNPoolScheduledReportFrequencyEvery6Hours, AnalyticsLSNPoolScheduledReportFrequencyEvery12Hours, AnalyticsLSNPoolScheduledReportFrequencyEvery24Hours, AnalyticsLSNPoolScheduledReportFrequencyEveryWeek, AnalyticsLSNPoolScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsLSNPoolScheduledReport is an object of the kind analytics/lsn-pool/scheduled-report.
 //
@@ -3579,14 +7224,19 @@ func (o AnalyticsLSNPoolScheduledReport) Ref() Ref[AnalyticsLSNPoolScheduledRepo
 	return Ref[AnalyticsLSNPoolScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsLSNPoolScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsLSNPoolScheduledReport.AppService] with its state.
+func (o AnalyticsLSNPoolScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsLSNPoolScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsLSNPoolScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsLSNPoolScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3595,13 +7245,13 @@ func (o AnalyticsLSNPoolScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsLSNPoolScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsLSNPoolScheduledReport) Frequency() (AnalyticsLSNPoolScheduledReportFrequency, error) {
+	return word[AnalyticsLSNPoolScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsLSNPoolScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsLSNPoolScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3632,26 +7282,110 @@ func (o AnalyticsLSNPoolScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsLSNPoolScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsLSNPoolScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsLSNPoolScheduledReport.TmPartition] with its state.
+func (o AnalyticsLSNPoolScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsLSNPoolScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsLSNPoolScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsLSNPoolScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsLSNPoolScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsLSNPoolScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsLSNPoolScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsLSNPoolScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsLSNPoolScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsLSNPoolScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsLSNPoolScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsLSNPoolScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsLSNPoolScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsMemoryPerProcessReportFormat is a word of the method Format of [AnalyticsMemoryPerProcessReport]. A device of a later version
+// can give another word.
+type AnalyticsMemoryPerProcessReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsMemoryPerProcessReportFormatCsvAggregated AnalyticsMemoryPerProcessReportFormat = "csv-aggregated"
+	AnalyticsMemoryPerProcessReportFormatCsvTimeSeries AnalyticsMemoryPerProcessReportFormat = "csv-time-series"
+	AnalyticsMemoryPerProcessReportFormatPdf           AnalyticsMemoryPerProcessReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsMemoryPerProcessReportFormat) Known() bool {
+	switch word {
+	case AnalyticsMemoryPerProcessReportFormatCsvAggregated, AnalyticsMemoryPerProcessReportFormatCsvTimeSeries, AnalyticsMemoryPerProcessReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsMemoryPerProcessReportMeasures is a word of the method Measures of [AnalyticsMemoryPerProcessReport]. A device of a later version
+// can give another word.
+type AnalyticsMemoryPerProcessReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsMemoryPerProcessReportMeasuresRss AnalyticsMemoryPerProcessReportMeasures = "rss"
+	AnalyticsMemoryPerProcessReportMeasuresVsz AnalyticsMemoryPerProcessReportMeasures = "vsz"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsMemoryPerProcessReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsMemoryPerProcessReportMeasuresRss, AnalyticsMemoryPerProcessReportMeasuresVsz:
+		return true
+	}
+	return false
+}
+
+// AnalyticsMemoryPerProcessReportViewBy is a word of the method ViewBy of [AnalyticsMemoryPerProcessReport]. A device of a later version
+// can give another word.
+type AnalyticsMemoryPerProcessReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsMemoryPerProcessReportViewByPid      AnalyticsMemoryPerProcessReportViewBy = "pid"
+	AnalyticsMemoryPerProcessReportViewBySlot     AnalyticsMemoryPerProcessReportViewBy = "slot"
+	AnalyticsMemoryPerProcessReportViewByProcName AnalyticsMemoryPerProcessReportViewBy = "proc-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsMemoryPerProcessReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsMemoryPerProcessReportViewByPid, AnalyticsMemoryPerProcessReportViewBySlot, AnalyticsMemoryPerProcessReportViewByProcName:
+		return true
+	}
+	return false
 }
 
 // AnalyticsMemoryPerProcessReport is an object of the kind analytics/memory-per-process/report.
 //
 // analytics/memory-per-process/report.
 //
-// Kind analytics/memory-per-process/report. Access: refer.
+// Kind analytics/memory-per-process/report. Access: read.
 type AnalyticsMemoryPerProcessReport struct{ node }
 
 // KindAnalyticsMemoryPerProcessReport is the kind of [AnalyticsMemoryPerProcessReport], for a load.
@@ -3663,6 +7397,60 @@ func (AnalyticsMemoryPerProcessReport) Kind() string { return KindAnalyticsMemor
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsMemoryPerProcessReport) Ref() Ref[AnalyticsMemoryPerProcessReport] {
 	return Ref[AnalyticsMemoryPerProcessReport]{o.NativeKey()}
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsMemoryPerProcessReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsMemoryPerProcessReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsMemoryPerProcessReport) Format() (AnalyticsMemoryPerProcessReportFormat, error) {
+	return word[AnalyticsMemoryPerProcessReportFormat](o.node, "format")
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsMemoryPerProcessReport) Limit() (string, error) { return text(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsMemoryPerProcessReport) Measures() ([]AnalyticsMemoryPerProcessReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsMemoryPerProcessReportMeasures])
+}
+
+// Range returns range. range.
+func (o AnalyticsMemoryPerProcessReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
+func (o AnalyticsMemoryPerProcessReport) SMTPConfigOverride() (string, error) {
+	return text(o.node, "smtp-config-override")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsMemoryPerProcessReport) ViewBy() (AnalyticsMemoryPerProcessReportViewBy, error) {
+	return word[AnalyticsMemoryPerProcessReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsMemoryReportFormat is a word of the method Format of [AnalyticsMemoryReport]. A device of a later version
+// can give another word.
+type AnalyticsMemoryReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsMemoryReportFormatCsvAggregated AnalyticsMemoryReportFormat = "csv-aggregated"
+	AnalyticsMemoryReportFormatCsvTimeSeries AnalyticsMemoryReportFormat = "csv-time-series"
+	AnalyticsMemoryReportFormatPdf           AnalyticsMemoryReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsMemoryReportFormat) Known() bool {
+	switch word {
+	case AnalyticsMemoryReportFormatCsvAggregated, AnalyticsMemoryReportFormatCsvTimeSeries, AnalyticsMemoryReportFormatPdf:
+		return true
+	}
+	return false
 }
 
 // AnalyticsMemoryReport is an object of the kind analytics/memory/report.
@@ -3701,21 +7489,25 @@ func (o AnalyticsMemoryReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsMemoryReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsMemoryReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsMemoryReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsMemoryReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsMemoryReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsMemoryReport) Format() (AnalyticsMemoryReportFormat, error) {
+	return word[AnalyticsMemoryReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsMemoryReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsMemoryReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsMemoryReport) Measures() ([]string, error) {
+	return list(o.node, "measures", asWord[string])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsMemoryReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -3723,13 +7515,40 @@ func (o AnalyticsMemoryReport) OrderBy() (string, error) { return text(o.node, "
 // Range returns range. range.
 func (o AnalyticsMemoryReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsMemoryReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsMemoryReport.SMTPConfigOverride] with its state.
+func (o AnalyticsMemoryReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsMemoryReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsMemoryReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsMemoryScheduledReportFrequency is a word of the method Frequency of [AnalyticsMemoryScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsMemoryScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsMemoryScheduledReportFrequencyEvery6Hours  AnalyticsMemoryScheduledReportFrequency = "every-6-hours"
+	AnalyticsMemoryScheduledReportFrequencyEvery12Hours AnalyticsMemoryScheduledReportFrequency = "every-12-hours"
+	AnalyticsMemoryScheduledReportFrequencyEvery24Hours AnalyticsMemoryScheduledReportFrequency = "every-24-hours"
+	AnalyticsMemoryScheduledReportFrequencyEveryWeek    AnalyticsMemoryScheduledReportFrequency = "every-week"
+	AnalyticsMemoryScheduledReportFrequencyEveryMonth   AnalyticsMemoryScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsMemoryScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsMemoryScheduledReportFrequencyEvery6Hours, AnalyticsMemoryScheduledReportFrequencyEvery12Hours, AnalyticsMemoryScheduledReportFrequencyEvery24Hours, AnalyticsMemoryScheduledReportFrequencyEveryWeek, AnalyticsMemoryScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsMemoryScheduledReport is an object of the kind analytics/memory/scheduled-report.
 //
@@ -3749,14 +7568,19 @@ func (o AnalyticsMemoryScheduledReport) Ref() Ref[AnalyticsMemoryScheduledReport
 	return Ref[AnalyticsMemoryScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsMemoryScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsMemoryScheduledReport.AppService] with its state.
+func (o AnalyticsMemoryScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsMemoryScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsMemoryScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsMemoryScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3765,11 +7589,13 @@ func (o AnalyticsMemoryScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsMemoryScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsMemoryScheduledReport) Frequency() (AnalyticsMemoryScheduledReportFrequency, error) {
+	return word[AnalyticsMemoryScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsMemoryScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsMemoryScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3800,19 +7626,144 @@ func (o AnalyticsMemoryScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsMemoryScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsMemoryScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsMemoryScheduledReport.TmPartition] with its state.
+func (o AnalyticsMemoryScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsMemoryScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsMemoryScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsMemoryScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsMemoryScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsMemoryScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsMemoryScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsMemoryScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsMemoryScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsMemoryScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsMemoryScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsMemoryScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsMemoryScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsNetworkReportFormat is a word of the method Format of [AnalyticsNetworkReport]. A device of a later version
+// can give another word.
+type AnalyticsNetworkReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsNetworkReportFormatCsvAggregated AnalyticsNetworkReportFormat = "csv-aggregated"
+	AnalyticsNetworkReportFormatCsvTimeSeries AnalyticsNetworkReportFormat = "csv-time-series"
+	AnalyticsNetworkReportFormatPdf           AnalyticsNetworkReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsNetworkReportFormat) Known() bool {
+	switch word {
+	case AnalyticsNetworkReportFormatCsvAggregated, AnalyticsNetworkReportFormatCsvTimeSeries, AnalyticsNetworkReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsNetworkReportMeasures is a word of the method Measures of [AnalyticsNetworkReport]. A device of a later version
+// can give another word.
+type AnalyticsNetworkReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsNetworkReportMeasuresACLMatches AnalyticsNetworkReportMeasures = "acl-matches"
+	AnalyticsNetworkReportMeasuresErrors     AnalyticsNetworkReportMeasures = "errors"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsNetworkReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsNetworkReportMeasuresACLMatches, AnalyticsNetworkReportMeasuresErrors:
+		return true
+	}
+	return false
+}
+
+// AnalyticsNetworkReportViewBy is a word of the method ViewBy of [AnalyticsNetworkReport]. A device of a later version
+// can give another word.
+type AnalyticsNetworkReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsNetworkReportViewByL3l4ErrorsErrorReason      AnalyticsNetworkReportViewBy = "l3l4-errors-error-reason"
+	AnalyticsNetworkReportViewByL3l4ErrorsNetworkProtocol  AnalyticsNetworkReportViewBy = "l3l4-errors-network-protocol"
+	AnalyticsNetworkReportViewByL3l4ErrorsAction           AnalyticsNetworkReportViewBy = "l3l4-errors-action"
+	AnalyticsNetworkReportViewByL3l4ErrorsSourceIP         AnalyticsNetworkReportViewBy = "l3l4-errors-source-ip"
+	AnalyticsNetworkReportViewByL3l4ErrorsDestinationIP    AnalyticsNetworkReportViewBy = "l3l4-errors-destination-ip"
+	AnalyticsNetworkReportViewByL3l4ErrorsVLAN             AnalyticsNetworkReportViewBy = "l3l4-errors-vlan"
+	AnalyticsNetworkReportViewByACLEnforcedApplication     AnalyticsNetworkReportViewBy = "acl-enforced-application"
+	AnalyticsNetworkReportViewByACLEnforcedDestinationIP   AnalyticsNetworkReportViewBy = "acl-enforced-destination-ip"
+	AnalyticsNetworkReportViewByACLEnforcedDestinationPort AnalyticsNetworkReportViewBy = "acl-enforced-destination-port"
+	AnalyticsNetworkReportViewByACLEnforcedPolicy          AnalyticsNetworkReportViewBy = "acl-enforced-policy"
+	AnalyticsNetworkReportViewByACLEnforcedRule            AnalyticsNetworkReportViewBy = "acl-enforced-rule"
+	AnalyticsNetworkReportViewByACLEnforcedRuleAction      AnalyticsNetworkReportViewBy = "acl-enforced-rule-action"
+	AnalyticsNetworkReportViewByACLEnforcedRuleContext     AnalyticsNetworkReportViewBy = "acl-enforced-rule-context"
+	AnalyticsNetworkReportViewByACLEnforcedRuleContextType AnalyticsNetworkReportViewBy = "acl-enforced-rule-context-type"
+	AnalyticsNetworkReportViewByACLEnforcedSelfIP          AnalyticsNetworkReportViewBy = "acl-enforced-self-ip"
+	AnalyticsNetworkReportViewByACLEnforcedServerIP        AnalyticsNetworkReportViewBy = "acl-enforced-server-ip"
+	AnalyticsNetworkReportViewByACLEnforcedSourceIP        AnalyticsNetworkReportViewBy = "acl-enforced-source-ip"
+	AnalyticsNetworkReportViewByACLEnforcedSourcePort      AnalyticsNetworkReportViewBy = "acl-enforced-source-port"
+	AnalyticsNetworkReportViewByACLEnforcedTranslationPool AnalyticsNetworkReportViewBy = "acl-enforced-translation-pool"
+	AnalyticsNetworkReportViewByACLEnforcedTranslationType AnalyticsNetworkReportViewBy = "acl-enforced-translation-type"
+	AnalyticsNetworkReportViewByACLEnforcedVLAN            AnalyticsNetworkReportViewBy = "acl-enforced-vlan"
+	AnalyticsNetworkReportViewByACLMgmtApplication         AnalyticsNetworkReportViewBy = "acl-mgmt-application"
+	AnalyticsNetworkReportViewByACLMgmtDestinationIP       AnalyticsNetworkReportViewBy = "acl-mgmt-destination-ip"
+	AnalyticsNetworkReportViewByACLMgmtDestinationPort     AnalyticsNetworkReportViewBy = "acl-mgmt-destination-port"
+	AnalyticsNetworkReportViewByACLMgmtRule                AnalyticsNetworkReportViewBy = "acl-mgmt-rule"
+	AnalyticsNetworkReportViewByACLMgmtRuleAction          AnalyticsNetworkReportViewBy = "acl-mgmt-rule-action"
+	AnalyticsNetworkReportViewByACLMgmtRuleContext         AnalyticsNetworkReportViewBy = "acl-mgmt-rule-context"
+	AnalyticsNetworkReportViewByACLMgmtSourceIP            AnalyticsNetworkReportViewBy = "acl-mgmt-source-ip"
+	AnalyticsNetworkReportViewByACLMgmtSourcePort          AnalyticsNetworkReportViewBy = "acl-mgmt-source-port"
+	AnalyticsNetworkReportViewByACLStagedApplication       AnalyticsNetworkReportViewBy = "acl-staged-application"
+	AnalyticsNetworkReportViewByACLStagedDestinationIP     AnalyticsNetworkReportViewBy = "acl-staged-destination-ip"
+	AnalyticsNetworkReportViewByACLStagedDestinationPort   AnalyticsNetworkReportViewBy = "acl-staged-destination-port"
+	AnalyticsNetworkReportViewByACLStagedPolicy            AnalyticsNetworkReportViewBy = "acl-staged-policy"
+	AnalyticsNetworkReportViewByACLStagedRule              AnalyticsNetworkReportViewBy = "acl-staged-rule"
+	AnalyticsNetworkReportViewByACLStagedRuleAction        AnalyticsNetworkReportViewBy = "acl-staged-rule-action"
+	AnalyticsNetworkReportViewByACLStagedRuleContext       AnalyticsNetworkReportViewBy = "acl-staged-rule-context"
+	AnalyticsNetworkReportViewByACLStagedRuleContextType   AnalyticsNetworkReportViewBy = "acl-staged-rule-context-type"
+	AnalyticsNetworkReportViewByACLStagedSelfIP            AnalyticsNetworkReportViewBy = "acl-staged-self-ip"
+	AnalyticsNetworkReportViewByACLStagedServerIP          AnalyticsNetworkReportViewBy = "acl-staged-server-ip"
+	AnalyticsNetworkReportViewByACLStagedSourceIP          AnalyticsNetworkReportViewBy = "acl-staged-source-ip"
+	AnalyticsNetworkReportViewByACLStagedSourcePort        AnalyticsNetworkReportViewBy = "acl-staged-source-port"
+	AnalyticsNetworkReportViewByACLStagedTranslationPool   AnalyticsNetworkReportViewBy = "acl-staged-translation-pool"
+	AnalyticsNetworkReportViewByACLStagedTranslationType   AnalyticsNetworkReportViewBy = "acl-staged-translation-type"
+	AnalyticsNetworkReportViewByACLStagedVLAN              AnalyticsNetworkReportViewBy = "acl-staged-vlan"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsNetworkReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsNetworkReportViewByL3l4ErrorsErrorReason, AnalyticsNetworkReportViewByL3l4ErrorsNetworkProtocol, AnalyticsNetworkReportViewByL3l4ErrorsAction, AnalyticsNetworkReportViewByL3l4ErrorsSourceIP, AnalyticsNetworkReportViewByL3l4ErrorsDestinationIP, AnalyticsNetworkReportViewByL3l4ErrorsVLAN, AnalyticsNetworkReportViewByACLEnforcedApplication, AnalyticsNetworkReportViewByACLEnforcedDestinationIP, AnalyticsNetworkReportViewByACLEnforcedDestinationPort, AnalyticsNetworkReportViewByACLEnforcedPolicy, AnalyticsNetworkReportViewByACLEnforcedRule, AnalyticsNetworkReportViewByACLEnforcedRuleAction, AnalyticsNetworkReportViewByACLEnforcedRuleContext, AnalyticsNetworkReportViewByACLEnforcedRuleContextType, AnalyticsNetworkReportViewByACLEnforcedSelfIP, AnalyticsNetworkReportViewByACLEnforcedServerIP, AnalyticsNetworkReportViewByACLEnforcedSourceIP, AnalyticsNetworkReportViewByACLEnforcedSourcePort, AnalyticsNetworkReportViewByACLEnforcedTranslationPool, AnalyticsNetworkReportViewByACLEnforcedTranslationType, AnalyticsNetworkReportViewByACLEnforcedVLAN, AnalyticsNetworkReportViewByACLMgmtApplication, AnalyticsNetworkReportViewByACLMgmtDestinationIP, AnalyticsNetworkReportViewByACLMgmtDestinationPort, AnalyticsNetworkReportViewByACLMgmtRule, AnalyticsNetworkReportViewByACLMgmtRuleAction, AnalyticsNetworkReportViewByACLMgmtRuleContext, AnalyticsNetworkReportViewByACLMgmtSourceIP, AnalyticsNetworkReportViewByACLMgmtSourcePort, AnalyticsNetworkReportViewByACLStagedApplication, AnalyticsNetworkReportViewByACLStagedDestinationIP, AnalyticsNetworkReportViewByACLStagedDestinationPort, AnalyticsNetworkReportViewByACLStagedPolicy, AnalyticsNetworkReportViewByACLStagedRule, AnalyticsNetworkReportViewByACLStagedRuleAction, AnalyticsNetworkReportViewByACLStagedRuleContext, AnalyticsNetworkReportViewByACLStagedRuleContextType, AnalyticsNetworkReportViewByACLStagedSelfIP, AnalyticsNetworkReportViewByACLStagedServerIP, AnalyticsNetworkReportViewByACLStagedSourceIP, AnalyticsNetworkReportViewByACLStagedSourcePort, AnalyticsNetworkReportViewByACLStagedTranslationPool, AnalyticsNetworkReportViewByACLStagedTranslationType, AnalyticsNetworkReportViewByACLStagedVLAN:
+		return true
+	}
+	return false
 }
 
 // AnalyticsNetworkReport is an object of the kind analytics/network/report.
@@ -3851,21 +7802,25 @@ func (o AnalyticsNetworkReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsNetworkReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsNetworkReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsNetworkReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsNetworkReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsNetworkReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsNetworkReport) Format() (AnalyticsNetworkReportFormat, error) {
+	return word[AnalyticsNetworkReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsNetworkReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsNetworkReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsNetworkReport) Measures() ([]AnalyticsNetworkReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsNetworkReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsNetworkReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -3873,13 +7828,42 @@ func (o AnalyticsNetworkReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsNetworkReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsNetworkReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsNetworkReport.SMTPConfigOverride] with its state.
+func (o AnalyticsNetworkReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsNetworkReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsNetworkReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsNetworkReport) ViewBy() (AnalyticsNetworkReportViewBy, error) {
+	return word[AnalyticsNetworkReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsNetworkScheduledReportFrequency is a word of the method Frequency of [AnalyticsNetworkScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsNetworkScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsNetworkScheduledReportFrequencyEvery6Hours  AnalyticsNetworkScheduledReportFrequency = "every-6-hours"
+	AnalyticsNetworkScheduledReportFrequencyEvery12Hours AnalyticsNetworkScheduledReportFrequency = "every-12-hours"
+	AnalyticsNetworkScheduledReportFrequencyEvery24Hours AnalyticsNetworkScheduledReportFrequency = "every-24-hours"
+	AnalyticsNetworkScheduledReportFrequencyEveryWeek    AnalyticsNetworkScheduledReportFrequency = "every-week"
+	AnalyticsNetworkScheduledReportFrequencyEveryMonth   AnalyticsNetworkScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsNetworkScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsNetworkScheduledReportFrequencyEvery6Hours, AnalyticsNetworkScheduledReportFrequencyEvery12Hours, AnalyticsNetworkScheduledReportFrequencyEvery24Hours, AnalyticsNetworkScheduledReportFrequencyEveryWeek, AnalyticsNetworkScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsNetworkScheduledReport is an object of the kind analytics/network/scheduled-report.
 //
@@ -3899,14 +7883,19 @@ func (o AnalyticsNetworkScheduledReport) Ref() Ref[AnalyticsNetworkScheduledRepo
 	return Ref[AnalyticsNetworkScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsNetworkScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsNetworkScheduledReport.AppService] with its state.
+func (o AnalyticsNetworkScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsNetworkScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsNetworkScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsNetworkScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -3915,13 +7904,13 @@ func (o AnalyticsNetworkScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsNetworkScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsNetworkScheduledReport) Frequency() (AnalyticsNetworkScheduledReportFrequency, error) {
+	return word[AnalyticsNetworkScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsNetworkScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsNetworkScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -3952,19 +7941,44 @@ func (o AnalyticsNetworkScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsNetworkScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsNetworkScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsNetworkScheduledReport.TmPartition] with its state.
+func (o AnalyticsNetworkScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsNetworkScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsNetworkScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsNetworkScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsNetworkScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsNetworkScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsNetworkScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsNetworkScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsNetworkScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsNetworkScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsNetworkScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsNetworkScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsNetworkScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsNetworkStaleRules is an object of the kind analytics/network/stale-rules.
@@ -4004,6 +8018,85 @@ func (o AnalyticsNetworkStaleRules) Range() (string, error) { return text(o.node
 // Type returns type. type. Default: enforced.
 func (o AnalyticsNetworkStaleRules) Type() (string, error) { return text(o.node, "type") }
 
+// AnalyticsPEMReportFormat is a word of the method Format of [AnalyticsPEMReport]. A device of a later version
+// can give another word.
+type AnalyticsPEMReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPEMReportFormatCsvAggregated AnalyticsPEMReportFormat = "csv-aggregated"
+	AnalyticsPEMReportFormatCsvTimeSeries AnalyticsPEMReportFormat = "csv-time-series"
+	AnalyticsPEMReportFormatPdf           AnalyticsPEMReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPEMReportFormat) Known() bool {
+	switch word {
+	case AnalyticsPEMReportFormatCsvAggregated, AnalyticsPEMReportFormatCsvTimeSeries, AnalyticsPEMReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsPEMReportMeasures is a word of the method Measures of [AnalyticsPEMReport]. A device of a later version
+// can give another word.
+type AnalyticsPEMReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPEMReportMeasuresHitcount               AnalyticsPEMReportMeasures = "hitcount"
+	AnalyticsPEMReportMeasuresTotalBytesIn           AnalyticsPEMReportMeasures = "total-bytes-in"
+	AnalyticsPEMReportMeasuresTotalBytesOut          AnalyticsPEMReportMeasures = "total-bytes-out"
+	AnalyticsPEMReportMeasuresTotalFlowsOpened       AnalyticsPEMReportMeasures = "total-flows-opened"
+	AnalyticsPEMReportMeasuresTotalFlowsClosed       AnalyticsPEMReportMeasures = "total-flows-closed"
+	AnalyticsPEMReportMeasuresTotalSubscribersLogin  AnalyticsPEMReportMeasures = "total-subscribers-login"
+	AnalyticsPEMReportMeasuresTotalSubscribersLogout AnalyticsPEMReportMeasures = "total-subscribers-logout"
+	AnalyticsPEMReportMeasuresAvgDistinctApps        AnalyticsPEMReportMeasures = "avg-distinct-apps"
+	AnalyticsPEMReportMeasuresAvgDistinctCategories  AnalyticsPEMReportMeasures = "avg-distinct-categories"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPEMReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsPEMReportMeasuresHitcount, AnalyticsPEMReportMeasuresTotalBytesIn, AnalyticsPEMReportMeasuresTotalBytesOut, AnalyticsPEMReportMeasuresTotalFlowsOpened, AnalyticsPEMReportMeasuresTotalFlowsClosed, AnalyticsPEMReportMeasuresTotalSubscribersLogin, AnalyticsPEMReportMeasuresTotalSubscribersLogout, AnalyticsPEMReportMeasuresAvgDistinctApps, AnalyticsPEMReportMeasuresAvgDistinctCategories:
+		return true
+	}
+	return false
+}
+
+// AnalyticsPEMReportViewBy is a word of the method ViewBy of [AnalyticsPEMReport]. A device of a later version
+// can give another word.
+type AnalyticsPEMReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPEMReportViewByApplication    AnalyticsPEMReportViewBy = "application"
+	AnalyticsPEMReportViewByCategory       AnalyticsPEMReportViewBy = "category"
+	AnalyticsPEMReportViewByURLCategory    AnalyticsPEMReportViewBy = "url-category"
+	AnalyticsPEMReportViewByPolicy         AnalyticsPEMReportViewBy = "policy"
+	AnalyticsPEMReportViewByService        AnalyticsPEMReportViewBy = "service"
+	AnalyticsPEMReportViewByAction         AnalyticsPEMReportViewBy = "action"
+	AnalyticsPEMReportViewByTower          AnalyticsPEMReportViewBy = "tower"
+	AnalyticsPEMReportViewBySubscribers    AnalyticsPEMReportViewBy = "subscribers"
+	AnalyticsPEMReportViewByIPList         AnalyticsPEMReportViewBy = "ip-list"
+	AnalyticsPEMReportViewByDeviceOs       AnalyticsPEMReportViewBy = "device-os"
+	AnalyticsPEMReportViewByCalledStation  AnalyticsPEMReportViewBy = "called-station"
+	AnalyticsPEMReportViewByCallingStation AnalyticsPEMReportViewBy = "calling-station"
+	AnalyticsPEMReportViewBySubscriberType AnalyticsPEMReportViewBy = "subscriber-type"
+	AnalyticsPEMReportViewBySubscriberName AnalyticsPEMReportViewBy = "subscriber-name"
+	AnalyticsPEMReportViewByDeviceName     AnalyticsPEMReportViewBy = "device-name"
+	AnalyticsPEMReportViewByUserName       AnalyticsPEMReportViewBy = "user-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPEMReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsPEMReportViewByApplication, AnalyticsPEMReportViewByCategory, AnalyticsPEMReportViewByURLCategory, AnalyticsPEMReportViewByPolicy, AnalyticsPEMReportViewByService, AnalyticsPEMReportViewByAction, AnalyticsPEMReportViewByTower, AnalyticsPEMReportViewBySubscribers, AnalyticsPEMReportViewByIPList, AnalyticsPEMReportViewByDeviceOs, AnalyticsPEMReportViewByCalledStation, AnalyticsPEMReportViewByCallingStation, AnalyticsPEMReportViewBySubscriberType, AnalyticsPEMReportViewBySubscriberName, AnalyticsPEMReportViewByDeviceName, AnalyticsPEMReportViewByUserName:
+		return true
+	}
+	return false
+}
+
 // AnalyticsPEMReport is an object of the kind analytics/pem/report.
 //
 // analytics/pem/report.
@@ -4040,19 +8133,25 @@ func (o AnalyticsPEMReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsPEMReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsPEMReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsPEMReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsPEMReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsPEMReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsPEMReport) Format() (AnalyticsPEMReportFormat, error) {
+	return word[AnalyticsPEMReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsPEMReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsPEMReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsPEMReport) Measures() ([]AnalyticsPEMReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsPEMReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsPEMReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -4060,13 +8159,42 @@ func (o AnalyticsPEMReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsPEMReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsPEMReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsPEMReport.SMTPConfigOverride] with its state.
+func (o AnalyticsPEMReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsPEMReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsPEMReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsPEMReport) ViewBy() (AnalyticsPEMReportViewBy, error) {
+	return word[AnalyticsPEMReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsPEMScheduledReportFrequency is a word of the method Frequency of [AnalyticsPEMScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsPEMScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPEMScheduledReportFrequencyEvery6Hours  AnalyticsPEMScheduledReportFrequency = "every-6-hours"
+	AnalyticsPEMScheduledReportFrequencyEvery12Hours AnalyticsPEMScheduledReportFrequency = "every-12-hours"
+	AnalyticsPEMScheduledReportFrequencyEvery24Hours AnalyticsPEMScheduledReportFrequency = "every-24-hours"
+	AnalyticsPEMScheduledReportFrequencyEveryWeek    AnalyticsPEMScheduledReportFrequency = "every-week"
+	AnalyticsPEMScheduledReportFrequencyEveryMonth   AnalyticsPEMScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPEMScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsPEMScheduledReportFrequencyEvery6Hours, AnalyticsPEMScheduledReportFrequencyEvery12Hours, AnalyticsPEMScheduledReportFrequencyEvery24Hours, AnalyticsPEMScheduledReportFrequencyEveryWeek, AnalyticsPEMScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsPEMScheduledReport is an object of the kind analytics/pem/scheduled-report.
 //
@@ -4086,23 +8214,32 @@ func (o AnalyticsPEMScheduledReport) Ref() Ref[AnalyticsPEMScheduledReport] {
 	return Ref[AnalyticsPEMScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsPEMScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsPEMScheduledReport.AppService] with its state.
+func (o AnalyticsPEMScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsPEMScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsPEMScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsPEMScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsPEMScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsPEMScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsPEMScheduledReport) Frequency() (AnalyticsPEMScheduledReportFrequency, error) {
+	return word[AnalyticsPEMScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsPEMScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsPEMScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4131,18 +8268,108 @@ func (o AnalyticsPEMScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsPEMScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsPEMScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsPEMScheduledReport.TmPartition] with its state.
+func (o AnalyticsPEMScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsPEMScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsPEMScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsPEMScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsPEMScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsPEMScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsPEMScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsPEMScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsPEMScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsPEMScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsPEMScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsPEMScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsPEMScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsPoolTrafficReportFormat is a word of the method Format of [AnalyticsPoolTrafficReport]. A device of a later version
+// can give another word.
+type AnalyticsPoolTrafficReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPoolTrafficReportFormatCsvAggregated AnalyticsPoolTrafficReportFormat = "csv-aggregated"
+	AnalyticsPoolTrafficReportFormatCsvTimeSeries AnalyticsPoolTrafficReportFormat = "csv-time-series"
+	AnalyticsPoolTrafficReportFormatPdf           AnalyticsPoolTrafficReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPoolTrafficReportFormat) Known() bool {
+	switch word {
+	case AnalyticsPoolTrafficReportFormatCsvAggregated, AnalyticsPoolTrafficReportFormatCsvTimeSeries, AnalyticsPoolTrafficReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsPoolTrafficReportMeasures is a word of the method Measures of [AnalyticsPoolTrafficReport]. A device of a later version
+// can give another word.
+type AnalyticsPoolTrafficReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPoolTrafficReportMeasuresMaxServerConcurrentConnections AnalyticsPoolTrafficReportMeasures = "max-server-concurrent-connections"
+	AnalyticsPoolTrafficReportMeasuresServerBitsIn                   AnalyticsPoolTrafficReportMeasures = "server-bits-in"
+	AnalyticsPoolTrafficReportMeasuresServerBitsOut                  AnalyticsPoolTrafficReportMeasures = "server-bits-out"
+	AnalyticsPoolTrafficReportMeasuresServerConcurrentConnections    AnalyticsPoolTrafficReportMeasures = "server-concurrent-connections"
+	AnalyticsPoolTrafficReportMeasuresServerConnections              AnalyticsPoolTrafficReportMeasures = "server-connections"
+	AnalyticsPoolTrafficReportMeasuresServerPacketsIn                AnalyticsPoolTrafficReportMeasures = "server-packets-in"
+	AnalyticsPoolTrafficReportMeasuresServerPacketsOut               AnalyticsPoolTrafficReportMeasures = "server-packets-out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPoolTrafficReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsPoolTrafficReportMeasuresMaxServerConcurrentConnections, AnalyticsPoolTrafficReportMeasuresServerBitsIn, AnalyticsPoolTrafficReportMeasuresServerBitsOut, AnalyticsPoolTrafficReportMeasuresServerConcurrentConnections, AnalyticsPoolTrafficReportMeasuresServerConnections, AnalyticsPoolTrafficReportMeasuresServerPacketsIn, AnalyticsPoolTrafficReportMeasuresServerPacketsOut:
+		return true
+	}
+	return false
+}
+
+// AnalyticsPoolTrafficReportViewBy is a word of the method ViewBy of [AnalyticsPoolTrafficReport]. A device of a later version
+// can give another word.
+type AnalyticsPoolTrafficReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPoolTrafficReportViewByPoolAddress AnalyticsPoolTrafficReportViewBy = "pool-address"
+	AnalyticsPoolTrafficReportViewByPoolName    AnalyticsPoolTrafficReportViewBy = "pool-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPoolTrafficReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsPoolTrafficReportViewByPoolAddress, AnalyticsPoolTrafficReportViewByPoolName:
+		return true
+	}
+	return false
+}
 
 // AnalyticsPoolTrafficReport is an object of the kind analytics/pool-traffic/report.
 //
@@ -4182,21 +8409,25 @@ func (o AnalyticsPoolTrafficReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsPoolTrafficReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsPoolTrafficReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsPoolTrafficReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsPoolTrafficReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsPoolTrafficReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsPoolTrafficReport) Format() (AnalyticsPoolTrafficReportFormat, error) {
+	return word[AnalyticsPoolTrafficReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsPoolTrafficReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsPoolTrafficReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsPoolTrafficReport) Measures() ([]AnalyticsPoolTrafficReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsPoolTrafficReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsPoolTrafficReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -4204,13 +8435,42 @@ func (o AnalyticsPoolTrafficReport) OrderBy() (string, error) { return text(o.no
 // Range returns range. range.
 func (o AnalyticsPoolTrafficReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsPoolTrafficReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsPoolTrafficReport.SMTPConfigOverride] with its state.
+func (o AnalyticsPoolTrafficReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsPoolTrafficReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsPoolTrafficReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsPoolTrafficReport) ViewBy() (AnalyticsPoolTrafficReportViewBy, error) {
+	return word[AnalyticsPoolTrafficReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsPoolTrafficScheduledReportFrequency is a word of the method Frequency of [AnalyticsPoolTrafficScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsPoolTrafficScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsPoolTrafficScheduledReportFrequencyEvery6Hours  AnalyticsPoolTrafficScheduledReportFrequency = "every-6-hours"
+	AnalyticsPoolTrafficScheduledReportFrequencyEvery12Hours AnalyticsPoolTrafficScheduledReportFrequency = "every-12-hours"
+	AnalyticsPoolTrafficScheduledReportFrequencyEvery24Hours AnalyticsPoolTrafficScheduledReportFrequency = "every-24-hours"
+	AnalyticsPoolTrafficScheduledReportFrequencyEveryWeek    AnalyticsPoolTrafficScheduledReportFrequency = "every-week"
+	AnalyticsPoolTrafficScheduledReportFrequencyEveryMonth   AnalyticsPoolTrafficScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsPoolTrafficScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsPoolTrafficScheduledReportFrequencyEvery6Hours, AnalyticsPoolTrafficScheduledReportFrequencyEvery12Hours, AnalyticsPoolTrafficScheduledReportFrequencyEvery24Hours, AnalyticsPoolTrafficScheduledReportFrequencyEveryWeek, AnalyticsPoolTrafficScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsPoolTrafficScheduledReport is an object of the kind analytics/pool-traffic/scheduled-report.
 //
@@ -4232,14 +8492,19 @@ func (o AnalyticsPoolTrafficScheduledReport) Ref() Ref[AnalyticsPoolTrafficSched
 	return Ref[AnalyticsPoolTrafficScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsPoolTrafficScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsPoolTrafficScheduledReport.AppService] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsPoolTrafficScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsPoolTrafficScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsPoolTrafficScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -4248,13 +8513,13 @@ func (o AnalyticsPoolTrafficScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsPoolTrafficScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsPoolTrafficScheduledReport) Frequency() (AnalyticsPoolTrafficScheduledReportFrequency, error) {
+	return word[AnalyticsPoolTrafficScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsPoolTrafficScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsPoolTrafficScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4287,19 +8552,44 @@ func (o AnalyticsPoolTrafficScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsPoolTrafficScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsPoolTrafficScheduledReport.TmPartition] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsPoolTrafficScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsPoolTrafficScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsPoolTrafficScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsPoolTrafficScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsPoolTrafficScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsPoolTrafficScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsPoolTrafficScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsPoolTrafficScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsPoolTrafficScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsPoolTrafficScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }
 
 // AnalyticsPredefinedReport is an object of the kind analytics/predefined-report.
@@ -4325,8 +8615,15 @@ func (o AnalyticsPredefinedReport) AbsoluteTimeRange() (string, error) {
 	return text(o.node, "absolute-time-range")
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsPredefinedReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsPredefinedReport.AppService] with its state.
+func (o AnalyticsPredefinedReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsPredefinedReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o AnalyticsPredefinedReport) Description() (string, error) { return text(o.node, "description") }
@@ -4369,8 +8666,15 @@ func (o AnalyticsPredefinedReport) ModuleName() (string, error) { return text(o.
 // OrderBy returns order-by. order-by.
 func (o AnalyticsPredefinedReport) OrderBy() (string, error) { return text(o.node, "order-by") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsPredefinedReport) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [AnalyticsPredefinedReport.TmPartition] with its state.
+func (o AnalyticsPredefinedReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsPredefinedReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // RelativeTimeRange returns relative-time-range. relative-time-range. Default: 0.
 func (o AnalyticsPredefinedReport) RelativeTimeRange() (int64, error) {
@@ -4382,6 +8686,64 @@ func (o AnalyticsPredefinedReport) RequestType() (string, error) { return text(o
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsPredefinedReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsProcCPUReportFormat is a word of the method Format of [AnalyticsProcCPUReport]. A device of a later version
+// can give another word.
+type AnalyticsProcCPUReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProcCPUReportFormatCsvAggregated AnalyticsProcCPUReportFormat = "csv-aggregated"
+	AnalyticsProcCPUReportFormatCsvTimeSeries AnalyticsProcCPUReportFormat = "csv-time-series"
+	AnalyticsProcCPUReportFormatPdf           AnalyticsProcCPUReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProcCPUReportFormat) Known() bool {
+	switch word {
+	case AnalyticsProcCPUReportFormatCsvAggregated, AnalyticsProcCPUReportFormatCsvTimeSeries, AnalyticsProcCPUReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProcCPUReportMeasures is a word of the method Measures of [AnalyticsProcCPUReport]. A device of a later version
+// can give another word.
+type AnalyticsProcCPUReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProcCPUReportMeasuresCPUUsage AnalyticsProcCPUReportMeasures = "cpu-usage"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProcCPUReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsProcCPUReportMeasuresCPUUsage:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProcCPUReportViewBy is a word of the method ViewBy of [AnalyticsProcCPUReport]. A device of a later version
+// can give another word.
+type AnalyticsProcCPUReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProcCPUReportViewByBladeNum    AnalyticsProcCPUReportViewBy = "blade-num"
+	AnalyticsProcCPUReportViewByProcessID   AnalyticsProcCPUReportViewBy = "process-id"
+	AnalyticsProcCPUReportViewByProcessName AnalyticsProcCPUReportViewBy = "process-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProcCPUReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsProcCPUReportViewByBladeNum, AnalyticsProcCPUReportViewByProcessID, AnalyticsProcCPUReportViewByProcessName:
+		return true
+	}
+	return false
+}
 
 // AnalyticsProcCPUReport is an object of the kind analytics/proc-cpu/report.
 //
@@ -4419,21 +8781,25 @@ func (o AnalyticsProcCPUReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsProcCPUReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProcCPUReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProcCPUReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsProcCPUReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsProcCPUReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsProcCPUReport) Format() (AnalyticsProcCPUReportFormat, error) {
+	return word[AnalyticsProcCPUReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsProcCPUReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsProcCPUReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsProcCPUReport) Measures() ([]AnalyticsProcCPUReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsProcCPUReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsProcCPUReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -4441,13 +8807,42 @@ func (o AnalyticsProcCPUReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsProcCPUReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsProcCPUReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsProcCPUReport.SMTPConfigOverride] with its state.
+func (o AnalyticsProcCPUReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsProcCPUReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsProcCPUReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsProcCPUReport) ViewBy() (AnalyticsProcCPUReportViewBy, error) {
+	return word[AnalyticsProcCPUReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsProcCPUScheduledReportFrequency is a word of the method Frequency of [AnalyticsProcCPUScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsProcCPUScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProcCPUScheduledReportFrequencyEvery6Hours  AnalyticsProcCPUScheduledReportFrequency = "every-6-hours"
+	AnalyticsProcCPUScheduledReportFrequencyEvery12Hours AnalyticsProcCPUScheduledReportFrequency = "every-12-hours"
+	AnalyticsProcCPUScheduledReportFrequencyEvery24Hours AnalyticsProcCPUScheduledReportFrequency = "every-24-hours"
+	AnalyticsProcCPUScheduledReportFrequencyEveryWeek    AnalyticsProcCPUScheduledReportFrequency = "every-week"
+	AnalyticsProcCPUScheduledReportFrequencyEveryMonth   AnalyticsProcCPUScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProcCPUScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsProcCPUScheduledReportFrequencyEvery6Hours, AnalyticsProcCPUScheduledReportFrequencyEvery12Hours, AnalyticsProcCPUScheduledReportFrequencyEvery24Hours, AnalyticsProcCPUScheduledReportFrequencyEveryWeek, AnalyticsProcCPUScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsProcCPUScheduledReport is an object of the kind analytics/proc-cpu/scheduled-report.
 //
@@ -4467,14 +8862,19 @@ func (o AnalyticsProcCPUScheduledReport) Ref() Ref[AnalyticsProcCPUScheduledRepo
 	return Ref[AnalyticsProcCPUScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsProcCPUScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsProcCPUScheduledReport.AppService] with its state.
+func (o AnalyticsProcCPUScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsProcCPUScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProcCPUScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProcCPUScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -4483,13 +8883,13 @@ func (o AnalyticsProcCPUScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsProcCPUScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsProcCPUScheduledReport) Frequency() (AnalyticsProcCPUScheduledReportFrequency, error) {
+	return word[AnalyticsProcCPUScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsProcCPUScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsProcCPUScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4520,26 +8920,129 @@ func (o AnalyticsProcCPUScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsProcCPUScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsProcCPUScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsProcCPUScheduledReport.TmPartition] with its state.
+func (o AnalyticsProcCPUScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsProcCPUScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsProcCPUScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsProcCPUScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsProcCPUScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsProcCPUScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsProcCPUScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsProcCPUScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsProcCPUScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsProcCPUScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsProcCPUScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsProcCPUScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsProcCPUScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsProtocolInspectionReportFormat is a word of the method Format of [AnalyticsProtocolInspectionReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolInspectionReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolInspectionReportFormatCsvAggregated AnalyticsProtocolInspectionReportFormat = "csv-aggregated"
+	AnalyticsProtocolInspectionReportFormatCsvTimeSeries AnalyticsProtocolInspectionReportFormat = "csv-time-series"
+	AnalyticsProtocolInspectionReportFormatPdf           AnalyticsProtocolInspectionReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolInspectionReportFormat) Known() bool {
+	switch word {
+	case AnalyticsProtocolInspectionReportFormatCsvAggregated, AnalyticsProtocolInspectionReportFormatCsvTimeSeries, AnalyticsProtocolInspectionReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProtocolInspectionReportMeasures is a word of the method Measures of [AnalyticsProtocolInspectionReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolInspectionReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolInspectionReportMeasuresDestIPCount   AnalyticsProtocolInspectionReportMeasures = "dest-ip-count"
+	AnalyticsProtocolInspectionReportMeasuresLastUpdated   AnalyticsProtocolInspectionReportMeasures = "last-updated"
+	AnalyticsProtocolInspectionReportMeasuresOccurrences   AnalyticsProtocolInspectionReportMeasures = "occurrences"
+	AnalyticsProtocolInspectionReportMeasuresSourceIPCount AnalyticsProtocolInspectionReportMeasures = "source-ip-count"
+	AnalyticsProtocolInspectionReportMeasuresVirtualCount  AnalyticsProtocolInspectionReportMeasures = "virtual-count"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolInspectionReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsProtocolInspectionReportMeasuresDestIPCount, AnalyticsProtocolInspectionReportMeasuresLastUpdated, AnalyticsProtocolInspectionReportMeasuresOccurrences, AnalyticsProtocolInspectionReportMeasuresSourceIPCount, AnalyticsProtocolInspectionReportMeasuresVirtualCount:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProtocolInspectionReportViewBy is a word of the method ViewBy of [AnalyticsProtocolInspectionReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolInspectionReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolInspectionReportViewByAccuracy       AnalyticsProtocolInspectionReportViewBy = "accuracy"
+	AnalyticsProtocolInspectionReportViewByAction         AnalyticsProtocolInspectionReportViewBy = "action"
+	AnalyticsProtocolInspectionReportViewByAttackType     AnalyticsProtocolInspectionReportViewBy = "attack-type"
+	AnalyticsProtocolInspectionReportViewByDestIP         AnalyticsProtocolInspectionReportViewBy = "dest-ip"
+	AnalyticsProtocolInspectionReportViewByDestPort       AnalyticsProtocolInspectionReportViewBy = "dest-port"
+	AnalyticsProtocolInspectionReportViewByInspectionID   AnalyticsProtocolInspectionReportViewBy = "inspection-id"
+	AnalyticsProtocolInspectionReportViewByPerfimpact     AnalyticsProtocolInspectionReportViewBy = "perfimpact"
+	AnalyticsProtocolInspectionReportViewByProfileObject  AnalyticsProtocolInspectionReportViewBy = "profile"
+	AnalyticsProtocolInspectionReportViewByProtocol       AnalyticsProtocolInspectionReportViewBy = "protocol"
+	AnalyticsProtocolInspectionReportViewByReference      AnalyticsProtocolInspectionReportViewBy = "reference"
+	AnalyticsProtocolInspectionReportViewByRisk           AnalyticsProtocolInspectionReportViewBy = "risk"
+	AnalyticsProtocolInspectionReportViewByService        AnalyticsProtocolInspectionReportViewBy = "service"
+	AnalyticsProtocolInspectionReportViewBySourceCountry  AnalyticsProtocolInspectionReportViewBy = "source-country"
+	AnalyticsProtocolInspectionReportViewBySrcIP          AnalyticsProtocolInspectionReportViewBy = "src-ip"
+	AnalyticsProtocolInspectionReportViewBySubscriber     AnalyticsProtocolInspectionReportViewBy = "subscriber"
+	AnalyticsProtocolInspectionReportViewBySupportID      AnalyticsProtocolInspectionReportViewBy = "support-id"
+	AnalyticsProtocolInspectionReportViewByVirtual        AnalyticsProtocolInspectionReportViewBy = "virtual"
+	AnalyticsProtocolInspectionReportViewByVLAN           AnalyticsProtocolInspectionReportViewBy = "vlan"
+	AnalyticsProtocolInspectionReportViewByInspectionName AnalyticsProtocolInspectionReportViewBy = "inspection-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolInspectionReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsProtocolInspectionReportViewByAccuracy, AnalyticsProtocolInspectionReportViewByAction, AnalyticsProtocolInspectionReportViewByAttackType, AnalyticsProtocolInspectionReportViewByDestIP, AnalyticsProtocolInspectionReportViewByDestPort, AnalyticsProtocolInspectionReportViewByInspectionID, AnalyticsProtocolInspectionReportViewByPerfimpact, AnalyticsProtocolInspectionReportViewByProfileObject, AnalyticsProtocolInspectionReportViewByProtocol, AnalyticsProtocolInspectionReportViewByReference, AnalyticsProtocolInspectionReportViewByRisk, AnalyticsProtocolInspectionReportViewByService, AnalyticsProtocolInspectionReportViewBySourceCountry, AnalyticsProtocolInspectionReportViewBySrcIP, AnalyticsProtocolInspectionReportViewBySubscriber, AnalyticsProtocolInspectionReportViewBySupportID, AnalyticsProtocolInspectionReportViewByVirtual, AnalyticsProtocolInspectionReportViewByVLAN, AnalyticsProtocolInspectionReportViewByInspectionName:
+		return true
+	}
+	return false
 }
 
 // AnalyticsProtocolInspectionReport is an object of the kind analytics/protocol-inspection/report.
 //
 // analytics/protocol-inspection/report.
 //
-// Kind analytics/protocol-inspection/report. Access: refer.
+// Kind analytics/protocol-inspection/report. Access: read.
 type AnalyticsProtocolInspectionReport struct{ node }
 
 // KindAnalyticsProtocolInspectionReport is the kind of [AnalyticsProtocolInspectionReport], for a load.
@@ -4551,6 +9054,102 @@ func (AnalyticsProtocolInspectionReport) Kind() string { return KindAnalyticsPro
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsProtocolInspectionReport) Ref() Ref[AnalyticsProtocolInspectionReport] {
 	return Ref[AnalyticsProtocolInspectionReport]{o.NativeKey()}
+}
+
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsProtocolInspectionReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsProtocolInspectionReport) File() (string, error) { return text(o.node, "file") }
+
+// Format returns format. format.
+func (o AnalyticsProtocolInspectionReport) Format() (AnalyticsProtocolInspectionReportFormat, error) {
+	return word[AnalyticsProtocolInspectionReportFormat](o.node, "format")
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsProtocolInspectionReport) Limit() (string, error) { return text(o.node, "limit") }
+
+// Measures returns measures. measures.
+func (o AnalyticsProtocolInspectionReport) Measures() ([]AnalyticsProtocolInspectionReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsProtocolInspectionReportMeasures])
+}
+
+// Range returns range. range.
+func (o AnalyticsProtocolInspectionReport) Range() (string, error) { return text(o.node, "range") }
+
+// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
+func (o AnalyticsProtocolInspectionReport) SMTPConfigOverride() (string, error) {
+	return text(o.node, "smtp-config-override")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsProtocolInspectionReport) ViewBy() (AnalyticsProtocolInspectionReportViewBy, error) {
+	return word[AnalyticsProtocolInspectionReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsProtocolSecurityHTTPReportFormat is a word of the method Format of [AnalyticsProtocolSecurityHTTPReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityHTTPReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityHTTPReportFormatCsvAggregated AnalyticsProtocolSecurityHTTPReportFormat = "csv-aggregated"
+	AnalyticsProtocolSecurityHTTPReportFormatCsvTimeSeries AnalyticsProtocolSecurityHTTPReportFormat = "csv-time-series"
+	AnalyticsProtocolSecurityHTTPReportFormatPdf           AnalyticsProtocolSecurityHTTPReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityHTTPReportFormat) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityHTTPReportFormatCsvAggregated, AnalyticsProtocolSecurityHTTPReportFormatCsvTimeSeries, AnalyticsProtocolSecurityHTTPReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProtocolSecurityHTTPReportMeasures is a word of the method Measures of [AnalyticsProtocolSecurityHTTPReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityHTTPReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityHTTPReportMeasuresOccurrences AnalyticsProtocolSecurityHTTPReportMeasures = "occurrences"
+	AnalyticsProtocolSecurityHTTPReportMeasuresRequests    AnalyticsProtocolSecurityHTTPReportMeasures = "requests"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityHTTPReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityHTTPReportMeasuresOccurrences, AnalyticsProtocolSecurityHTTPReportMeasuresRequests:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProtocolSecurityHTTPReportViewBy is a word of the method ViewBy of [AnalyticsProtocolSecurityHTTPReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityHTTPReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityHTTPReportViewByAction      AnalyticsProtocolSecurityHTTPReportViewBy = "action"
+	AnalyticsProtocolSecurityHTTPReportViewByApplication AnalyticsProtocolSecurityHTTPReportViewBy = "application"
+	AnalyticsProtocolSecurityHTTPReportViewByClientIP    AnalyticsProtocolSecurityHTTPReportViewBy = "client-ip"
+	AnalyticsProtocolSecurityHTTPReportViewByURL         AnalyticsProtocolSecurityHTTPReportViewBy = "url"
+	AnalyticsProtocolSecurityHTTPReportViewByViolation   AnalyticsProtocolSecurityHTTPReportViewBy = "violation"
+	AnalyticsProtocolSecurityHTTPReportViewByVirtual     AnalyticsProtocolSecurityHTTPReportViewBy = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityHTTPReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityHTTPReportViewByAction, AnalyticsProtocolSecurityHTTPReportViewByApplication, AnalyticsProtocolSecurityHTTPReportViewByClientIP, AnalyticsProtocolSecurityHTTPReportViewByURL, AnalyticsProtocolSecurityHTTPReportViewByViolation, AnalyticsProtocolSecurityHTTPReportViewByVirtual:
+		return true
+	}
+	return false
 }
 
 // AnalyticsProtocolSecurityHTTPReport is an object of the kind analytics/protocol-security-http/report.
@@ -4597,22 +9196,24 @@ func (o AnalyticsProtocolSecurityHTTPReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProtocolSecurityHTTPReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProtocolSecurityHTTPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsProtocolSecurityHTTPReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsProtocolSecurityHTTPReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsProtocolSecurityHTTPReport) Format() (AnalyticsProtocolSecurityHTTPReportFormat, error) {
+	return word[AnalyticsProtocolSecurityHTTPReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsProtocolSecurityHTTPReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsProtocolSecurityHTTPReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsProtocolSecurityHTTPReport) Measures() ([]AnalyticsProtocolSecurityHTTPReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsProtocolSecurityHTTPReportMeasures])
 }
 
 // OrderBy returns order-by. order-by.
@@ -4623,13 +9224,42 @@ func (o AnalyticsProtocolSecurityHTTPReport) OrderBy() (string, error) {
 // Range returns range. range.
 func (o AnalyticsProtocolSecurityHTTPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsProtocolSecurityHTTPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsProtocolSecurityHTTPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsProtocolSecurityHTTPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsProtocolSecurityHTTPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsProtocolSecurityHTTPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsProtocolSecurityHTTPReport) ViewBy() (AnalyticsProtocolSecurityHTTPReportViewBy, error) {
+	return word[AnalyticsProtocolSecurityHTTPReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsProtocolSecurityHTTPScheduledReportFrequency is a word of the method Frequency of [AnalyticsProtocolSecurityHTTPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityHTTPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery6Hours  AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-6-hours"
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery12Hours AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-12-hours"
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery24Hours AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-24-hours"
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEveryWeek    AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-week"
+	AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEveryMonth   AnalyticsProtocolSecurityHTTPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityHTTPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery6Hours, AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery12Hours, AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEvery24Hours, AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEveryWeek, AnalyticsProtocolSecurityHTTPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsProtocolSecurityHTTPScheduledReport is an object of the kind analytics/protocol-security-http/scheduled-report.
 //
@@ -4651,14 +9281,19 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) Ref() Ref[AnalyticsProtoco
 	return Ref[AnalyticsProtocolSecurityHTTPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.AppService] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -4667,13 +9302,13 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) FirstTime() (string, error
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) Frequency() (AnalyticsProtocolSecurityHTTPScheduledReportFrequency, error) {
+	return word[AnalyticsProtocolSecurityHTTPScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4706,19 +9341,106 @@ func (o AnalyticsProtocolSecurityHTTPScheduledReport) NextTime() (string, error)
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.TmPartition] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsProtocolSecurityHTTPScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsProtocolSecurityHTTPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsProtocolSecurityHTTPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsProtocolSecurityReportFormat is a word of the method Format of [AnalyticsProtocolSecurityReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityReportFormatCsvAggregated AnalyticsProtocolSecurityReportFormat = "csv-aggregated"
+	AnalyticsProtocolSecurityReportFormatCsvTimeSeries AnalyticsProtocolSecurityReportFormat = "csv-time-series"
+	AnalyticsProtocolSecurityReportFormatPdf           AnalyticsProtocolSecurityReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityReportFormat) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityReportFormatCsvAggregated, AnalyticsProtocolSecurityReportFormatCsvTimeSeries, AnalyticsProtocolSecurityReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProtocolSecurityReportMeasures is a word of the method Measures of [AnalyticsProtocolSecurityReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityReportMeasuresRequests    AnalyticsProtocolSecurityReportMeasures = "requests"
+	AnalyticsProtocolSecurityReportMeasuresOccurrences AnalyticsProtocolSecurityReportMeasures = "occurrences"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityReportMeasuresRequests, AnalyticsProtocolSecurityReportMeasuresOccurrences:
+		return true
+	}
+	return false
+}
+
+// AnalyticsProtocolSecurityReportViewBy is a word of the method ViewBy of [AnalyticsProtocolSecurityReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityReportViewByApplication   AnalyticsProtocolSecurityReportViewBy = "application"
+	AnalyticsProtocolSecurityReportViewByVirtualServer AnalyticsProtocolSecurityReportViewBy = "virtual-server"
+	AnalyticsProtocolSecurityReportViewByIP            AnalyticsProtocolSecurityReportViewBy = "ip"
+	AnalyticsProtocolSecurityReportViewByViolation     AnalyticsProtocolSecurityReportViewBy = "violation"
+	AnalyticsProtocolSecurityReportViewByRequestType   AnalyticsProtocolSecurityReportViewBy = "request-type"
+	AnalyticsProtocolSecurityReportViewByProtocolType  AnalyticsProtocolSecurityReportViewBy = "protocol-type"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityReportViewByApplication, AnalyticsProtocolSecurityReportViewByVirtualServer, AnalyticsProtocolSecurityReportViewByIP, AnalyticsProtocolSecurityReportViewByViolation, AnalyticsProtocolSecurityReportViewByRequestType, AnalyticsProtocolSecurityReportViewByProtocolType:
+		return true
+	}
+	return false
 }
 
 // AnalyticsProtocolSecurityReport is an object of the kind analytics/protocol-security/report.
@@ -4763,21 +9485,25 @@ func (o AnalyticsProtocolSecurityReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProtocolSecurityReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProtocolSecurityReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsProtocolSecurityReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsProtocolSecurityReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsProtocolSecurityReport) Format() (AnalyticsProtocolSecurityReportFormat, error) {
+	return word[AnalyticsProtocolSecurityReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsProtocolSecurityReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsProtocolSecurityReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsProtocolSecurityReport) Measures() ([]AnalyticsProtocolSecurityReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsProtocolSecurityReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsProtocolSecurityReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -4785,13 +9511,42 @@ func (o AnalyticsProtocolSecurityReport) OrderBy() (string, error) { return text
 // Range returns range. range.
 func (o AnalyticsProtocolSecurityReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsProtocolSecurityReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsProtocolSecurityReport.SMTPConfigOverride] with its state.
+func (o AnalyticsProtocolSecurityReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsProtocolSecurityReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsProtocolSecurityReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsProtocolSecurityReport) ViewBy() (AnalyticsProtocolSecurityReportViewBy, error) {
+	return word[AnalyticsProtocolSecurityReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsProtocolSecurityScheduledReportFrequency is a word of the method Frequency of [AnalyticsProtocolSecurityScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsProtocolSecurityScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsProtocolSecurityScheduledReportFrequencyEvery6Hours  AnalyticsProtocolSecurityScheduledReportFrequency = "every-6-hours"
+	AnalyticsProtocolSecurityScheduledReportFrequencyEvery12Hours AnalyticsProtocolSecurityScheduledReportFrequency = "every-12-hours"
+	AnalyticsProtocolSecurityScheduledReportFrequencyEvery24Hours AnalyticsProtocolSecurityScheduledReportFrequency = "every-24-hours"
+	AnalyticsProtocolSecurityScheduledReportFrequencyEveryWeek    AnalyticsProtocolSecurityScheduledReportFrequency = "every-week"
+	AnalyticsProtocolSecurityScheduledReportFrequencyEveryMonth   AnalyticsProtocolSecurityScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsProtocolSecurityScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsProtocolSecurityScheduledReportFrequencyEvery6Hours, AnalyticsProtocolSecurityScheduledReportFrequencyEvery12Hours, AnalyticsProtocolSecurityScheduledReportFrequencyEvery24Hours, AnalyticsProtocolSecurityScheduledReportFrequencyEveryWeek, AnalyticsProtocolSecurityScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsProtocolSecurityScheduledReport is an object of the kind analytics/protocol-security/scheduled-report.
 //
@@ -4813,14 +9568,19 @@ func (o AnalyticsProtocolSecurityScheduledReport) Ref() Ref[AnalyticsProtocolSec
 	return Ref[AnalyticsProtocolSecurityScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsProtocolSecurityScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsProtocolSecurityScheduledReport.AppService] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsProtocolSecurityScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsProtocolSecurityScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsProtocolSecurityScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -4829,13 +9589,13 @@ func (o AnalyticsProtocolSecurityScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsProtocolSecurityScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsProtocolSecurityScheduledReport) Frequency() (AnalyticsProtocolSecurityScheduledReportFrequency, error) {
+	return word[AnalyticsProtocolSecurityScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsProtocolSecurityScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsProtocolSecurityScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -4868,19 +9628,165 @@ func (o AnalyticsProtocolSecurityScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsProtocolSecurityScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsProtocolSecurityScheduledReport.TmPartition] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsProtocolSecurityScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsProtocolSecurityScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsProtocolSecurityScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsProtocolSecurityScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsProtocolSecurityScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsProtocolSecurityScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsProtocolSecurityScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsProtocolSecurityScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsProtocolSecurityScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsProtocolSecurityScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsReportFormat is a word of the method Format of [AnalyticsReport]. A device of a later version
+// can give another word.
+type AnalyticsReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsReportFormatCsvAggregated AnalyticsReportFormat = "csv-aggregated"
+	AnalyticsReportFormatCsvTimeSeries AnalyticsReportFormat = "csv-time-series"
+	AnalyticsReportFormatPdf           AnalyticsReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsReportFormat) Known() bool {
+	switch word {
+	case AnalyticsReportFormatCsvAggregated, AnalyticsReportFormatCsvTimeSeries, AnalyticsReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsReportMeasures is a word of the method Measures of [AnalyticsReport]. A device of a later version
+// can give another word.
+type AnalyticsReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsReportMeasuresAverageConcurrentSessions       AnalyticsReportMeasures = "average-concurrent-sessions"
+	AnalyticsReportMeasuresAverageNewSessions              AnalyticsReportMeasures = "average-new-sessions"
+	AnalyticsReportMeasuresAveragePageLoadTime             AnalyticsReportMeasures = "average-page-load-time"
+	AnalyticsReportMeasuresAverageRequestThroughput        AnalyticsReportMeasures = "average-request-throughput"
+	AnalyticsReportMeasuresAverageResponseThroughput       AnalyticsReportMeasures = "average-response-throughput"
+	AnalyticsReportMeasuresAverageServerLatency            AnalyticsReportMeasures = "average-server-latency"
+	AnalyticsReportMeasuresAverageTps                      AnalyticsReportMeasures = "average-tps"
+	AnalyticsReportMeasuresClientSideSampledTransactions   AnalyticsReportMeasures = "client-side-sampled-transactions"
+	AnalyticsReportMeasuresMaxPageLoadTime                 AnalyticsReportMeasures = "max-page-load-time"
+	AnalyticsReportMeasuresMaxRequestThroughput            AnalyticsReportMeasures = "max-request-throughput"
+	AnalyticsReportMeasuresMaxResponseThroughput           AnalyticsReportMeasures = "max-response-throughput"
+	AnalyticsReportMeasuresMaxServerLatency                AnalyticsReportMeasures = "max-server-latency"
+	AnalyticsReportMeasuresMaxTps                          AnalyticsReportMeasures = "max-tps"
+	AnalyticsReportMeasuresTransactions                    AnalyticsReportMeasures = "transactions"
+	AnalyticsReportMeasuresMinServerLatency                AnalyticsReportMeasures = "min-server-latency"
+	AnalyticsReportMeasuresAverageRequestSize              AnalyticsReportMeasures = "average-request-size"
+	AnalyticsReportMeasuresAverageResponseSize             AnalyticsReportMeasures = "average-response-size"
+	AnalyticsReportMeasuresAverageApplicationResponseTime  AnalyticsReportMeasures = "average-application-response-time"
+	AnalyticsReportMeasuresMinApplicationResponseTime      AnalyticsReportMeasures = "min-application-response-time"
+	AnalyticsReportMeasuresMaxApplicationResponseTime      AnalyticsReportMeasures = "max-application-response-time"
+	AnalyticsReportMeasuresAverageClientTtfb               AnalyticsReportMeasures = "average-client-ttfb"
+	AnalyticsReportMeasuresMinClientTtfb                   AnalyticsReportMeasures = "min-client-ttfb"
+	AnalyticsReportMeasuresMaxClientTtfb                   AnalyticsReportMeasures = "max-client-ttfb"
+	AnalyticsReportMeasuresAverageClientsideNetworkLatency AnalyticsReportMeasures = "average-clientside-network-latency"
+	AnalyticsReportMeasuresMinClientsideNetworkLatency     AnalyticsReportMeasures = "min-clientside-network-latency"
+	AnalyticsReportMeasuresMaxClientsideNetworkLatency     AnalyticsReportMeasures = "max-clientside-network-latency"
+	AnalyticsReportMeasuresAverageServersideNetworkLatency AnalyticsReportMeasures = "average-serverside-network-latency"
+	AnalyticsReportMeasuresMinServersideNetworkLatency     AnalyticsReportMeasures = "min-serverside-network-latency"
+	AnalyticsReportMeasuresMaxServersideNetworkLatency     AnalyticsReportMeasures = "max-serverside-network-latency"
+	AnalyticsReportMeasuresAverageRequestDuration          AnalyticsReportMeasures = "average-request-duration"
+	AnalyticsReportMeasuresMinRequestDuration              AnalyticsReportMeasures = "min-request-duration"
+	AnalyticsReportMeasuresMaxRequestDuration              AnalyticsReportMeasures = "max-request-duration"
+	AnalyticsReportMeasuresAverageResponseDuration         AnalyticsReportMeasures = "average-response-duration"
+	AnalyticsReportMeasuresMinResponseDuration             AnalyticsReportMeasures = "min-response-duration"
+	AnalyticsReportMeasuresMaxResponseDuration             AnalyticsReportMeasures = "max-response-duration"
+	AnalyticsReportMeasuresAttacksCount                    AnalyticsReportMeasures = "attacks-count"
+	AnalyticsReportMeasuresValid                           AnalyticsReportMeasures = "valid"
+	AnalyticsReportMeasuresAverageValidTps                 AnalyticsReportMeasures = "average-valid-tps"
+	AnalyticsReportMeasuresMitigated                       AnalyticsReportMeasures = "mitigated"
+	AnalyticsReportMeasuresAverageMitigatedTps             AnalyticsReportMeasures = "average-mitigated-tps"
+	AnalyticsReportMeasuresBlocked                         AnalyticsReportMeasures = "blocked"
+	AnalyticsReportMeasuresAverageBlockedTps               AnalyticsReportMeasures = "average-blocked-tps"
+	AnalyticsReportMeasuresIncomplete                      AnalyticsReportMeasures = "incomplete"
+	AnalyticsReportMeasuresAverageIncompleteTps            AnalyticsReportMeasures = "average-incomplete-tps"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsReportMeasuresAverageConcurrentSessions, AnalyticsReportMeasuresAverageNewSessions, AnalyticsReportMeasuresAveragePageLoadTime, AnalyticsReportMeasuresAverageRequestThroughput, AnalyticsReportMeasuresAverageResponseThroughput, AnalyticsReportMeasuresAverageServerLatency, AnalyticsReportMeasuresAverageTps, AnalyticsReportMeasuresClientSideSampledTransactions, AnalyticsReportMeasuresMaxPageLoadTime, AnalyticsReportMeasuresMaxRequestThroughput, AnalyticsReportMeasuresMaxResponseThroughput, AnalyticsReportMeasuresMaxServerLatency, AnalyticsReportMeasuresMaxTps, AnalyticsReportMeasuresTransactions, AnalyticsReportMeasuresMinServerLatency, AnalyticsReportMeasuresAverageRequestSize, AnalyticsReportMeasuresAverageResponseSize, AnalyticsReportMeasuresAverageApplicationResponseTime, AnalyticsReportMeasuresMinApplicationResponseTime, AnalyticsReportMeasuresMaxApplicationResponseTime, AnalyticsReportMeasuresAverageClientTtfb, AnalyticsReportMeasuresMinClientTtfb, AnalyticsReportMeasuresMaxClientTtfb, AnalyticsReportMeasuresAverageClientsideNetworkLatency, AnalyticsReportMeasuresMinClientsideNetworkLatency, AnalyticsReportMeasuresMaxClientsideNetworkLatency, AnalyticsReportMeasuresAverageServersideNetworkLatency, AnalyticsReportMeasuresMinServersideNetworkLatency, AnalyticsReportMeasuresMaxServersideNetworkLatency, AnalyticsReportMeasuresAverageRequestDuration, AnalyticsReportMeasuresMinRequestDuration, AnalyticsReportMeasuresMaxRequestDuration, AnalyticsReportMeasuresAverageResponseDuration, AnalyticsReportMeasuresMinResponseDuration, AnalyticsReportMeasuresMaxResponseDuration, AnalyticsReportMeasuresAttacksCount, AnalyticsReportMeasuresValid, AnalyticsReportMeasuresAverageValidTps, AnalyticsReportMeasuresMitigated, AnalyticsReportMeasuresAverageMitigatedTps, AnalyticsReportMeasuresBlocked, AnalyticsReportMeasuresAverageBlockedTps, AnalyticsReportMeasuresIncomplete, AnalyticsReportMeasuresAverageIncompleteTps:
+		return true
+	}
+	return false
+}
+
+// AnalyticsReportViewBy is a word of the method ViewBy of [AnalyticsReport]. A device of a later version
+// can give another word.
+type AnalyticsReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsReportViewByActivityType           AnalyticsReportViewBy = "activity-type"
+	AnalyticsReportViewByApplication            AnalyticsReportViewBy = "application"
+	AnalyticsReportViewByAttackID               AnalyticsReportViewBy = "attack-id"
+	AnalyticsReportViewByBehavioralSignature    AnalyticsReportViewBy = "behavioral-signature"
+	AnalyticsReportViewByBrowser                AnalyticsReportViewBy = "browser"
+	AnalyticsReportViewByClientIP               AnalyticsReportViewBy = "client-ip"
+	AnalyticsReportViewByClientSubnet           AnalyticsReportViewBy = "client-subnet"
+	AnalyticsReportViewByCountry                AnalyticsReportViewBy = "country"
+	AnalyticsReportViewByCountryCode            AnalyticsReportViewBy = "country-code"
+	AnalyticsReportViewByDeviceID               AnalyticsReportViewBy = "device-id"
+	AnalyticsReportViewByDosProfile             AnalyticsReportViewBy = "dos-profile"
+	AnalyticsReportViewByHTTPMethod             AnalyticsReportViewBy = "http-method"
+	AnalyticsReportViewByHTTPTransactionOutcome AnalyticsReportViewBy = "http-transaction-outcome"
+	AnalyticsReportViewByMitigation             AnalyticsReportViewBy = "mitigation"
+	AnalyticsReportViewByOs                     AnalyticsReportViewBy = "os"
+	AnalyticsReportViewByPoolMember             AnalyticsReportViewBy = "pool-member"
+	AnalyticsReportViewByResponseCode           AnalyticsReportViewBy = "response-code"
+	AnalyticsReportViewBySuspectedIP            AnalyticsReportViewBy = "suspected-ip"
+	AnalyticsReportViewByTrigger                AnalyticsReportViewBy = "trigger"
+	AnalyticsReportViewByURL                    AnalyticsReportViewBy = "url"
+	AnalyticsReportViewByUserAgent              AnalyticsReportViewBy = "user-agent"
+	AnalyticsReportViewByVector                 AnalyticsReportViewBy = "vector"
+	AnalyticsReportViewByVirtual                AnalyticsReportViewBy = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsReportViewByActivityType, AnalyticsReportViewByApplication, AnalyticsReportViewByAttackID, AnalyticsReportViewByBehavioralSignature, AnalyticsReportViewByBrowser, AnalyticsReportViewByClientIP, AnalyticsReportViewByClientSubnet, AnalyticsReportViewByCountry, AnalyticsReportViewByCountryCode, AnalyticsReportViewByDeviceID, AnalyticsReportViewByDosProfile, AnalyticsReportViewByHTTPMethod, AnalyticsReportViewByHTTPTransactionOutcome, AnalyticsReportViewByMitigation, AnalyticsReportViewByOs, AnalyticsReportViewByPoolMember, AnalyticsReportViewByResponseCode, AnalyticsReportViewBySuspectedIP, AnalyticsReportViewByTrigger, AnalyticsReportViewByURL, AnalyticsReportViewByUserAgent, AnalyticsReportViewByVector, AnalyticsReportViewByVirtual:
+		return true
+	}
+	return false
 }
 
 // AnalyticsReport is an object of the kind analytics/report.
@@ -4915,19 +9821,25 @@ func (o AnalyticsReport) DisplayedMeasure() (string, error) { return text(o.node
 func (o AnalyticsReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsReport) Format() (AnalyticsReportFormat, error) {
+	return word[AnalyticsReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsReport) Measures() ([]AnalyticsReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -4935,13 +9847,94 @@ func (o AnalyticsReport) OrderBy() (string, error) { return text(o.node, "order-
 // Range returns range. range.
 func (o AnalyticsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsReport) ViewBy() (AnalyticsReportViewBy, error) {
+	return word[AnalyticsReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsSIPDosReportFormat is a word of the method Format of [AnalyticsSIPDosReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPDosReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPDosReportFormatCsvAggregated AnalyticsSIPDosReportFormat = "csv-aggregated"
+	AnalyticsSIPDosReportFormatCsvTimeSeries AnalyticsSIPDosReportFormat = "csv-time-series"
+	AnalyticsSIPDosReportFormatPdf           AnalyticsSIPDosReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPDosReportFormat) Known() bool {
+	switch word {
+	case AnalyticsSIPDosReportFormatCsvAggregated, AnalyticsSIPDosReportFormatCsvTimeSeries, AnalyticsSIPDosReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSIPDosReportMeasures is a word of the method Measures of [AnalyticsSIPDosReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPDosReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPDosReportMeasuresAttacksCount   AnalyticsSIPDosReportMeasures = "attacks-count"
+	AnalyticsSIPDosReportMeasuresRequestsCount  AnalyticsSIPDosReportMeasures = "requests-count"
+	AnalyticsSIPDosReportMeasuresRequestsPerSec AnalyticsSIPDosReportMeasures = "requests-per-sec"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPDosReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsSIPDosReportMeasuresAttacksCount, AnalyticsSIPDosReportMeasuresRequestsCount, AnalyticsSIPDosReportMeasuresRequestsPerSec:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSIPDosReportViewBy is a word of the method ViewBy of [AnalyticsSIPDosReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPDosReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPDosReportViewByActivityType          AnalyticsSIPDosReportViewBy = "activity-type"
+	AnalyticsSIPDosReportViewByApplication           AnalyticsSIPDosReportViewBy = "application"
+	AnalyticsSIPDosReportViewByAttackID              AnalyticsSIPDosReportViewBy = "attack-id"
+	AnalyticsSIPDosReportViewByCallee                AnalyticsSIPDosReportViewBy = "callee"
+	AnalyticsSIPDosReportViewByCaller                AnalyticsSIPDosReportViewBy = "caller"
+	AnalyticsSIPDosReportViewByClientIP              AnalyticsSIPDosReportViewBy = "client-ip"
+	AnalyticsSIPDosReportViewByCountry               AnalyticsSIPDosReportViewBy = "country"
+	AnalyticsSIPDosReportViewByCountryCode           AnalyticsSIPDosReportViewBy = "country-code"
+	AnalyticsSIPDosReportViewByDosProfile            AnalyticsSIPDosReportViewBy = "dos-profile"
+	AnalyticsSIPDosReportViewByMitigation            AnalyticsSIPDosReportViewBy = "mitigation"
+	AnalyticsSIPDosReportViewBySIPMethod             AnalyticsSIPDosReportViewBy = "sip-method"
+	AnalyticsSIPDosReportViewBySIPTransactionOutcome AnalyticsSIPDosReportViewBy = "sip-transaction-outcome"
+	AnalyticsSIPDosReportViewBySuspectedIP           AnalyticsSIPDosReportViewBy = "suspected-ip"
+	AnalyticsSIPDosReportViewByTrigger               AnalyticsSIPDosReportViewBy = "trigger"
+	AnalyticsSIPDosReportViewByVector                AnalyticsSIPDosReportViewBy = "vector"
+	AnalyticsSIPDosReportViewByVirtual               AnalyticsSIPDosReportViewBy = "virtual"
+	AnalyticsSIPDosReportViewByVLAN                  AnalyticsSIPDosReportViewBy = "vlan"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPDosReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsSIPDosReportViewByActivityType, AnalyticsSIPDosReportViewByApplication, AnalyticsSIPDosReportViewByAttackID, AnalyticsSIPDosReportViewByCallee, AnalyticsSIPDosReportViewByCaller, AnalyticsSIPDosReportViewByClientIP, AnalyticsSIPDosReportViewByCountry, AnalyticsSIPDosReportViewByCountryCode, AnalyticsSIPDosReportViewByDosProfile, AnalyticsSIPDosReportViewByMitigation, AnalyticsSIPDosReportViewBySIPMethod, AnalyticsSIPDosReportViewBySIPTransactionOutcome, AnalyticsSIPDosReportViewBySuspectedIP, AnalyticsSIPDosReportViewByTrigger, AnalyticsSIPDosReportViewByVector, AnalyticsSIPDosReportViewByVirtual, AnalyticsSIPDosReportViewByVLAN:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSIPDosReport is an object of the kind analytics/sip-dos/report.
 //
@@ -4979,21 +9972,25 @@ func (o AnalyticsSIPDosReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsSIPDosReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSIPDosReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSIPDosReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsSIPDosReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsSIPDosReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsSIPDosReport) Format() (AnalyticsSIPDosReportFormat, error) {
+	return word[AnalyticsSIPDosReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsSIPDosReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsSIPDosReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsSIPDosReport) Measures() ([]AnalyticsSIPDosReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsSIPDosReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsSIPDosReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -5001,13 +9998,42 @@ func (o AnalyticsSIPDosReport) OrderBy() (string, error) { return text(o.node, "
 // Range returns range. range.
 func (o AnalyticsSIPDosReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSIPDosReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSIPDosReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSIPDosReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSIPDosReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsSIPDosReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsSIPDosReport) ViewBy() (AnalyticsSIPDosReportViewBy, error) {
+	return word[AnalyticsSIPDosReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsSIPDosScheduledReportFrequency is a word of the method Frequency of [AnalyticsSIPDosScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPDosScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPDosScheduledReportFrequencyEvery6Hours  AnalyticsSIPDosScheduledReportFrequency = "every-6-hours"
+	AnalyticsSIPDosScheduledReportFrequencyEvery12Hours AnalyticsSIPDosScheduledReportFrequency = "every-12-hours"
+	AnalyticsSIPDosScheduledReportFrequencyEvery24Hours AnalyticsSIPDosScheduledReportFrequency = "every-24-hours"
+	AnalyticsSIPDosScheduledReportFrequencyEveryWeek    AnalyticsSIPDosScheduledReportFrequency = "every-week"
+	AnalyticsSIPDosScheduledReportFrequencyEveryMonth   AnalyticsSIPDosScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPDosScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSIPDosScheduledReportFrequencyEvery6Hours, AnalyticsSIPDosScheduledReportFrequencyEvery12Hours, AnalyticsSIPDosScheduledReportFrequencyEvery24Hours, AnalyticsSIPDosScheduledReportFrequencyEveryWeek, AnalyticsSIPDosScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSIPDosScheduledReport is an object of the kind analytics/sip-dos/scheduled-report.
 //
@@ -5027,14 +10053,19 @@ func (o AnalyticsSIPDosScheduledReport) Ref() Ref[AnalyticsSIPDosScheduledReport
 	return Ref[AnalyticsSIPDosScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSIPDosScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsSIPDosScheduledReport.AppService] with its state.
+func (o AnalyticsSIPDosScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSIPDosScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSIPDosScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSIPDosScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -5043,11 +10074,13 @@ func (o AnalyticsSIPDosScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSIPDosScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsSIPDosScheduledReport) Frequency() (AnalyticsSIPDosScheduledReportFrequency, error) {
+	return word[AnalyticsSIPDosScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSIPDosScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSIPDosScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5078,19 +10111,118 @@ func (o AnalyticsSIPDosScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsSIPDosScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSIPDosScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSIPDosScheduledReport.TmPartition] with its state.
+func (o AnalyticsSIPDosScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSIPDosScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSIPDosScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSIPDosScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsSIPDosScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSIPDosScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSIPDosScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSIPDosScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSIPDosScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSIPDosScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSIPDosScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSIPDosScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSIPDosScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsSIPReportFormat is a word of the method Format of [AnalyticsSIPReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPReportFormatCsvAggregated AnalyticsSIPReportFormat = "csv-aggregated"
+	AnalyticsSIPReportFormatCsvTimeSeries AnalyticsSIPReportFormat = "csv-time-series"
+	AnalyticsSIPReportFormatPdf           AnalyticsSIPReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPReportFormat) Known() bool {
+	switch word {
+	case AnalyticsSIPReportFormatCsvAggregated, AnalyticsSIPReportFormatCsvTimeSeries, AnalyticsSIPReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSIPReportMeasures is a word of the method Measures of [AnalyticsSIPReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPReportMeasuresAttacksCount   AnalyticsSIPReportMeasures = "attacks-count"
+	AnalyticsSIPReportMeasuresRequestsCount  AnalyticsSIPReportMeasures = "requests-count"
+	AnalyticsSIPReportMeasuresRequestsPerSec AnalyticsSIPReportMeasures = "requests-per-sec"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsSIPReportMeasuresAttacksCount, AnalyticsSIPReportMeasuresRequestsCount, AnalyticsSIPReportMeasuresRequestsPerSec:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSIPReportViewBy is a word of the method ViewBy of [AnalyticsSIPReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPReportViewByActivityType          AnalyticsSIPReportViewBy = "activity-type"
+	AnalyticsSIPReportViewByApplication           AnalyticsSIPReportViewBy = "application"
+	AnalyticsSIPReportViewByAttackID              AnalyticsSIPReportViewBy = "attack-id"
+	AnalyticsSIPReportViewByCallee                AnalyticsSIPReportViewBy = "callee"
+	AnalyticsSIPReportViewByCaller                AnalyticsSIPReportViewBy = "caller"
+	AnalyticsSIPReportViewByClientIP              AnalyticsSIPReportViewBy = "client-ip"
+	AnalyticsSIPReportViewByCountry               AnalyticsSIPReportViewBy = "country"
+	AnalyticsSIPReportViewByCountryCode           AnalyticsSIPReportViewBy = "country-code"
+	AnalyticsSIPReportViewByDosProfile            AnalyticsSIPReportViewBy = "dos-profile"
+	AnalyticsSIPReportViewByMitigation            AnalyticsSIPReportViewBy = "mitigation"
+	AnalyticsSIPReportViewBySIPMethod             AnalyticsSIPReportViewBy = "sip-method"
+	AnalyticsSIPReportViewBySIPTransactionOutcome AnalyticsSIPReportViewBy = "sip-transaction-outcome"
+	AnalyticsSIPReportViewBySuspectedIP           AnalyticsSIPReportViewBy = "suspected-ip"
+	AnalyticsSIPReportViewByTrigger               AnalyticsSIPReportViewBy = "trigger"
+	AnalyticsSIPReportViewByVector                AnalyticsSIPReportViewBy = "vector"
+	AnalyticsSIPReportViewByVirtual               AnalyticsSIPReportViewBy = "virtual"
+	AnalyticsSIPReportViewByVLAN                  AnalyticsSIPReportViewBy = "vlan"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsSIPReportViewByActivityType, AnalyticsSIPReportViewByApplication, AnalyticsSIPReportViewByAttackID, AnalyticsSIPReportViewByCallee, AnalyticsSIPReportViewByCaller, AnalyticsSIPReportViewByClientIP, AnalyticsSIPReportViewByCountry, AnalyticsSIPReportViewByCountryCode, AnalyticsSIPReportViewByDosProfile, AnalyticsSIPReportViewByMitigation, AnalyticsSIPReportViewBySIPMethod, AnalyticsSIPReportViewBySIPTransactionOutcome, AnalyticsSIPReportViewBySuspectedIP, AnalyticsSIPReportViewByTrigger, AnalyticsSIPReportViewByVector, AnalyticsSIPReportViewByVirtual, AnalyticsSIPReportViewByVLAN:
+		return true
+	}
+	return false
 }
 
 // AnalyticsSIPReport is an object of the kind analytics/sip/report.
@@ -5129,19 +10261,25 @@ func (o AnalyticsSIPReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsSIPReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSIPReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsSIPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsSIPReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsSIPReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsSIPReport) Format() (AnalyticsSIPReportFormat, error) {
+	return word[AnalyticsSIPReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsSIPReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsSIPReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsSIPReport) Measures() ([]AnalyticsSIPReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsSIPReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsSIPReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -5149,13 +10287,42 @@ func (o AnalyticsSIPReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsSIPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSIPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSIPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSIPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSIPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsSIPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsSIPReport) ViewBy() (AnalyticsSIPReportViewBy, error) {
+	return word[AnalyticsSIPReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsSIPScheduledReportFrequency is a word of the method Frequency of [AnalyticsSIPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSIPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSIPScheduledReportFrequencyEvery6Hours  AnalyticsSIPScheduledReportFrequency = "every-6-hours"
+	AnalyticsSIPScheduledReportFrequencyEvery12Hours AnalyticsSIPScheduledReportFrequency = "every-12-hours"
+	AnalyticsSIPScheduledReportFrequencyEvery24Hours AnalyticsSIPScheduledReportFrequency = "every-24-hours"
+	AnalyticsSIPScheduledReportFrequencyEveryWeek    AnalyticsSIPScheduledReportFrequency = "every-week"
+	AnalyticsSIPScheduledReportFrequencyEveryMonth   AnalyticsSIPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSIPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSIPScheduledReportFrequencyEvery6Hours, AnalyticsSIPScheduledReportFrequencyEvery12Hours, AnalyticsSIPScheduledReportFrequencyEvery24Hours, AnalyticsSIPScheduledReportFrequencyEveryWeek, AnalyticsSIPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSIPScheduledReport is an object of the kind analytics/sip/scheduled-report.
 //
@@ -5175,23 +10342,32 @@ func (o AnalyticsSIPScheduledReport) Ref() Ref[AnalyticsSIPScheduledReport] {
 	return Ref[AnalyticsSIPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSIPScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsSIPScheduledReport.AppService] with its state.
+func (o AnalyticsSIPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSIPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSIPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSIPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsSIPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSIPScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsSIPScheduledReport) Frequency() (AnalyticsSIPScheduledReportFrequency, error) {
+	return word[AnalyticsSIPScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSIPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSIPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5220,24 +10396,93 @@ func (o AnalyticsSIPScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsSIPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSIPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSIPScheduledReport.TmPartition] with its state.
+func (o AnalyticsSIPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSIPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSIPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSIPScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsSIPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSIPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSIPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSIPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSIPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSIPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSIPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSIPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSIPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualReportFormat is a word of the method Format of [AnalyticsSSLOrchestratorServiceVirtualReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorServiceVirtualReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorServiceVirtualReportFormatCsvAggregated AnalyticsSSLOrchestratorServiceVirtualReportFormat = "csv-aggregated"
+	AnalyticsSSLOrchestratorServiceVirtualReportFormatCsvTimeSeries AnalyticsSSLOrchestratorServiceVirtualReportFormat = "csv-time-series"
+	AnalyticsSSLOrchestratorServiceVirtualReportFormatPdf           AnalyticsSSLOrchestratorServiceVirtualReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorServiceVirtualReportFormat) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorServiceVirtualReportFormatCsvAggregated, AnalyticsSSLOrchestratorServiceVirtualReportFormatCsvTimeSeries, AnalyticsSSLOrchestratorServiceVirtualReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualReportMeasures is a word of the method Measures of [AnalyticsSSLOrchestratorServiceVirtualReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorServiceVirtualReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorServiceVirtualReportMeasuresAvgServerSideConcurrentConns AnalyticsSSLOrchestratorServiceVirtualReportMeasures = "avg-server-side-concurrent-conns"
+	AnalyticsSSLOrchestratorServiceVirtualReportMeasuresMaxServerSideConcurrentConns AnalyticsSSLOrchestratorServiceVirtualReportMeasures = "max-server-side-concurrent-conns"
+	AnalyticsSSLOrchestratorServiceVirtualReportMeasuresServerSideBitsIn             AnalyticsSSLOrchestratorServiceVirtualReportMeasures = "server-side-bits-in"
+	AnalyticsSSLOrchestratorServiceVirtualReportMeasuresServerSideBitsOut            AnalyticsSSLOrchestratorServiceVirtualReportMeasures = "server-side-bits-out"
+	AnalyticsSSLOrchestratorServiceVirtualReportMeasuresServerSideConns              AnalyticsSSLOrchestratorServiceVirtualReportMeasures = "server-side-conns"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorServiceVirtualReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorServiceVirtualReportMeasuresAvgServerSideConcurrentConns, AnalyticsSSLOrchestratorServiceVirtualReportMeasuresMaxServerSideConcurrentConns, AnalyticsSSLOrchestratorServiceVirtualReportMeasuresServerSideBitsIn, AnalyticsSSLOrchestratorServiceVirtualReportMeasuresServerSideBitsOut, AnalyticsSSLOrchestratorServiceVirtualReportMeasuresServerSideConns:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSSLOrchestratorServiceVirtualReport is an object of the kind analytics/ssl-orchestrator-service-virtual/report.
 //
 // analytics/ssl-orchestrator-service-virtual/report.
 //
-// Kind analytics/ssl-orchestrator-service-virtual/report. Access: refer.
+// Kind analytics/ssl-orchestrator-service-virtual/report. Access: read.
 type AnalyticsSSLOrchestratorServiceVirtualReport struct{ node }
 
 // KindAnalyticsSSLOrchestratorServiceVirtualReport is the kind of [AnalyticsSSLOrchestratorServiceVirtualReport], for a load.
@@ -5253,11 +10498,73 @@ func (o AnalyticsSSLOrchestratorServiceVirtualReport) Ref() Ref[AnalyticsSSLOrch
 	return Ref[AnalyticsSSLOrchestratorServiceVirtualReport]{o.NativeKey()}
 }
 
+// EmailAddresses returns email-addresses. email-addresses.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
+
+// File returns file. file.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) File() (string, error) {
+	return text(o.node, "file")
+}
+
+// Format returns format. format.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) Format() (AnalyticsSSLOrchestratorServiceVirtualReportFormat, error) {
+	return word[AnalyticsSSLOrchestratorServiceVirtualReportFormat](o.node, "format")
+}
+
+// Limit returns limit. limit.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) Limit() (string, error) {
+	return text(o.node, "limit")
+}
+
+// Measures returns measures. measures.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) Measures() ([]AnalyticsSSLOrchestratorServiceVirtualReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsSSLOrchestratorServiceVirtualReportMeasures])
+}
+
+// Range returns range. range.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) Range() (string, error) {
+	return text(o.node, "range")
+}
+
+// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) SMTPConfigOverride() (string, error) {
+	return text(o.node, "smtp-config-override")
+}
+
+// ViewBy returns view-by. view-by.
+func (o AnalyticsSSLOrchestratorServiceVirtualReport) ViewBy() (string, error) {
+	return text(o.node, "view-by")
+}
+
+// AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency is a word of the method Frequency of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery6Hours  AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-6-hours"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery12Hours AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-12-hours"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery24Hours AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-24-hours"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEveryWeek    AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-week"
+	AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEveryMonth   AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery6Hours, AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery12Hours, AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEvery24Hours, AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEveryWeek, AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
+
 // AnalyticsSSLOrchestratorServiceVirtualScheduledReport is an object of the kind analytics/ssl-orchestrator-service-virtual/scheduled-report.
 //
 // analytics/ssl-orchestrator-service-virtual/scheduled-report.
 //
-// Kind analytics/ssl-orchestrator-service-virtual/scheduled-report. Access: refer.
+// Kind analytics/ssl-orchestrator-service-virtual/scheduled-report. Access: read.
 type AnalyticsSSLOrchestratorServiceVirtualScheduledReport struct{ node }
 
 // KindAnalyticsSSLOrchestratorServiceVirtualScheduledReport is the kind of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport], for a load.
@@ -5271,6 +10578,126 @@ func (AnalyticsSSLOrchestratorServiceVirtualScheduledReport) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) Ref() Ref[AnalyticsSSLOrchestratorServiceVirtualScheduledReport] {
 	return Ref[AnalyticsSSLOrchestratorServiceVirtualScheduledReport]{o.NativeKey()}
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// FirstTime returns first-time. first-time.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) FirstTime() (string, error) {
+	return text(o.node, "first-time")
+}
+
+// Frequency returns frequency. frequency.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) Frequency() (AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency, error) {
+	return word[AnalyticsSSLOrchestratorServiceVirtualScheduledReportFrequency](o.node, "frequency")
+}
+
+// IncludeTotal returns include-total. include-total.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
+}
+
+// PredefinedReportName returns predefined-report-name. predefined-report-name.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) PredefinedReportName() (string, error) {
+	return text(o.node, "predefined-report-name")
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSSLOrchestratorServiceVirtualScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSSLOrchestratorServiceVirtualScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// AnalyticsSSLOrchestratorReportFormat is a word of the method Format of [AnalyticsSSLOrchestratorReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorReportFormatCsvAggregated AnalyticsSSLOrchestratorReportFormat = "csv-aggregated"
+	AnalyticsSSLOrchestratorReportFormatCsvTimeSeries AnalyticsSSLOrchestratorReportFormat = "csv-time-series"
+	AnalyticsSSLOrchestratorReportFormatPdf           AnalyticsSSLOrchestratorReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorReportFormat) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorReportFormatCsvAggregated, AnalyticsSSLOrchestratorReportFormatCsvTimeSeries, AnalyticsSSLOrchestratorReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSSLOrchestratorReportMeasures is a word of the method Measures of [AnalyticsSSLOrchestratorReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorReportMeasuresClientBytesIn        AnalyticsSSLOrchestratorReportMeasures = "client-bytes-in"
+	AnalyticsSSLOrchestratorReportMeasuresClientBytesInPerSec  AnalyticsSSLOrchestratorReportMeasures = "client-bytes-in-per-sec"
+	AnalyticsSSLOrchestratorReportMeasuresClientBytesOut       AnalyticsSSLOrchestratorReportMeasures = "client-bytes-out"
+	AnalyticsSSLOrchestratorReportMeasuresClientBytesPerSec    AnalyticsSSLOrchestratorReportMeasures = "client-bytes-per-sec"
+	AnalyticsSSLOrchestratorReportMeasuresDuration             AnalyticsSSLOrchestratorReportMeasures = "duration"
+	AnalyticsSSLOrchestratorReportMeasuresHitsCount            AnalyticsSSLOrchestratorReportMeasures = "hits-count"
+	AnalyticsSSLOrchestratorReportMeasuresHitsCountPerSec      AnalyticsSSLOrchestratorReportMeasures = "hits-count-per-sec"
+	AnalyticsSSLOrchestratorReportMeasuresServerBytesIn        AnalyticsSSLOrchestratorReportMeasures = "server-bytes-in"
+	AnalyticsSSLOrchestratorReportMeasuresServerBytesInPerSec  AnalyticsSSLOrchestratorReportMeasures = "server-bytes-in-per-sec"
+	AnalyticsSSLOrchestratorReportMeasuresServerBytesOut       AnalyticsSSLOrchestratorReportMeasures = "server-bytes-out"
+	AnalyticsSSLOrchestratorReportMeasuresServerBytesOutPerSec AnalyticsSSLOrchestratorReportMeasures = "server-bytes-out-per-sec"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorReportMeasuresClientBytesIn, AnalyticsSSLOrchestratorReportMeasuresClientBytesInPerSec, AnalyticsSSLOrchestratorReportMeasuresClientBytesOut, AnalyticsSSLOrchestratorReportMeasuresClientBytesPerSec, AnalyticsSSLOrchestratorReportMeasuresDuration, AnalyticsSSLOrchestratorReportMeasuresHitsCount, AnalyticsSSLOrchestratorReportMeasuresHitsCountPerSec, AnalyticsSSLOrchestratorReportMeasuresServerBytesIn, AnalyticsSSLOrchestratorReportMeasuresServerBytesInPerSec, AnalyticsSSLOrchestratorReportMeasuresServerBytesOut, AnalyticsSSLOrchestratorReportMeasuresServerBytesOutPerSec:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSSLOrchestratorReportViewBy is a word of the method ViewBy of [AnalyticsSSLOrchestratorReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorReportViewByApplication         AnalyticsSSLOrchestratorReportViewBy = "application"
+	AnalyticsSSLOrchestratorReportViewByApplicationFamily   AnalyticsSSLOrchestratorReportViewBy = "application-family"
+	AnalyticsSSLOrchestratorReportViewByClientCipherVersion AnalyticsSSLOrchestratorReportViewBy = "client-cipher-version"
+	AnalyticsSSLOrchestratorReportViewByDecryptionStatus    AnalyticsSSLOrchestratorReportViewBy = "decryption-status"
+	AnalyticsSSLOrchestratorReportViewByDestCountry         AnalyticsSSLOrchestratorReportViewBy = "dest-country"
+	AnalyticsSSLOrchestratorReportViewByIPReputation        AnalyticsSSLOrchestratorReportViewBy = "ip-reputation"
+	AnalyticsSSLOrchestratorReportViewByPolicyAction        AnalyticsSSLOrchestratorReportViewBy = "policy-action"
+	AnalyticsSSLOrchestratorReportViewByServerCipherVersion AnalyticsSSLOrchestratorReportViewBy = "server-cipher-version"
+	AnalyticsSSLOrchestratorReportViewByServicePath         AnalyticsSSLOrchestratorReportViewBy = "service-path"
+	AnalyticsSSLOrchestratorReportViewBySiteIP              AnalyticsSSLOrchestratorReportViewBy = "site-ip"
+	AnalyticsSSLOrchestratorReportViewByTrafficType         AnalyticsSSLOrchestratorReportViewBy = "traffic-type"
+	AnalyticsSSLOrchestratorReportViewByURLCategory         AnalyticsSSLOrchestratorReportViewBy = "url-category"
+	AnalyticsSSLOrchestratorReportViewByVirtual             AnalyticsSSLOrchestratorReportViewBy = "virtual"
+	AnalyticsSSLOrchestratorReportViewByClientCipherName    AnalyticsSSLOrchestratorReportViewBy = "client-cipher-name"
+	AnalyticsSSLOrchestratorReportViewByServerCipherName    AnalyticsSSLOrchestratorReportViewBy = "server-cipher-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorReportViewByApplication, AnalyticsSSLOrchestratorReportViewByApplicationFamily, AnalyticsSSLOrchestratorReportViewByClientCipherVersion, AnalyticsSSLOrchestratorReportViewByDecryptionStatus, AnalyticsSSLOrchestratorReportViewByDestCountry, AnalyticsSSLOrchestratorReportViewByIPReputation, AnalyticsSSLOrchestratorReportViewByPolicyAction, AnalyticsSSLOrchestratorReportViewByServerCipherVersion, AnalyticsSSLOrchestratorReportViewByServicePath, AnalyticsSSLOrchestratorReportViewBySiteIP, AnalyticsSSLOrchestratorReportViewByTrafficType, AnalyticsSSLOrchestratorReportViewByURLCategory, AnalyticsSSLOrchestratorReportViewByVirtual, AnalyticsSSLOrchestratorReportViewByClientCipherName, AnalyticsSSLOrchestratorReportViewByServerCipherName:
+		return true
+	}
+	return false
 }
 
 // AnalyticsSSLOrchestratorReport is an object of the kind analytics/ssl-orchestrator/report.
@@ -5313,21 +10740,25 @@ func (o AnalyticsSSLOrchestratorReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsSSLOrchestratorReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSSLOrchestratorReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSSLOrchestratorReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsSSLOrchestratorReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsSSLOrchestratorReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsSSLOrchestratorReport) Format() (AnalyticsSSLOrchestratorReportFormat, error) {
+	return word[AnalyticsSSLOrchestratorReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsSSLOrchestratorReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsSSLOrchestratorReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsSSLOrchestratorReport) Measures() ([]AnalyticsSSLOrchestratorReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsSSLOrchestratorReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsSSLOrchestratorReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -5335,13 +10766,42 @@ func (o AnalyticsSSLOrchestratorReport) OrderBy() (string, error) { return text(
 // Range returns range. range.
 func (o AnalyticsSSLOrchestratorReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSSLOrchestratorReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSSLOrchestratorReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSSLOrchestratorReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSSLOrchestratorReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsSSLOrchestratorReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsSSLOrchestratorReport) ViewBy() (AnalyticsSSLOrchestratorReportViewBy, error) {
+	return word[AnalyticsSSLOrchestratorReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsSSLOrchestratorScheduledReportFrequency is a word of the method Frequency of [AnalyticsSSLOrchestratorScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSSLOrchestratorScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEvery6Hours  AnalyticsSSLOrchestratorScheduledReportFrequency = "every-6-hours"
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEvery12Hours AnalyticsSSLOrchestratorScheduledReportFrequency = "every-12-hours"
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEvery24Hours AnalyticsSSLOrchestratorScheduledReportFrequency = "every-24-hours"
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEveryWeek    AnalyticsSSLOrchestratorScheduledReportFrequency = "every-week"
+	AnalyticsSSLOrchestratorScheduledReportFrequencyEveryMonth   AnalyticsSSLOrchestratorScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSSLOrchestratorScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSSLOrchestratorScheduledReportFrequencyEvery6Hours, AnalyticsSSLOrchestratorScheduledReportFrequencyEvery12Hours, AnalyticsSSLOrchestratorScheduledReportFrequencyEvery24Hours, AnalyticsSSLOrchestratorScheduledReportFrequencyEveryWeek, AnalyticsSSLOrchestratorScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSSLOrchestratorScheduledReport is an object of the kind analytics/ssl-orchestrator/scheduled-report.
 //
@@ -5363,14 +10823,19 @@ func (o AnalyticsSSLOrchestratorScheduledReport) Ref() Ref[AnalyticsSSLOrchestra
 	return Ref[AnalyticsSSLOrchestratorScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSSLOrchestratorScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.AppService] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSSLOrchestratorScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSSLOrchestratorScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSSLOrchestratorScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -5379,13 +10844,13 @@ func (o AnalyticsSSLOrchestratorScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSSLOrchestratorScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsSSLOrchestratorScheduledReport) Frequency() (AnalyticsSSLOrchestratorScheduledReportFrequency, error) {
+	return word[AnalyticsSSLOrchestratorScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSSLOrchestratorScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSSLOrchestratorScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5418,19 +10883,108 @@ func (o AnalyticsSSLOrchestratorScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSSLOrchestratorScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.TmPartition] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSSLOrchestratorScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSSLOrchestratorScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSSLOrchestratorScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSSLOrchestratorScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSSLOrchestratorScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSSLOrchestratorScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSSLOrchestratorScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSSLOrchestratorScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsSwgBlockedReportFormat is a word of the method Format of [AnalyticsSwgBlockedReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgBlockedReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgBlockedReportFormatCsvAggregated AnalyticsSwgBlockedReportFormat = "csv-aggregated"
+	AnalyticsSwgBlockedReportFormatCsvTimeSeries AnalyticsSwgBlockedReportFormat = "csv-time-series"
+	AnalyticsSwgBlockedReportFormatPdf           AnalyticsSwgBlockedReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgBlockedReportFormat) Known() bool {
+	switch word {
+	case AnalyticsSwgBlockedReportFormatCsvAggregated, AnalyticsSwgBlockedReportFormatCsvTimeSeries, AnalyticsSwgBlockedReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSwgBlockedReportMeasures is a word of the method Measures of [AnalyticsSwgBlockedReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgBlockedReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgBlockedReportMeasuresBlockedCount AnalyticsSwgBlockedReportMeasures = "blocked-count"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgBlockedReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsSwgBlockedReportMeasuresBlockedCount:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSwgBlockedReportViewBy is a word of the method ViewBy of [AnalyticsSwgBlockedReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgBlockedReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgBlockedReportViewBySSLBypass        AnalyticsSwgBlockedReportViewBy = "ssl_bypass"
+	AnalyticsSwgBlockedReportViewByClientIP         AnalyticsSwgBlockedReportViewBy = "client_ip"
+	AnalyticsSwgBlockedReportViewByURL              AnalyticsSwgBlockedReportViewBy = "url"
+	AnalyticsSwgBlockedReportViewByCategory         AnalyticsSwgBlockedReportViewBy = "category"
+	AnalyticsSwgBlockedReportViewByURLFilter        AnalyticsSwgBlockedReportViewBy = "url_filter"
+	AnalyticsSwgBlockedReportViewByFilterPolicy     AnalyticsSwgBlockedReportViewBy = "filter_policy"
+	AnalyticsSwgBlockedReportViewBySecurityCategory AnalyticsSwgBlockedReportViewBy = "security-category"
+	AnalyticsSwgBlockedReportViewByUsername         AnalyticsSwgBlockedReportViewBy = "username"
+	AnalyticsSwgBlockedReportViewByHostName         AnalyticsSwgBlockedReportViewBy = "host-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgBlockedReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsSwgBlockedReportViewBySSLBypass, AnalyticsSwgBlockedReportViewByClientIP, AnalyticsSwgBlockedReportViewByURL, AnalyticsSwgBlockedReportViewByCategory, AnalyticsSwgBlockedReportViewByURLFilter, AnalyticsSwgBlockedReportViewByFilterPolicy, AnalyticsSwgBlockedReportViewBySecurityCategory, AnalyticsSwgBlockedReportViewByUsername, AnalyticsSwgBlockedReportViewByHostName:
+		return true
+	}
+	return false
 }
 
 // AnalyticsSwgBlockedReport is an object of the kind analytics/swg-blocked/report.
@@ -5469,21 +11023,25 @@ func (o AnalyticsSwgBlockedReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsSwgBlockedReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSwgBlockedReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSwgBlockedReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsSwgBlockedReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsSwgBlockedReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsSwgBlockedReport) Format() (AnalyticsSwgBlockedReportFormat, error) {
+	return word[AnalyticsSwgBlockedReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsSwgBlockedReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsSwgBlockedReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsSwgBlockedReport) Measures() ([]AnalyticsSwgBlockedReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsSwgBlockedReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsSwgBlockedReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -5491,13 +11049,42 @@ func (o AnalyticsSwgBlockedReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsSwgBlockedReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSwgBlockedReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSwgBlockedReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSwgBlockedReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSwgBlockedReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsSwgBlockedReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsSwgBlockedReport) ViewBy() (AnalyticsSwgBlockedReportViewBy, error) {
+	return word[AnalyticsSwgBlockedReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsSwgBlockedScheduledReportFrequency is a word of the method Frequency of [AnalyticsSwgBlockedScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgBlockedScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgBlockedScheduledReportFrequencyEvery6Hours  AnalyticsSwgBlockedScheduledReportFrequency = "every-6-hours"
+	AnalyticsSwgBlockedScheduledReportFrequencyEvery12Hours AnalyticsSwgBlockedScheduledReportFrequency = "every-12-hours"
+	AnalyticsSwgBlockedScheduledReportFrequencyEvery24Hours AnalyticsSwgBlockedScheduledReportFrequency = "every-24-hours"
+	AnalyticsSwgBlockedScheduledReportFrequencyEveryWeek    AnalyticsSwgBlockedScheduledReportFrequency = "every-week"
+	AnalyticsSwgBlockedScheduledReportFrequencyEveryMonth   AnalyticsSwgBlockedScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgBlockedScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSwgBlockedScheduledReportFrequencyEvery6Hours, AnalyticsSwgBlockedScheduledReportFrequencyEvery12Hours, AnalyticsSwgBlockedScheduledReportFrequencyEvery24Hours, AnalyticsSwgBlockedScheduledReportFrequencyEveryWeek, AnalyticsSwgBlockedScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSwgBlockedScheduledReport is an object of the kind analytics/swg-blocked/scheduled-report.
 //
@@ -5519,14 +11106,19 @@ func (o AnalyticsSwgBlockedScheduledReport) Ref() Ref[AnalyticsSwgBlockedSchedul
 	return Ref[AnalyticsSwgBlockedScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSwgBlockedScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsSwgBlockedScheduledReport.AppService] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSwgBlockedScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSwgBlockedScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSwgBlockedScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -5535,13 +11127,13 @@ func (o AnalyticsSwgBlockedScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSwgBlockedScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsSwgBlockedScheduledReport) Frequency() (AnalyticsSwgBlockedScheduledReportFrequency, error) {
+	return word[AnalyticsSwgBlockedScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSwgBlockedScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSwgBlockedScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5574,19 +11166,108 @@ func (o AnalyticsSwgBlockedScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSwgBlockedScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSwgBlockedScheduledReport.TmPartition] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSwgBlockedScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSwgBlockedScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSwgBlockedScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsSwgBlockedScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSwgBlockedScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSwgBlockedScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSwgBlockedScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSwgBlockedScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSwgBlockedScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSwgBlockedScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsSwgReportFormat is a word of the method Format of [AnalyticsSwgReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgReportFormatCsvAggregated AnalyticsSwgReportFormat = "csv-aggregated"
+	AnalyticsSwgReportFormatCsvTimeSeries AnalyticsSwgReportFormat = "csv-time-series"
+	AnalyticsSwgReportFormatPdf           AnalyticsSwgReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgReportFormat) Known() bool {
+	switch word {
+	case AnalyticsSwgReportFormatCsvAggregated, AnalyticsSwgReportFormatCsvTimeSeries, AnalyticsSwgReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSwgReportMeasures is a word of the method Measures of [AnalyticsSwgReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgReportMeasuresRequestCount AnalyticsSwgReportMeasures = "request-count"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsSwgReportMeasuresRequestCount:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSwgReportViewBy is a word of the method ViewBy of [AnalyticsSwgReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgReportViewByAction       AnalyticsSwgReportViewBy = "action"
+	AnalyticsSwgReportViewBySSLBypass    AnalyticsSwgReportViewBy = "ssl_bypass"
+	AnalyticsSwgReportViewByClientIP     AnalyticsSwgReportViewBy = "client_ip"
+	AnalyticsSwgReportViewByURL          AnalyticsSwgReportViewBy = "url"
+	AnalyticsSwgReportViewByCategory     AnalyticsSwgReportViewBy = "category"
+	AnalyticsSwgReportViewByURLFilter    AnalyticsSwgReportViewBy = "url_filter"
+	AnalyticsSwgReportViewByFilterPolicy AnalyticsSwgReportViewBy = "filter_policy"
+	AnalyticsSwgReportViewByUsername     AnalyticsSwgReportViewBy = "username"
+	AnalyticsSwgReportViewByHostName     AnalyticsSwgReportViewBy = "host-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsSwgReportViewByAction, AnalyticsSwgReportViewBySSLBypass, AnalyticsSwgReportViewByClientIP, AnalyticsSwgReportViewByURL, AnalyticsSwgReportViewByCategory, AnalyticsSwgReportViewByURLFilter, AnalyticsSwgReportViewByFilterPolicy, AnalyticsSwgReportViewByUsername, AnalyticsSwgReportViewByHostName:
+		return true
+	}
+	return false
 }
 
 // AnalyticsSwgReport is an object of the kind analytics/swg/report.
@@ -5625,19 +11306,25 @@ func (o AnalyticsSwgReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsSwgReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSwgReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsSwgReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsSwgReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsSwgReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsSwgReport) Format() (AnalyticsSwgReportFormat, error) {
+	return word[AnalyticsSwgReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsSwgReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsSwgReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsSwgReport) Measures() ([]AnalyticsSwgReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsSwgReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsSwgReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -5645,13 +11332,42 @@ func (o AnalyticsSwgReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsSwgReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSwgReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSwgReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSwgReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSwgReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsSwgReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsSwgReport) ViewBy() (AnalyticsSwgReportViewBy, error) {
+	return word[AnalyticsSwgReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsSwgScheduledReportFrequency is a word of the method Frequency of [AnalyticsSwgScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsSwgScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSwgScheduledReportFrequencyEvery6Hours  AnalyticsSwgScheduledReportFrequency = "every-6-hours"
+	AnalyticsSwgScheduledReportFrequencyEvery12Hours AnalyticsSwgScheduledReportFrequency = "every-12-hours"
+	AnalyticsSwgScheduledReportFrequencyEvery24Hours AnalyticsSwgScheduledReportFrequency = "every-24-hours"
+	AnalyticsSwgScheduledReportFrequencyEveryWeek    AnalyticsSwgScheduledReportFrequency = "every-week"
+	AnalyticsSwgScheduledReportFrequencyEveryMonth   AnalyticsSwgScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSwgScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsSwgScheduledReportFrequencyEvery6Hours, AnalyticsSwgScheduledReportFrequencyEvery12Hours, AnalyticsSwgScheduledReportFrequencyEvery24Hours, AnalyticsSwgScheduledReportFrequencyEveryWeek, AnalyticsSwgScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSwgScheduledReport is an object of the kind analytics/swg/scheduled-report.
 //
@@ -5671,23 +11387,32 @@ func (o AnalyticsSwgScheduledReport) Ref() Ref[AnalyticsSwgScheduledReport] {
 	return Ref[AnalyticsSwgScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsSwgScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsSwgScheduledReport.AppService] with its state.
+func (o AnalyticsSwgScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsSwgScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSwgScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSwgScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsSwgScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsSwgScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsSwgScheduledReport) Frequency() (AnalyticsSwgScheduledReportFrequency, error) {
+	return word[AnalyticsSwgScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsSwgScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsSwgScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5716,18 +11441,94 @@ func (o AnalyticsSwgScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsSwgScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsSwgScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsSwgScheduledReport.TmPartition] with its state.
+func (o AnalyticsSwgScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsSwgScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsSwgScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsSwgScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsSwgScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsSwgScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsSwgScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsSwgScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsSwgScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsSwgScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsSwgScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsSwgScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsSwgScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsSystemMonitorReportFormat is a word of the method Format of [AnalyticsSystemMonitorReport]. A device of a later version
+// can give another word.
+type AnalyticsSystemMonitorReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSystemMonitorReportFormatCsvAggregated AnalyticsSystemMonitorReportFormat = "csv-aggregated"
+	AnalyticsSystemMonitorReportFormatCsvTimeSeries AnalyticsSystemMonitorReportFormat = "csv-time-series"
+	AnalyticsSystemMonitorReportFormatPdf           AnalyticsSystemMonitorReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSystemMonitorReportFormat) Known() bool {
+	switch word {
+	case AnalyticsSystemMonitorReportFormatCsvAggregated, AnalyticsSystemMonitorReportFormatCsvTimeSeries, AnalyticsSystemMonitorReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsSystemMonitorReportMeasures is a word of the method Measures of [AnalyticsSystemMonitorReport]. A device of a later version
+// can give another word.
+type AnalyticsSystemMonitorReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsSystemMonitorReportMeasuresAvgConcurrentConnections    AnalyticsSystemMonitorReportMeasures = "avg-concurrent-connections"
+	AnalyticsSystemMonitorReportMeasuresAvgCPU                      AnalyticsSystemMonitorReportMeasures = "avg-cpu"
+	AnalyticsSystemMonitorReportMeasuresAvgMemory                   AnalyticsSystemMonitorReportMeasures = "avg-memory"
+	AnalyticsSystemMonitorReportMeasuresAvgThroughput               AnalyticsSystemMonitorReportMeasures = "avg-throughput"
+	AnalyticsSystemMonitorReportMeasuresConcurrentConnectionsHealth AnalyticsSystemMonitorReportMeasures = "concurrent-connections-health"
+	AnalyticsSystemMonitorReportMeasuresCPUHealth                   AnalyticsSystemMonitorReportMeasures = "cpu-health"
+	AnalyticsSystemMonitorReportMeasuresMaxConcurrentConnections    AnalyticsSystemMonitorReportMeasures = "max-concurrent-connections"
+	AnalyticsSystemMonitorReportMeasuresMaxCPU                      AnalyticsSystemMonitorReportMeasures = "max-cpu"
+	AnalyticsSystemMonitorReportMeasuresMaxMemory                   AnalyticsSystemMonitorReportMeasures = "max-memory"
+	AnalyticsSystemMonitorReportMeasuresMaxThroughput               AnalyticsSystemMonitorReportMeasures = "max-throughput"
+	AnalyticsSystemMonitorReportMeasuresMemoryHealth                AnalyticsSystemMonitorReportMeasures = "memory-health"
+	AnalyticsSystemMonitorReportMeasuresThroughputHealth            AnalyticsSystemMonitorReportMeasures = "throughput-health"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsSystemMonitorReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsSystemMonitorReportMeasuresAvgConcurrentConnections, AnalyticsSystemMonitorReportMeasuresAvgCPU, AnalyticsSystemMonitorReportMeasuresAvgMemory, AnalyticsSystemMonitorReportMeasuresAvgThroughput, AnalyticsSystemMonitorReportMeasuresConcurrentConnectionsHealth, AnalyticsSystemMonitorReportMeasuresCPUHealth, AnalyticsSystemMonitorReportMeasuresMaxConcurrentConnections, AnalyticsSystemMonitorReportMeasuresMaxCPU, AnalyticsSystemMonitorReportMeasuresMaxMemory, AnalyticsSystemMonitorReportMeasuresMaxThroughput, AnalyticsSystemMonitorReportMeasuresMemoryHealth, AnalyticsSystemMonitorReportMeasuresThroughputHealth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsSystemMonitorReport is an object of the kind analytics/system-monitor/report.
 //
@@ -5769,21 +11570,25 @@ func (o AnalyticsSystemMonitorReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsSystemMonitorReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsSystemMonitorReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsSystemMonitorReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsSystemMonitorReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsSystemMonitorReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsSystemMonitorReport) Format() (AnalyticsSystemMonitorReportFormat, error) {
+	return word[AnalyticsSystemMonitorReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsSystemMonitorReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsSystemMonitorReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsSystemMonitorReport) Measures() ([]AnalyticsSystemMonitorReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsSystemMonitorReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsSystemMonitorReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -5791,13 +11596,111 @@ func (o AnalyticsSystemMonitorReport) OrderBy() (string, error) { return text(o.
 // Range returns range. range.
 func (o AnalyticsSystemMonitorReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsSystemMonitorReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsSystemMonitorReport.SMTPConfigOverride] with its state.
+func (o AnalyticsSystemMonitorReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsSystemMonitorReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsSystemMonitorReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsTCPAnalyticsReportFormat is a word of the method Format of [AnalyticsTCPAnalyticsReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPAnalyticsReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPAnalyticsReportFormatCsvAggregated AnalyticsTCPAnalyticsReportFormat = "csv-aggregated"
+	AnalyticsTCPAnalyticsReportFormatCsvTimeSeries AnalyticsTCPAnalyticsReportFormat = "csv-time-series"
+	AnalyticsTCPAnalyticsReportFormatPdf           AnalyticsTCPAnalyticsReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPAnalyticsReportFormat) Known() bool {
+	switch word {
+	case AnalyticsTCPAnalyticsReportFormatCsvAggregated, AnalyticsTCPAnalyticsReportFormatCsvTimeSeries, AnalyticsTCPAnalyticsReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsTCPAnalyticsReportMeasures is a word of the method Measures of [AnalyticsTCPAnalyticsReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPAnalyticsReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPAnalyticsReportMeasuresAvgConnectionGoodputReceived AnalyticsTCPAnalyticsReportMeasures = "avg-connection-goodput-received"
+	AnalyticsTCPAnalyticsReportMeasuresAvgConnectionGoodputSent     AnalyticsTCPAnalyticsReportMeasures = "avg-connection-goodput-sent"
+	AnalyticsTCPAnalyticsReportMeasuresConnectionsClosed            AnalyticsTCPAnalyticsReportMeasures = "connections-closed"
+	AnalyticsTCPAnalyticsReportMeasuresConnectionsLengthMean        AnalyticsTCPAnalyticsReportMeasures = "connections-length-mean"
+	AnalyticsTCPAnalyticsReportMeasuresConnectionsOpened            AnalyticsTCPAnalyticsReportMeasures = "connections-opened"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystate3whs               AnalyticsTCPAnalyticsReportMeasures = "delaystate-3whs"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystateApp                AnalyticsTCPAnalyticsReportMeasures = "delaystate-app"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystateClosing            AnalyticsTCPAnalyticsReportMeasures = "delaystate-closing"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystateCwnd               AnalyticsTCPAnalyticsReportMeasures = "delaystate-cwnd"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystateNagle              AnalyticsTCPAnalyticsReportMeasures = "delaystate-nagle"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystateRatepace           AnalyticsTCPAnalyticsReportMeasures = "delaystate-ratepace"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystateRetx               AnalyticsTCPAnalyticsReportMeasures = "delaystate-retx"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystateRwnd               AnalyticsTCPAnalyticsReportMeasures = "delaystate-rwnd"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystateSndbuf             AnalyticsTCPAnalyticsReportMeasures = "delaystate-sndbuf"
+	AnalyticsTCPAnalyticsReportMeasuresDelaystateWaitforack         AnalyticsTCPAnalyticsReportMeasures = "delaystate-waitforack"
+	AnalyticsTCPAnalyticsReportMeasuresGoodputReceived              AnalyticsTCPAnalyticsReportMeasures = "goodput-received"
+	AnalyticsTCPAnalyticsReportMeasuresGoodputSent                  AnalyticsTCPAnalyticsReportMeasures = "goodput-sent"
+	AnalyticsTCPAnalyticsReportMeasuresMaxConnectionGoodputReceived AnalyticsTCPAnalyticsReportMeasures = "max-connection-goodput-received"
+	AnalyticsTCPAnalyticsReportMeasuresMaxConnectionGoodputSent     AnalyticsTCPAnalyticsReportMeasures = "max-connection-goodput-sent"
+	AnalyticsTCPAnalyticsReportMeasuresMinConnectionGoodputReceived AnalyticsTCPAnalyticsReportMeasures = "min-connection-goodput-received"
+	AnalyticsTCPAnalyticsReportMeasuresMinConnectionGoodputSent     AnalyticsTCPAnalyticsReportMeasures = "min-connection-goodput-sent"
+	AnalyticsTCPAnalyticsReportMeasuresPacketLossRate               AnalyticsTCPAnalyticsReportMeasures = "packet-loss-rate"
+	AnalyticsTCPAnalyticsReportMeasuresPacketsLost                  AnalyticsTCPAnalyticsReportMeasures = "packets-lost"
+	AnalyticsTCPAnalyticsReportMeasuresPacketsReceived              AnalyticsTCPAnalyticsReportMeasures = "packets-received"
+	AnalyticsTCPAnalyticsReportMeasuresPacketsSent                  AnalyticsTCPAnalyticsReportMeasures = "packets-sent"
+	AnalyticsTCPAnalyticsReportMeasuresRTTAvg                       AnalyticsTCPAnalyticsReportMeasures = "rtt-avg"
+	AnalyticsTCPAnalyticsReportMeasuresRTTMax                       AnalyticsTCPAnalyticsReportMeasures = "rtt-max"
+	AnalyticsTCPAnalyticsReportMeasuresRTTMin                       AnalyticsTCPAnalyticsReportMeasures = "rtt-min"
+	AnalyticsTCPAnalyticsReportMeasuresRttvarMean                   AnalyticsTCPAnalyticsReportMeasures = "rttvar-mean"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPAnalyticsReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsTCPAnalyticsReportMeasuresAvgConnectionGoodputReceived, AnalyticsTCPAnalyticsReportMeasuresAvgConnectionGoodputSent, AnalyticsTCPAnalyticsReportMeasuresConnectionsClosed, AnalyticsTCPAnalyticsReportMeasuresConnectionsLengthMean, AnalyticsTCPAnalyticsReportMeasuresConnectionsOpened, AnalyticsTCPAnalyticsReportMeasuresDelaystate3whs, AnalyticsTCPAnalyticsReportMeasuresDelaystateApp, AnalyticsTCPAnalyticsReportMeasuresDelaystateClosing, AnalyticsTCPAnalyticsReportMeasuresDelaystateCwnd, AnalyticsTCPAnalyticsReportMeasuresDelaystateNagle, AnalyticsTCPAnalyticsReportMeasuresDelaystateRatepace, AnalyticsTCPAnalyticsReportMeasuresDelaystateRetx, AnalyticsTCPAnalyticsReportMeasuresDelaystateRwnd, AnalyticsTCPAnalyticsReportMeasuresDelaystateSndbuf, AnalyticsTCPAnalyticsReportMeasuresDelaystateWaitforack, AnalyticsTCPAnalyticsReportMeasuresGoodputReceived, AnalyticsTCPAnalyticsReportMeasuresGoodputSent, AnalyticsTCPAnalyticsReportMeasuresMaxConnectionGoodputReceived, AnalyticsTCPAnalyticsReportMeasuresMaxConnectionGoodputSent, AnalyticsTCPAnalyticsReportMeasuresMinConnectionGoodputReceived, AnalyticsTCPAnalyticsReportMeasuresMinConnectionGoodputSent, AnalyticsTCPAnalyticsReportMeasuresPacketLossRate, AnalyticsTCPAnalyticsReportMeasuresPacketsLost, AnalyticsTCPAnalyticsReportMeasuresPacketsReceived, AnalyticsTCPAnalyticsReportMeasuresPacketsSent, AnalyticsTCPAnalyticsReportMeasuresRTTAvg, AnalyticsTCPAnalyticsReportMeasuresRTTMax, AnalyticsTCPAnalyticsReportMeasuresRTTMin, AnalyticsTCPAnalyticsReportMeasuresRttvarMean:
+		return true
+	}
+	return false
+}
+
+// AnalyticsTCPAnalyticsReportViewBy is a word of the method ViewBy of [AnalyticsTCPAnalyticsReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPAnalyticsReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPAnalyticsReportViewByApplication   AnalyticsTCPAnalyticsReportViewBy = "application"
+	AnalyticsTCPAnalyticsReportViewByCityPostcode  AnalyticsTCPAnalyticsReportViewBy = "city-postcode"
+	AnalyticsTCPAnalyticsReportViewByContinentCode AnalyticsTCPAnalyticsReportViewBy = "continent-code"
+	AnalyticsTCPAnalyticsReportViewByCountryRegion AnalyticsTCPAnalyticsReportViewBy = "country-region"
+	AnalyticsTCPAnalyticsReportViewByNexthop       AnalyticsTCPAnalyticsReportViewBy = "nexthop"
+	AnalyticsTCPAnalyticsReportViewByRemoteAddress AnalyticsTCPAnalyticsReportViewBy = "remote-address"
+	AnalyticsTCPAnalyticsReportViewByRequestSide   AnalyticsTCPAnalyticsReportViewBy = "request-side"
+	AnalyticsTCPAnalyticsReportViewBySubnet        AnalyticsTCPAnalyticsReportViewBy = "subnet"
+	AnalyticsTCPAnalyticsReportViewByUserKey       AnalyticsTCPAnalyticsReportViewBy = "user-key"
+	AnalyticsTCPAnalyticsReportViewByVirtual       AnalyticsTCPAnalyticsReportViewBy = "virtual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPAnalyticsReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsTCPAnalyticsReportViewByApplication, AnalyticsTCPAnalyticsReportViewByCityPostcode, AnalyticsTCPAnalyticsReportViewByContinentCode, AnalyticsTCPAnalyticsReportViewByCountryRegion, AnalyticsTCPAnalyticsReportViewByNexthop, AnalyticsTCPAnalyticsReportViewByRemoteAddress, AnalyticsTCPAnalyticsReportViewByRequestSide, AnalyticsTCPAnalyticsReportViewBySubnet, AnalyticsTCPAnalyticsReportViewByUserKey, AnalyticsTCPAnalyticsReportViewByVirtual:
+		return true
+	}
+	return false
+}
 
 // AnalyticsTCPAnalyticsReport is an object of the kind analytics/tcp-analytics/report.
 //
@@ -5837,21 +11740,25 @@ func (o AnalyticsTCPAnalyticsReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsTCPAnalyticsReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTCPAnalyticsReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTCPAnalyticsReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsTCPAnalyticsReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsTCPAnalyticsReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsTCPAnalyticsReport) Format() (AnalyticsTCPAnalyticsReportFormat, error) {
+	return word[AnalyticsTCPAnalyticsReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsTCPAnalyticsReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsTCPAnalyticsReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsTCPAnalyticsReport) Measures() ([]AnalyticsTCPAnalyticsReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsTCPAnalyticsReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsTCPAnalyticsReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -5859,13 +11766,42 @@ func (o AnalyticsTCPAnalyticsReport) OrderBy() (string, error) { return text(o.n
 // Range returns range. range.
 func (o AnalyticsTCPAnalyticsReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTCPAnalyticsReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTCPAnalyticsReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTCPAnalyticsReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTCPAnalyticsReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsTCPAnalyticsReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsTCPAnalyticsReport) ViewBy() (AnalyticsTCPAnalyticsReportViewBy, error) {
+	return word[AnalyticsTCPAnalyticsReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsTCPAnalyticsScheduledReportFrequency is a word of the method Frequency of [AnalyticsTCPAnalyticsScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPAnalyticsScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEvery6Hours  AnalyticsTCPAnalyticsScheduledReportFrequency = "every-6-hours"
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEvery12Hours AnalyticsTCPAnalyticsScheduledReportFrequency = "every-12-hours"
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEvery24Hours AnalyticsTCPAnalyticsScheduledReportFrequency = "every-24-hours"
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEveryWeek    AnalyticsTCPAnalyticsScheduledReportFrequency = "every-week"
+	AnalyticsTCPAnalyticsScheduledReportFrequencyEveryMonth   AnalyticsTCPAnalyticsScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPAnalyticsScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsTCPAnalyticsScheduledReportFrequencyEvery6Hours, AnalyticsTCPAnalyticsScheduledReportFrequencyEvery12Hours, AnalyticsTCPAnalyticsScheduledReportFrequencyEvery24Hours, AnalyticsTCPAnalyticsScheduledReportFrequencyEveryWeek, AnalyticsTCPAnalyticsScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsTCPAnalyticsScheduledReport is an object of the kind analytics/tcp-analytics/scheduled-report.
 //
@@ -5887,14 +11823,19 @@ func (o AnalyticsTCPAnalyticsScheduledReport) Ref() Ref[AnalyticsTCPAnalyticsSch
 	return Ref[AnalyticsTCPAnalyticsScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsTCPAnalyticsScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.AppService] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsTCPAnalyticsScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTCPAnalyticsScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTCPAnalyticsScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -5903,13 +11844,13 @@ func (o AnalyticsTCPAnalyticsScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsTCPAnalyticsScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsTCPAnalyticsScheduledReport) Frequency() (AnalyticsTCPAnalyticsScheduledReportFrequency, error) {
+	return word[AnalyticsTCPAnalyticsScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsTCPAnalyticsScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsTCPAnalyticsScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -5942,19 +11883,117 @@ func (o AnalyticsTCPAnalyticsScheduledReport) NextTime() (string, error) {
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsTCPAnalyticsScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.TmPartition] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsTCPAnalyticsScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsTCPAnalyticsScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsTCPAnalyticsScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsTCPAnalyticsScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsTCPAnalyticsScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsTCPAnalyticsScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsTCPAnalyticsScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsTCPAnalyticsScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsTCPReportFormat is a word of the method Format of [AnalyticsTCPReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPReportFormatCsvAggregated AnalyticsTCPReportFormat = "csv-aggregated"
+	AnalyticsTCPReportFormatCsvTimeSeries AnalyticsTCPReportFormat = "csv-time-series"
+	AnalyticsTCPReportFormatPdf           AnalyticsTCPReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPReportFormat) Known() bool {
+	switch word {
+	case AnalyticsTCPReportFormatCsvAggregated, AnalyticsTCPReportFormatCsvTimeSeries, AnalyticsTCPReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsTCPReportMeasures is a word of the method Measures of [AnalyticsTCPReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPReportMeasuresAvgActiveConns            AnalyticsTCPReportMeasures = "avg-active-conns"
+	AnalyticsTCPReportMeasuresMaxActiveConns            AnalyticsTCPReportMeasures = "max-active-conns"
+	AnalyticsTCPReportMeasuresTotalAccepts              AnalyticsTCPReportMeasures = "total-accepts"
+	AnalyticsTCPReportMeasuresTotalAcceptFails          AnalyticsTCPReportMeasures = "total-accept_fails"
+	AnalyticsTCPReportMeasuresTotalNewConns             AnalyticsTCPReportMeasures = "total-new-conns"
+	AnalyticsTCPReportMeasuresTotalFailedConns          AnalyticsTCPReportMeasures = "total-failed-conns"
+	AnalyticsTCPReportMeasuresTotalExpiredConns         AnalyticsTCPReportMeasures = "total-expired-conns"
+	AnalyticsTCPReportMeasuresTotalAbandonedConnections AnalyticsTCPReportMeasures = "total-abandoned-connections"
+	AnalyticsTCPReportMeasuresTotalRSTPackets           AnalyticsTCPReportMeasures = "total-rst-packets"
+	AnalyticsTCPReportMeasuresTotalMalformedSegments    AnalyticsTCPReportMeasures = "total-malformed-segments"
+	AnalyticsTCPReportMeasuresTotalOoSegs               AnalyticsTCPReportMeasures = "total-oo-segs"
+	AnalyticsTCPReportMeasuresTotalRxCookie             AnalyticsTCPReportMeasures = "total-rx-cookie"
+	AnalyticsTCPReportMeasuresTotalRxbadcookies         AnalyticsTCPReportMeasures = "total-rxbadcookies"
+	AnalyticsTCPReportMeasuresTotalHwCookies            AnalyticsTCPReportMeasures = "total-hw-cookies"
+	AnalyticsTCPReportMeasuresTotalSyncacheover         AnalyticsTCPReportMeasures = "total-syncacheover"
+	AnalyticsTCPReportMeasuresTotalTxrexmits            AnalyticsTCPReportMeasures = "total-txrexmits"
+	AnalyticsTCPReportMeasuresTotalSndpack              AnalyticsTCPReportMeasures = "total-sndpack"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsTCPReportMeasuresAvgActiveConns, AnalyticsTCPReportMeasuresMaxActiveConns, AnalyticsTCPReportMeasuresTotalAccepts, AnalyticsTCPReportMeasuresTotalAcceptFails, AnalyticsTCPReportMeasuresTotalNewConns, AnalyticsTCPReportMeasuresTotalFailedConns, AnalyticsTCPReportMeasuresTotalExpiredConns, AnalyticsTCPReportMeasuresTotalAbandonedConnections, AnalyticsTCPReportMeasuresTotalRSTPackets, AnalyticsTCPReportMeasuresTotalMalformedSegments, AnalyticsTCPReportMeasuresTotalOoSegs, AnalyticsTCPReportMeasuresTotalRxCookie, AnalyticsTCPReportMeasuresTotalRxbadcookies, AnalyticsTCPReportMeasuresTotalHwCookies, AnalyticsTCPReportMeasuresTotalSyncacheover, AnalyticsTCPReportMeasuresTotalTxrexmits, AnalyticsTCPReportMeasuresTotalSndpack:
+		return true
+	}
+	return false
+}
+
+// AnalyticsTCPReportViewBy is a word of the method ViewBy of [AnalyticsTCPReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPReportViewByVirtual AnalyticsTCPReportViewBy = "virtual"
+	AnalyticsTCPReportViewByTCP     AnalyticsTCPReportViewBy = "tcp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsTCPReportViewByVirtual, AnalyticsTCPReportViewByTCP:
+		return true
+	}
+	return false
 }
 
 // AnalyticsTCPReport is an object of the kind analytics/tcp/report.
@@ -5993,19 +12032,25 @@ func (o AnalyticsTCPReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsTCPReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTCPReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsTCPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsTCPReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsTCPReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsTCPReport) Format() (AnalyticsTCPReportFormat, error) {
+	return word[AnalyticsTCPReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsTCPReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsTCPReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsTCPReport) Measures() ([]AnalyticsTCPReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsTCPReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsTCPReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -6013,13 +12058,42 @@ func (o AnalyticsTCPReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsTCPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTCPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTCPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTCPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTCPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsTCPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsTCPReport) ViewBy() (AnalyticsTCPReportViewBy, error) {
+	return word[AnalyticsTCPReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsTCPScheduledReportFrequency is a word of the method Frequency of [AnalyticsTCPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsTCPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTCPScheduledReportFrequencyEvery6Hours  AnalyticsTCPScheduledReportFrequency = "every-6-hours"
+	AnalyticsTCPScheduledReportFrequencyEvery12Hours AnalyticsTCPScheduledReportFrequency = "every-12-hours"
+	AnalyticsTCPScheduledReportFrequencyEvery24Hours AnalyticsTCPScheduledReportFrequency = "every-24-hours"
+	AnalyticsTCPScheduledReportFrequencyEveryWeek    AnalyticsTCPScheduledReportFrequency = "every-week"
+	AnalyticsTCPScheduledReportFrequencyEveryMonth   AnalyticsTCPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTCPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsTCPScheduledReportFrequencyEvery6Hours, AnalyticsTCPScheduledReportFrequencyEvery12Hours, AnalyticsTCPScheduledReportFrequencyEvery24Hours, AnalyticsTCPScheduledReportFrequencyEveryWeek, AnalyticsTCPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsTCPScheduledReport is an object of the kind analytics/tcp/scheduled-report.
 //
@@ -6039,23 +12113,32 @@ func (o AnalyticsTCPScheduledReport) Ref() Ref[AnalyticsTCPScheduledReport] {
 	return Ref[AnalyticsTCPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsTCPScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsTCPScheduledReport.AppService] with its state.
+func (o AnalyticsTCPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsTCPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTCPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTCPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsTCPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsTCPScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsTCPScheduledReport) Frequency() (AnalyticsTCPScheduledReportFrequency, error) {
+	return word[AnalyticsTCPScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsTCPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsTCPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6084,18 +12167,102 @@ func (o AnalyticsTCPScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsTCPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsTCPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsTCPScheduledReport.TmPartition] with its state.
+func (o AnalyticsTCPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsTCPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsTCPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsTCPScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsTCPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsTCPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsTCPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsTCPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsTCPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsTCPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsTCPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsTCPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsTCPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsTMMDNSZoneReportFormat is a word of the method Format of [AnalyticsTMMDNSZoneReport]. A device of a later version
+// can give another word.
+type AnalyticsTMMDNSZoneReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTMMDNSZoneReportFormatCsvAggregated AnalyticsTMMDNSZoneReportFormat = "csv-aggregated"
+	AnalyticsTMMDNSZoneReportFormatCsvTimeSeries AnalyticsTMMDNSZoneReportFormat = "csv-time-series"
+	AnalyticsTMMDNSZoneReportFormatPdf           AnalyticsTMMDNSZoneReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTMMDNSZoneReportFormat) Known() bool {
+	switch word {
+	case AnalyticsTMMDNSZoneReportFormatCsvAggregated, AnalyticsTMMDNSZoneReportFormatCsvTimeSeries, AnalyticsTMMDNSZoneReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsTMMDNSZoneReportMeasures is a word of the method Measures of [AnalyticsTMMDNSZoneReport]. A device of a later version
+// can give another word.
+type AnalyticsTMMDNSZoneReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTMMDNSZoneReportMeasuresAQueries        AnalyticsTMMDNSZoneReportMeasures = "a-queries"
+	AnalyticsTMMDNSZoneReportMeasuresAAAAQueries     AnalyticsTMMDNSZoneReportMeasures = "aaaa-queries"
+	AnalyticsTMMDNSZoneReportMeasuresAnyQueries      AnalyticsTMMDNSZoneReportMeasures = "any-queries"
+	AnalyticsTMMDNSZoneReportMeasuresAxfrQueries     AnalyticsTMMDNSZoneReportMeasures = "axfr-queries"
+	AnalyticsTMMDNSZoneReportMeasuresCNAMEQueries    AnalyticsTMMDNSZoneReportMeasures = "cname-queries"
+	AnalyticsTMMDNSZoneReportMeasuresIxfrQueries     AnalyticsTMMDNSZoneReportMeasures = "ixfr-queries"
+	AnalyticsTMMDNSZoneReportMeasuresMXQueries       AnalyticsTMMDNSZoneReportMeasures = "mx-queries"
+	AnalyticsTMMDNSZoneReportMeasuresNsQueries       AnalyticsTMMDNSZoneReportMeasures = "ns-queries"
+	AnalyticsTMMDNSZoneReportMeasuresOtherQueries    AnalyticsTMMDNSZoneReportMeasures = "other-queries"
+	AnalyticsTMMDNSZoneReportMeasuresQueries         AnalyticsTMMDNSZoneReportMeasures = "queries"
+	AnalyticsTMMDNSZoneReportMeasuresResponses       AnalyticsTMMDNSZoneReportMeasures = "responses"
+	AnalyticsTMMDNSZoneReportMeasuresSOAQueries      AnalyticsTMMDNSZoneReportMeasures = "soa-queries"
+	AnalyticsTMMDNSZoneReportMeasuresSRVQueries      AnalyticsTMMDNSZoneReportMeasures = "srv-queries"
+	AnalyticsTMMDNSZoneReportMeasuresTSIGBadKey      AnalyticsTMMDNSZoneReportMeasures = "tsig-bad-key"
+	AnalyticsTMMDNSZoneReportMeasuresTSIGBadSig      AnalyticsTMMDNSZoneReportMeasures = "tsig-bad-sig"
+	AnalyticsTMMDNSZoneReportMeasuresTSIGBadTime     AnalyticsTMMDNSZoneReportMeasures = "tsig-bad-time"
+	AnalyticsTMMDNSZoneReportMeasuresTSIGMissing     AnalyticsTMMDNSZoneReportMeasures = "tsig-missing"
+	AnalyticsTMMDNSZoneReportMeasuresTSIGNotRequired AnalyticsTMMDNSZoneReportMeasures = "tsig-not-required"
+	AnalyticsTMMDNSZoneReportMeasuresTSIGVerified    AnalyticsTMMDNSZoneReportMeasures = "tsig-verified"
+	AnalyticsTMMDNSZoneReportMeasuresTxtQueries      AnalyticsTMMDNSZoneReportMeasures = "txt-queries"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTMMDNSZoneReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsTMMDNSZoneReportMeasuresAQueries, AnalyticsTMMDNSZoneReportMeasuresAAAAQueries, AnalyticsTMMDNSZoneReportMeasuresAnyQueries, AnalyticsTMMDNSZoneReportMeasuresAxfrQueries, AnalyticsTMMDNSZoneReportMeasuresCNAMEQueries, AnalyticsTMMDNSZoneReportMeasuresIxfrQueries, AnalyticsTMMDNSZoneReportMeasuresMXQueries, AnalyticsTMMDNSZoneReportMeasuresNsQueries, AnalyticsTMMDNSZoneReportMeasuresOtherQueries, AnalyticsTMMDNSZoneReportMeasuresQueries, AnalyticsTMMDNSZoneReportMeasuresResponses, AnalyticsTMMDNSZoneReportMeasuresSOAQueries, AnalyticsTMMDNSZoneReportMeasuresSRVQueries, AnalyticsTMMDNSZoneReportMeasuresTSIGBadKey, AnalyticsTMMDNSZoneReportMeasuresTSIGBadSig, AnalyticsTMMDNSZoneReportMeasuresTSIGBadTime, AnalyticsTMMDNSZoneReportMeasuresTSIGMissing, AnalyticsTMMDNSZoneReportMeasuresTSIGNotRequired, AnalyticsTMMDNSZoneReportMeasuresTSIGVerified, AnalyticsTMMDNSZoneReportMeasuresTxtQueries:
+		return true
+	}
+	return false
+}
 
 // AnalyticsTMMDNSZoneReport is an object of the kind analytics/tmm-dns-zone/report.
 //
@@ -6133,21 +12300,25 @@ func (o AnalyticsTMMDNSZoneReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsTMMDNSZoneReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTMMDNSZoneReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTMMDNSZoneReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsTMMDNSZoneReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsTMMDNSZoneReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsTMMDNSZoneReport) Format() (AnalyticsTMMDNSZoneReportFormat, error) {
+	return word[AnalyticsTMMDNSZoneReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsTMMDNSZoneReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsTMMDNSZoneReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsTMMDNSZoneReport) Measures() ([]AnalyticsTMMDNSZoneReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsTMMDNSZoneReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsTMMDNSZoneReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -6155,13 +12326,92 @@ func (o AnalyticsTMMDNSZoneReport) OrderBy() (string, error) { return text(o.nod
 // Range returns range. range.
 func (o AnalyticsTMMDNSZoneReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTMMDNSZoneReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTMMDNSZoneReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsTMMDNSZoneReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsTrafficClassificationReportFormat is a word of the method Format of [AnalyticsTrafficClassificationReport]. A device of a later version
+// can give another word.
+type AnalyticsTrafficClassificationReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTrafficClassificationReportFormatCsvAggregated AnalyticsTrafficClassificationReportFormat = "csv-aggregated"
+	AnalyticsTrafficClassificationReportFormatCsvTimeSeries AnalyticsTrafficClassificationReportFormat = "csv-time-series"
+	AnalyticsTrafficClassificationReportFormatPdf           AnalyticsTrafficClassificationReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTrafficClassificationReportFormat) Known() bool {
+	switch word {
+	case AnalyticsTrafficClassificationReportFormatCsvAggregated, AnalyticsTrafficClassificationReportFormatCsvTimeSeries, AnalyticsTrafficClassificationReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsTrafficClassificationReportMeasures is a word of the method Measures of [AnalyticsTrafficClassificationReport]. A device of a later version
+// can give another word.
+type AnalyticsTrafficClassificationReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTrafficClassificationReportMeasuresAverageThroughput    AnalyticsTrafficClassificationReportMeasures = "average-throughput"
+	AnalyticsTrafficClassificationReportMeasuresAverageThroughputIn  AnalyticsTrafficClassificationReportMeasures = "average-throughput-in"
+	AnalyticsTrafficClassificationReportMeasuresAverageThroughputOut AnalyticsTrafficClassificationReportMeasures = "average-throughput-out"
+	AnalyticsTrafficClassificationReportMeasuresFlows                AnalyticsTrafficClassificationReportMeasures = "flows"
+	AnalyticsTrafficClassificationReportMeasuresTotalBytes           AnalyticsTrafficClassificationReportMeasures = "total-bytes"
+	AnalyticsTrafficClassificationReportMeasuresTotalBytesIn         AnalyticsTrafficClassificationReportMeasures = "total-bytes-in"
+	AnalyticsTrafficClassificationReportMeasuresTotalBytesOut        AnalyticsTrafficClassificationReportMeasures = "total-bytes-out"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTrafficClassificationReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsTrafficClassificationReportMeasuresAverageThroughput, AnalyticsTrafficClassificationReportMeasuresAverageThroughputIn, AnalyticsTrafficClassificationReportMeasuresAverageThroughputOut, AnalyticsTrafficClassificationReportMeasuresFlows, AnalyticsTrafficClassificationReportMeasuresTotalBytes, AnalyticsTrafficClassificationReportMeasuresTotalBytesIn, AnalyticsTrafficClassificationReportMeasuresTotalBytesOut:
+		return true
+	}
+	return false
+}
+
+// AnalyticsTrafficClassificationReportViewBy is a word of the method ViewBy of [AnalyticsTrafficClassificationReport]. A device of a later version
+// can give another word.
+type AnalyticsTrafficClassificationReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTrafficClassificationReportViewByApplication         AnalyticsTrafficClassificationReportViewBy = "application"
+	AnalyticsTrafficClassificationReportViewByApplicationCategory AnalyticsTrafficClassificationReportViewBy = "application-category"
+	AnalyticsTrafficClassificationReportViewByDestinationCountry  AnalyticsTrafficClassificationReportViewBy = "destination-country"
+	AnalyticsTrafficClassificationReportViewByDestinationIP       AnalyticsTrafficClassificationReportViewBy = "destination-ip"
+	AnalyticsTrafficClassificationReportViewByDestinationPort     AnalyticsTrafficClassificationReportViewBy = "destination-port"
+	AnalyticsTrafficClassificationReportViewByProfiles            AnalyticsTrafficClassificationReportViewBy = "profiles"
+	AnalyticsTrafficClassificationReportViewByRisk                AnalyticsTrafficClassificationReportViewBy = "risk"
+	AnalyticsTrafficClassificationReportViewBySourceCountry       AnalyticsTrafficClassificationReportViewBy = "source-country"
+	AnalyticsTrafficClassificationReportViewBySourceIP            AnalyticsTrafficClassificationReportViewBy = "source-ip"
+	AnalyticsTrafficClassificationReportViewByURLCategory         AnalyticsTrafficClassificationReportViewBy = "url-category"
+	AnalyticsTrafficClassificationReportViewByVirtual             AnalyticsTrafficClassificationReportViewBy = "virtual"
+	AnalyticsTrafficClassificationReportViewByActionName          AnalyticsTrafficClassificationReportViewBy = "action-name"
+	AnalyticsTrafficClassificationReportViewByUserName            AnalyticsTrafficClassificationReportViewBy = "user-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTrafficClassificationReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsTrafficClassificationReportViewByApplication, AnalyticsTrafficClassificationReportViewByApplicationCategory, AnalyticsTrafficClassificationReportViewByDestinationCountry, AnalyticsTrafficClassificationReportViewByDestinationIP, AnalyticsTrafficClassificationReportViewByDestinationPort, AnalyticsTrafficClassificationReportViewByProfiles, AnalyticsTrafficClassificationReportViewByRisk, AnalyticsTrafficClassificationReportViewBySourceCountry, AnalyticsTrafficClassificationReportViewBySourceIP, AnalyticsTrafficClassificationReportViewByURLCategory, AnalyticsTrafficClassificationReportViewByVirtual, AnalyticsTrafficClassificationReportViewByActionName, AnalyticsTrafficClassificationReportViewByUserName:
+		return true
+	}
+	return false
+}
 
 // AnalyticsTrafficClassificationReport is an object of the kind analytics/traffic-classification/report.
 //
@@ -6207,22 +12457,24 @@ func (o AnalyticsTrafficClassificationReport) Drilldown() (string, error) {
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTrafficClassificationReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTrafficClassificationReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsTrafficClassificationReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsTrafficClassificationReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsTrafficClassificationReport) Format() (AnalyticsTrafficClassificationReportFormat, error) {
+	return word[AnalyticsTrafficClassificationReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsTrafficClassificationReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsTrafficClassificationReport) Measures() (string, error) {
-	return text(o.node, "measures")
+func (o AnalyticsTrafficClassificationReport) Measures() ([]AnalyticsTrafficClassificationReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsTrafficClassificationReportMeasures])
 }
 
 // OrderBy returns order-by. order-by.
@@ -6233,14 +12485,41 @@ func (o AnalyticsTrafficClassificationReport) OrderBy() (string, error) {
 // Range returns range. range.
 func (o AnalyticsTrafficClassificationReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsTrafficClassificationReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsTrafficClassificationReport.SMTPConfigOverride] with its state.
+func (o AnalyticsTrafficClassificationReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsTrafficClassificationReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsTrafficClassificationReport) ViewBy() (string, error) {
-	return text(o.node, "view-by")
+func (o AnalyticsTrafficClassificationReport) ViewBy() (AnalyticsTrafficClassificationReportViewBy, error) {
+	return word[AnalyticsTrafficClassificationReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsTrafficClassificationScheduledReportFrequency is a word of the method Frequency of [AnalyticsTrafficClassificationScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsTrafficClassificationScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsTrafficClassificationScheduledReportFrequencyEvery6Hours  AnalyticsTrafficClassificationScheduledReportFrequency = "every-6-hours"
+	AnalyticsTrafficClassificationScheduledReportFrequencyEvery12Hours AnalyticsTrafficClassificationScheduledReportFrequency = "every-12-hours"
+	AnalyticsTrafficClassificationScheduledReportFrequencyEvery24Hours AnalyticsTrafficClassificationScheduledReportFrequency = "every-24-hours"
+	AnalyticsTrafficClassificationScheduledReportFrequencyEveryWeek    AnalyticsTrafficClassificationScheduledReportFrequency = "every-week"
+	AnalyticsTrafficClassificationScheduledReportFrequencyEveryMonth   AnalyticsTrafficClassificationScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsTrafficClassificationScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsTrafficClassificationScheduledReportFrequencyEvery6Hours, AnalyticsTrafficClassificationScheduledReportFrequencyEvery12Hours, AnalyticsTrafficClassificationScheduledReportFrequencyEvery24Hours, AnalyticsTrafficClassificationScheduledReportFrequencyEveryWeek, AnalyticsTrafficClassificationScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
 }
 
 // AnalyticsTrafficClassificationScheduledReport is an object of the kind analytics/traffic-classification/scheduled-report.
@@ -6263,14 +12542,19 @@ func (o AnalyticsTrafficClassificationScheduledReport) Ref() Ref[AnalyticsTraffi
 	return Ref[AnalyticsTrafficClassificationScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsTrafficClassificationScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsTrafficClassificationScheduledReport.AppService] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsTrafficClassificationScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsTrafficClassificationScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsTrafficClassificationScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -6279,13 +12563,13 @@ func (o AnalyticsTrafficClassificationScheduledReport) FirstTime() (string, erro
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsTrafficClassificationScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsTrafficClassificationScheduledReport) Frequency() (AnalyticsTrafficClassificationScheduledReportFrequency, error) {
+	return word[AnalyticsTrafficClassificationScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsTrafficClassificationScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsTrafficClassificationScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6318,19 +12602,113 @@ func (o AnalyticsTrafficClassificationScheduledReport) NextTime() (string, error
 	return text(o.node, "next-time")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsTrafficClassificationScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsTrafficClassificationScheduledReport.TmPartition] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsTrafficClassificationScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsTrafficClassificationScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsTrafficClassificationScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsTrafficClassificationScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsTrafficClassificationScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsTrafficClassificationScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsTrafficClassificationScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsTrafficClassificationScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsTrafficClassificationScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsTrafficClassificationScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsUDPReportFormat is a word of the method Format of [AnalyticsUDPReport]. A device of a later version
+// can give another word.
+type AnalyticsUDPReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsUDPReportFormatCsvAggregated AnalyticsUDPReportFormat = "csv-aggregated"
+	AnalyticsUDPReportFormatCsvTimeSeries AnalyticsUDPReportFormat = "csv-time-series"
+	AnalyticsUDPReportFormatPdf           AnalyticsUDPReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsUDPReportFormat) Known() bool {
+	switch word {
+	case AnalyticsUDPReportFormatCsvAggregated, AnalyticsUDPReportFormatCsvTimeSeries, AnalyticsUDPReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsUDPReportMeasures is a word of the method Measures of [AnalyticsUDPReport]. A device of a later version
+// can give another word.
+type AnalyticsUDPReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsUDPReportMeasuresAvgActiveConns            AnalyticsUDPReportMeasures = "avg-active-conns"
+	AnalyticsUDPReportMeasuresMaxActiveConns            AnalyticsUDPReportMeasures = "max-active-conns"
+	AnalyticsUDPReportMeasuresTotalAccepts              AnalyticsUDPReportMeasures = "total-accepts"
+	AnalyticsUDPReportMeasuresTotalAcceptFails          AnalyticsUDPReportMeasures = "total-accept_fails"
+	AnalyticsUDPReportMeasuresTotalNewConns             AnalyticsUDPReportMeasures = "total-new-conns"
+	AnalyticsUDPReportMeasuresTotalFailedConns          AnalyticsUDPReportMeasures = "total-failed-conns"
+	AnalyticsUDPReportMeasuresTotalExpiredConns         AnalyticsUDPReportMeasures = "total-expired-conns"
+	AnalyticsUDPReportMeasuresTotalReceivedDatagrams    AnalyticsUDPReportMeasures = "total-received-datagrams"
+	AnalyticsUDPReportMeasuresTotalMalformedDatagrams   AnalyticsUDPReportMeasures = "total-malformed-datagrams"
+	AnalyticsUDPReportMeasuresTotalICMPUnreachable      AnalyticsUDPReportMeasures = "total-icmp-unreachable"
+	AnalyticsUDPReportMeasuresTotalBadSumDatagrams      AnalyticsUDPReportMeasures = "total-bad-sum-datagrams"
+	AnalyticsUDPReportMeasuresTotalNoSumDatagrams       AnalyticsUDPReportMeasures = "total-no-sum-datagrams"
+	AnalyticsUDPReportMeasuresTotalTransmittedDatagrams AnalyticsUDPReportMeasures = "total-transmitted-datagrams"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsUDPReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsUDPReportMeasuresAvgActiveConns, AnalyticsUDPReportMeasuresMaxActiveConns, AnalyticsUDPReportMeasuresTotalAccepts, AnalyticsUDPReportMeasuresTotalAcceptFails, AnalyticsUDPReportMeasuresTotalNewConns, AnalyticsUDPReportMeasuresTotalFailedConns, AnalyticsUDPReportMeasuresTotalExpiredConns, AnalyticsUDPReportMeasuresTotalReceivedDatagrams, AnalyticsUDPReportMeasuresTotalMalformedDatagrams, AnalyticsUDPReportMeasuresTotalICMPUnreachable, AnalyticsUDPReportMeasuresTotalBadSumDatagrams, AnalyticsUDPReportMeasuresTotalNoSumDatagrams, AnalyticsUDPReportMeasuresTotalTransmittedDatagrams:
+		return true
+	}
+	return false
+}
+
+// AnalyticsUDPReportViewBy is a word of the method ViewBy of [AnalyticsUDPReport]. A device of a later version
+// can give another word.
+type AnalyticsUDPReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsUDPReportViewByVirtual AnalyticsUDPReportViewBy = "virtual"
+	AnalyticsUDPReportViewByUDP     AnalyticsUDPReportViewBy = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsUDPReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsUDPReportViewByVirtual, AnalyticsUDPReportViewByUDP:
+		return true
+	}
+	return false
 }
 
 // AnalyticsUDPReport is an object of the kind analytics/udp/report.
@@ -6369,19 +12747,25 @@ func (o AnalyticsUDPReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsUDPReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsUDPReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsUDPReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsUDPReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsUDPReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsUDPReport) Format() (AnalyticsUDPReportFormat, error) {
+	return word[AnalyticsUDPReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsUDPReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsUDPReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsUDPReport) Measures() ([]AnalyticsUDPReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsUDPReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsUDPReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -6389,13 +12773,42 @@ func (o AnalyticsUDPReport) OrderBy() (string, error) { return text(o.node, "ord
 // Range returns range. range.
 func (o AnalyticsUDPReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsUDPReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsUDPReport.SMTPConfigOverride] with its state.
+func (o AnalyticsUDPReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsUDPReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsUDPReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsUDPReport) ViewBy() (AnalyticsUDPReportViewBy, error) {
+	return word[AnalyticsUDPReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsUDPScheduledReportFrequency is a word of the method Frequency of [AnalyticsUDPScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsUDPScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsUDPScheduledReportFrequencyEvery6Hours  AnalyticsUDPScheduledReportFrequency = "every-6-hours"
+	AnalyticsUDPScheduledReportFrequencyEvery12Hours AnalyticsUDPScheduledReportFrequency = "every-12-hours"
+	AnalyticsUDPScheduledReportFrequencyEvery24Hours AnalyticsUDPScheduledReportFrequency = "every-24-hours"
+	AnalyticsUDPScheduledReportFrequencyEveryWeek    AnalyticsUDPScheduledReportFrequency = "every-week"
+	AnalyticsUDPScheduledReportFrequencyEveryMonth   AnalyticsUDPScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsUDPScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsUDPScheduledReportFrequencyEvery6Hours, AnalyticsUDPScheduledReportFrequencyEvery12Hours, AnalyticsUDPScheduledReportFrequencyEvery24Hours, AnalyticsUDPScheduledReportFrequencyEveryWeek, AnalyticsUDPScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsUDPScheduledReport is an object of the kind analytics/udp/scheduled-report.
 //
@@ -6415,23 +12828,32 @@ func (o AnalyticsUDPScheduledReport) Ref() Ref[AnalyticsUDPScheduledReport] {
 	return Ref[AnalyticsUDPScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsUDPScheduledReport) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [AnalyticsUDPScheduledReport.AppService] with its state.
+func (o AnalyticsUDPScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsUDPScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsUDPScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsUDPScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsUDPScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsUDPScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsUDPScheduledReport) Frequency() (AnalyticsUDPScheduledReportFrequency, error) {
+	return word[AnalyticsUDPScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsUDPScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsUDPScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6460,24 +12882,51 @@ func (o AnalyticsUDPScheduledReport) ModuleName() (string, error) { return text(
 // NextTime returns next-time. next-time.
 func (o AnalyticsUDPScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsUDPScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsUDPScheduledReport.TmPartition] with its state.
+func (o AnalyticsUDPScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsUDPScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsUDPScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsUDPScheduledReport) SMTPConfig() (string, error) { return text(o.node, "smtp-config") }
+// PredefinedReportNameLink returns the link of [AnalyticsUDPScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsUDPScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsUDPScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsUDPScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsUDPScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsUDPScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsUDPScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsUDPScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsUDPScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
 
 // AnalyticsURIType is an object of the kind analytics/uri-type.
 //
 // analytics/uri-type.
 //
-// Kind analytics/uri-type. Access: refer.
+// Kind analytics/uri-type. Access: read.
 type AnalyticsURIType struct{ node }
 
 // KindAnalyticsURIType is the kind of [AnalyticsURIType], for a load.
@@ -6488,6 +12937,131 @@ func (AnalyticsURIType) Kind() string { return KindAnalyticsURIType }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o AnalyticsURIType) Ref() Ref[AnalyticsURIType] { return Ref[AnalyticsURIType]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [AnalyticsURIType.AppService] with its state.
+func (o AnalyticsURIType) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsURIType) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// FileExtensions returns file-extensions. file-extensions.
+func (o AnalyticsURIType) FileExtensions() ([]string, error) {
+	return list(o.node, "file-extensions", asWord[string])
+}
+
+// AnalyticsVcmpReportFormat is a word of the method Format of [AnalyticsVcmpReport]. A device of a later version
+// can give another word.
+type AnalyticsVcmpReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsVcmpReportFormatCsvAggregated AnalyticsVcmpReportFormat = "csv-aggregated"
+	AnalyticsVcmpReportFormatCsvTimeSeries AnalyticsVcmpReportFormat = "csv-time-series"
+	AnalyticsVcmpReportFormatPdf           AnalyticsVcmpReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsVcmpReportFormat) Known() bool {
+	switch word {
+	case AnalyticsVcmpReportFormatCsvAggregated, AnalyticsVcmpReportFormatCsvTimeSeries, AnalyticsVcmpReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsVcmpReportMeasures is a word of the method Measures of [AnalyticsVcmpReport]. A device of a later version
+// can give another word.
+type AnalyticsVcmpReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsVcmpReportMeasuresNetworkBytesIn                  AnalyticsVcmpReportMeasures = "network-bytes-in"
+	AnalyticsVcmpReportMeasuresNetworkBytesOut                 AnalyticsVcmpReportMeasures = "network-bytes-out"
+	AnalyticsVcmpReportMeasuresNetworkAverageInThroughput      AnalyticsVcmpReportMeasures = "network-average-in-throughput"
+	AnalyticsVcmpReportMeasuresNetworkAverageOutThroughput     AnalyticsVcmpReportMeasures = "network-average-out-throughput"
+	AnalyticsVcmpReportMeasuresAverageGuestCPUUsage            AnalyticsVcmpReportMeasures = "average-guest-cpu-usage"
+	AnalyticsVcmpReportMeasuresDiskioBytesRead                 AnalyticsVcmpReportMeasures = "diskio-bytes-read"
+	AnalyticsVcmpReportMeasuresDiskioBytesWritten              AnalyticsVcmpReportMeasures = "diskio-bytes-written"
+	AnalyticsVcmpReportMeasuresDiskioRequestsRead              AnalyticsVcmpReportMeasures = "diskio-requests-read"
+	AnalyticsVcmpReportMeasuresDiskioRequestsWritten           AnalyticsVcmpReportMeasures = "diskio-requests-written"
+	AnalyticsVcmpReportMeasuresAverageProcessCPUUsage          AnalyticsVcmpReportMeasures = "average-process-cpu-usage"
+	AnalyticsVcmpReportMeasuresTrafficClientNewConnections     AnalyticsVcmpReportMeasures = "traffic-client-new-connections"
+	AnalyticsVcmpReportMeasuresTrafficClientAvgConnections     AnalyticsVcmpReportMeasures = "traffic-client-avg-connections"
+	AnalyticsVcmpReportMeasuresTrafficClientPacketsIn          AnalyticsVcmpReportMeasures = "traffic-client-packets-in"
+	AnalyticsVcmpReportMeasuresTrafficClientPacketsOut         AnalyticsVcmpReportMeasures = "traffic-client-packets-out"
+	AnalyticsVcmpReportMeasuresTrafficClientBytesIn            AnalyticsVcmpReportMeasures = "traffic-client-bytes-in"
+	AnalyticsVcmpReportMeasuresTrafficClientBytesOut           AnalyticsVcmpReportMeasures = "traffic-client-bytes-out"
+	AnalyticsVcmpReportMeasuresTrafficServerNewConnections     AnalyticsVcmpReportMeasures = "traffic-server-new-connections"
+	AnalyticsVcmpReportMeasuresTrafficServerAvgConnections     AnalyticsVcmpReportMeasures = "traffic-server-avg-connections"
+	AnalyticsVcmpReportMeasuresTrafficServerPacketsIn          AnalyticsVcmpReportMeasures = "traffic-server-packets-in"
+	AnalyticsVcmpReportMeasuresTrafficServerPacketsOut         AnalyticsVcmpReportMeasures = "traffic-server-packets-out"
+	AnalyticsVcmpReportMeasuresTrafficServerBytesIn            AnalyticsVcmpReportMeasures = "traffic-server-bytes-in"
+	AnalyticsVcmpReportMeasuresTrafficServerBytesOut           AnalyticsVcmpReportMeasures = "traffic-server-bytes-out"
+	AnalyticsVcmpReportMeasuresTotalAssistedConnections        AnalyticsVcmpReportMeasures = "total-assisted-connections"
+	AnalyticsVcmpReportMeasuresCurrentAssistedConnections      AnalyticsVcmpReportMeasures = "current-assisted-connections"
+	AnalyticsVcmpReportMeasuresHardwareSyncookiesGenerated     AnalyticsVcmpReportMeasures = "hardware-syncookies-generated"
+	AnalyticsVcmpReportMeasuresHardwareSyncookiesDetected      AnalyticsVcmpReportMeasures = "hardware-syncookies-detected"
+	AnalyticsVcmpReportMeasuresHwAccelClientPacketsIn          AnalyticsVcmpReportMeasures = "hw-accel-client-packets-in"
+	AnalyticsVcmpReportMeasuresHwAccelClientPacketsOut         AnalyticsVcmpReportMeasures = "hw-accel-client-packets-out"
+	AnalyticsVcmpReportMeasuresHwAccelClientBytesIn            AnalyticsVcmpReportMeasures = "hw-accel-client-bytes-in"
+	AnalyticsVcmpReportMeasuresHwAccelClientBytesOut           AnalyticsVcmpReportMeasures = "hw-accel-client-bytes-out"
+	AnalyticsVcmpReportMeasuresHwAccelClientMaxConnections     AnalyticsVcmpReportMeasures = "hw-accel-client-max-connections"
+	AnalyticsVcmpReportMeasuresHwAccelClientNewConnections     AnalyticsVcmpReportMeasures = "hw-accel-client-new-connections"
+	AnalyticsVcmpReportMeasuresHwAccelClientCurrentConnections AnalyticsVcmpReportMeasures = "hw-accel-client-current-connections"
+	AnalyticsVcmpReportMeasuresHwAccelServerPacketsIn          AnalyticsVcmpReportMeasures = "hw-accel-server-packets-in"
+	AnalyticsVcmpReportMeasuresHwAccelServerPacketsOut         AnalyticsVcmpReportMeasures = "hw-accel-server-packets-out"
+	AnalyticsVcmpReportMeasuresHwAccelServerBytesIn            AnalyticsVcmpReportMeasures = "hw-accel-server-bytes-in"
+	AnalyticsVcmpReportMeasuresHwAccelServerBytesOut           AnalyticsVcmpReportMeasures = "hw-accel-server-bytes-out"
+	AnalyticsVcmpReportMeasuresHwAccelServerMaxConnections     AnalyticsVcmpReportMeasures = "hw-accel-server-max-connections"
+	AnalyticsVcmpReportMeasuresHwAccelServerNewConnections     AnalyticsVcmpReportMeasures = "hw-accel-server-new-connections"
+	AnalyticsVcmpReportMeasuresHwAccelServerCurrentConnections AnalyticsVcmpReportMeasures = "hw-accel-server-current-connections"
+	AnalyticsVcmpReportMeasuresTMMTotalRAM                     AnalyticsVcmpReportMeasures = "tmm-total-ram"
+	AnalyticsVcmpReportMeasuresTMMUsedRAM                      AnalyticsVcmpReportMeasures = "tmm-used-ram"
+	AnalyticsVcmpReportMeasuresTMMFreeRAM                      AnalyticsVcmpReportMeasures = "tmm-free-ram"
+	AnalyticsVcmpReportMeasuresOtherTotalRAM                   AnalyticsVcmpReportMeasures = "other-total-ram"
+	AnalyticsVcmpReportMeasuresOtherUsedRAM                    AnalyticsVcmpReportMeasures = "other-used-ram"
+	AnalyticsVcmpReportMeasuresOtherFreeRAM                    AnalyticsVcmpReportMeasures = "other-free-ram"
+	AnalyticsVcmpReportMeasuresSystemTotalRAM                  AnalyticsVcmpReportMeasures = "system-total-ram"
+	AnalyticsVcmpReportMeasuresSystemUsedRAM                   AnalyticsVcmpReportMeasures = "system-used-ram"
+	AnalyticsVcmpReportMeasuresSystemFreeRAM                   AnalyticsVcmpReportMeasures = "system-free-ram"
+	AnalyticsVcmpReportMeasuresSwapTotalRAM                    AnalyticsVcmpReportMeasures = "swap-total-ram"
+	AnalyticsVcmpReportMeasuresSwapUsedRAM                     AnalyticsVcmpReportMeasures = "swap-used-ram"
+	AnalyticsVcmpReportMeasuresSwapFreeRAM                     AnalyticsVcmpReportMeasures = "swap-free-ram"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsVcmpReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsVcmpReportMeasuresNetworkBytesIn, AnalyticsVcmpReportMeasuresNetworkBytesOut, AnalyticsVcmpReportMeasuresNetworkAverageInThroughput, AnalyticsVcmpReportMeasuresNetworkAverageOutThroughput, AnalyticsVcmpReportMeasuresAverageGuestCPUUsage, AnalyticsVcmpReportMeasuresDiskioBytesRead, AnalyticsVcmpReportMeasuresDiskioBytesWritten, AnalyticsVcmpReportMeasuresDiskioRequestsRead, AnalyticsVcmpReportMeasuresDiskioRequestsWritten, AnalyticsVcmpReportMeasuresAverageProcessCPUUsage, AnalyticsVcmpReportMeasuresTrafficClientNewConnections, AnalyticsVcmpReportMeasuresTrafficClientAvgConnections, AnalyticsVcmpReportMeasuresTrafficClientPacketsIn, AnalyticsVcmpReportMeasuresTrafficClientPacketsOut, AnalyticsVcmpReportMeasuresTrafficClientBytesIn, AnalyticsVcmpReportMeasuresTrafficClientBytesOut, AnalyticsVcmpReportMeasuresTrafficServerNewConnections, AnalyticsVcmpReportMeasuresTrafficServerAvgConnections, AnalyticsVcmpReportMeasuresTrafficServerPacketsIn, AnalyticsVcmpReportMeasuresTrafficServerPacketsOut, AnalyticsVcmpReportMeasuresTrafficServerBytesIn, AnalyticsVcmpReportMeasuresTrafficServerBytesOut, AnalyticsVcmpReportMeasuresTotalAssistedConnections, AnalyticsVcmpReportMeasuresCurrentAssistedConnections, AnalyticsVcmpReportMeasuresHardwareSyncookiesGenerated, AnalyticsVcmpReportMeasuresHardwareSyncookiesDetected, AnalyticsVcmpReportMeasuresHwAccelClientPacketsIn, AnalyticsVcmpReportMeasuresHwAccelClientPacketsOut, AnalyticsVcmpReportMeasuresHwAccelClientBytesIn, AnalyticsVcmpReportMeasuresHwAccelClientBytesOut, AnalyticsVcmpReportMeasuresHwAccelClientMaxConnections, AnalyticsVcmpReportMeasuresHwAccelClientNewConnections, AnalyticsVcmpReportMeasuresHwAccelClientCurrentConnections, AnalyticsVcmpReportMeasuresHwAccelServerPacketsIn, AnalyticsVcmpReportMeasuresHwAccelServerPacketsOut, AnalyticsVcmpReportMeasuresHwAccelServerBytesIn, AnalyticsVcmpReportMeasuresHwAccelServerBytesOut, AnalyticsVcmpReportMeasuresHwAccelServerMaxConnections, AnalyticsVcmpReportMeasuresHwAccelServerNewConnections, AnalyticsVcmpReportMeasuresHwAccelServerCurrentConnections, AnalyticsVcmpReportMeasuresTMMTotalRAM, AnalyticsVcmpReportMeasuresTMMUsedRAM, AnalyticsVcmpReportMeasuresTMMFreeRAM, AnalyticsVcmpReportMeasuresOtherTotalRAM, AnalyticsVcmpReportMeasuresOtherUsedRAM, AnalyticsVcmpReportMeasuresOtherFreeRAM, AnalyticsVcmpReportMeasuresSystemTotalRAM, AnalyticsVcmpReportMeasuresSystemUsedRAM, AnalyticsVcmpReportMeasuresSystemFreeRAM, AnalyticsVcmpReportMeasuresSwapTotalRAM, AnalyticsVcmpReportMeasuresSwapUsedRAM, AnalyticsVcmpReportMeasuresSwapFreeRAM:
+		return true
+	}
+	return false
+}
+
+// AnalyticsVcmpReportViewBy is a word of the method ViewBy of [AnalyticsVcmpReport]. A device of a later version
+// can give another word.
+type AnalyticsVcmpReportViewBy string
+
+// The words that the catalogue has.
+const (
+	AnalyticsVcmpReportViewByGuest       AnalyticsVcmpReportViewBy = "guest"
+	AnalyticsVcmpReportViewBySlot        AnalyticsVcmpReportViewBy = "slot"
+	AnalyticsVcmpReportViewByInterface   AnalyticsVcmpReportViewBy = "interface"
+	AnalyticsVcmpReportViewByProcessName AnalyticsVcmpReportViewBy = "process-name"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsVcmpReportViewBy) Known() bool {
+	switch word {
+	case AnalyticsVcmpReportViewByGuest, AnalyticsVcmpReportViewBySlot, AnalyticsVcmpReportViewByInterface, AnalyticsVcmpReportViewByProcessName:
+		return true
+	}
+	return false
+}
 
 // AnalyticsVcmpReport is an object of the kind analytics/vcmp/report.
 //
@@ -6525,19 +13099,25 @@ func (o AnalyticsVcmpReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsVcmpReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsVcmpReport) EmailAddresses() (string, error) { return text(o.node, "email-addresses") }
+func (o AnalyticsVcmpReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
+}
 
 // File returns file. file.
 func (o AnalyticsVcmpReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsVcmpReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsVcmpReport) Format() (AnalyticsVcmpReportFormat, error) {
+	return word[AnalyticsVcmpReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsVcmpReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsVcmpReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsVcmpReport) Measures() ([]AnalyticsVcmpReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsVcmpReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsVcmpReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -6545,13 +13125,42 @@ func (o AnalyticsVcmpReport) OrderBy() (string, error) { return text(o.node, "or
 // Range returns range. range.
 func (o AnalyticsVcmpReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsVcmpReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsVcmpReport.SMTPConfigOverride] with its state.
+func (o AnalyticsVcmpReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsVcmpReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
-func (o AnalyticsVcmpReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+func (o AnalyticsVcmpReport) ViewBy() (AnalyticsVcmpReportViewBy, error) {
+	return word[AnalyticsVcmpReportViewBy](o.node, "view-by")
+}
+
+// AnalyticsVcmpScheduledReportFrequency is a word of the method Frequency of [AnalyticsVcmpScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsVcmpScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsVcmpScheduledReportFrequencyEvery6Hours  AnalyticsVcmpScheduledReportFrequency = "every-6-hours"
+	AnalyticsVcmpScheduledReportFrequencyEvery12Hours AnalyticsVcmpScheduledReportFrequency = "every-12-hours"
+	AnalyticsVcmpScheduledReportFrequencyEvery24Hours AnalyticsVcmpScheduledReportFrequency = "every-24-hours"
+	AnalyticsVcmpScheduledReportFrequencyEveryWeek    AnalyticsVcmpScheduledReportFrequency = "every-week"
+	AnalyticsVcmpScheduledReportFrequencyEveryMonth   AnalyticsVcmpScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsVcmpScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsVcmpScheduledReportFrequencyEvery6Hours, AnalyticsVcmpScheduledReportFrequencyEvery12Hours, AnalyticsVcmpScheduledReportFrequencyEvery24Hours, AnalyticsVcmpScheduledReportFrequencyEveryWeek, AnalyticsVcmpScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsVcmpScheduledReport is an object of the kind analytics/vcmp/scheduled-report.
 //
@@ -6571,25 +13180,32 @@ func (o AnalyticsVcmpScheduledReport) Ref() Ref[AnalyticsVcmpScheduledReport] {
 	return Ref[AnalyticsVcmpScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsVcmpScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsVcmpScheduledReport.AppService] with its state.
+func (o AnalyticsVcmpScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsVcmpScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsVcmpScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsVcmpScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
 func (o AnalyticsVcmpScheduledReport) FirstTime() (string, error) { return text(o.node, "first-time") }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsVcmpScheduledReport) Frequency() (string, error) { return text(o.node, "frequency") }
+func (o AnalyticsVcmpScheduledReport) Frequency() (AnalyticsVcmpScheduledReportFrequency, error) {
+	return word[AnalyticsVcmpScheduledReportFrequency](o.node, "frequency")
+}
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsVcmpScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsVcmpScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6620,19 +13236,100 @@ func (o AnalyticsVcmpScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsVcmpScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsVcmpScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsVcmpScheduledReport.TmPartition] with its state.
+func (o AnalyticsVcmpScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsVcmpScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsVcmpScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsVcmpScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsVcmpScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsVcmpScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsVcmpScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsVcmpScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsVcmpScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsVcmpScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsVcmpScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsVcmpScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsVcmpScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
+}
+
+// AnalyticsVirtualReportFormat is a word of the method Format of [AnalyticsVirtualReport]. A device of a later version
+// can give another word.
+type AnalyticsVirtualReportFormat string
+
+// The words that the catalogue has.
+const (
+	AnalyticsVirtualReportFormatCsvAggregated AnalyticsVirtualReportFormat = "csv-aggregated"
+	AnalyticsVirtualReportFormatCsvTimeSeries AnalyticsVirtualReportFormat = "csv-time-series"
+	AnalyticsVirtualReportFormatPdf           AnalyticsVirtualReportFormat = "pdf"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsVirtualReportFormat) Known() bool {
+	switch word {
+	case AnalyticsVirtualReportFormatCsvAggregated, AnalyticsVirtualReportFormatCsvTimeSeries, AnalyticsVirtualReportFormatPdf:
+		return true
+	}
+	return false
+}
+
+// AnalyticsVirtualReportMeasures is a word of the method Measures of [AnalyticsVirtualReport]. A device of a later version
+// can give another word.
+type AnalyticsVirtualReportMeasures string
+
+// The words that the catalogue has.
+const (
+	AnalyticsVirtualReportMeasuresTotalClientPacketsIn     AnalyticsVirtualReportMeasures = "total-client-packets-in"
+	AnalyticsVirtualReportMeasuresTotalClientPacketsOut    AnalyticsVirtualReportMeasures = "total-client-packets-out"
+	AnalyticsVirtualReportMeasuresTotalServerPacketsIn     AnalyticsVirtualReportMeasures = "total-server-packets-in"
+	AnalyticsVirtualReportMeasuresTotalServerPacketsOut    AnalyticsVirtualReportMeasures = "total-server-packets-out"
+	AnalyticsVirtualReportMeasuresTotalClientBitsIn        AnalyticsVirtualReportMeasures = "total-client-bits-in"
+	AnalyticsVirtualReportMeasuresTotalClientBitsOut       AnalyticsVirtualReportMeasures = "total-client-bits-out"
+	AnalyticsVirtualReportMeasuresTotalServerBitsIn        AnalyticsVirtualReportMeasures = "total-server-bits-in"
+	AnalyticsVirtualReportMeasuresTotalServerBitsOut       AnalyticsVirtualReportMeasures = "total-server-bits-out"
+	AnalyticsVirtualReportMeasuresTotalClientConns         AnalyticsVirtualReportMeasures = "total-client-conns"
+	AnalyticsVirtualReportMeasuresAvgClientConcurrentConns AnalyticsVirtualReportMeasures = "avg-client-concurrent-conns"
+	AnalyticsVirtualReportMeasuresMaxClientConcurrentConns AnalyticsVirtualReportMeasures = "max-client-concurrent-conns"
+	AnalyticsVirtualReportMeasuresTotalServerConns         AnalyticsVirtualReportMeasures = "total-server-conns"
+	AnalyticsVirtualReportMeasuresAvgServerConcurrentConns AnalyticsVirtualReportMeasures = "avg-server-concurrent-conns"
+	AnalyticsVirtualReportMeasuresMaxServerConcurrentConns AnalyticsVirtualReportMeasures = "max-server-concurrent-conns"
+	AnalyticsVirtualReportMeasuresTotalSyncookies          AnalyticsVirtualReportMeasures = "total-syncookies"
+	AnalyticsVirtualReportMeasuresTotalSyncookiesAccepts   AnalyticsVirtualReportMeasures = "total-syncookies-accepts"
+	AnalyticsVirtualReportMeasuresTotalSyncookiesRejects   AnalyticsVirtualReportMeasures = "total-syncookies-rejects"
+	AnalyticsVirtualReportMeasuresTotalHwSyncookies        AnalyticsVirtualReportMeasures = "total-hw-syncookies"
+	AnalyticsVirtualReportMeasuresTotalHwSyncookiesAccepts AnalyticsVirtualReportMeasures = "total-hw-syncookies-accepts"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsVirtualReportMeasures) Known() bool {
+	switch word {
+	case AnalyticsVirtualReportMeasuresTotalClientPacketsIn, AnalyticsVirtualReportMeasuresTotalClientPacketsOut, AnalyticsVirtualReportMeasuresTotalServerPacketsIn, AnalyticsVirtualReportMeasuresTotalServerPacketsOut, AnalyticsVirtualReportMeasuresTotalClientBitsIn, AnalyticsVirtualReportMeasuresTotalClientBitsOut, AnalyticsVirtualReportMeasuresTotalServerBitsIn, AnalyticsVirtualReportMeasuresTotalServerBitsOut, AnalyticsVirtualReportMeasuresTotalClientConns, AnalyticsVirtualReportMeasuresAvgClientConcurrentConns, AnalyticsVirtualReportMeasuresMaxClientConcurrentConns, AnalyticsVirtualReportMeasuresTotalServerConns, AnalyticsVirtualReportMeasuresAvgServerConcurrentConns, AnalyticsVirtualReportMeasuresMaxServerConcurrentConns, AnalyticsVirtualReportMeasuresTotalSyncookies, AnalyticsVirtualReportMeasuresTotalSyncookiesAccepts, AnalyticsVirtualReportMeasuresTotalSyncookiesRejects, AnalyticsVirtualReportMeasuresTotalHwSyncookies, AnalyticsVirtualReportMeasuresTotalHwSyncookiesAccepts:
+		return true
+	}
+	return false
 }
 
 // AnalyticsVirtualReport is an object of the kind analytics/virtual/report.
@@ -6671,21 +13368,25 @@ func (o AnalyticsVirtualReport) DisplayedMeasure() (string, error) {
 func (o AnalyticsVirtualReport) Drilldown() (string, error) { return text(o.node, "drilldown") }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsVirtualReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsVirtualReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // File returns file. file.
 func (o AnalyticsVirtualReport) File() (string, error) { return text(o.node, "file") }
 
 // Format returns format. format. Default: csv-aggregated.
-func (o AnalyticsVirtualReport) Format() (string, error) { return text(o.node, "format") }
+func (o AnalyticsVirtualReport) Format() (AnalyticsVirtualReportFormat, error) {
+	return word[AnalyticsVirtualReportFormat](o.node, "format")
+}
 
 // Limit returns limit. limit.
 func (o AnalyticsVirtualReport) Limit() (int64, error) { return integer(o.node, "limit") }
 
 // Measures returns measures. measures.
-func (o AnalyticsVirtualReport) Measures() (string, error) { return text(o.node, "measures") }
+func (o AnalyticsVirtualReport) Measures() ([]AnalyticsVirtualReportMeasures, error) {
+	return list(o.node, "measures", asWord[AnalyticsVirtualReportMeasures])
+}
 
 // OrderBy returns order-by. order-by.
 func (o AnalyticsVirtualReport) OrderBy() (string, error) { return text(o.node, "order-by") }
@@ -6693,13 +13394,40 @@ func (o AnalyticsVirtualReport) OrderBy() (string, error) { return text(o.node, 
 // Range returns range. range.
 func (o AnalyticsVirtualReport) Range() (string, error) { return text(o.node, "range") }
 
-// SMTPConfigOverride returns smtp-config-override. smtp-config-override.
-func (o AnalyticsVirtualReport) SMTPConfigOverride() (string, error) {
-	return text(o.node, "smtp-config-override")
+// SMTPConfigOverrideLink returns the link of [AnalyticsVirtualReport.SMTPConfigOverride] with its state.
+func (o AnalyticsVirtualReport) SMTPConfigOverrideLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config-override")
+}
+
+// SMTPConfigOverride follows the link smtp-config-override. smtp-config-override.
+func (o AnalyticsVirtualReport) SMTPConfigOverride() (SysSMTPServer, error) {
+	return o.SMTPConfigOverrideLink().Get()
 }
 
 // ViewBy returns view-by. view-by.
 func (o AnalyticsVirtualReport) ViewBy() (string, error) { return text(o.node, "view-by") }
+
+// AnalyticsVirtualScheduledReportFrequency is a word of the method Frequency of [AnalyticsVirtualScheduledReport]. A device of a later version
+// can give another word.
+type AnalyticsVirtualScheduledReportFrequency string
+
+// The words that the catalogue has.
+const (
+	AnalyticsVirtualScheduledReportFrequencyEvery6Hours  AnalyticsVirtualScheduledReportFrequency = "every-6-hours"
+	AnalyticsVirtualScheduledReportFrequencyEvery12Hours AnalyticsVirtualScheduledReportFrequency = "every-12-hours"
+	AnalyticsVirtualScheduledReportFrequencyEvery24Hours AnalyticsVirtualScheduledReportFrequency = "every-24-hours"
+	AnalyticsVirtualScheduledReportFrequencyEveryWeek    AnalyticsVirtualScheduledReportFrequency = "every-week"
+	AnalyticsVirtualScheduledReportFrequencyEveryMonth   AnalyticsVirtualScheduledReportFrequency = "every-month"
+)
+
+// Known is true for a word that the catalogue has.
+func (word AnalyticsVirtualScheduledReportFrequency) Known() bool {
+	switch word {
+	case AnalyticsVirtualScheduledReportFrequencyEvery6Hours, AnalyticsVirtualScheduledReportFrequencyEvery12Hours, AnalyticsVirtualScheduledReportFrequencyEvery24Hours, AnalyticsVirtualScheduledReportFrequencyEveryWeek, AnalyticsVirtualScheduledReportFrequencyEveryMonth:
+		return true
+	}
+	return false
+}
 
 // AnalyticsVirtualScheduledReport is an object of the kind analytics/virtual/scheduled-report.
 //
@@ -6719,14 +13447,19 @@ func (o AnalyticsVirtualScheduledReport) Ref() Ref[AnalyticsVirtualScheduledRepo
 	return Ref[AnalyticsVirtualScheduledReport]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o AnalyticsVirtualScheduledReport) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [AnalyticsVirtualScheduledReport.AppService] with its state.
+func (o AnalyticsVirtualScheduledReport) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o AnalyticsVirtualScheduledReport) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // EmailAddresses returns email-addresses. email-addresses.
-func (o AnalyticsVirtualScheduledReport) EmailAddresses() (string, error) {
-	return text(o.node, "email-addresses")
+func (o AnalyticsVirtualScheduledReport) EmailAddresses() ([]string, error) {
+	return list(o.node, "email-addresses", asWord[string])
 }
 
 // FirstTime returns first-time. first-time.
@@ -6735,13 +13468,13 @@ func (o AnalyticsVirtualScheduledReport) FirstTime() (string, error) {
 }
 
 // Frequency returns frequency. frequency.
-func (o AnalyticsVirtualScheduledReport) Frequency() (string, error) {
-	return text(o.node, "frequency")
+func (o AnalyticsVirtualScheduledReport) Frequency() (AnalyticsVirtualScheduledReportFrequency, error) {
+	return word[AnalyticsVirtualScheduledReportFrequency](o.node, "frequency")
 }
 
 // IncludeTotal returns include-total. include-total. Default: disabled.
-func (o AnalyticsVirtualScheduledReport) IncludeTotal() (string, error) {
-	return text(o.node, "include-total")
+func (o AnalyticsVirtualScheduledReport) IncludeTotal() (bool, error) {
+	return flag(o.node, "include-total")
 }
 
 // LastFailureTime returns last-failure-time. last-failure-time. Default: 0.
@@ -6772,17 +13505,42 @@ func (o AnalyticsVirtualScheduledReport) ModuleName() (string, error) {
 // NextTime returns next-time. next-time.
 func (o AnalyticsVirtualScheduledReport) NextTime() (string, error) { return text(o.node, "next-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o AnalyticsVirtualScheduledReport) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [AnalyticsVirtualScheduledReport.TmPartition] with its state.
+func (o AnalyticsVirtualScheduledReport) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
 
-// PredefinedReportName returns predefined-report-name. predefined-report-name.
-func (o AnalyticsVirtualScheduledReport) PredefinedReportName() (string, error) {
-	return text(o.node, "predefined-report-name")
+// TmPartition follows the link tm-partition. tm-partition.
+func (o AnalyticsVirtualScheduledReport) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
-// SMTPConfig returns smtp-config. smtp-config.
-func (o AnalyticsVirtualScheduledReport) SMTPConfig() (string, error) {
-	return text(o.node, "smtp-config")
+// PredefinedReportNameLink returns the link of [AnalyticsVirtualScheduledReport.PredefinedReportName] with its state.
+func (o AnalyticsVirtualScheduledReport) PredefinedReportNameLink() Link[AnalyticsPredefinedReport] {
+	return linkOf[AnalyticsPredefinedReport](o.node, "predefined-report-name")
+}
+
+// PredefinedReportName follows the link predefined-report-name. predefined-report-name.
+func (o AnalyticsVirtualScheduledReport) PredefinedReportName() (AnalyticsPredefinedReport, error) {
+	return o.PredefinedReportNameLink().Get()
+}
+
+// SMTPConfigLink returns the link of [AnalyticsVirtualScheduledReport.SMTPConfig] with its state.
+func (o AnalyticsVirtualScheduledReport) SMTPConfigLink() Link[SysSMTPServer] {
+	return linkOf[SysSMTPServer](o.node, "smtp-config")
+}
+
+// SMTPConfig follows the link smtp-config. smtp-config.
+func (o AnalyticsVirtualScheduledReport) SMTPConfig() (SysSMTPServer, error) {
+	return o.SMTPConfigLink().Get()
+}
+
+// DeviceGroupLink returns the link of [AnalyticsVirtualScheduledReport.DeviceGroup] with its state.
+func (o AnalyticsVirtualScheduledReport) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group.
+func (o AnalyticsVirtualScheduledReport) DeviceGroup() (CmDeviceGroup, error) {
+	return o.DeviceGroupLink().Get()
 }

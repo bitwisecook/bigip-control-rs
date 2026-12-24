@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.MonitorRule;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>ltm/node</code> in a transaction. A setter sets a field, and a <code>
@@ -109,7 +111,7 @@ public final class NodeEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public NodeEdit setRateLimit(String value) {
+    public NodeEdit setRateLimit(NumberOrWord value) {
         change("rate-limit", value);
         return this;
     }
@@ -121,6 +123,17 @@ public final class NodeEdit extends Edit {
      */
     public NodeEdit clearRateLimit() {
         clearField("rate-limit");
+        return this;
+    }
+
+    /**
+     * Sets: Connection rate limit. Default: <code>disabled</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public NodeEdit setRateLimit(long value) {
+        change("rate-limit", value);
         return this;
     }
 
@@ -235,7 +248,7 @@ public final class NodeEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public NodeEdit setSession(String value) {
+    public NodeEdit setSession(Node.Session value) {
         change("session", value);
         return this;
     }
@@ -251,12 +264,35 @@ public final class NodeEdit extends Edit {
     }
 
     /**
+     * Sets: Session. Default: <code>user-enabled</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public NodeEdit setSession(ValueOrText<Node.Session> value) {
+        change("session", value);
+        return this;
+    }
+
+    /**
+     * Sets: Session. Default: <code>user-enabled</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public NodeEdit setSession(String value) {
+        change("session", value);
+        return this;
+    }
+
+    /**
      * Sets: app-service.
      *
      * @param value the value
      * @return this edit
      */
-    public NodeEdit setAppService(String value) {
+    public NodeEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -277,7 +313,7 @@ public final class NodeEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public NodeEdit setTmPartition(String value) {
+    public NodeEdit setTmPartition(Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

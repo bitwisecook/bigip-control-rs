@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -130,7 +131,8 @@ public final class PolicyAccessPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyAccessPolicyEdit setAppService(String value) {
+    public PolicyAccessPolicyEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -151,8 +153,8 @@ public final class PolicyAccessPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyAccessPolicyEdit setMacros(String value) {
-        change("macros", value);
+    public PolicyAccessPolicyEdit setMacros(List<String> value) {
+        changeList("macros", value);
         return this;
     }
 
@@ -193,7 +195,8 @@ public final class PolicyAccessPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyAccessPolicyEdit setTmPartition(String value) {
+    public PolicyAccessPolicyEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -214,7 +217,7 @@ public final class PolicyAccessPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyAccessPolicyEdit setType(String value) {
+    public PolicyAccessPolicyEdit setType(PolicyAccessPolicy.Type value) {
         change("type", value);
         return this;
     }
@@ -226,6 +229,28 @@ public final class PolicyAccessPolicyEdit extends Edit {
      */
     public PolicyAccessPolicyEdit clearType() {
         clearField("type");
+        return this;
+    }
+
+    /**
+     * Sets: type. Default: <code>access-policy</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit setType(ValueOrText<PolicyAccessPolicy.Type> value) {
+        change("type", value);
+        return this;
+    }
+
+    /**
+     * Sets: type. Default: <code>access-policy</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyAccessPolicyEdit setType(String value) {
+        change("type", value);
         return this;
     }
 }

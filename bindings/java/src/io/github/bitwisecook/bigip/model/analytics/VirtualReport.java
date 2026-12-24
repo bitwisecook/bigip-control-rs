@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -99,8 +103,8 @@ public final class VirtualReport extends TypedObject implements Named<VirtualRep
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**
@@ -121,8 +125,8 @@ public final class VirtualReport extends TypedObject implements Named<VirtualRep
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -143,8 +147,8 @@ public final class VirtualReport extends TypedObject implements Named<VirtualRep
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -172,12 +176,26 @@ public final class VirtualReport extends TypedObject implements Named<VirtualRep
     /**
      * smtp-config-override.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpConfigOverride() {
-        return readText("smtp-config-override");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfigOverride() {
+        return smtpConfigOverrideLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfigOverride}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            smtpConfigOverrideLink() {
+        return readLink(
+                "smtp-config-override", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**
@@ -189,5 +207,82 @@ public final class VirtualReport extends TypedObject implements Named<VirtualRep
      */
     public Optional<String> viewBy() {
         return readText("view-by");
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>total-client-packets-in</code>. */
+        TOTAL_CLIENT_PACKETS_IN("total-client-packets-in"),
+        /** <code>total-client-packets-out</code>. */
+        TOTAL_CLIENT_PACKETS_OUT("total-client-packets-out"),
+        /** <code>total-server-packets-in</code>. */
+        TOTAL_SERVER_PACKETS_IN("total-server-packets-in"),
+        /** <code>total-server-packets-out</code>. */
+        TOTAL_SERVER_PACKETS_OUT("total-server-packets-out"),
+        /** <code>total-client-bits-in</code>. */
+        TOTAL_CLIENT_BITS_IN("total-client-bits-in"),
+        /** <code>total-client-bits-out</code>. */
+        TOTAL_CLIENT_BITS_OUT("total-client-bits-out"),
+        /** <code>total-server-bits-in</code>. */
+        TOTAL_SERVER_BITS_IN("total-server-bits-in"),
+        /** <code>total-server-bits-out</code>. */
+        TOTAL_SERVER_BITS_OUT("total-server-bits-out"),
+        /** <code>total-client-conns</code>. */
+        TOTAL_CLIENT_CONNS("total-client-conns"),
+        /** <code>avg-client-concurrent-conns</code>. */
+        AVG_CLIENT_CONCURRENT_CONNS("avg-client-concurrent-conns"),
+        /** <code>max-client-concurrent-conns</code>. */
+        MAX_CLIENT_CONCURRENT_CONNS("max-client-concurrent-conns"),
+        /** <code>total-server-conns</code>. */
+        TOTAL_SERVER_CONNS("total-server-conns"),
+        /** <code>avg-server-concurrent-conns</code>. */
+        AVG_SERVER_CONCURRENT_CONNS("avg-server-concurrent-conns"),
+        /** <code>max-server-concurrent-conns</code>. */
+        MAX_SERVER_CONCURRENT_CONNS("max-server-concurrent-conns"),
+        /** <code>total-syncookies</code>. */
+        TOTAL_SYNCOOKIES("total-syncookies"),
+        /** <code>total-syncookies-accepts</code>. */
+        TOTAL_SYNCOOKIES_ACCEPTS("total-syncookies-accepts"),
+        /** <code>total-syncookies-rejects</code>. */
+        TOTAL_SYNCOOKIES_REJECTS("total-syncookies-rejects"),
+        /** <code>total-hw-syncookies</code>. */
+        TOTAL_HW_SYNCOOKIES("total-hw-syncookies"),
+        /** <code>total-hw-syncookies-accepts</code>. */
+        TOTAL_HW_SYNCOOKIES_ACCEPTS("total-hw-syncookies-accepts"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -22,6 +22,7 @@ mod estate;
 mod fixture;
 mod generated;
 mod key;
+mod lent;
 mod links;
 mod logout;
 mod preview;

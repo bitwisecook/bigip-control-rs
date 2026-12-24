@@ -9,7 +9,10 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
+from bigip_control.model import cm as _cm
 from bigip_control.model import ltm as _ltm
+from bigip_control.model import net as _net
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -19,6 +22,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -89,6 +93,13 @@ class AppServiceEdit(Edit):
     def declaration(self, value: str) -> None: ...
     def clear_declaration(self) -> None: ...
 
+class AppiqConfigLinks(ObjectLinks):
+    """The state of each link of a ``sys/appiq/config``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class AppiqConfig(Object):
     """sys/appiq/config.
 
@@ -96,15 +107,33 @@ class AppiqConfig(Object):
     """
 
     @property
-    def host_ip(self) -> str | None:
+    def links(self) -> AppiqConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def host_ip(self) -> addresses.Address | None:
         """host-ip."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ApplicationAplScriptTotalSigningStatus(Word):
+    """The words of ``ApplicationAplScript.total_signing_status``."""
+
+    INIT = "init"
+    ONE_CERT_SIGNED = "one-cert-signed"
+
+class ApplicationAplScriptVerificationStatus(Word):
+    """The words of ``ApplicationAplScript.verification_status``."""
+
+    NONE = "none"
+    SIGNATURE_VERIFIED = "signature-verified"
 
 class ApplicationAplScriptLinks(ObjectLinks):
     """The state of each link of a ``sys/application/apl-script``."""
 
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def signing_key(self) -> Link[FileSslKey]:
         """signing-key."""
@@ -128,10 +157,10 @@ class ApplicationAplScript(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def ignore_verification(self) -> str | None:
+    def ignore_verification(self) -> bool | None:
         """ignore-verification. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def public_cert(self) -> str | None:
@@ -146,14 +175,21 @@ class ApplicationAplScript(Object):
     def signing_key(self) -> FileSslKey | None:
         """signing-key."""
     @property
-    def total_signing_status(self) -> str | None:
+    def total_signing_status(self) -> ApplicationAplScriptTotalSigningStatus | None:
         """total-signing-status. Default: ``init``. The device sets it."""
     @property
-    def verification_status(self) -> str | None:
+    def verification_status(self) -> ApplicationAplScriptVerificationStatus | None:
         """verification-status. Default: ``none``. The device sets it."""
     @property
     def api_anonymous(self) -> str | None:
         """api-anonymous."""
+
+class ApplicationCustomStatLinks(ObjectLinks):
+    """The state of each link of a ``sys/application/custom-stat``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class ApplicationCustomStat(Object):
     """sys/application/custom-stat.
@@ -162,7 +198,10 @@ class ApplicationCustomStat(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ApplicationCustomStatLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def formula(self) -> str | None:
@@ -174,6 +213,22 @@ class ApplicationCustomStat(Object):
     def measure(self) -> str | None:
         """measure."""
 
+class ApplicationServiceLinks(ObjectLinks):
+    """The state of each link of a ``sys/application/service``."""
+
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group. Default: ``default``."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def template(self) -> Link[ApplicationTemplate]:
+        """template."""
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group. Default: ``default``."""
+
 class ApplicationService(Object):
     """sys/application/service.
 
@@ -181,10 +236,13 @@ class ApplicationService(Object):
     """
 
     @property
+    def links(self) -> ApplicationServiceLinks:
+        """Each link of the object with its state."""
+    @property
     def description(self) -> str | None:
         """description."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group. Default: ``default``."""
     @property
     def execute_action(self) -> str | None:
@@ -196,13 +254,13 @@ class ApplicationService(Object):
     def inherited_traffic_group(self) -> str | None:
         """inherited-traffic-group."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def strict_updates(self) -> str | None:
+    def strict_updates(self) -> bool | None:
         """strict-updates. Default: ``enabled``."""
     @property
-    def template(self) -> str | None:
+    def template(self) -> ApplicationTemplate | None:
         """template."""
     @property
     def template_modified(self) -> str | None:
@@ -211,15 +269,24 @@ class ApplicationService(Object):
     def template_prerequisite_errors(self) -> str | None:
         """template-prerequisite-errors."""
     @property
-    def traffic_group(self) -> str | None:
+    def traffic_group(self) -> _cm.TrafficGroup | str | None:
         """traffic-group. Default: ``default``."""
     @property
     def state(self) -> str | None:
         """state."""
 
+class ApplicationTemplateIgnoreVerification(Word):
+    """The words of ``ApplicationTemplate.ignore_verification``."""
+
+    FALSE = "false"
+    TRUE = "true"
+
 class ApplicationTemplateLinks(ObjectLinks):
     """The state of each link of a ``sys/application/template``."""
 
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def signing_key(self) -> Link[FileSslKey]:
         """signing-key."""
@@ -237,10 +304,10 @@ class ApplicationTemplate(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def ignore_verification(self) -> str | None:
+    def ignore_verification(self) -> ApplicationTemplateIgnoreVerification | None:
         """ignore-verification. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def prerequisite_errors(self) -> str | None:
@@ -297,6 +364,9 @@ class ApplicationTemplateAction(Object):
     @property
     def presentation(self) -> str | None:
         """presentation."""
+    @property
+    def role_acl(self) -> tuple[str, ...] | None:
+        """role-acl."""
 
 class AutoscaleGroup(Object):
     """sys/autoscale-group.
@@ -350,14 +420,17 @@ class Cluster(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def address(self) -> addresses.Network | None:
         """address."""
     @property
     def min_up_members(self) -> int | None:
         """min-up-members. Default: ``0``."""
     @property
-    def min_up_members_enabled(self) -> str | None:
+    def min_up_members_enabled(self) -> bool | None:
         """min-up-members-enabled. Default: ``no``."""
+    @property
+    def alt_address(self) -> addresses.Network | None:
+        """alt-address."""
 
 class Config(Object):
     """sys/config.
@@ -416,6 +489,15 @@ class Connection(Object):
     @property
     def type(self) -> str | None:
         """type. Default: ``any``."""
+    @property
+    def flow_accel_type(self) -> str | None:
+        """flow-accel-type."""
+    @property
+    def max_result_limit(self) -> str | None:
+        """max-result-limit."""
+    @property
+    def virtual_server(self) -> str | None:
+        """virtual-server."""
 
 class Console(Object):
     """sys/console.
@@ -427,11 +509,60 @@ class Console(Object):
     def baud_rate(self) -> int | None:
         """baud-rate."""
 
+class CoreBigdAction(Word):
+    """The words of ``Core.bigd_action``."""
+
+    SKIP = "skip"
+    ROTATE = "rotate"
+
+class CoreMcpdAction(Word):
+    """The words of ``Core.mcpd_action``."""
+
+    SKIP = "skip"
+    ROTATE = "rotate"
+
+class CoreTmmAction(Word):
+    """The words of ``Core.tmm_action``."""
+
+    SKIP = "skip"
+    ROTATE = "rotate"
+
 class Core(Object):
     """sys/core.
 
-    Kind ``sys/core``. Access: refer.
+    Kind ``sys/core``. Access: read.
     """
+
+    @property
+    def bigd_action(self) -> CoreBigdAction | None:
+        """bigd-action."""
+    @property
+    def bigd_manage(self) -> bool | None:
+        """bigd-manage."""
+    @property
+    def bigd_max(self) -> str | None:
+        """bigd-max."""
+    @property
+    def mcpd_action(self) -> CoreMcpdAction | None:
+        """mcpd-action."""
+    @property
+    def mcpd_manage(self) -> bool | None:
+        """mcpd-manage."""
+    @property
+    def mcpd_max(self) -> str | None:
+        """mcpd-max."""
+    @property
+    def retention(self) -> str | None:
+        """retention."""
+    @property
+    def tmm_action(self) -> CoreTmmAction | None:
+        """tmm-action."""
+    @property
+    def tmm_manage(self) -> bool | None:
+        """tmm-manage."""
+    @property
+    def tmm_max(self) -> str | None:
+        """tmm-max."""
 
 class Cpu(Object):
     """sys/cpu.
@@ -442,24 +573,108 @@ class Cpu(Object):
 class CryptoAccelerationStrategy(Object):
     """sys/crypto/acceleration-strategy.
 
-    Kind ``sys/crypto/acceleration-strategy``. Access: refer.
+    Kind ``sys/crypto/acceleration-strategy``. Access: read.
     """
+
+    @property
+    def fixed_ratio(self) -> int | None:
+        """fixed-ratio. Default: ``1000``."""
+
+class CryptoAcmeProviderAccountAction(Word):
+    """The words of ``CryptoAcmeProvider.account_action``."""
+
+    ACTIVATE = "activate"
+    DEACTIVATE = "deactivate"
+    UPDATE = "update"
+    NONE = "none"
+
+class CryptoAcmeProviderLinks(ObjectLinks):
+    """The state of each link of a ``sys/crypto/acme-provider``."""
+
+    @property
+    def account_key(self) -> Link[FileSslKey]:
+        """account-key."""
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def crl_name(self) -> Link[FileSslCrl]:
+        """crl-name."""
+    @property
+    def trusted_ca_cert(self) -> Link[FileSslCert]:
+        """trusted-ca-cert."""
 
 class CryptoAcmeProvider(Object):
     """sys/crypto/acme-provider.
 
-    Kind ``sys/crypto/acme-provider``. Access: refer.
+    Kind ``sys/crypto/acme-provider``. Access: read.
     """
+
+    @property
+    def links(self) -> CryptoAcmeProviderLinks:
+        """Each link of the object with its state."""
+    @property
+    def accepted_tos(self) -> bool | None:
+        """accepted-tos. Default: ``false``."""
+    @property
+    def account_action(self) -> CryptoAcmeProviderAccountAction | None:
+        """account-action. Default: ``none``."""
+    @property
+    def account_key(self) -> FileSslKey | None:
+        """account-key."""
+    @property
+    def account_status(self) -> str | None:
+        """account-status."""
+    @property
+    def account_url(self) -> str | None:
+        """account-url."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def challenge_type(self) -> tuple[str, ...] | None:
+        """challenge-type."""
+    @property
+    def contacts(self) -> str | None:
+        """contacts."""
+    @property
+    def crl_name(self) -> FileSslCrl | None:
+        """crl-name."""
+    @property
+    def directory_url(self) -> str | None:
+        """directory-url."""
+    @property
+    def eab_algorithm(self) -> str | None:
+        """eab-algorithm. Default: ``HS256``."""
+    @property
+    def eab_kid(self) -> str | None:
+        """eab-kid."""
+    @property
+    def internal_proxy(self) -> str | None:
+        """internal-proxy."""
+    @property
+    def trusted_ca_cert(self) -> FileSslCert | None:
+        """trusted-ca-cert."""
 
 class CryptoAllowKeyExport(Object):
     """sys/crypto/allow-key-export.
 
-    Kind ``sys/crypto/allow-key-export``. Access: refer.
+    Kind ``sys/crypto/allow-key-export``. Access: read.
     """
+
+    @property
+    def value(self) -> str | None:
+        """value. Default: ``enabled``."""
 
 class CryptoCaBundleManagerLinks(ObjectLinks):
     """The state of each link of a ``sys/crypto/ca-bundle-manager``."""
 
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def trusted_ca_bundle(self) -> Link[FileSslCert]:
         """trusted-ca-bundle."""
@@ -480,7 +695,7 @@ class CryptoCaBundleManager(Object):
     def links(self) -> CryptoCaBundleManagerLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -489,7 +704,7 @@ class CryptoCaBundleManager(Object):
     def managed_bundle(self) -> str | None:
         """managed-bundle."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def proxy_port(self) -> int | None:
@@ -507,7 +722,7 @@ class CryptoCaBundleManager(Object):
     def update_interval(self) -> int | None:
         """update-interval. Default: ``0``."""
     @property
-    def update_now(self) -> str | None:
+    def update_now(self) -> bool | None:
         """update-now. Default: ``no``."""
     @property
     def updated_by(self) -> str | None:
@@ -519,8 +734,38 @@ class CryptoCaBundleManager(Object):
     def include_bundle(self) -> Links[FileSslCert]:
         """include-bundle."""
     @property
+    def exclude_url(self) -> tuple[str, ...] | None:
+        """exclude-url."""
+    @property
     def include_url(self) -> tuple[str, ...] | None:
         """include-url."""
+
+class CryptoCertCertValidationOptions(Word):
+    """The words of ``CryptoCert.cert_validation_options``."""
+
+    OCSP = "ocsp"
+
+class CryptoCertConsumer(Word):
+    """The words of ``CryptoCert.consumer``."""
+
+    ENTERPRISE_MANAGER = "enterprise-manager"
+    IQUERY = "iquery"
+    IQUERY_BIG3D = "iquery-big3d"
+    LTM = "ltm"
+    WEBSERVER = "webserver"
+
+class CryptoCertLinks(ObjectLinks):
+    """The state of each link of a ``sys/crypto/cert``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def issuer_cert(self) -> Link[FileSslCert]:
+        """issuer-cert."""
+    @property
+    def key(self) -> Link[FileSslKey]:
+        """key."""
 
 class CryptoCert(Object):
     """sys/crypto/cert.
@@ -529,10 +774,15 @@ class CryptoCert(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> CryptoCertLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
-    def cert_validation_options(self) -> str | None:
+    def cert_validation_options(
+        self,
+    ) -> tuple[CryptoCertCertValidationOptions, ...] | None:
         """cert-validation-options."""
     @property
     def city(self) -> str | None:
@@ -541,7 +791,7 @@ class CryptoCert(Object):
     def common_name(self) -> str | None:
         """common-name."""
     @property
-    def consumer(self) -> str | None:
+    def consumer(self) -> CryptoCertConsumer | None:
         """consumer. Default: ``ltm``."""
     @property
     def country(self) -> str | None:
@@ -556,10 +806,10 @@ class CryptoCert(Object):
     def from_url(self) -> str | None:
         """from-url."""
     @property
-    def issuer_cert(self) -> str | None:
+    def issuer_cert(self) -> FileSslCert | None:
         """issuer-cert."""
     @property
-    def key(self) -> str | None:
+    def key(self) -> FileSslKey | None:
         """key."""
     @property
     def lifetime(self) -> int | None:
@@ -583,11 +833,75 @@ class CryptoCert(Object):
     def fingerprint(self) -> str | None:
         """fingerprint."""
 
+class CryptoCertOrderManagerAuthority(Word):
+    """The words of ``CryptoCertOrderManager.authority``."""
+
+    COMODO = "comodo"
+    DIGICERT = "digicert"
+    GODADDY = "godaddy"
+    SYMANTEC = "symantec"
+
+class CryptoCertOrderManagerLinks(ObjectLinks):
+    """The state of each link of a ``sys/crypto/cert-order-manager``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def ca_cert(self) -> Link[FileSslCert]:
+        """ca-cert."""
+    @property
+    def client_cert(self) -> Link[FileSslCert]:
+        """client-cert."""
+    @property
+    def internal_proxy(self) -> Link[InternalProxy]:
+        """internal-proxy."""
+
 class CryptoCertOrderManager(Object):
     """sys/crypto/cert-order-manager.
 
-    Kind ``sys/crypto/cert-order-manager``. Access: refer.
+    Kind ``sys/crypto/cert-order-manager``. Access: read.
     """
+
+    @property
+    def links(self) -> CryptoCertOrderManagerLinks:
+        """Each link of the object with its state."""
+    @property
+    def additional_headers(self) -> str | None:
+        """additional-headers."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def authority(self) -> CryptoCertOrderManagerAuthority | None:
+        """authority."""
+    @property
+    def auto_renew(self) -> bool | None:
+        """auto-renew. Default: ``yes``."""
+    @property
+    def base_url(self) -> str | None:
+        """base-url."""
+    @property
+    def ca_cert(self) -> FileSslCert | None:
+        """ca-cert."""
+    @property
+    def client_cert(self) -> FileSslCert | None:
+        """client-cert."""
+    @property
+    def client_key(self) -> str | None:
+        """client-key."""
+    @property
+    def internal_proxy(self) -> InternalProxy | None:
+        """internal-proxy."""
+    @property
+    def login_name(self) -> str | None:
+        """login-name."""
+    @property
+    def order_info(self) -> str | None:
+        """order-info. Default: ``none``."""
+    @property
+    def validity_days(self) -> int | None:
+        """validity-days. Default: ``0``."""
 
 class CryptoCertValidationResponseOcsp(Object):
     """sys/crypto/cert-validation-response/ocsp.
@@ -599,11 +913,65 @@ class CryptoCertValidationResponseOcsp(Object):
     def certificate(self) -> str | None:
         """certificate."""
 
+class CryptoCertValidatorCrlLinks(ObjectLinks):
+    """The state of each link of a ``sys/crypto/cert-validator/crl``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class CryptoCertValidatorCrl(Object):
     """sys/crypto/cert-validator/crl.
 
-    Kind ``sys/crypto/cert-validator/crl``. Access: refer.
+    Kind ``sys/crypto/cert-validator/crl``. Access: read.
     """
+
+    @property
+    def links(self) -> CryptoCertValidatorCrlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def internal_proxy(self) -> str | None:
+        """internal-proxy."""
+    @property
+    def strict_revocation_check(self) -> bool | None:
+        """strict-revocation-check. Default: ``disabled``."""
+
+class CryptoCertValidatorOcspSignHash(Word):
+    """The words of ``CryptoCertValidatorOcsp.sign_hash``."""
+
+    SHA1 = "sha1"
+    SHA256 = "sha256"
+
+class CryptoCertValidatorOcspLinks(ObjectLinks):
+    """The state of each link of a ``sys/crypto/cert-validator/ocsp``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def proxy_server_pool(self) -> Link[_ltm.Pool]:
+        """proxy-server-pool."""
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+    @property
+    def signer_cert(self) -> Link[FileSslCert]:
+        """signer-cert."""
+    @property
+    def signer_key(self) -> Link[FileSslKey]:
+        """signer-key."""
+    @property
+    def trusted_responders(self) -> Link[FileSslCert]:
+        """trusted-responders."""
 
 class CryptoCertValidatorOcsp(Object):
     """sys/crypto/cert-validator/ocsp.
@@ -612,13 +980,16 @@ class CryptoCertValidatorOcsp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> CryptoCertValidatorOcspLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_error_timeout(self) -> int | None:
         """cache-error-timeout. Default: ``3600``."""
     @property
-    def cache_timeout(self) -> str | None:
+    def cache_timeout(self) -> int | str | None:
         """cache-timeout. Default: ``-1``."""
     @property
     def clock_skew(self) -> int | None:
@@ -630,28 +1001,28 @@ class CryptoCertValidatorOcsp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def dns_resolver(self) -> str | None:
+    def dns_resolver(self) -> _net.DnsResolver | None:
         """dns-resolver."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def proxy_server_pool(self) -> str | None:
+    def proxy_server_pool(self) -> _ltm.Pool | None:
         """proxy-server-pool."""
     @property
     def responder_url(self) -> str | None:
         """responder-url."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> _net.RouteDomain | None:
         """route-domain."""
     @property
-    def sign_hash(self) -> str | None:
+    def sign_hash(self) -> CryptoCertValidatorOcspSignHash | None:
         """sign-hash. Default: ``sha256``."""
     @property
-    def signer_cert(self) -> str | None:
+    def signer_cert(self) -> FileSslCert | None:
         """signer-cert."""
     @property
-    def signer_key(self) -> str | None:
+    def signer_key(self) -> FileSslKey | None:
         """signer-key."""
     @property
     def signer_key_passphrase(self) -> str | None:
@@ -660,13 +1031,13 @@ class CryptoCertValidatorOcsp(Object):
     def status_age(self) -> int | None:
         """status-age. Default: ``0``."""
     @property
-    def strict_resp_cert_check(self) -> str | None:
+    def strict_resp_cert_check(self) -> bool | None:
         """strict-resp-cert-check. Default: ``disabled``."""
     @property
-    def timeout(self) -> int | None:
+    def timeout(self) -> int | str | None:
         """timeout. Default: ``8``."""
     @property
-    def trusted_responders(self) -> str | None:
+    def trusted_responders(self) -> FileSslCert | None:
         """trusted-responders."""
 
 class CryptoCertCertValidator(Object):
@@ -698,6 +1069,9 @@ class CryptoClientLinks(ObjectLinks):
     """The state of each link of a ``sys/crypto/client``."""
 
     @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
     def profiles(self) -> tuple[Link[_ltm.ProfileServerSsl], ...]:
         """profiles."""
 
@@ -711,7 +1085,7 @@ class CryptoClient(Object):
     def links(self) -> CryptoClientLinks:
         """Each link of the object with its state."""
     @property
-    def addr(self) -> str | None:
+    def addr(self) -> addresses.Address | None:
         """addr."""
     @property
     def connection_reset(self) -> bool | None:
@@ -726,10 +1100,10 @@ class CryptoClient(Object):
     def heartbeat(self) -> int | None:
         """heartbeat. Default: ``30``."""
     @property
-    def max_retries(self) -> str | None:
+    def max_retries(self) -> int | str | None:
         """max-retries. Default: ``65535``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
@@ -744,6 +1118,13 @@ class CryptoClient(Object):
     def profiles(self) -> Links[_ltm.ProfileServerSsl]:
         """profiles."""
 
+class CryptoCrlLinks(ObjectLinks):
+    """The state of each link of a ``sys/crypto/crl``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class CryptoCrl(Object):
     """sys/crypto/crl.
 
@@ -751,7 +1132,10 @@ class CryptoCrl(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> CryptoCrlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def consumer(self) -> str | None:
@@ -763,6 +1147,25 @@ class CryptoCrl(Object):
     def from_url(self) -> str | None:
         """from-url."""
 
+class CryptoCsrConsumer(Word):
+    """The words of ``CryptoCsr.consumer``."""
+
+    ENTERPRISE_MANAGER = "enterprise-manager"
+    IQUERY = "iquery"
+    IQUERY_BIG3D = "iquery-big3d"
+    LTM = "ltm"
+    WEBSERVER = "webserver"
+
+class CryptoCsrLinks(ObjectLinks):
+    """The state of each link of a ``sys/crypto/csr``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def key(self) -> Link[FileSslKey]:
+        """key."""
+
 class CryptoCsr(Object):
     """sys/crypto/csr.
 
@@ -770,10 +1173,13 @@ class CryptoCsr(Object):
     """
 
     @property
+    def links(self) -> CryptoCsrLinks:
+        """Each link of the object with its state."""
+    @property
     def admin_email_address(self) -> str | None:
         """admin-email-address."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def challenge_password(self) -> str | None:
@@ -785,7 +1191,7 @@ class CryptoCsr(Object):
     def common_name(self) -> str | None:
         """common-name."""
     @property
-    def consumer(self) -> str | None:
+    def consumer(self) -> CryptoCsrConsumer | None:
         """consumer. Default: ``ltm``."""
     @property
     def country(self) -> str | None:
@@ -794,7 +1200,7 @@ class CryptoCsr(Object):
     def email_address(self) -> str | None:
         """email-address."""
     @property
-    def key(self) -> str | None:
+    def key(self) -> FileSslKey | None:
         """key."""
     @property
     def organization(self) -> str | None:
@@ -808,6 +1214,12 @@ class CryptoCsr(Object):
     @property
     def subject_alternative_name(self) -> str | None:
         """subject-alternative-name."""
+    @property
+    def basic_constraints(self) -> str | None:
+        """basic-constraints."""
+    @property
+    def key_usage(self) -> str | None:
+        """key-usage."""
 
 class CryptoEncryptedAttributes(Object):
     """sys/crypto/encrypted-attributes.
@@ -820,6 +1232,14 @@ class CryptoFipsByHandle(Object):
 
     Kind ``sys/crypto/fips/by-handle``. Access: refer.
     """
+
+class CryptoFipsExternalHsmVendor(Word):
+    """The words of ``CryptoFipsExternalHsm.vendor``."""
+
+    THALES = "thales"
+    SAFENET = "safenet"
+    AUTO = "auto"
+    NONE = "none"
 
 class CryptoFipsExternalHsm(Object):
     """sys/crypto/fips/external-hsm.
@@ -834,8 +1254,11 @@ class CryptoFipsExternalHsm(Object):
     def password(self) -> str | None:
         """password."""
     @property
-    def vendor(self) -> str | None:
+    def vendor(self) -> CryptoFipsExternalHsmVendor | None:
         """vendor."""
+    @property
+    def pkcs11_lib_path(self) -> str | None:
+        """pkcs11-lib-path."""
 
 class CryptoFipsKey(Object):
     """sys/crypto/fips/key.
@@ -849,6 +1272,52 @@ class CryptoFipsNethsmPartition(Object):
     Kind ``sys/crypto/fips/nethsm-partition``. Access: refer.
     """
 
+class CryptoKeyConsumer(Word):
+    """The words of ``CryptoKey.consumer``."""
+
+    ENTERPRISE_MANAGER = "enterprise-manager"
+    IQUERY = "iquery"
+    IQUERY_BIG3D = "iquery-big3d"
+    LTM = "ltm"
+    WEBSERVER = "webserver"
+
+class CryptoKeyCurveName(Word):
+    """The words of ``CryptoKey.curve_name``."""
+
+    PRIME256V1 = "prime256v1"
+    SECP384R1 = "secp384r1"
+    SECP521R1 = "secp521r1"
+    NONE = "none"
+
+class CryptoKeyKeySize(Word):
+    """The words of ``CryptoKey.key_size``."""
+
+    N512 = "512"
+    N1024 = "1024"
+    N2048 = "2048"
+    N4096 = "4096"
+
+class CryptoKeyKeyType(Word):
+    """The words of ``CryptoKey.key_type``."""
+
+    DSA_PRIVATE = "dsa-private"
+    EC_PRIVATE = "ec-private"
+    RSA_PRIVATE = "rsa-private"
+
+class CryptoKeySecurityType(Word):
+    """The words of ``CryptoKey.security_type``."""
+
+    FIPS = "fips"
+    NORMAL = "normal"
+    NETHSM = "nethsm"
+
+class CryptoKeyLinks(ObjectLinks):
+    """The state of each link of a ``sys/crypto/key``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class CryptoKey(Object):
     """sys/crypto/key.
 
@@ -856,10 +1325,13 @@ class CryptoKey(Object):
     """
 
     @property
+    def links(self) -> CryptoKeyLinks:
+        """Each link of the object with its state."""
+    @property
     def admin_email_address(self) -> str | None:
         """admin-email-address."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def challenge_password(self) -> str | None:
@@ -871,13 +1343,13 @@ class CryptoKey(Object):
     def common_name(self) -> str | None:
         """common-name."""
     @property
-    def consumer(self) -> str | None:
+    def consumer(self) -> CryptoKeyConsumer | None:
         """consumer. Default: ``ltm``."""
     @property
     def country(self) -> str | None:
         """country."""
     @property
-    def curve_name(self) -> str | None:
+    def curve_name(self) -> CryptoKeyCurveName | None:
         """curve-name. Default: ``none``."""
     @property
     def email_address(self) -> str | None:
@@ -889,10 +1361,10 @@ class CryptoKey(Object):
     def from_url(self) -> str | None:
         """from-url."""
     @property
-    def key_size(self) -> str | None:
+    def key_size(self) -> CryptoKeyKeySize | None:
         """key-size. Default: ``1024``."""
     @property
-    def key_type(self) -> str | None:
+    def key_type(self) -> CryptoKeyKeyType | None:
         """key-type. Default: ``rsa-private``."""
     @property
     def lifetime(self) -> int | None:
@@ -907,7 +1379,7 @@ class CryptoKey(Object):
     def passphrase(self) -> str | None:
         """passphrase."""
     @property
-    def security_type(self) -> str | None:
+    def security_type(self) -> CryptoKeySecurityType | None:
         """security-type. Default: ``normal``."""
     @property
     def state(self) -> str | None:
@@ -915,6 +1387,18 @@ class CryptoKey(Object):
     @property
     def subject_alternative_name(self) -> str | None:
         """subject-alternative-name."""
+    @property
+    def basic_constraints(self) -> str | None:
+        """basic-constraints."""
+    @property
+    def cert_order_manager(self) -> Mapping[str, CryptoKeyCertOrderManager]:
+        """cert-order-manager."""
+    @property
+    def key_usage(self) -> str | None:
+        """key-usage."""
+    @property
+    def nethsm_partition_name(self) -> str | None:
+        """nethsm-partition-name."""
 
 class CryptoKeyAcmeProvider(Object):
     """sys/crypto/key/acme-provider.
@@ -922,17 +1406,59 @@ class CryptoKeyAcmeProvider(Object):
     Kind ``sys/crypto/key/acme-provider``. Access: refer.
     """
 
+class CryptoKeyCertOrderManagerOrderType(Word):
+    """The words of ``CryptoKeyCertOrderManager.order_type``."""
+
+    CANCEL = "cancel"
+    NEW = "new"
+    RENEW = "renew"
+    REVOKE = "revoke"
+
+class CryptoKeyCertOrderManagerRevokeReason(Word):
+    """The words of ``CryptoKeyCertOrderManager.revoke_reason``."""
+
+    AACOMPROMISE = "AACompromise"
+    AFFILIATIONCHANGED = "affiliationChanged"
+    CESSATIONOFOPERATION = "cessationOfOperation"
+    REMOVEFROMCRL = "removeFromCRL"
+    UNSPECIFIED = "unspecified"
+    CACOMPROMISE = "CACompromise"
+    CERTIFICATEHOLD = "certificateHold"
+    KEYCOMPROMISE = "keyCompromise"
+    PRIVILEGEWITHDRAWN = "privilegeWithdrawn"
+    SUPERSEDED = "superseded"
+
 class CryptoKeyCertOrderManager(Object):
     """sys/crypto/key/cert-order-manager.
 
-    Kind ``sys/crypto/key/cert-order-manager``. Access: refer.
+    Kind ``sys/crypto/key/cert-order-manager``. Access: read.
     """
+
+    @property
+    def check_status(self) -> bool | None:
+        """check-status."""
+    @property
+    def order_id(self) -> str | None:
+        """order-id."""
+    @property
+    def order_type(self) -> CryptoKeyCertOrderManagerOrderType | None:
+        """order-type."""
+    @property
+    def revoke_reason(self) -> CryptoKeyCertOrderManagerRevokeReason | None:
+        """revoke-reason."""
 
 class CryptoMasterKey(Object):
     """sys/crypto/master-key.
 
     Kind ``sys/crypto/master-key``. Access: refer.
     """
+
+class CryptoPkcs12Links(ObjectLinks):
+    """The state of each link of a ``sys/crypto/pkcs12``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class CryptoPkcs12(Object):
     """sys/crypto/pkcs12.
@@ -941,13 +1467,16 @@ class CryptoPkcs12(Object):
     """
 
     @property
+    def links(self) -> CryptoPkcs12Links:
+        """Each link of the object with its state."""
+    @property
     def name_value(self) -> str | None:
         """name."""
     @property
     def command(self) -> str | None:
         """command. Default: ``install``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def consumer(self) -> str | None:
@@ -972,6 +1501,9 @@ class CryptoServerLinks(ObjectLinks):
     """The state of each link of a ``sys/crypto/server``."""
 
     @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
     def profiles(self) -> tuple[Link[_ltm.ProfileClientSsl], ...]:
         """profiles."""
 
@@ -985,10 +1517,10 @@ class CryptoServer(Object):
     def links(self) -> CryptoServerLinks:
         """Each link of the object with its state."""
     @property
-    def addr(self) -> str | None:
+    def addr(self) -> addresses.Address | None:
         """addr."""
     @property
-    def clients(self) -> str | None:
+    def clients(self) -> tuple[addresses.Network | str, ...] | None:
         """clients."""
     @property
     def disabled(self) -> bool | None:
@@ -997,7 +1529,7 @@ class CryptoServer(Object):
     def enabled(self) -> bool | None:
         """enabled. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
@@ -1005,6 +1537,16 @@ class CryptoServer(Object):
     @property
     def profiles(self) -> Links[_ltm.ProfileClientSsl]:
         """profiles."""
+
+class DaemonHaHeartbeatAction(Word):
+    """The words of ``DaemonHa.heartbeat_action``."""
+
+    GO_OFFLINE = "go-offline"
+    GO_OFFLINE_DOWNLINKS_RESTART = "go-offline-downlinks-restart"
+    GO_OFFLINE_RESTART = "go-offline-restart"
+    REBOOT = "reboot"
+    RESTART = "restart"
+    RESTART_ALL = "restart-all"
 
 class DaemonHa(Object):
     """sys/daemon-ha.
@@ -1016,20 +1558,30 @@ class DaemonHa(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def heartbeat(self) -> str | None:
+    def heartbeat(self) -> bool | None:
         """heartbeat. Default: ``enabled``."""
     @property
-    def heartbeat_action(self) -> str | None:
+    def heartbeat_action(self) -> DaemonHaHeartbeatAction | None:
         """heartbeat-action. Default: ``restart``."""
     @property
     def not_running_action(self) -> str | None:
         """not-running-action. Default: ``go-offline-downlinks``."""
     @property
-    def running(self) -> str | None:
+    def running(self) -> bool | None:
         """running. Default: ``disabled``."""
     @property
     def running_timeout(self) -> int | None:
         """running-timeout. Default: ``10``."""
+
+class DaemonLogSettingsClusterdLogLevel(Word):
+    """The words of ``DaemonLogSettingsClusterd.log_level``."""
+
+    CRITICAL = "critical"
+    DEBUG = "debug"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
 
 class DaemonLogSettingsClusterd(Object):
     """sys/daemon-log-settings/clusterd.
@@ -1038,8 +1590,18 @@ class DaemonLogSettingsClusterd(Object):
     """
 
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> DaemonLogSettingsClusterdLogLevel | None:
         """log-level."""
+
+class DaemonLogSettingsCsyncdLogLevel(Word):
+    """The words of ``DaemonLogSettingsCsyncd.log_level``."""
+
+    CRITICAL = "critical"
+    DEBUG = "debug"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
 
 class DaemonLogSettingsCsyncd(Object):
     """sys/daemon-log-settings/csyncd.
@@ -1048,8 +1610,18 @@ class DaemonLogSettingsCsyncd(Object):
     """
 
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> DaemonLogSettingsCsyncdLogLevel | None:
         """log-level."""
+
+class DaemonLogSettingsIcrEventdLogLevel(Word):
+    """The words of ``DaemonLogSettingsIcrEventd.log_level``."""
+
+    CRITICAL = "critical"
+    DEBUG = "debug"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
 
 class DaemonLogSettingsIcrEventd(Object):
     """sys/daemon-log-settings/icr-eventd.
@@ -1058,8 +1630,15 @@ class DaemonLogSettingsIcrEventd(Object):
     """
 
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> DaemonLogSettingsIcrEventdLogLevel | None:
         """log-level."""
+
+class DaemonLogSettingsIcrdAudit(Word):
+    """The words of ``DaemonLogSettingsIcrd.audit``."""
+
+    NONE = "none"
+    MODIFICATIONS = "modifications"
+    ALL = "all"
 
 class DaemonLogSettingsIcrd(Object):
     """sys/daemon-log-settings/icrd.
@@ -1068,8 +1647,18 @@ class DaemonLogSettingsIcrd(Object):
     """
 
     @property
-    def audit(self) -> str | None:
+    def audit(self) -> DaemonLogSettingsIcrdAudit | None:
         """audit."""
+
+class DaemonLogSettingsLindLogLevel(Word):
+    """The words of ``DaemonLogSettingsLind.log_level``."""
+
+    CRITICAL = "critical"
+    DEBUG = "debug"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
 
 class DaemonLogSettingsLind(Object):
     """sys/daemon-log-settings/lind.
@@ -1078,8 +1667,29 @@ class DaemonLogSettingsLind(Object):
     """
 
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> DaemonLogSettingsLindLogLevel | None:
         """log-level."""
+
+class DaemonLogSettingsMcpdAudit(Word):
+    """The words of ``DaemonLogSettingsMcpd.audit``."""
+
+    ALL = "all"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    VERBOSE = "verbose"
+
+class DaemonLogSettingsMcpdLogLevel(Word):
+    """The words of ``DaemonLogSettingsMcpd.log_level``."""
+
+    ALERT = "alert"
+    CRITICAL = "critical"
+    DEBUG = "debug"
+    EMERGENCY = "emergency"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    PANIC = "panic"
+    WARNING = "warning"
 
 class DaemonLogSettingsMcpd(Object):
     """sys/daemon-log-settings/mcpd.
@@ -1088,11 +1698,103 @@ class DaemonLogSettingsMcpd(Object):
     """
 
     @property
-    def audit(self) -> str | None:
+    def audit(self) -> DaemonLogSettingsMcpdAudit | None:
         """audit."""
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> DaemonLogSettingsMcpdLogLevel | None:
         """log-level."""
+
+class DaemonLogSettingsTmmArpLogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.arp_log_level``."""
+
+    DEBUG = "debug"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class DaemonLogSettingsTmmHttpCompressionLogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.http_compression_log_level``."""
+
+    DEBUG = "debug"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class DaemonLogSettingsTmmHttpLogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.http_log_level``."""
+
+    DEBUG = "debug"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class DaemonLogSettingsTmmIpLogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.ip_log_level``."""
+
+    DEBUG = "debug"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class DaemonLogSettingsTmmIruleLogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.irule_log_level``."""
+
+    DEBUG = "debug"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class DaemonLogSettingsTmmLayer4LogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.layer4_log_level``."""
+
+    DEBUG = "debug"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+
+class DaemonLogSettingsTmmNetLogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.net_log_level``."""
+
+    CRITICAL = "critical"
+    DEBUG = "debug"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class DaemonLogSettingsTmmOsLogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.os_log_level``."""
+
+    ALERT = "alert"
+    CRITICAL = "critical"
+    DEBUG = "debug"
+    EMERGENCY = "emergency"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class DaemonLogSettingsTmmPvaLogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.pva_log_level``."""
+
+    DEBUG = "debug"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+
+class DaemonLogSettingsTmmSslLogLevel(Word):
+    """The words of ``DaemonLogSettingsTmm.ssl_log_level``."""
+
+    ALERT = "alert"
+    CRITICAL = "critical"
+    DEBUG = "debug"
+    EMERGENCY = "emergency"
+    ERROR = "error"
+    INFORMATIONAL = "informational"
+    NOTICE = "notice"
+    WARNING = "warning"
 
 class DaemonLogSettingsTmm(Object):
     """sys/daemon-log-settings/tmm.
@@ -1101,34 +1803,36 @@ class DaemonLogSettingsTmm(Object):
     """
 
     @property
-    def arp_log_level(self) -> str | None:
+    def arp_log_level(self) -> DaemonLogSettingsTmmArpLogLevel | None:
         """arp-log-level."""
     @property
-    def http_compression_log_level(self) -> str | None:
+    def http_compression_log_level(
+        self,
+    ) -> DaemonLogSettingsTmmHttpCompressionLogLevel | None:
         """http-compression-log-level."""
     @property
-    def http_log_level(self) -> str | None:
+    def http_log_level(self) -> DaemonLogSettingsTmmHttpLogLevel | None:
         """http-log-level."""
     @property
-    def ip_log_level(self) -> str | None:
+    def ip_log_level(self) -> DaemonLogSettingsTmmIpLogLevel | None:
         """ip-log-level."""
     @property
-    def irule_log_level(self) -> str | None:
+    def irule_log_level(self) -> DaemonLogSettingsTmmIruleLogLevel | None:
         """irule-log-level."""
     @property
-    def layer4_log_level(self) -> str | None:
+    def layer4_log_level(self) -> DaemonLogSettingsTmmLayer4LogLevel | None:
         """layer4-log-level."""
     @property
-    def net_log_level(self) -> str | None:
+    def net_log_level(self) -> DaemonLogSettingsTmmNetLogLevel | None:
         """net-log-level."""
     @property
-    def os_log_level(self) -> str | None:
+    def os_log_level(self) -> DaemonLogSettingsTmmOsLogLevel | None:
         """os-log-level."""
     @property
-    def pva_log_level(self) -> str | None:
+    def pva_log_level(self) -> DaemonLogSettingsTmmPvaLogLevel | None:
         """pva-log-level."""
     @property
-    def ssl_log_level(self) -> str | None:
+    def ssl_log_level(self) -> DaemonLogSettingsTmmSslLogLevel | None:
         """ssl-log-level."""
 
 class Datastor(Object):
@@ -1147,7 +1851,7 @@ class Datastor(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def disk(self) -> str | None:
+    def disk(self) -> bool | None:
         """disk. Default: ``enabled``."""
     @property
     def high_water_mark(self) -> int | None:
@@ -1162,24 +1866,49 @@ class Datastor(Object):
     def web_cache_weight(self) -> int | None:
         """web-cache-weight. Default: ``10``."""
 
-class Db(Object):
+class DbScfConfig(Word):
+    """The words of ``Db.scf_config``."""
+
+    FALSE = "false"
+    TRUE = "true"
+
+class Db(Variable):
     """sys/db.
 
-    Kind ``sys/db``. Access: read.
+    Kind ``sys/db``. Access: manage.
     """
 
     @property
-    def default_value(self) -> str | None:
-        """default-value."""
-    @property
-    def scf_config(self) -> str | None:
-        """scf-config."""
-    @property
     def value(self) -> str | None:
-        """value."""
+        """Value."""
+    @property
+    def default_value(self) -> str | None:
+        """Default value. The device sets it."""
     @property
     def value_range(self) -> str | None:
-        """value-range."""
+        """Range of the value. The device sets it."""
+    @property
+    def scf_config(self) -> DbScfConfig | None:
+        """In a single configuration file. The device sets it."""
+    @property
+    def realm(self) -> str | None:
+        """Realm. The device sets it."""
+    @property
+    def description(self) -> str | None:
+        """Description. The device sets it."""
+    def _edit(self) -> DbEdit: ...
+
+class DbEdit(Edit):
+    """The changes to one ``sys/db`` in a transaction. Assign a property to set the
+    field, and call its ``clear_`` method to give it its default.
+    """
+
+    @property
+    def value(self) -> str | None:
+        """Value."""
+    @value.setter
+    def value(self, value: str) -> None: ...
+    def clear_value(self) -> None: ...
 
 class DefaultConfig(Object):
     """sys/default-config.
@@ -1207,7 +1936,7 @@ class DiagsIhealth(Object):
         """user."""
     @property
     def no_ihealth(self) -> str | None:
-        """no-ihealth."""
+        """no-ihealth. Default: ``false``."""
 
 class DiagsIhealthRequest(Object):
     """sys/diags/ihealth-request.
@@ -1261,6 +1990,13 @@ class DiagsIhealthRequest(Object):
     def type(self) -> str | None:
         """type. Default: ``none``."""
 
+class DiagsIhealthResultLinks(ObjectLinks):
+    """The state of each link of a ``sys/diags/ihealth-result``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class DiagsIhealthResult(Object):
     """sys/diags/ihealth-result.
 
@@ -1268,7 +2004,10 @@ class DiagsIhealthResult(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DiagsIhealthResultLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def check_user(self) -> str | None:
@@ -1336,6 +2075,12 @@ class DiskDirectory(Object):
     def new_size(self) -> int | None:
         """new-size."""
 
+class DiskLogicalDiskMode(Word):
+    """The words of ``DiskLogicalDisk.mode``."""
+
+    MIXED = "mixed"
+    NONE = "none"
+
 class DiskLogicalDisk(Object):
     """sys/disk/logical-disk.
 
@@ -1343,7 +2088,7 @@ class DiskLogicalDisk(Object):
     """
 
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> DiskLogicalDiskMode | None:
         """mode. Default: ``none``."""
     @property
     def size(self) -> int | None:
@@ -1371,44 +2116,82 @@ class Dns(Object):
     def include(self) -> str | None:
         """include."""
     @property
-    def name_servers(self) -> str | None:
+    def name_servers(self) -> tuple[addresses.Address | str, ...] | None:
         """name-servers."""
     @property
     def number_of_dots(self) -> int | None:
         """number-of-dots."""
     @property
-    def search(self) -> str | None:
+    def search(self) -> tuple[str, ...] | None:
         """search."""
 
 class DynadInstrumentation(Object):
     """sys/dynad/instrumentation.
 
-    Kind ``sys/dynad/instrumentation``. Access: refer.
+    Kind ``sys/dynad/instrumentation``. Access: read.
     """
+
+    @property
+    def active(self) -> str | None:
+        """active. Default: ``false``."""
 
 class DynadKey(Object):
     """sys/dynad/key.
 
-    Kind ``sys/dynad/key``. Access: refer.
+    Kind ``sys/dynad/key``. Access: read.
     """
+
+    @property
+    def key(self) -> str | None:
+        """key."""
 
 class DynadRpm(Object):
     """sys/dynad/rpm.
 
-    Kind ``sys/dynad/rpm``. Access: refer.
+    Kind ``sys/dynad/rpm``. Access: read.
     """
+
+    @property
+    def arch(self) -> str | None:
+        """arch. The device sets it."""
+    @property
+    def description(self) -> str | None:
+        """description. The device sets it."""
+    @property
+    def path(self) -> str | None:
+        """path. The device sets it."""
+    @property
+    def release(self) -> str | None:
+        """release. The device sets it."""
+    @property
+    def version(self) -> str | None:
+        """version. The device sets it."""
 
 class DynadSettings(Object):
     """sys/dynad/settings.
 
-    Kind ``sys/dynad/settings``. Access: refer.
+    Kind ``sys/dynad/settings``. Access: read.
     """
+
+    @property
+    def development_mode(self) -> str | None:
+        """development-mode. Default: ``false``."""
 
 class DynadStatus(Object):
     """sys/dynad/status.
 
     Kind ``sys/dynad/status``. Access: refer.
     """
+
+class EcmCloudProviderLinks(ObjectLinks):
+    """The state of each link of a ``sys/ecm/cloud-provider``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class EcmCloudProvider(Object):
     """sys/ecm/cloud-provider.
@@ -1417,13 +2200,26 @@ class EcmCloudProvider(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> EcmCloudProviderLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class EcmConfigLinks(ObjectLinks):
+    """The state of each link of a ``sys/ecm/config``."""
+
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class EcmConfig(Object):
@@ -1433,22 +2229,25 @@ class EcmConfig(Object):
     """
 
     @property
+    def links(self) -> EcmConfigLinks:
+        """Each link of the object with its state."""
+    @property
     def auth(self) -> str | None:
         """auth."""
     @property
     def cloud_provider(self) -> str | None:
         """cloud-provider."""
     @property
-    def cloud_provider_properties(self) -> str | None:
+    def cloud_provider_properties(self) -> tuple[str, ...] | None:
         """cloud-provider-properties."""
     @property
     def config(self) -> str | None:
         """config."""
     @property
-    def dns_resolver(self) -> str | None:
+    def dns_resolver(self) -> _net.DnsResolver | None:
         """dns-resolver."""
     @property
-    def hosts_ip(self) -> str | None:
+    def hosts_ip(self) -> tuple[str, ...] | None:
         """hosts-ip."""
     @property
     def hosts_port(self) -> int | None:
@@ -1469,7 +2268,7 @@ class EcmConfig(Object):
     def max_num_nodes(self) -> int | None:
         """max-num-nodes."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -1490,20 +2289,30 @@ class EcmConfig(Object):
     def user_name(self) -> str | None:
         """user-name."""
     @property
+    def nodes(self) -> tuple[str, ...] | None:
+        """nodes."""
+    @property
     def nodes_dyn_disc(self) -> str | None:
-        """nodes-dyn-disc."""
+        """nodes-dyn-disc. Default: ``enabled``."""
     @property
     def nodes_dyn_disc_upd(self) -> str | None:
-        """nodes-dyn-disc-upd."""
+        """nodes-dyn-disc-upd. Default: ``disabled``."""
     @property
     def tenant_id(self) -> str | None:
-        """tenant-id."""
+        """tenant-id. Default: ``default``."""
 
 class EcmRegister(Object):
     """sys/ecm/register.
 
     Kind ``sys/ecm/register``. Access: refer.
     """
+
+class FailoverLinks(ObjectLinks):
+    """The state of each link of a ``sys/failover``."""
+
+    @property
+    def device(self) -> Link[_cm.DeviceObject]:
+        """device."""
 
 class Failover(Object):
     """sys/failover.
@@ -1512,7 +2321,10 @@ class Failover(Object):
     """
 
     @property
-    def device(self) -> str | None:
+    def links(self) -> FailoverLinks:
+        """Each link of the object with its state."""
+    @property
+    def device(self) -> _cm.DeviceObject | None:
         """device."""
     @property
     def no_persist(self) -> bool | None:
@@ -1549,6 +2361,19 @@ class FeatureModule(Object):
     def enabled(self) -> bool | None:
         """enabled. Default: ``false``."""
 
+class FileApacheSslCertLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/apache-ssl-cert``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[FileSslCert]:
+        """ca-file."""
+
 class FileApacheSslCert(Object):
     """sys/file/apache-ssl-cert.
 
@@ -1556,7 +2381,10 @@ class FileApacheSslCert(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileApacheSslCertLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1607,7 +2435,7 @@ class FileApacheSslCert(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1639,12 +2467,31 @@ class FileApacheSslCert(Object):
     @property
     def bundle_certificates(self) -> str | None:
         """bundle-certificates. The device sets it."""
+    @property
+    def ca_file(self) -> FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
 
 class FileApacheSslCertBundleCertificate(Object):
     """sys/file/apache-ssl-cert/bundle-certificates.
 
     Kind ``sys/file/apache-ssl-cert/bundle-certificates``. Access: refer.
     """
+
+class FileBrowserCapabilitiesDbLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/browser-capabilities-db``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[FileSslCert]:
+        """ca-file."""
 
 class FileBrowserCapabilitiesDb(Object):
     """sys/file/browser-capabilities-db.
@@ -1653,7 +2500,10 @@ class FileBrowserCapabilitiesDb(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileBrowserCapabilitiesDbLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1677,7 +2527,7 @@ class FileBrowserCapabilitiesDb(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1694,6 +2544,22 @@ class FileBrowserCapabilitiesDb(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+
+class FileDashboardViewsetLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/dashboard-viewset``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class FileDashboardViewset(Object):
     """sys/file/dashboard-viewset.
@@ -1702,7 +2568,10 @@ class FileDashboardViewset(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileDashboardViewsetLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1726,7 +2595,7 @@ class FileDashboardViewset(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1744,6 +2613,26 @@ class FileDashboardViewset(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
+class FileDataGroupType(Word):
+    """The words of ``FileDataGroup.type``."""
+
+    INTEGER = "integer"
+    IP = "ip"
+    STRING = "string"
+
+class FileDataGroupLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/data-group``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[FileSslCert]:
+        """ca-file."""
+
 class FileDataGroup(Object):
     """sys/file/data-group.
 
@@ -1751,7 +2640,10 @@ class FileDataGroup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileDataGroupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1775,7 +2667,7 @@ class FileDataGroup(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1793,11 +2685,36 @@ class FileDataGroup(Object):
     def system_path(self) -> str | None:
         """system-path."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> FileDataGroupType | None:
         """type."""
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+    @property
+    def data_group_description(self) -> str | None:
+        """data-group-description."""
+    @property
+    def data_group_name(self) -> str | None:
+        """data-group-name."""
+
+class FileDeviceCapabilitiesDbLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/device-capabilities-db``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[FileSslCert]:
+        """ca-file."""
 
 class FileDeviceCapabilitiesDb(Object):
     """sys/file/device-capabilities-db.
@@ -1806,7 +2723,10 @@ class FileDeviceCapabilitiesDb(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileDeviceCapabilitiesDbLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1830,7 +2750,7 @@ class FileDeviceCapabilitiesDb(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1847,6 +2767,25 @@ class FileDeviceCapabilitiesDb(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+
+class FileExternalMonitorLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/external-monitor``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[FileSslCert]:
+        """ca-file."""
 
 class FileExternalMonitor(Object):
     """sys/file/external-monitor.
@@ -1855,7 +2794,10 @@ class FileExternalMonitor(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileExternalMonitorLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1879,7 +2821,7 @@ class FileExternalMonitor(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1896,6 +2838,25 @@ class FileExternalMonitor(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+
+class FileIfileLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/ifile``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[FileSslCert]:
+        """ca-file."""
 
 class FileIfile(Object):
     """sys/file/ifile.
@@ -1904,7 +2865,10 @@ class FileIfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileIfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1928,7 +2892,7 @@ class FileIfile(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1945,6 +2909,25 @@ class FileIfile(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+
+class FileLwtunneltblLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/lwtunneltbl``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[FileSslCert]:
+        """ca-file."""
 
 class FileLwtunneltbl(Object):
     """sys/file/lwtunneltbl.
@@ -1953,7 +2936,10 @@ class FileLwtunneltbl(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileLwtunneltblLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1977,7 +2963,7 @@ class FileLwtunneltbl(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1994,19 +2980,50 @@ class FileLwtunneltbl(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
 
 class FileRewriteRule(Object):
     """sys/file/rewrite-rule.
 
-    Kind ``sys/file/rewrite-rule``. Access: refer.
+    Kind ``sys/file/rewrite-rule``. Access: read.
     """
+
+    @property
+    def local_path(self) -> str | None:
+        """local-path."""
+
+class FileSslCertKeyType(Word):
+    """The words of ``FileSslCert.key_type``."""
+
+    EC_PUBLIC = "ec-public"
+    RSA_PRIVATE = "rsa-private"
+    RSA_PUBLIC = "rsa-public"
+
+class FileSslCertCertValidationOptions(Word):
+    """The words of ``FileSslCert.cert_validation_options``."""
+
+    OCSP = "ocsp"
 
 class FileSslCertLinks(ObjectLinks):
     """The state of each link of a ``sys/file/ssl-cert``."""
 
     @property
-    def cert_validators(self) -> tuple[Link[_ltm.ProfileOcspStaplingParams], ...]:
-        """cert-validators."""
+    def issuer_cert(self) -> Link[FileSslCert]:
+        """Certificate of the issuer."""
+    @property
+    def cert_validators(self) -> tuple[Link[CryptoCertValidatorOcsp], ...]:
+        """Validators of the status."""
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class FileSslCert(Certificate):
     """Certificate.
@@ -2028,7 +3045,7 @@ class FileSslCert(Certificate):
     def not_after(self) -> datetime | None:
         """Expires. Unit: seconds since 1970. The device sets it."""
     @property
-    def key_type(self) -> str | None:
+    def key_type(self) -> FileSslCertKeyType | None:
         """Key type. Default: ``rsa-private``. The device sets it."""
     @property
     def certificate_key_size(self) -> int | None:
@@ -2061,62 +3078,64 @@ class FileSslCert(Certificate):
     def public_key(self) -> str | None:
         """Digest of the public key. The device sets it."""
     @property
-    def app_service(self) -> str | None:
-        """app-service."""
-    @property
-    def cert_validation_options(self) -> str | None:
-        """cert-validation-options. Default: ``0``."""
-    @property
-    def checksum(self) -> str | None:
-        """checksum."""
-    @property
-    def create_time(self) -> str | None:
-        """create-time."""
-    @property
-    def created_by(self) -> str | None:
-        """created-by."""
+    def version(self) -> int | None:
+        """X.509 version. The device sets it."""
     @property
     def email(self) -> str | None:
-        """email."""
+        """Email address. The device sets it."""
     @property
     def expiration_string(self) -> str | None:
-        """expiration-string."""
+        """Expires, as text. The device sets it."""
     @property
-    def is_bundle(self) -> str | None:
-        """is-bundle. Default: ``false``."""
+    def is_bundle(self) -> bool | None:
+        """More than one certificate. Default: ``false``. The device sets it."""
+    @property
+    def issuer_cert(self) -> FileSslCert | None:
+        """Certificate of the issuer."""
+    @property
+    def cert_validators(self) -> Links[CryptoCertValidatorOcsp]:
+        """Validators of the status."""
+    @property
+    def cert_validation_options(
+        self,
+    ) -> tuple[FileSslCertCertValidationOptions, ...] | None:
+        """Validation of the status. Default: ``none``."""
+    @property
+    def source_path(self) -> str | None:
+        """Source of the file."""
+    @property
+    def checksum(self) -> str | None:
+        """Checksum of the file. The device sets it."""
+    @property
+    def create_time(self) -> str | None:
+        """Created. The device sets it."""
+    @property
+    def created_by(self) -> str | None:
+        """Created by. The device sets it."""
+    @property
+    def last_update_time(self) -> str | None:
+        """Last change. The device sets it."""
+    @property
+    def updated_by(self) -> str | None:
+        """Changed by. The device sets it."""
+    @property
+    def mode(self) -> int | None:
+        """Permissions of the file. Default: ``0``. The device sets it."""
+    @property
+    def revision(self) -> int | None:
+        """Revision of the file. Default: ``0``. The device sets it."""
+    @property
+    def size(self) -> int | None:
+        """Size of the file. Unit: bytes. The device sets it."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
     @property
-    def issuer_cert(self) -> str | None:
-        """issuer-cert."""
-    @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
-    @property
-    def mode(self) -> int | None:
-        """mode. Default: ``0``."""
-    @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
-    @property
-    def revision(self) -> int | None:
-        """revision. Default: ``0``."""
-    @property
-    def size(self) -> int | None:
-        """size."""
-    @property
-    def source_path(self) -> str | None:
-        """source-path."""
-    @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
-    @property
-    def version(self) -> int | None:
-        """version."""
-    @property
-    def cert_validators(self) -> Links[_ltm.ProfileOcspStaplingParams]:
-        """cert-validators."""
     def _edit(self) -> FileSslCertEdit: ...
 
 class FileSslCertEdit(Edit):
@@ -2131,53 +3150,42 @@ class FileSslCertEdit(Edit):
     def cache_path(self, value: str) -> None: ...
     def clear_cache_path(self) -> None: ...
     @property
+    def issuer_cert(self) -> str | None:
+        """Certificate of the issuer."""
+    @issuer_cert.setter
+    def issuer_cert(self, value: FileSslCert | Key[FileSslCert] | str) -> None: ...
+    def clear_issuer_cert(self) -> None: ...
+    @property
+    def cert_validators(self) -> list[str] | None:
+        """Validators of the status."""
+    @cert_validators.setter
+    def cert_validators(
+        self,
+        value: Iterable[CryptoCertValidatorOcsp | Key[CryptoCertValidatorOcsp] | str],
+    ) -> None: ...
+    def clear_cert_validators(self) -> None: ...
+    @property
+    def cert_validation_options(
+        self,
+    ) -> tuple[FileSslCertCertValidationOptions, ...] | None:
+        """Validation of the status. Default: ``none``."""
+    @cert_validation_options.setter
+    def cert_validation_options(self, value: Iterable[str]) -> None: ...
+    def clear_cert_validation_options(self) -> None: ...
+    @property
+    def source_path(self) -> str | None:
+        """Source of the file."""
+    @source_path.setter
+    def source_path(self, value: str) -> None: ...
+    def clear_source_path(self) -> None: ...
+    @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: ApplicationService | Key[ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
-    @property
-    def cert_validation_options(self) -> str | None:
-        """cert-validation-options. Default: ``0``."""
-    @cert_validation_options.setter
-    def cert_validation_options(self, value: str) -> None: ...
-    def clear_cert_validation_options(self) -> None: ...
-    @property
-    def checksum(self) -> str | None:
-        """checksum."""
-    @checksum.setter
-    def checksum(self, value: str) -> None: ...
-    def clear_checksum(self) -> None: ...
-    @property
-    def create_time(self) -> str | None:
-        """create-time."""
-    @create_time.setter
-    def create_time(self, value: str) -> None: ...
-    def clear_create_time(self) -> None: ...
-    @property
-    def created_by(self) -> str | None:
-        """created-by."""
-    @created_by.setter
-    def created_by(self, value: str) -> None: ...
-    def clear_created_by(self) -> None: ...
-    @property
-    def email(self) -> str | None:
-        """email."""
-    @email.setter
-    def email(self, value: str) -> None: ...
-    def clear_email(self) -> None: ...
-    @property
-    def expiration_string(self) -> str | None:
-        """expiration-string."""
-    @expiration_string.setter
-    def expiration_string(self, value: str) -> None: ...
-    def clear_expiration_string(self) -> None: ...
-    @property
-    def is_bundle(self) -> str | None:
-        """is-bundle. Default: ``false``."""
-    @is_bundle.setter
-    def is_bundle(self, value: str) -> None: ...
-    def clear_is_bundle(self) -> None: ...
     @property
     def is_dynamic(self) -> str | None:
         """is-dynamic. Default: ``false``."""
@@ -2185,70 +3193,19 @@ class FileSslCertEdit(Edit):
     def is_dynamic(self, value: str) -> None: ...
     def clear_is_dynamic(self) -> None: ...
     @property
-    def issuer_cert(self) -> str | None:
-        """issuer-cert."""
-    @issuer_cert.setter
-    def issuer_cert(self, value: str) -> None: ...
-    def clear_issuer_cert(self) -> None: ...
-    @property
-    def last_update_time(self) -> str | None:
-        """last-update-time."""
-    @last_update_time.setter
-    def last_update_time(self, value: str) -> None: ...
-    def clear_last_update_time(self) -> None: ...
-    @property
-    def mode(self) -> int | None:
-        """mode. Default: ``0``."""
-    @mode.setter
-    def mode(self, value: int) -> None: ...
-    def clear_mode(self) -> None: ...
-    @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
-    def clear_tm_partition(self) -> None: ...
-    @property
-    def revision(self) -> int | None:
-        """revision. Default: ``0``."""
-    @revision.setter
-    def revision(self, value: int) -> None: ...
-    def clear_revision(self) -> None: ...
-    @property
-    def size(self) -> int | None:
-        """size."""
-    @size.setter
-    def size(self, value: int) -> None: ...
-    def clear_size(self) -> None: ...
-    @property
-    def source_path(self) -> str | None:
-        """source-path."""
-    @source_path.setter
-    def source_path(self, value: str) -> None: ...
-    def clear_source_path(self) -> None: ...
-    @property
-    def updated_by(self) -> str | None:
-        """updated-by."""
-    @updated_by.setter
-    def updated_by(self, value: str) -> None: ...
-    def clear_updated_by(self) -> None: ...
-    @property
-    def version(self) -> int | None:
-        """version."""
-    @version.setter
-    def version(self, value: int) -> None: ...
-    def clear_version(self) -> None: ...
-    @property
-    def cert_validators(self) -> list[str] | None:
-        """cert-validators."""
-    @cert_validators.setter
-    def cert_validators(
-        self,
-        value: Iterable[
-            _ltm.ProfileOcspStaplingParams | Key[_ltm.ProfileOcspStaplingParams] | str
-        ],
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
     ) -> None: ...
-    def clear_cert_validators(self) -> None: ...
+    def clear_tm_partition(self) -> None: ...
+
+class FileSslCertBundleCertificateKeyType(Word):
+    """The words of ``FileSslCertBundleCertificate.key_type``."""
+
+    EC_PUBLIC = "ec-public"
+    RSA_PUBLIC = "rsa-public"
 
 class FileSslCertBundleCertificate(Object):
     """Certificate in a bundle.
@@ -2266,7 +3223,7 @@ class FileSslCertBundleCertificate(Object):
     def not_after(self) -> int | None:
         """not-after. The device sets it."""
     @property
-    def key_type(self) -> str | None:
+    def key_type(self) -> FileSslCertBundleCertificateKeyType | None:
         """key-type. The device sets it."""
     @property
     def certificate_key_size(self) -> int | None:
@@ -2289,6 +3246,15 @@ class FileSslCertBundleCertificate(Object):
     @property
     def public_key(self) -> str | None:
         """Digest of the public key. The device sets it."""
+    @property
+    def cert_type(self) -> str | None:
+        """Type of the certificate. The device sets it."""
+    @property
+    def expiration_string(self) -> str | None:
+        """Expires, as text. The device sets it."""
+    @property
+    def version(self) -> int | None:
+        """X.509 version. The device sets it."""
     def _edit(self) -> FileSslCertBundleCertificateEdit: ...
 
 class FileSslCertBundleCertificateEdit(Edit):
@@ -2302,6 +3268,19 @@ class FileSslCertCertValidator(Object):
     Kind ``sys/file/ssl-cert/cert-validators``. Access: refer.
     """
 
+class FileSslCrlLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/ssl-crl``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[FileSslCert]:
+        """ca-file."""
+
 class FileSslCrl(Object):
     """sys/file/ssl-crl.
 
@@ -2309,7 +3288,10 @@ class FileSslCrl(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileSslCrlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -2333,7 +3315,7 @@ class FileSslCrl(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -2350,6 +3332,22 @@ class FileSslCrl(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+
+class FileSslCsrLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/ssl-csr``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class FileSslCsr(Object):
     """sys/file/ssl-csr.
@@ -2358,10 +3356,13 @@ class FileSslCsr(Object):
     """
 
     @property
+    def links(self) -> FileSslCsrLinks:
+        """Each link of the object with its state."""
+    @property
     def admin_email(self) -> str | None:
         """admin-email."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -2400,7 +3401,7 @@ class FileSslCsr(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -2427,6 +3428,22 @@ class FileSslCsr(Object):
     def version(self) -> int | None:
         """version."""
 
+class FileSslKeyKeyType(Word):
+    """The words of ``FileSslKey.key_type``."""
+
+    DSA_PRIVATE = "dsa-private"
+    RSA_PRIVATE = "rsa-private"
+
+class FileSslKeyLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/ssl-key``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class FileSslKey(Object):
     """sys/file/ssl-key.
 
@@ -2434,7 +3451,10 @@ class FileSslKey(Object):
     """
 
     @property
-    def key_type(self) -> str | None:
+    def links(self) -> FileSslKeyLinks:
+        """Each link of the object with its state."""
+    @property
+    def key_type(self) -> FileSslKeyKeyType | None:
         """Key type. Default: ``rsa-private``. The device sets it."""
     @property
     def key_size(self) -> int | None:
@@ -2452,7 +3472,7 @@ class FileSslKey(Object):
     def public_key(self) -> str | None:
         """Digest of the public key. The device sets it."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def checksum(self) -> str | None:
@@ -2473,7 +3493,7 @@ class FileSslKey(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def passphrase(self) -> str | None:
@@ -2500,11 +3520,56 @@ class FileSslKeyAcmeProvider(Object):
     Kind ``sys/file/ssl-key/acme-provider``. Access: refer.
     """
 
+class FileSslKeyCertOrderManagerOrderType(Word):
+    """The words of ``FileSslKeyCertOrderManager.order_type``."""
+
+    CANCEL = "cancel"
+    NEW = "new"
+    RENEW = "renew"
+    REVOKE = "revoke"
+
+class FileSslKeyCertOrderManagerRevokeReason(Word):
+    """The words of ``FileSslKeyCertOrderManager.revoke_reason``."""
+
+    AACOMPROMISE = "AACompromise"
+    AFFILIATIONCHANGED = "affiliationChanged"
+    CESSATIONOFOPERATION = "cessationOfOperation"
+    REMOVEFROMCRL = "removeFromCRL"
+    UNSPECIFIED = "unspecified"
+    CACOMPROMISE = "CACompromise"
+    CERTIFICATEHOLD = "certificateHold"
+    KEYCOMPROMISE = "keyCompromise"
+    PRIVILEGEWITHDRAWN = "privilegeWithdrawn"
+    SUPERSEDED = "superseded"
+
 class FileSslKeyCertOrderManager(Object):
     """sys/file/ssl-key/cert-order-manager.
 
-    Kind ``sys/file/ssl-key/cert-order-manager``. Access: refer.
+    Kind ``sys/file/ssl-key/cert-order-manager``. Access: read.
     """
+
+    @property
+    def check_status(self) -> bool | None:
+        """check-status."""
+    @property
+    def order_id(self) -> str | None:
+        """order-id."""
+    @property
+    def order_type(self) -> FileSslKeyCertOrderManagerOrderType | None:
+        """order-type."""
+    @property
+    def revoke_reason(self) -> FileSslKeyCertOrderManagerRevokeReason | None:
+        """revoke-reason."""
+
+class FileSystemSslCertLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/system-ssl-cert``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class FileSystemSslCert(Object):
     """sys/file/system-ssl-cert.
@@ -2513,7 +3578,10 @@ class FileSystemSslCert(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileSystemSslCertLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -2564,7 +3632,7 @@ class FileSystemSslCert(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -2603,6 +3671,16 @@ class FileSystemSslCertBundleCertificate(Object):
     Kind ``sys/file/system-ssl-cert/bundle-certificates``. Access: refer.
     """
 
+class FileSystemSslKeyLinks(ObjectLinks):
+    """The state of each link of a ``sys/file/system-ssl-key``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class FileSystemSslKey(Object):
     """sys/file/system-ssl-key.
 
@@ -2610,7 +3688,10 @@ class FileSystemSslKey(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FileSystemSslKeyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -2643,7 +3724,7 @@ class FileSystemSslKey(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def passphrase(self) -> str | None:
@@ -2704,6 +3785,31 @@ class FixConnection(Object):
     def type(self) -> str | None:
         """type. Default: ``any``."""
 
+class FolderInheritedDevicegroup(Word):
+    """The words of ``Folder.inherited_devicegroup``."""
+
+    FALSE = "false"
+    TRUE = "true"
+
+class FolderInheritedTrafficGroup(Word):
+    """The words of ``Folder.inherited_traffic_group``."""
+
+    FALSE = "false"
+    TRUE = "true"
+
+class FolderLinks(ObjectLinks):
+    """The state of each link of a ``sys/folder``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group. Default: ``default``."""
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group. Default: ``default``."""
+
 class Folder(Object):
     """sys/folder.
 
@@ -2711,29 +3817,40 @@ class Folder(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FolderLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group. Default: ``default``."""
     @property
     def hidden(self) -> str | None:
         """hidden. Default: ``false``."""
     @property
-    def inherited_devicegroup(self) -> str | None:
+    def inherited_devicegroup(self) -> FolderInheritedDevicegroup | None:
         """inherited-devicegroup. Default: ``false``."""
     @property
-    def inherited_traffic_group(self) -> str | None:
+    def inherited_traffic_group(self) -> FolderInheritedTrafficGroup | None:
         """inherited-traffic-group. Default: ``false``."""
     @property
-    def no_ref_check(self) -> str | None:
+    def no_ref_check(self) -> bool | None:
         """no-ref-check."""
     @property
-    def traffic_group(self) -> str | None:
+    def traffic_group(self) -> _cm.TrafficGroup | str | None:
         """traffic-group. Default: ``default``."""
+
+class FpgaFirmwareConfigType(Word):
+    """The words of ``FpgaFirmwareConfig.type``."""
+
+    L4_PERFORMANCE_FPGA = "l4-performance-fpga"
+    L7_INTELLIGENT_FPGA = "l7-intelligent-fpga"
+    STANDARD_BALANCED_FPGA = "standard-balanced-fpga"
+    TRAFFIC_ACCELERATION_FPGA = "traffic-acceleration-fpga"
 
 class FpgaFirmwareConfig(Object):
     """sys/fpga/firmware-config.
@@ -2742,8 +3859,15 @@ class FpgaFirmwareConfig(Object):
     """
 
     @property
-    def type(self) -> str | None:
+    def type(self) -> FpgaFirmwareConfigType | None:
         """type. Default: ``standard-balanced-fpga``."""
+
+class FpgaInfoLinks(ObjectLinks):
+    """The state of each link of a ``sys/fpga/info``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class FpgaInfo(Object):
     """sys/fpga/info.
@@ -2752,7 +3876,10 @@ class FpgaInfo(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FpgaInfoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
 
 class FpgaTurboflexProfile(Object):
@@ -2766,6 +3893,30 @@ class Geoip(Object):
 
     Kind ``sys/geoip``. Access: refer.
     """
+
+class GlobalSettingsFailsafeAction(Word):
+    """The words of ``GlobalSettings.failsafe_action``."""
+
+    GO_OFFLINE = "go-offline"
+    REBOOT = "reboot"
+    RESTART_ALL = "restart-all"
+    GO_OFFLINE_RESTART_TM = "go-offline-restart-tm"
+    FAILOVER_RESTART_TM = "failover-restart-tm"
+
+class GlobalSettingsHostAddrMode(Word):
+    """The words of ``GlobalSettings.host_addr_mode``."""
+
+    CUSTOM = "custom"
+    MANAGEMENT = "management"
+    STATE_MIRROR = "state-mirror"
+
+class GlobalSettingsMgmtDhcp(Word):
+    """The words of ``GlobalSettings.mgmt_dhcp``."""
+
+    DHCPV4 = "dhcpv4"
+    DHCPV6 = "dhcpv6"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
 
 class GlobalSettings(Object):
     """sys/global-settings.
@@ -2786,13 +3937,13 @@ class GlobalSettings(Object):
     def console_inactivity_timeout(self) -> int | None:
         """console-inactivity-timeout."""
     @property
-    def custom_addr(self) -> str | None:
+    def custom_addr(self) -> addresses.Address | None:
         """custom-addr."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def failsafe_action(self) -> str | None:
+    def failsafe_action(self) -> GlobalSettingsFailsafeAction | None:
         """failsafe-action."""
     @property
     def file_blacklist_path_prefix(self) -> str | None:
@@ -2807,16 +3958,16 @@ class GlobalSettings(Object):
     def file_whitelist_path_prefix(self) -> str | None:
         """file-whitelist-path-prefix."""
     @property
-    def gui_security_banner(self) -> str | None:
+    def gui_security_banner(self) -> bool | None:
         """gui-security-banner."""
     @property
     def gui_security_banner_text(self) -> str | None:
         """gui-security-banner-text."""
     @property
-    def gui_setup(self) -> str | None:
+    def gui_setup(self) -> bool | None:
         """gui-setup."""
     @property
-    def host_addr_mode(self) -> str | None:
+    def host_addr_mode(self) -> GlobalSettingsHostAddrMode | None:
         """host-addr-mode."""
     @property
     def hostname(self) -> str | None:
@@ -2825,44 +3976,51 @@ class GlobalSettings(Object):
     def hosts_allow_include(self) -> str | None:
         """hosts-allow-include."""
     @property
-    def lcd_display(self) -> str | None:
+    def lcd_display(self) -> bool | None:
         """lcd-display."""
     @property
     def led_locator(self) -> str | None:
         """led-locator."""
     @property
-    def mgmt_dhcp(self) -> str | None:
+    def mgmt_dhcp(self) -> GlobalSettingsMgmtDhcp | None:
         """mgmt-dhcp. Default: ``enabled``."""
     @property
-    def net_reboot(self) -> str | None:
+    def net_reboot(self) -> bool | None:
         """net-reboot."""
     @property
     def password_prompt(self) -> str | None:
         """password-prompt."""
     @property
-    def quiet_boot(self) -> str | None:
+    def quiet_boot(self) -> bool | None:
         """quiet-boot."""
     @property
     def username_prompt(self) -> str | None:
         """username-prompt."""
     @property
-    def gui_audit(self) -> str | None:
-        """gui-audit."""
+    def gui_audit(self) -> bool | None:
+        """gui-audit. Default: ``disabled``."""
     @property
-    def gui_expired_cert_alert(self) -> str | None:
-        """gui-expired-cert-alert."""
+    def gui_expired_cert_alert(self) -> bool | None:
+        """gui-expired-cert-alert. Default: ``enabled``."""
     @property
     def ssh_max_session_limit(self) -> int | None:
-        """ssh-max-session-limit."""
+        """ssh-max-session-limit. Default: ``10``."""
     @property
     def ssh_max_session_limit_per_user(self) -> int | None:
-        """ssh-max-session-limit-per-user."""
+        """ssh-max-session-limit-per-user. Default: ``-1``."""
     @property
-    def ssh_root_session_limit(self) -> str | None:
-        """ssh-root-session-limit."""
+    def ssh_root_session_limit(self) -> bool | None:
+        """ssh-root-session-limit. Default: ``disabled``."""
     @property
-    def ssh_session_limit(self) -> str | None:
-        """ssh-session-limit."""
+    def ssh_session_limit(self) -> bool | None:
+        """ssh-session-limit. Default: ``disabled``."""
+
+class HaGroupLinks(ObjectLinks):
+    """The state of each link of a ``sys/ha-group``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class HaGroup(Object):
     """sys/ha-group.
@@ -2871,10 +4029,13 @@ class HaGroup(Object):
     """
 
     @property
+    def links(self) -> HaGroupLinks:
+        """Each link of the object with its state."""
+    @property
     def active_bonus(self) -> int | None:
         """active-bonus. Default: ``10``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -2904,6 +4065,63 @@ class HostInfo(Object):
     Kind ``sys/host-info``. Access: refer.
     """
 
+class HttpdAuthPamDashboardTimeout(Word):
+    """The words of ``Httpd.auth_pam_dashboard_timeout``."""
+
+    OFF = "off"
+    ON = "on"
+
+class HttpdAuthPamValidateIp(Word):
+    """The words of ``Httpd.auth_pam_validate_ip``."""
+
+    OFF = "off"
+    ON = "on"
+
+class HttpdHostnameLookup(Word):
+    """The words of ``Httpd.hostname_lookup``."""
+
+    DOUBLE = "double"
+    OFF = "off"
+    ON = "on"
+
+class HttpdLogLevel(Word):
+    """The words of ``Httpd.log_level``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERROR = "error"
+    INFO = "info"
+    NOTICE = "notice"
+    WARN = "warn"
+
+class HttpdSslOcspEnable(Word):
+    """The words of ``Httpd.ssl_ocsp_enable``."""
+
+    ON = "on"
+    OFF = "off"
+
+class HttpdSslOcspOverrideResponder(Word):
+    """The words of ``Httpd.ssl_ocsp_override_responder``."""
+
+    ON = "on"
+    OFF = "off"
+
+class HttpdSslVerifyClient(Word):
+    """The words of ``Httpd.ssl_verify_client``."""
+
+    NO = "no"
+    REQUIRE = "require"
+    OPTIONAL = "optional"
+    OPTIONAL_NO_CA = "optional-no-ca"
+
+class HttpdSslOcspUseRequestNonce(Word):
+    """The words of ``Httpd.ssl_ocsp_use_request_nonce``."""
+
+    ON = "on"
+    OFF = "off"
+
 class Httpd(Object):
     """sys/httpd.
 
@@ -2917,13 +4135,13 @@ class Httpd(Object):
     def auth_name(self) -> str | None:
         """auth-name."""
     @property
-    def auth_pam_dashboard_timeout(self) -> str | None:
+    def auth_pam_dashboard_timeout(self) -> HttpdAuthPamDashboardTimeout | None:
         """auth-pam-dashboard-timeout."""
     @property
     def auth_pam_idle_timeout(self) -> int | None:
         """auth-pam-idle-timeout."""
     @property
-    def auth_pam_validate_ip(self) -> str | None:
+    def auth_pam_validate_ip(self) -> HttpdAuthPamValidateIp | None:
         """auth-pam-validate-ip."""
     @property
     def description(self) -> str | None:
@@ -2935,19 +4153,19 @@ class Httpd(Object):
     def fips_cipher_version(self) -> int | None:
         """fips-cipher-version."""
     @property
-    def hostname_lookup(self) -> str | None:
+    def hostname_lookup(self) -> HttpdHostnameLookup | None:
         """hostname-lookup."""
     @property
     def include(self) -> str | None:
         """include."""
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> HttpdLogLevel | None:
         """log-level."""
     @property
     def max_clients(self) -> int | None:
         """max-clients."""
     @property
-    def redirect_http_to_https(self) -> str | None:
+    def redirect_http_to_https(self) -> bool | None:
         """redirect-http-to-https."""
     @property
     def request_body_max_timeout(self) -> int | None:
@@ -2989,10 +4207,10 @@ class Httpd(Object):
     def ssl_ocsp_default_responder(self) -> str | None:
         """ssl-ocsp-default-responder."""
     @property
-    def ssl_ocsp_enable(self) -> str | None:
+    def ssl_ocsp_enable(self) -> HttpdSslOcspEnable | None:
         """ssl-ocsp-enable."""
     @property
-    def ssl_ocsp_override_responder(self) -> str | None:
+    def ssl_ocsp_override_responder(self) -> HttpdSslOcspOverrideResponder | None:
         """ssl-ocsp-override-responder."""
     @property
     def ssl_ocsp_responder_timeout(self) -> int | None:
@@ -3010,35 +4228,35 @@ class Httpd(Object):
     def ssl_protocol(self) -> str | None:
         """ssl-protocol."""
     @property
-    def ssl_verify_client(self) -> str | None:
+    def ssl_verify_client(self) -> HttpdSslVerifyClient | None:
         """ssl-verify-client."""
     @property
     def ssl_verify_depth(self) -> int | None:
         """ssl-verify-depth."""
     @property
     def api_ratelimit(self) -> int | None:
-        """api-ratelimit."""
+        """api-ratelimit. Default: ``150``."""
     @property
     def api_ratelimit_errcode(self) -> int | None:
-        """api-ratelimit-errcode."""
+        """api-ratelimit-errcode. Default: ``429``."""
     @property
     def api_requestlimit(self) -> int | None:
-        """api-requestlimit."""
+        """api-requestlimit. Default: ``20``."""
     @property
     def max_connections_per_client(self) -> int | None:
-        """max-connections-per-client."""
+        """max-connections-per-client. Default: ``20``."""
     @property
     def max_workers(self) -> int | None:
-        """max-workers."""
+        """max-workers. Default: ``25``."""
     @property
     def mpm_type(self) -> str | None:
-        """mpm-type."""
+        """mpm-type. Default: ``worker``."""
     @property
     def request_timeout(self) -> int | None:
-        """request-timeout."""
+        """request-timeout. Default: ``300``."""
     @property
-    def ssl_ocsp_use_request_nonce(self) -> str | None:
-        """ssl-ocsp-use-request-nonce."""
+    def ssl_ocsp_use_request_nonce(self) -> HttpdSslOcspUseRequestNonce | None:
+        """ssl-ocsp-use-request-nonce. Default: ``on``."""
 
 class HypervisorInfo(Object):
     """sys/hypervisor-info.
@@ -3049,8 +4267,12 @@ class HypervisorInfo(Object):
 class IappRestrictedKey(Object):
     """sys/iapp-restricted-key.
 
-    Kind ``sys/iapp-restricted-key``. Access: refer.
+    Kind ``sys/iapp-restricted-key``. Access: read.
     """
+
+    @property
+    def restricted_key(self) -> str | None:
+        """restricted-key."""
 
 class IcallEvent(Object):
     """sys/icall/event.
@@ -3059,8 +4281,24 @@ class IcallEvent(Object):
     """
 
     @property
-    def context(self) -> str | None:
+    def context(self) -> tuple[str, ...] | None:
         """context."""
+
+class IcallHandlerPeriodicStatus(Word):
+    """The words of ``IcallHandlerPeriodic.status``."""
+
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+class IcallHandlerPeriodicLinks(ObjectLinks):
+    """The state of each link of a ``sys/icall/handler/periodic``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def script(self) -> Link[IcallScript]:
+        """script."""
 
 class IcallHandlerPeriodic(Object):
     """sys/icall/handler/periodic.
@@ -3069,7 +4307,10 @@ class IcallHandlerPeriodic(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IcallHandlerPeriodicLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def arguments(self) -> str | None:
@@ -3087,11 +4328,28 @@ class IcallHandlerPeriodic(Object):
     def last_occurrence(self) -> str | None:
         """last-occurrence. Default: ``-1``."""
     @property
-    def script(self) -> str | None:
+    def script(self) -> IcallScript | None:
         """script."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> IcallHandlerPeriodicStatus | None:
         """status. Default: ``active``."""
+
+class IcallHandlerPerpetualStatus(Word):
+    """The words of ``IcallHandlerPerpetual.status``."""
+
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    SUSPEND = "suspend"
+
+class IcallHandlerPerpetualLinks(ObjectLinks):
+    """The state of each link of a ``sys/icall/handler/perpetual``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def script(self) -> Link[IcallScript]:
+        """script."""
 
 class IcallHandlerPerpetual(Object):
     """sys/icall/handler/perpetual.
@@ -3100,16 +4358,19 @@ class IcallHandlerPerpetual(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IcallHandlerPerpetualLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def script(self) -> str | None:
+    def script(self) -> IcallScript | None:
         """script."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> IcallHandlerPerpetualStatus | None:
         """status. Default: ``active``."""
     @property
     def subscriptions(self) -> str | None:
@@ -3118,8 +4379,28 @@ class IcallHandlerPerpetual(Object):
 class IcallHandlerPerpetualSubscription(Object):
     """sys/icall/handler/perpetual/subscriptions.
 
-    Kind ``sys/icall/handler/perpetual/subscriptions``. Access: refer.
+    Kind ``sys/icall/handler/perpetual/subscriptions``. Access: read.
     """
+
+    @property
+    def event_name(self) -> str | None:
+        """event-name."""
+
+class IcallHandlerTriggeredStatus(Word):
+    """The words of ``IcallHandlerTriggered.status``."""
+
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+
+class IcallHandlerTriggeredLinks(ObjectLinks):
+    """The state of each link of a ``sys/icall/handler/triggered``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def script(self) -> Link[IcallScript]:
+        """script."""
 
 class IcallHandlerTriggered(Object):
     """sys/icall/handler/triggered.
@@ -3128,16 +4409,19 @@ class IcallHandlerTriggered(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IcallHandlerTriggeredLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def script(self) -> str | None:
+    def script(self) -> IcallScript | None:
         """script."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> IcallHandlerTriggeredStatus | None:
         """status. Default: ``active``."""
     @property
     def subscriptions(self) -> str | None:
@@ -3146,8 +4430,19 @@ class IcallHandlerTriggered(Object):
 class IcallHandlerTriggeredSubscription(Object):
     """sys/icall/handler/triggered/subscriptions.
 
-    Kind ``sys/icall/handler/triggered/subscriptions``. Access: refer.
+    Kind ``sys/icall/handler/triggered/subscriptions``. Access: read.
     """
+
+    @property
+    def event_name(self) -> str | None:
+        """event-name."""
+
+class IcallIstatsTriggerLinks(ObjectLinks):
+    """The state of each link of a ``sys/icall/istats-trigger``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class IcallIstatsTrigger(Object):
     """sys/icall/istats-trigger.
@@ -3156,7 +4451,10 @@ class IcallIstatsTrigger(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IcallIstatsTriggerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -3180,6 +4478,13 @@ class IcallIstatsTrigger(Object):
     def repeat(self) -> int | None:
         """repeat. Default: ``0``."""
 
+class IcallPublisherLinks(ObjectLinks):
+    """The state of each link of a ``sys/icall/publisher``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class IcallPublisher(Object):
     """sys/icall/publisher.
 
@@ -3187,11 +4492,21 @@ class IcallPublisher(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IcallPublisherLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
+
+class IcallScriptLinks(ObjectLinks):
+    """The state of each link of a ``sys/icall/script``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class IcallScript(Object):
     """sys/icall/script.
@@ -3200,7 +4515,10 @@ class IcallScript(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IcallScriptLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def definition(self) -> str | None:
@@ -3231,11 +4549,46 @@ class IntegrityStatusCheck(Object):
     Kind ``sys/integrity/status-check``. Access: refer.
     """
 
+class InternalProxyLinks(ObjectLinks):
+    """The state of each link of a ``sys/internal-proxy``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def proxy_server_pool(self) -> Link[_ltm.Pool]:
+        """proxy-server-pool."""
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+
 class InternalProxy(Object):
     """sys/internal-proxy.
 
-    Kind ``sys/internal-proxy``. Access: refer.
+    Kind ``sys/internal-proxy``. Access: read.
     """
+
+    @property
+    def links(self) -> InternalProxyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def dns_resolver(self) -> _net.DnsResolver | None:
+        """dns-resolver."""
+    @property
+    def proxy_server_pool(self) -> _ltm.Pool | None:
+        """proxy-server-pool."""
+    @property
+    def route_domain(self) -> _net.RouteDomain | None:
+        """route-domain."""
 
 class IpAddress(Object):
     """sys/ip-address.
@@ -3255,6 +4608,13 @@ class IpfixDestination(Object):
     Kind ``sys/ipfix/destination``. Access: refer.
     """
 
+class IpfixElementLinks(ObjectLinks):
+    """The state of each link of a ``sys/ipfix/element``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class IpfixElement(Object):
     """sys/ipfix/element.
 
@@ -3262,7 +4622,10 @@ class IpfixElement(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IpfixElementLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def data_type(self) -> str | None:
@@ -3340,6 +4703,16 @@ class LogConfigDestinationAlertd(Object):
     def description(self) -> str | None:
         """description."""
 
+class LogConfigDestinationArcsightLinks(ObjectLinks):
+    """The state of each link of a ``sys/log-config/destination/arcsight``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def forward_to(self) -> Link[Object]:
+        """forward-to."""
+
 class LogConfigDestinationArcsight(Object):
     """sys/log-config/destination/arcsight.
 
@@ -3347,14 +4720,39 @@ class LogConfigDestinationArcsight(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogConfigDestinationArcsightLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def forward_to(self) -> str | None:
+    def forward_to(self) -> Object | None:
         """forward-to."""
+
+class LogConfigDestinationIpfixProtocolVersion(Word):
+    """The words of ``LogConfigDestinationIpfix.protocol_version``."""
+
+    IPFIX = "ipfix"
+    NETFLOW_9 = "netflow-9"
+
+class LogConfigDestinationIpfixLinks(ObjectLinks):
+    """The state of each link of a ``sys/log-config/destination/ipfix``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def pool_name(self) -> Link[_ltm.Pool]:
+        """pool-name."""
+    @property
+    def serverssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
+        """serverssl-profile."""
+    @property
+    def transport_profile(self) -> Link[_ltm.ProfileUdp]:
+        """transport-profile. Default: ``udp``."""
 
 class LogConfigDestinationIpfix(Object):
     """sys/log-config/destination/ipfix.
@@ -3363,19 +4761,22 @@ class LogConfigDestinationIpfix(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogConfigDestinationIpfixLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def pool_name(self) -> str | None:
+    def pool_name(self) -> _ltm.Pool | None:
         """pool-name."""
     @property
-    def protocol_version(self) -> str | None:
+    def protocol_version(self) -> LogConfigDestinationIpfixProtocolVersion | None:
         """protocol-version. Default: ``ipfix``."""
     @property
-    def serverssl_profile(self) -> str | None:
+    def serverssl_profile(self) -> _ltm.ProfileServerSsl | None:
         """serverssl-profile."""
     @property
     def template_delete_delay(self) -> int | None:
@@ -3384,7 +4785,7 @@ class LogConfigDestinationIpfix(Object):
     def template_retransmit_interval(self) -> int | None:
         """template-retransmit-interval. Default: ``30``."""
     @property
-    def transport_profile(self) -> str | None:
+    def transport_profile(self) -> _ltm.ProfileUdp | None:
         """transport-profile. Default: ``udp``."""
 
 class LogConfigDestinationLocalDatabase(Object):
@@ -3397,6 +4798,30 @@ class LogConfigDestinationLocalDatabase(Object):
     def description(self) -> str | None:
         """description."""
 
+class LogConfigDestinationLocalSyslogDefaultFacility(Word):
+    """The words of ``LogConfigDestinationLocalSyslog.default_facility``."""
+
+    LOCAL0 = "local0"
+    LOCAL1 = "local1"
+    LOCAL2 = "local2"
+    LOCAL3 = "local3"
+    LOCAL4 = "local4"
+    LOCAL5 = "local5"
+    LOCAL6 = "local6"
+    LOCAL7 = "local7"
+
+class LogConfigDestinationLocalSyslogDefaultSeverity(Word):
+    """The words of ``LogConfigDestinationLocalSyslog.default_severity``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARN = "warn"
+
 class LogConfigDestinationLocalSyslog(Object):
     """sys/log-config/destination/local-syslog.
 
@@ -3404,14 +4829,27 @@ class LogConfigDestinationLocalSyslog(Object):
     """
 
     @property
-    def default_facility(self) -> str | None:
+    def default_facility(self) -> LogConfigDestinationLocalSyslogDefaultFacility | None:
         """default-facility. Default: ``local0``."""
     @property
-    def default_severity(self) -> str | None:
+    def default_severity(self) -> LogConfigDestinationLocalSyslogDefaultSeverity | None:
         """default-severity. Default: ``info``."""
     @property
     def description(self) -> str | None:
         """description."""
+
+class LogConfigDestinationManagementPortProtocol(Word):
+    """The words of ``LogConfigDestinationManagementPort.protocol``."""
+
+    TCP = "tcp"
+    UDP = "udp"
+
+class LogConfigDestinationManagementPortLinks(ObjectLinks):
+    """The state of each link of a ``sys/log-config/destination/management-port``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class LogConfigDestinationManagementPort(Object):
     """sys/log-config/destination/management-port.
@@ -3420,20 +4858,46 @@ class LogConfigDestinationManagementPort(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogConfigDestinationManagementPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ip_address(self) -> str | None:
+    def ip_address(self) -> addresses.Address | None:
         """ip-address."""
     @property
     def port(self) -> int | None:
         """port."""
     @property
-    def protocol(self) -> str | None:
+    def protocol(self) -> LogConfigDestinationManagementPortProtocol | None:
         """protocol. Default: ``tcp``."""
+
+class LogConfigDestinationRemoteHighSpeedLogDistribution(Word):
+    """The words of ``LogConfigDestinationRemoteHighSpeedLog.distribution``."""
+
+    ADAPTIVE = "adaptive"
+    BALANCED = "balanced"
+    REPLICATED = "replicated"
+
+class LogConfigDestinationRemoteHighSpeedLogProtocol(Word):
+    """The words of ``LogConfigDestinationRemoteHighSpeedLog.protocol``."""
+
+    TCP = "tcp"
+    UDP = "udp"
+
+class LogConfigDestinationRemoteHighSpeedLogLinks(ObjectLinks):
+    """The state of each link of a ``sys/log-config/destination/remote-high-speed-log``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def pool_name(self) -> Link[_ltm.Pool]:
+        """pool-name."""
 
 class LogConfigDestinationRemoteHighSpeedLog(Object):
     """sys/log-config/destination/remote-high-speed-log.
@@ -3442,20 +4906,68 @@ class LogConfigDestinationRemoteHighSpeedLog(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogConfigDestinationRemoteHighSpeedLogLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def distribution(self) -> str | None:
+    def distribution(self) -> LogConfigDestinationRemoteHighSpeedLogDistribution | None:
         """distribution. Default: ``adaptive``."""
     @property
-    def pool_name(self) -> str | None:
+    def pool_name(self) -> _ltm.Pool | None:
         """pool-name."""
     @property
-    def protocol(self) -> str | None:
+    def protocol(self) -> LogConfigDestinationRemoteHighSpeedLogProtocol | None:
         """protocol. Default: ``tcp``."""
+
+class LogConfigDestinationRemoteSyslogDefaultFacility(Word):
+    """The words of ``LogConfigDestinationRemoteSyslog.default_facility``."""
+
+    LOCAL0 = "local0"
+    LOCAL1 = "local1"
+    LOCAL2 = "local2"
+    LOCAL3 = "local3"
+    LOCAL4 = "local4"
+    LOCAL5 = "local5"
+    LOCAL6 = "local6"
+    LOCAL7 = "local7"
+
+class LogConfigDestinationRemoteSyslogDefaultSeverity(Word):
+    """The words of ``LogConfigDestinationRemoteSyslog.default_severity``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARN = "warn"
+
+class LogConfigDestinationRemoteSyslogFormat(Word):
+    """The words of ``LogConfigDestinationRemoteSyslog.format``."""
+
+    LEGACY_BIGIP = "legacy-bigip"
+    RFC3164 = "rfc3164"
+    RFC5424 = "rfc5424"
+
+class LogConfigDestinationRemoteSyslogLinks(ObjectLinks):
+    """The state of each link of a ``sys/log-config/destination/remote-syslog``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def remote_high_speed_log(
+        self,
+    ) -> Link[
+        LogConfigDestinationManagementPort | LogConfigDestinationRemoteHighSpeedLog
+    ]:
+        """remote-high-speed-log."""
 
 class LogConfigDestinationRemoteSyslog(Object):
     """sys/log-config/destination/remote-syslog.
@@ -3464,23 +4976,46 @@ class LogConfigDestinationRemoteSyslog(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogConfigDestinationRemoteSyslogLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
-    def default_facility(self) -> str | None:
+    def default_facility(
+        self,
+    ) -> LogConfigDestinationRemoteSyslogDefaultFacility | None:
         """default-facility. Default: ``local0``."""
     @property
-    def default_severity(self) -> str | None:
+    def default_severity(
+        self,
+    ) -> LogConfigDestinationRemoteSyslogDefaultSeverity | None:
         """default-severity. Default: ``info``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def format(self) -> str | None:
+    def format(self) -> LogConfigDestinationRemoteSyslogFormat | None:
         """format. Default: ``rfc3164``."""
     @property
-    def remote_high_speed_log(self) -> str | None:
+    def remote_high_speed_log(
+        self,
+    ) -> (
+        LogConfigDestinationManagementPort
+        | LogConfigDestinationRemoteHighSpeedLog
+        | None
+    ):
         """remote-high-speed-log."""
+
+class LogConfigDestinationSplunkLinks(ObjectLinks):
+    """The state of each link of a ``sys/log-config/destination/splunk``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def forward_to(self) -> Link[Object]:
+        """forward-to."""
 
 class LogConfigDestinationSplunk(Object):
     """sys/log-config/destination/splunk.
@@ -3489,14 +5024,285 @@ class LogConfigDestinationSplunk(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogConfigDestinationSplunkLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def forward_to(self) -> str | None:
+    def forward_to(self) -> Object | None:
         """forward-to."""
+
+class LogConfigFilterLevel(Word):
+    """The words of ``LogConfigFilter.level``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARN = "warn"
+
+class LogConfigFilterSource(Word):
+    """The words of ``LogConfigFilter.source``."""
+
+    ACCESSCONTROL = "accesscontrol"
+    ACCESSPERREQUEST = "accessperrequest"
+    ADAPT = "adapt"
+    ADFS_PROXY = "adfs-proxy"
+    ALERTD = "alertd"
+    ALL = "all"
+    API_PROTECTION = "api-protection"
+    APM_WEBSSO = "apm-websso"
+    APMACL = "apmacl"
+    ARP = "arp"
+    AUTHZ = "authz"
+    AUTODISCD = "autodiscd"
+    AUTODOSD = "autodosd"
+    AVR = "avr"
+    BASED = "based"
+    BCM56XXD = "bcm56xxd"
+    BDOSD = "bdosd"
+    BIG3D = "big3d"
+    BIG3DSHIM = "big3dshim"
+    BIGD = "bigd"
+    BIGDB = "bigdb"
+    BIGDBD = "bigdbd"
+    BIGPIPE = "bigpipe"
+    BIGSTART = "bigstart"
+    BP = "bp"
+    CHECKCERT = "checkcert"
+    CHMAND = "chmand"
+    CIFS = "cifs"
+    CLUSTERD = "clusterd"
+    COAPI = "coapi"
+    COMMON = "common"
+    COMMON_F5LOGGING = "common-f5logging"
+    COMMON_FPDD = "common-fpdd"
+    CONFIG_DB = "config-db"
+    CONNAPI = "connapi"
+    CONNECTOR = "connector"
+    CRYPTOD = "cryptod"
+    CS = "cs"
+    CSSD = "cssd"
+    CSYNCD = "csyncd"
+    DAEMON = "daemon"
+    DEBUGD = "debugd"
+    DEFLATE = "deflate"
+    DEVMGMTD = "devmgmtd"
+    DIAMETER = "diameter"
+    DMON = "dmon"
+    DOSPROTECT = "dosprotect"
+    DPI = "dpi"
+    DUMMY = "dummy"
+    DWBLD = "dwbld"
+    DYNAD = "dynad"
+    DYNCONFD = "dynconfd"
+    ECA = "eca"
+    EM_ADMIN = "em-admin"
+    EM_ALERT = "em-alert"
+    EM_CLIENTLIB = "em-clientlib"
+    EM_COMMON = "em-common"
+    EM_DEVICE = "em-device"
+    EM_DISCOVERY = "em-discovery"
+    EM_FILE = "em-file"
+    EM_LIB = "em-lib"
+    EM_REPORT = "em-report"
+    EM_STATS = "em-stats"
+    EM_SWIM = "em-swim"
+    ERRDEFSD = "errdefsd"
+    EVENTD = "eventd"
+    EVROUTED = "evrouted"
+    F5_API_COM = "f5-api-com"
+    FFLAG = "fflag"
+    FIPS = "fips"
+    FIREWALL_FQDN = "firewall-fqdn"
+    FIREWALL_NAT = "firewall-nat"
+    FIX = "fix"
+    FLOWSPECD = "flowspecd"
+    FTP = "ftp"
+    GET_DOSSIER = "get-dossier"
+    GPA = "gpa"
+    GTMD = "gtmd"
+    GTP = "gtp"
+    GUESTAGENTD = "guestagentd"
+    HA = "ha"
+    HA_TABLE = "ha-table"
+    HALMSG = "halmsg"
+    HCLIENTD = "hclientd"
+    HORNET_LIB = "hornet-lib"
+    HORNET_NEST = "hornet-nest"
+    HORNET_NEST_FLOW_MANAGER = "hornet-nest-flow-manager"
+    HORNET_NEST_FLOW_MGR = "hornet-nest-flow-mgr"
+    HORNET_NEST_UPDATER = "hornet-nest-updater"
+    HORNET_NEURON_UPDATER = "hornet-neuron-updater"
+    HORNET_SERVER = "hornet-server"
+    HORNET_TEXT_CLIENT = "hornet-text-client"
+    HOSTAGENTD = "hostagentd"
+    HTCONNECTOR = "htconnector"
+    HTTP = "http"
+    HWCTL = "hwctl"
+    HWPD = "hwpd"
+    ICAP = "icap"
+    ICR_EVENTD = "icr-eventd"
+    ICRD = "icrd"
+    IMAP = "imap"
+    IP = "ip"
+    IPFIX = "ipfix"
+    IPFIX_PROXY = "ipfix-proxy"
+    IPFIXIRULES = "ipfixirules"
+    IPREPD = "iprepd"
+    IPS = "ips"
+    IPSEC = "ipsec"
+    IPSECALG = "ipsecalg"
+    ISESSION = "isession"
+    ISTATSD = "istatsd"
+    IVS = "ivs"
+    KEYMGMTD = "keymgmtd"
+    LACPD = "lacpd"
+    LAYER4 = "layer4"
+    LIBHAL = "libhal"
+    LIND = "lind"
+    LLDPD = "lldpd"
+    LOCALDB = "localdb"
+    LOPD = "lopd"
+    LSN = "lsn"
+    LSNAPI = "lsnapi"
+    MAMIDBRIDGED = "mamidbridged"
+    MAP = "map"
+    MAPI = "mapi"
+    MCP = "mcp"
+    MCPD = "mcpd"
+    MCPD_APM = "mcpd-apm"
+    MCPD_ASM = "mcpd-asm"
+    MCPD_CENTMGMT = "mcpd-centmgmt"
+    MCPD_CLUSTERING = "mcpd-clustering"
+    MCPD_DEV = "mcpd-dev"
+    MCPD_DPI = "mcpd-dpi"
+    MCPD_FIREWALL = "mcpd-firewall"
+    MCPD_FRAMEWORK = "mcpd-framework"
+    MCPD_GTM = "mcpd-gtm"
+    MCPD_IPS = "mcpd-ips"
+    MCPD_LTM = "mcpd-ltm"
+    MCPD_NET = "mcpd-net"
+    MCPD_PEM = "mcpd-pem"
+    MCPD_SYS = "mcpd-sys"
+    MCPD_WAM = "mcpd-wam"
+    MCPD_WOC = "mcpd-woc"
+    MDM = "mdm"
+    MGMT_ACLD = "mgmt-acld"
+    MR = "mr"
+    MRFTRAP = "mrftrap"
+    MRMQTT = "mrmqtt"
+    MRSIP = "mrsip"
+    MSGBUSD = "msgbusd"
+    MYSQLHAD = "mysqlhad"
+    NATSTATSD = "natstatsd"
+    NET = "net"
+    NETFLOW = "netflow"
+    NETWORK = "network"
+    NO_SOURCE = "no-source"
+    OAUTH = "oauth"
+    OCSP_RESPONDER = "ocsp-responder"
+    PAA = "paa"
+    PACKET_FILTER = "packet-filter"
+    PCCD = "pccd"
+    PCP = "pcp"
+    PEM = "pem"
+    PFMAND = "pfmand"
+    PGADMIND = "pgadmind"
+    PHONEHOME = "phonehome"
+    PKCS11D = "pkcs11d"
+    PKTCLASS = "pktclass"
+    PKTFILTER = "pktfilter"
+    PLUGIN = "plugin"
+    POLICY = "policy"
+    POP3 = "pop3"
+    PORTAL_ACCESS = "portal-access"
+    PPTP = "pptp"
+    PROBE_PLUSPLUS = "probe-plusplus"
+    PROMPTSTATUSD = "promptstatusd"
+    PROVISIONING = "provisioning"
+    PVA = "pva"
+    PVAD = "pvad"
+    QKCLOUD = "qkcloud"
+    RADIUS = "radius"
+    RAMCACHE = "ramcache"
+    RBA = "rba"
+    REWRITE = "rewrite"
+    RTSP = "rtsp"
+    RULES = "rules"
+    SAAS = "saas"
+    SASPD = "saspd"
+    SCIM = "scim"
+    SCRIPTD = "scriptd"
+    SCTP = "sctp"
+    SDMD = "sdmd"
+    SERVICE = "service"
+    SFLOW = "sflow"
+    SHELL = "shell"
+    SHMMAPD = "shmmapd"
+    SMTPS = "smtps"
+    SNMP = "snmp"
+    SOD = "sod"
+    SPOLICY = "spolicy"
+    SSL = "ssl"
+    SSL_C3D = "ssl-c3d"
+    SSL_CERTIFICATE = "ssl-certificate"
+    SSL_CLIENT_AUTH = "ssl-client-auth"
+    SSL_FORWARD_PROXY = "ssl-forward-proxy"
+    SSL_HANDSHAKE = "ssl-handshake"
+    SSL_ORCHESTRATOR = "ssl-orchestrator"
+    SSO = "sso"
+    STATED = "stated"
+    STATSD = "statsd"
+    STATUSD = "statusd"
+    STMM = "stmm"
+    STPD = "stpd"
+    SUBAGENTS = "subagents"
+    SWG = "swg"
+    SYSCALL = "syscall"
+    SYSTEM_CHECK = "system-check"
+    TAMD = "tamd"
+    TCL_CHECKER = "tcl-checker"
+    TCPDUMP = "tcpdump"
+    TFTP = "tftp"
+    TMA = "tma"
+    TMM = "tmm"
+    TMM_TCP = "tmm-tcp"
+    TMROUTED = "tmrouted"
+    TMSH = "tmsh"
+    TS = "ts"
+    TUNNEL = "tunnel"
+    URLC = "urlc"
+    URLDB = "urldb"
+    URLDBMGRD = "urldbmgrd"
+    VCMPD = "vcmpd"
+    VDI = "vdi"
+    VXLAND = "vxland"
+    WEBSSH = "webssh"
+    WEBSSO = "websso"
+    WOC_PLUGIN = "woc-plugin"
+    WR_URLDBD = "wr-urldbd"
+    XCONFIG = "xconfig"
+    XDB = "xdb"
+    ZFD = "zfd"
+    ZXFRD = "zxfrd"
+
+class LogConfigFilterLinks(ObjectLinks):
+    """The state of each link of a ``sys/log-config/filter``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def publisher(self) -> Link[LogConfigPublisher]:
+        """publisher."""
 
 class LogConfigFilter(Object):
     """sys/log-config/filter.
@@ -3505,23 +5311,33 @@ class LogConfigFilter(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogConfigFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def level(self) -> str | None:
+    def level(self) -> LogConfigFilterLevel | None:
         """level. Default: ``debug``."""
     @property
     def message_id(self) -> str | None:
         """message-id."""
     @property
-    def publisher(self) -> str | None:
+    def publisher(self) -> LogConfigPublisher | None:
         """publisher."""
     @property
-    def source(self) -> str | None:
+    def source(self) -> LogConfigFilterSource | None:
         """source. Default: ``all``."""
+
+class LogConfigPublisherLinks(ObjectLinks):
+    """The state of each link of a ``sys/log-config/publisher``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class LogConfigPublisher(Object):
     """sys/log-config/publisher.
@@ -3530,7 +5346,10 @@ class LogConfigPublisher(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogConfigPublisherLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -3555,8 +5374,8 @@ class LogRotate(Object):
     def ilx_include(self) -> str | None:
         """ilx-include."""
     @property
-    def ilx_rotations(self) -> str | None:
-        """ilx-rotations."""
+    def ilx_rotations(self) -> int | None:
+        """ilx-rotations. Default: ``10``."""
     @property
     def ilx_schedule(self) -> str | None:
         """ilx-schedule."""
@@ -3588,6 +5407,13 @@ class LtcfgClass(Object):
     Kind ``sys/ltcfg-class``. Access: refer.
     """
 
+class LtcfgClassFieldLinks(ObjectLinks):
+    """The state of each link of a ``sys/ltcfg-class/fields``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class LtcfgClassField(Object):
     """sys/ltcfg-class/fields.
 
@@ -3595,7 +5421,10 @@ class LtcfgClassField(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LtcfgClassFieldLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def appdata(self) -> str | None:
@@ -3652,6 +5481,13 @@ class LtcfgInstance(Object):
     Kind ``sys/ltcfg-instance``. Access: refer.
     """
 
+class LtcfgInstanceFieldLinks(ObjectLinks):
+    """The state of each link of a ``sys/ltcfg-instance/fields``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class LtcfgInstanceField(Object):
     """sys/ltcfg-instance/fields.
 
@@ -3659,7 +5495,10 @@ class LtcfgInstanceField(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LtcfgInstanceFieldLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def class_name(self) -> str | None:
@@ -3683,6 +5522,22 @@ class MacAddress(Object):
     Kind ``sys/mac-address``. Access: refer.
     """
 
+class ManagementDhcpRequestOptions(Word):
+    """The words of ``ManagementDhcp.request_options``."""
+
+    ADD = "add"
+    DELETE = "delete"
+    MODIFY = "modify"
+    REPLACE_ALL_WITH = "replace-all-with"
+
+class ManagementDhcpSendOptions(Word):
+    """The words of ``ManagementDhcp.send_options``."""
+
+    ADD = "add"
+    DELETE = "delete"
+    MODIFY = "modify"
+    REPLACE_ALL_WITH = "replace-all-with"
+
 class ManagementDhcp(Object):
     """sys/management-dhcp.
 
@@ -3699,11 +5554,18 @@ class ManagementDhcp(Object):
     def hostname(self) -> str | None:
         """hostname."""
     @property
-    def request_options(self) -> tuple[str, ...] | None:
+    def request_options(self) -> tuple[ManagementDhcpRequestOptions, ...] | None:
         """request-options."""
     @property
-    def send_options(self) -> str | None:
+    def send_options(self) -> tuple[ManagementDhcpSendOptions, ...] | None:
         """send-options."""
+
+class ManagementIpLinks(ObjectLinks):
+    """The state of each link of a ``sys/management-ip``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class ManagementIp(Object):
     """sys/management-ip.
@@ -3712,7 +5574,10 @@ class ManagementIp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ManagementIpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -3721,6 +5586,40 @@ class ManagementIp(Object):
     def mtu(self) -> int | None:
         """mtu. Default: ``1500``."""
 
+class ManagementOvsdbFloodingType(Word):
+    """The words of ``ManagementOvsdb.flooding_type``."""
+
+    MULTIPOINT = "multipoint"
+    REPLICATOR = "replicator"
+
+class ManagementOvsdbLogicalRoutingType(Word):
+    """The words of ``ManagementOvsdb.logical_routing_type``."""
+
+    NONE = "none"
+    BACKHAUL = "backhaul"
+
+class ManagementOvsdbTunnelMaintenanceMode(Word):
+    """The words of ``ManagementOvsdb.tunnel_maintenance_mode``."""
+
+    ACTIVE = "active"
+    PASSIVE = "passive"
+
+class ManagementOvsdbLinks(ObjectLinks):
+    """The state of each link of a ``sys/management-ovsdb``."""
+
+    @property
+    def ca_cert_file(self) -> Link[FileSslCert]:
+        """ca-cert-file."""
+    @property
+    def cert_file(self) -> Link[FileSslCert]:
+        """cert-file."""
+    @property
+    def cert_key_file(self) -> Link[FileSslKey]:
+        """cert-key-file."""
+    @property
+    def bfd_route_domain(self) -> Link[_net.RouteDomain]:
+        """bfd-route-domain."""
+
 class ManagementOvsdb(Object):
     """sys/management-ovsdb.
 
@@ -3728,16 +5627,19 @@ class ManagementOvsdb(Object):
     """
 
     @property
-    def ca_cert_file(self) -> str | None:
+    def links(self) -> ManagementOvsdbLinks:
+        """Each link of the object with its state."""
+    @property
+    def ca_cert_file(self) -> FileSslCert | None:
         """ca-cert-file."""
     @property
-    def cert_file(self) -> str | None:
+    def cert_file(self) -> FileSslCert | None:
         """cert-file."""
     @property
-    def cert_key_file(self) -> str | None:
+    def cert_key_file(self) -> FileSslKey | None:
         """cert-key-file."""
     @property
-    def controller_addresses(self) -> str | None:
+    def controller_addresses(self) -> tuple[str, ...] | None:
         """controller-addresses."""
     @property
     def description(self) -> str | None:
@@ -3749,29 +5651,32 @@ class ManagementOvsdb(Object):
     def enabled(self) -> bool | None:
         """enabled. Default: ``false``."""
     @property
-    def flooding_type(self) -> str | None:
+    def flooding_type(self) -> ManagementOvsdbFloodingType | None:
         """flooding-type. Default: ``replicator``."""
     @property
     def log_level(self) -> str | None:
         """log-level. Default: ``info``."""
     @property
-    def logical_routing_type(self) -> str | None:
+    def logical_routing_type(self) -> ManagementOvsdbLogicalRoutingType | None:
         """logical-routing-type. Default: ``none``."""
     @property
     def port(self) -> int | None:
         """port. Default: ``6640``."""
     @property
-    def tunnel_floating_addresses(self) -> str | None:
+    def tunnel_floating_addresses(self) -> tuple[str, ...] | None:
         """tunnel-floating-addresses."""
     @property
-    def tunnel_local_address(self) -> str | None:
+    def tunnel_local_address(self) -> addresses.Address | None:
         """tunnel-local-address."""
     @property
-    def tunnel_maintenance_mode(self) -> str | None:
+    def tunnel_maintenance_mode(self) -> ManagementOvsdbTunnelMaintenanceMode | None:
         """tunnel-maintenance-mode. Default: ``active``."""
     @property
     def bfd_disabled(self) -> bool | None:
-        """bfd-disabled."""
+        """bfd-disabled. Default: ``true``."""
+    @property
+    def bfd_route_domain(self) -> _net.RouteDomain | None:
+        """bfd-route-domain."""
 
 class ManagementProxyConfig(Object):
     """sys/management-proxy-config.
@@ -3786,7 +5691,7 @@ class ManagementProxyConfig(Object):
     def password(self) -> str | None:
         """password."""
     @property
-    def proxy_ip_addr(self) -> str | None:
+    def proxy_ip_addr(self) -> addresses.Address | None:
         """proxy-ip-addr."""
     @property
     def proxy_port(self) -> int | None:
@@ -3795,6 +5700,20 @@ class ManagementProxyConfig(Object):
     def username(self) -> str | None:
         """username."""
 
+class ManagementRouteType(Word):
+    """The words of ``ManagementRoute.type``."""
+
+    INTERFACE = "interface"
+    BLACKHOLE = "blackhole"
+    GATEWAY = "gateway"
+
+class ManagementRouteLinks(ObjectLinks):
+    """The state of each link of a ``sys/management-route``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class ManagementRoute(Object):
     """sys/management-route.
 
@@ -3802,22 +5721,25 @@ class ManagementRoute(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ManagementRouteLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def gateway(self) -> str | None:
+    def gateway(self) -> addresses.Address | None:
         """gateway."""
     @property
     def mtu(self) -> int | None:
         """mtu. Default: ``1500``."""
     @property
-    def network(self) -> str | None:
+    def network(self) -> addresses.Network | None:
         """network."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> ManagementRouteType | None:
         """type. Default: ``gateway``."""
 
 class McpState(Object):
@@ -3863,7 +5785,7 @@ class Ntp(Object):
     def include(self) -> str | None:
         """include."""
     @property
-    def servers(self) -> str | None:
+    def servers(self) -> tuple[str, ...] | None:
         """servers."""
     @property
     def timezone(self) -> str | None:
@@ -3872,6 +5794,90 @@ class Ntp(Object):
     def restrict(self) -> str | None:
         """restrict."""
 
+class NtpRestrictDefaultEntry(Word):
+    """The words of ``NtpRestrict.default_entry``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictIgnore(Word):
+    """The words of ``NtpRestrict.ignore``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictKod(Word):
+    """The words of ``NtpRestrict.kod``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictLimited(Word):
+    """The words of ``NtpRestrict.limited``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictLowPriorityTrap(Word):
+    """The words of ``NtpRestrict.low_priority_trap``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictNoModify(Word):
+    """The words of ``NtpRestrict.no_modify``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictNoPeer(Word):
+    """The words of ``NtpRestrict.no_peer``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictNoQuery(Word):
+    """The words of ``NtpRestrict.no_query``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictNoServePackets(Word):
+    """The words of ``NtpRestrict.no_serve_packets``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictNoTrap(Word):
+    """The words of ``NtpRestrict.no_trap``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictNoTrust(Word):
+    """The words of ``NtpRestrict.no_trust``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictNonNtpPort(Word):
+    """The words of ``NtpRestrict.non_ntp_port``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictNtpPort(Word):
+    """The words of ``NtpRestrict.ntp_port``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class NtpRestrictVersion(Word):
+    """The words of ``NtpRestrict.version``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
 class NtpRestrict(Object):
     """sys/ntp/restrict.
 
@@ -3879,55 +5885,55 @@ class NtpRestrict(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def default_entry(self) -> str | None:
+    def default_entry(self) -> NtpRestrictDefaultEntry | None:
         """default-entry."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ignore(self) -> str | None:
+    def ignore(self) -> NtpRestrictIgnore | None:
         """ignore."""
     @property
-    def kod(self) -> str | None:
+    def kod(self) -> NtpRestrictKod | None:
         """kod."""
     @property
-    def limited(self) -> str | None:
+    def limited(self) -> NtpRestrictLimited | None:
         """limited."""
     @property
-    def low_priority_trap(self) -> str | None:
+    def low_priority_trap(self) -> NtpRestrictLowPriorityTrap | None:
         """low-priority-trap."""
     @property
-    def mask(self) -> str | None:
+    def mask(self) -> addresses.Address | None:
         """mask."""
     @property
-    def no_modify(self) -> str | None:
+    def no_modify(self) -> NtpRestrictNoModify | None:
         """no-modify."""
     @property
-    def no_peer(self) -> str | None:
+    def no_peer(self) -> NtpRestrictNoPeer | None:
         """no-peer."""
     @property
-    def no_query(self) -> str | None:
+    def no_query(self) -> NtpRestrictNoQuery | None:
         """no-query."""
     @property
-    def no_serve_packets(self) -> str | None:
+    def no_serve_packets(self) -> NtpRestrictNoServePackets | None:
         """no-serve-packets."""
     @property
-    def no_trap(self) -> str | None:
+    def no_trap(self) -> NtpRestrictNoTrap | None:
         """no-trap."""
     @property
-    def no_trust(self) -> str | None:
+    def no_trust(self) -> NtpRestrictNoTrust | None:
         """no-trust."""
     @property
-    def non_ntp_port(self) -> str | None:
+    def non_ntp_port(self) -> NtpRestrictNonNtpPort | None:
         """non-ntp-port."""
     @property
-    def ntp_port(self) -> str | None:
+    def ntp_port(self) -> NtpRestrictNtpPort | None:
         """ntp-port."""
     @property
-    def version(self) -> str | None:
+    def version(self) -> NtpRestrictVersion | None:
         """version."""
 
 class OutboundSmtp(Object):
@@ -3997,6 +6003,20 @@ class PerformanceThroughput(Object):
     Kind ``sys/performance/throughput``. Access: refer.
     """
 
+class PfmanConsumerState(Word):
+    """The words of ``PfmanConsumer.state``."""
+
+    UP = "up"
+    DOWN = "down"
+    RESET = "reset"
+
+class PfmanConsumerLinks(ObjectLinks):
+    """The state of each link of a ``sys/pfman/consumer``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class PfmanConsumer(Object):
     """sys/pfman/consumer.
 
@@ -4004,7 +6024,10 @@ class PfmanConsumer(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PfmanConsumerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -4015,6 +6038,23 @@ class PfmanConsumer(Object):
     @property
     def status(self) -> str | None:
         """status. Default: ``down``."""
+    @property
+    def state(self) -> PfmanConsumerState | None:
+        """state."""
+
+class PfmanDeviceState(Word):
+    """The words of ``PfmanDevice.state``."""
+
+    UP = "up"
+    DOWN = "down"
+    RESET = "reset"
+
+class PfmanDeviceLinks(ObjectLinks):
+    """The state of each link of a ``sys/pfman/device``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class PfmanDevice(Object):
     """sys/pfman/device.
@@ -4023,7 +6063,10 @@ class PfmanDevice(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PfmanDeviceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -4031,6 +6074,9 @@ class PfmanDevice(Object):
     @property
     def status(self) -> str | None:
         """status. Default: ``down``."""
+    @property
+    def state(self) -> PfmanDeviceState | None:
+        """state."""
 
 class PptpCallInfo(Object):
     """sys/pptp-call-info.
@@ -4063,6 +6109,15 @@ class ProcInfo(Object):
     Kind ``sys/proc-info``. Access: refer.
     """
 
+class ProvisionLevel(Word):
+    """The words of ``Provision.level``."""
+
+    CUSTOM = "custom"
+    DEDICATED = "dedicated"
+    MINIMUM = "minimum"
+    NOMINAL = "nominal"
+    NONE = "none"
+
 class Provision(Object):
     """sys/provision.
 
@@ -4079,7 +6134,7 @@ class Provision(Object):
     def disk_ratio(self) -> int | None:
         """disk-ratio. Default: ``0``."""
     @property
-    def level(self) -> str | None:
+    def level(self) -> ProvisionLevel | None:
         """level. Default: ``none``."""
     @property
     def memory_ratio(self) -> int | None:
@@ -4128,6 +6183,18 @@ class RestrictedModule(Object):
     def undefined(self) -> str | None:
         """undefined."""
 
+class ScriptdLogLevel(Word):
+    """The words of ``Scriptd.log_level``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARN = "warn"
+
 class Scriptd(Object):
     """sys/scriptd.
 
@@ -4135,11 +6202,18 @@ class Scriptd(Object):
     """
 
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> ScriptdLogLevel | None:
         """log-level. Default: ``notice``."""
     @property
     def max_script_run_time(self) -> int | None:
         """max-script-run-time. Default: ``300``."""
+
+class ServiceLinks(ObjectLinks):
+    """The state of each link of a ``sys/service``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class Service(Object):
     """sys/service.
@@ -4148,10 +6222,13 @@ class Service(Object):
     """
 
     @property
+    def links(self) -> ServiceLinks:
+        """Each link of the object with its state."""
+    @property
     def add(self) -> bool | None:
         """add."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def disable(self) -> bool | None:
@@ -4172,6 +6249,16 @@ class Service(Object):
     def remove(self) -> bool | None:
         """remove."""
 
+class SflowDataSourceHttpLinks(ObjectLinks):
+    """The state of each link of a ``sys/sflow/data-source/http``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class SflowDataSourceHttp(Object):
     """sys/sflow/data-source/http.
 
@@ -4179,10 +6266,23 @@ class SflowDataSourceHttp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SflowDataSourceHttpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class SflowDataSourceInterfaceLinks(ObjectLinks):
+    """The state of each link of a ``sys/sflow/data-source/interface``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class SflowDataSourceInterface(Object):
@@ -4192,10 +6292,13 @@ class SflowDataSourceInterface(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SflowDataSourceInterfaceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class SflowDataSourceSystem(Object):
@@ -4204,6 +6307,16 @@ class SflowDataSourceSystem(Object):
     Kind ``sys/sflow/data-source/system``. Access: refer.
     """
 
+class SflowDataSourceVlanLinks(ObjectLinks):
+    """The state of each link of a ``sys/sflow/data-source/vlan``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class SflowDataSourceVlan(Object):
     """sys/sflow/data-source/vlan.
 
@@ -4211,10 +6324,13 @@ class SflowDataSourceVlan(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SflowDataSourceVlanLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class SflowGlobalSettingsHttp(Object):
@@ -4275,6 +6391,16 @@ class SflowGlobalSettingsVlan(Object):
     def sampling_rate(self) -> int | None:
         """sampling-rate. Default: ``2048``."""
 
+class SflowReceiverLinks(ObjectLinks):
+    """The state of each link of a ``sys/sflow/receiver``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class SflowReceiver(Object):
     """sys/sflow/receiver.
 
@@ -4282,10 +6408,13 @@ class SflowReceiver(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def links(self) -> SflowReceiverLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -4294,14 +6423,31 @@ class SflowReceiver(Object):
     def max_datagram_size(self) -> int | None:
         """max-datagram-size. Default: ``1400``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def port(self) -> int | None:
         """port. Default: ``6343``."""
     @property
-    def state(self) -> str | None:
+    def state(self) -> bool | None:
         """state. Default: ``disabled``."""
+
+class SmtpServerEncryptedConnection(Word):
+    """The words of ``SmtpServer.encrypted_connection``."""
+
+    NONE = "none"
+    TLS = "tls"
+    SSL = "ssl"
+
+class SmtpServerLinks(ObjectLinks):
+    """The state of each link of a ``sys/smtp-server``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SmtpServer(Object):
     """sys/smtp-server.
@@ -4310,7 +6456,10 @@ class SmtpServer(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SmtpServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def authentication_disabled(self) -> bool | None:
@@ -4319,7 +6468,7 @@ class SmtpServer(Object):
     def authentication_enabled(self) -> bool | None:
         """authentication-enabled. Default: ``false``."""
     @property
-    def encrypted_connection(self) -> str | None:
+    def encrypted_connection(self) -> SmtpServerEncryptedConnection | None:
         """encrypted-connection. Default: ``none``."""
     @property
     def from_address(self) -> str | None:
@@ -4328,7 +6477,7 @@ class SmtpServer(Object):
     def local_host_name(self) -> str | None:
         """local-host-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -4346,6 +6495,20 @@ class SmtpServer(Object):
     def username(self) -> str | None:
         """username."""
 
+class SnmpSnmpv1(Word):
+    """The words of ``Snmp.snmpv1``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+    ENABLE = "enable"
+
+class SnmpLinks(ObjectLinks):
+    """The state of each link of a ``sys/snmp``."""
+
+    @property
+    def l2forward_vlan(self) -> tuple[Link[_net.Vlan], ...]:
+        """l2forward-vlan."""
+
 class Snmp(Object):
     """sys/snmp.
 
@@ -4353,19 +6516,22 @@ class Snmp(Object):
     """
 
     @property
+    def links(self) -> SnmpLinks:
+        """Each link of the object with its state."""
+    @property
     def agent_addresses(self) -> tuple[str, ...] | None:
         """agent-addresses."""
     @property
-    def agent_trap(self) -> str | None:
+    def agent_trap(self) -> bool | None:
         """agent-trap."""
     @property
     def allowed_addresses(self) -> tuple[addresses.Network | str, ...] | None:
         """allowed-addresses."""
     @property
-    def auth_trap(self) -> str | None:
+    def auth_trap(self) -> bool | None:
         """auth-trap."""
     @property
-    def bigip_traps(self) -> str | None:
+    def bigip_traps(self) -> bool | None:
         """bigip-traps."""
     @property
     def description(self) -> str | None:
@@ -4374,7 +6540,7 @@ class Snmp(Object):
     def include(self) -> str | None:
         """include."""
     @property
-    def l2forward_vlan(self) -> str | None:
+    def l2forward_vlan(self) -> Links[_net.Vlan]:
         """l2forward-vlan."""
     @property
     def load_max1(self) -> int | None:
@@ -4386,7 +6552,7 @@ class Snmp(Object):
     def load_max5(self) -> int | None:
         """load-max5."""
     @property
-    def snmpv1(self) -> str | None:
+    def snmpv1(self) -> SnmpSnmpv1 | None:
         """snmpv1."""
     @property
     def snmpv2c(self) -> str | None:
@@ -4404,7 +6570,7 @@ class Snmp(Object):
     def trap_community(self) -> str | None:
         """trap-community."""
     @property
-    def trap_source(self) -> str | None:
+    def trap_source(self) -> addresses.Address | None:
         """trap-source."""
     @property
     def communities(self) -> str | None:
@@ -4415,6 +6581,15 @@ class Snmp(Object):
     @property
     def users(self) -> str | None:
         """users."""
+    @property
+    def snmpv2(self) -> bool | None:
+        """snmpv2."""
+
+class SnmpCommunitiesAccess(Word):
+    """The words of ``SnmpCommunities.access_value``."""
+
+    RO = "ro"
+    RW = "rw"
 
 class SnmpCommunities(Object):
     """sys/snmp/communities.
@@ -4423,7 +6598,7 @@ class SnmpCommunities(Object):
     """
 
     @property
-    def access_value(self) -> str | None:
+    def access_value(self) -> SnmpCommunitiesAccess | None:
         """access."""
     @property
     def community_name(self) -> str | None:
@@ -4432,7 +6607,7 @@ class SnmpCommunities(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def ipv6(self) -> str | None:
+    def ipv6(self) -> bool | None:
         """ipv6."""
     @property
     def oid_subset(self) -> str | None:
@@ -4440,6 +6615,34 @@ class SnmpCommunities(Object):
     @property
     def source(self) -> str | None:
         """source."""
+
+class SnmpTrapsAuthProtocol(Word):
+    """The words of ``SnmpTraps.auth_protocol``."""
+
+    MD5 = "md5"
+    SHA = "sha"
+    NONE = "none"
+
+class SnmpTrapsPrivacyProtocol(Word):
+    """The words of ``SnmpTraps.privacy_protocol``."""
+
+    AES = "aes"
+    DES = "des"
+    NONE = "none"
+
+class SnmpTrapsSecurityLevel(Word):
+    """The words of ``SnmpTraps.security_level``."""
+
+    AUTH_NO_PRIVACY = "auth-no-privacy"
+    AUTH_PRIVACY = "auth-privacy"
+    NO_AUTH_NO_PRIVACY = "no-auth-no-privacy"
+
+class SnmpTrapsVersion(Word):
+    """The words of ``SnmpTraps.version``."""
+
+    N1 = "1"
+    N2C = "2c"
+    N3 = "3"
 
 class SnmpTraps(Object):
     """sys/snmp/traps.
@@ -4454,7 +6657,7 @@ class SnmpTraps(Object):
     def auth_password_encrypted(self) -> str | None:
         """auth-password-encrypted."""
     @property
-    def auth_protocol(self) -> str | None:
+    def auth_protocol(self) -> SnmpTrapsAuthProtocol | None:
         """auth-protocol."""
     @property
     def community(self) -> str | None:
@@ -4481,17 +6684,44 @@ class SnmpTraps(Object):
     def privacy_password_encrypted(self) -> str | None:
         """privacy-password-encrypted."""
     @property
-    def privacy_protocol(self) -> str | None:
+    def privacy_protocol(self) -> SnmpTrapsPrivacyProtocol | None:
         """privacy-protocol."""
     @property
-    def security_level(self) -> str | None:
+    def security_level(self) -> SnmpTrapsSecurityLevel | None:
         """security-level."""
     @property
     def security_name(self) -> str | None:
         """security-name."""
     @property
-    def version(self) -> str | None:
+    def version(self) -> SnmpTrapsVersion | None:
         """version."""
+
+class SnmpUsersAccess(Word):
+    """The words of ``SnmpUsers.access_value``."""
+
+    RO = "ro"
+    RW = "rw"
+
+class SnmpUsersAuthProtocol(Word):
+    """The words of ``SnmpUsers.auth_protocol``."""
+
+    MD5 = "md5"
+    SHA = "sha"
+    NONE = "none"
+
+class SnmpUsersPrivacyProtocol(Word):
+    """The words of ``SnmpUsers.privacy_protocol``."""
+
+    AES = "aes"
+    DES = "des"
+    NONE = "none"
+
+class SnmpUsersSecurityLevel(Word):
+    """The words of ``SnmpUsers.security_level``."""
+
+    AUTH_NO_PRIVACY = "auth-no-privacy"
+    AUTH_PRIVACY = "auth-privacy"
+    NO_AUTH_NO_PRIVACY = "no-auth-no-privacy"
 
 class SnmpUsers(Object):
     """sys/snmp/users.
@@ -4500,7 +6730,7 @@ class SnmpUsers(Object):
     """
 
     @property
-    def access_value(self) -> str | None:
+    def access_value(self) -> SnmpUsersAccess | None:
         """access."""
     @property
     def auth_password(self) -> str | None:
@@ -4509,7 +6739,7 @@ class SnmpUsers(Object):
     def auth_password_encrypted(self) -> str | None:
         """auth-password-encrypted."""
     @property
-    def auth_protocol(self) -> str | None:
+    def auth_protocol(self) -> SnmpUsersAuthProtocol | None:
         """auth-protocol."""
     @property
     def description(self) -> str | None:
@@ -4524,14 +6754,21 @@ class SnmpUsers(Object):
     def privacy_password_encrypted(self) -> str | None:
         """privacy-password-encrypted."""
     @property
-    def privacy_protocol(self) -> str | None:
+    def privacy_protocol(self) -> SnmpUsersPrivacyProtocol | None:
         """privacy-protocol."""
     @property
-    def security_level(self) -> str | None:
+    def security_level(self) -> SnmpUsersSecurityLevel | None:
         """security-level."""
     @property
     def username(self) -> str | None:
         """username."""
+
+class SoftwareBlockDeviceHotfixLinks(ObjectLinks):
+    """The state of each link of a ``sys/software/block-device-hotfix``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
 
 class SoftwareBlockDeviceHotfix(Object):
     """sys/software/block-device-hotfix.
@@ -4540,7 +6777,10 @@ class SoftwareBlockDeviceHotfix(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SoftwareBlockDeviceHotfixLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def build(self) -> str | None:
@@ -4573,6 +6813,13 @@ class SoftwareBlockDeviceHotfix(Object):
     def volume(self) -> str | None:
         """volume."""
 
+class SoftwareBlockDeviceImageLinks(ObjectLinks):
+    """The state of each link of a ``sys/software/block-device-image``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class SoftwareBlockDeviceImage(Object):
     """sys/software/block-device-image.
 
@@ -4580,7 +6827,10 @@ class SoftwareBlockDeviceImage(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SoftwareBlockDeviceImageLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def build(self) -> str | None:
@@ -4705,6 +6955,18 @@ class SoftwareStatus(Object):
     Kind ``sys/software/status``. Access: refer.
     """
 
+class SoftwareUpdateAutoCheck(Word):
+    """The words of ``SoftwareUpdate.auto_check``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class SoftwareUpdateAutoPhonehome(Word):
+    """The words of ``SoftwareUpdate.auto_phonehome``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
 class SoftwareUpdate(Object):
     """sys/software/update.
 
@@ -4712,10 +6974,10 @@ class SoftwareUpdate(Object):
     """
 
     @property
-    def auto_check(self) -> str | None:
+    def auto_check(self) -> SoftwareUpdateAutoCheck | None:
         """auto-check. Default: ``enabled``."""
     @property
-    def auto_phonehome(self) -> str | None:
+    def auto_phonehome(self) -> SoftwareUpdateAutoPhonehome | None:
         """auto-phonehome. Default: ``enabled``."""
     @property
     def check_status(self) -> str | None:
@@ -4727,6 +6989,13 @@ class SoftwareUpdate(Object):
     def frequency(self) -> str | None:
         """frequency. Default: ``weekly``."""
 
+class SoftwareUpdateStatusLinks(ObjectLinks):
+    """The state of each link of a ``sys/software/update-status``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
 class SoftwareUpdateStatus(Object):
     """sys/software/update-status.
 
@@ -4734,7 +7003,10 @@ class SoftwareUpdateStatus(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SoftwareUpdateStatusLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def available(self) -> str | None:
@@ -4770,6 +7042,12 @@ class SoftwareUpdateStatus(Object):
     def url_supplement(self) -> str | None:
         """url-supplement."""
 
+class SoftwareVolumeStatus(Word):
+    """The words of ``SoftwareVolume.status``."""
+
+    COMPLETE = "complete"
+    INSTALLING = "installing"
+
 class SoftwareVolume(Object):
     """sys/software/volume.
 
@@ -4792,11 +7070,24 @@ class SoftwareVolume(Object):
     def product(self) -> str | None:
         """product."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> SoftwareVolumeStatus | None:
         """status."""
     @property
     def version(self) -> str | None:
         """version."""
+
+class SshdLogLevel(Word):
+    """The words of ``Sshd.log_level``."""
+
+    DEBUG = "debug"
+    DEBUG1 = "debug1"
+    DEBUG2 = "debug2"
+    DEBUG3 = "debug3"
+    ERROR = "error"
+    FATAL = "fatal"
+    INFO = "info"
+    QUIET = "quiet"
+    VERBOSE = "verbose"
 
 class Sshd(Object):
     """sys/sshd.
@@ -4808,7 +7099,7 @@ class Sshd(Object):
     def allow(self) -> tuple[addresses.Network | str, ...] | None:
         """allow."""
     @property
-    def banner(self) -> str | None:
+    def banner(self) -> bool | None:
         """banner."""
     @property
     def banner_text(self) -> str | None:
@@ -4826,10 +7117,10 @@ class Sshd(Object):
     def include(self) -> str | None:
         """include."""
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> SshdLogLevel | None:
         """log-level."""
     @property
-    def login(self) -> str | None:
+    def login(self) -> bool | None:
         """login."""
     @property
     def port(self) -> int | None:
@@ -4842,19 +7133,19 @@ class StateMirroring(Object):
     """
 
     @property
-    def addr(self) -> str | None:
+    def addr(self) -> addresses.Address | None:
         """addr."""
     @property
-    def peer_addr(self) -> str | None:
+    def peer_addr(self) -> addresses.Address | None:
         """peer-addr."""
     @property
-    def secondary_addr(self) -> str | None:
+    def secondary_addr(self) -> addresses.Address | None:
         """secondary-addr."""
     @property
-    def secondary_peer_addr(self) -> str | None:
+    def secondary_peer_addr(self) -> addresses.Address | None:
         """secondary-peer-addr."""
     @property
-    def state(self) -> str | None:
+    def state(self) -> bool | None:
         """state."""
 
 class SyncSysFiles(Object):
@@ -4867,6 +7158,198 @@ class SyncSysFiles(Object):
     def from_(self) -> str | None:
         """from."""
 
+class SyslogAuthPrivFrom(Word):
+    """The words of ``Syslog.auth_priv_from``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogAuthPrivTo(Word):
+    """The words of ``Syslog.auth_priv_to``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogCronFrom(Word):
+    """The words of ``Syslog.cron_from``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogCronTo(Word):
+    """The words of ``Syslog.cron_to``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogDaemonFrom(Word):
+    """The words of ``Syslog.daemon_from``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogDaemonTo(Word):
+    """The words of ``Syslog.daemon_to``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogKernFrom(Word):
+    """The words of ``Syslog.kern_from``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogKernTo(Word):
+    """The words of ``Syslog.kern_to``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogLocal6From(Word):
+    """The words of ``Syslog.local6_from``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogLocal6To(Word):
+    """The words of ``Syslog.local6_to``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogMailFrom(Word):
+    """The words of ``Syslog.mail_from``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogMailTo(Word):
+    """The words of ``Syslog.mail_to``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogMessagesFrom(Word):
+    """The words of ``Syslog.messages_from``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogMessagesTo(Word):
+    """The words of ``Syslog.messages_to``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogUserLogFrom(Word):
+    """The words of ``Syslog.user_log_from``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
+class SyslogUserLogTo(Word):
+    """The words of ``Syslog.user_log_to``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARNING = "warning"
+
 class Syslog(Object):
     """sys/syslog.
 
@@ -4874,31 +7357,31 @@ class Syslog(Object):
     """
 
     @property
-    def auth_priv_from(self) -> str | None:
+    def auth_priv_from(self) -> SyslogAuthPrivFrom | None:
         """auth-priv-from."""
     @property
-    def auth_priv_to(self) -> str | None:
+    def auth_priv_to(self) -> SyslogAuthPrivTo | None:
         """auth-priv-to."""
     @property
     def clustered_host_slot(self) -> str | None:
         """clustered-host-slot."""
     @property
-    def clustered_message_slot(self) -> str | None:
+    def clustered_message_slot(self) -> bool | None:
         """clustered-message-slot."""
     @property
-    def console_log(self) -> str | None:
+    def console_log(self) -> bool | None:
         """console-log."""
     @property
-    def cron_from(self) -> str | None:
+    def cron_from(self) -> SyslogCronFrom | None:
         """cron-from."""
     @property
-    def cron_to(self) -> str | None:
+    def cron_to(self) -> SyslogCronTo | None:
         """cron-to."""
     @property
-    def daemon_from(self) -> str | None:
+    def daemon_from(self) -> SyslogDaemonFrom | None:
         """daemon-from."""
     @property
-    def daemon_to(self) -> str | None:
+    def daemon_to(self) -> SyslogDaemonTo | None:
         """daemon-to."""
     @property
     def description(self) -> str | None:
@@ -4907,38 +7390,41 @@ class Syslog(Object):
     def include(self) -> str | None:
         """include."""
     @property
-    def iso_date(self) -> str | None:
+    def iso_date(self) -> bool | None:
         """iso-date."""
     @property
-    def kern_from(self) -> str | None:
+    def kern_from(self) -> SyslogKernFrom | None:
         """kern-from."""
     @property
-    def kern_to(self) -> str | None:
+    def kern_to(self) -> SyslogKernTo | None:
         """kern-to."""
     @property
-    def local6_from(self) -> str | None:
+    def local6_from(self) -> SyslogLocal6From | None:
         """local6-from."""
     @property
-    def local6_to(self) -> str | None:
+    def local6_to(self) -> SyslogLocal6To | None:
         """local6-to."""
     @property
-    def mail_from(self) -> str | None:
+    def mail_from(self) -> SyslogMailFrom | None:
         """mail-from."""
     @property
-    def mail_to(self) -> str | None:
+    def mail_to(self) -> SyslogMailTo | None:
         """mail-to."""
     @property
-    def messages_from(self) -> str | None:
+    def messages_from(self) -> SyslogMessagesFrom | None:
         """messages-from."""
     @property
-    def messages_to(self) -> str | None:
+    def messages_to(self) -> SyslogMessagesTo | None:
         """messages-to."""
     @property
-    def user_log_from(self) -> str | None:
+    def user_log_from(self) -> SyslogUserLogFrom | None:
         """user-log-from."""
     @property
-    def user_log_to(self) -> str | None:
+    def user_log_to(self) -> SyslogUserLogTo | None:
         """user-log-to."""
+    @property
+    def clustered_host_name(self) -> bool | None:
+        """clustered-host-name."""
 
 class TmmInfo(Object):
     """sys/tmm-info.
@@ -4964,11 +7450,27 @@ class TurboflexFeatures(Object):
     Kind ``sys/turboflex/features``. Access: refer.
     """
 
+class TurboflexProfileConfigType(Word):
+    """The words of ``TurboflexProfileConfig.type``."""
+
+    TURBOFLEX_ADC = "turboflex-adc"
+    TURBOFLEX_HIGHSPEED_LAYER4 = "turboflex-highspeed-layer4"
+    TURBOFLEX_SECURITY = "turboflex-security"
+    TURBOFLEX_BASE = "turboflex-base"
+    TURBOFLEX_LOW_LATENCY = "turboflex-low-latency"
+    TURBOFLEX_DNS = "turboflex-dns"
+    TURBOFLEX_PRIVATE_CLOUD = "turboflex-private-cloud"
+    TURBOFELX_ASYM_SECURITY = "turbofelx-asym-security"
+
 class TurboflexProfileConfig(Object):
     """sys/turboflex/profile-config.
 
-    Kind ``sys/turboflex/profile-config``. Access: refer.
+    Kind ``sys/turboflex/profile-config``. Access: read.
     """
+
+    @property
+    def type(self) -> TurboflexProfileConfigType | None:
+        """type. Default: ``turboflex-adc``."""
 
 class TurboflexProfileAll(Object):
     """sys/turboflex/profile/all.
@@ -4994,6 +7496,16 @@ class Ucs(Object):
     Kind ``sys/ucs``. Access: refer.
     """
 
+class UrlDbDownloadResultLinks(ObjectLinks):
+    """The state of each link of a ``sys/url-db/download-result``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class UrlDbDownloadResult(Object):
     """sys/url-db/download-result.
 
@@ -5001,7 +7513,10 @@ class UrlDbDownloadResult(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> UrlDbDownloadResultLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def db_version(self) -> int | None:
@@ -5010,11 +7525,21 @@ class UrlDbDownloadResult(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def ret_code(self) -> int | None:
         """ret-code."""
+
+class UrlDbDownloadScheduleLinks(ObjectLinks):
+    """The state of each link of a ``sys/url-db/download-schedule``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class UrlDbDownloadSchedule(Object):
     """sys/url-db/download-schedule.
@@ -5023,29 +7548,49 @@ class UrlDbDownloadSchedule(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> UrlDbDownloadScheduleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def download_now(self) -> str | None:
+    def download_now(self) -> bool | None:
         """download-now. Default: ``false``."""
     @property
     def end_time(self) -> str | None:
         """end-time. Default: ``10800``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def start_time(self) -> str | None:
         """start-time. Default: ``3600``."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> bool | None:
         """status. Default: ``true``."""
     @property
-    def use_proxy(self) -> str | None:
+    def use_proxy(self) -> bool | None:
         """use-proxy. Default: ``false``."""
+
+class UrlDbUrlCategoryDefaultAction(Word):
+    """The words of ``UrlDbUrlCategory.default_action``."""
+
+    ALLOW = "allow"
+    BLOCK = "block"
+    CONFIRM = "confirm"
+
+class UrlDbUrlCategoryLinks(ObjectLinks):
+    """The state of each link of a ``sys/url-db/url-category``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class UrlDbUrlCategory(Object):
     """sys/url-db/url-category.
@@ -5054,7 +7599,10 @@ class UrlDbUrlCategory(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> UrlDbUrlCategoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
         """app-service."""
     @property
     def cat_id(self) -> int | None:
@@ -5063,7 +7611,7 @@ class UrlDbUrlCategory(Object):
     def cat_number(self) -> int | None:
         """cat-number."""
     @property
-    def default_action(self) -> str | None:
+    def default_action(self) -> UrlDbUrlCategoryDefaultAction | None:
         """default-action. Default: ``block``."""
     @property
     def description(self) -> str | None:
@@ -5090,7 +7638,7 @@ class UrlDbUrlCategory(Object):
     def parent_cat_number(self) -> int | None:
         """parent-cat-number."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def severity_level(self) -> int | None:
@@ -5109,12 +7657,18 @@ __all__ = [
     "AppService",
     "AppServiceEdit",
     "AppiqConfig",
+    "AppiqConfigLinks",
     "ApplicationAplScript",
     "ApplicationAplScriptLinks",
+    "ApplicationAplScriptTotalSigningStatus",
+    "ApplicationAplScriptVerificationStatus",
     "ApplicationCustomStat",
+    "ApplicationCustomStatLinks",
     "ApplicationService",
+    "ApplicationServiceLinks",
     "ApplicationTemplate",
     "ApplicationTemplateAction",
+    "ApplicationTemplateIgnoreVerification",
     "ApplicationTemplateLinks",
     "AutoscaleGroup",
     "Availability",
@@ -5126,52 +7680,100 @@ __all__ = [
     "Connection",
     "Console",
     "Core",
+    "CoreBigdAction",
+    "CoreMcpdAction",
+    "CoreTmmAction",
     "Cpu",
     "CryptoAccelerationStrategy",
     "CryptoAcmeProvider",
+    "CryptoAcmeProviderAccountAction",
+    "CryptoAcmeProviderLinks",
     "CryptoAllowKeyExport",
     "CryptoCaBundleManager",
     "CryptoCaBundleManagerLinks",
     "CryptoCert",
+    "CryptoCertCertValidationOptions",
     "CryptoCertCertValidator",
+    "CryptoCertConsumer",
+    "CryptoCertLinks",
     "CryptoCertOrderManager",
+    "CryptoCertOrderManagerAuthority",
+    "CryptoCertOrderManagerLinks",
     "CryptoCertValidationResponseOcsp",
     "CryptoCertValidatorCrl",
+    "CryptoCertValidatorCrlLinks",
     "CryptoCertValidatorOcsp",
+    "CryptoCertValidatorOcspLinks",
+    "CryptoCertValidatorOcspSignHash",
     "CryptoCheckCert",
     "CryptoClient",
     "CryptoClientLinks",
     "CryptoCrl",
+    "CryptoCrlLinks",
     "CryptoCsr",
+    "CryptoCsrConsumer",
+    "CryptoCsrLinks",
     "CryptoEncryptedAttributes",
     "CryptoFipsByHandle",
     "CryptoFipsExternalHsm",
+    "CryptoFipsExternalHsmVendor",
     "CryptoFipsKey",
     "CryptoFipsNethsmPartition",
     "CryptoKey",
     "CryptoKeyAcmeProvider",
     "CryptoKeyCertOrderManager",
+    "CryptoKeyCertOrderManagerOrderType",
+    "CryptoKeyCertOrderManagerRevokeReason",
+    "CryptoKeyConsumer",
+    "CryptoKeyCurveName",
+    "CryptoKeyKeySize",
+    "CryptoKeyKeyType",
+    "CryptoKeyLinks",
+    "CryptoKeySecurityType",
     "CryptoMasterKey",
     "CryptoPkcs12",
+    "CryptoPkcs12Links",
     "CryptoServer",
     "CryptoServerLinks",
     "DaemonHa",
+    "DaemonHaHeartbeatAction",
     "DaemonLogSettingsClusterd",
+    "DaemonLogSettingsClusterdLogLevel",
     "DaemonLogSettingsCsyncd",
+    "DaemonLogSettingsCsyncdLogLevel",
     "DaemonLogSettingsIcrEventd",
+    "DaemonLogSettingsIcrEventdLogLevel",
     "DaemonLogSettingsIcrd",
+    "DaemonLogSettingsIcrdAudit",
     "DaemonLogSettingsLind",
+    "DaemonLogSettingsLindLogLevel",
     "DaemonLogSettingsMcpd",
+    "DaemonLogSettingsMcpdAudit",
+    "DaemonLogSettingsMcpdLogLevel",
     "DaemonLogSettingsTmm",
+    "DaemonLogSettingsTmmArpLogLevel",
+    "DaemonLogSettingsTmmHttpCompressionLogLevel",
+    "DaemonLogSettingsTmmHttpLogLevel",
+    "DaemonLogSettingsTmmIpLogLevel",
+    "DaemonLogSettingsTmmIruleLogLevel",
+    "DaemonLogSettingsTmmLayer4LogLevel",
+    "DaemonLogSettingsTmmNetLogLevel",
+    "DaemonLogSettingsTmmOsLogLevel",
+    "DaemonLogSettingsTmmPvaLogLevel",
+    "DaemonLogSettingsTmmSslLogLevel",
     "Datastor",
     "Db",
+    "DbEdit",
+    "DbScfConfig",
     "DefaultConfig",
     "DiagsIhealth",
     "DiagsIhealthRequest",
     "DiagsIhealthResult",
+    "DiagsIhealthResultLinks",
     "DiskApplicationVolume",
     "DiskDirectory",
     "DiskLogicalDisk",
+    "DiskLogicalDiskMode",
     "Dns",
     "DynadInstrumentation",
     "DynadKey",
@@ -5179,91 +7781,172 @@ __all__ = [
     "DynadSettings",
     "DynadStatus",
     "EcmCloudProvider",
+    "EcmCloudProviderLinks",
     "EcmConfig",
+    "EcmConfigLinks",
     "EcmRegister",
     "Failover",
+    "FailoverLinks",
     "FeatureModule",
     "FileApacheSslCert",
     "FileApacheSslCertBundleCertificate",
+    "FileApacheSslCertLinks",
     "FileBrowserCapabilitiesDb",
+    "FileBrowserCapabilitiesDbLinks",
     "FileDashboardViewset",
+    "FileDashboardViewsetLinks",
     "FileDataGroup",
+    "FileDataGroupLinks",
+    "FileDataGroupType",
     "FileDeviceCapabilitiesDb",
+    "FileDeviceCapabilitiesDbLinks",
     "FileExternalMonitor",
+    "FileExternalMonitorLinks",
     "FileIfile",
+    "FileIfileLinks",
     "FileLwtunneltbl",
+    "FileLwtunneltblLinks",
     "FileRewriteRule",
     "FileSslCert",
     "FileSslCertBundleCertificate",
     "FileSslCertBundleCertificateEdit",
+    "FileSslCertBundleCertificateKeyType",
+    "FileSslCertCertValidationOptions",
     "FileSslCertCertValidator",
     "FileSslCertEdit",
+    "FileSslCertKeyType",
     "FileSslCertLinks",
     "FileSslCrl",
+    "FileSslCrlLinks",
     "FileSslCsr",
+    "FileSslCsrLinks",
     "FileSslKey",
     "FileSslKeyAcmeProvider",
     "FileSslKeyCertOrderManager",
+    "FileSslKeyCertOrderManagerOrderType",
+    "FileSslKeyCertOrderManagerRevokeReason",
+    "FileSslKeyKeyType",
+    "FileSslKeyLinks",
     "FileSystemSslCert",
     "FileSystemSslCertBundleCertificate",
+    "FileSystemSslCertLinks",
     "FileSystemSslKey",
+    "FileSystemSslKeyLinks",
     "FixConnection",
     "Folder",
+    "FolderInheritedDevicegroup",
+    "FolderInheritedTrafficGroup",
+    "FolderLinks",
     "FpgaFirmwareConfig",
+    "FpgaFirmwareConfigType",
     "FpgaInfo",
+    "FpgaInfoLinks",
     "FpgaTurboflexProfile",
     "Geoip",
     "GlobalSettings",
+    "GlobalSettingsFailsafeAction",
+    "GlobalSettingsHostAddrMode",
+    "GlobalSettingsMgmtDhcp",
     "HaGroup",
+    "HaGroupLinks",
     "HaStatus",
     "Hardware",
     "HostInfo",
     "Httpd",
+    "HttpdAuthPamDashboardTimeout",
+    "HttpdAuthPamValidateIp",
+    "HttpdHostnameLookup",
+    "HttpdLogLevel",
+    "HttpdSslOcspEnable",
+    "HttpdSslOcspOverrideResponder",
+    "HttpdSslOcspUseRequestNonce",
+    "HttpdSslVerifyClient",
     "HypervisorInfo",
     "IappRestrictedKey",
     "IcallEvent",
     "IcallHandlerPeriodic",
+    "IcallHandlerPeriodicLinks",
+    "IcallHandlerPeriodicStatus",
     "IcallHandlerPerpetual",
+    "IcallHandlerPerpetualLinks",
+    "IcallHandlerPerpetualStatus",
     "IcallHandlerPerpetualSubscription",
     "IcallHandlerTriggered",
+    "IcallHandlerTriggeredLinks",
+    "IcallHandlerTriggeredStatus",
     "IcallHandlerTriggeredSubscription",
     "IcallIstatsTrigger",
+    "IcallIstatsTriggerLinks",
     "IcallPublisher",
+    "IcallPublisherLinks",
     "IcallScript",
+    "IcallScriptLinks",
     "IcmpStat",
     "IcontrolSoap",
     "IntegrityStatusCheck",
     "InternalProxy",
+    "InternalProxyLinks",
     "IpAddress",
     "IpStat",
     "IpfixDestination",
     "IpfixElement",
+    "IpfixElementLinks",
     "IpfixIrules",
     "IprepStatus",
     "License",
     "Log",
     "LogConfigDestinationAlertd",
     "LogConfigDestinationArcsight",
+    "LogConfigDestinationArcsightLinks",
     "LogConfigDestinationIpfix",
+    "LogConfigDestinationIpfixLinks",
+    "LogConfigDestinationIpfixProtocolVersion",
     "LogConfigDestinationLocalDatabase",
     "LogConfigDestinationLocalSyslog",
+    "LogConfigDestinationLocalSyslogDefaultFacility",
+    "LogConfigDestinationLocalSyslogDefaultSeverity",
     "LogConfigDestinationManagementPort",
+    "LogConfigDestinationManagementPortLinks",
+    "LogConfigDestinationManagementPortProtocol",
     "LogConfigDestinationRemoteHighSpeedLog",
+    "LogConfigDestinationRemoteHighSpeedLogDistribution",
+    "LogConfigDestinationRemoteHighSpeedLogLinks",
+    "LogConfigDestinationRemoteHighSpeedLogProtocol",
     "LogConfigDestinationRemoteSyslog",
+    "LogConfigDestinationRemoteSyslogDefaultFacility",
+    "LogConfigDestinationRemoteSyslogDefaultSeverity",
+    "LogConfigDestinationRemoteSyslogFormat",
+    "LogConfigDestinationRemoteSyslogLinks",
     "LogConfigDestinationSplunk",
+    "LogConfigDestinationSplunkLinks",
     "LogConfigFilter",
+    "LogConfigFilterLevel",
+    "LogConfigFilterLinks",
+    "LogConfigFilterSource",
     "LogConfigPublisher",
+    "LogConfigPublisherLinks",
     "LogRotate",
     "LtcfgClass",
     "LtcfgClassField",
+    "LtcfgClassFieldLinks",
     "LtcfgInstance",
     "LtcfgInstanceField",
+    "LtcfgInstanceFieldLinks",
     "MacAddress",
     "ManagementDhcp",
+    "ManagementDhcpRequestOptions",
+    "ManagementDhcpSendOptions",
     "ManagementIp",
+    "ManagementIpLinks",
     "ManagementOvsdb",
+    "ManagementOvsdbFloodingType",
+    "ManagementOvsdbLinks",
+    "ManagementOvsdbLogicalRoutingType",
+    "ManagementOvsdbTunnelMaintenanceMode",
     "ManagementProxyConfig",
     "ManagementRoute",
+    "ManagementRouteLinks",
+    "ManagementRouteType",
     "McpState",
     "Memory",
     "NethsmAsyncQueueStat",
@@ -5271,6 +7954,20 @@ __all__ = [
     "NethsmSyncQueueStat",
     "Ntp",
     "NtpRestrict",
+    "NtpRestrictDefaultEntry",
+    "NtpRestrictIgnore",
+    "NtpRestrictKod",
+    "NtpRestrictLimited",
+    "NtpRestrictLowPriorityTrap",
+    "NtpRestrictNoModify",
+    "NtpRestrictNoPeer",
+    "NtpRestrictNoQuery",
+    "NtpRestrictNoServePackets",
+    "NtpRestrictNoTrap",
+    "NtpRestrictNoTrust",
+    "NtpRestrictNonNtpPort",
+    "NtpRestrictNtpPort",
+    "NtpRestrictVersion",
     "OutboundSmtp",
     "PerformanceAllStats",
     "PerformanceConnections",
@@ -5281,10 +7978,15 @@ __all__ = [
     "PerformanceSystem",
     "PerformanceThroughput",
     "PfmanConsumer",
+    "PfmanConsumerLinks",
+    "PfmanConsumerState",
     "PfmanDevice",
+    "PfmanDeviceLinks",
+    "PfmanDeviceState",
     "PptpCallInfo",
     "ProcInfo",
     "Provision",
+    "ProvisionLevel",
     "PvaTraffic",
     "RaidArray",
     "RaidBay",
@@ -5292,23 +7994,44 @@ __all__ = [
     "Ready",
     "RestrictedModule",
     "Scriptd",
+    "ScriptdLogLevel",
     "Service",
+    "ServiceLinks",
     "SflowDataSourceHttp",
+    "SflowDataSourceHttpLinks",
     "SflowDataSourceInterface",
+    "SflowDataSourceInterfaceLinks",
     "SflowDataSourceSystem",
     "SflowDataSourceVlan",
+    "SflowDataSourceVlanLinks",
     "SflowGlobalSettingsHttp",
     "SflowGlobalSettingsInterface",
     "SflowGlobalSettingsSystem",
     "SflowGlobalSettingsVlan",
     "SflowReceiver",
+    "SflowReceiverLinks",
     "SmtpServer",
+    "SmtpServerEncryptedConnection",
+    "SmtpServerLinks",
     "Snmp",
     "SnmpCommunities",
+    "SnmpCommunitiesAccess",
+    "SnmpLinks",
+    "SnmpSnmpv1",
     "SnmpTraps",
+    "SnmpTrapsAuthProtocol",
+    "SnmpTrapsPrivacyProtocol",
+    "SnmpTrapsSecurityLevel",
+    "SnmpTrapsVersion",
     "SnmpUsers",
+    "SnmpUsersAccess",
+    "SnmpUsersAuthProtocol",
+    "SnmpUsersPrivacyProtocol",
+    "SnmpUsersSecurityLevel",
     "SoftwareBlockDeviceHotfix",
+    "SoftwareBlockDeviceHotfixLinks",
     "SoftwareBlockDeviceImage",
+    "SoftwareBlockDeviceImageLinks",
     "SoftwareDryRunHotfix",
     "SoftwareDryRunImage",
     "SoftwareHotfix",
@@ -5316,24 +8039,50 @@ __all__ = [
     "SoftwareSignature",
     "SoftwareStatus",
     "SoftwareUpdate",
+    "SoftwareUpdateAutoCheck",
+    "SoftwareUpdateAutoPhonehome",
     "SoftwareUpdateStatus",
+    "SoftwareUpdateStatusLinks",
     "SoftwareVolume",
+    "SoftwareVolumeStatus",
     "Sshd",
+    "SshdLogLevel",
     "StateMirroring",
     "SyncSysFiles",
     "Sys",
     "Syslog",
+    "SyslogAuthPrivFrom",
+    "SyslogAuthPrivTo",
+    "SyslogCronFrom",
+    "SyslogCronTo",
+    "SyslogDaemonFrom",
+    "SyslogDaemonTo",
+    "SyslogKernFrom",
+    "SyslogKernTo",
+    "SyslogLocal6From",
+    "SyslogLocal6To",
+    "SyslogMailFrom",
+    "SyslogMailTo",
+    "SyslogMessagesFrom",
+    "SyslogMessagesTo",
+    "SyslogUserLogFrom",
+    "SyslogUserLogTo",
     "TmmInfo",
     "TmmTraffic",
     "Traffic",
     "TurboflexFeatures",
     "TurboflexProfileAll",
     "TurboflexProfileConfig",
+    "TurboflexProfileConfigType",
     "TurboflexProfileFeature",
     "TurboflexWarning",
     "Ucs",
     "UrlDbDownloadResult",
+    "UrlDbDownloadResultLinks",
     "UrlDbDownloadSchedule",
+    "UrlDbDownloadScheduleLinks",
     "UrlDbUrlCategory",
+    "UrlDbUrlCategoryDefaultAction",
+    "UrlDbUrlCategoryLinks",
     "Version",
 ]

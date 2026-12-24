@@ -10,8 +10,12 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * asm/policy-templates.
@@ -59,7 +63,7 @@ public final class PolicyTemplates extends TypedObject implements Named<PolicyTe
     }
 
     /**
-     * is-deprecated.
+     * is-deprecated. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -70,7 +74,18 @@ public final class PolicyTemplates extends TypedObject implements Named<PolicyTe
     }
 
     /**
-     * policy-type.
+     * last-update-micros. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lastUpdateMicros() {
+        return readInteger("last-update-micros");
+    }
+
+    /**
+     * policy-type. Default: <code>security</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -81,14 +96,36 @@ public final class PolicyTemplates extends TypedObject implements Named<PolicyTe
     }
 
     /**
-     * template-type.
+     * policy-type-enums.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> templateType() {
-        return readText("template-type");
+    public Optional<List<String>> policyTypeEnums() {
+        return readList("policy-type-enums", text -> text);
+    }
+
+    /**
+     * template-type. Default: <code>user-defined</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<TemplateType>> templateType() {
+        return readOpenWord("template-type", TemplateType.values());
+    }
+
+    /**
+     * template-type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> templateTypeEnums() {
+        return readList("template-type-enums", text -> text);
     }
 
     /**
@@ -100,5 +137,27 @@ public final class PolicyTemplates extends TypedObject implements Named<PolicyTe
      */
     public Optional<String> title() {
         return readText("title");
+    }
+
+    /** The words of <code>template-type</code>. */
+    public enum TemplateType implements Word {
+        /** <code>application-ready</code>. */
+        APPLICATION_READY("application-ready"),
+        /** <code>generic</code>. */
+        GENERIC("generic"),
+        /** <code>user-defined</code>. */
+        USER_DEFINED("user-defined"),
+        ;
+
+        private final String text;
+
+        TemplateType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

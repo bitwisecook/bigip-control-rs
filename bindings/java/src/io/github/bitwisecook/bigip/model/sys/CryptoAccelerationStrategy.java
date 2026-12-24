@@ -11,10 +11,12 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.OptionalLong;
+
 /**
  * sys/crypto/acceleration-strategy.
  *
- * <p>Kind <code>sys/crypto/acceleration-strategy</code>. Access: refer.
+ * <p>Kind <code>sys/crypto/acceleration-strategy</code>. Access: read.
  */
 public final class CryptoAccelerationStrategy extends TypedObject
         implements Named<CryptoAccelerationStrategy> {
@@ -22,7 +24,7 @@ public final class CryptoAccelerationStrategy extends TypedObject
     public static final String KIND = "sys/crypto/acceleration-strategy";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +35,16 @@ public final class CryptoAccelerationStrategy extends TypedObject
      */
     public CryptoAccelerationStrategy(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * fixed-ratio. Default: <code>1000</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong fixedRatio() {
+        return readInteger("fixed-ratio");
     }
 }

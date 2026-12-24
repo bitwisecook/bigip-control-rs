@@ -154,6 +154,33 @@ for (const { object, field, owner } of certificate.usedBy) console.log(owner.nam
 - `usedBy.complete` is true if the load read every kind that can use the object. If it is
   false, there can be more users.
 
+### Read a database variable in its type
+
+A database variable is text on the device. The device also gives the range of each variable, so
+the library can give the value its own type:
+
+```js
+import { OutsideRange } from "bigip-control/model";
+import { Db } from "bigip-control/model/sys";
+
+// Load each database variable, and find one by its name.
+const variables = await device.load({ kind: "sys/db" });
+const variable = Db.find(variables, "ui.advisory.enabled");
+
+// The value is text. The typed value of this variable is true or false.
+console.log(variable?.value, variable?.typedValue, variable?.typedDefault);
+
+// The range tells which values the device permits.
+if (variable?.permits.type === "words") console.log(variable.permits.words);
+
+// The device can have a value that its range does not permit.
+if (variable?.typedValue instanceof OutsideRange) console.log(variable.typedValue.text);
+```
+
+A whole number is a `number`, or a `bigint` if a `number` cannot hold it exactly. An address is an
+`Endpoint` without a port. No value is `null`. A secret throws, and so does a source that has no
+ranges, such as an SCF.
+
 ### Change an object
 
 ```js
@@ -256,6 +283,10 @@ for (const service of declaration.all(as3.ServiceHttps)) {
   because only the device knows its default. A short name of an object outside the document is
   an `InvalidError`: only the device can tell which object it finds. `resource.properties` has
   the JSON.
+- `block.object` of a Declarative Onboarding document, such as `vlan.object`, is the native object
+  that the block sets, and `document.root.view` has all of them. A block that can set more than
+  one object has each of them in `nativeObjects`. An error is the answer for an object of the
+  device itself, such as the one of `ConfigSync`, because the document does not name the device.
 - An object with a class that the types do not have is an `UnknownObject`. Its `node.json` has the
   properties.
 - A document cannot change. Edit a copy of the JSON and parse it again. The new `findings` check
@@ -506,6 +537,7 @@ await draft.commit();
 | `software()` | The images and the boot volumes. It needs tmsh. |
 | `onboardingExtension()` | The version of Declarative Onboarding, and the schemas that it takes |
 | `onboardingPreview(document)` | What a deployment of the document would change |
+| `onboardingChanges(document)` | The values of now and after for each native field that the document sets |
 | `onboardingTask(id)` | Whether a task is `running`, `succeeded`, `failed` or `unknown` |
 
 | Method | Draft |
@@ -546,8 +578,23 @@ if (!preview.sideEffectsKnown) console.log("Other changes are possible.");
 
 // Correct the document if the device does not have one of its database variables.
 if (preview.unknownVariables.length > 0) throw new Error(`unknown: ${preview.unknownVariables.join(", ")}`);
+
+// Compare each native field that the document sets with the value on the device. This read changes nothing.
+const { fields, unmapped } = await baseline.onboardingChanges(document);
+for (const { key, field, effect, now, after } of fields) {
+  // The effect of a secret is "secret", and its two values are always null.
+  if (effect === "change") console.log(`${key} ${field}: ${now} becomes ${after}`);
+}
+
+// Show each property that the library cannot compare, such as one of a licence.
+for (const { path } of unmapped) console.log(`not compared: ${path}`);
 ```
 
+- `onboardingChanges` has only what the document names, and the preview has the
+  changes outside the document. Read both.
+- `effect` is `same`, `change`, `create`, `extra`, `secret` or `unclear`.
+  `extra` is an entry of a list that only the device has. `unclear` has a
+  `reason`, because the library does not guess.
 - The preview has the names of entries and properties, and never a value. The
   name of an SNMP community is a secret, so the preview hides it.
 - The preview is not complete. An empty `sideEffects` does not prove that
@@ -592,14 +639,21 @@ for (const status of await device.workloads.status(shop, { placement })) {
 | Method | Draft |
 |---|---|
 | `native(document, { placement, requestId })` | The objects of a document: an object, or YAML or JSON text |
-| `declared(document, { owner, requestId })` and `retireDeclared(path, …)` | An application of the Declarative API |
+| `declared(document, { owner, requestId })` and `retireDeclared(path, …)` | An application of the Declarative API: text, an object, or the result of `parse` |
 | `createIapp`, `reconfigureIapp` and `retireIapp` | An iApp service |
 | `createIappLx`, `updateIappLx` and `setIappLx` | An iApps LX block |
 
 - The names in a document are those of the
   [application schema](../../docs/design/application-schema.md), such as
   `for_each`. `defineWorkload` returns its argument, and gives TypeScript the
-  roles and the names of the components.
+  fields, the links and the entries of each component. An editor then suggests
+  them, also in JavaScript. See the [TypeScript guide](typescript.md#types-of-a-workload).
+- A link takes a component in `uses`, or in `spec` as `{ ref: "name" }`. For an
+  object that the document does not make, give its full path in `spec`, such as
+  `rules: ["/Common/_sys_https_redirect"]`. The device must have the object. BIG-IP also has rules
+  of its own: this iRule needs an HTTP profile on the virtual server.
+- Each commit leaves a [marker](../../docs/guides/object-lifecycle.md#fences-and-before-images) in
+  the partition. Before you delete the partition, call `adaptor.recover()` 300 seconds after the last commit.
 - `status` changes nothing. A `state` is `available`, `offline`, `absent` or
   `unknown`, and `noStatus` tells why a state is unknown.
 - The parameters of an iApp and the inputs of an iApps LX block are a
@@ -713,6 +767,13 @@ Run `node bindings/js/examples/document/as3.mjs`. To read your own declaration, 
 as the first argument.
 
 <!-- example: source bindings/js/examples/document/as3.mjs -->
+
+## Read a Declarative Onboarding document as native objects
+
+Run `node bindings/js/examples/document/onboarding.mjs`. To read your own document, pass its file
+as the first argument.
+
+<!-- example: source bindings/js/examples/document/onboarding.mjs -->
 
 ## Read a pool monitor policy
 

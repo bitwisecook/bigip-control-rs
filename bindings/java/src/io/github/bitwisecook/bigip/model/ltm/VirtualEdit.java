@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.PartsEdit;
 import io.github.bitwisecook.bigip.model.Target;
 import io.github.bitwisecook.bigip.model.ValueOrText;
@@ -161,7 +162,7 @@ public final class VirtualEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public VirtualEdit setIpProtocol(String value) {
+    public VirtualEdit setIpProtocol(Virtual.IpProtocol value) {
         change("ip-protocol", value);
         return this;
     }
@@ -173,6 +174,30 @@ public final class VirtualEdit extends Edit {
      */
     public VirtualEdit clearIpProtocol() {
         clearField("ip-protocol");
+        return this;
+    }
+
+    /**
+     * Sets: Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: <code>any
+     * </code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public VirtualEdit setIpProtocol(ValueOrText<Virtual.IpProtocol> value) {
+        change("ip-protocol", value);
+        return this;
+    }
+
+    /**
+     * Sets: Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: <code>any
+     * </code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public VirtualEdit setIpProtocol(String value) {
+        change("ip-protocol", value);
         return this;
     }
 
@@ -581,8 +606,8 @@ public final class VirtualEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public VirtualEdit setMirror(boolean value) {
-        change("mirror", value ? "enabled" : "disabled");
+    public VirtualEdit setMirror(Virtual.Mirror value) {
+        change("mirror", value);
         return this;
     }
 
@@ -593,6 +618,30 @@ public final class VirtualEdit extends Edit {
      */
     public VirtualEdit clearMirror() {
         clearField("mirror");
+        return this;
+    }
+
+    /**
+     * Sets: Connection mirroring. Controls connection state mirroring to the standby member.
+     * Default: <code>disabled</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public VirtualEdit setMirror(ValueOrText<Virtual.Mirror> value) {
+        change("mirror", value);
+        return this;
+    }
+
+    /**
+     * Sets: Connection mirroring. Controls connection state mirroring to the standby member.
+     * Default: <code>disabled</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public VirtualEdit setMirror(String value) {
+        change("mirror", value);
         return this;
     }
 
@@ -669,7 +718,7 @@ public final class VirtualEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public VirtualEdit setRateLimit(String value) {
+    public VirtualEdit setRateLimit(NumberOrWord value) {
         change("rate-limit", value);
         return this;
     }
@@ -681,6 +730,18 @@ public final class VirtualEdit extends Edit {
      */
     public VirtualEdit clearRateLimit() {
         clearField("rate-limit");
+        return this;
+    }
+
+    /**
+     * Sets: Connection rate limit. Maximum accepted connection rate per second. Default: <code>
+     * disabled</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public VirtualEdit setRateLimit(long value) {
+        change("rate-limit", value);
         return this;
     }
 
@@ -1017,7 +1078,8 @@ public final class VirtualEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public VirtualEdit setAppService(String value) {
+    public VirtualEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -1038,7 +1100,7 @@ public final class VirtualEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public VirtualEdit setBwcPolicy(String value) {
+    public VirtualEdit setBwcPolicy(Named<io.github.bitwisecook.bigip.model.net.BwcPolicy> value) {
         change("bwc-policy", value);
         return this;
     }
@@ -1081,7 +1143,8 @@ public final class VirtualEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public VirtualEdit setIpIntelligencePolicy(String value) {
+    public VirtualEdit setIpIntelligencePolicy(
+            Named<io.github.bitwisecook.bigip.model.security.IpIntelligencePolicy> value) {
         change("ip-intelligence-policy", value);
         return this;
     }
@@ -1102,8 +1165,8 @@ public final class VirtualEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public VirtualEdit setMobileAppTunnel(String value) {
-        change("mobile-app-tunnel", value);
+    public VirtualEdit setMobileAppTunnel(boolean value) {
+        change("mobile-app-tunnel", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1123,7 +1186,8 @@ public final class VirtualEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public VirtualEdit setTmPartition(String value) {
+    public VirtualEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

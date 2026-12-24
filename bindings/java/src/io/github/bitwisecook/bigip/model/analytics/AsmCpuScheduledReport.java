@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -40,12 +43,25 @@ public final class AsmCpuScheduledReport extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +71,8 @@ public final class AsmCpuScheduledReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**
@@ -77,8 +93,8 @@ public final class AsmCpuScheduledReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> frequency() {
-        return readText("frequency");
+    public Optional<Frequency> frequency() {
+        return readWord("frequency", Frequency.values());
     }
 
     /**
@@ -88,8 +104,8 @@ public final class AsmCpuScheduledReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> includeTotal() {
-        return readText("include-total");
+    public Optional<Boolean> includeTotal() {
+        return readFlag("include-total");
     }
 
     /**
@@ -161,33 +177,116 @@ public final class AsmCpuScheduledReport extends TypedObject
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * predefined-report-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> predefinedReportName() {
-        return readText("predefined-report-name");
+    public Optional<PredefinedReport> predefinedReportName() {
+        return predefinedReportNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #predefinedReportName}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PredefinedReport>> predefinedReportNameLink() {
+        return readLink("predefined-report-name", PredefinedReport.class);
     }
 
     /**
      * smtp-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpConfig() {
-        return readText("smtp-config");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfig() {
+        return smtpConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfig}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>> smtpConfigLink() {
+        return readLink("smtp-config", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
+    }
+
+    /**
+     * device-group.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.cm.DeviceGroup> deviceGroup() {
+        return deviceGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #deviceGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>> deviceGroupLink() {
+        return readLink("device-group", io.github.bitwisecook.bigip.model.cm.DeviceGroup.class);
+    }
+
+    /** The words of <code>frequency</code>. */
+    public enum Frequency implements Word {
+        /** <code>every-6-hours</code>. */
+        EVERY_6_HOURS("every-6-hours"),
+        /** <code>every-12-hours</code>. */
+        EVERY_12_HOURS("every-12-hours"),
+        /** <code>every-24-hours</code>. */
+        EVERY_24_HOURS("every-24-hours"),
+        /** <code>every-week</code>. */
+        EVERY_WEEK("every-week"),
+        /** <code>every-month</code>. */
+        EVERY_MONTH("every-month"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Frequency(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

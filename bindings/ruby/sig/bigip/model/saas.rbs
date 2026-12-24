@@ -22,11 +22,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApAiProfileLinks
+
         # account-protection.
-        def account_protection: () -> String?
+        def account_protection: () -> bool?
+        def account_protection?: () -> bool
 
         # add-connecting-ip.
-        def add_connecting_ip: () -> String?
+        def add_connecting_ip: () -> bool?
+        def add_connecting_ip?: () -> bool
 
         # ai-header-name.
         def ai_header_name: () -> String?
@@ -34,14 +39,18 @@ module BigIP
         # ap-header-name.
         def ap_header_name: () -> String?
 
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
         # authentication-intelligence.
-        def authentication_intelligence: () -> String?
+        def authentication_intelligence: () -> bool?
+        def authentication_intelligence?: () -> bool
 
         # block-response-body.
         def block_response_body: () -> String?
 
         # block-response-code.
-        def block_response_code: () -> Integer?
+        def block_response_code: () -> (Integer | :none | String)?
 
         # block-response-content-type.
         def block_response_content_type: () -> String?
@@ -49,26 +58,60 @@ module BigIP
         # connecting-ip-header.
         def connecting_ip_header: () -> String?
 
+        # customer-id.
+        def customer_id: () -> String?
+
         # decrypt-cookie.
-        def decrypt_cookie: () -> String?
+        def decrypt_cookie: () -> bool?
+        def decrypt_cookie?: () -> bool
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Saas::ApAiProfile)?
+
+        # description.
+        def description: () -> String?
+
+        # domain-pool.
+        def domain_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # encryption-key.
+        def encryption_key: () -> String?
 
         # gui-advanced.
-        def gui_advanced: () -> String?
+        def gui_advanced: () -> bool?
+        def gui_advanced?: () -> bool
 
         # hostname.
         def hostname: () -> String?
 
+        # irules.
+        def irules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
+
+        # ivs-ssl.
+        def ivs_ssl: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
+
+        # js-inject-exclude-paths.
+        def js_inject_exclude_paths: () -> Array[String]?
+
         # js-inject-exclude-paths-enable.
-        def js_inject_exclude_paths_enable: () -> String?
+        def js_inject_exclude_paths_enable: () -> bool?
+        def js_inject_exclude_paths_enable?: () -> bool
+
+        # js-inject-include-paths.
+        def js_inject_include_paths: () -> Array[String]?
 
         # js-inject-include-paths-enable.
-        def js_inject_include_paths_enable: () -> String?
+        def js_inject_include_paths_enable: () -> bool?
+        def js_inject_include_paths_enable?: () -> bool
 
         # js-inject-location.
-        def js_inject_location: () -> String?
+        def js_inject_location: () -> (:body | :head | String)?
 
         # js-inject-script-attribute.
-        def js_inject_script_attribute: () -> String?
+        def js_inject_script_attribute: () -> (:async | :async_defer | :defer | :sync | String)?
+
+        # js-path.
+        def js_path: () -> String?
 
         # protected-endpoints.
         def protected_endpoints: () -> Hash[String, ::BigIP::Model::Saas::ApAiProfileProtectedEndpoint]
@@ -76,28 +119,95 @@ module BigIP
         # proxy-destination.
         def proxy_destination: () -> String?
 
+        # proxy-pool.
+        def proxy_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # proxy-username.
+        def proxy_username: () -> String?
+
         # recommendation-cookie-name.
         def recommendation_cookie_name: () -> String?
 
+        # redirect-path.
+        def redirect_path: () -> String?
+
         # redirect-response-code.
-        def redirect_response_code: () -> Integer?
+        def redirect_response_code: () -> (Integer | :none | String)?
 
         # telemetry-path.
         def telemetry_path: () -> String?
 
         # use-proxy-server.
-        def use_proxy_server: () -> String?
+        def use_proxy_server: () -> bool?
+        def use_proxy_server?: () -> bool
 
         # use-sni.
-        def use_sni: () -> String?
+        def use_sni: () -> bool?
+        def use_sni?: () -> bool
+      end
+
+      # The state of each link of a <tt>saas/ap-ai/profile</tt>.
+      class ApAiProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Saas::ApAiProfile]
+        def domain_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def irules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
+        def ivs_ssl: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
+        def proxy_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
       end
 
       # saas/ap-ai/profile/protected-endpoints.
       #
-      # Kind <tt>saas/ap-ai/profile/protected-endpoints</tt>. Access: refer.
+      # Kind <tt>saas/ap-ai/profile/protected-endpoints</tt>. Access: read.
       class ApAiProfileProtectedEndpoint < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ApAiProfileProtectedEndpointLinks
+
+        # ai-endpoint.
+        def ai_endpoint: () -> bool?
+        def ai_endpoint?: () -> bool
+
+        # ap-endpoint.
+        def ap_endpoint: () -> bool?
+        def ap_endpoint?: () -> bool
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # enforcement-mode.
+        def enforcement_mode: () -> (:mitigate | :monitor | String)?
+
+        # host.
+        def host: () -> String?
+
+        # max-cookie-age.
+        def max_cookie_age: () -> (Integer | :none | String)?
+
+        # mitigate-malformed-cookie.
+        def mitigate_malformed_cookie: () -> bool?
+        def mitigate_malformed_cookie?: () -> bool
+
+        # mitigate-max-cookie-age.
+        def mitigate_max_cookie_age: () -> bool?
+        def mitigate_max_cookie_age?: () -> bool
+
+        # mitigate-missing-cookie.
+        def mitigate_missing_cookie: () -> bool?
+        def mitigate_missing_cookie?: () -> bool
+
+        # mitigation-action.
+        def mitigation_action: () -> (:block | :redirect | String)?
+
+        # path.
+        def path: () -> String?
+      end
+
+      # The state of each link of a <tt>saas/ap-ai/profile/protected-endpoints</tt>.
+      class ApAiProfileProtectedEndpointLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # saas/ati/profile.
@@ -107,26 +217,50 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AtiProfileLinks
+
         # api-svc-add-connecting-ip.
-        def api_svc_add_connecting_ip: () -> String?
+        def api_svc_add_connecting_ip: () -> bool?
+        def api_svc_add_connecting_ip?: () -> bool
 
         # api-svc-connecting-ip-header.
         def api_svc_connecting_ip_header: () -> String?
 
+        # api-svc-domain-pool.
+        def api_svc_domain_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
         # api-svc-hostname.
         def api_svc_hostname: () -> String?
+
+        # api-svc-ivs-ssl.
+        def api_svc_ivs_ssl: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
+
+        # api-svc-js-path.
+        def api_svc_js_path: () -> String?
 
         # api-svc-telemetry-path.
         def api_svc_telemetry_path: () -> String?
 
         # api-svc-use-sni.
-        def api_svc_use_sni: () -> String?
+        def api_svc_use_sni: () -> bool?
+        def api_svc_use_sni?: () -> bool
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # bas-domain-pool.
+        def bas_domain_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # bas-enable.
-        def bas_enable: () -> String?
+        def bas_enable: () -> bool?
+        def bas_enable?: () -> bool
 
         # bas-hostname.
         def bas_hostname: () -> String?
+
+        # bas-ivs-ssl.
+        def bas_ivs_ssl: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
 
         # bas-proxy-destination.
         def bas_proxy_destination: () -> String?
@@ -134,26 +268,66 @@ module BigIP
         # bas-telemetry-path.
         def bas_telemetry_path: () -> String?
 
+        # customer-id.
+        def customer_id: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Saas::AtiProfile)?
+
+        # description.
+        def description: () -> String?
+
         # gui-advanced.
-        def gui_advanced: () -> String?
+        def gui_advanced: () -> bool?
+        def gui_advanced?: () -> bool
+
+        # irules.
+        def irules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
+
+        # js-inject-exclude-paths.
+        def js_inject_exclude_paths: () -> Array[String]?
 
         # js-inject-exclude-paths-enable.
-        def js_inject_exclude_paths_enable: () -> String?
+        def js_inject_exclude_paths_enable: () -> bool?
+        def js_inject_exclude_paths_enable?: () -> bool
+
+        # js-inject-include-paths.
+        def js_inject_include_paths: () -> Array[String]?
 
         # js-inject-include-paths-enable.
-        def js_inject_include_paths_enable: () -> String?
+        def js_inject_include_paths_enable: () -> bool?
+        def js_inject_include_paths_enable?: () -> bool
 
         # js-inject-location.
-        def js_inject_location: () -> String?
+        def js_inject_location: () -> (:body | :head | String)?
 
         # js-inject-script-attribute.
-        def js_inject_script_attribute: () -> String?
+        def js_inject_script_attribute: () -> (:async | :async_defer | :defer | :sync | String)?
 
         # proxy-destination.
         def proxy_destination: () -> String?
 
+        # proxy-pool.
+        def proxy_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # proxy-username.
+        def proxy_username: () -> String?
+
         # use-proxy-server.
-        def use_proxy_server: () -> String?
+        def use_proxy_server: () -> bool?
+        def use_proxy_server?: () -> bool
+      end
+
+      # The state of each link of a <tt>saas/ati/profile</tt>.
+      class AtiProfileLinks < ::BigIP::Model::ObjectLinks
+        def api_svc_domain_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def api_svc_ivs_ssl: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def bas_domain_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def bas_ivs_ssl: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Saas::AtiProfile]
+        def irules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
+        def proxy_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
       end
 
       # saas/bd/profile.
@@ -166,17 +340,36 @@ module BigIP
         # Each link of the object, with its state.
         def links: () -> BdProfileLinks
 
+        # allow-headers.
+        def allow_headers: () -> Array[String]?
+
+        # allow-ip-addresses.
+        def allow_ip_addresses: () -> Array[String]?
+
+        # api-auth-key.
+        def api_auth_key: () -> String?
+
         # api-hostname.
         def api_hostname: () -> String?
 
+        # api-key.
+        def api_key: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # application-id.
+        def application_id: () -> String?
+
         # bigip-handles-js-injections.
-        def bigip_handles_js_injections: () -> String?
+        def bigip_handles_js_injections: () -> bool?
+        def bigip_handles_js_injections?: () -> bool
 
         # block-response-body.
         def block_response_body: () -> String?
 
         # block-response-code.
-        def block_response_code: () -> Integer?
+        def block_response_code: () -> (Integer | :none | String)?
 
         # block-response-content-type.
         def block_response_content_type: () -> String?
@@ -185,61 +378,104 @@ module BigIP
         def block_responses: () -> Hash[String, ::BigIP::Model::Saas::BdProfileBlockResponse]
 
         # cors-support.
-        def cors_support: () -> String?
+        def cors_support: () -> bool?
+        def cors_support?: () -> bool
+
+        # custom-client-ip.
+        def custom_client_ip: () -> String?
+
+        # dashboard-link.
+        def dashboard_link: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Saas::BdProfile)?
 
         # deployment-environment.
-        def deployment_environment: () -> String?
+        def deployment_environment: () -> (:pre_production | :production | String)?
+
+        # description.
+        def description: () -> String?
 
         # exclude-js-injection-from-specific-url.
-        def exclude_js_injection_from_specific_url: () -> String?
+        def exclude_js_injection_from_specific_url: () -> bool?
+        def exclude_js_injection_from_specific_url?: () -> bool
+
+        # header-name.
+        def header_name: () -> String?
+
+        # header-value.
+        def header_value: () -> String?
 
         # include-post-body.
-        def include_post_body: () -> String?
+        def include_post_body: () -> bool?
+        def include_post_body?: () -> bool
 
         # inject-js-in-specific-url.
-        def inject_js_in_specific_url: () -> String?
+        def inject_js_in_specific_url: () -> bool?
+        def inject_js_in_specific_url?: () -> bool
 
         # inject-telemetry-js-in-body-tag.
-        def inject_telemetry_js_in_body_tag: () -> String?
+        def inject_telemetry_js_in_body_tag: () -> bool?
+        def inject_telemetry_js_in_body_tag?: () -> bool
+
+        # irules.
+        def irules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
+
+        # js-inject-exclude-paths.
+        def js_inject_exclude_paths: () -> Array[String]?
+
+        # js-inject-include-paths.
+        def js_inject_include_paths: () -> Array[String]?
 
         # js-mode.
-        def js_mode: () -> String?
+        def js_mode: () -> (:async_no_caching | :async_with_caching | :async_and_caching_with_defer_xhr | :sync | String)?
 
         # location-for-shape-js-injection.
-        def location_for_shape_js_injection: () -> String?
+        def location_for_shape_js_injection: () -> (:after_head | :after_title | :before_script | String)?
 
         # log-level.
-        def log_level: () -> String?
+        def log_level: () -> (:alert | :crit | :debug | :default_value | :emerg | :err | :info | :notice | :warn | String)?
 
         # log-publisher.
         def log_publisher: () -> (::BigIP::Model::Sys::LogConfigPublisher)?
 
         # mitigation-handler.
-        def mitigation_handler: () -> String?
+        def mitigation_handler: () -> (:bigip | :shape_policy | String)?
 
         # mobile-api-hostname.
         def mobile_api_hostname: () -> String?
 
         # mobile-applications-in-scope.
-        def mobile_applications_in_scope: () -> String?
+        def mobile_applications_in_scope: () -> bool?
+        def mobile_applications_in_scope?: () -> bool
 
         # mobile-block-response-body.
         def mobile_block_response_body: () -> String?
 
         # mobile-block-response-code.
-        def mobile_block_response_code: () -> Integer?
+        def mobile_block_response_code: () -> (Integer | :none | String)?
 
         # mobile-block-response-content-type.
         def mobile_block_response_content_type: () -> String?
 
+        # mobile-identifier-body-keywords.
+        def mobile_identifier_body_keywords: () -> Array[String]?
+
+        # mobile-identifier-request-headers.
+        def mobile_identifier_request_headers: () -> Array[String]?
+
         # mobile-include-post-body.
-        def mobile_include_post_body: () -> String?
+        def mobile_include_post_body: () -> bool?
+        def mobile_include_post_body?: () -> bool
 
         # mobile-mitigation-handler.
-        def mobile_mitigation_handler: () -> String?
+        def mobile_mitigation_handler: () -> (:bigip | :shape_policy | String)?
 
         # mobile-protected-endpoints.
         def mobile_protected_endpoints: () -> Hash[String, ::BigIP::Model::Saas::BdProfileMobileProtectedEndpoint]
+
+        # mobile-proxy-shape-endpoint-url.
+        def mobile_proxy_shape_endpoint_url: () -> String?
 
         # mobile-sdk-config-fetch-url-android.
         def mobile_sdk_config_fetch_url_android: () -> String?
@@ -247,84 +483,268 @@ module BigIP
         # mobile-sdk-config-fetch-url-ios.
         def mobile_sdk_config_fetch_url_ios: () -> String?
 
+        # mobile-sdk-reload-header-name.
+        def mobile_sdk_reload_header_name: () -> String?
+
+        # mobile-shape-protection-pool.
+        def mobile_shape_protection_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # mobile-telemetry-header-prefix.
+        def mobile_telemetry_header_prefix: () -> String?
+
+        # pool-cookie-persistence.
+        def pool_cookie_persistence: () -> bool?
+        def pool_cookie_persistence?: () -> bool
+
         # protected-endpoints.
         def protected_endpoints: () -> Hash[String, ::BigIP::Model::Saas::BdProfileProtectedEndpoint]
 
+        # proxy-pool.
+        def proxy_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # proxy-shape-endpoint-url.
+        def proxy_shape_endpoint_url: () -> String?
+
+        # proxy-username.
+        def proxy_username: () -> String?
+
+        # redirect-path.
+        def redirect_path: () -> String?
+
         # redirect-response-code.
-        def redirect_response_code: () -> Integer?
+        def redirect_response_code: () -> (Integer | :none | String)?
 
         # redirect-responses.
         def redirect_responses: () -> Hash[String, ::BigIP::Model::Saas::BdProfileRedirectResponse]
 
         # report-transaction-result.
-        def report_transaction_result: () -> String?
+        def report_transaction_result: () -> bool?
+        def report_transaction_result?: () -> bool
+
+        # rewrite-xff-header-with-connecting-ip.
+        def rewrite_xff_header_with_connecting_ip: () -> bool?
+        def rewrite_xff_header_with_connecting_ip?: () -> bool
 
         # service-level.
-        def service_level: () -> String?
+        def service_level: () -> (:standard | :enterprise | String)?
 
         # shape-api-response-timeout.
-        def shape_api_response_timeout: () -> Integer?
+        def shape_api_response_timeout: () -> (Integer | :none | String)?
+
+        # shape-inference-header.
+        def shape_inference_header: () -> String?
 
         # shape-js-url-or-path.
         def shape_js_url_or_path: () -> String?
 
+        # shape-protection-pool.
+        def shape_protection_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
         # source-of-client-ip-address.
-        def source_of_client_ip_address: () -> String?
+        def source_of_client_ip_address: () -> (:connecting_ip | :custom | :x_forwarded_for | String)?
+
+        # ssl-profile.
+        def ssl_profile: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
 
         # telemetry-header-prefix.
         def telemetry_header_prefix: () -> String?
 
         # telemetry-request-body-size.
-        def telemetry_request_body_size: () -> Integer?
+        def telemetry_request_body_size: () -> (Integer | :none | String)?
+
+        # tenant-id.
+        def tenant_id: () -> String?
 
         # tls-fingerprint.
-        def tls_fingerprint: () -> String?
+        def tls_fingerprint: () -> bool?
+        def tls_fingerprint?: () -> bool
 
         # use-proxy.
-        def use_proxy: () -> String?
+        def use_proxy: () -> bool?
+        def use_proxy?: () -> bool
 
         # use-sni.
-        def use_sni: () -> String?
+        def use_sni: () -> bool?
+        def use_sni?: () -> bool
 
         # web-applications-in-scope.
-        def web_applications_in_scope: () -> String?
+        def web_applications_in_scope: () -> bool?
+        def web_applications_in_scope?: () -> bool
       end
 
       # The state of each link of a <tt>saas/bd/profile</tt>.
       class BdProfileLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Saas::BdProfile]
+        def irules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
         def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
+        def mobile_shape_protection_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def proxy_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def shape_protection_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def ssl_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
       end
 
       # saas/bd/profile/block-responses.
       #
-      # Kind <tt>saas/bd/profile/block-responses</tt>. Access: refer.
+      # Kind <tt>saas/bd/profile/block-responses</tt>. Access: read.
       class BdProfileBlockResponse < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BdProfileBlockResponseLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # block-response-body.
+        def block_response_body: () -> String?
+
+        # block-response-code.
+        def block_response_code: () -> (Integer | :none | String)?
+
+        # block-response-content-type.
+        def block_response_content_type: () -> String?
+      end
+
+      # The state of each link of a <tt>saas/bd/profile/block-responses</tt>.
+      class BdProfileBlockResponseLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # saas/bd/profile/mobile-protected-endpoints.
       #
-      # Kind <tt>saas/bd/profile/mobile-protected-endpoints</tt>. Access: refer.
+      # Kind <tt>saas/bd/profile/mobile-protected-endpoints</tt>. Access: read.
       class BdProfileMobileProtectedEndpoint < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BdProfileMobileProtectedEndpointLinks
+
+        # any-method.
+        def any_method: () -> bool?
+        def any_method?: () -> bool
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # block-response-name.
+        def block_response_name: () -> String?
+
+        # check-mobile-request-identifier.
+        def check_mobile_request_identifier: () -> (:body | :header | :skip | String)?
+
+        # endpoint.
+        def endpoint: () -> String?
+
+        # flow-label.
+        def flow_label: () -> (:account_creation | :add_to_cart | :checkout | :flight_search | :gift_card_validation | :login | :login_mfa | :logout | :money_transfer | :order_submit | :password_reset | :payment_billing | :product_search | :profile_update | :profile_view | :room_search | :token_refresh | :undefined | String)?
+
+        # get.
+        def get: () -> bool?
+        def get?: () -> bool
+
+        # host.
+        def host: () -> String?
+
+        # mitigation-action.
+        def mitigation_action: () -> (:block | :continue | String)?
+
+        # post.
+        def post: () -> bool?
+        def post?: () -> bool
+
+        # put.
+        def put: () -> bool?
+        def put?: () -> bool
+      end
+
+      # The state of each link of a <tt>saas/bd/profile/mobile-protected-endpoints</tt>.
+      class BdProfileMobileProtectedEndpointLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # saas/bd/profile/protected-endpoints.
       #
-      # Kind <tt>saas/bd/profile/protected-endpoints</tt>. Access: refer.
+      # Kind <tt>saas/bd/profile/protected-endpoints</tt>. Access: read.
       class BdProfileProtectedEndpoint < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BdProfileProtectedEndpointLinks
+
+        # any-method.
+        def any_method: () -> bool?
+        def any_method?: () -> bool
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # block-response-name.
+        def block_response_name: () -> String?
+
+        # endpoint.
+        def endpoint: () -> String?
+
+        # flow-label.
+        def flow_label: () -> (:account_creation | :add_to_cart | :checkout | :flight_search | :gift_card_validation | :login | :login_mfa | :logout | :money_transfer | :order_submit | :password_reset | :payment_billing | :product_search | :profile_update | :profile_view | :room_search | :token_refresh | :undefined | String)?
+
+        # get-document.
+        def get_document: () -> bool?
+        def get_document?: () -> bool
+
+        # get-xhr-or-fetch.
+        def get_xhr_or_fetch: () -> bool?
+        def get_xhr_or_fetch?: () -> bool
+
+        # host.
+        def host: () -> String?
+
+        # mitigation-action.
+        def mitigation_action: () -> (:block | :continue | :drop | :redirect | String)?
+
+        # post.
+        def post: () -> bool?
+        def post?: () -> bool
+
+        # put.
+        def put: () -> bool?
+        def put?: () -> bool
+
+        # redirect-response-name.
+        def redirect_response_name: () -> String?
+      end
+
+      # The state of each link of a <tt>saas/bd/profile/protected-endpoints</tt>.
+      class BdProfileProtectedEndpointLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # saas/bd/profile/redirect-responses.
       #
-      # Kind <tt>saas/bd/profile/redirect-responses</tt>. Access: refer.
+      # Kind <tt>saas/bd/profile/redirect-responses</tt>. Access: read.
       class BdProfileRedirectResponse < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BdProfileRedirectResponseLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # redirect-path.
+        def redirect_path: () -> String?
+
+        # redirect-response-code.
+        def redirect_response_code: () -> (Integer | :none | String)?
+      end
+
+      # The state of each link of a <tt>saas/bd/profile/redirect-responses</tt>.
+      class BdProfileRedirectResponseLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # saas/csd/profile.
@@ -334,35 +754,84 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> CsdProfileLinks
+
         # add-connecting-ip.
-        def add_connecting_ip: () -> String?
+        def add_connecting_ip: () -> bool?
+        def add_connecting_ip?: () -> bool
+
+        # api-domain-pool.
+        def api_domain_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # api-hostname.
         def api_hostname: () -> String?
 
+        # api-ivs-ssl.
+        def api_ivs_ssl: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
+
+        # api-js-path.
+        def api_js_path: () -> String?
+
         # api-proxy-destination.
         def api_proxy_destination: () -> String?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # connecting-ip-header.
         def connecting_ip_header: () -> String?
 
+        # customer-id.
+        def customer_id: () -> String?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Saas::CsdProfile)?
+
+        # description.
+        def description: () -> String?
+
         # gui-advanced.
-        def gui_advanced: () -> String?
+        def gui_advanced: () -> bool?
+        def gui_advanced?: () -> bool
+
+        # irules.
+        def irules: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Rule]
+
+        # js-inject-exclude-paths.
+        def js_inject_exclude_paths: () -> Array[String]?
 
         # js-inject-exclude-paths-enable.
-        def js_inject_exclude_paths_enable: () -> String?
+        def js_inject_exclude_paths_enable: () -> bool?
+        def js_inject_exclude_paths_enable?: () -> bool
+
+        # js-inject-include-paths.
+        def js_inject_include_paths: () -> Array[String]?
 
         # js-inject-include-paths-enable.
-        def js_inject_include_paths_enable: () -> String?
+        def js_inject_include_paths_enable: () -> bool?
+        def js_inject_include_paths_enable?: () -> bool
 
         # js-inject-location.
-        def js_inject_location: () -> String?
+        def js_inject_location: () -> (:body | :head | String)?
 
         # js-inject-script-attribute.
-        def js_inject_script_attribute: () -> String?
+        def js_inject_script_attribute: () -> (:async | :async_defer | :defer | :sync | String)?
+
+        # proxy-pool.
+        def proxy_pool: () -> (::BigIP::Model::Ltm::Pool)?
+
+        # proxy-username.
+        def proxy_username: () -> String?
+
+        # telemetry-domain-pool.
+        def telemetry_domain_pool: () -> (::BigIP::Model::Ltm::Pool)?
 
         # telemetry-hostname.
         def telemetry_hostname: () -> String?
+
+        # telemetry-ivs-ssl.
+        def telemetry_ivs_ssl: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
 
         # telemetry-path.
         def telemetry_path: () -> String?
@@ -371,10 +840,24 @@ module BigIP
         def telemetry_proxy_destination: () -> String?
 
         # use-proxy-server.
-        def use_proxy_server: () -> String?
+        def use_proxy_server: () -> bool?
+        def use_proxy_server?: () -> bool
 
         # use-sni.
-        def use_sni: () -> String?
+        def use_sni: () -> bool?
+        def use_sni?: () -> bool
+      end
+
+      # The state of each link of a <tt>saas/csd/profile</tt>.
+      class CsdProfileLinks < ::BigIP::Model::ObjectLinks
+        def api_domain_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def api_ivs_ssl: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Saas::CsdProfile]
+        def irules: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Rule]]
+        def proxy_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def telemetry_domain_pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Pool]
+        def telemetry_ivs_ssl: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
       end
     end
   end

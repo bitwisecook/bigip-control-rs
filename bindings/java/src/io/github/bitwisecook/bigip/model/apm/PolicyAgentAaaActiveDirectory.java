@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -41,12 +45,25 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -67,8 +84,8 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fetchNestedGroups() {
-        return readText("fetch-nested-groups");
+    public Optional<Boolean> fetchNestedGroups() {
+        return readFlag("fetch-nested-groups");
     }
 
     /**
@@ -78,8 +95,8 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fetchPrimaryGroup() {
-        return readText("fetch-primary-group");
+    public Optional<Boolean> fetchPrimaryGroup() {
+        return readFlag("fetch-primary-group");
     }
 
     /**
@@ -89,8 +106,8 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hints() {
-        return readText("hints");
+    public Optional<Boolean> hints() {
+        return readFlag("hints");
     }
 
     /**
@@ -107,12 +124,23 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -122,8 +150,8 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pwdComplexityCheck() {
-        return readText("pwd-complexity-check");
+    public Optional<Boolean> pwdComplexityCheck() {
+        return readFlag("pwd-complexity-check");
     }
 
     /**
@@ -144,8 +172,8 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> queryAttrname() {
-        return readText("query-attrname");
+    public Optional<List<String>> queryAttrname() {
+        return readList("query-attrname", text -> text);
     }
 
     /**
@@ -162,12 +190,23 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
     /**
      * server.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> server() {
-        return readText("server");
+    public Optional<AaaActiveDirectory> server() {
+        return serverLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #server}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaActiveDirectory>> serverLink() {
+        return readLink("server", AaaActiveDirectory.class);
     }
 
     /**
@@ -177,8 +216,8 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> showExtendedError() {
-        return readText("show-extended-error");
+    public Optional<Boolean> showExtendedError() {
+        return readFlag("show-extended-error");
     }
 
     /**
@@ -199,8 +238,8 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
     }
 
     /**
@@ -210,7 +249,64 @@ public final class PolicyAgentAaaActiveDirectory extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> upn() {
-        return readText("upn");
+    public Optional<Boolean> upn() {
+        return readFlag("upn");
+    }
+
+    /**
+     * fetch-primary-groups.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> fetchPrimaryGroups() {
+        return readFlag("fetch-primary-groups");
+    }
+
+    /**
+     * group-names-sess-var.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> groupNamesSessVar() {
+        return readText("group-names-sess-var");
+    }
+
+    /**
+     * group-sids-sess-var.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> groupSidsSessVar() {
+        return readText("group-sids-sess-var");
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>last</code>. */
+        LAST("last"),
+        /** <code>query</code>. */
+        QUERY("query"),
+        /** <code>auth</code>. */
+        AUTH("auth"),
+        /** <code>group-sid-resolver</code>. */
+        GROUP_SID_RESOLVER("group-sid-resolver"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

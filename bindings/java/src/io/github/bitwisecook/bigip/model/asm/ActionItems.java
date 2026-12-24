@@ -10,7 +10,10 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -70,24 +73,86 @@ public final class ActionItems extends TypedObject implements Named<ActionItems>
     }
 
     /**
-     * severity.
+     * severity. Default: <code>low</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> severity() {
-        return readText("severity");
+    public Optional<ValueOrText<Severity>> severity() {
+        return readOpenWord("severity", Severity.values());
     }
 
     /**
-     * type.
+     * severity-enums.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<List<String>> severityEnums() {
+        return readList("severity-enums", text -> text);
+    }
+
+    /**
+     * type. Default: <code>policy-summary</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /**
+     * type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> typeEnums() {
+        return readList("type-enums", text -> text);
+    }
+
+    /** The words of <code>severity</code>. */
+    public enum Severity implements Word {
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>low</code>. */
+        LOW("low"),
+        ;
+
+        private final String text;
+
+        Severity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>missing-sync-group</code>. */
+        MISSING_SYNC_GROUP("missing-sync-group"),
+        /** <code>policy-summary</code>. */
+        POLICY_SUMMARY("policy-summary"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

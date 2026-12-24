@@ -57,7 +57,7 @@ fn counters(reset: &CounterReset, text: &str) -> Result<Counters, Problem> {
         match statistic.sort {
             Sort::Counter => names.push(&*form.name),
             Sort::Key => keys.push(&*form.name),
-            Sort::Gauge | Sort::Maximum | Sort::Text => {}
+            Sort::Gauge | Sort::Maximum | Sort::Number | Sort::Text => {}
         }
     }
     let mut all = Counters::new();

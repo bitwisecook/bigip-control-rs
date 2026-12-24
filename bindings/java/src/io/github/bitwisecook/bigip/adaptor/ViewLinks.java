@@ -4,7 +4,9 @@
 package io.github.bitwisecook.bigip.adaptor;
 
 
+import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -177,6 +179,49 @@ public final class ViewLinks {
         var first = ToNative.key(certificate);
         var second = ToNative.key(key);
         return use(own -> keys.links().use(other -> Native.viewIsPair(own, first, other, second)));
+    }
+
+    /** What {@link #variable} reads of a database variable. */
+    public enum VariablePart {
+        /** Only the range, also for a secret. */
+        RANGE,
+        /** The value. */
+        VALUE,
+        /** The default of the device. */
+        DEFAULT
+    }
+
+    /**
+     * A database variable, with the numbers of {@code bigip/control.h} for its types.
+     *
+     * @param type type of the value
+     * @param flag the value of a flag
+     * @param text text of the value, or empty for no value
+     * @param range type of the range
+     * @param min smallest number, or empty
+     * @param max largest number, or empty
+     * @param words words of the range
+     * @param shown the range as text
+     */
+    public record Variable(int type, boolean flag, Optional<String> text, int range, Optional<BigInteger> min,
+                           Optional<BigInteger> max, List<String> words, String shown) {}
+
+    /**
+     * Reads a database variable in its own type.
+     *
+     * @param object key of the variable
+     * @param part what to read
+     * @return the value and the range
+     * @throws BigipException if the source does not give them, or for the value of a secret
+     */
+    public Variable variable(Key object, VariablePart part) {
+        var key = ToNative.key(object);
+        var tree = use(pointer -> Native.viewVariable(pointer, key, part.ordinal()));
+        return new Variable((int) FromNative.number(tree[0]), FromNative.number(tree[1]) != 0,
+            Optional.ofNullable(FromNative.text(tree[2])), (int) FromNative.number(tree[3]),
+            Optional.ofNullable(FromNative.text(tree[4])).map(BigInteger::new),
+            Optional.ofNullable(FromNative.text(tree[5])).map(BigInteger::new),
+            Arrays.stream((Object[]) tree[6]).map(FromNative::text).toList(), FromNative.text(tree[7]));
     }
 
     /** {@return the error of each kind that the device refused, for a load with {@code partial}} */

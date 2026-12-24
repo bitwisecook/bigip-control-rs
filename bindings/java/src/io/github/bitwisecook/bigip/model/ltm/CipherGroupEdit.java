@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -104,6 +105,28 @@ public final class CipherGroupEdit extends Edit {
     }
 
     /**
+     * Sets: Order of the ciphers. Default: <code>default</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public CipherGroupEdit setOrdering(ValueOrText<CipherGroup.Ordering> value) {
+        change("ordering", value);
+        return this;
+    }
+
+    /**
+     * Sets: Order of the ciphers. Default: <code>default</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public CipherGroupEdit setOrdering(String value) {
+        change("ordering", value);
+        return this;
+    }
+
+    /**
      * Sets: Require.
      *
      * @param value the value
@@ -151,7 +174,8 @@ public final class CipherGroupEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public CipherGroupEdit setAppService(String value) {
+    public CipherGroupEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -172,7 +196,8 @@ public final class CipherGroupEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public CipherGroupEdit setTmPartition(String value) {
+    public CipherGroupEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

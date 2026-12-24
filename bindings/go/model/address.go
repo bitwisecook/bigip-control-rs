@@ -241,6 +241,10 @@ type Network struct {
 	Address Address
 	// Bits is the length of the prefix.
 	Bits int
+	// Bare tells that the text has no length, such as 10.0.0.1 or any. BIG-IP
+	// keeps 10.0.0.1 and 10.0.0.1/32 as two entries of a list, so they are not
+	// equal.
+	Bare bool
 }
 
 // ParseNetwork reads the text of a network. A text without a length is one
@@ -253,15 +257,15 @@ func ParseNetwork(text string) (Network, error) {
 	}
 	if !found {
 		if strings.HasPrefix(plain, "any") {
-			return Network{address, 0}, nil
+			return Network{Address: address, Bare: true}, nil
 		}
-		return Network{address, address.BitLen()}, nil
+		return Network{Address: address, Bits: address.BitLen(), Bare: true}, nil
 	}
 	bits, err := strconv.ParseUint(length, 10, 8)
 	if err != nil || int(bits) > address.BitLen() {
 		return Network{}, fmt.Errorf("%q is not a network", text)
 	}
-	return Network{address, int(bits)}, nil
+	return Network{Address: address, Bits: int(bits)}, nil
 }
 
 // Prefix returns the network without the route domain.
@@ -277,7 +281,22 @@ func (network Network) Contains(address netip.Addr) bool {
 
 // String returns the text of BIG-IP.
 func (network Network) String() string {
-	return network.Address.String() + "/" + strconv.Itoa(network.Bits)
+	text := network.Address.String()
+	switch {
+	case network.Bare && network.Bits == network.Address.BitLen():
+		return text
+	case network.Bare && network.Bits == 0 && network.Address.IsUnspecified():
+		plain, domain, scoped := strings.Cut(text, "%")
+		text = "any"
+		if plain == "::" {
+			text = "any6"
+		}
+		if scoped {
+			text += "%" + domain
+		}
+		return text
+	}
+	return text + "/" + strconv.Itoa(network.Bits)
 }
 
 // endpointMessage is the JSON form of both types in the bridge protocol. A

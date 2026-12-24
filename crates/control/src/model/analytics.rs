@@ -77,8 +77,8 @@ impl<'v> AfmSweeperReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -93,8 +93,8 @@ impl<'v> AfmSweeperReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<AfmSweeperReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -109,8 +109,8 @@ impl<'v> AfmSweeperReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<AfmSweeperReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -133,7 +133,17 @@ impl<'v> AfmSweeperReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -141,8 +151,38 @@ impl<'v> AfmSweeperReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<AfmSweeperReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/afm-sweeper/report`.
+    AfmSweeperReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/afm-sweeper/report`.
+    AfmSweeperReportMeasures {
+        AvgConnectionsAge = "avg-connections-age",
+        EvictedConnections = "evicted-connections",
+        TotalBytesIn = "total-bytes-in",
+        TotalBytesOut = "total-bytes-out",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/afm-sweeper/report`.
+    AfmSweeperReportViewBy {
+        ContextType = "context-type",
+        EvictionReason = "eviction-reason",
+        ClientIp = "client-ip",
+        PolicyName = "policy-name",
+        ContextName = "context-name",
     }
 }
 
@@ -158,7 +198,17 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -166,8 +216,8 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -182,16 +232,16 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<AfmSweeperScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -246,8 +296,159 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/afm-sweeper/scheduled-report`.
+    AfmSweeperScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/apm-api-protection/scheduled-report.
+    ///
+    /// Kind `analytics/apm-api-protection/scheduled-report`. Access: read.
+    ApmApiProtectionScheduledReport, "analytics/apm-api-protection/scheduled-report", Read
+}
+
+impl<'v> ApmApiProtectionScheduledReport<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// first-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("frequency")
+    }
+
+    /// include-total. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("include-total")
     }
 
     /// predefined-report-name.
@@ -265,13 +466,6 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
-}
-
-read_kind! {
-    /// analytics/apm-api-protection/scheduled-report.
-    ///
-    /// Kind `analytics/apm-api-protection/scheduled-report`. Access: refer.
-    ApmApiProtectionScheduledReport, "analytics/apm-api-protection/scheduled-report", Refer
 }
 
 read_kind! {
@@ -326,8 +520,8 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -342,8 +536,8 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<ApplicationSecurityAnomaliesReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -358,8 +552,10 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(
+        &self,
+    ) -> Result<Option<Vec<ApplicationSecurityAnomaliesReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -382,7 +578,17 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -390,8 +596,36 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<ApplicationSecurityAnomaliesReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/application-security-anomalies/report`.
+    ApplicationSecurityAnomaliesReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/application-security-anomalies/report`.
+    ApplicationSecurityAnomaliesReportMeasures {
+        RejectedRequests = "rejected-requests",
+        TotalAttacks = "total-attacks",
+        TotalViolations = "total-violations",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/application-security-anomalies/report`.
+    ApplicationSecurityAnomaliesReportViewBy {
+        AnomalyType = "anomaly-type",
+        Application = "application",
+        Policy = "policy",
+        Virtual = "virtual",
     }
 }
 
@@ -407,7 +641,17 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -415,8 +659,8 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -431,16 +675,18 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(
+        &self,
+    ) -> Result<Option<ApplicationSecurityAnomaliesScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -495,7 +741,17 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -503,7 +759,16 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -511,8 +776,47 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/application-security-anomalies/scheduled-report`.
+    ApplicationSecurityAnomaliesScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -568,8 +872,8 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -584,8 +888,8 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<ApplicationSecurityIncidentsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -600,8 +904,10 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(
+        &self,
+    ) -> Result<Option<Vec<ApplicationSecurityIncidentsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -624,7 +930,17 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -632,8 +948,36 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<ApplicationSecurityIncidentsReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/application-security-incidents/report`.
+    ApplicationSecurityIncidentsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/application-security-incidents/report`.
+    ApplicationSecurityIncidentsReportMeasures {
+        RejectedRequests = "rejected-requests",
+        TotalAttacks = "total-attacks",
+        TotalViolations = "total-violations",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/application-security-incidents/report`.
+    ApplicationSecurityIncidentsReportViewBy {
+        AnomalyType = "anomaly-type",
+        Application = "application",
+        Policy = "policy",
+        Virtual = "virtual",
     }
 }
 
@@ -689,8 +1033,8 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -705,8 +1049,8 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<ApplicationSecurityNetworkReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -721,8 +1065,8 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<ApplicationSecurityNetworkReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -745,7 +1089,17 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -753,8 +1107,36 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<ApplicationSecurityNetworkReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/application-security-network/report`.
+    ApplicationSecurityNetworkReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/application-security-network/report`.
+    ApplicationSecurityNetworkReportMeasures {
+        Events = "events",
+        Throughput = "throughput",
+        Tps = "tps",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/application-security-network/report`.
+    ApplicationSecurityNetworkReportViewBy {
+        Application = "application",
+        Virtual = "virtual",
+        RequestType = "request-type",
+        Policy = "policy",
     }
 }
 
@@ -770,7 +1152,17 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -778,8 +1170,8 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -794,16 +1186,18 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(
+        &self,
+    ) -> Result<Option<ApplicationSecurityNetworkScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -858,7 +1252,17 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -866,7 +1270,16 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -874,8 +1287,47 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/application-security-network/scheduled-report`.
+    ApplicationSecurityNetworkScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -931,8 +1383,8 @@ impl<'v> ApplicationSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -947,8 +1399,8 @@ impl<'v> ApplicationSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<ApplicationSecurityReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -963,8 +1415,8 @@ impl<'v> ApplicationSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<ApplicationSecurityReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -987,7 +1439,17 @@ impl<'v> ApplicationSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -995,8 +1457,49 @@ impl<'v> ApplicationSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<ApplicationSecurityReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/application-security/report`.
+    ApplicationSecurityReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/application-security/report`.
+    ApplicationSecurityReportMeasures {
+        Requests = "requests",
+        Occurrences = "occurrences",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/application-security/report`.
+    ApplicationSecurityReportViewBy {
+        Application = "application",
+        Virtual = "virtual",
+        RequestType = "request-type",
+        Severity = "severity",
+        Rating = "rating",
+        AttackType = "attack-type",
+        IpAddressIntelligence = "ip-address-intelligence",
+        Ip = "ip",
+        Violation = "violation",
+        Country = "country",
+        Method = "method",
+        Protocol = "protocol",
+        SessionId = "session-id",
+        Url = "url",
+        Virus = "virus",
+        Username = "username",
+        Policy = "policy",
+        ResponseCode = "response-code",
     }
 }
 
@@ -1012,7 +1515,17 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1020,8 +1533,8 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -1036,16 +1549,16 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<ApplicationSecurityScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -1100,7 +1613,17 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -1108,7 +1631,16 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -1116,8 +1648,47 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/application-security/scheduled-report`.
+    ApplicationSecurityScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -1173,8 +1744,8 @@ impl<'v> AsmBypassReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -1189,8 +1760,8 @@ impl<'v> AsmBypassReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<AsmBypassReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -1205,8 +1776,8 @@ impl<'v> AsmBypassReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<AsmBypassReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -1229,7 +1800,17 @@ impl<'v> AsmBypassReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -1237,8 +1818,34 @@ impl<'v> AsmBypassReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<AsmBypassReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-bypass/report`.
+    AsmBypassReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-bypass/report`.
+    AsmBypassReportMeasures {
+        BacklogMessages = "backlog-messages",
+        HttpRequests = "http-requests",
+        TransactionsBypass = "transactions-bypass",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/asm-bypass/report`.
+    AsmBypassReportViewBy {
+        Slot = "slot",
+        Memory = "memory",
     }
 }
 
@@ -1254,7 +1861,17 @@ impl<'v> AsmBypassScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1262,8 +1879,8 @@ impl<'v> AsmBypassScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -1278,16 +1895,16 @@ impl<'v> AsmBypassScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<AsmBypassScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -1342,7 +1959,17 @@ impl<'v> AsmBypassScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -1350,7 +1977,16 @@ impl<'v> AsmBypassScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -1358,8 +1994,47 @@ impl<'v> AsmBypassScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/asm-bypass/scheduled-report`.
+    AsmBypassScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -1415,8 +2090,8 @@ impl<'v> AsmCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -1431,8 +2106,8 @@ impl<'v> AsmCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<AsmCpuReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -1447,8 +2122,8 @@ impl<'v> AsmCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<AsmCpuReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -1471,7 +2146,17 @@ impl<'v> AsmCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -1479,8 +2164,33 @@ impl<'v> AsmCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<AsmCpuReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-cpu/report`.
+    AsmCpuReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-cpu/report`.
+    AsmCpuReportMeasures {
+        BdCpuUtilization = "bd-cpu-utilization",
+        TmmCpuUtilization = "tmm-cpu-utilization",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/asm-cpu/report`.
+    AsmCpuReportViewBy {
+        Virtual = "virtual",
+        Slot = "slot",
     }
 }
 
@@ -1496,7 +2206,17 @@ impl<'v> AsmCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1504,8 +2224,8 @@ impl<'v> AsmCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -1520,16 +2240,16 @@ impl<'v> AsmCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<AsmCpuScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -1584,7 +2304,17 @@ impl<'v> AsmCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -1592,7 +2322,16 @@ impl<'v> AsmCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -1600,8 +2339,47 @@ impl<'v> AsmCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/asm-cpu/scheduled-report`.
+    AsmCpuScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -1657,8 +2435,8 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -1673,8 +2451,8 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<AsmEnforcedEntitiesReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -1689,8 +2467,8 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<AsmEnforcedEntitiesReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -1713,7 +2491,17 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -1723,6 +2511,23 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-enforced-entities/report`.
+    AsmEnforcedEntitiesReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-enforced-entities/report`.
+    AsmEnforcedEntitiesReportMeasures {
+        EnforcedEntitiesCount = "enforced-entities-count",
+        NotEnforcedEntitiesCount = "not-enforced-entities-count",
     }
 }
 
@@ -1778,8 +2583,8 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -1794,8 +2599,8 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<AsmLearningSuggestionsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -1810,8 +2615,8 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<AsmLearningSuggestionsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -1834,7 +2639,17 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -1844,6 +2659,25 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-learning-suggestions/report`.
+    AsmLearningSuggestionsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-learning-suggestions/report`.
+    AsmLearningSuggestionsReportMeasures {
+        AcceptedSuggestionsCount = "accepted-suggestions-count",
+        IgnoredSuggestionsCount = "ignored-suggestions-count",
+        PendingHighScoreSuggestionsCount = "pending-high-score-suggestions-count",
+        PendingLowScoreSuggestionsCount = "pending-low-score-suggestions-count",
     }
 }
 
@@ -1899,8 +2733,8 @@ impl<'v> AsmMemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -1915,8 +2749,8 @@ impl<'v> AsmMemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<AsmMemoryReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -1931,8 +2765,8 @@ impl<'v> AsmMemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<AsmMemoryReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -1955,7 +2789,17 @@ impl<'v> AsmMemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -1965,6 +2809,25 @@ impl<'v> AsmMemoryReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-memory/report`.
+    AsmMemoryReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-memory/report`.
+    AsmMemoryReportMeasures {
+        BdMemoryUtilization = "bd-memory-utilization",
+        TmmMemoryUtil = "tmm-memory-util",
+        BdSwapSize = "bd-swap-size",
+        TotalSwapSize = "total-swap-size",
     }
 }
 
@@ -1980,7 +2843,17 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -1988,8 +2861,8 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -2004,16 +2877,16 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<AsmMemoryScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -2068,7 +2941,17 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -2076,7 +2959,16 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -2084,8 +2976,47 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/asm-memory/scheduled-report`.
+    AsmMemoryScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -2141,8 +3072,8 @@ impl<'v> AsmPolicyChangesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -2157,8 +3088,8 @@ impl<'v> AsmPolicyChangesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<AsmPolicyChangesReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -2173,8 +3104,8 @@ impl<'v> AsmPolicyChangesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<AsmPolicyChangesReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -2197,6 +3128,517 @@ impl<'v> AsmPolicyChangesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<AsmPolicyChangesReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-policy-changes/report`.
+    AsmPolicyChangesReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-policy-changes/report`.
+    AsmPolicyChangesReportMeasures {
+        PolicyChangesCount = "policy-changes-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/asm-policy-changes/report`.
+    AsmPolicyChangesReportViewBy {
+        Policy = "policy",
+        User = "user",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-violation/report.
+    ///
+    /// Kind `analytics/asm-violation/report`. Access: read.
+    AsmViolationReport, "analytics/asm-violation/report", Read
+}
+
+impl<'v> AsmViolationReport<'v> {
+    /// device.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// device-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-list")
+    }
+
+    /// displayed-measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("displayed-measure")
+    }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AsmViolationReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<AsmViolationReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<AsmViolationReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-violation/report`.
+    AsmViolationReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-violation/report`.
+    AsmViolationReportMeasures {
+        Occurrences = "occurrences",
+        Requests = "requests",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/asm-violation/report`.
+    AsmViolationReportViewBy {
+        Application = "application",
+        AttackType = "attack-type",
+        Microservice = "microservice",
+        Policy = "policy",
+        Protocol = "protocol",
+        RequestType = "request-type",
+        Severity = "severity",
+        Violation = "violation",
+        ViolationRating = "violation-rating",
+        Virtual = "virtual",
+        Virus = "virus",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-violation/scheduled-report.
+    ///
+    /// Kind `analytics/asm-violation/scheduled-report`. Access: read.
+    AsmViolationScheduledReport, "analytics/asm-violation/scheduled-report", Read
+}
+
+impl<'v> AsmViolationScheduledReport<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<AsmViolationScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/asm-violation/scheduled-report`.
+    AsmViolationScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/bot-defense-event/report.
+    ///
+    /// Kind `analytics/bot-defense-event/report`. Access: read.
+    BotDefenseEventReport, "analytics/bot-defense-event/report", Read
+}
+
+impl<'v> BotDefenseEventReport<'v> {
+    /// device.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// device-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-list")
+    }
+
+    /// displayed-measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("displayed-measure")
+    }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<BotDefenseEventReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<BotDefenseEventReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<BotDefenseEventReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/bot-defense-event/report`.
+    BotDefenseEventReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/bot-defense-event/report`.
+    BotDefenseEventReportMeasures {
+        Occurrences = "occurrences",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/bot-defense-event/report`.
+    BotDefenseEventReportViewBy {
+        BotCategory = "bot-category",
+        BotClassification = "bot-classification",
+        ImpliedMitigationAction = "implied-mitigation-action",
+        MicroServiceType = "micro-service-type",
+        MobileAppEmulationMode = "mobile-app-emulation-mode",
+        MobileAppJailbroken = "mobile-app-jailbroken",
+        MobileAppVersion = "mobile-app-version",
+        MobileIsHumanBehavior = "mobile-is-human-behavior",
+        ProfileObject = "profile",
+        Virtual = "virtual",
+        MicroServiceName = "micro-service-name",
+        MobileAppName = "mobile-app-name",
+    }
+}
+
+read_kind! {
+    /// analytics/cpu-per-vip/report.
+    ///
+    /// Kind `analytics/cpu-per-vip/report`. Access: read.
+    CpuPerVipReport, "analytics/cpu-per-vip/report", Read
+}
+
+impl<'v> CpuPerVipReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<CpuPerVipReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<CpuPerVipReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
     pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
@@ -2205,37 +3647,35 @@ impl<'v> AsmPolicyChangesReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<CpuPerVipReportViewBy>, Error> {
+        self.0.word("view-by")
     }
 }
 
-read_kind! {
-    /// analytics/asm-violation/report.
-    ///
-    /// Kind `analytics/asm-violation/report`. Access: refer.
-    AsmViolationReport, "analytics/asm-violation/report", Refer
+words! {
+    /// The words of `format` of `analytics/cpu-per-vip/report`.
+    CpuPerVipReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
 }
 
-read_kind! {
-    /// analytics/asm-violation/scheduled-report.
-    ///
-    /// Kind `analytics/asm-violation/scheduled-report`. Access: refer.
-    AsmViolationScheduledReport, "analytics/asm-violation/scheduled-report", Refer
+words! {
+    /// The words of `measures` of `analytics/cpu-per-vip/report`.
+    CpuPerVipReportMeasures {
+        Avg1min = "avg-1min",
+        Avg5min = "avg-5min",
+        Avg5sec = "avg-5sec",
+    }
 }
 
-read_kind! {
-    /// analytics/bot-defense-event/report.
-    ///
-    /// Kind `analytics/bot-defense-event/report`. Access: refer.
-    BotDefenseEventReport, "analytics/bot-defense-event/report", Refer
-}
-
-read_kind! {
-    /// analytics/cpu-per-vip/report.
-    ///
-    /// Kind `analytics/cpu-per-vip/report`. Access: refer.
-    CpuPerVipReport, "analytics/cpu-per-vip/report", Refer
+words! {
+    /// The words of `view-by` of `analytics/cpu-per-vip/report`.
+    CpuPerVipReportViewBy {
+        Slot = "slot",
+        Virtual = "virtual",
+    }
 }
 
 read_kind! {
@@ -2290,8 +3730,8 @@ impl<'v> CpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -2306,8 +3746,8 @@ impl<'v> CpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<CpuReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -2322,8 +3762,8 @@ impl<'v> CpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<CpuReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -2346,7 +3786,17 @@ impl<'v> CpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -2354,8 +3804,34 @@ impl<'v> CpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<CpuReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/cpu/report`.
+    CpuReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/cpu/report`.
+    CpuReportMeasures {
+        CpuUsage = "cpu-usage",
+        Io = "io",
+        Stolen = "stolen",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/cpu/report`.
+    CpuReportViewBy {
+        Slot = "slot",
+        Cpu = "cpu",
     }
 }
 
@@ -2371,7 +3847,17 @@ impl<'v> CpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -2379,8 +3865,8 @@ impl<'v> CpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -2395,16 +3881,16 @@ impl<'v> CpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<CpuScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -2459,8 +3945,244 @@ impl<'v> CpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/cpu/scheduled-report`.
+    CpuScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/device-traffic/report.
+    ///
+    /// Kind `analytics/device-traffic/report`. Access: read.
+    DeviceTrafficReport, "analytics/device-traffic/report", Read
+}
+
+impl<'v> DeviceTrafficReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DeviceTrafficReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DeviceTrafficReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<DeviceTrafficReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/device-traffic/report`.
+    DeviceTrafficReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/device-traffic/report`.
+    DeviceTrafficReportMeasures {
+        AvgClientConcurrentConnections = "avg-client-concurrent-connections",
+        AvgServerConcurrentConnections = "avg-server-concurrent-connections",
+        ClientBitsIn = "client-bits-in",
+        ClientBitsOut = "client-bits-out",
+        ClientConnections = "client-connections",
+        ClientPacketsIn = "client-packets-in",
+        ClientPacketsOut = "client-packets-out",
+        MaxClientConcurrentConnections = "max-client-concurrent-connections",
+        MaxServerConcurrentConnections = "max-server-concurrent-connections",
+        Requests = "requests",
+        ServerBitsIn = "server-bits-in",
+        ServerBitsOut = "server-bits-out",
+        ServerConnections = "server-connections",
+        ServerPacketsIn = "server-packets-in",
+        ServerPacketsOut = "server-packets-out",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/device-traffic/report`.
+    DeviceTrafficReportViewBy {
+        CpuNum = "cpu-num",
+        SlotId = "slot-id",
+    }
+}
+
+read_kind! {
+    /// analytics/device-traffic/scheduled-report.
+    ///
+    /// Kind `analytics/device-traffic/scheduled-report`. Access: read.
+    DeviceTrafficScheduledReport, "analytics/device-traffic/scheduled-report", Read
+}
+
+impl<'v> DeviceTrafficScheduledReport<'v> {
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<DeviceTrafficScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// predefined-report-name.
@@ -2475,23 +4197,30 @@ impl<'v> CpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
 }
 
-read_kind! {
-    /// analytics/device-traffic/report.
-    ///
-    /// Kind `analytics/device-traffic/report`. Access: refer.
-    DeviceTrafficReport, "analytics/device-traffic/report", Refer
-}
-
-read_kind! {
-    /// analytics/device-traffic/scheduled-report.
-    ///
-    /// Kind `analytics/device-traffic/scheduled-report`. Access: refer.
-    DeviceTrafficScheduledReport, "analytics/device-traffic/scheduled-report", Refer
+words! {
+    /// The words of `frequency` of `analytics/device-traffic/scheduled-report`.
+    DeviceTrafficScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
 }
 
 read_kind! {
@@ -2546,8 +4275,8 @@ impl<'v> DiskInfoReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -2562,8 +4291,8 @@ impl<'v> DiskInfoReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<DiskInfoReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -2578,8 +4307,8 @@ impl<'v> DiskInfoReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<DiskInfoReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -2602,7 +4331,17 @@ impl<'v> DiskInfoReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -2612,6 +4351,30 @@ impl<'v> DiskInfoReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/disk-info/report`.
+    DiskInfoReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/disk-info/report`.
+    DiskInfoReportMeasures {
+        TotalIos = "total-ios",
+        ReadOperations = "read-operations",
+        ReadMerged = "read-merged",
+        WriteOperations = "write-operations",
+        WriteMerged = "write-merged",
+        ReadBytes = "read-bytes",
+        WriteBytes = "write-bytes",
+        MaxReadLatency = "max-read-latency",
+        AverageReadLatency = "average-read-latency",
     }
 }
 
@@ -2627,7 +4390,17 @@ impl<'v> DiskInfoScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -2635,8 +4408,8 @@ impl<'v> DiskInfoScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -2651,16 +4424,16 @@ impl<'v> DiskInfoScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<DiskInfoScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -2715,7 +4488,17 @@ impl<'v> DiskInfoScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -2723,7 +4506,16 @@ impl<'v> DiskInfoScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -2731,8 +4523,47 @@ impl<'v> DiskInfoScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/disk-info/scheduled-report`.
+    DiskInfoScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -2788,8 +4619,8 @@ impl<'v> DnsCacheResolverReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -2804,8 +4635,8 @@ impl<'v> DnsCacheResolverReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<DnsCacheResolverReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -2820,8 +4651,8 @@ impl<'v> DnsCacheResolverReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<DnsCacheResolverReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -2844,7 +4675,17 @@ impl<'v> DnsCacheResolverReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -2854,6 +4695,23 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dns-cache-resolver/report`.
+    DnsCacheResolverReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dns-cache-resolver/report`.
+    DnsCacheResolverReportMeasures {
+        HitRatio = "hit-ratio",
+        RpzRewrite = "rpz-rewrite",
     }
 }
 
@@ -2909,8 +4767,8 @@ impl<'v> DnsDosReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -2965,7 +4823,17 @@ impl<'v> DnsDosReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3030,8 +4898,8 @@ impl<'v> DnsProfileReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -3046,8 +4914,8 @@ impl<'v> DnsProfileReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<DnsProfileReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -3062,8 +4930,8 @@ impl<'v> DnsProfileReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<DnsProfileReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -3086,7 +4954,17 @@ impl<'v> DnsProfileReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3094,8 +4972,74 @@ impl<'v> DnsProfileReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<DnsProfileReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dns-profile/report`.
+    DnsProfileReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dns-profile/report`.
+    DnsProfileReportMeasures {
+        AverageAReqs = "average-a-reqs",
+        AverageAaaaReqs = "average-aaaa-reqs",
+        AverageAnyReqs = "average-any-reqs",
+        AverageCnameReqs = "average-cname-reqs",
+        AverageDns64fails = "average-dns64fails",
+        AverageDns64reqs = "average-dns64reqs",
+        AverageDns64trans = "average-dns64trans",
+        AverageDrops = "average-drops",
+        AverageFastDnsAllowed = "average-fast-dns-allowed",
+        AverageFastDnsDrops = "average-fast-dns-drops",
+        AverageFastDnsQueries = "average-fast-dns-queries",
+        AverageFastDnsRespNe = "average-fast-dns-resp-ne",
+        AverageFastDnsRespNx = "average-fast-dns-resp-nx",
+        AverageFastDnsRespRf = "average-fast-dns-resp-rf",
+        AverageFastDnsRespTc = "average-fast-dns-resp-tc",
+        AverageFastDnsResponses = "average-fast-dns-responses",
+        AverageHdrAa = "average-hdr-aa",
+        AverageHdrAd = "average-hdr-ad",
+        AverageHdrRa = "average-hdr-ra",
+        AverageHdrTc = "average-hdr-tc",
+        AverageHints = "average-hints",
+        AverageHitRatio = "average-hit-ratio",
+        AverageHwInspected = "average-hw-inspected",
+        AverageImproperlyFormatted = "average-improperly-formatted",
+        AverageInvalidAuthority = "average-invalid-authority",
+        AverageMalformed = "average-malformed",
+        AverageMxReqs = "average-mx-reqs",
+        AverageNaptrReqs = "average-naptr-reqs",
+        AverageNsReqs = "average-ns-reqs",
+        AverageOtherReqs = "average-other-reqs",
+        AveragePtrReqs = "average-ptr-reqs",
+        AverageQueries = "average-queries",
+        AverageRNoerror = "average-r-noerror",
+        AverageRNxdomain = "average-r-nxdomain",
+        AverageRRefused = "average-r-refused",
+        AverageRServfail = "average-r-servfail",
+        AverageRejects = "average-rejects",
+        AverageResponses = "average-responses",
+        AverageSoaReqs = "average-soa-reqs",
+        AverageSrvReqs = "average-srv-reqs",
+        AverageSuccessQueries = "average-success-queries",
+        AverageTodns = "average-todns",
+        AverageTxtReqs = "average-txt-reqs",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dns-profile/report`.
+    DnsProfileReportViewBy {
+        Name = "name",
+        VsName = "vs-name",
     }
 }
 
@@ -3151,8 +5095,8 @@ impl<'v> DnsProtocolReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -3207,7 +5151,17 @@ impl<'v> DnsProtocolReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3223,15 +5177,179 @@ impl<'v> DnsProtocolReport<'v> {
 read_kind! {
     /// analytics/dns-protocol/scheduled-report.
     ///
-    /// Kind `analytics/dns-protocol/scheduled-report`. Access: refer.
-    DnsProtocolScheduledReport, "analytics/dns-protocol/scheduled-report", Refer
+    /// Kind `analytics/dns-protocol/scheduled-report`. Access: read.
+    DnsProtocolScheduledReport, "analytics/dns-protocol/scheduled-report", Read
+}
+
+impl<'v> DnsProtocolScheduledReport<'v> {
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<DnsProtocolScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/dns-protocol/scheduled-report`.
+    DnsProtocolScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
 }
 
 read_kind! {
     /// analytics/dns-rpz/report.
     ///
-    /// Kind `analytics/dns-rpz/report`. Access: refer.
-    DnsRpzReport, "analytics/dns-rpz/report", Refer
+    /// Kind `analytics/dns-rpz/report`. Access: read.
+    DnsRpzReport, "analytics/dns-rpz/report", Read
+}
+
+impl<'v> DnsRpzReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DnsRpzReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DnsRpzReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dns-rpz/report`.
+    DnsRpzReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dns-rpz/report`.
+    DnsRpzReportMeasures {
+        Queries = "queries",
+        RpzQueries = "rpz-queries",
+    }
 }
 
 read_kind! {
@@ -3286,8 +5404,8 @@ impl<'v> DnsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -3302,8 +5420,8 @@ impl<'v> DnsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<DnsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -3318,8 +5436,8 @@ impl<'v> DnsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<DnsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -3342,7 +5460,17 @@ impl<'v> DnsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3350,8 +5478,47 @@ impl<'v> DnsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<DnsReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dns/report`.
+    DnsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dns/report`.
+    DnsReportMeasures {
+        AttacksCount = "attacks-count",
+        Packets = "packets",
+        PacketsPerSecond = "packets-per-second",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dns/report`.
+    DnsReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DnsTransactionOutcome = "dns-transaction-outcome",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        QueryType = "query-type",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
+        DomainName = "domain-name",
     }
 }
 
@@ -3367,7 +5534,17 @@ impl<'v> DnsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -3375,8 +5552,8 @@ impl<'v> DnsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -3391,16 +5568,16 @@ impl<'v> DnsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<DnsScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -3455,7 +5632,17 @@ impl<'v> DnsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -3463,7 +5650,16 @@ impl<'v> DnsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -3471,8 +5667,47 @@ impl<'v> DnsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/dns/scheduled-report`.
+    DnsScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -3528,8 +5763,8 @@ impl<'v> DosL3Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -3544,8 +5779,8 @@ impl<'v> DosL3Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<DosL3ReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -3560,8 +5795,8 @@ impl<'v> DosL3Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<DosL3ReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -3584,7 +5819,17 @@ impl<'v> DosL3Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3592,8 +5837,55 @@ impl<'v> DosL3Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<DosL3ReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-l3/report`.
+    DosL3ReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-l3/report`.
+    DosL3ReportMeasures {
+        AllowedRequests = "allowed-requests",
+        AllowedRequestsPerSecond = "allowed-requests-per-second",
+        AttacksCount = "attacks-count",
+        DroppedRequests = "dropped-requests",
+        DroppedRequestsPerSecond = "dropped-requests-per-second",
+        TotalRequests = "total-requests",
+        TotalRequestsPerSecond = "total-requests-per-second",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dos-l3/report`.
+    DosL3ReportViewBy {
+        Action = "action",
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        Category = "category",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DestCountry = "dest-country",
+        DestCountryCode = "dest-country-code",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        ServerIp = "server-ip",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
+        Vlan = "vlan",
+        VlanGroup = "vlan-group",
     }
 }
 
@@ -3609,7 +5901,17 @@ impl<'v> DosL3ScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -3617,8 +5919,8 @@ impl<'v> DosL3ScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -3633,16 +5935,16 @@ impl<'v> DosL3ScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<DosL3ScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -3697,7 +5999,17 @@ impl<'v> DosL3ScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -3705,7 +6017,16 @@ impl<'v> DosL3ScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -3713,8 +6034,47 @@ impl<'v> DosL3ScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/dos-l3/scheduled-report`.
+    DosL3ScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -3770,8 +6130,8 @@ impl<'v> DosL7Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -3786,8 +6146,8 @@ impl<'v> DosL7Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<DosL7ReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -3802,8 +6162,8 @@ impl<'v> DosL7Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<DosL7ReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -3826,7 +6186,17 @@ impl<'v> DosL7Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3834,8 +6204,96 @@ impl<'v> DosL7Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<DosL7ReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-l7/report`.
+    DosL7ReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-l7/report`.
+    DosL7ReportMeasures {
+        AverageConcurrentSessions = "average-concurrent-sessions",
+        AverageNewSessions = "average-new-sessions",
+        AveragePageLoadTime = "average-page-load-time",
+        AverageRequestThroughput = "average-request-throughput",
+        AverageResponseThroughput = "average-response-throughput",
+        AverageServerLatency = "average-server-latency",
+        AverageTps = "average-tps",
+        ClientSideSampledTransactions = "client-side-sampled-transactions",
+        MaxPageLoadTime = "max-page-load-time",
+        MaxRequestThroughput = "max-request-throughput",
+        MaxResponseThroughput = "max-response-throughput",
+        MaxServerLatency = "max-server-latency",
+        MaxTps = "max-tps",
+        Transactions = "transactions",
+        MinServerLatency = "min-server-latency",
+        AverageRequestSize = "average-request-size",
+        AverageResponseSize = "average-response-size",
+        AverageApplicationResponseTime = "average-application-response-time",
+        MinApplicationResponseTime = "min-application-response-time",
+        MaxApplicationResponseTime = "max-application-response-time",
+        AverageClientTtfb = "average-client-ttfb",
+        MinClientTtfb = "min-client-ttfb",
+        MaxClientTtfb = "max-client-ttfb",
+        AverageClientsideNetworkLatency = "average-clientside-network-latency",
+        MinClientsideNetworkLatency = "min-clientside-network-latency",
+        MaxClientsideNetworkLatency = "max-clientside-network-latency",
+        AverageServersideNetworkLatency = "average-serverside-network-latency",
+        MinServersideNetworkLatency = "min-serverside-network-latency",
+        MaxServersideNetworkLatency = "max-serverside-network-latency",
+        AverageRequestDuration = "average-request-duration",
+        MinRequestDuration = "min-request-duration",
+        MaxRequestDuration = "max-request-duration",
+        AverageResponseDuration = "average-response-duration",
+        MinResponseDuration = "min-response-duration",
+        MaxResponseDuration = "max-response-duration",
+        AttacksCount = "attacks-count",
+        Valid = "valid",
+        AverageValidTps = "average-valid-tps",
+        Mitigated = "mitigated",
+        AverageMitigatedTps = "average-mitigated-tps",
+        Blocked = "blocked",
+        AverageBlockedTps = "average-blocked-tps",
+        Incomplete = "incomplete",
+        AverageIncompleteTps = "average-incomplete-tps",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dos-l7/report`.
+    DosL7ReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        BehavioralSignature = "behavioral-signature",
+        Browser = "browser",
+        ClientIp = "client-ip",
+        ClientSubnet = "client-subnet",
+        Country = "country",
+        CountryCode = "country-code",
+        DeviceId = "device-id",
+        DosProfile = "dos-profile",
+        HttpMethod = "http-method",
+        HttpTransactionOutcome = "http-transaction-outcome",
+        Mitigation = "mitigation",
+        Os = "os",
+        PoolMember = "pool-member",
+        ResponseCode = "response-code",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Url = "url",
+        UserAgent = "user-agent",
+        Vector = "vector",
+        Virtual = "virtual",
     }
 }
 
@@ -3891,8 +6349,8 @@ impl<'v> DosVisAttacksReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -3907,8 +6365,8 @@ impl<'v> DosVisAttacksReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<DosVisAttacksReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -3923,8 +6381,8 @@ impl<'v> DosVisAttacksReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<DosVisAttacksReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -3947,7 +6405,17 @@ impl<'v> DosVisAttacksReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -3955,8 +6423,42 @@ impl<'v> DosVisAttacksReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<DosVisAttacksReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-vis-attacks/report`.
+    DosVisAttacksReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-vis-attacks/report`.
+    DosVisAttacksReportMeasures {
+        EventStart = "event-start",
+        EventEnd = "event-end",
+        TotalBlocked = "total-blocked",
+        ConcurrentIps = "concurrent-ips",
+        Severity = "severity",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dos-vis-attacks/report`.
+    DosVisAttacksReportViewBy {
+        AttackId = "attack-id",
+        EventIdx = "event-idx",
+        Protocol = "protocol",
+        Virtual = "virtual",
+        DosProfile = "dos-profile",
+        Trigger = "trigger",
+        Vector = "vector",
+        Mitigation = "mitigation",
     }
 }
 
@@ -4012,8 +6514,8 @@ impl<'v> DosVisCommonReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -4028,8 +6530,8 @@ impl<'v> DosVisCommonReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<DosVisCommonReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -4044,8 +6546,8 @@ impl<'v> DosVisCommonReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<DosVisCommonReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -4068,7 +6570,17 @@ impl<'v> DosVisCommonReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -4076,8 +6588,55 @@ impl<'v> DosVisCommonReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<DosVisCommonReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-vis-common/report`.
+    DosVisCommonReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-vis-common/report`.
+    DosVisCommonReportMeasures {
+        AttacksCount = "attacks-count",
+        AverageTps = "average-tps",
+        DnsHitsCount = "dns-hits-count",
+        HttpTransactions = "http-transactions",
+        NetworkAllowedRequests = "network-allowed-requests",
+        NetworkAllowedRequestsPerSecond = "network-allowed-requests-per-second",
+        NetworkDroppedRequests = "network-dropped-requests",
+        NetworkDroppedRequestsPerSecond = "network-dropped-requests-per-second",
+        NetworkTotalRequests = "network-total-requests",
+        NetworkTotalRequestsPerSecond = "network-total-requests-per-second",
+        PacketsPerSecond = "packets-per-second",
+        SipHitsCount = "sip-hits-count",
+        SipRequestsPerSec = "sip-requests-per-sec",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dos-vis-common/report`.
+    DosVisCommonReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        Protocol = "protocol",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
     }
 }
 
@@ -4133,8 +6692,8 @@ impl<'v> DosVisVipsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -4149,8 +6708,8 @@ impl<'v> DosVisVipsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<DosVisVipsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -4165,8 +6724,8 @@ impl<'v> DosVisVipsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<DosVisVipsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -4175,6 +6734,141 @@ impl<'v> DosVisVipsReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-vis-vips/report`.
+    DosVisVipsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-vis-vips/report`.
+    DosVisVipsReportMeasures {
+        AvgAbandonedConns = "avg-abandoned-conns",
+        AvgClientInPps = "avg-client-in-pps",
+        AvgClientInThroughput = "avg-client-in-throughput",
+        AvgClientOutPps = "avg-client-out-pps",
+        AvgClientOutThroughput = "avg-client-out-throughput",
+        AvgClientSideConcurrentConns = "avg-client-side-concurrent-conns",
+        AvgExpiredConns = "avg-expired-conns",
+        AvgFailedConns = "avg-failed-conns",
+        AvgNewClientConns = "avg-new-client-conns",
+        AvgNewServerConns = "avg-new-server-conns",
+        AvgServerInPps = "avg-server-in-pps",
+        AvgServerInThroughput = "avg-server-in-throughput",
+        AvgServerLatency = "avg-server-latency",
+        AvgServerLatencyHealth = "avg-server-latency-health",
+        AvgServerOutPps = "avg-server-out-pps",
+        AvgServerOutThroughput = "avg-server-out-throughput",
+        AvgServerSideConcurrentConns = "avg-server-side-concurrent-conns",
+        AvgThroughputHealth = "avg-throughput-health",
+        ConcurrentAttackingIps = "concurrent-attacking-ips",
+        ConcurrentBlockedIps = "concurrent-blocked-ips",
+        ConcurrentConnsHealth = "concurrent-conns-health",
+        ConcurrentIps = "concurrent-ips",
+        MaxConcurrentAttacks = "max-concurrent-attacks",
+        MaxConcurrentAttacksOvertime = "max-concurrent-attacks-overtime",
+        MaxConcurrentClientConns = "max-concurrent-client-conns",
+        MaxConcurrentServerConns = "max-concurrent-server-conns",
+        SpecialConcurrentIpsForAllVips = "special-concurrent-ips-for-all-vips",
+        TotalAbandonedConns = "total-abandoned-conns",
+        TotalClientInBytes = "total-client-in-bytes",
+        TotalClientOutBytes = "total-client-out-bytes",
+        TotalExpiredConns = "total-expired-conns",
+        TotalFailedConns = "total-failed-conns",
+        TotalHealth = "total-health",
+        TotalNewClientConns = "total-new-client-conns",
+        TotalNewServerConns = "total-new-server-conns",
+        TotalServerInBytes = "total-server-in-bytes",
+        TotalServerOutBytes = "total-server-out-bytes",
+    }
+}
+
+read_kind! {
+    /// analytics/fw-nat/report.
+    ///
+    /// Kind `analytics/fw-nat/report`. Access: read.
+    FwNatReport, "analytics/fw-nat/report", Read
+}
+
+impl<'v> FwNatReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<FwNatReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<FwNatReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// range.
@@ -4202,18 +6896,125 @@ impl<'v> DosVisVipsReport<'v> {
     }
 }
 
-read_kind! {
-    /// analytics/fw-nat/report.
-    ///
-    /// Kind `analytics/fw-nat/report`. Access: refer.
-    FwNatReport, "analytics/fw-nat/report", Refer
+words! {
+    /// The words of `format` of `analytics/fw-nat/report`.
+    FwNatReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/fw-nat/report`.
+    FwNatReportMeasures {
+        AvgSourceTranslationRequests = "avg-source-translation-requests",
+        AvgSourceTranslationRequestFailures = "avg-source-translation-request-failures",
+        AvgDestinationTranslationRequests = "avg-destination-translation-requests",
+        AvgDestinationTranslationRequestFailures = "avg-destination-translation-request-failures",
+        AvgActiveTranslations = "avg-active-translations",
+        AvgBackupPoolTranslations = "avg-backup-pool-translations",
+        AvgLogAttempts = "avg-log-attempts",
+        AvgLogFailures = "avg-log-failures",
+        AvgActivePortBlocks = "avg-active-port-blocks",
+        AvgPortBlockAllocations = "avg-port-block-allocations",
+        AvgPortBlockDeallocations = "avg-port-block-deallocations",
+        AvgZombiePortBlocksCreated = "avg-zombie-port-blocks-created",
+        AvgZombiePortBlocksDeleted = "avg-zombie-port-blocks-deleted",
+        AvgActiveClientsReachedLimit = "avg-active-clients-reached-limit",
+        AvgClientsReachedLimit = "avg-clients-reached-limit",
+        AvgPcpRequest = "avg-pcp-request",
+        AvgPcpResponse = "avg-pcp-response",
+        AvgPcpError = "avg-pcp-error",
+    }
 }
 
 read_kind! {
     /// analytics/fw-nat/scheduled-report.
     ///
-    /// Kind `analytics/fw-nat/scheduled-report`. Access: refer.
-    FwNatScheduledReport, "analytics/fw-nat/scheduled-report", Refer
+    /// Kind `analytics/fw-nat/scheduled-report`. Access: read.
+    FwNatScheduledReport, "analytics/fw-nat/scheduled-report", Read
+}
+
+impl<'v> FwNatScheduledReport<'v> {
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<FwNatScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/fw-nat/scheduled-report`.
+    FwNatScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
 }
 
 read_kind! {
@@ -4284,7 +7085,17 @@ impl<'v> GlobalSettings<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -4312,7 +7123,7 @@ impl<'v> GlobalSettings<'v> {
         self.0.text("use-offbox")
     }
 
-    /// enable-bigiq-configuration.
+    /// enable-bigiq-configuration. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4320,7 +7131,7 @@ impl<'v> GlobalSettings<'v> {
         self.0.text("enable-bigiq-configuration")
     }
 
-    /// offbox-protocol.
+    /// offbox-protocol. Default: `none`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4328,7 +7139,15 @@ impl<'v> GlobalSettings<'v> {
         self.0.text("offbox-protocol")
     }
 
-    /// offbox-tcp-port.
+    /// offbox-tcp-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn offbox_tcp_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("offbox-tcp-addresses")
+    }
+
+    /// offbox-tcp-port. Default: `0`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4336,7 +7155,15 @@ impl<'v> GlobalSettings<'v> {
         self.0.integer("offbox-tcp-port")
     }
 
-    /// tenant-id.
+    /// source-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-id")
+    }
+
+    /// tenant-id. Default: `default`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4344,7 +7171,7 @@ impl<'v> GlobalSettings<'v> {
         self.0.text("tenant-id")
     }
 
-    /// trigger-configuration-update.
+    /// trigger-configuration-update. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
@@ -4405,8 +7232,8 @@ impl<'v> GtmWideipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -4421,8 +7248,8 @@ impl<'v> GtmWideipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<GtmWideipReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -4437,8 +7264,8 @@ impl<'v> GtmWideipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<GtmWideipReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -4461,7 +7288,17 @@ impl<'v> GtmWideipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -4471,6 +7308,30 @@ impl<'v> GtmWideipReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/gtm-wideip/report`.
+    GtmWideipReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/gtm-wideip/report`.
+    GtmWideipReportMeasures {
+        Alternate = "alternate",
+        CnameResolutions = "cname-resolutions",
+        Dropped = "dropped",
+        Fallback = "fallback",
+        Preferred = "preferred",
+        Requests = "requests",
+        Resolutions = "resolutions",
+        ReturnFromDns = "return-from-dns",
+        ReturnToDns = "return-to-dns",
     }
 }
 
@@ -4486,7 +7347,17 @@ impl<'v> GuiWidget<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -4647,8 +7518,8 @@ impl<'v> HttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -4663,8 +7534,8 @@ impl<'v> HttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<HttpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -4679,8 +7550,8 @@ impl<'v> HttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<HttpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -4703,7 +7574,17 @@ impl<'v> HttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -4711,8 +7592,96 @@ impl<'v> HttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<HttpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/http/report`.
+    HttpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/http/report`.
+    HttpReportMeasures {
+        AverageConcurrentSessions = "average-concurrent-sessions",
+        AverageNewSessions = "average-new-sessions",
+        AveragePageLoadTime = "average-page-load-time",
+        AverageRequestThroughput = "average-request-throughput",
+        AverageResponseThroughput = "average-response-throughput",
+        AverageServerLatency = "average-server-latency",
+        AverageTps = "average-tps",
+        ClientSideSampledTransactions = "client-side-sampled-transactions",
+        MaxPageLoadTime = "max-page-load-time",
+        MaxRequestThroughput = "max-request-throughput",
+        MaxResponseThroughput = "max-response-throughput",
+        MaxServerLatency = "max-server-latency",
+        MaxTps = "max-tps",
+        Transactions = "transactions",
+        MinServerLatency = "min-server-latency",
+        AverageRequestSize = "average-request-size",
+        AverageResponseSize = "average-response-size",
+        AverageApplicationResponseTime = "average-application-response-time",
+        MinApplicationResponseTime = "min-application-response-time",
+        MaxApplicationResponseTime = "max-application-response-time",
+        AverageClientTtfb = "average-client-ttfb",
+        MinClientTtfb = "min-client-ttfb",
+        MaxClientTtfb = "max-client-ttfb",
+        AverageClientsideNetworkLatency = "average-clientside-network-latency",
+        MinClientsideNetworkLatency = "min-clientside-network-latency",
+        MaxClientsideNetworkLatency = "max-clientside-network-latency",
+        AverageServersideNetworkLatency = "average-serverside-network-latency",
+        MinServersideNetworkLatency = "min-serverside-network-latency",
+        MaxServersideNetworkLatency = "max-serverside-network-latency",
+        AverageRequestDuration = "average-request-duration",
+        MinRequestDuration = "min-request-duration",
+        MaxRequestDuration = "max-request-duration",
+        AverageResponseDuration = "average-response-duration",
+        MinResponseDuration = "min-response-duration",
+        MaxResponseDuration = "max-response-duration",
+        AttacksCount = "attacks-count",
+        Valid = "valid",
+        AverageValidTps = "average-valid-tps",
+        Mitigated = "mitigated",
+        AverageMitigatedTps = "average-mitigated-tps",
+        Blocked = "blocked",
+        AverageBlockedTps = "average-blocked-tps",
+        Incomplete = "incomplete",
+        AverageIncompleteTps = "average-incomplete-tps",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/http/report`.
+    HttpReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        BehavioralSignature = "behavioral-signature",
+        Browser = "browser",
+        ClientIp = "client-ip",
+        ClientSubnet = "client-subnet",
+        Country = "country",
+        CountryCode = "country-code",
+        DeviceId = "device-id",
+        DosProfile = "dos-profile",
+        HttpMethod = "http-method",
+        HttpTransactionOutcome = "http-transaction-outcome",
+        Mitigation = "mitigation",
+        Os = "os",
+        PoolMember = "pool-member",
+        ResponseCode = "response-code",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Url = "url",
+        UserAgent = "user-agent",
+        Vector = "vector",
+        Virtual = "virtual",
     }
 }
 
@@ -4728,7 +7697,17 @@ impl<'v> HttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -4736,8 +7715,8 @@ impl<'v> HttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -4752,16 +7731,16 @@ impl<'v> HttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<HttpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -4816,7 +7795,17 @@ impl<'v> HttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -4824,7 +7813,16 @@ impl<'v> HttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -4832,8 +7830,47 @@ impl<'v> HttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/http/scheduled-report`.
+    HttpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -4889,8 +7926,8 @@ impl<'v> IpIntelligenceReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -4905,8 +7942,8 @@ impl<'v> IpIntelligenceReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<IpIntelligenceReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -4921,8 +7958,8 @@ impl<'v> IpIntelligenceReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<IpIntelligenceReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -4945,7 +7982,17 @@ impl<'v> IpIntelligenceReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -4953,8 +8000,40 @@ impl<'v> IpIntelligenceReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<IpIntelligenceReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/ip-intelligence/report`.
+    IpIntelligenceReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/ip-intelligence/report`.
+    IpIntelligenceReportMeasures {
+        CountClass = "count-class",
+        RequestCount = "request-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/ip-intelligence/report`.
+    IpIntelligenceReportViewBy {
+        Actions = "actions",
+        ContextType = "context-type",
+        HitType = "hit-type",
+        Policy = "policy",
+        Protocol = "protocol",
+        SourceIp = "source-ip",
+        Vlan = "vlan",
+        ClassName = "class-name",
+        ContextName = "context-name",
     }
 }
 
@@ -4970,7 +8049,17 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -4978,8 +8067,8 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -4994,16 +8083,16 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<IpIntelligenceScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -5058,7 +8147,17 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -5066,7 +8165,16 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -5074,8 +8182,47 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/ip-intelligence/scheduled-report`.
+    IpIntelligenceScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -5131,8 +8278,8 @@ impl<'v> IpLayerReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -5147,8 +8294,8 @@ impl<'v> IpLayerReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<IpLayerReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -5163,8 +8310,8 @@ impl<'v> IpLayerReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<IpLayerReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -5187,7 +8334,17 @@ impl<'v> IpLayerReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -5197,6 +8354,36 @@ impl<'v> IpLayerReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/ip-layer/report`.
+    IpLayerReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/ip-layer/report`.
+    IpLayerReportMeasures {
+        TransmittedPkts = "transmitted-pkts",
+        ReceivedPkts = "received-pkts",
+        DroppedPkts = "dropped-pkts",
+        ErrInvalidLen = "err-invalid-len",
+        ErrMemory = "err-memory",
+        ErrRetransmitted = "err-retransmitted",
+        ErrProtocol = "err-protocol",
+        ErrOptions = "err-options",
+        ErrChecksum = "err-checksum",
+        ReceivedFrags = "received-frags",
+        ReceivedDroppedFrags = "received_dropped_frags",
+        TransmittedFrags = "transmitted-frags",
+        TransmittedDroppedFrags = "transmitted-dropped-frags",
+        ReassembledFrags = "reassembled-frags",
+        ReassembledDroppedFrags = "reassembled-dropped-frags",
     }
 }
 
@@ -5212,7 +8399,17 @@ impl<'v> IpLayerScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -5220,8 +8417,8 @@ impl<'v> IpLayerScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -5236,16 +8433,16 @@ impl<'v> IpLayerScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<IpLayerScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -5300,7 +8497,17 @@ impl<'v> IpLayerScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -5308,7 +8515,16 @@ impl<'v> IpLayerScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -5316,8 +8532,47 @@ impl<'v> IpLayerScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/ip-layer/scheduled-report`.
+    IpLayerScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -5373,8 +8628,8 @@ impl<'v> LsnPoolReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -5389,8 +8644,8 @@ impl<'v> LsnPoolReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<LsnPoolReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -5405,8 +8660,8 @@ impl<'v> LsnPoolReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<LsnPoolReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -5429,7 +8684,17 @@ impl<'v> LsnPoolReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -5439,6 +8704,37 @@ impl<'v> LsnPoolReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/lsn-pool/report`.
+    LsnPoolReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/lsn-pool/report`.
+    LsnPoolReportMeasures {
+        ActiveTranslations = "active-translations",
+        TranslationRequest = "translation-request",
+        TranslationFailure = "translation-failure",
+        TranslationFromBackup = "translation-from-backup",
+        ActivePb = "active-pb",
+        PbAllocations = "pb-allocations",
+        PbFreed = "pb-freed",
+        ZombieBlockCreated = "zombie-block-created",
+        ZombieBlockDeleted = "zombie-block-deleted",
+        ActivePbClientsReachedLimit = "active-pb-clients-reached-limit",
+        PbClientReachedLimit = "pb-client-reached-limit",
+        PcpRequests = "pcp-requests",
+        PcpResponses = "pcp-responses",
+        PcpErrors = "pcp-errors",
+        LogAttempts = "log-attempts",
+        LogFailures = "log-failures",
     }
 }
 
@@ -5454,7 +8750,17 @@ impl<'v> LsnPoolScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -5462,8 +8768,8 @@ impl<'v> LsnPoolScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -5478,16 +8784,16 @@ impl<'v> LsnPoolScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<LsnPoolScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -5542,7 +8848,17 @@ impl<'v> LsnPoolScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -5550,7 +8866,16 @@ impl<'v> LsnPoolScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -5558,16 +8883,147 @@ impl<'v> LsnPoolScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/lsn-pool/scheduled-report`.
+    LsnPoolScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
 read_kind! {
     /// analytics/memory-per-process/report.
     ///
-    /// Kind `analytics/memory-per-process/report`. Access: refer.
-    MemoryPerProcessReport, "analytics/memory-per-process/report", Refer
+    /// Kind `analytics/memory-per-process/report`. Access: read.
+    MemoryPerProcessReport, "analytics/memory-per-process/report", Read
+}
+
+impl<'v> MemoryPerProcessReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<MemoryPerProcessReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<MemoryPerProcessReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<MemoryPerProcessReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/memory-per-process/report`.
+    MemoryPerProcessReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/memory-per-process/report`.
+    MemoryPerProcessReportMeasures {
+        Rss = "rss",
+        Vsz = "vsz",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/memory-per-process/report`.
+    MemoryPerProcessReportViewBy {
+        Pid = "pid",
+        Slot = "slot",
+        ProcName = "proc-name",
+    }
 }
 
 read_kind! {
@@ -5622,8 +9078,8 @@ impl<'v> MemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -5638,8 +9094,8 @@ impl<'v> MemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<MemoryReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -5654,8 +9110,8 @@ impl<'v> MemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
     }
 
     /// order-by.
@@ -5678,7 +9134,17 @@ impl<'v> MemoryReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -5688,6 +9154,15 @@ impl<'v> MemoryReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/memory/report`.
+    MemoryReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
     }
 }
 
@@ -5703,7 +9178,17 @@ impl<'v> MemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -5711,8 +9196,8 @@ impl<'v> MemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -5727,16 +9212,16 @@ impl<'v> MemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<MemoryScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -5791,7 +9276,17 @@ impl<'v> MemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -5799,7 +9294,16 @@ impl<'v> MemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -5807,8 +9311,47 @@ impl<'v> MemoryScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/memory/scheduled-report`.
+    MemoryScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -5864,8 +9407,8 @@ impl<'v> NetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -5880,8 +9423,8 @@ impl<'v> NetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<NetworkReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -5896,8 +9439,8 @@ impl<'v> NetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<NetworkReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -5920,7 +9463,17 @@ impl<'v> NetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -5928,8 +9481,75 @@ impl<'v> NetworkReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<NetworkReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/network/report`.
+    NetworkReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/network/report`.
+    NetworkReportMeasures {
+        AclMatches = "acl-matches",
+        Errors = "errors",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/network/report`.
+    NetworkReportViewBy {
+        L3l4ErrorsErrorReason = "l3l4-errors-error-reason",
+        L3l4ErrorsNetworkProtocol = "l3l4-errors-network-protocol",
+        L3l4ErrorsAction = "l3l4-errors-action",
+        L3l4ErrorsSourceIp = "l3l4-errors-source-ip",
+        L3l4ErrorsDestinationIp = "l3l4-errors-destination-ip",
+        L3l4ErrorsVlan = "l3l4-errors-vlan",
+        AclEnforcedApplication = "acl-enforced-application",
+        AclEnforcedDestinationIp = "acl-enforced-destination-ip",
+        AclEnforcedDestinationPort = "acl-enforced-destination-port",
+        AclEnforcedPolicy = "acl-enforced-policy",
+        AclEnforcedRule = "acl-enforced-rule",
+        AclEnforcedRuleAction = "acl-enforced-rule-action",
+        AclEnforcedRuleContext = "acl-enforced-rule-context",
+        AclEnforcedRuleContextType = "acl-enforced-rule-context-type",
+        AclEnforcedSelfIp = "acl-enforced-self-ip",
+        AclEnforcedServerIp = "acl-enforced-server-ip",
+        AclEnforcedSourceIp = "acl-enforced-source-ip",
+        AclEnforcedSourcePort = "acl-enforced-source-port",
+        AclEnforcedTranslationPool = "acl-enforced-translation-pool",
+        AclEnforcedTranslationType = "acl-enforced-translation-type",
+        AclEnforcedVlan = "acl-enforced-vlan",
+        AclMgmtApplication = "acl-mgmt-application",
+        AclMgmtDestinationIp = "acl-mgmt-destination-ip",
+        AclMgmtDestinationPort = "acl-mgmt-destination-port",
+        AclMgmtRule = "acl-mgmt-rule",
+        AclMgmtRuleAction = "acl-mgmt-rule-action",
+        AclMgmtRuleContext = "acl-mgmt-rule-context",
+        AclMgmtSourceIp = "acl-mgmt-source-ip",
+        AclMgmtSourcePort = "acl-mgmt-source-port",
+        AclStagedApplication = "acl-staged-application",
+        AclStagedDestinationIp = "acl-staged-destination-ip",
+        AclStagedDestinationPort = "acl-staged-destination-port",
+        AclStagedPolicy = "acl-staged-policy",
+        AclStagedRule = "acl-staged-rule",
+        AclStagedRuleAction = "acl-staged-rule-action",
+        AclStagedRuleContext = "acl-staged-rule-context",
+        AclStagedRuleContextType = "acl-staged-rule-context-type",
+        AclStagedSelfIp = "acl-staged-self-ip",
+        AclStagedServerIp = "acl-staged-server-ip",
+        AclStagedSourceIp = "acl-staged-source-ip",
+        AclStagedSourcePort = "acl-staged-source-port",
+        AclStagedTranslationPool = "acl-staged-translation-pool",
+        AclStagedTranslationType = "acl-staged-translation-type",
+        AclStagedVlan = "acl-staged-vlan",
     }
 }
 
@@ -5945,7 +9565,17 @@ impl<'v> NetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -5953,8 +9583,8 @@ impl<'v> NetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -5969,16 +9599,16 @@ impl<'v> NetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<NetworkScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -6033,7 +9663,17 @@ impl<'v> NetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -6041,7 +9681,16 @@ impl<'v> NetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -6049,8 +9698,47 @@ impl<'v> NetworkScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/network/scheduled-report`.
+    NetworkScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -6155,8 +9843,8 @@ impl<'v> PemReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -6171,8 +9859,8 @@ impl<'v> PemReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<PemReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -6187,8 +9875,8 @@ impl<'v> PemReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<PemReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -6211,7 +9899,17 @@ impl<'v> PemReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -6219,8 +9917,54 @@ impl<'v> PemReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<PemReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/pem/report`.
+    PemReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/pem/report`.
+    PemReportMeasures {
+        Hitcount = "hitcount",
+        TotalBytesIn = "total-bytes-in",
+        TotalBytesOut = "total-bytes-out",
+        TotalFlowsOpened = "total-flows-opened",
+        TotalFlowsClosed = "total-flows-closed",
+        TotalSubscribersLogin = "total-subscribers-login",
+        TotalSubscribersLogout = "total-subscribers-logout",
+        AvgDistinctApps = "avg-distinct-apps",
+        AvgDistinctCategories = "avg-distinct-categories",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/pem/report`.
+    PemReportViewBy {
+        Application = "application",
+        Category = "category",
+        UrlCategory = "url-category",
+        Policy = "policy",
+        Service = "service",
+        Action = "action",
+        Tower = "tower",
+        Subscribers = "subscribers",
+        IpList = "ip-list",
+        DeviceOs = "device-os",
+        CalledStation = "called-station",
+        CallingStation = "calling-station",
+        SubscriberType = "subscriber-type",
+        SubscriberName = "subscriber-name",
+        DeviceName = "device-name",
+        UserName = "user-name",
     }
 }
 
@@ -6236,7 +9980,17 @@ impl<'v> PemScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -6244,8 +9998,8 @@ impl<'v> PemScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -6260,16 +10014,16 @@ impl<'v> PemScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<PemScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -6324,7 +10078,17 @@ impl<'v> PemScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -6332,7 +10096,16 @@ impl<'v> PemScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -6340,8 +10113,47 @@ impl<'v> PemScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/pem/scheduled-report`.
+    PemScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -6397,8 +10209,8 @@ impl<'v> PoolTrafficReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -6413,8 +10225,8 @@ impl<'v> PoolTrafficReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<PoolTrafficReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -6429,8 +10241,8 @@ impl<'v> PoolTrafficReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<PoolTrafficReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -6453,7 +10265,17 @@ impl<'v> PoolTrafficReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -6461,8 +10283,38 @@ impl<'v> PoolTrafficReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<PoolTrafficReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/pool-traffic/report`.
+    PoolTrafficReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/pool-traffic/report`.
+    PoolTrafficReportMeasures {
+        MaxServerConcurrentConnections = "max-server-concurrent-connections",
+        ServerBitsIn = "server-bits-in",
+        ServerBitsOut = "server-bits-out",
+        ServerConcurrentConnections = "server-concurrent-connections",
+        ServerConnections = "server-connections",
+        ServerPacketsIn = "server-packets-in",
+        ServerPacketsOut = "server-packets-out",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/pool-traffic/report`.
+    PoolTrafficReportViewBy {
+        PoolAddress = "pool-address",
+        PoolName = "pool-name",
     }
 }
 
@@ -6478,7 +10330,17 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -6486,8 +10348,8 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -6502,16 +10364,16 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<PoolTrafficScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -6566,7 +10428,17 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -6574,7 +10446,16 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -6582,8 +10463,47 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/pool-traffic/scheduled-report`.
+    PoolTrafficScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -6607,7 +10527,17 @@ impl<'v> PredefinedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -6703,7 +10633,17 @@ impl<'v> PredefinedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -6784,8 +10724,8 @@ impl<'v> ProcCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -6800,8 +10740,8 @@ impl<'v> ProcCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<ProcCpuReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -6816,8 +10756,8 @@ impl<'v> ProcCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<ProcCpuReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -6840,7 +10780,17 @@ impl<'v> ProcCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -6848,8 +10798,33 @@ impl<'v> ProcCpuReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<ProcCpuReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/proc-cpu/report`.
+    ProcCpuReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/proc-cpu/report`.
+    ProcCpuReportMeasures {
+        CpuUsage = "cpu-usage",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/proc-cpu/report`.
+    ProcCpuReportViewBy {
+        BladeNum = "blade-num",
+        ProcessId = "process-id",
+        ProcessName = "process-name",
     }
 }
 
@@ -6865,7 +10840,17 @@ impl<'v> ProcCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -6873,8 +10858,8 @@ impl<'v> ProcCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -6889,16 +10874,16 @@ impl<'v> ProcCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<ProcCpuScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -6953,7 +10938,17 @@ impl<'v> ProcCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -6961,7 +10956,16 @@ impl<'v> ProcCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -6969,16 +10973,166 @@ impl<'v> ProcCpuScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/proc-cpu/scheduled-report`.
+    ProcCpuScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
 read_kind! {
     /// analytics/protocol-inspection/report.
     ///
-    /// Kind `analytics/protocol-inspection/report`. Access: refer.
-    ProtocolInspectionReport, "analytics/protocol-inspection/report", Refer
+    /// Kind `analytics/protocol-inspection/report`. Access: read.
+    ProtocolInspectionReport, "analytics/protocol-inspection/report", Read
+}
+
+impl<'v> ProtocolInspectionReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ProtocolInspectionReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<ProtocolInspectionReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ProtocolInspectionReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/protocol-inspection/report`.
+    ProtocolInspectionReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/protocol-inspection/report`.
+    ProtocolInspectionReportMeasures {
+        DestIpCount = "dest-ip-count",
+        LastUpdated = "last-updated",
+        Occurrences = "occurrences",
+        SourceIpCount = "source-ip-count",
+        VirtualCount = "virtual-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/protocol-inspection/report`.
+    ProtocolInspectionReportViewBy {
+        Accuracy = "accuracy",
+        Action = "action",
+        AttackType = "attack-type",
+        DestIp = "dest-ip",
+        DestPort = "dest-port",
+        InspectionId = "inspection-id",
+        Perfimpact = "perfimpact",
+        ProfileObject = "profile",
+        Protocol = "protocol",
+        Reference = "reference",
+        Risk = "risk",
+        Service = "service",
+        SourceCountry = "source-country",
+        SrcIp = "src-ip",
+        Subscriber = "subscriber",
+        SupportId = "support-id",
+        Virtual = "virtual",
+        Vlan = "vlan",
+        InspectionName = "inspection-name",
+    }
 }
 
 read_kind! {
@@ -7033,8 +11187,8 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -7049,8 +11203,8 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<ProtocolSecurityHttpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -7065,8 +11219,8 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<ProtocolSecurityHttpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -7089,7 +11243,17 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -7097,8 +11261,37 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<ProtocolSecurityHttpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/protocol-security-http/report`.
+    ProtocolSecurityHttpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/protocol-security-http/report`.
+    ProtocolSecurityHttpReportMeasures {
+        Occurrences = "occurrences",
+        Requests = "requests",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/protocol-security-http/report`.
+    ProtocolSecurityHttpReportViewBy {
+        Action = "action",
+        Application = "application",
+        ClientIp = "client-ip",
+        Url = "url",
+        Violation = "violation",
+        Virtual = "virtual",
     }
 }
 
@@ -7114,7 +11307,17 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -7122,8 +11325,8 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -7138,16 +11341,16 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<ProtocolSecurityHttpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -7202,7 +11405,17 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -7210,7 +11423,16 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -7218,8 +11440,47 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/protocol-security-http/scheduled-report`.
+    ProtocolSecurityHttpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -7275,8 +11536,8 @@ impl<'v> ProtocolSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -7291,8 +11552,8 @@ impl<'v> ProtocolSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<ProtocolSecurityReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -7307,8 +11568,8 @@ impl<'v> ProtocolSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<ProtocolSecurityReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -7331,7 +11592,17 @@ impl<'v> ProtocolSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -7339,8 +11610,37 @@ impl<'v> ProtocolSecurityReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<ProtocolSecurityReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/protocol-security/report`.
+    ProtocolSecurityReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/protocol-security/report`.
+    ProtocolSecurityReportMeasures {
+        Requests = "requests",
+        Occurrences = "occurrences",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/protocol-security/report`.
+    ProtocolSecurityReportViewBy {
+        Application = "application",
+        VirtualServer = "virtual-server",
+        Ip = "ip",
+        Violation = "violation",
+        RequestType = "request-type",
+        ProtocolType = "protocol-type",
     }
 }
 
@@ -7356,7 +11656,17 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -7364,8 +11674,8 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -7380,16 +11690,16 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<ProtocolSecurityScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -7444,7 +11754,17 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -7452,7 +11772,16 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -7460,8 +11789,47 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/protocol-security/scheduled-report`.
+    ProtocolSecurityScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -7517,8 +11885,8 @@ impl<'v> Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -7533,8 +11901,8 @@ impl<'v> Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<ReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -7549,8 +11917,8 @@ impl<'v> Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<ReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -7573,7 +11941,17 @@ impl<'v> Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -7581,8 +11959,96 @@ impl<'v> Report<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<ReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/report`.
+    ReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/report`.
+    ReportMeasures {
+        AverageConcurrentSessions = "average-concurrent-sessions",
+        AverageNewSessions = "average-new-sessions",
+        AveragePageLoadTime = "average-page-load-time",
+        AverageRequestThroughput = "average-request-throughput",
+        AverageResponseThroughput = "average-response-throughput",
+        AverageServerLatency = "average-server-latency",
+        AverageTps = "average-tps",
+        ClientSideSampledTransactions = "client-side-sampled-transactions",
+        MaxPageLoadTime = "max-page-load-time",
+        MaxRequestThroughput = "max-request-throughput",
+        MaxResponseThroughput = "max-response-throughput",
+        MaxServerLatency = "max-server-latency",
+        MaxTps = "max-tps",
+        Transactions = "transactions",
+        MinServerLatency = "min-server-latency",
+        AverageRequestSize = "average-request-size",
+        AverageResponseSize = "average-response-size",
+        AverageApplicationResponseTime = "average-application-response-time",
+        MinApplicationResponseTime = "min-application-response-time",
+        MaxApplicationResponseTime = "max-application-response-time",
+        AverageClientTtfb = "average-client-ttfb",
+        MinClientTtfb = "min-client-ttfb",
+        MaxClientTtfb = "max-client-ttfb",
+        AverageClientsideNetworkLatency = "average-clientside-network-latency",
+        MinClientsideNetworkLatency = "min-clientside-network-latency",
+        MaxClientsideNetworkLatency = "max-clientside-network-latency",
+        AverageServersideNetworkLatency = "average-serverside-network-latency",
+        MinServersideNetworkLatency = "min-serverside-network-latency",
+        MaxServersideNetworkLatency = "max-serverside-network-latency",
+        AverageRequestDuration = "average-request-duration",
+        MinRequestDuration = "min-request-duration",
+        MaxRequestDuration = "max-request-duration",
+        AverageResponseDuration = "average-response-duration",
+        MinResponseDuration = "min-response-duration",
+        MaxResponseDuration = "max-response-duration",
+        AttacksCount = "attacks-count",
+        Valid = "valid",
+        AverageValidTps = "average-valid-tps",
+        Mitigated = "mitigated",
+        AverageMitigatedTps = "average-mitigated-tps",
+        Blocked = "blocked",
+        AverageBlockedTps = "average-blocked-tps",
+        Incomplete = "incomplete",
+        AverageIncompleteTps = "average-incomplete-tps",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/report`.
+    ReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        BehavioralSignature = "behavioral-signature",
+        Browser = "browser",
+        ClientIp = "client-ip",
+        ClientSubnet = "client-subnet",
+        Country = "country",
+        CountryCode = "country-code",
+        DeviceId = "device-id",
+        DosProfile = "dos-profile",
+        HttpMethod = "http-method",
+        HttpTransactionOutcome = "http-transaction-outcome",
+        Mitigation = "mitigation",
+        Os = "os",
+        PoolMember = "pool-member",
+        ResponseCode = "response-code",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Url = "url",
+        UserAgent = "user-agent",
+        Vector = "vector",
+        Virtual = "virtual",
     }
 }
 
@@ -7638,8 +12104,8 @@ impl<'v> SipDosReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -7654,8 +12120,8 @@ impl<'v> SipDosReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<SipDosReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -7670,8 +12136,8 @@ impl<'v> SipDosReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<SipDosReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -7694,7 +12160,17 @@ impl<'v> SipDosReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -7702,8 +12178,49 @@ impl<'v> SipDosReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<SipDosReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/sip-dos/report`.
+    SipDosReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/sip-dos/report`.
+    SipDosReportMeasures {
+        AttacksCount = "attacks-count",
+        RequestsCount = "requests-count",
+        RequestsPerSec = "requests-per-sec",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/sip-dos/report`.
+    SipDosReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        Callee = "callee",
+        Caller = "caller",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        SipMethod = "sip-method",
+        SipTransactionOutcome = "sip-transaction-outcome",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
+        Vlan = "vlan",
     }
 }
 
@@ -7719,7 +12236,17 @@ impl<'v> SipDosScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -7727,8 +12254,8 @@ impl<'v> SipDosScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -7743,16 +12270,16 @@ impl<'v> SipDosScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<SipDosScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -7807,7 +12334,17 @@ impl<'v> SipDosScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -7815,7 +12352,16 @@ impl<'v> SipDosScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -7823,8 +12369,47 @@ impl<'v> SipDosScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/sip-dos/scheduled-report`.
+    SipDosScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -7880,8 +12465,8 @@ impl<'v> SipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -7896,8 +12481,8 @@ impl<'v> SipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<SipReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -7912,8 +12497,8 @@ impl<'v> SipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<SipReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -7936,7 +12521,17 @@ impl<'v> SipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -7944,8 +12539,49 @@ impl<'v> SipReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<SipReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/sip/report`.
+    SipReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/sip/report`.
+    SipReportMeasures {
+        AttacksCount = "attacks-count",
+        RequestsCount = "requests-count",
+        RequestsPerSec = "requests-per-sec",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/sip/report`.
+    SipReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        Callee = "callee",
+        Caller = "caller",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        SipMethod = "sip-method",
+        SipTransactionOutcome = "sip-transaction-outcome",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
+        Vlan = "vlan",
     }
 }
 
@@ -7961,7 +12597,17 @@ impl<'v> SipScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -7969,8 +12615,8 @@ impl<'v> SipScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -7985,16 +12631,16 @@ impl<'v> SipScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<SipScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -8049,8 +12695,230 @@ impl<'v> SipScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/sip/scheduled-report`.
+    SipScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/ssl-orchestrator-service-virtual/report.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: read.
+    SslOrchestratorServiceVirtualReport, "analytics/ssl-orchestrator-service-virtual/report", Read
+}
+
+impl<'v> SslOrchestratorServiceVirtualReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<SslOrchestratorServiceVirtualReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(
+        &self,
+    ) -> Result<Option<Vec<SslOrchestratorServiceVirtualReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/ssl-orchestrator-service-virtual/report`.
+    SslOrchestratorServiceVirtualReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/ssl-orchestrator-service-virtual/report`.
+    SslOrchestratorServiceVirtualReportMeasures {
+        AvgServerSideConcurrentConns = "avg-server-side-concurrent-conns",
+        MaxServerSideConcurrentConns = "max-server-side-concurrent-conns",
+        ServerSideBitsIn = "server-side-bits-in",
+        ServerSideBitsOut = "server-side-bits-out",
+        ServerSideConns = "server-side-conns",
+    }
+}
+
+read_kind! {
+    /// analytics/ssl-orchestrator-service-virtual/scheduled-report.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: read.
+    SslOrchestratorServiceVirtualScheduledReport, "analytics/ssl-orchestrator-service-virtual/scheduled-report", Read
+}
+
+impl<'v> SslOrchestratorServiceVirtualScheduledReport<'v> {
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(
+        &self,
+    ) -> Result<Option<SslOrchestratorServiceVirtualScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// predefined-report-name.
@@ -8065,23 +12933,30 @@ impl<'v> SipScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
 }
 
-read_kind! {
-    /// analytics/ssl-orchestrator-service-virtual/report.
-    ///
-    /// Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: refer.
-    SslOrchestratorServiceVirtualReport, "analytics/ssl-orchestrator-service-virtual/report", Refer
-}
-
-read_kind! {
-    /// analytics/ssl-orchestrator-service-virtual/scheduled-report.
-    ///
-    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: refer.
-    SslOrchestratorServiceVirtualScheduledReport, "analytics/ssl-orchestrator-service-virtual/scheduled-report", Refer
+words! {
+    /// The words of `frequency` of `analytics/ssl-orchestrator-service-virtual/scheduled-report`.
+    SslOrchestratorServiceVirtualScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
 }
 
 read_kind! {
@@ -8136,8 +13011,8 @@ impl<'v> SslOrchestratorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -8152,8 +13027,8 @@ impl<'v> SslOrchestratorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<SslOrchestratorReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -8168,8 +13043,8 @@ impl<'v> SslOrchestratorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<SslOrchestratorReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -8192,7 +13067,17 @@ impl<'v> SslOrchestratorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -8200,8 +13085,55 @@ impl<'v> SslOrchestratorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<SslOrchestratorReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/ssl-orchestrator/report`.
+    SslOrchestratorReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/ssl-orchestrator/report`.
+    SslOrchestratorReportMeasures {
+        ClientBytesIn = "client-bytes-in",
+        ClientBytesInPerSec = "client-bytes-in-per-sec",
+        ClientBytesOut = "client-bytes-out",
+        ClientBytesPerSec = "client-bytes-per-sec",
+        Duration = "duration",
+        HitsCount = "hits-count",
+        HitsCountPerSec = "hits-count-per-sec",
+        ServerBytesIn = "server-bytes-in",
+        ServerBytesInPerSec = "server-bytes-in-per-sec",
+        ServerBytesOut = "server-bytes-out",
+        ServerBytesOutPerSec = "server-bytes-out-per-sec",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/ssl-orchestrator/report`.
+    SslOrchestratorReportViewBy {
+        Application = "application",
+        ApplicationFamily = "application-family",
+        ClientCipherVersion = "client-cipher-version",
+        DecryptionStatus = "decryption-status",
+        DestCountry = "dest-country",
+        IpReputation = "ip-reputation",
+        PolicyAction = "policy-action",
+        ServerCipherVersion = "server-cipher-version",
+        ServicePath = "service-path",
+        SiteIp = "site-ip",
+        TrafficType = "traffic-type",
+        UrlCategory = "url-category",
+        Virtual = "virtual",
+        ClientCipherName = "client-cipher-name",
+        ServerCipherName = "server-cipher-name",
     }
 }
 
@@ -8217,7 +13149,17 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -8225,8 +13167,8 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -8241,16 +13183,16 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<SslOrchestratorScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -8305,7 +13247,17 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -8313,7 +13265,16 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -8321,8 +13282,47 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/ssl-orchestrator/scheduled-report`.
+    SslOrchestratorScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -8378,8 +13378,8 @@ impl<'v> SwgBlockedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -8394,8 +13394,8 @@ impl<'v> SwgBlockedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<SwgBlockedReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -8410,8 +13410,8 @@ impl<'v> SwgBlockedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<SwgBlockedReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -8434,7 +13434,17 @@ impl<'v> SwgBlockedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -8442,8 +13452,39 @@ impl<'v> SwgBlockedReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<SwgBlockedReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/swg-blocked/report`.
+    SwgBlockedReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/swg-blocked/report`.
+    SwgBlockedReportMeasures {
+        BlockedCount = "blocked-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/swg-blocked/report`.
+    SwgBlockedReportViewBy {
+        SslBypass = "ssl_bypass",
+        ClientIp = "client_ip",
+        Url = "url",
+        Category = "category",
+        UrlFilter = "url_filter",
+        FilterPolicy = "filter_policy",
+        SecurityCategory = "security-category",
+        Username = "username",
+        HostName = "host-name",
     }
 }
 
@@ -8459,7 +13500,17 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -8467,8 +13518,8 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -8483,16 +13534,16 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<SwgBlockedScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -8547,7 +13598,17 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -8555,7 +13616,16 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -8563,8 +13633,47 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/swg-blocked/scheduled-report`.
+    SwgBlockedScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -8620,8 +13729,8 @@ impl<'v> SwgReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -8636,8 +13745,8 @@ impl<'v> SwgReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<SwgReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -8652,8 +13761,8 @@ impl<'v> SwgReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<SwgReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -8676,7 +13785,17 @@ impl<'v> SwgReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -8684,8 +13803,39 @@ impl<'v> SwgReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<SwgReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/swg/report`.
+    SwgReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/swg/report`.
+    SwgReportMeasures {
+        RequestCount = "request-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/swg/report`.
+    SwgReportViewBy {
+        Action = "action",
+        SslBypass = "ssl_bypass",
+        ClientIp = "client_ip",
+        Url = "url",
+        Category = "category",
+        UrlFilter = "url_filter",
+        FilterPolicy = "filter_policy",
+        Username = "username",
+        HostName = "host-name",
     }
 }
 
@@ -8701,7 +13851,17 @@ impl<'v> SwgScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -8709,8 +13869,8 @@ impl<'v> SwgScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -8725,16 +13885,16 @@ impl<'v> SwgScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<SwgScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -8789,7 +13949,17 @@ impl<'v> SwgScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -8797,7 +13967,16 @@ impl<'v> SwgScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -8805,8 +13984,47 @@ impl<'v> SwgScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/swg/scheduled-report`.
+    SwgScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -8862,8 +14080,8 @@ impl<'v> SystemMonitorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -8878,8 +14096,8 @@ impl<'v> SystemMonitorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<SystemMonitorReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -8894,8 +14112,8 @@ impl<'v> SystemMonitorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<SystemMonitorReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -8918,7 +14136,17 @@ impl<'v> SystemMonitorReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -8928,6 +14156,33 @@ impl<'v> SystemMonitorReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/system-monitor/report`.
+    SystemMonitorReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/system-monitor/report`.
+    SystemMonitorReportMeasures {
+        AvgConcurrentConnections = "avg-concurrent-connections",
+        AvgCpu = "avg-cpu",
+        AvgMemory = "avg-memory",
+        AvgThroughput = "avg-throughput",
+        ConcurrentConnectionsHealth = "concurrent-connections-health",
+        CpuHealth = "cpu-health",
+        MaxConcurrentConnections = "max-concurrent-connections",
+        MaxCpu = "max-cpu",
+        MaxMemory = "max-memory",
+        MaxThroughput = "max-throughput",
+        MemoryHealth = "memory-health",
+        ThroughputHealth = "throughput-health",
     }
 }
 
@@ -8983,8 +14238,8 @@ impl<'v> TcpAnalyticsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -8999,8 +14254,8 @@ impl<'v> TcpAnalyticsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<TcpAnalyticsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -9015,8 +14270,8 @@ impl<'v> TcpAnalyticsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<TcpAnalyticsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -9039,7 +14294,17 @@ impl<'v> TcpAnalyticsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -9047,8 +14312,68 @@ impl<'v> TcpAnalyticsReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<TcpAnalyticsReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/tcp-analytics/report`.
+    TcpAnalyticsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/tcp-analytics/report`.
+    TcpAnalyticsReportMeasures {
+        AvgConnectionGoodputReceived = "avg-connection-goodput-received",
+        AvgConnectionGoodputSent = "avg-connection-goodput-sent",
+        ConnectionsClosed = "connections-closed",
+        ConnectionsLengthMean = "connections-length-mean",
+        ConnectionsOpened = "connections-opened",
+        Delaystate3whs = "delaystate-3whs",
+        DelaystateApp = "delaystate-app",
+        DelaystateClosing = "delaystate-closing",
+        DelaystateCwnd = "delaystate-cwnd",
+        DelaystateNagle = "delaystate-nagle",
+        DelaystateRatepace = "delaystate-ratepace",
+        DelaystateRetx = "delaystate-retx",
+        DelaystateRwnd = "delaystate-rwnd",
+        DelaystateSndbuf = "delaystate-sndbuf",
+        DelaystateWaitforack = "delaystate-waitforack",
+        GoodputReceived = "goodput-received",
+        GoodputSent = "goodput-sent",
+        MaxConnectionGoodputReceived = "max-connection-goodput-received",
+        MaxConnectionGoodputSent = "max-connection-goodput-sent",
+        MinConnectionGoodputReceived = "min-connection-goodput-received",
+        MinConnectionGoodputSent = "min-connection-goodput-sent",
+        PacketLossRate = "packet-loss-rate",
+        PacketsLost = "packets-lost",
+        PacketsReceived = "packets-received",
+        PacketsSent = "packets-sent",
+        RttAvg = "rtt-avg",
+        RttMax = "rtt-max",
+        RttMin = "rtt-min",
+        RttvarMean = "rttvar-mean",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/tcp-analytics/report`.
+    TcpAnalyticsReportViewBy {
+        Application = "application",
+        CityPostcode = "city-postcode",
+        ContinentCode = "continent-code",
+        CountryRegion = "country-region",
+        Nexthop = "nexthop",
+        RemoteAddress = "remote-address",
+        RequestSide = "request-side",
+        Subnet = "subnet",
+        UserKey = "user-key",
+        Virtual = "virtual",
     }
 }
 
@@ -9064,7 +14389,17 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -9072,8 +14407,8 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -9088,16 +14423,16 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<TcpAnalyticsScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -9152,7 +14487,17 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -9160,7 +14505,16 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -9168,8 +14522,47 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/tcp-analytics/scheduled-report`.
+    TcpAnalyticsScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -9225,8 +14618,8 @@ impl<'v> TcpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -9241,8 +14634,8 @@ impl<'v> TcpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<TcpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -9257,8 +14650,8 @@ impl<'v> TcpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<TcpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -9281,7 +14674,17 @@ impl<'v> TcpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -9289,8 +14692,48 @@ impl<'v> TcpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<TcpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/tcp/report`.
+    TcpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/tcp/report`.
+    TcpReportMeasures {
+        AvgActiveConns = "avg-active-conns",
+        MaxActiveConns = "max-active-conns",
+        TotalAccepts = "total-accepts",
+        TotalAcceptFails = "total-accept_fails",
+        TotalNewConns = "total-new-conns",
+        TotalFailedConns = "total-failed-conns",
+        TotalExpiredConns = "total-expired-conns",
+        TotalAbandonedConnections = "total-abandoned-connections",
+        TotalRstPackets = "total-rst-packets",
+        TotalMalformedSegments = "total-malformed-segments",
+        TotalOoSegs = "total-oo-segs",
+        TotalRxCookie = "total-rx-cookie",
+        TotalRxbadcookies = "total-rxbadcookies",
+        TotalHwCookies = "total-hw-cookies",
+        TotalSyncacheover = "total-syncacheover",
+        TotalTxrexmits = "total-txrexmits",
+        TotalSndpack = "total-sndpack",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/tcp/report`.
+    TcpReportViewBy {
+        Virtual = "virtual",
+        Tcp = "tcp",
     }
 }
 
@@ -9306,7 +14749,17 @@ impl<'v> TcpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -9314,8 +14767,8 @@ impl<'v> TcpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -9330,16 +14783,16 @@ impl<'v> TcpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<TcpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -9394,7 +14847,17 @@ impl<'v> TcpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -9402,7 +14865,16 @@ impl<'v> TcpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -9410,8 +14882,47 @@ impl<'v> TcpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/tcp/scheduled-report`.
+    TcpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -9467,8 +14978,8 @@ impl<'v> TmmDnsZoneReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -9483,8 +14994,8 @@ impl<'v> TmmDnsZoneReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<TmmDnsZoneReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -9499,8 +15010,8 @@ impl<'v> TmmDnsZoneReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<TmmDnsZoneReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -9523,7 +15034,17 @@ impl<'v> TmmDnsZoneReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -9533,6 +15054,41 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/tmm-dns-zone/report`.
+    TmmDnsZoneReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/tmm-dns-zone/report`.
+    TmmDnsZoneReportMeasures {
+        AQueries = "a-queries",
+        AaaaQueries = "aaaa-queries",
+        AnyQueries = "any-queries",
+        AxfrQueries = "axfr-queries",
+        CnameQueries = "cname-queries",
+        IxfrQueries = "ixfr-queries",
+        MxQueries = "mx-queries",
+        NsQueries = "ns-queries",
+        OtherQueries = "other-queries",
+        Queries = "queries",
+        Responses = "responses",
+        SoaQueries = "soa-queries",
+        SrvQueries = "srv-queries",
+        TsigBadKey = "tsig-bad-key",
+        TsigBadSig = "tsig-bad-sig",
+        TsigBadTime = "tsig-bad-time",
+        TsigMissing = "tsig-missing",
+        TsigNotRequired = "tsig-not-required",
+        TsigVerified = "tsig-verified",
+        TxtQueries = "txt-queries",
     }
 }
 
@@ -9588,8 +15144,8 @@ impl<'v> TrafficClassificationReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -9604,8 +15160,8 @@ impl<'v> TrafficClassificationReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<TrafficClassificationReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -9620,8 +15176,8 @@ impl<'v> TrafficClassificationReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<TrafficClassificationReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -9644,7 +15200,17 @@ impl<'v> TrafficClassificationReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -9652,8 +15218,49 @@ impl<'v> TrafficClassificationReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<TrafficClassificationReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/traffic-classification/report`.
+    TrafficClassificationReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/traffic-classification/report`.
+    TrafficClassificationReportMeasures {
+        AverageThroughput = "average-throughput",
+        AverageThroughputIn = "average-throughput-in",
+        AverageThroughputOut = "average-throughput-out",
+        Flows = "flows",
+        TotalBytes = "total-bytes",
+        TotalBytesIn = "total-bytes-in",
+        TotalBytesOut = "total-bytes-out",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/traffic-classification/report`.
+    TrafficClassificationReportViewBy {
+        Application = "application",
+        ApplicationCategory = "application-category",
+        DestinationCountry = "destination-country",
+        DestinationIp = "destination-ip",
+        DestinationPort = "destination-port",
+        Profiles = "profiles",
+        Risk = "risk",
+        SourceCountry = "source-country",
+        SourceIp = "source-ip",
+        UrlCategory = "url-category",
+        Virtual = "virtual",
+        ActionName = "action-name",
+        UserName = "user-name",
     }
 }
 
@@ -9669,7 +15276,17 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -9677,8 +15294,8 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -9693,16 +15310,18 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(
+        &self,
+    ) -> Result<Option<TrafficClassificationScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -9757,7 +15376,17 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -9765,7 +15394,16 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -9773,8 +15411,47 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/traffic-classification/scheduled-report`.
+    TrafficClassificationScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -9830,8 +15507,8 @@ impl<'v> UdpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -9846,8 +15523,8 @@ impl<'v> UdpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<UdpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -9862,8 +15539,8 @@ impl<'v> UdpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<UdpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -9886,7 +15563,17 @@ impl<'v> UdpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -9894,8 +15581,44 @@ impl<'v> UdpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<UdpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/udp/report`.
+    UdpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/udp/report`.
+    UdpReportMeasures {
+        AvgActiveConns = "avg-active-conns",
+        MaxActiveConns = "max-active-conns",
+        TotalAccepts = "total-accepts",
+        TotalAcceptFails = "total-accept_fails",
+        TotalNewConns = "total-new-conns",
+        TotalFailedConns = "total-failed-conns",
+        TotalExpiredConns = "total-expired-conns",
+        TotalReceivedDatagrams = "total-received-datagrams",
+        TotalMalformedDatagrams = "total-malformed-datagrams",
+        TotalIcmpUnreachable = "total-icmp-unreachable",
+        TotalBadSumDatagrams = "total-bad-sum-datagrams",
+        TotalNoSumDatagrams = "total-no-sum-datagrams",
+        TotalTransmittedDatagrams = "total-transmitted-datagrams",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/udp/report`.
+    UdpReportViewBy {
+        Virtual = "virtual",
+        Udp = "udp",
     }
 }
 
@@ -9911,7 +15634,17 @@ impl<'v> UdpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -9919,8 +15652,8 @@ impl<'v> UdpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -9935,16 +15668,16 @@ impl<'v> UdpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<UdpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -9999,7 +15732,17 @@ impl<'v> UdpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -10007,7 +15750,16 @@ impl<'v> UdpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -10015,16 +15767,83 @@ impl<'v> UdpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/udp/scheduled-report`.
+    UdpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
 read_kind! {
     /// analytics/uri-type.
     ///
-    /// Kind `analytics/uri-type`. Access: refer.
-    UriType, "analytics/uri-type", Refer
+    /// Kind `analytics/uri-type`. Access: read.
+    UriType, "analytics/uri-type", Read
+}
+
+impl<'v> UriType<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// file-extensions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_extensions(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("file-extensions")
+    }
 }
 
 read_kind! {
@@ -10079,8 +15898,8 @@ impl<'v> VcmpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -10095,8 +15914,8 @@ impl<'v> VcmpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<VcmpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -10111,8 +15930,8 @@ impl<'v> VcmpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<VcmpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -10135,7 +15954,17 @@ impl<'v> VcmpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -10143,8 +15972,85 @@ impl<'v> VcmpReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    pub fn view_by(&self) -> Result<Option<VcmpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/vcmp/report`.
+    VcmpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/vcmp/report`.
+    VcmpReportMeasures {
+        NetworkBytesIn = "network-bytes-in",
+        NetworkBytesOut = "network-bytes-out",
+        NetworkAverageInThroughput = "network-average-in-throughput",
+        NetworkAverageOutThroughput = "network-average-out-throughput",
+        AverageGuestCpuUsage = "average-guest-cpu-usage",
+        DiskioBytesRead = "diskio-bytes-read",
+        DiskioBytesWritten = "diskio-bytes-written",
+        DiskioRequestsRead = "diskio-requests-read",
+        DiskioRequestsWritten = "diskio-requests-written",
+        AverageProcessCpuUsage = "average-process-cpu-usage",
+        TrafficClientNewConnections = "traffic-client-new-connections",
+        TrafficClientAvgConnections = "traffic-client-avg-connections",
+        TrafficClientPacketsIn = "traffic-client-packets-in",
+        TrafficClientPacketsOut = "traffic-client-packets-out",
+        TrafficClientBytesIn = "traffic-client-bytes-in",
+        TrafficClientBytesOut = "traffic-client-bytes-out",
+        TrafficServerNewConnections = "traffic-server-new-connections",
+        TrafficServerAvgConnections = "traffic-server-avg-connections",
+        TrafficServerPacketsIn = "traffic-server-packets-in",
+        TrafficServerPacketsOut = "traffic-server-packets-out",
+        TrafficServerBytesIn = "traffic-server-bytes-in",
+        TrafficServerBytesOut = "traffic-server-bytes-out",
+        TotalAssistedConnections = "total-assisted-connections",
+        CurrentAssistedConnections = "current-assisted-connections",
+        HardwareSyncookiesGenerated = "hardware-syncookies-generated",
+        HardwareSyncookiesDetected = "hardware-syncookies-detected",
+        HwAccelClientPacketsIn = "hw-accel-client-packets-in",
+        HwAccelClientPacketsOut = "hw-accel-client-packets-out",
+        HwAccelClientBytesIn = "hw-accel-client-bytes-in",
+        HwAccelClientBytesOut = "hw-accel-client-bytes-out",
+        HwAccelClientMaxConnections = "hw-accel-client-max-connections",
+        HwAccelClientNewConnections = "hw-accel-client-new-connections",
+        HwAccelClientCurrentConnections = "hw-accel-client-current-connections",
+        HwAccelServerPacketsIn = "hw-accel-server-packets-in",
+        HwAccelServerPacketsOut = "hw-accel-server-packets-out",
+        HwAccelServerBytesIn = "hw-accel-server-bytes-in",
+        HwAccelServerBytesOut = "hw-accel-server-bytes-out",
+        HwAccelServerMaxConnections = "hw-accel-server-max-connections",
+        HwAccelServerNewConnections = "hw-accel-server-new-connections",
+        HwAccelServerCurrentConnections = "hw-accel-server-current-connections",
+        TmmTotalRam = "tmm-total-ram",
+        TmmUsedRam = "tmm-used-ram",
+        TmmFreeRam = "tmm-free-ram",
+        OtherTotalRam = "other-total-ram",
+        OtherUsedRam = "other-used-ram",
+        OtherFreeRam = "other-free-ram",
+        SystemTotalRam = "system-total-ram",
+        SystemUsedRam = "system-used-ram",
+        SystemFreeRam = "system-free-ram",
+        SwapTotalRam = "swap-total-ram",
+        SwapUsedRam = "swap-used-ram",
+        SwapFreeRam = "swap-free-ram",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/vcmp/report`.
+    VcmpReportViewBy {
+        Guest = "guest",
+        Slot = "slot",
+        Interface = "interface",
+        ProcessName = "process-name",
     }
 }
 
@@ -10160,7 +16066,17 @@ impl<'v> VcmpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -10168,8 +16084,8 @@ impl<'v> VcmpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -10184,16 +16100,16 @@ impl<'v> VcmpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<VcmpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -10248,7 +16164,17 @@ impl<'v> VcmpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -10256,7 +16182,16 @@ impl<'v> VcmpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -10264,8 +16199,47 @@ impl<'v> VcmpScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/vcmp/scheduled-report`.
+    VcmpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -10321,8 +16295,8 @@ impl<'v> VirtualReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
@@ -10337,8 +16311,8 @@ impl<'v> VirtualReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    pub fn format(&self) -> Result<Option<VirtualReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
@@ -10353,8 +16327,8 @@ impl<'v> VirtualReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    pub fn measures(&self) -> Result<Option<Vec<VirtualReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
@@ -10377,7 +16351,17 @@ impl<'v> VirtualReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
@@ -10387,6 +16371,40 @@ impl<'v> VirtualReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/virtual/report`.
+    VirtualReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/virtual/report`.
+    VirtualReportMeasures {
+        TotalClientPacketsIn = "total-client-packets-in",
+        TotalClientPacketsOut = "total-client-packets-out",
+        TotalServerPacketsIn = "total-server-packets-in",
+        TotalServerPacketsOut = "total-server-packets-out",
+        TotalClientBitsIn = "total-client-bits-in",
+        TotalClientBitsOut = "total-client-bits-out",
+        TotalServerBitsIn = "total-server-bits-in",
+        TotalServerBitsOut = "total-server-bits-out",
+        TotalClientConns = "total-client-conns",
+        AvgClientConcurrentConns = "avg-client-concurrent-conns",
+        MaxClientConcurrentConns = "max-client-concurrent-conns",
+        TotalServerConns = "total-server-conns",
+        AvgServerConcurrentConns = "avg-server-concurrent-conns",
+        MaxServerConcurrentConns = "max-server-concurrent-conns",
+        TotalSyncookies = "total-syncookies",
+        TotalSyncookiesAccepts = "total-syncookies-accepts",
+        TotalSyncookiesRejects = "total-syncookies-rejects",
+        TotalHwSyncookies = "total-hw-syncookies",
+        TotalHwSyncookiesAccepts = "total-hw-syncookies-accepts",
     }
 }
 
@@ -10402,7 +16420,17 @@ impl<'v> VirtualScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -10410,8 +16438,8 @@ impl<'v> VirtualScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// first-time.
@@ -10426,16 +16454,16 @@ impl<'v> VirtualScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    pub fn frequency(&self) -> Result<Option<VirtualScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
     /// last-failure-time. Default: `0`.
@@ -10490,7 +16518,17 @@ impl<'v> VirtualScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
@@ -10498,7 +16536,16 @@ impl<'v> VirtualScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
@@ -10506,7 +16553,46 @@ impl<'v> VirtualScheduledReport<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/virtual/scheduled-report`.
+    VirtualScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }

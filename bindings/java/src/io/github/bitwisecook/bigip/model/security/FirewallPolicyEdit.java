@@ -40,58 +40,7 @@ public final class FirewallPolicyEdit extends Edit {
     }
 
     /**
-     * Rules.
-     *
-     * @return the edits of the parts, by name
-     */
-    public PartsEdit<FirewallPolicyRuleEdit> rules() {
-        return parts("rules", FirewallPolicyRuleEdit.KIND, FirewallPolicyRuleEdit::new);
-    }
-
-    /**
-     * Sets: app-service.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FirewallPolicyEdit setAppService(String value) {
-        change("app-service", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FirewallPolicyEdit clearAppService() {
-        clearField("app-service");
-        return this;
-    }
-
-    /**
-     * Sets: copy-from.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public FirewallPolicyEdit setCopyFrom(String value) {
-        change("copy-from", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>copy-from</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public FirewallPolicyEdit clearCopyFrom() {
-        clearField("copy-from");
-        return this;
-    }
-
-    /**
-     * Sets: description.
+     * Sets: Description.
      *
      * @param value the value
      * @return this edit
@@ -112,12 +61,65 @@ public final class FirewallPolicyEdit extends Edit {
     }
 
     /**
+     * Rules.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<FirewallPolicyRuleEdit> rules() {
+        return parts("rules", FirewallPolicyRuleEdit.KIND, FirewallPolicyRuleEdit::new);
+    }
+
+    /**
+     * Sets: app-service.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public FirewallPolicyEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
+        change("app-service", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyEdit clearAppService() {
+        clearField("app-service");
+        return this;
+    }
+
+    /**
+     * Sets: copy-from.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public FirewallPolicyEdit setCopyFrom(Named<FirewallPolicy> value) {
+        change("copy-from", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>copy-from</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public FirewallPolicyEdit clearCopyFrom() {
+        clearField("copy-from");
+        return this;
+    }
+
+    /**
      * Sets: tm-partition.
      *
      * @param value the value
      * @return this edit
      */
-    public FirewallPolicyEdit setTmPartition(String value) {
+    public FirewallPolicyEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

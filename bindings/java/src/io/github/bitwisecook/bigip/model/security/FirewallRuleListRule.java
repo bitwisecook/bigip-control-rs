@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,19 +47,32 @@ public final class FirewallRuleListRule extends TypedObject implements Named<Fir
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<ValueOrText<Action>> action() {
+        return readOpenWord("action", Action.values());
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -77,19 +93,30 @@ public final class FirewallRuleListRule extends TypedObject implements Named<Fir
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipProtocol() {
-        return readText("ip-protocol");
+    public Optional<ValueOrText<IpProtocol>> ipProtocol() {
+        return readOpenWord("ip-protocol", IpProtocol.values());
     }
 
     /**
      * irule.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> irule() {
-        return readText("irule");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Rule> irule() {
+        return iruleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #irule}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Rule>> iruleLink() {
+        return readLink("irule", io.github.bitwisecook.bigip.model.ltm.Rule.class);
     }
 
     /**
@@ -110,8 +137,8 @@ public final class FirewallRuleListRule extends TypedObject implements Named<Fir
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> log() {
-        return readText("log");
+    public Optional<Boolean> log() {
+        return readFlag("log");
     }
 
     /**
@@ -139,23 +166,46 @@ public final class FirewallRuleListRule extends TypedObject implements Named<Fir
     /**
      * schedule.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> schedule() {
-        return readText("schedule");
+    public Optional<FirewallSchedule> schedule() {
+        return scheduleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #schedule}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FirewallSchedule>> scheduleLink() {
+        return readLink("schedule", FirewallSchedule.class);
     }
 
     /**
      * service-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> servicePolicy() {
-        return readText("service-policy");
+    public Optional<io.github.bitwisecook.bigip.model.net.ServicePolicy> servicePolicy() {
+        return servicePolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #servicePolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.ServicePolicy>> servicePolicyLink() {
+        return readLink(
+                "service-policy", io.github.bitwisecook.bigip.model.net.ServicePolicy.class);
     }
 
     /**
@@ -165,18 +215,192 @@ public final class FirewallRuleListRule extends TypedObject implements Named<Fir
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> status() {
-        return readText("status");
+    public Optional<Status> status() {
+        return readWord("status", Status.values());
     }
 
     /**
      * virtual-server.
      *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Virtual> virtualServer() {
+        return virtualServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #virtualServer}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Virtual>> virtualServerLink() {
+        return readLink("virtual-server", io.github.bitwisecook.bigip.model.ltm.Virtual.class);
+    }
+
+    /**
+     * classification-policy.
+     *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> virtualServer() {
-        return readText("virtual-server");
+    public Optional<String> classificationPolicy() {
+        return readText("classification-policy");
+    }
+
+    /**
+     * ips-profile.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProtocolInspectionProfile> ipsProfile() {
+        return ipsProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ipsProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProtocolInspectionProfile>> ipsProfileLink() {
+        return readLink("ips-profile", ProtocolInspectionProfile.class);
+    }
+
+    /**
+     * rule-list.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FirewallRuleList> ruleList() {
+        return ruleListLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ruleList}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FirewallRuleList>> ruleListLink() {
+        return readLink("rule-list", FirewallRuleList.class);
+    }
+
+    /**
+     * uuid.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Uuid>> uuid() {
+        return readOpenWord("uuid", Uuid.values());
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>accept</code>. */
+        ACCEPT("accept"),
+        /** <code>accept-decisively</code>. */
+        ACCEPT_DECISIVELY("accept-decisively"),
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>reject</code>. */
+        REJECT("reject"),
+        ;
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ip-protocol</code>. */
+    public enum IpProtocol implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>igmp</code>. */
+        IGMP("igmp"),
+        /** <code>ospf</code>. */
+        OSPF("ospf"),
+        /** <code>pim</code>. */
+        PIM("pim"),
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>udp</code>. */
+        UDP("udp"),
+        ;
+
+        private final String text;
+
+        IpProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>status</code>. */
+    public enum Status implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>scheduled</code>. */
+        SCHEDULED("scheduled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Status(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>uuid</code>. */
+    public enum Uuid implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>auto-generate</code>. */
+        AUTO_GENERATE("auto-generate"),
+        ;
+
+        private final String text;
+
+        Uuid(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

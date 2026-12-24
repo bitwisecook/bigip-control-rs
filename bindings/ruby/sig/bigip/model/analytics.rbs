@@ -22,6 +22,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AfmSweeperReportLinks
+
         # device.
         def device: () -> String?
 
@@ -38,19 +41,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:avg_connections_age | :evicted_connections | :total_bytes_in | :total_bytes_out | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -59,10 +62,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:context_type | :eviction_reason | :client_ip | :policy_name | :context_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/afm-sweeper/report</tt>.
+      class AfmSweeperReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/afm-sweeper/scheduled-report.
@@ -72,20 +80,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AfmSweeperScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -106,7 +118,54 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # predefined-report-name.
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
+
+        # smtp-config.
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/afm-sweeper/scheduled-report</tt>.
+      class AfmSweeperScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
+      end
+
+      # analytics/apm-api-protection/scheduled-report.
+      #
+      # Kind <tt>analytics/apm-api-protection/scheduled-report</tt>. Access: read.
+      class ApmApiProtectionScheduledReport < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ApmApiProtectionScheduledReportLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # first-time.
+        def first_time: () -> String?
+
+        # frequency.
+        def frequency: () -> String?
+
+        # include-total. Default: <tt>disabled</tt>.
+        def include_total: () -> String?
 
         # predefined-report-name.
         def predefined_report_name: () -> String?
@@ -115,12 +174,10 @@ module BigIP
         def smtp_config: () -> String?
       end
 
-      # analytics/apm-api-protection/scheduled-report.
-      #
-      # Kind <tt>analytics/apm-api-protection/scheduled-report</tt>. Access: refer.
-      class ApmApiProtectionScheduledReport < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
+      # The state of each link of a <tt>analytics/apm-api-protection/scheduled-report</tt>.
+      class ApmApiProtectionScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/application-security-anomalies/report.
@@ -130,6 +187,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityAnomaliesReportLinks
+
         # device.
         def device: () -> String?
 
@@ -146,19 +206,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:rejected_requests | :total_attacks | :total_violations | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -167,10 +227,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:anomaly_type | :application | :policy | :virtual | String)?
+      end
+
+      # The state of each link of a <tt>analytics/application-security-anomalies/report</tt>.
+      class ApplicationSecurityAnomaliesReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/application-security-anomalies/scheduled-report.
@@ -180,20 +245,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityAnomaliesScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -214,13 +283,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/application-security-anomalies/scheduled-report</tt>.
+      class ApplicationSecurityAnomaliesScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/application-security-incidents/report.
@@ -230,6 +311,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityIncidentsReportLinks
+
         # device.
         def device: () -> String?
 
@@ -246,19 +330,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:rejected_requests | :total_attacks | :total_violations | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -267,10 +351,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:anomaly_type | :application | :policy | :virtual | String)?
+      end
+
+      # The state of each link of a <tt>analytics/application-security-incidents/report</tt>.
+      class ApplicationSecurityIncidentsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/application-security-network/report.
@@ -280,6 +369,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityNetworkReportLinks
+
         # device.
         def device: () -> String?
 
@@ -296,19 +388,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:events | :throughput | :tps | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -317,10 +409,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:application | :virtual | :request_type | :policy | String)?
+      end
+
+      # The state of each link of a <tt>analytics/application-security-network/report</tt>.
+      class ApplicationSecurityNetworkReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/application-security-network/scheduled-report.
@@ -330,20 +427,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityNetworkScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -364,13 +465,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/application-security-network/scheduled-report</tt>.
+      class ApplicationSecurityNetworkScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/application-security/report.
@@ -380,6 +493,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityReportLinks
+
         # device.
         def device: () -> String?
 
@@ -396,19 +512,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:requests | :occurrences | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -417,10 +533,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:application | :virtual | :request_type | :severity | :rating | :attack_type | :ip_address_intelligence | :ip | :violation | :country | :method | :protocol | :session_id | :url | :virus | :username | :policy | :response_code | String)?
+      end
+
+      # The state of each link of a <tt>analytics/application-security/report</tt>.
+      class ApplicationSecurityReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/application-security/scheduled-report.
@@ -430,20 +551,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationSecurityScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -464,13 +589,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/application-security/scheduled-report</tt>.
+      class ApplicationSecurityScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/asm-bypass/report.
@@ -480,6 +617,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmBypassReportLinks
+
         # device.
         def device: () -> String?
 
@@ -496,19 +636,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:backlog_messages | :http_requests | :transactions_bypass | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -517,10 +657,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:slot | :memory | String)?
+      end
+
+      # The state of each link of a <tt>analytics/asm-bypass/report</tt>.
+      class AsmBypassReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-bypass/scheduled-report.
@@ -530,20 +675,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmBypassScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -564,13 +713,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/asm-bypass/scheduled-report</tt>.
+      class AsmBypassScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/asm-cpu/report.
@@ -580,6 +741,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmCpuReportLinks
+
         # device.
         def device: () -> String?
 
@@ -596,19 +760,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:bd_cpu_utilization | :tmm_cpu_utilization | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -617,10 +781,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:virtual | :slot | String)?
+      end
+
+      # The state of each link of a <tt>analytics/asm-cpu/report</tt>.
+      class AsmCpuReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-cpu/scheduled-report.
@@ -630,20 +799,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmCpuScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -664,13 +837,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/asm-cpu/scheduled-report</tt>.
+      class AsmCpuScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/asm-enforced-entities/report.
@@ -680,6 +865,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmEnforcedEntitiesReportLinks
+
         # device.
         def device: () -> String?
 
@@ -696,19 +884,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:enforced_entities_count | :not_enforced_entities_count | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -717,10 +905,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-enforced-entities/report</tt>.
+      class AsmEnforcedEntitiesReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-learning-suggestions/report.
@@ -730,6 +923,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmLearningSuggestionsReportLinks
+
         # device.
         def device: () -> String?
 
@@ -746,19 +942,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:accepted_suggestions_count | :ignored_suggestions_count | :pending_high_score_suggestions_count | :pending_low_score_suggestions_count | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -767,10 +963,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-learning-suggestions/report</tt>.
+      class AsmLearningSuggestionsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-memory/report.
@@ -780,6 +981,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmMemoryReportLinks
+
         # device.
         def device: () -> String?
 
@@ -796,19 +1000,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:bd_memory_utilization | :tmm_memory_util | :bd_swap_size | :total_swap_size | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -817,10 +1021,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/asm-memory/report</tt>.
+      class AsmMemoryReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-memory/scheduled-report.
@@ -830,20 +1039,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmMemoryScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -864,13 +1077,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/asm-memory/scheduled-report</tt>.
+      class AsmMemoryScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/asm-policy-changes/report.
@@ -880,6 +1105,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AsmPolicyChangesReportLinks
+
         # device.
         def device: () -> String?
 
@@ -896,19 +1124,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:policy_changes_count | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -917,42 +1145,191 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:policy | :user | String)?
+      end
+
+      # The state of each link of a <tt>analytics/asm-policy-changes/report</tt>.
+      class AsmPolicyChangesReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-violation/report.
       #
-      # Kind <tt>analytics/asm-violation/report</tt>. Access: refer.
+      # Kind <tt>analytics/asm-violation/report</tt>. Access: read.
       class AsmViolationReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AsmViolationReportLinks
+
+        # device.
+        def device: () -> String?
+
+        # device-group.
+        def device_group: () -> String?
+
+        # device-list.
+        def device_list: () -> String?
+
+        # displayed-measure.
+        def displayed_measure: () -> String?
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # file.
+        def file: () -> String?
+
+        # format.
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
+
+        # limit. Default: <tt>0</tt>.
+        def limit: () -> Integer?
+
+        # measures.
+        def measures: () -> Array[:occurrences | :requests | String]?
+
+        # range.
+        def range: () -> String?
+
+        # smtp-config-override.
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # view-by.
+        def view_by: () -> (:application | :attack_type | :microservice | :policy | :protocol | :request_type | :severity | :violation | :violation_rating | :virtual | :virus | String)?
+      end
+
+      # The state of each link of a <tt>analytics/asm-violation/report</tt>.
+      class AsmViolationReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/asm-violation/scheduled-report.
       #
-      # Kind <tt>analytics/asm-violation/scheduled-report</tt>. Access: refer.
+      # Kind <tt>analytics/asm-violation/scheduled-report</tt>. Access: read.
       class AsmViolationScheduledReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> AsmViolationScheduledReportLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+
+        # first-time.
+        def first_time: () -> String?
+
+        # frequency.
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
+
+        # include-total. Default: <tt>disabled</tt>.
+        def include_total: () -> bool?
+        def include_total?: () -> bool
+
+        # predefined-report-name.
+        def predefined_report_name: () -> String?
+
+        # smtp-config.
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+      end
+
+      # The state of each link of a <tt>analytics/asm-violation/scheduled-report</tt>.
+      class AsmViolationScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/bot-defense-event/report.
       #
-      # Kind <tt>analytics/bot-defense-event/report</tt>. Access: refer.
+      # Kind <tt>analytics/bot-defense-event/report</tt>. Access: read.
       class BotDefenseEventReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> BotDefenseEventReportLinks
+
+        # device.
+        def device: () -> String?
+
+        # device-group.
+        def device_group: () -> String?
+
+        # device-list.
+        def device_list: () -> String?
+
+        # displayed-measure.
+        def displayed_measure: () -> String?
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # file.
+        def file: () -> String?
+
+        # format.
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
+
+        # limit. Default: <tt>0</tt>.
+        def limit: () -> Integer?
+
+        # measures.
+        def measures: () -> Array[:occurrences | String]?
+
+        # range.
+        def range: () -> String?
+
+        # smtp-config-override.
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # view-by.
+        def view_by: () -> (:bot_category | :bot_classification | :implied_mitigation_action | :micro_service_type | :mobile_app_emulation_mode | :mobile_app_jailbroken | :mobile_app_version | :mobile_is_human_behavior | :profile | :virtual | :micro_service_name | :mobile_app_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/bot-defense-event/report</tt>.
+      class BotDefenseEventReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/cpu-per-vip/report.
       #
-      # Kind <tt>analytics/cpu-per-vip/report</tt>. Access: refer.
+      # Kind <tt>analytics/cpu-per-vip/report</tt>. Access: read.
       class CpuPerVipReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # file.
+        def file: () -> String?
+
+        # format.
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
+
+        # limit.
+        def limit: () -> String?
+
+        # measures.
+        def measures: () -> Array[:avg_1min | :avg_5min | :avg_5sec | String]?
+
+        # range.
+        def range: () -> String?
+
+        # smtp-config-override.
+        def smtp_config_override: () -> String?
+
+        # view-by.
+        def view_by: () -> (:slot | :virtual | String)?
       end
 
       # analytics/cpu/report.
@@ -962,6 +1339,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> CpuReportLinks
+
         # device.
         def device: () -> String?
 
@@ -978,19 +1358,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:cpu_usage | :io | :stolen | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -999,10 +1379,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:slot | :cpu | String)?
+      end
+
+      # The state of each link of a <tt>analytics/cpu/report</tt>.
+      class CpuReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/cpu/scheduled-report.
@@ -1012,20 +1397,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> CpuScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -1046,29 +1435,93 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # predefined-report-name.
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
+
+        # smtp-config.
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/cpu/scheduled-report</tt>.
+      class CpuScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
+      end
+
+      # analytics/device-traffic/report.
+      #
+      # Kind <tt>analytics/device-traffic/report</tt>. Access: read.
+      class DeviceTrafficReport < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # file.
+        def file: () -> String?
+
+        # format.
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
+
+        # limit.
+        def limit: () -> String?
+
+        # measures.
+        def measures: () -> Array[:avg_client_concurrent_connections | :avg_server_concurrent_connections | :client_bits_in | :client_bits_out | :client_connections | :client_packets_in | :client_packets_out | :max_client_concurrent_connections | :max_server_concurrent_connections | :requests | :server_bits_in | :server_bits_out | :server_connections | :server_packets_in | :server_packets_out | String]?
+
+        # range.
+        def range: () -> String?
+
+        # smtp-config-override.
+        def smtp_config_override: () -> String?
+
+        # view-by.
+        def view_by: () -> (:cpu_num | :slot_id | String)?
+      end
+
+      # analytics/device-traffic/scheduled-report.
+      #
+      # Kind <tt>analytics/device-traffic/scheduled-report</tt>. Access: read.
+      class DeviceTrafficScheduledReport < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DeviceTrafficScheduledReportLinks
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+
+        # first-time.
+        def first_time: () -> String?
+
+        # frequency.
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
+
+        # include-total.
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # predefined-report-name.
         def predefined_report_name: () -> String?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
       end
 
-      # analytics/device-traffic/report.
-      #
-      # Kind <tt>analytics/device-traffic/report</tt>. Access: refer.
-      class DeviceTrafficReport < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
-      # analytics/device-traffic/scheduled-report.
-      #
-      # Kind <tt>analytics/device-traffic/scheduled-report</tt>. Access: refer.
-      class DeviceTrafficScheduledReport < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
+      # The state of each link of a <tt>analytics/device-traffic/scheduled-report</tt>.
+      class DeviceTrafficScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/disk-info/report.
@@ -1078,6 +1531,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DiskInfoReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1094,19 +1550,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:total_ios | :read_operations | :read_merged | :write_operations | :write_merged | :read_bytes | :write_bytes | :max_read_latency | :average_read_latency | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -1115,10 +1571,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/disk-info/report</tt>.
+      class DiskInfoReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/disk-info/scheduled-report.
@@ -1128,20 +1589,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DiskInfoScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -1162,13 +1627,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/disk-info/scheduled-report</tt>.
+      class DiskInfoScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/dns-cache-resolver/report.
@@ -1178,6 +1655,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsCacheResolverReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1194,19 +1674,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:hit_ratio | :rpz_rewrite | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -1215,10 +1695,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dns-cache-resolver/report</tt>.
+      class DnsCacheResolverReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns-dos/report.
@@ -1228,6 +1713,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsDosReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1244,7 +1732,7 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
@@ -1265,10 +1753,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dns-dos/report</tt>.
+      class DnsDosReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns-profile/report.
@@ -1278,6 +1771,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsProfileReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1294,19 +1790,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:average_a_reqs | :average_aaaa_reqs | :average_any_reqs | :average_cname_reqs | :average_dns64fails | :average_dns64reqs | :average_dns64trans | :average_drops | :average_fast_dns_allowed | :average_fast_dns_drops | :average_fast_dns_queries | :average_fast_dns_resp_ne | :average_fast_dns_resp_nx | :average_fast_dns_resp_rf | :average_fast_dns_resp_tc | :average_fast_dns_responses | :average_hdr_aa | :average_hdr_ad | :average_hdr_ra | :average_hdr_tc | :average_hints | :average_hit_ratio | :average_hw_inspected | :average_improperly_formatted | :average_invalid_authority | :average_malformed | :average_mx_reqs | :average_naptr_reqs | :average_ns_reqs | :average_other_reqs | :average_ptr_reqs | :average_queries | :average_r_noerror | :average_r_nxdomain | :average_r_refused | :average_r_servfail | :average_rejects | :average_responses | :average_soa_reqs | :average_srv_reqs | :average_success_queries | :average_todns | :average_txt_reqs | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -1315,10 +1811,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:name | :vs_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/dns-profile/report</tt>.
+      class DnsProfileReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns-protocol/report.
@@ -1328,6 +1829,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsProtocolReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1344,7 +1848,7 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
@@ -1365,26 +1869,83 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
       end
 
+      # The state of each link of a <tt>analytics/dns-protocol/report</tt>.
+      class DnsProtocolReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+      end
+
       # analytics/dns-protocol/scheduled-report.
       #
-      # Kind <tt>analytics/dns-protocol/scheduled-report</tt>. Access: refer.
+      # Kind <tt>analytics/dns-protocol/scheduled-report</tt>. Access: read.
       class DnsProtocolScheduledReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DnsProtocolScheduledReportLinks
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+
+        # first-time.
+        def first_time: () -> String?
+
+        # frequency.
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
+
+        # include-total.
+        def include_total: () -> bool?
+        def include_total?: () -> bool
+
+        # predefined-report-name.
+        def predefined_report_name: () -> String?
+
+        # smtp-config.
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+      end
+
+      # The state of each link of a <tt>analytics/dns-protocol/scheduled-report</tt>.
+      class DnsProtocolScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns-rpz/report.
       #
-      # Kind <tt>analytics/dns-rpz/report</tt>. Access: refer.
+      # Kind <tt>analytics/dns-rpz/report</tt>. Access: read.
       class DnsRpzReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # file.
+        def file: () -> String?
+
+        # format.
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
+
+        # limit.
+        def limit: () -> String?
+
+        # measures.
+        def measures: () -> Array[:queries | :rpz_queries | String]?
+
+        # range.
+        def range: () -> String?
+
+        # smtp-config-override.
+        def smtp_config_override: () -> String?
+
+        # view-by.
+        def view_by: () -> String?
       end
 
       # analytics/dns/report.
@@ -1394,6 +1955,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1410,19 +1974,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:attacks_count | :packets | :packets_per_second | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -1431,10 +1995,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:activity_type | :application | :attack_id | :client_ip | :country | :country_code | :dns_transaction_outcome | :dos_profile | :mitigation | :query_type | :suspected_ip | :trigger | :vector | :virtual | :domain_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/dns/report</tt>.
+      class DnsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dns/scheduled-report.
@@ -1444,20 +2013,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DnsScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -1478,13 +2051,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/dns/scheduled-report</tt>.
+      class DnsScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/dos-l3/report.
@@ -1494,6 +2079,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosL3ReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1510,19 +2098,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:allowed_requests | :allowed_requests_per_second | :attacks_count | :dropped_requests | :dropped_requests_per_second | :total_requests | :total_requests_per_second | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -1531,10 +2119,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:action | :activity_type | :application | :attack_id | :category | :client_ip | :country | :country_code | :dest_country | :dest_country_code | :dos_profile | :mitigation | :server_ip | :suspected_ip | :trigger | :vector | :virtual | :vlan | :vlan_group | String)?
+      end
+
+      # The state of each link of a <tt>analytics/dos-l3/report</tt>.
+      class DosL3ReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dos-l3/scheduled-report.
@@ -1544,20 +2137,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosL3ScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -1578,13 +2175,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/dos-l3/scheduled-report</tt>.
+      class DosL3ScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/dos-l7/report.
@@ -1594,6 +2203,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosL7ReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1610,19 +2222,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:average_concurrent_sessions | :average_new_sessions | :average_page_load_time | :average_request_throughput | :average_response_throughput | :average_server_latency | :average_tps | :client_side_sampled_transactions | :max_page_load_time | :max_request_throughput | :max_response_throughput | :max_server_latency | :max_tps | :transactions | :min_server_latency | :average_request_size | :average_response_size | :average_application_response_time | :min_application_response_time | :max_application_response_time | :average_client_ttfb | :min_client_ttfb | :max_client_ttfb | :average_clientside_network_latency | :min_clientside_network_latency | :max_clientside_network_latency | :average_serverside_network_latency | :min_serverside_network_latency | :max_serverside_network_latency | :average_request_duration | :min_request_duration | :max_request_duration | :average_response_duration | :min_response_duration | :max_response_duration | :attacks_count | :valid | :average_valid_tps | :mitigated | :average_mitigated_tps | :blocked | :average_blocked_tps | :incomplete | :average_incomplete_tps | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -1631,10 +2243,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:activity_type | :application | :attack_id | :behavioral_signature | :browser | :client_ip | :client_subnet | :country | :country_code | :device_id | :dos_profile | :http_method | :http_transaction_outcome | :mitigation | :os | :pool_member | :response_code | :suspected_ip | :trigger | :url | :user_agent | :vector | :virtual | String)?
+      end
+
+      # The state of each link of a <tt>analytics/dos-l7/report</tt>.
+      class DosL7ReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dos-vis-attacks/report.
@@ -1644,6 +2261,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosVisAttacksReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1660,19 +2280,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:event_start | :event_end | :total_blocked | :concurrent_ips | :severity | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -1681,10 +2301,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:attack_id | :event_idx | :protocol | :virtual | :dos_profile | :trigger | :vector | :mitigation | String)?
+      end
+
+      # The state of each link of a <tt>analytics/dos-vis-attacks/report</tt>.
+      class DosVisAttacksReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dos-vis-common/report.
@@ -1694,6 +2319,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosVisCommonReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1710,19 +2338,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:attacks_count | :average_tps | :dns_hits_count | :http_transactions | :network_allowed_requests | :network_allowed_requests_per_second | :network_dropped_requests | :network_dropped_requests_per_second | :network_total_requests | :network_total_requests_per_second | :packets_per_second | :sip_hits_count | :sip_requests_per_sec | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -1731,10 +2359,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:activity_type | :application | :attack_id | :client_ip | :country | :country_code | :dos_profile | :mitigation | :protocol | :suspected_ip | :trigger | :vector | :virtual | String)?
+      end
+
+      # The state of each link of a <tt>analytics/dos-vis-common/report</tt>.
+      class DosVisCommonReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/dos-vis-vips/report.
@@ -1744,6 +2377,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DosVisVipsReportLinks
+
         # device.
         def device: () -> String?
 
@@ -1760,22 +2396,59 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:avg_abandoned_conns | :avg_client_in_pps | :avg_client_in_throughput | :avg_client_out_pps | :avg_client_out_throughput | :avg_client_side_concurrent_conns | :avg_expired_conns | :avg_failed_conns | :avg_new_client_conns | :avg_new_server_conns | :avg_server_in_pps | :avg_server_in_throughput | :avg_server_latency | :avg_server_latency_health | :avg_server_out_pps | :avg_server_out_throughput | :avg_server_side_concurrent_conns | :avg_throughput_health | :concurrent_attacking_ips | :concurrent_blocked_ips | :concurrent_conns_health | :concurrent_ips | :max_concurrent_attacks | :max_concurrent_attacks_overtime | :max_concurrent_client_conns | :max_concurrent_server_conns | :special_concurrent_ips_for_all_vips | :total_abandoned_conns | :total_client_in_bytes | :total_client_out_bytes | :total_expired_conns | :total_failed_conns | :total_health | :total_new_client_conns | :total_new_server_conns | :total_server_in_bytes | :total_server_out_bytes | String]?
 
         # order-by.
         def order_by: () -> String?
+
+        # range.
+        def range: () -> String?
+
+        # smtp-config-override.
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # view-by.
+        def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/dos-vis-vips/report</tt>.
+      class DosVisVipsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+      end
+
+      # analytics/fw-nat/report.
+      #
+      # Kind <tt>analytics/fw-nat/report</tt>. Access: read.
+      class FwNatReport < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # file.
+        def file: () -> String?
+
+        # format.
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
+
+        # limit.
+        def limit: () -> String?
+
+        # measures.
+        def measures: () -> Array[:avg_source_translation_requests | :avg_source_translation_request_failures | :avg_destination_translation_requests | :avg_destination_translation_request_failures | :avg_active_translations | :avg_backup_pool_translations | :avg_log_attempts | :avg_log_failures | :avg_active_port_blocks | :avg_port_block_allocations | :avg_port_block_deallocations | :avg_zombie_port_blocks_created | :avg_zombie_port_blocks_deleted | :avg_active_clients_reached_limit | :avg_clients_reached_limit | :avg_pcp_request | :avg_pcp_response | :avg_pcp_error | String]?
 
         # range.
         def range: () -> String?
@@ -1787,20 +2460,40 @@ module BigIP
         def view_by: () -> String?
       end
 
-      # analytics/fw-nat/report.
-      #
-      # Kind <tt>analytics/fw-nat/report</tt>. Access: refer.
-      class FwNatReport < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
       # analytics/fw-nat/scheduled-report.
       #
-      # Kind <tt>analytics/fw-nat/scheduled-report</tt>. Access: refer.
+      # Kind <tt>analytics/fw-nat/scheduled-report</tt>. Access: read.
       class FwNatScheduledReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> FwNatScheduledReportLinks
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+
+        # first-time.
+        def first_time: () -> String?
+
+        # frequency.
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
+
+        # include-total.
+        def include_total: () -> bool?
+        def include_total?: () -> bool
+
+        # predefined-report-name.
+        def predefined_report_name: () -> String?
+
+        # smtp-config.
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+      end
+
+      # The state of each link of a <tt>analytics/fw-nat/scheduled-report</tt>.
+      class FwNatScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/global-settings.
@@ -1809,6 +2502,9 @@ module BigIP
       class GlobalSettings < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> GlobalSettingsLinks
 
         # avrd-debug-mode. Default: <tt>disabled</tt>.
         def avrd_debug_mode: () -> String?
@@ -1832,7 +2528,7 @@ module BigIP
         def tm_name: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # use-ecm. Default: <tt>disabled</tt>.
         def use_ecm: () -> String?
@@ -1843,20 +2539,31 @@ module BigIP
         # use-offbox. Default: <tt>disabled</tt>.
         def use_offbox: () -> String?
 
-        # enable-bigiq-configuration.
+        # enable-bigiq-configuration. Default: <tt>disabled</tt>.
         def enable_bigiq_configuration: () -> String?
 
-        # offbox-protocol.
+        # offbox-protocol. Default: <tt>none</tt>.
         def offbox_protocol: () -> String?
 
-        # offbox-tcp-port.
+        # offbox-tcp-addresses.
+        def offbox_tcp_addresses: () -> Array[String]?
+
+        # offbox-tcp-port. Default: <tt>0</tt>.
         def offbox_tcp_port: () -> Integer?
 
-        # tenant-id.
+        # source-id.
+        def source_id: () -> String?
+
+        # tenant-id. Default: <tt>default</tt>.
         def tenant_id: () -> String?
 
-        # trigger-configuration-update.
+        # trigger-configuration-update. Default: <tt>disabled</tt>.
         def trigger_configuration_update: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/global-settings</tt>.
+      class GlobalSettingsLinks < ::BigIP::Model::ObjectLinks
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # analytics/gtm-wideip/report.
@@ -1865,6 +2572,9 @@ module BigIP
       class GtmWideipReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> GtmWideipReportLinks
 
         # device.
         def device: () -> String?
@@ -1882,19 +2592,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:alternate | :cname_resolutions | :dropped | :fallback | :preferred | :requests | :resolutions | :return_from_dns | :return_to_dns | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -1903,10 +2613,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/gtm-wideip/report</tt>.
+      class GtmWideipReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/gui-widget.
@@ -1916,8 +2631,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> GuiWidgetLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cent-report-destination-id.
         def cent_report_destination_id: () -> String?
@@ -1959,12 +2677,20 @@ module BigIP
         def widget_type: () -> Integer?
       end
 
+      # The state of each link of a <tt>analytics/gui-widget</tt>.
+      class GuiWidgetLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # analytics/http/report.
       #
       # Kind <tt>analytics/http/report</tt>. Access: read.
       class HttpReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> HttpReportLinks
 
         # device.
         def device: () -> String?
@@ -1982,19 +2708,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:average_concurrent_sessions | :average_new_sessions | :average_page_load_time | :average_request_throughput | :average_response_throughput | :average_server_latency | :average_tps | :client_side_sampled_transactions | :max_page_load_time | :max_request_throughput | :max_response_throughput | :max_server_latency | :max_tps | :transactions | :min_server_latency | :average_request_size | :average_response_size | :average_application_response_time | :min_application_response_time | :max_application_response_time | :average_client_ttfb | :min_client_ttfb | :max_client_ttfb | :average_clientside_network_latency | :min_clientside_network_latency | :max_clientside_network_latency | :average_serverside_network_latency | :min_serverside_network_latency | :max_serverside_network_latency | :average_request_duration | :min_request_duration | :max_request_duration | :average_response_duration | :min_response_duration | :max_response_duration | :attacks_count | :valid | :average_valid_tps | :mitigated | :average_mitigated_tps | :blocked | :average_blocked_tps | :incomplete | :average_incomplete_tps | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -2003,10 +2729,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:activity_type | :application | :attack_id | :behavioral_signature | :browser | :client_ip | :client_subnet | :country | :country_code | :device_id | :dos_profile | :http_method | :http_transaction_outcome | :mitigation | :os | :pool_member | :response_code | :suspected_ip | :trigger | :url | :user_agent | :vector | :virtual | String)?
+      end
+
+      # The state of each link of a <tt>analytics/http/report</tt>.
+      class HttpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/http/scheduled-report.
@@ -2016,20 +2747,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> HttpScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -2050,13 +2785,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/http/scheduled-report</tt>.
+      class HttpScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/ip-intelligence/report.
@@ -2066,6 +2813,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpIntelligenceReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2082,19 +2832,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:count_class | :request_count | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -2103,10 +2853,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:actions | :context_type | :hit_type | :policy | :protocol | :source_ip | :vlan | :class_name | :context_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/ip-intelligence/report</tt>.
+      class IpIntelligenceReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/ip-intelligence/scheduled-report.
@@ -2116,20 +2871,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpIntelligenceScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -2150,13 +2909,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/ip-intelligence/scheduled-report</tt>.
+      class IpIntelligenceScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/ip-layer/report.
@@ -2166,6 +2937,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpLayerReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2182,19 +2956,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:transmitted_pkts | :received_pkts | :dropped_pkts | :err_invalid_len | :err_memory | :err_retransmitted | :err_protocol | :err_options | :err_checksum | :received_frags | :received_dropped_frags | :transmitted_frags | :transmitted_dropped_frags | :reassembled_frags | :reassembled_dropped_frags | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -2203,10 +2977,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/ip-layer/report</tt>.
+      class IpLayerReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/ip-layer/scheduled-report.
@@ -2216,20 +2995,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> IpLayerScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -2250,13 +3033,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/ip-layer/scheduled-report</tt>.
+      class IpLayerScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/lsn-pool/report.
@@ -2266,6 +3061,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LsnPoolReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2282,19 +3080,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:active_translations | :translation_request | :translation_failure | :translation_from_backup | :active_pb | :pb_allocations | :pb_freed | :zombie_block_created | :zombie_block_deleted | :active_pb_clients_reached_limit | :pb_client_reached_limit | :pcp_requests | :pcp_responses | :pcp_errors | :log_attempts | :log_failures | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -2303,10 +3101,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/lsn-pool/report</tt>.
+      class LsnPoolReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/lsn-pool/scheduled-report.
@@ -2316,20 +3119,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> LsnPoolScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -2350,21 +3157,57 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/lsn-pool/scheduled-report</tt>.
+      class LsnPoolScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/memory-per-process/report.
       #
-      # Kind <tt>analytics/memory-per-process/report</tt>. Access: refer.
+      # Kind <tt>analytics/memory-per-process/report</tt>. Access: read.
       class MemoryPerProcessReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # file.
+        def file: () -> String?
+
+        # format.
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
+
+        # limit.
+        def limit: () -> String?
+
+        # measures.
+        def measures: () -> Array[:rss | :vsz | String]?
+
+        # range.
+        def range: () -> String?
+
+        # smtp-config-override.
+        def smtp_config_override: () -> String?
+
+        # view-by.
+        def view_by: () -> (:pid | :slot | :proc_name | String)?
       end
 
       # analytics/memory/report.
@@ -2374,6 +3217,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MemoryReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2390,19 +3236,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[String]?
 
         # order-by.
         def order_by: () -> String?
@@ -2411,10 +3257,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/memory/report</tt>.
+      class MemoryReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/memory/scheduled-report.
@@ -2424,20 +3275,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> MemoryScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -2458,13 +3313,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/memory/scheduled-report</tt>.
+      class MemoryScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/network/report.
@@ -2473,6 +3340,9 @@ module BigIP
       class NetworkReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> NetworkReportLinks
 
         # device.
         def device: () -> String?
@@ -2490,19 +3360,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:acl_matches | :errors | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -2511,10 +3381,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:l3l4_errors_error_reason | :l3l4_errors_network_protocol | :l3l4_errors_action | :l3l4_errors_source_ip | :l3l4_errors_destination_ip | :l3l4_errors_vlan | :acl_enforced_application | :acl_enforced_destination_ip | :acl_enforced_destination_port | :acl_enforced_policy | :acl_enforced_rule | :acl_enforced_rule_action | :acl_enforced_rule_context | :acl_enforced_rule_context_type | :acl_enforced_self_ip | :acl_enforced_server_ip | :acl_enforced_source_ip | :acl_enforced_source_port | :acl_enforced_translation_pool | :acl_enforced_translation_type | :acl_enforced_vlan | :acl_mgmt_application | :acl_mgmt_destination_ip | :acl_mgmt_destination_port | :acl_mgmt_rule | :acl_mgmt_rule_action | :acl_mgmt_rule_context | :acl_mgmt_source_ip | :acl_mgmt_source_port | :acl_staged_application | :acl_staged_destination_ip | :acl_staged_destination_port | :acl_staged_policy | :acl_staged_rule | :acl_staged_rule_action | :acl_staged_rule_context | :acl_staged_rule_context_type | :acl_staged_self_ip | :acl_staged_server_ip | :acl_staged_source_ip | :acl_staged_source_port | :acl_staged_translation_pool | :acl_staged_translation_type | :acl_staged_vlan | String)?
+      end
+
+      # The state of each link of a <tt>analytics/network/report</tt>.
+      class NetworkReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/network/scheduled-report.
@@ -2524,20 +3399,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> NetworkScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -2558,13 +3437,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/network/scheduled-report</tt>.
+      class NetworkScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/network/stale-rules.
@@ -2597,6 +3488,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PemReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2613,19 +3507,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:hitcount | :total_bytes_in | :total_bytes_out | :total_flows_opened | :total_flows_closed | :total_subscribers_login | :total_subscribers_logout | :avg_distinct_apps | :avg_distinct_categories | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -2634,10 +3528,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:application | :category | :url_category | :policy | :service | :action | :tower | :subscribers | :ip_list | :device_os | :called_station | :calling_station | :subscriber_type | :subscriber_name | :device_name | :user_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/pem/report</tt>.
+      class PemReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/pem/scheduled-report.
@@ -2647,20 +3546,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PemScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -2681,13 +3584,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/pem/scheduled-report</tt>.
+      class PemScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/pool-traffic/report.
@@ -2696,6 +3611,9 @@ module BigIP
       class PoolTrafficReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolTrafficReportLinks
 
         # device.
         def device: () -> String?
@@ -2713,19 +3631,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:max_server_concurrent_connections | :server_bits_in | :server_bits_out | :server_concurrent_connections | :server_connections | :server_packets_in | :server_packets_out | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -2734,10 +3652,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:pool_address | :pool_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/pool-traffic/report</tt>.
+      class PoolTrafficReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/pool-traffic/scheduled-report.
@@ -2747,20 +3670,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PoolTrafficScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -2781,13 +3708,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/pool-traffic/scheduled-report</tt>.
+      class PoolTrafficScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/predefined-report.
@@ -2797,11 +3736,14 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PredefinedReportLinks
+
         # absolute-time-range.
         def absolute_time_range: () -> String?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -2837,7 +3779,7 @@ module BigIP
         def order_by: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # relative-time-range. Default: <tt>0</tt>.
         def relative_time_range: () -> Integer?
@@ -2849,12 +3791,21 @@ module BigIP
         def view_by: () -> String?
       end
 
+      # The state of each link of a <tt>analytics/predefined-report</tt>.
+      class PredefinedReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # analytics/proc-cpu/report.
       #
       # Kind <tt>analytics/proc-cpu/report</tt>. Access: read.
       class ProcCpuReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProcCpuReportLinks
 
         # device.
         def device: () -> String?
@@ -2872,19 +3823,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:cpu_usage | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -2893,10 +3844,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:blade_num | :process_id | :process_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/proc-cpu/report</tt>.
+      class ProcCpuReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/proc-cpu/scheduled-report.
@@ -2906,20 +3862,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProcCpuScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -2940,21 +3900,57 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/proc-cpu/scheduled-report</tt>.
+      class ProcCpuScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/protocol-inspection/report.
       #
-      # Kind <tt>analytics/protocol-inspection/report</tt>. Access: refer.
+      # Kind <tt>analytics/protocol-inspection/report</tt>. Access: read.
       class ProtocolInspectionReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # file.
+        def file: () -> String?
+
+        # format.
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
+
+        # limit.
+        def limit: () -> String?
+
+        # measures.
+        def measures: () -> Array[:dest_ip_count | :last_updated | :occurrences | :source_ip_count | :virtual_count | String]?
+
+        # range.
+        def range: () -> String?
+
+        # smtp-config-override.
+        def smtp_config_override: () -> String?
+
+        # view-by.
+        def view_by: () -> (:accuracy | :action | :attack_type | :dest_ip | :dest_port | :inspection_id | :perfimpact | :profile | :protocol | :reference | :risk | :service | :source_country | :src_ip | :subscriber | :support_id | :virtual | :vlan | :inspection_name | String)?
       end
 
       # analytics/protocol-security-http/report.
@@ -2964,6 +3960,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProtocolSecurityHttpReportLinks
+
         # device.
         def device: () -> String?
 
@@ -2980,19 +3979,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:occurrences | :requests | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3001,10 +4000,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:action | :application | :client_ip | :url | :violation | :virtual | String)?
+      end
+
+      # The state of each link of a <tt>analytics/protocol-security-http/report</tt>.
+      class ProtocolSecurityHttpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/protocol-security-http/scheduled-report.
@@ -3014,20 +4018,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProtocolSecurityHttpScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -3048,13 +4056,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/protocol-security-http/scheduled-report</tt>.
+      class ProtocolSecurityHttpScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/protocol-security/report.
@@ -3064,6 +4084,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProtocolSecurityReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3080,19 +4103,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:requests | :occurrences | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3101,10 +4124,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:application | :virtual_server | :ip | :violation | :request_type | :protocol_type | String)?
+      end
+
+      # The state of each link of a <tt>analytics/protocol-security/report</tt>.
+      class ProtocolSecurityReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/protocol-security/scheduled-report.
@@ -3114,20 +4142,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProtocolSecurityScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -3148,13 +4180,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/protocol-security/scheduled-report</tt>.
+      class ProtocolSecurityScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/report.
@@ -3164,6 +4208,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3180,19 +4227,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:average_concurrent_sessions | :average_new_sessions | :average_page_load_time | :average_request_throughput | :average_response_throughput | :average_server_latency | :average_tps | :client_side_sampled_transactions | :max_page_load_time | :max_request_throughput | :max_response_throughput | :max_server_latency | :max_tps | :transactions | :min_server_latency | :average_request_size | :average_response_size | :average_application_response_time | :min_application_response_time | :max_application_response_time | :average_client_ttfb | :min_client_ttfb | :max_client_ttfb | :average_clientside_network_latency | :min_clientside_network_latency | :max_clientside_network_latency | :average_serverside_network_latency | :min_serverside_network_latency | :max_serverside_network_latency | :average_request_duration | :min_request_duration | :max_request_duration | :average_response_duration | :min_response_duration | :max_response_duration | :attacks_count | :valid | :average_valid_tps | :mitigated | :average_mitigated_tps | :blocked | :average_blocked_tps | :incomplete | :average_incomplete_tps | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3201,10 +4248,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:activity_type | :application | :attack_id | :behavioral_signature | :browser | :client_ip | :client_subnet | :country | :country_code | :device_id | :dos_profile | :http_method | :http_transaction_outcome | :mitigation | :os | :pool_member | :response_code | :suspected_ip | :trigger | :url | :user_agent | :vector | :virtual | String)?
+      end
+
+      # The state of each link of a <tt>analytics/report</tt>.
+      class ReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/sip-dos/report.
@@ -3214,6 +4266,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SipDosReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3230,19 +4285,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:attacks_count | :requests_count | :requests_per_sec | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3251,10 +4306,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:activity_type | :application | :attack_id | :callee | :caller | :client_ip | :country | :country_code | :dos_profile | :mitigation | :sip_method | :sip_transaction_outcome | :suspected_ip | :trigger | :vector | :virtual | :vlan | String)?
+      end
+
+      # The state of each link of a <tt>analytics/sip-dos/report</tt>.
+      class SipDosReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/sip-dos/scheduled-report.
@@ -3264,20 +4324,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SipDosScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -3298,13 +4362,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/sip-dos/scheduled-report</tt>.
+      class SipDosScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/sip/report.
@@ -3314,6 +4390,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SipReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3330,19 +4409,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:attacks_count | :requests_count | :requests_per_sec | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3351,10 +4430,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:activity_type | :application | :attack_id | :callee | :caller | :client_ip | :country | :country_code | :dos_profile | :mitigation | :sip_method | :sip_transaction_outcome | :suspected_ip | :trigger | :vector | :virtual | :vlan | String)?
+      end
+
+      # The state of each link of a <tt>analytics/sip/report</tt>.
+      class SipReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/sip/scheduled-report.
@@ -3364,20 +4448,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SipScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -3398,29 +4486,93 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # predefined-report-name.
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
+
+        # smtp-config.
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/sip/scheduled-report</tt>.
+      class SipScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
+      end
+
+      # analytics/ssl-orchestrator-service-virtual/report.
+      #
+      # Kind <tt>analytics/ssl-orchestrator-service-virtual/report</tt>. Access: read.
+      class SslOrchestratorServiceVirtualReport < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # email-addresses.
+        def email_addresses: () -> Array[String]?
+
+        # file.
+        def file: () -> String?
+
+        # format.
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
+
+        # limit.
+        def limit: () -> String?
+
+        # measures.
+        def measures: () -> Array[:avg_server_side_concurrent_conns | :max_server_side_concurrent_conns | :server_side_bits_in | :server_side_bits_out | :server_side_conns | String]?
+
+        # range.
+        def range: () -> String?
+
+        # smtp-config-override.
+        def smtp_config_override: () -> String?
+
+        # view-by.
+        def view_by: () -> String?
+      end
+
+      # analytics/ssl-orchestrator-service-virtual/scheduled-report.
+      #
+      # Kind <tt>analytics/ssl-orchestrator-service-virtual/scheduled-report</tt>. Access: read.
+      class SslOrchestratorServiceVirtualScheduledReport < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SslOrchestratorServiceVirtualScheduledReportLinks
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+
+        # first-time.
+        def first_time: () -> String?
+
+        # frequency.
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
+
+        # include-total.
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # predefined-report-name.
         def predefined_report_name: () -> String?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
       end
 
-      # analytics/ssl-orchestrator-service-virtual/report.
-      #
-      # Kind <tt>analytics/ssl-orchestrator-service-virtual/report</tt>. Access: refer.
-      class SslOrchestratorServiceVirtualReport < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
-      end
-
-      # analytics/ssl-orchestrator-service-virtual/scheduled-report.
-      #
-      # Kind <tt>analytics/ssl-orchestrator-service-virtual/scheduled-report</tt>. Access: refer.
-      class SslOrchestratorServiceVirtualScheduledReport < ::BigIP::Model::KindObject
-        KIND: String
-        ACCESS: String
+      # The state of each link of a <tt>analytics/ssl-orchestrator-service-virtual/scheduled-report</tt>.
+      class SslOrchestratorServiceVirtualScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/ssl-orchestrator/report.
@@ -3430,6 +4582,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SslOrchestratorReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3446,19 +4601,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:client_bytes_in | :client_bytes_in_per_sec | :client_bytes_out | :client_bytes_per_sec | :duration | :hits_count | :hits_count_per_sec | :server_bytes_in | :server_bytes_in_per_sec | :server_bytes_out | :server_bytes_out_per_sec | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3467,10 +4622,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:application | :application_family | :client_cipher_version | :decryption_status | :dest_country | :ip_reputation | :policy_action | :server_cipher_version | :service_path | :site_ip | :traffic_type | :url_category | :virtual | :client_cipher_name | :server_cipher_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/ssl-orchestrator/report</tt>.
+      class SslOrchestratorReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/ssl-orchestrator/scheduled-report.
@@ -3480,20 +4640,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SslOrchestratorScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -3514,13 +4678,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/ssl-orchestrator/scheduled-report</tt>.
+      class SslOrchestratorScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/swg-blocked/report.
@@ -3530,6 +4706,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SwgBlockedReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3546,19 +4725,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:blocked_count | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3567,10 +4746,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:ssl_bypass | :client_ip | :url | :category | :url_filter | :filter_policy | :security_category | :username | :host_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/swg-blocked/report</tt>.
+      class SwgBlockedReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/swg-blocked/scheduled-report.
@@ -3580,20 +4764,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SwgBlockedScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -3614,13 +4802,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/swg-blocked/scheduled-report</tt>.
+      class SwgBlockedScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/swg/report.
@@ -3630,6 +4830,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SwgReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3646,19 +4849,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:request_count | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3667,10 +4870,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:action | :ssl_bypass | :client_ip | :url | :category | :url_filter | :filter_policy | :username | :host_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/swg/report</tt>.
+      class SwgReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/swg/scheduled-report.
@@ -3680,20 +4888,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SwgScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -3714,13 +4926,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/swg/scheduled-report</tt>.
+      class SwgScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/system-monitor/report.
@@ -3730,6 +4954,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> SystemMonitorReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3746,19 +4973,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:avg_concurrent_connections | :avg_cpu | :avg_memory | :avg_throughput | :concurrent_connections_health | :cpu_health | :max_concurrent_connections | :max_cpu | :max_memory | :max_throughput | :memory_health | :throughput_health | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3767,10 +4994,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/system-monitor/report</tt>.
+      class SystemMonitorReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/tcp-analytics/report.
@@ -3780,6 +5012,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TcpAnalyticsReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3796,19 +5031,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:avg_connection_goodput_received | :avg_connection_goodput_sent | :connections_closed | :connections_length_mean | :connections_opened | :delaystate_3whs | :delaystate_app | :delaystate_closing | :delaystate_cwnd | :delaystate_nagle | :delaystate_ratepace | :delaystate_retx | :delaystate_rwnd | :delaystate_sndbuf | :delaystate_waitforack | :goodput_received | :goodput_sent | :max_connection_goodput_received | :max_connection_goodput_sent | :min_connection_goodput_received | :min_connection_goodput_sent | :packet_loss_rate | :packets_lost | :packets_received | :packets_sent | :rtt_avg | :rtt_max | :rtt_min | :rttvar_mean | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3817,10 +5052,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:application | :city_postcode | :continent_code | :country_region | :nexthop | :remote_address | :request_side | :subnet | :user_key | :virtual | String)?
+      end
+
+      # The state of each link of a <tt>analytics/tcp-analytics/report</tt>.
+      class TcpAnalyticsReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/tcp-analytics/scheduled-report.
@@ -3830,20 +5070,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TcpAnalyticsScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -3864,13 +5108,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/tcp-analytics/scheduled-report</tt>.
+      class TcpAnalyticsScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/tcp/report.
@@ -3880,6 +5136,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TcpReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3896,19 +5155,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:avg_active_conns | :max_active_conns | :total_accepts | :total_accept_fails | :total_new_conns | :total_failed_conns | :total_expired_conns | :total_abandoned_connections | :total_rst_packets | :total_malformed_segments | :total_oo_segs | :total_rx_cookie | :total_rxbadcookies | :total_hw_cookies | :total_syncacheover | :total_txrexmits | :total_sndpack | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -3917,10 +5176,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:virtual | :tcp | String)?
+      end
+
+      # The state of each link of a <tt>analytics/tcp/report</tt>.
+      class TcpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/tcp/scheduled-report.
@@ -3930,20 +5194,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TcpScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -3964,13 +5232,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/tcp/scheduled-report</tt>.
+      class TcpScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/tmm-dns-zone/report.
@@ -3980,6 +5260,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TmmDnsZoneReportLinks
+
         # device.
         def device: () -> String?
 
@@ -3996,19 +5279,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:a_queries | :aaaa_queries | :any_queries | :axfr_queries | :cname_queries | :ixfr_queries | :mx_queries | :ns_queries | :other_queries | :queries | :responses | :soa_queries | :srv_queries | :tsig_bad_key | :tsig_bad_sig | :tsig_bad_time | :tsig_missing | :tsig_not_required | :tsig_verified | :txt_queries | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -4017,10 +5300,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/tmm-dns-zone/report</tt>.
+      class TmmDnsZoneReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/traffic-classification/report.
@@ -4030,6 +5318,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TrafficClassificationReportLinks
+
         # device.
         def device: () -> String?
 
@@ -4046,19 +5337,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:average_throughput | :average_throughput_in | :average_throughput_out | :flows | :total_bytes | :total_bytes_in | :total_bytes_out | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -4067,10 +5358,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:application | :application_category | :destination_country | :destination_ip | :destination_port | :profiles | :risk | :source_country | :source_ip | :url_category | :virtual | :action_name | :user_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/traffic-classification/report</tt>.
+      class TrafficClassificationReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/traffic-classification/scheduled-report.
@@ -4080,20 +5376,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> TrafficClassificationScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -4114,13 +5414,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/traffic-classification/scheduled-report</tt>.
+      class TrafficClassificationScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/udp/report.
@@ -4130,6 +5442,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> UdpReportLinks
+
         # device.
         def device: () -> String?
 
@@ -4146,19 +5461,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:avg_active_conns | :max_active_conns | :total_accepts | :total_accept_fails | :total_new_conns | :total_failed_conns | :total_expired_conns | :total_received_datagrams | :total_malformed_datagrams | :total_icmp_unreachable | :total_bad_sum_datagrams | :total_no_sum_datagrams | :total_transmitted_datagrams | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -4167,10 +5482,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:virtual | :udp | String)?
+      end
+
+      # The state of each link of a <tt>analytics/udp/report</tt>.
+      class UdpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/udp/scheduled-report.
@@ -4180,20 +5500,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> UdpScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -4214,21 +5538,47 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/udp/scheduled-report</tt>.
+      class UdpScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/uri-type.
       #
-      # Kind <tt>analytics/uri-type</tt>. Access: refer.
+      # Kind <tt>analytics/uri-type</tt>. Access: read.
       class UriType < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> UriTypeLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # file-extensions.
+        def file_extensions: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>analytics/uri-type</tt>.
+      class UriTypeLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # analytics/vcmp/report.
@@ -4238,6 +5588,9 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> VcmpReportLinks
+
         # device.
         def device: () -> String?
 
@@ -4254,19 +5607,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:network_bytes_in | :network_bytes_out | :network_average_in_throughput | :network_average_out_throughput | :average_guest_cpu_usage | :diskio_bytes_read | :diskio_bytes_written | :diskio_requests_read | :diskio_requests_written | :average_process_cpu_usage | :traffic_client_new_connections | :traffic_client_avg_connections | :traffic_client_packets_in | :traffic_client_packets_out | :traffic_client_bytes_in | :traffic_client_bytes_out | :traffic_server_new_connections | :traffic_server_avg_connections | :traffic_server_packets_in | :traffic_server_packets_out | :traffic_server_bytes_in | :traffic_server_bytes_out | :total_assisted_connections | :current_assisted_connections | :hardware_syncookies_generated | :hardware_syncookies_detected | :hw_accel_client_packets_in | :hw_accel_client_packets_out | :hw_accel_client_bytes_in | :hw_accel_client_bytes_out | :hw_accel_client_max_connections | :hw_accel_client_new_connections | :hw_accel_client_current_connections | :hw_accel_server_packets_in | :hw_accel_server_packets_out | :hw_accel_server_bytes_in | :hw_accel_server_bytes_out | :hw_accel_server_max_connections | :hw_accel_server_new_connections | :hw_accel_server_current_connections | :tmm_total_ram | :tmm_used_ram | :tmm_free_ram | :other_total_ram | :other_used_ram | :other_free_ram | :system_total_ram | :system_used_ram | :system_free_ram | :swap_total_ram | :swap_used_ram | :swap_free_ram | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -4275,10 +5628,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
-        def view_by: () -> String?
+        def view_by: () -> (:guest | :slot | :interface | :process_name | String)?
+      end
+
+      # The state of each link of a <tt>analytics/vcmp/report</tt>.
+      class VcmpReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/vcmp/scheduled-report.
@@ -4288,20 +5646,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> VcmpScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -4322,13 +5684,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/vcmp/scheduled-report</tt>.
+      class VcmpScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 
       # analytics/virtual/report.
@@ -4337,6 +5711,9 @@ module BigIP
       class VirtualReport < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualReportLinks
 
         # device.
         def device: () -> String?
@@ -4354,19 +5731,19 @@ module BigIP
         def drilldown: () -> String?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # file.
         def file: () -> String?
 
         # format. Default: <tt>csv-aggregated</tt>.
-        def format: () -> String?
+        def format: () -> (:csv_aggregated | :csv_time_series | :pdf | String)?
 
         # limit.
         def limit: () -> Integer?
 
         # measures.
-        def measures: () -> String?
+        def measures: () -> Array[:total_client_packets_in | :total_client_packets_out | :total_server_packets_in | :total_server_packets_out | :total_client_bits_in | :total_client_bits_out | :total_server_bits_in | :total_server_bits_out | :total_client_conns | :avg_client_concurrent_conns | :max_client_concurrent_conns | :total_server_conns | :avg_server_concurrent_conns | :max_server_concurrent_conns | :total_syncookies | :total_syncookies_accepts | :total_syncookies_rejects | :total_hw_syncookies | :total_hw_syncookies_accepts | String]?
 
         # order-by.
         def order_by: () -> String?
@@ -4375,10 +5752,15 @@ module BigIP
         def range: () -> String?
 
         # smtp-config-override.
-        def smtp_config_override: () -> String?
+        def smtp_config_override: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # view-by.
         def view_by: () -> String?
+      end
+
+      # The state of each link of a <tt>analytics/virtual/report</tt>.
+      class VirtualReportLinks < ::BigIP::Model::ObjectLinks
+        def smtp_config_override: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # analytics/virtual/scheduled-report.
@@ -4388,20 +5770,24 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> VirtualScheduledReportLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # email-addresses.
-        def email_addresses: () -> String?
+        def email_addresses: () -> Array[String]?
 
         # first-time.
         def first_time: () -> String?
 
         # frequency.
-        def frequency: () -> String?
+        def frequency: () -> (:every_6_hours | :every_12_hours | :every_24_hours | :every_week | :every_month | String)?
 
         # include-total. Default: <tt>disabled</tt>.
-        def include_total: () -> String?
+        def include_total: () -> bool?
+        def include_total?: () -> bool
 
         # last-failure-time. Default: <tt>0</tt>.
         def last_failure_time: () -> String?
@@ -4422,13 +5808,25 @@ module BigIP
         def next_time: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined-report-name.
-        def predefined_report_name: () -> String?
+        def predefined_report_name: () -> (::BigIP::Model::Analytics::PredefinedReport)?
 
         # smtp-config.
-        def smtp_config: () -> String?
+        def smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
+
+        # device-group.
+        def device_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
+      end
+
+      # The state of each link of a <tt>analytics/virtual/scheduled-report</tt>.
+      class VirtualScheduledReportLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def predefined_report_name: () -> ::BigIP::Model::Link[::BigIP::Model::Analytics::PredefinedReport]
+        def smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
+        def device_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
     end
   end

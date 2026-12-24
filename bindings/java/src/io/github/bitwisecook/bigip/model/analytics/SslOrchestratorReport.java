@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -100,8 +104,8 @@ public final class SslOrchestratorReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**
@@ -122,8 +126,8 @@ public final class SslOrchestratorReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -144,8 +148,8 @@ public final class SslOrchestratorReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -173,12 +177,26 @@ public final class SslOrchestratorReport extends TypedObject
     /**
      * smtp-config-override.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpConfigOverride() {
-        return readText("smtp-config-override");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfigOverride() {
+        return smtpConfigOverrideLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfigOverride}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            smtpConfigOverrideLink() {
+        return readLink(
+                "smtp-config-override", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**
@@ -188,7 +206,115 @@ public final class SslOrchestratorReport extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>client-bytes-in</code>. */
+        CLIENT_BYTES_IN("client-bytes-in"),
+        /** <code>client-bytes-in-per-sec</code>. */
+        CLIENT_BYTES_IN_PER_SEC("client-bytes-in-per-sec"),
+        /** <code>client-bytes-out</code>. */
+        CLIENT_BYTES_OUT("client-bytes-out"),
+        /** <code>client-bytes-per-sec</code>. */
+        CLIENT_BYTES_PER_SEC("client-bytes-per-sec"),
+        /** <code>duration</code>. */
+        DURATION("duration"),
+        /** <code>hits-count</code>. */
+        HITS_COUNT("hits-count"),
+        /** <code>hits-count-per-sec</code>. */
+        HITS_COUNT_PER_SEC("hits-count-per-sec"),
+        /** <code>server-bytes-in</code>. */
+        SERVER_BYTES_IN("server-bytes-in"),
+        /** <code>server-bytes-in-per-sec</code>. */
+        SERVER_BYTES_IN_PER_SEC("server-bytes-in-per-sec"),
+        /** <code>server-bytes-out</code>. */
+        SERVER_BYTES_OUT("server-bytes-out"),
+        /** <code>server-bytes-out-per-sec</code>. */
+        SERVER_BYTES_OUT_PER_SEC("server-bytes-out-per-sec"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>application</code>. */
+        APPLICATION("application"),
+        /** <code>application-family</code>. */
+        APPLICATION_FAMILY("application-family"),
+        /** <code>client-cipher-version</code>. */
+        CLIENT_CIPHER_VERSION("client-cipher-version"),
+        /** <code>decryption-status</code>. */
+        DECRYPTION_STATUS("decryption-status"),
+        /** <code>dest-country</code>. */
+        DEST_COUNTRY("dest-country"),
+        /** <code>ip-reputation</code>. */
+        IP_REPUTATION("ip-reputation"),
+        /** <code>policy-action</code>. */
+        POLICY_ACTION("policy-action"),
+        /** <code>server-cipher-version</code>. */
+        SERVER_CIPHER_VERSION("server-cipher-version"),
+        /** <code>service-path</code>. */
+        SERVICE_PATH("service-path"),
+        /** <code>site-ip</code>. */
+        SITE_IP("site-ip"),
+        /** <code>traffic-type</code>. */
+        TRAFFIC_TYPE("traffic-type"),
+        /** <code>url-category</code>. */
+        URL_CATEGORY("url-category"),
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** <code>client-cipher-name</code>. */
+        CLIENT_CIPHER_NAME("client-cipher-name"),
+        /** <code>server-cipher-name</code>. */
+        SERVER_CIPHER_NAME("server-cipher-name"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

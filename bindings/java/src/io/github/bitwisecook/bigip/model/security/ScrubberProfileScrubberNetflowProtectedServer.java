@@ -8,13 +8,19 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/scrubber/profile/scrubber-netflow-protected-server.
  *
- * <p>Kind <code>security/scrubber/profile/scrubber-netflow-protected-server</code>. Access: refer.
+ * <p>Kind <code>security/scrubber/profile/scrubber-netflow-protected-server</code>. Access: read.
  */
 public final class ScrubberProfileScrubberNetflowProtectedServer extends TypedObject
         implements Named<ScrubberProfileScrubberNetflowProtectedServer> {
@@ -22,7 +28,7 @@ public final class ScrubberProfileScrubberNetflowProtectedServer extends TypedOb
     public static final String KIND = "security/scrubber/profile/scrubber-netflow-protected-server";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +39,180 @@ public final class ScrubberProfileScrubberNetflowProtectedServer extends TypedOb
      */
     public ScrubberProfileScrubberNetflowProtectedServer(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * advertisement-method.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AdvertisementMethod> advertisementMethod() {
+        return readWord("advertisement-method", AdvertisementMethod.values());
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * bgp-flowspec-advertisement-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BgpFlowspecAdvertisementAction> bgpFlowspecAdvertisementAction() {
+        return readWord(
+                "bgp-flowspec-advertisement-action", BgpFlowspecAdvertisementAction.values());
+    }
+
+    /**
+     * bgp-flowspec-dscp-value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong bgpFlowspecDscpValue() {
+        return readInteger("bgp-flowspec-dscp-value");
+    }
+
+    /**
+     * bgp-flowspec-rate-limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong bgpFlowspecRateLimit() {
+        return readInteger("bgp-flowspec-rate-limit");
+    }
+
+    /**
+     * blacklist-category.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<IpIntelligenceBlacklistCategory> blacklistCategory() {
+        return blacklistCategoryLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #blacklistCategory}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<IpIntelligenceBlacklistCategory>> blacklistCategoryLink() {
+        return readLink("blacklist-category", IpIntelligenceBlacklistCategory.class);
+    }
+
+    /**
+     * next-hop.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> nextHop() {
+        return readAddress("next-hop");
+    }
+
+    /**
+     * next-hop-v6.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> nextHopV6() {
+        return readAddress("next-hop-v6");
+    }
+
+    /**
+     * route-domain-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> routeDomainName() {
+        return readText("route-domain-name");
+    }
+
+    /** The words of <code>advertisement-method</code>. */
+    public enum AdvertisementMethod implements Word {
+        /** <code>bgp-flowspec-method</code>. */
+        BGP_FLOWSPEC_METHOD("bgp-flowspec-method"),
+        /** <code>bgp-method</code>. */
+        BGP_METHOD("bgp-method"),
+        /** <code>none-method</code>. */
+        NONE_METHOD("none-method"),
+        /** <code>silverline-method</code>. */
+        SILVERLINE_METHOD("silverline-method"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AdvertisementMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>bgp-flowspec-advertisement-action</code>. */
+    public enum BgpFlowspecAdvertisementAction implements Word {
+        /** <code>drop</code>. */
+        DROP("drop"),
+        /** <code>redirect</code>. */
+        REDIRECT("redirect"),
+        /** <code>rate-limit</code>. */
+        RATE_LIMIT("rate-limit"),
+        /** <code>qos</code>. */
+        QOS("qos"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        BgpFlowspecAdvertisementAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

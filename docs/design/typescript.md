@@ -142,6 +142,7 @@ export async function deploy(adaptor: Adaptor, requestId: string, signal: AbortS
 - **`defineWorkload` gives the document its types and does nothing else.** It returns its argument. It is a function because TypeScript infers literal names from an argument, and a type annotation would lose them. Tools such as Vite use the same pattern in `defineConfig`.
 - The compiler then knows that the document has the role `edge`, and refuses a placement that leaves it out. It also refuses a `uses` entry that names no component.
 - The names in the document stay as they are, such as `for_each` and `load-balancing-mode`. The object is the same document as the YAML, and the core checks it. A second spelling in camelCase would need a translation and a second manual.
+- The types of `spec`, `uses`, `bridges` and each entry come from the same rules as the compiler in the core. A link takes only a component of a kind that the field can name.
 - YAML or JSON text is also accepted. Then a placement can have any role, and the core checks it.
 - The compiler does not check the fields in `spec`. The core refuses an unknown field in the preview. Types for `spec` can come later from the catalogue.
 

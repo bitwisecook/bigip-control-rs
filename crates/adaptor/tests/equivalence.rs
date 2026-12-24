@@ -343,7 +343,7 @@ fn an_unfamiliar_property_is_kept_under_its_native_name() {
 }
 
 #[test]
-fn a_number_that_rest_gives_as_text_does_not_fit() {
+fn a_number_that_rest_gives_as_text_is_a_number() {
     let member = |name: &str, ratio: Json| json!({"name": name, "fullPath": format!("/P/{name}"), "ratio": ratio});
     let members = json!({
         "link": "https://localhost/mgmt/tm/ltm/pool/~P~empty/members",
@@ -360,8 +360,9 @@ fn a_number_that_rest_gives_as_text_does_not_fit() {
     let pool = ObjectRef::new("ltm/pool", "/P/empty");
     let ratio = |part: &str| field(&rest, &pool, &[part, "ratio"]).clone();
     assert_eq!(ratio("/P/a:80").value(), Some(&Value::Integer(2)));
-    // BIG-IP gives a number as a JSON number. A string keeps its JSON form.
-    assert_eq!(ratio("/P/b:80"), FieldState::Opaque("\"2\"".into()));
+    // REST gives some numbers as a string, such as the timeout of a
+    // persistence profile.
+    assert_eq!(ratio("/P/b:80").value(), Some(&Value::Integer(2)));
     assert_eq!(ratio("/P/c:80"), FieldState::Opaque("x".into()));
 }
 

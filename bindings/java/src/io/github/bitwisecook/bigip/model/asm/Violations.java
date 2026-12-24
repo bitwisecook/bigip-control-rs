@@ -10,7 +10,10 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -37,7 +40,7 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * allow-session-tracking.
+     * allow-session-tracking. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -48,7 +51,18 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * allow-violation-access.
+     * allow-session-tracking-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> allowSessionTrackingEnums() {
+        return readList("allow-session-tracking-enums", text -> text);
+    }
+
+    /**
+     * allow-violation-access. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -56,6 +70,17 @@ public final class Violations extends TypedObject implements Named<Violations> {
      */
     public Optional<Boolean> allowViolationAccess() {
         return readFlag("allow-violation-access");
+    }
+
+    /**
+     * deleted-datetime.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deletedDatetime() {
+        return readText("deleted-datetime");
     }
 
     /**
@@ -92,7 +117,18 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * is-user-defined.
+     * is-deleted. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isDeleted() {
+        return readFlag("is-deleted");
+    }
+
+    /**
+     * is-user-defined. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -114,14 +150,25 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * severity.
+     * severity. Default: <code>emergency</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> severity() {
-        return readText("severity");
+    public Optional<ValueOrText<Severity>> severity() {
+        return readOpenWord("severity", Severity.values());
+    }
+
+    /**
+     * severity-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> severityEnums() {
+        return readList("severity-enums", text -> text);
     }
 
     /**
@@ -136,13 +183,82 @@ public final class Violations extends TypedObject implements Named<Violations> {
     }
 
     /**
-     * type.
+     * type. Default: <code>none</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /**
+     * type-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> typeEnums() {
+        return readList("type-enums", text -> text);
+    }
+
+    /** The words of <code>severity</code>. */
+    public enum Severity implements Word {
+        /** <code>critical</code>. */
+        CRITICAL("critical"),
+        /** <code>emergency</code>. */
+        EMERGENCY("emergency"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>informational</code>. */
+        INFORMATIONAL("informational"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warning</code>. */
+        WARNING("warning"),
+        ;
+
+        private final String text;
+
+        Severity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>access-violation</code>. */
+        ACCESS_VIOLATION("access-violation"),
+        /** <code>cookie-violation</code>. */
+        COOKIE_VIOLATION("cookie-violation"),
+        /** <code>input-violation</code>. */
+        INPUT_VIOLATION("input-violation"),
+        /** <code>length-violation</code>. */
+        LENGTH_VIOLATION("length-violation"),
+        /** <code>negative-security-violation</code>. */
+        NEGATIVE_SECURITY_VIOLATION("negative-security-violation"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>rfc-violation</code>. */
+        RFC_VIOLATION("rfc-violation"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

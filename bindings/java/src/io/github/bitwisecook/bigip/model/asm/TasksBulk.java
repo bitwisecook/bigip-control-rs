@@ -10,7 +10,10 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -38,6 +41,28 @@ public final class TasksBulk extends TypedObject implements Named<TasksBulk> {
     }
 
     /**
+     * asm-bulk-deploy-file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> asmBulkDeployFile() {
+        return readText("asm-bulk-deploy-file");
+    }
+
+    /**
+     * bulk-deploy-file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> bulkDeployFile() {
+        return readText("bulk-deploy-file");
+    }
+
+    /**
      * end-time.
      *
      * @return the value, or empty when it is not set
@@ -46,6 +71,17 @@ public final class TasksBulk extends TypedObject implements Named<TasksBulk> {
      */
     public Optional<String> endTime() {
         return readText("end-time");
+    }
+
+    /**
+     * errors.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> errors() {
+        return readList("errors", text -> text);
     }
 
     /**
@@ -82,18 +118,29 @@ public final class TasksBulk extends TypedObject implements Named<TasksBulk> {
     }
 
     /**
-     * status.
+     * status. Default: <code>NEW</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> status() {
-        return readText("status");
+    public Optional<ValueOrText<Status>> status() {
+        return readOpenWord("status", Status.values());
     }
 
     /**
-     * timeout-seconds.
+     * status-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> statusEnums() {
+        return readList("status-enums", text -> text);
+    }
+
+    /**
+     * timeout-seconds. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -104,7 +151,7 @@ public final class TasksBulk extends TypedObject implements Named<TasksBulk> {
     }
 
     /**
-     * transaction.
+     * transaction. Default: <code>true</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -112,5 +159,27 @@ public final class TasksBulk extends TypedObject implements Named<TasksBulk> {
      */
     public Optional<Boolean> transaction() {
         return readFlag("transaction");
+    }
+
+    /** The words of <code>status</code>. */
+    public enum Status implements Word {
+        /** <code>NEW</code>. */
+        NEW("NEW"),
+        /** <code>COMPLETED</code>. */
+        COMPLETED("COMPLETED"),
+        /** <code>FAILURE</code>. */
+        FAILURE("FAILURE"),
+        ;
+
+        private final String text;
+
+        Status(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

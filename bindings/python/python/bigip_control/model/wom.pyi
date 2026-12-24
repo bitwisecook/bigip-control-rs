@@ -9,6 +9,9 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
+from bigip_control.model import ltm as _ltm
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -18,6 +21,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -27,6 +31,21 @@ class Wom(Object):
     Kind ``wom``. Access: refer.
     """
 
+class AdvertisedRouteOrigin(Word):
+    """The words of ``AdvertisedRoute.origin``."""
+
+    CONFIGURED = "configured"
+    DISCOVERED = "discovered"
+    MANUALLY_SAVED = "manually-saved"
+    PERSISTABLE = "persistable"
+
+class AdvertisedRouteLinks(ObjectLinks):
+    """The state of each link of a ``wom/advertised-route``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class AdvertisedRoute(Object):
     """wom/advertised-route.
 
@@ -34,16 +53,19 @@ class AdvertisedRoute(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AdvertisedRouteLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def dest(self) -> str | None:
+    def dest(self) -> addresses.Network | None:
         """dest."""
     @property
-    def include(self) -> str | None:
+    def include(self) -> bool | None:
         """include. Default: ``enabled``."""
     @property
     def label(self) -> str | None:
@@ -52,8 +74,14 @@ class AdvertisedRoute(Object):
     def metric(self) -> int | None:
         """metric."""
     @property
-    def origin(self) -> str | None:
+    def origin(self) -> AdvertisedRouteOrigin | None:
         """origin. Default: ``configured``."""
+
+class DeduplicationCodec(Word):
+    """The words of ``Deduplication.codec``."""
+
+    SDD_V2 = "sdd-v2"
+    SDD_V3 = "sdd-v3"
 
 class Deduplication(Object):
     """wom/deduplication.
@@ -65,7 +93,7 @@ class Deduplication(Object):
     def active_codec(self) -> str | None:
         """active-codec. Default: ``sdd-v2``."""
     @property
-    def codec(self) -> str | None:
+    def codec(self) -> DeduplicationCodec | None:
         """codec. Default: ``sdd-v2``."""
     @property
     def description(self) -> str | None:
@@ -92,6 +120,14 @@ class DiagnoseConn(Object):
     Kind ``wom/diagnose-conn``. Access: refer.
     """
 
+class EndpointDiscoveryMode(Word):
+    """The words of ``EndpointDiscovery.mode``."""
+
+    DISABLE = "disable"
+    ENABLE_ALL = "enable-all"
+    ENABLE_ICMP = "enable-icmp"
+    ENABLE_TCP = "enable-tcp"
+
 class EndpointDiscovery(Object):
     """wom/endpoint-discovery.
 
@@ -99,16 +135,16 @@ class EndpointDiscovery(Object):
     """
 
     @property
-    def auto_save(self) -> str | None:
+    def auto_save(self) -> bool | None:
         """auto-save. Default: ``enabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def discoverable(self) -> str | None:
+    def discoverable(self) -> bool | None:
         """discoverable. Default: ``enabled``."""
     @property
-    def discovered_endpoint(self) -> str | None:
+    def discovered_endpoint(self) -> bool | None:
         """discovered-endpoint. Default: ``enabled``."""
     @property
     def icmp_max_requests(self) -> int | None:
@@ -123,8 +159,36 @@ class EndpointDiscovery(Object):
     def max_endpoint_count(self) -> int | None:
         """max-endpoint-count. Default: ``0``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> EndpointDiscoveryMode | None:
         """mode. Default: ``enable-all``."""
+
+class LocalEndpointIpEncapType(Word):
+    """The words of ``LocalEndpoint.ip_encap_type``."""
+
+    GRE = "gre"
+    IPIP = "ipip"
+    IPSEC = "ipsec"
+    NONE = "none"
+
+class LocalEndpointNoRoute(Word):
+    """The words of ``LocalEndpoint.no_route``."""
+
+    DROP = "drop"
+    PASSTHRU = "passthru"
+
+class LocalEndpointSnat(Word):
+    """The words of ``LocalEndpoint.snat``."""
+
+    LOCAL = "local"
+    NONE = "none"
+    REMOTE = "remote"
+
+class LocalEndpointLinks(ObjectLinks):
+    """The state of each link of a ``wom/local-endpoint``."""
+
+    @property
+    def server_ssl(self) -> Link[_ltm.ProfileServerSsl]:
+        """server-ssl."""
 
 class LocalEndpoint(Object):
     """wom/local-endpoint.
@@ -133,19 +197,22 @@ class LocalEndpoint(Object):
     """
 
     @property
-    def addresses(self) -> str | None:
+    def links(self) -> LocalEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def addresses(self) -> tuple[addresses.Address | str, ...] | None:
         """addresses."""
     @property
-    def allow_nat(self) -> str | None:
+    def allow_nat(self) -> bool | None:
         """allow-nat. Default: ``enabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def endpoint(self) -> str | None:
+    def endpoint(self) -> bool | None:
         """endpoint. Default: ``enabled``."""
     @property
-    def internal_forwarding(self) -> str | None:
+    def internal_forwarding(self) -> bool | None:
         """internal-forwarding. Default: ``disabled``."""
     @property
     def ip_encap_mtu(self) -> int | None:
@@ -154,20 +221,33 @@ class LocalEndpoint(Object):
     def ip_encap_profile(self) -> str | None:
         """ip-encap-profile."""
     @property
-    def ip_encap_type(self) -> str | None:
+    def ip_encap_type(self) -> LocalEndpointIpEncapType | None:
         """ip-encap-type. Default: ``none``."""
     @property
-    def no_route(self) -> str | None:
+    def no_route(self) -> LocalEndpointNoRoute | None:
         """no-route. Default: ``passthru``."""
     @property
-    def server_ssl(self) -> str | None:
+    def server_ssl(self) -> _ltm.ProfileServerSsl | None:
         """server-ssl."""
     @property
-    def snat(self) -> str | None:
+    def snat(self) -> LocalEndpointSnat | None:
         """snat. Default: ``none``."""
     @property
     def tunnel_port(self) -> int | None:
         """tunnel-port. Default: ``443``."""
+
+class ProfileCifsLinks(ObjectLinks):
+    """The state of each link of a ``wom/profile/cifs``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileCifs]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileCifs(Object):
     """wom/profile/cifs.
@@ -176,42 +256,59 @@ class ProfileCifs(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileCifsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileCifs | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def fast_close(self) -> str | None:
+    def fast_close(self) -> bool | None:
         """fast-close. Default: ``enabled``."""
     @property
-    def fast_set_file_info(self) -> str | None:
+    def fast_set_file_info(self) -> bool | None:
         """fast-set-file-info. Default: ``enabled``."""
     @property
-    def office_2003_extended(self) -> str | None:
+    def office_2003_extended(self) -> bool | None:
         """office-2003-extended. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def read_ahead(self) -> str | None:
+    def read_ahead(self) -> bool | None:
         """read-ahead. Default: ``enabled``."""
     @property
-    def record_replay(self) -> str | None:
+    def record_replay(self) -> bool | None:
         """record-replay. Default: ``enabled``."""
     @property
-    def write_behind(self) -> str | None:
+    def write_behind(self) -> bool | None:
         """write-behind. Default: ``enabled``."""
+
+class ProfileIsessionTargetVirtual(Word):
+    """The words of ``ProfileIsession.target_virtual``."""
+
+    NONE = "none"
+    HOST_MATCH_ALL = "host-match-all"
+    HOST_MATCH_NO_ISESSION = "host-match-no-isession"
+    VIRTUAL_MATCH_ALL = "virtual-match-all"
 
 class ProfileIsessionLinks(ObjectLinks):
     """The state of each link of a ``wom/profile/isession``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def defaults_from(self) -> Link[ProfileIsession]:
         """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileIsession(Object):
     """wom/profile/isession.
@@ -223,22 +320,22 @@ class ProfileIsession(Object):
     def links(self) -> ProfileIsessionLinks:
         """Each link of the object with its state."""
     @property
-    def adaptive_compression(self) -> str | None:
+    def adaptive_compression(self) -> bool | None:
         """adaptive-compression. Default: ``enabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def compression(self) -> str | None:
+    def compression(self) -> bool | None:
         """compression. Default: ``enabled``."""
     @property
     def compression_codecs(self) -> tuple[str, ...] | None:
         """compression-codecs."""
     @property
-    def data_encryption(self) -> str | None:
+    def data_encryption(self) -> bool | None:
         """data-encryption. Default: ``disabled``."""
     @property
-    def deduplication(self) -> str | None:
+    def deduplication(self) -> bool | None:
         """deduplication. Default: ``enabled``."""
     @property
     def defaults_from(self) -> ProfileIsession | None:
@@ -250,20 +347,33 @@ class ProfileIsession(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> bool | None:
         """mode. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def port_transparency(self) -> str | None:
+    def port_transparency(self) -> bool | None:
         """port-transparency. Default: ``enabled``."""
     @property
-    def reuse_connection(self) -> str | None:
+    def reuse_connection(self) -> bool | None:
         """reuse-connection. Default: ``enabled``."""
     @property
-    def target_virtual(self) -> str | None:
+    def target_virtual(self) -> ProfileIsessionTargetVirtual | None:
         """target-virtual. Default: ``virtual-match-all``."""
+
+class ProfileMapiLinks(ObjectLinks):
+    """The state of each link of a ``wom/profile/mapi``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileMapi]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileMapi(Object):
     """wom/profile/mapi.
@@ -272,22 +382,32 @@ class ProfileMapi(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileMapiLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileMapi | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def discover_exchange_servers(self) -> str | None:
+    def discover_exchange_servers(self) -> bool | None:
         """discover-exchange-servers. Default: ``disabled``."""
     @property
-    def native_compression(self) -> str | None:
+    def native_compression(self) -> bool | None:
         """native-compression. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ProfilePassthruWocPluginLinks(ObjectLinks):
+    """The state of each link of a ``wom/profile/passthru-woc-plugin``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ProfilePassthruWocPlugin(Object):
@@ -297,8 +417,65 @@ class ProfilePassthruWocPlugin(Object):
     """
 
     @property
-    def tm_partition(self) -> str | None:
+    def links(self) -> ProfilePassthruWocPluginLinks:
+        """Each link of the object with its state."""
+    @property
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class RemoteEndpointDedupAction(Word):
+    """The words of ``RemoteEndpoint.dedup_action``."""
+
+    NONE = "none"
+    CACHE_REFRESH = "cache-refresh"
+
+class RemoteEndpointDedupCodec(Word):
+    """The words of ``RemoteEndpoint.dedup_codec``."""
+
+    SDD_V2 = "sdd-v2"
+    SDD_V3 = "sdd-v3"
+
+class RemoteEndpointInternalForwarding(Word):
+    """The words of ``RemoteEndpoint.internal_forwarding``."""
+
+    DEFAULT = "default"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class RemoteEndpointIpEncapType(Word):
+    """The words of ``RemoteEndpoint.ip_encap_type``."""
+
+    DEFAULT = "default"
+    GRE = "gre"
+    IPIP = "ipip"
+    IPSEC = "ipsec"
+    NONE = "none"
+
+class RemoteEndpointOrigin(Word):
+    """The words of ``RemoteEndpoint.origin``."""
+
+    CONFIGURED = "configured"
+    DISCOVERED = "discovered"
+    MANUALLY_SAVED = "manually-saved"
+    PERSISTABLE = "persistable"
+
+class RemoteEndpointSnat(Word):
+    """The words of ``RemoteEndpoint.snat``."""
+
+    DEFAULT = "default"
+    LOCAL = "local"
+    NONE = "none"
+    REMOTE = "remote"
+
+class RemoteEndpointLinks(ObjectLinks):
+    """The state of each link of a ``wom/remote-endpoint``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def server_ssl(self) -> Link[_ltm.ProfileServerSsl]:
+        """server-ssl."""
 
 class RemoteEndpoint(Object):
     """wom/remote-endpoint.
@@ -307,28 +484,31 @@ class RemoteEndpoint(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def links(self) -> RemoteEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def allow_routing(self) -> str | None:
+    def allow_routing(self) -> bool | None:
         """allow-routing. Default: ``enabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def dedup_action(self) -> str | None:
+    def dedup_action(self) -> RemoteEndpointDedupAction | None:
         """dedup-action."""
     @property
-    def dedup_codec(self) -> str | None:
+    def dedup_codec(self) -> RemoteEndpointDedupCodec | None:
         """dedup-codec. Default: ``sdd-v2``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def endpoint(self) -> str | None:
+    def endpoint(self) -> bool | None:
         """endpoint. Default: ``enabled``."""
     @property
-    def internal_forwarding(self) -> str | None:
+    def internal_forwarding(self) -> RemoteEndpointInternalForwarding | None:
         """internal-forwarding. Default: ``default``."""
     @property
     def ip_encap_mtu(self) -> int | None:
@@ -337,19 +517,19 @@ class RemoteEndpoint(Object):
     def ip_encap_profile(self) -> str | None:
         """ip-encap-profile."""
     @property
-    def ip_encap_type(self) -> str | None:
+    def ip_encap_type(self) -> RemoteEndpointIpEncapType | None:
         """ip-encap-type. Default: ``default``."""
     @property
-    def origin(self) -> str | None:
+    def origin(self) -> RemoteEndpointOrigin | None:
         """origin. Default: ``configured``."""
     @property
-    def server_ssl(self) -> str | None:
+    def server_ssl(self) -> _ltm.ProfileServerSsl | None:
         """server-ssl."""
     @property
-    def snat(self) -> str | None:
+    def snat(self) -> RemoteEndpointSnat | None:
         """snat. Default: ``default``."""
     @property
-    def tunnel_encrypt(self) -> str | None:
+    def tunnel_encrypt(self) -> bool | None:
         """tunnel-encrypt. Default: ``enabled``."""
     @property
     def tunnel_port(self) -> int | None:
@@ -361,6 +541,19 @@ class RemoteRoute(Object):
     Kind ``wom/remote-route``. Access: refer.
     """
 
+class ServerDiscoveryFilterMode(Word):
+    """The words of ``ServerDiscovery.filter_mode``."""
+
+    EXCLUDE = "exclude"
+    INCLUDE = "include"
+
+class ServerDiscoveryTimeUnit(Word):
+    """The words of ``ServerDiscovery.time_unit``."""
+
+    DAYS = "days"
+    HOURS = "hours"
+    MINUTES = "minutes"
+
 class ServerDiscovery(Object):
     """wom/server-discovery.
 
@@ -368,13 +561,13 @@ class ServerDiscovery(Object):
     """
 
     @property
-    def auto_save(self) -> str | None:
+    def auto_save(self) -> bool | None:
         """auto-save. Default: ``enabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def filter_mode(self) -> str | None:
+    def filter_mode(self) -> ServerDiscoveryFilterMode | None:
         """filter-mode. Default: ``exclude``."""
     @property
     def idle_time_limit(self) -> int | None:
@@ -395,16 +588,16 @@ class ServerDiscovery(Object):
     def min_prefix_length_ipv6(self) -> int | None:
         """min-prefix-length-ipv6. Default: ``128``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> bool | None:
         """mode. Default: ``enabled``."""
     @property
     def rtt_threshold(self) -> int | None:
         """rtt-threshold. Default: ``10``."""
     @property
-    def subnet_filter(self) -> str | None:
+    def subnet_filter(self) -> tuple[addresses.Network | str, ...] | None:
         """subnet-filter."""
     @property
-    def time_unit(self) -> str | None:
+    def time_unit(self) -> ServerDiscoveryTimeUnit | None:
         """time-unit. Default: ``days``."""
 
 class VerifyConfig(Object):
@@ -415,18 +608,39 @@ class VerifyConfig(Object):
 
 __all__ = [
     "AdvertisedRoute",
+    "AdvertisedRouteLinks",
+    "AdvertisedRouteOrigin",
     "Deduplication",
+    "DeduplicationCodec",
     "DiagnoseConn",
     "EndpointDiscovery",
+    "EndpointDiscoveryMode",
     "LocalEndpoint",
+    "LocalEndpointIpEncapType",
+    "LocalEndpointLinks",
+    "LocalEndpointNoRoute",
+    "LocalEndpointSnat",
     "ProfileCifs",
+    "ProfileCifsLinks",
     "ProfileIsession",
     "ProfileIsessionLinks",
+    "ProfileIsessionTargetVirtual",
     "ProfileMapi",
+    "ProfileMapiLinks",
     "ProfilePassthruWocPlugin",
+    "ProfilePassthruWocPluginLinks",
     "RemoteEndpoint",
+    "RemoteEndpointDedupAction",
+    "RemoteEndpointDedupCodec",
+    "RemoteEndpointInternalForwarding",
+    "RemoteEndpointIpEncapType",
+    "RemoteEndpointLinks",
+    "RemoteEndpointOrigin",
+    "RemoteEndpointSnat",
     "RemoteRoute",
     "ServerDiscovery",
+    "ServerDiscoveryFilterMode",
+    "ServerDiscoveryTimeUnit",
     "VerifyConfig",
     "Wom",
 ]

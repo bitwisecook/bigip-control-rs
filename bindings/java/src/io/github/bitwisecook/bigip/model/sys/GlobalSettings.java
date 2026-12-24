@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -88,8 +90,8 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> customAddr() {
-        return readText("custom-addr");
+    public Optional<Address> customAddr() {
+        return readAddress("custom-addr");
     }
 
     /**
@@ -110,8 +112,8 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> failsafeAction() {
-        return readText("failsafe-action");
+    public Optional<FailsafeAction> failsafeAction() {
+        return readWord("failsafe-action", FailsafeAction.values());
     }
 
     /**
@@ -165,8 +167,8 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guiSecurityBanner() {
-        return readText("gui-security-banner");
+    public Optional<Boolean> guiSecurityBanner() {
+        return readFlag("gui-security-banner");
     }
 
     /**
@@ -187,8 +189,8 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guiSetup() {
-        return readText("gui-setup");
+    public Optional<Boolean> guiSetup() {
+        return readFlag("gui-setup");
     }
 
     /**
@@ -198,8 +200,8 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hostAddrMode() {
-        return readText("host-addr-mode");
+    public Optional<HostAddrMode> hostAddrMode() {
+        return readWord("host-addr-mode", HostAddrMode.values());
     }
 
     /**
@@ -231,8 +233,8 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lcdDisplay() {
-        return readText("lcd-display");
+    public Optional<Boolean> lcdDisplay() {
+        return readFlag("lcd-display");
     }
 
     /**
@@ -253,8 +255,8 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mgmtDhcp() {
-        return readText("mgmt-dhcp");
+    public Optional<MgmtDhcp> mgmtDhcp() {
+        return readWord("mgmt-dhcp", MgmtDhcp.values());
     }
 
     /**
@@ -264,8 +266,8 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> netReboot() {
-        return readText("net-reboot");
+    public Optional<Boolean> netReboot() {
+        return readFlag("net-reboot");
     }
 
     /**
@@ -286,8 +288,8 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> quietBoot() {
-        return readText("quiet-boot");
+    public Optional<Boolean> quietBoot() {
+        return readFlag("quiet-boot");
     }
 
     /**
@@ -302,29 +304,29 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
     }
 
     /**
-     * gui-audit.
+     * gui-audit. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guiAudit() {
-        return readText("gui-audit");
+    public Optional<Boolean> guiAudit() {
+        return readFlag("gui-audit");
     }
 
     /**
-     * gui-expired-cert-alert.
+     * gui-expired-cert-alert. Default: <code>enabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guiExpiredCertAlert() {
-        return readText("gui-expired-cert-alert");
+    public Optional<Boolean> guiExpiredCertAlert() {
+        return readFlag("gui-expired-cert-alert");
     }
 
     /**
-     * ssh-max-session-limit.
+     * ssh-max-session-limit. Default: <code>10</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -335,7 +337,7 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
     }
 
     /**
-     * ssh-max-session-limit-per-user.
+     * ssh-max-session-limit-per-user. Default: <code>-1</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -346,24 +348,99 @@ public final class GlobalSettings extends TypedObject implements Named<GlobalSet
     }
 
     /**
-     * ssh-root-session-limit.
+     * ssh-root-session-limit. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sshRootSessionLimit() {
-        return readText("ssh-root-session-limit");
+    public Optional<Boolean> sshRootSessionLimit() {
+        return readFlag("ssh-root-session-limit");
     }
 
     /**
-     * ssh-session-limit.
+     * ssh-session-limit. Default: <code>disabled</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sshSessionLimit() {
-        return readText("ssh-session-limit");
+    public Optional<Boolean> sshSessionLimit() {
+        return readFlag("ssh-session-limit");
+    }
+
+    /** The words of <code>failsafe-action</code>. */
+    public enum FailsafeAction implements Word {
+        /** <code>go-offline</code>. */
+        GO_OFFLINE("go-offline"),
+        /** <code>reboot</code>. */
+        REBOOT("reboot"),
+        /** <code>restart-all</code>. */
+        RESTART_ALL("restart-all"),
+        /** <code>go-offline-restart-tm</code>. */
+        GO_OFFLINE_RESTART_TM("go-offline-restart-tm"),
+        /** <code>failover-restart-tm</code>. */
+        FAILOVER_RESTART_TM("failover-restart-tm"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FailsafeAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>host-addr-mode</code>. */
+    public enum HostAddrMode implements Word {
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>management</code>. */
+        MANAGEMENT("management"),
+        /** <code>state-mirror</code>. */
+        STATE_MIRROR("state-mirror"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        HostAddrMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mgmt-dhcp</code>. */
+    public enum MgmtDhcp implements Word {
+        /** <code>dhcpv4</code>. */
+        DHCPV4("dhcpv4"),
+        /** <code>dhcpv6</code>. */
+        DHCPV6("dhcpv6"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MgmtDhcp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

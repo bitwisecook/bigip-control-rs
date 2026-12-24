@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -39,12 +41,25 @@ public final class ProfileTdrFilter extends TypedObject implements Named<Profile
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -65,8 +80,8 @@ public final class ProfileTdrFilter extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> messageType() {
-        return readText("message-type");
+    public Optional<MessageType> messageType() {
+        return readWord("message-type", MessageType.values());
     }
 
     /**
@@ -87,7 +102,53 @@ public final class ProfileTdrFilter extends TypedObject implements Named<Profile
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trafficDirection() {
-        return readText("traffic-direction");
+    public Optional<TrafficDirection> trafficDirection() {
+        return readWord("traffic-direction", TrafficDirection.values());
+    }
+
+    /** The words of <code>message-type</code>. */
+    public enum MessageType implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>answer</code>. */
+        ANSWER("answer"),
+        /** <code>request</code>. */
+        REQUEST("request"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MessageType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>traffic-direction</code>. */
+    public enum TrafficDirection implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>egress</code>. */
+        EGRESS("egress"),
+        /** <code>ingress</code>. */
+        INGRESS("ingress"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TrafficDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

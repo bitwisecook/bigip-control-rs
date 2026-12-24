@@ -3,6 +3,7 @@
 
 export { defineWorkload } from "./workload.mjs";
 export type {
-  Bridge, Component, Components, Dimension, DocumentHeader, DocumentValue, IappChange, Management, ObjectStatus,
+  Component, ComponentBridge, ComponentKind, ComponentSpec, ComponentUses, Dimension, DocumentHeader,
+  DocumentValue, IappChange, Management, ObjectStatus,
   Placement, WorkloadDocument, WorkloadDrafts, Workloads,
 } from "./workload.mjs";

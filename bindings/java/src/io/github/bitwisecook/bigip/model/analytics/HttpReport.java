@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -99,8 +103,8 @@ public final class HttpReport extends TypedObject implements Named<HttpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**
@@ -121,8 +125,8 @@ public final class HttpReport extends TypedObject implements Named<HttpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -143,8 +147,8 @@ public final class HttpReport extends TypedObject implements Named<HttpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -172,12 +176,26 @@ public final class HttpReport extends TypedObject implements Named<HttpReport> {
     /**
      * smtp-config-override.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpConfigOverride() {
-        return readText("smtp-config-override");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfigOverride() {
+        return smtpConfigOverrideLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfigOverride}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            smtpConfigOverrideLink() {
+        return readLink(
+                "smtp-config-override", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**
@@ -187,7 +205,197 @@ public final class HttpReport extends TypedObject implements Named<HttpReport> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>average-concurrent-sessions</code>. */
+        AVERAGE_CONCURRENT_SESSIONS("average-concurrent-sessions"),
+        /** <code>average-new-sessions</code>. */
+        AVERAGE_NEW_SESSIONS("average-new-sessions"),
+        /** <code>average-page-load-time</code>. */
+        AVERAGE_PAGE_LOAD_TIME("average-page-load-time"),
+        /** <code>average-request-throughput</code>. */
+        AVERAGE_REQUEST_THROUGHPUT("average-request-throughput"),
+        /** <code>average-response-throughput</code>. */
+        AVERAGE_RESPONSE_THROUGHPUT("average-response-throughput"),
+        /** <code>average-server-latency</code>. */
+        AVERAGE_SERVER_LATENCY("average-server-latency"),
+        /** <code>average-tps</code>. */
+        AVERAGE_TPS("average-tps"),
+        /** <code>client-side-sampled-transactions</code>. */
+        CLIENT_SIDE_SAMPLED_TRANSACTIONS("client-side-sampled-transactions"),
+        /** <code>max-page-load-time</code>. */
+        MAX_PAGE_LOAD_TIME("max-page-load-time"),
+        /** <code>max-request-throughput</code>. */
+        MAX_REQUEST_THROUGHPUT("max-request-throughput"),
+        /** <code>max-response-throughput</code>. */
+        MAX_RESPONSE_THROUGHPUT("max-response-throughput"),
+        /** <code>max-server-latency</code>. */
+        MAX_SERVER_LATENCY("max-server-latency"),
+        /** <code>max-tps</code>. */
+        MAX_TPS("max-tps"),
+        /** <code>transactions</code>. */
+        TRANSACTIONS("transactions"),
+        /** <code>min-server-latency</code>. */
+        MIN_SERVER_LATENCY("min-server-latency"),
+        /** <code>average-request-size</code>. */
+        AVERAGE_REQUEST_SIZE("average-request-size"),
+        /** <code>average-response-size</code>. */
+        AVERAGE_RESPONSE_SIZE("average-response-size"),
+        /** <code>average-application-response-time</code>. */
+        AVERAGE_APPLICATION_RESPONSE_TIME("average-application-response-time"),
+        /** <code>min-application-response-time</code>. */
+        MIN_APPLICATION_RESPONSE_TIME("min-application-response-time"),
+        /** <code>max-application-response-time</code>. */
+        MAX_APPLICATION_RESPONSE_TIME("max-application-response-time"),
+        /** <code>average-client-ttfb</code>. */
+        AVERAGE_CLIENT_TTFB("average-client-ttfb"),
+        /** <code>min-client-ttfb</code>. */
+        MIN_CLIENT_TTFB("min-client-ttfb"),
+        /** <code>max-client-ttfb</code>. */
+        MAX_CLIENT_TTFB("max-client-ttfb"),
+        /** <code>average-clientside-network-latency</code>. */
+        AVERAGE_CLIENTSIDE_NETWORK_LATENCY("average-clientside-network-latency"),
+        /** <code>min-clientside-network-latency</code>. */
+        MIN_CLIENTSIDE_NETWORK_LATENCY("min-clientside-network-latency"),
+        /** <code>max-clientside-network-latency</code>. */
+        MAX_CLIENTSIDE_NETWORK_LATENCY("max-clientside-network-latency"),
+        /** <code>average-serverside-network-latency</code>. */
+        AVERAGE_SERVERSIDE_NETWORK_LATENCY("average-serverside-network-latency"),
+        /** <code>min-serverside-network-latency</code>. */
+        MIN_SERVERSIDE_NETWORK_LATENCY("min-serverside-network-latency"),
+        /** <code>max-serverside-network-latency</code>. */
+        MAX_SERVERSIDE_NETWORK_LATENCY("max-serverside-network-latency"),
+        /** <code>average-request-duration</code>. */
+        AVERAGE_REQUEST_DURATION("average-request-duration"),
+        /** <code>min-request-duration</code>. */
+        MIN_REQUEST_DURATION("min-request-duration"),
+        /** <code>max-request-duration</code>. */
+        MAX_REQUEST_DURATION("max-request-duration"),
+        /** <code>average-response-duration</code>. */
+        AVERAGE_RESPONSE_DURATION("average-response-duration"),
+        /** <code>min-response-duration</code>. */
+        MIN_RESPONSE_DURATION("min-response-duration"),
+        /** <code>max-response-duration</code>. */
+        MAX_RESPONSE_DURATION("max-response-duration"),
+        /** <code>attacks-count</code>. */
+        ATTACKS_COUNT("attacks-count"),
+        /** <code>valid</code>. */
+        VALID("valid"),
+        /** <code>average-valid-tps</code>. */
+        AVERAGE_VALID_TPS("average-valid-tps"),
+        /** <code>mitigated</code>. */
+        MITIGATED("mitigated"),
+        /** <code>average-mitigated-tps</code>. */
+        AVERAGE_MITIGATED_TPS("average-mitigated-tps"),
+        /** <code>blocked</code>. */
+        BLOCKED("blocked"),
+        /** <code>average-blocked-tps</code>. */
+        AVERAGE_BLOCKED_TPS("average-blocked-tps"),
+        /** <code>incomplete</code>. */
+        INCOMPLETE("incomplete"),
+        /** <code>average-incomplete-tps</code>. */
+        AVERAGE_INCOMPLETE_TPS("average-incomplete-tps"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>activity-type</code>. */
+        ACTIVITY_TYPE("activity-type"),
+        /** <code>application</code>. */
+        APPLICATION("application"),
+        /** <code>attack-id</code>. */
+        ATTACK_ID("attack-id"),
+        /** <code>behavioral-signature</code>. */
+        BEHAVIORAL_SIGNATURE("behavioral-signature"),
+        /** <code>browser</code>. */
+        BROWSER("browser"),
+        /** <code>client-ip</code>. */
+        CLIENT_IP("client-ip"),
+        /** <code>client-subnet</code>. */
+        CLIENT_SUBNET("client-subnet"),
+        /** <code>country</code>. */
+        COUNTRY("country"),
+        /** <code>country-code</code>. */
+        COUNTRY_CODE("country-code"),
+        /** <code>device-id</code>. */
+        DEVICE_ID("device-id"),
+        /** <code>dos-profile</code>. */
+        DOS_PROFILE("dos-profile"),
+        /** <code>http-method</code>. */
+        HTTP_METHOD("http-method"),
+        /** <code>http-transaction-outcome</code>. */
+        HTTP_TRANSACTION_OUTCOME("http-transaction-outcome"),
+        /** <code>mitigation</code>. */
+        MITIGATION("mitigation"),
+        /** <code>os</code>. */
+        OS("os"),
+        /** <code>pool-member</code>. */
+        POOL_MEMBER("pool-member"),
+        /** <code>response-code</code>. */
+        RESPONSE_CODE("response-code"),
+        /** <code>suspected-ip</code>. */
+        SUSPECTED_IP("suspected-ip"),
+        /** <code>trigger</code>. */
+        TRIGGER("trigger"),
+        /** <code>url</code>. */
+        URL("url"),
+        /** <code>user-agent</code>. */
+        USER_AGENT("user-agent"),
+        /** <code>vector</code>. */
+        VECTOR("vector"),
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

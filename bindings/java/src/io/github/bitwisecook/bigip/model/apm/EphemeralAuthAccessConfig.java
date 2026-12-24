@@ -8,13 +8,17 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/ephemeral-auth/access-config.
  *
- * <p>Kind <code>apm/ephemeral-auth/access-config</code>. Access: refer.
+ * <p>Kind <code>apm/ephemeral-auth/access-config</code>. Access: read.
  */
 public final class EphemeralAuthAccessConfig extends TypedObject
         implements Named<EphemeralAuthAccessConfig> {
@@ -22,7 +26,7 @@ public final class EphemeralAuthAccessConfig extends TypedObject
     public static final String KIND = "apm/ephemeral-auth/access-config";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +37,174 @@ public final class EphemeralAuthAccessConfig extends TypedObject
      */
     public EphemeralAuthAccessConfig(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * ephemeral-auth-auth-config.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EphemeralAuthAuthConfig> ephemeralAuthAuthConfig() {
+        return ephemeralAuthAuthConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ephemeralAuthAuthConfig}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<EphemeralAuthAuthConfig>> ephemeralAuthAuthConfigLink() {
+        return readLink("ephemeral-auth-auth-config", EphemeralAuthAuthConfig.class);
+    }
+
+    /**
+     * ephemeral-auth-ssh-security-config.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EphemeralAuthSshSecurityConfig> ephemeralAuthSshSecurityConfig() {
+        return ephemeralAuthSshSecurityConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ephemeralAuthSshSecurityConfig}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<EphemeralAuthSshSecurityConfig>> ephemeralAuthSshSecurityConfigLink() {
+        return readLink("ephemeral-auth-ssh-security-config", EphemeralAuthSshSecurityConfig.class);
+    }
+
+    /**
+     * max-length. Default: <code>9</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxLength() {
+        return readInteger("max-length");
+    }
+
+    /**
+     * min-digits. Default: <code>1</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong minDigits() {
+        return readInteger("min-digits");
+    }
+
+    /**
+     * min-length. Default: <code>9</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong minLength() {
+        return readInteger("min-length");
+    }
+
+    /**
+     * min-lower-chars. Default: <code>1</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong minLowerChars() {
+        return readInteger("min-lower-chars");
+    }
+
+    /**
+     * min-special-chars. Default: <code>1</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong minSpecialChars() {
+        return readInteger("min-special-chars");
+    }
+
+    /**
+     * min-upper-chars. Default: <code>1</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong minUpperChars() {
+        return readInteger("min-upper-chars");
+    }
+
+    /**
+     * special-chars.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> specialChars() {
+        return readText("special-chars");
+    }
+
+    /**
+     * user-ldap-dn-sess-var.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> userLdapDnSessVar() {
+        return readText("user-ldap-dn-sess-var");
     }
 }

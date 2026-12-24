@@ -17,26 +17,62 @@ module BigIP
 
       # mgmt/shared/settings/api-status/availability.
       #
-      # Kind <tt>mgmt/shared/settings/api-status/availability</tt>. Access: refer.
+      # Kind <tt>mgmt/shared/settings/api-status/availability</tt>. Access: read.
       class SharedSettingsApiStatusAvailability < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # deprecatedapiallowed.
+        def deprecatedapiallowed: () -> bool?
+        def deprecatedapiallowed?: () -> bool
+
+        # earlyaccessapiallowed.
+        def earlyaccessapiallowed: () -> bool?
+        def earlyaccessapiallowed?: () -> bool
+
+        # testonlyapiallowed.
+        def testonlyapiallowed: () -> bool?
+        def testonlyapiallowed?: () -> bool
       end
 
       # mgmt/shared/settings/api-status/log/resource.
       #
-      # Kind <tt>mgmt/shared/settings/api-status/log/resource</tt>. Access: refer.
+      # Kind <tt>mgmt/shared/settings/api-status/log/resource</tt>. Access: read.
       class SharedSettingsApiStatusLogResource < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # deprecatedapiallowed.
+        def deprecatedapiallowed: () -> bool?
+        def deprecatedapiallowed?: () -> bool
+
+        # earlyaccessapiallowed.
+        def earlyaccessapiallowed: () -> bool?
+        def earlyaccessapiallowed?: () -> bool
+
+        # testonlyapiallowed.
+        def testonlyapiallowed: () -> bool?
+        def testonlyapiallowed?: () -> bool
       end
 
       # mgmt/shared/settings/api-status/log/resource-property.
       #
-      # Kind <tt>mgmt/shared/settings/api-status/log/resource-property</tt>. Access: refer.
+      # Kind <tt>mgmt/shared/settings/api-status/log/resource-property</tt>. Access: read.
       class SharedSettingsApiStatusLogResourceProperty < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # deprecatedapiallowed.
+        def deprecatedapiallowed: () -> bool?
+        def deprecatedapiallowed?: () -> bool
+
+        # earlyaccessapiallowed.
+        def earlyaccessapiallowed: () -> bool?
+        def earlyaccessapiallowed?: () -> bool
+
+        # testonlyapiallowed.
+        def testonlyapiallowed: () -> bool?
+        def testonlyapiallowed?: () -> bool
       end
     end
   end

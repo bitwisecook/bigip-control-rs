@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.pem;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +43,23 @@ public final class ProfileDiameterEndpoint extends TypedObject
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileDiameterEndpoint> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileDiameterEndpoint>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileDiameterEndpoint.class);
     }
 
     /**
@@ -118,23 +131,46 @@ public final class ProfileDiameterEndpoint extends TypedObject
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * pem-protocol-profile-gx.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pemProtocolProfileGx() {
-        return readText("pem-protocol-profile-gx");
+    public Optional<ProtocolProfileGx> pemProtocolProfileGx() {
+        return pemProtocolProfileGxLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pemProtocolProfileGx}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProtocolProfileGx>> pemProtocolProfileGxLink() {
+        return readLink("pem-protocol-profile-gx", ProtocolProfileGx.class);
     }
 
     /**
@@ -166,7 +202,63 @@ public final class ProfileDiameterEndpoint extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> supportedApps() {
-        return readText("supported-apps");
+    public Optional<SupportedApps> supportedApps() {
+        return readWord("supported-apps", SupportedApps.values());
+    }
+
+    /**
+     * gx-session-id-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> gxSessionIdPrefix() {
+        return readText("gx-session-id-prefix");
+    }
+
+    /**
+     * gy-session-id-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> gySessionIdPrefix() {
+        return readText("gy-session-id-prefix");
+    }
+
+    /**
+     * sd-session-id-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sdSessionIdPrefix() {
+        return readText("sd-session-id-prefix");
+    }
+
+    /** The words of <code>supported-apps</code>. */
+    public enum SupportedApps implements Word {
+        /** <code>Gx</code>. */
+        GX("Gx"),
+        /** <code>Gy</code>. */
+        GY("Gy"),
+        /** <code>Sd</code>. */
+        SD("Sd"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SupportedApps(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -5,6 +5,10 @@
 
 package objects
 
+import (
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
+)
+
 // CloudCmDeviceGroup is an object of the kind cloud/cm/device-group.
 //
 // cloud/cm/device-group.
@@ -63,7 +67,7 @@ func (o CloudLTMPoolMembers) Ref() Ref[CloudLTMPoolMembers] {
 //
 // cloud/ltm/pools.
 //
-// Kind cloud/ltm/pools. Access: refer.
+// Kind cloud/ltm/pools. Access: read.
 type CloudLTMPools struct{ node }
 
 // KindCloudLTMPools is the kind of [CloudLTMPools], for a load.
@@ -75,11 +79,35 @@ func (CloudLTMPools) Kind() string { return KindCloudLTMPools }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CloudLTMPools) Ref() Ref[CloudLTMPools] { return Ref[CloudLTMPools]{o.NativeKey()} }
 
+// AuthPartitionLink returns the link of [CloudLTMPools.AuthPartition] with its state.
+func (o CloudLTMPools) AuthPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "auth-partition")
+}
+
+// AuthPartition follows the link auth-partition. auth-partition.
+func (o CloudLTMPools) AuthPartition() (AuthPartition, error) { return o.AuthPartitionLink().Get() }
+
+// Description returns description. description.
+func (o CloudLTMPools) Description() (string, error) { return text(o.node, "description") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o CloudLTMPools) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// ObjectID returns object-id. object-id.
+func (o CloudLTMPools) ObjectID() (int64, error) { return integer(o.node, "object-id") }
+
+// PoolMemberReferences follows the links pool-member-references. pool-member-references.
+func (o CloudLTMPools) PoolMemberReferences() Links[CloudLTMPoolMembers] {
+	return linksOf[CloudLTMPoolMembers](o.node, "pool-member-references", "")
+}
+
 // CloudLTMVirtualServers is an object of the kind cloud/ltm/virtual-servers.
 //
 // cloud/ltm/virtual-servers.
 //
-// Kind cloud/ltm/virtual-servers. Access: refer.
+// Kind cloud/ltm/virtual-servers. Access: read.
 type CloudLTMVirtualServers struct{ node }
 
 // KindCloudLTMVirtualServers is the kind of [CloudLTMVirtualServers], for a load.
@@ -93,11 +121,48 @@ func (o CloudLTMVirtualServers) Ref() Ref[CloudLTMVirtualServers] {
 	return Ref[CloudLTMVirtualServers]{o.NativeKey()}
 }
 
+// Address returns address. address.
+func (o CloudLTMVirtualServers) Address() (model.Address, error) { return address(o.node, "address") }
+
+// AuthPartitionLink returns the link of [CloudLTMVirtualServers.AuthPartition] with its state.
+func (o CloudLTMVirtualServers) AuthPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "auth-partition")
+}
+
+// AuthPartition follows the link auth-partition. auth-partition.
+func (o CloudLTMVirtualServers) AuthPartition() (AuthPartition, error) {
+	return o.AuthPartitionLink().Get()
+}
+
+// Description returns description. description.
+func (o CloudLTMVirtualServers) Description() (string, error) { return text(o.node, "description") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o CloudLTMVirtualServers) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// ObjectID returns object-id. object-id.
+func (o CloudLTMVirtualServers) ObjectID() (int64, error) { return integer(o.node, "object-id") }
+
+// PoolReferenceLink returns the link of [CloudLTMVirtualServers.PoolReference] with its state.
+func (o CloudLTMVirtualServers) PoolReferenceLink() Link[CloudLTMPools] {
+	return linkOf[CloudLTMPools](o.node, "pool-reference")
+}
+
+// PoolReference follows the link pool-reference. pool-reference.
+func (o CloudLTMVirtualServers) PoolReference() (CloudLTMPools, error) {
+	return o.PoolReferenceLink().Get()
+}
+
+// Port returns port. port.
+func (o CloudLTMVirtualServers) Port() (int64, error) { return integer(o.node, "port") }
+
 // CloudServicesIapp is an object of the kind cloud/services/iapp.
 //
 // cloud/services/iapp.
 //
-// Kind cloud/services/iapp. Access: refer.
+// Kind cloud/services/iapp. Access: read.
 type CloudServicesIapp struct{ node }
 
 // KindCloudServicesIapp is the kind of [CloudServicesIapp], for a load.
@@ -108,3 +173,11 @@ func (CloudServicesIapp) Kind() string { return KindCloudServicesIapp }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o CloudServicesIapp) Ref() Ref[CloudServicesIapp] { return Ref[CloudServicesIapp]{o.NativeKey()} }
+
+// Items returns items. items.
+func (o CloudServicesIapp) Items() ([]string, error) { return list(o.node, "items", asWord[string]) }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o CloudServicesIapp) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}

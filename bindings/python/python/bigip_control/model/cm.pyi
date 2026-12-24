@@ -9,6 +9,8 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -18,6 +20,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -67,6 +70,16 @@ class AddToTrust(Object):
     def username(self) -> str | None:
         """username."""
 
+class CertLinks(ObjectLinks):
+    """The state of each link of a ``cm/cert``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class Cert(Object):
     """cm/cert.
 
@@ -74,7 +87,10 @@ class Cert(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> CertLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -125,7 +141,7 @@ class Cert(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -161,15 +177,47 @@ class ConfigSync(Object):
     Kind ``cm/config-sync``. Access: refer.
     """
 
+class DeviceChassisType(Word):
+    """The words of ``DeviceObject.chassis_type``."""
+
+    INDIVIDUAL = "individual"
+    VIPRION = "viprion"
+
+class DeviceFailoverState(Word):
+    """The words of ``DeviceObject.failover_state``."""
+
+    ACTIVE = "active"
+    STANDBY = "standby"
+    UNKNOWN = "unknown"
+
+class DeviceSelfDevice(Word):
+    """The words of ``DeviceObject.self_device``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class DeviceMgmtUnicastMode(Word):
+    """The words of ``DeviceObject.mgmt_unicast_mode``."""
+
+    BOTH = "both"
+    IPV4 = "ipv4"
+    IPV6 = "ipv6"
+
 class DeviceObjectLinks(ObjectLinks):
     """The state of each link of a ``cm/device``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def cert(self) -> Link[Cert]:
         """cert."""
     @property
     def key(self) -> Link[KeyObject]:
         """key."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class DeviceObject(Object):
     """cm/device.
@@ -184,7 +232,7 @@ class DeviceObject(Object):
     def active_modules(self) -> tuple[str, ...] | None:
         """active-modules."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def base_mac(self) -> str | None:
@@ -199,13 +247,13 @@ class DeviceObject(Object):
     def chassis_id(self) -> str | None:
         """chassis-id."""
     @property
-    def chassis_type(self) -> str | None:
+    def chassis_type(self) -> DeviceChassisType | None:
         """chassis-type. Default: ``individual``."""
     @property
     def comment(self) -> str | None:
         """comment."""
     @property
-    def configsync_ip(self) -> str | None:
+    def configsync_ip(self) -> addresses.Address | None:
         """configsync-ip."""
     @property
     def contact(self) -> str | None:
@@ -217,7 +265,7 @@ class DeviceObject(Object):
     def edition(self) -> str | None:
         """edition."""
     @property
-    def failover_state(self) -> str | None:
+    def failover_state(self) -> DeviceFailoverState | None:
         """failover-state. Default: ``unknown``."""
     @property
     def ha_capacity(self) -> int | None:
@@ -235,22 +283,22 @@ class DeviceObject(Object):
     def location(self) -> str | None:
         """location."""
     @property
-    def management_ip(self) -> str | None:
+    def management_ip(self) -> addresses.Address | None:
         """management-ip."""
     @property
     def marketing_name(self) -> str | None:
         """marketing-name."""
     @property
-    def mirror_ip(self) -> str | None:
+    def mirror_ip(self) -> addresses.Address | None:
         """mirror-ip."""
     @property
-    def mirror_secondary_ip(self) -> str | None:
+    def mirror_secondary_ip(self) -> addresses.Address | None:
         """mirror-secondary-ip."""
     @property
     def multicast_interface(self) -> str | None:
         """multicast-interface."""
     @property
-    def multicast_ip(self) -> str | None:
+    def multicast_ip(self) -> addresses.Address | None:
         """multicast-ip."""
     @property
     def multicast_port(self) -> int | None:
@@ -259,7 +307,7 @@ class DeviceObject(Object):
     def optional_modules(self) -> tuple[str, ...] | None:
         """optional-modules."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def platform_id(self) -> str | None:
@@ -268,7 +316,7 @@ class DeviceObject(Object):
     def product(self) -> str | None:
         """product."""
     @property
-    def self_device(self) -> str | None:
+    def self_device(self) -> DeviceSelfDevice | None:
         """self-device. Default: ``false``."""
     @property
     def time_limited_modules(self) -> tuple[str, ...] | None:
@@ -286,8 +334,24 @@ class DeviceObject(Object):
     def alternate_ip(self) -> str | None:
         """alternate-ip."""
     @property
-    def mgmt_unicast_mode(self) -> str | None:
-        """mgmt-unicast-mode."""
+    def mgmt_unicast_mode(self) -> DeviceMgmtUnicastMode | None:
+        """mgmt-unicast-mode. Default: ``both``."""
+
+class DeviceGroupType(Word):
+    """The words of ``DeviceGroup.type``."""
+
+    SYNC_ONLY = "sync-only"
+    SYNC_FAILOVER = "sync-failover"
+
+class DeviceGroupLinks(ObjectLinks):
+    """The state of each link of a ``cm/device-group``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class DeviceGroup(Object):
     """cm/device-group.
@@ -296,19 +360,22 @@ class DeviceGroup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DeviceGroupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def asm_sync(self) -> str | None:
+    def asm_sync(self) -> bool | None:
         """asm-sync. Default: ``disabled``."""
     @property
-    def auto_sync(self) -> str | None:
+    def auto_sync(self) -> bool | None:
         """auto-sync. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def full_load_on_sync(self) -> str | None:
+    def full_load_on_sync(self) -> bool | None:
         """full-load-on-sync. Default: ``false``."""
     @property
     def hidden(self) -> str | None:
@@ -317,16 +384,16 @@ class DeviceGroup(Object):
     def incremental_config_sync_size_max(self) -> int | None:
         """incremental-config-sync-size-max. Default: ``1024``."""
     @property
-    def network_failover(self) -> str | None:
+    def network_failover(self) -> bool | None:
         """network-failover. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def save_on_auto_sync(self) -> str | None:
+    def save_on_auto_sync(self) -> bool | None:
         """save-on-auto-sync. Default: ``false``."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> DeviceGroupType | None:
         """type. Default: ``sync-only``."""
     @property
     def devices(self) -> str | None:
@@ -348,6 +415,30 @@ class FailoverStatus(Object):
     Kind ``cm/failover-status``. Access: refer.
     """
 
+class KeyKeyType(Word):
+    """The words of ``KeyObject.key_type``."""
+
+    RSA_PRIVATE = "rsa-private"
+    DSA_PRIVATE = "dsa-private"
+
+class KeySecurityType(Word):
+    """The words of ``KeyObject.security_type``."""
+
+    NORMAL = "normal"
+    FIPS = "fips"
+    PASSWORD = "password"
+    NETHSM = "nethsm"
+
+class KeyObjectLinks(ObjectLinks):
+    """The state of each link of a ``cm/key``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class KeyObject(Object):
     """cm/key.
 
@@ -355,7 +446,10 @@ class KeyObject(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> KeyObjectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -379,7 +473,7 @@ class KeyObject(Object):
     def key_size(self) -> int | None:
         """key-size."""
     @property
-    def key_type(self) -> str | None:
+    def key_type(self) -> KeyKeyType | None:
         """key-type. Default: ``rsa-private``."""
     @property
     def last_update_time(self) -> str | None:
@@ -388,13 +482,13 @@ class KeyObject(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
         """revision. Default: ``0``."""
     @property
-    def security_type(self) -> str | None:
+    def security_type(self) -> KeySecurityType | None:
         """security-type. Default: ``normal``."""
     @property
     def size(self) -> int | None:
@@ -443,9 +537,37 @@ class SyncStatus(Object):
     Kind ``cm/sync-status``. Access: refer.
     """
 
+class TrafficGroupAutoFailbackEnabled(Word):
+    """The words of ``TrafficGroup.auto_failback_enabled``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+    FALSE = "false"
+
+class TrafficGroupFailoverMethod(Word):
+    """The words of ``TrafficGroup.failover_method``."""
+
+    HA_SCORE = "ha-score"
+    HA_ORDER = "ha-order"
+
+class TrafficGroupIsFloating(Word):
+    """The words of ``TrafficGroup.is_floating``."""
+
+    FALSE = "false"
+    TRUE = "true"
+
 class TrafficGroupLinks(ObjectLinks):
     """The state of each link of a ``cm/traffic-group``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ha_group(self) -> Link[_sys.HaGroup]:
+        """ha-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def ha_order(self) -> tuple[Link[DeviceObject], ...]:
         """ha-order."""
@@ -460,10 +582,10 @@ class TrafficGroup(Object):
     def links(self) -> TrafficGroupLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auto_failback_enabled(self) -> str | None:
+    def auto_failback_enabled(self) -> TrafficGroupAutoFailbackEnabled | None:
         """auto-failback-enabled."""
     @property
     def auto_failback_time(self) -> int | None:
@@ -475,22 +597,22 @@ class TrafficGroup(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def failover_method(self) -> str | None:
+    def failover_method(self) -> TrafficGroupFailoverMethod | None:
         """failover-method. Default: ``ha-order``."""
     @property
-    def ha_group(self) -> str | None:
+    def ha_group(self) -> _sys.HaGroup | None:
         """ha-group."""
     @property
     def ha_load_factor(self) -> int | None:
         """ha-load-factor. Default: ``1``."""
     @property
-    def is_floating(self) -> str | None:
+    def is_floating(self) -> TrafficGroupIsFloating | None:
         """is-floating. Default: ``true``."""
     @property
     def mac(self) -> str | None:
         """mac."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def unit_id(self) -> int | None:
@@ -499,9 +621,18 @@ class TrafficGroup(Object):
     def ha_order(self) -> Links[DeviceObject]:
         """ha-order."""
 
+class TrustDomainStatus(Word):
+    """The words of ``TrustDomain.status``."""
+
+    INITIALIZED = "initialized"
+    NOT_SET = "not-set"
+
 class TrustDomainLinks(ObjectLinks):
     """The state of each link of a ``cm/trust-domain``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def ca_cert(self) -> Link[Cert]:
         """ca-cert."""
@@ -509,8 +640,17 @@ class TrustDomainLinks(ObjectLinks):
     def ca_cert_bundle(self) -> Link[Cert]:
         """ca-cert-bundle."""
     @property
+    def ca_devices(self) -> tuple[Link[DeviceObject], ...]:
+        """ca-devices."""
+    @property
     def ca_key(self) -> Link[KeyObject]:
         """ca-key."""
+    @property
+    def non_ca_devices(self) -> tuple[Link[DeviceObject], ...]:
+        """non-ca-devices."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def trust_group(self) -> Link[DeviceGroup]:
         """trust-group."""
@@ -525,7 +665,7 @@ class TrustDomain(Object):
     def links(self) -> TrustDomainLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def ca_cert(self) -> Cert | None:
@@ -534,7 +674,7 @@ class TrustDomain(Object):
     def ca_cert_bundle(self) -> Cert | None:
         """ca-cert-bundle."""
     @property
-    def ca_devices(self) -> str | None:
+    def ca_devices(self) -> Links[DeviceObject]:
         """ca-devices."""
     @property
     def ca_key(self) -> KeyObject | None:
@@ -552,10 +692,10 @@ class TrustDomain(Object):
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def non_ca_devices(self) -> str | None:
+    def non_ca_devices(self) -> Links[DeviceObject]:
         """non-ca-devices."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -573,7 +713,7 @@ class TrustDomain(Object):
     def signature(self) -> str | None:
         """signature."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> TrustDomainStatus | None:
         """status. Default: ``not-set``."""
     @property
     def trust_group(self) -> DeviceGroup | None:
@@ -581,6 +721,9 @@ class TrustDomain(Object):
     @property
     def username(self) -> str | None:
         """username."""
+    @property
+    def delete(self) -> tuple[str, ...] | None:
+        """delete."""
 
 class WatchDevicegroupDevice(Object):
     """cm/watch-devicegroup-device.
@@ -603,22 +746,36 @@ class WatchTrafficgroupDevice(Object):
 __all__ = [
     "AddToTrust",
     "Cert",
+    "CertLinks",
     "Cm",
     "ConfigSync",
+    "DeviceChassisType",
+    "DeviceFailoverState",
     "DeviceGroup",
     "DeviceGroupDevice",
+    "DeviceGroupLinks",
+    "DeviceGroupType",
+    "DeviceMgmtUnicastMode",
     "DeviceObject",
     "DeviceObjectLinks",
+    "DeviceSelfDevice",
     "FailoverStatus",
+    "KeyKeyType",
     "KeyObject",
+    "KeyObjectLinks",
+    "KeySecurityType",
     "RemoveFromTrust",
     "Sha1Fingerprint",
     "SniffUpdates",
     "SyncStatus",
     "TrafficGroup",
+    "TrafficGroupAutoFailbackEnabled",
+    "TrafficGroupFailoverMethod",
+    "TrafficGroupIsFloating",
     "TrafficGroupLinks",
     "TrustDomain",
     "TrustDomainLinks",
+    "TrustDomainStatus",
     "WatchDevicegroupDevice",
     "WatchSysDevice",
     "WatchTrafficgroupDevice",

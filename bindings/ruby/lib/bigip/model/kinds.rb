@@ -39,6 +39,14 @@ module BigIP
       KIND = ""
       # "manage", "read" or "refer".
       ACCESS = "refer"
+      # For each field with a set of words, the word of the BIG-IP by its symbol.
+      WORDS = {}.freeze
+
+      # The words that this version knows for a field: a Hash from each symbol to the word of the
+      # BIG-IP, such as <tt>{ round_robin: "round-robin" }</tt>.
+      def self.words(field)
+        self::WORDS.fetch(field.to_sym) { raise ArgumentError, "#{self::KIND} has no words for #{field}" }
+      end
 
       # The Key of the object of this kind with the full name. It needs no device, and the object does
       # not have to exist.
@@ -96,6 +104,15 @@ module BigIP
         @observation.field(field) || Kinds.unread(field)
       end
 
+      # The value of a field with a set of words, as the BIG-IP writes it: "round-robin" and not
+      # :round_robin. A list field gives an Array.
+      def word(field)
+        words = self.class.words(field)
+        text = ->(value) { value.is_a?(Symbol) ? words.fetch(value) : value }
+        value = public_send(field)
+        value.is_a?(Array) ? value.map(&text) : text.call(value)
+      end
+
       # The edit of the object, for Transaction#edit.
       def _edit(tx) # :nodoc:
         Kinds.edit_class(kind).new(tx, self)
@@ -143,10 +160,84 @@ module BigIP
       end
     end
 
+    # A value that a database variable has and that its range does not permit. It is frozen.
+    class OutsideRange
+      # The text of the device.
+      attr_reader :text
+
+      def initialize(text)
+        @text = text
+        freeze
+      end
+
+      def ==(other)
+        other.is_a?(OutsideRange) && text == other.text
+      end
+      alias eql? ==
+
+      def hash
+        [OutsideRange, text].hash
+      end
+    end
+
+    # The values that the device permits for a database variable. It is frozen.
+    class VariableRange
+      # <tt>:words</tt>, <tt>:integer</tt>, <tt>:text</tt>, <tt>:address</tt>, <tt>:ports</tt>, or
+      # <tt>:other</tt> for a range that the library does not know.
+      attr_reader :type
+      # The words, for the type <tt>:words</tt>.
+      attr_reader :words
+      # The limits of an integer, or of the number of characters of a text. Nil is no limit.
+      attr_reader :min, :max
+      # The range as text, for a person.
+      attr_reader :text
+
+      def initialize(type, words, min, max, text) # :nodoc:
+        @type = type
+        @words = words
+        @min = min
+        @max = max
+        @text = text
+        freeze
+      end
+    end
+
+    # The methods of Sys::Db that no field has. <tt>value</tt> and <tt>default_value</tt> are the text
+    # of the device.
+    module Variable
+      # The value in its own type: true or false, an Integer, an Address, a String for a word, ports
+      # or a text, an OutsideRange, or nil for no value. Raises for a secret, and if the source does
+      # not give the range, such as an SCF.
+      def typed_value
+        _typed(false)
+      end
+
+      # The default of the device in its own type. Raises as typed_value does.
+      def typed_default
+        _typed(true)
+      end
+
+      # The VariableRange of the device, also for a secret.
+      def permits
+        VariableRange.new(*view.native_handle.permits(ref))
+      end
+
+      private
+
+      def _typed(default)
+        type, value = view.native_handle.variable(ref, default)
+        case type
+        when :address then Address.parse(value)
+        when :outside then OutsideRange.new(value)
+        else value
+        end
+      end
+    end
+
     # Builds the classes of each module, and reads and writes their fields. The generated files call it.
     module Kinds # :nodoc:
       TRUE = %w[true yes enabled enable 1].freeze
-      BASES = { "sys/file/ssl-cert" => Certificate }.freeze
+      BASES = { "sys/db" => Variable, "sys/file/ssl-cert" => Certificate }.freeze
       @classes = {}
       @edits = {}
 
@@ -381,13 +472,16 @@ module BigIP
           read.include(BASES[id]) if BASES.key?(id)
           edit = Class.new(KindEdit)
           edit.const_set(:KIND, id)
+          tables = {}
           states = Class.new(ObjectLinks)
           kind.fetch("fields").each do |field|
             words = field.fetch("words").zip(field.fetch("word_names").map { |word| word.downcase.to_sym }).to_h.freeze
             add_reader(read, field, words)
+            tables[field.fetch("name").to_sym] = words.invert.freeze unless words.empty?
             add_link(states, field)
             add_writer(edit, field, words) if manage && field.fetch("editable")
           end
+          read.const_set(:WORDS, tables.freeze)
           unless states.instance_methods(false).empty?
             namespace.const_set(kind.fetch("links_class"), states)
             read.__send__(:define_method, :links) { states.new(self) }

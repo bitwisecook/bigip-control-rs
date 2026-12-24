@@ -6,13 +6,15 @@ reference prove, one pack for each module, in catalogue/types/.
 
 usage: collect-types.py --lab EVERY-KIND.json --catalogue BIGIP.CATALOGUE
            [--shapes VALUE-SHAPES.json ...] [--examples EXAMPLES.json]
+           [--objects OBJECTS.json]
            [--reference FOLDER] [MODULE ...]
 
 EVERY-KIND.json has the properties of each kind with their JSON types, their
 short words and the kinds that their links name. VALUE-SHAPES.json says what the
 texts look like, such as an address. EXAMPLES.json has the example object that
-iControl REST gives for each collection, with its defaults. None is public. BIGIP.CATALOGUE is the
-compiled catalogue without these packs, from the build of bigip-adaptor. FOLDER
+iControl REST gives for each collection, with its defaults. OBJECTS.json has the
+same form, but its objects have values of their own. None is public.
+BIGIP.CATALOGUE is the compiled catalogue without these packs, from the build of bigip-adaptor. FOLDER
 has the JSON pages that tmsh_reference.py reads, and type-links.toml has the
 kinds that an option names. MODULE limits the packs that the tool writes.
 
@@ -38,8 +40,10 @@ form for the members.
 import argparse
 import json
 import re
+import shlex
 import tomllib
 from collections import Counter, defaultdict
+from collections.abc import Collection
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -294,18 +298,24 @@ def described(kind: str, path: str, option: Option, links: Links) -> dict:
     return facts
 
 
-def reference_facts(folder: str, links: Links) -> dict[str, dict]:
-    """The facts of each property, by `kind#path`."""
+def reference_facts(
+    folder: str, links: Links, members: Collection[str] = ()
+) -> dict[str, dict]:
+    """The facts of each property, by `kind#path`. A block that has members in the
+    catalogue stays a block, also if a kind has its name."""
     found: dict[str, dict] = {}
     kinds = links.kinds
 
     def walk(kind: str, options: dict[str, Option], above: str) -> None:
         for name, option in options.items():
+            if PLACEHOLDER.search(name):
+                continue
+            name = RENAMED.get(name, name.replace("_", "-"))
             if name in COMMAND_ONLY or not above and kebab(camel(name)) in PLAIN_NAMES:
                 continue
             path = f"{above}{name}"
             part = f"{kind}/{name}"
-            if not above and part in kinds:
+            if not above and part in kinds and f"{kind}#{path}" not in members:
                 found[f"{kind}#{path}"] = {"form": "parts", "to": [part]}
                 walk(part, option.members, "")
                 continue
@@ -330,7 +340,7 @@ def stated_facts(path: Path, kinds: set[str]) -> dict[str, dict]:
         if form in ("open", "closed"):
             found[place]["closed"] = form == "closed"
             if targets:
-                found[place]["keywords"] = targets.split()
+                found[place]["keywords"] = shlex.split(targets)
             continue
         if form in ("unit", "default", "rest"):
             found[place][form] = targets
@@ -359,6 +369,15 @@ def shape_facts(shapes: set[str], kinds: set[str]) -> dict:
     return {}
 
 
+# A page that names what stands at a place, not a property.
+PLACEHOLDER = re.compile(r"_(spec|aspect|name)$")
+# The name that a page has for a property of another name.
+RENAMED = {"dslite_tunnel": "dslite"}
+# The adaptor reads the entries of these with code of its own.
+OWN_READER = re.compile(r"ltm/policy[#/]|ltm/virtual#profiles$|gtm/(server|pool/\w+)#")
+INTEGER_OR_WORD = {"integer", "word", "switch", "any"}
+
+
 def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dict:
     """The facts of the lab and of the reference. The lab decides the structure."""
     if not lab.get("form"):
@@ -382,6 +401,12 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
             } | reference
         if told == "list":
             facts |= reference
+        if told == "text" and reference.get("closed"):
+            # An empty list stands for `none`.
+            words_told = reference["keywords"]
+            facts["keywords"] = [word for word in words_told if word != "none"]
+            if shapes <= {"none", "empty", "word"}:
+                facts["closed"] = True
     elif form == "integer":
         # A number in a reply can stand for a word, such as `indefinite`.
         if told == "integer":
@@ -389,7 +414,7 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
     elif form == "text" and told not in STRUCTURE | {"links"}:
         texts = shapes - {"none", "empty"}
         others = {word for word in words if not re.fullmatch(r"-?\d+|none", word)}
-        if told == "integer" and texts <= {"integer", "word"} and len(others) < 4:
+        if told == "integer" and texts <= INTEGER_OR_WORD and len(others) < 4:
             # A word of the lab stands beside the number.
             known = reference.get("keywords", [])
             facts |= reference
@@ -400,10 +425,12 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
             "address": texts <= {"address", "any", "any6"},
             "network": texts <= {"network", "address", "any", "any6"},
             "integer": texts <= {"integer"},
-            "link": texts <= {"path", "text", "word", "default"},
+            "link": texts <= {"path", "text", "word", "default", "decimal", "all"},
         }
         if fits.get(told, True):
             facts |= reference
+        if facts["form"] == "link" and "all" in words:
+            facts["keywords"] = sorted({*facts.get("keywords", []), "all"})
         if facts["form"] == "address" and "any6" in shapes | words:
             facts["keywords"] = sorted({*facts.get("keywords", []), "any6"})
     if facts.get("closed") and not words <= set(facts["keywords"]):
@@ -413,6 +440,17 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
         kept = [word for word in facts["keywords"] if word.lower() not in same]
         facts["keywords"] = kept + sorted(words - {*kept})
     return facts
+
+
+def check_words(place: str, facts: dict, stated: dict) -> None:
+    """Two words without a bar between them on a page look like one word."""
+    known = stated.get("keywords", [])
+    for word in facts.get("keywords", []):
+        if re.search(r"\s", word) and word not in known:
+            raise SystemExit(
+                f"{place}: {word!r} has a space. Give its words in type-facts.tsv, "
+                "in quotation marks if BIG-IP has a word with a space."
+            )
 
 
 def lines_of(part: str, record: str, name: str, facts: dict) -> list[str]:
@@ -593,6 +631,9 @@ def main() -> None:
     parser.add_argument("--catalogue", required=True)
     parser.add_argument("--shapes", action="append", default=[])
     parser.add_argument("--examples")
+    parser.add_argument(
+        "--objects", help="examples with values of their own, not defaults"
+    )
     parser.add_argument("--reference")
     parser.add_argument("module", nargs="*")
     arguments = parser.parse_args()
@@ -617,26 +658,30 @@ def main() -> None:
     if arguments.examples:
         examples = json.loads(Path(arguments.examples).read_text())["kinds"]
         defaults = add_examples(lab, examples)
+    if arguments.objects:
+        add_examples(lab, json.loads(Path(arguments.objects).read_text())["kinds"])
     seen, rests, places = lab_facts(lab, kinds, rest_names)
+    names = Names()
+    names.apply(models)
+    members = names.apply(catalogue["model", "member"])
+    seen, rests, places = map(names.apply, (seen, rests, places))
     told: dict[str, dict] = {}
     stated: dict[str, dict] = {}
     if arguments.reference:
-        told = reference_facts(arguments.reference, links)
-        stated = stated_facts(tools / "type-facts.tsv", kinds)
+        told = names.apply(reference_facts(arguments.reference, links, members))
+        stated = names.apply(stated_facts(tools / "type-facts.tsv", kinds))
         for place, facts in stated.items():
             before = told.get(place, {})
             if facts.get("form", before.get("form")) != before.get("form"):
                 before = {}
             facts = {n: v for n, v in facts.items() if n not in OURS}
             merged = {"form": "text"} | before | facts
+            if facts.get("closed") and "form" not in facts:
+                merged["form"] = {"address": "text"}.get(merged["form"], merged["form"])
             if "form" not in before | facts and "keywords" not in facts:
                 continue
             told[place] = {n: v for n, v in merged.items() if v is not False}
 
-    names = Names()
-    names.apply(models)
-    members = names.apply(catalogue["model", "member"])
-    seen, rests, places, told = map(names.apply, (seen, rests, places, told))
     for place, facts in members.items():
         form = {"text": "link", "structure": "links"}.get(facts.get("form", ""))
         if place in seen or place in told or not form:
@@ -686,7 +731,26 @@ def main() -> None:
         page = told.get(place, {})
         if name in SAME_EVERYWHERE and page.get("form", "text") == "text":
             page = {"form": "link", "to": links.of(kind, path, Option(values=["name"]))}
+        table_form = stated.get(place, {}).get("form")
+        if table_form and not words | shapes:
+            # An empty reply says nothing against the table.
+            if table_form not in STRUCTURE:
+                first = {}
+            elif table_form == "blocks":
+                first, page = {}, {"form": "blocks", "key": "name"}
+                entries.setdefault(f"{place}/name", {"form": "text"})
+        if (
+            place in models
+            and (first.get("form"), page.get("form")) == ("list", "blocks")
+            and not words | shapes
+        ):
+            # An empty list says nothing about its entries.
+            first = {}
         facts = joined(first, page, words, shapes)
+        if facts.get("form") == "list" and "keywords" not in facts:
+            known = stated.get(place, {}).get("keywords", [])
+            if known := [word for word in known if word != "none"]:
+                facts["keywords"] = known
         if place in WIDER and facts.get("form") == "link":
             facts["to"] = WIDER[place]
         if not facts.get("form"):
@@ -708,7 +772,11 @@ def main() -> None:
         rest = ours.get("rest") or rests.get(place, camel(name))
         if known.get("reviewed") == "true":
             block = facts if facts["form"] in ("block", "blocks") else None
-            facts = changed(known, facts) if ours.get("reviewed") and not block else {}
+            facts = (
+                changed(place, known, facts)
+                if ours.get("reviewed") and not block
+                else {}
+            )
             # The form of a reviewed field is in the pack that reviews it.
             facts.pop("form", None)
             if not block and not facts:
@@ -721,7 +789,7 @@ def main() -> None:
             if not (known or block or ours.get("reviewed")) and kind in reviewed:
                 left.append(place)
                 continue
-            facts = {} if block else changed(known, facts)
+            facts = {} if block else changed(place, known, facts)
             # The kinds in type-facts.tsv win over the one in F5's REST reference.
             if known.get("to") and ours.get("to"):
                 facts["to"] = ours["to"]
@@ -742,7 +810,13 @@ def main() -> None:
                 facts.pop("unstated", None)
         else:
             block = facts
-        if not known and SECRET.search(rest) and (block or facts).get("form") == "text":
+        new = block or facts
+        if (
+            not known
+            and SECRET.search(rest)
+            and new.get("form") == "text"
+            and not (new.get("closed") or ours.get("keywords"))
+        ):
             continue
         module = kind.split("/")[0]
         if facts and "/" not in path:
@@ -762,6 +836,7 @@ def main() -> None:
         lines = [HEADER.format(module=module, origin=origin)]
         for (place, record), facts in sorted(records.items()):
             rest = facts.pop("rest", None)
+            check_words(place, facts, stated.get(place, {}))
             forms[record, facts.get("form", "words only")] += 1
             lines += lines_of("model", record, place, facts)
             if rest:
@@ -772,12 +847,19 @@ def main() -> None:
     print(f"left for a review\t\t{len(left)}")
 
 
-def changed(known: dict[str, str], facts: dict) -> dict:
+def changed(place: str, known: dict[str, str], facts: dict) -> dict:
     """The facts that add to those of the catalogue. Two that disagree stop its
     build, so a fact there stays."""
     if not known:
         return dict(facts)
     form = known.get("form", "text")
+    if (
+        form == "structure"
+        and not OWN_READER.match(place)
+        and facts["form"] in {"parts", "links", "list"}
+    ):
+        # The REST tables of F5 give only that the reply is an array.
+        form = "text"
     if form not in ("text", facts["form"]):
         return {}
     new = {

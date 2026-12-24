@@ -8,20 +8,26 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/resource/app-tunnel/apps.
  *
- * <p>Kind <code>apm/resource/app-tunnel/apps</code>. Access: refer.
+ * <p>Kind <code>apm/resource/app-tunnel/apps</code>. Access: read.
  */
 public final class ResourceAppTunnelApp extends TypedObject implements Named<ResourceAppTunnelApp> {
     /** The kind. */
     public static final String KIND = "apm/resource/app-tunnel/apps";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +38,306 @@ public final class ResourceAppTunnelApp extends TypedObject implements Named<Res
      */
     public ResourceAppTunnelApp(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * compression-adaptive.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionAdaptive() {
+        return readText("compression-adaptive");
+    }
+
+    /**
+     * compression-bzip2.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionBzip2() {
+        return readText("compression-bzip2");
+    }
+
+    /**
+     * compression-deflate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionDeflate() {
+        return readText("compression-deflate");
+    }
+
+    /**
+     * compression-lzo.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionLzo() {
+        return readText("compression-lzo");
+    }
+
+    /**
+     * compression-null.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> compressionNull() {
+        return readText("compression-null");
+    }
+
+    /**
+     * deflate-level.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong deflateLevel() {
+        return readInteger("deflate-level");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * host.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> host() {
+        return readText("host");
+    }
+
+    /**
+     * ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> ip() {
+        return readAddress("ip");
+    }
+
+    /**
+     * local-ip.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> localIp() {
+        return readAddress("local-ip");
+    }
+
+    /**
+     * log.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Log>> log() {
+        return readOpenWord("log", Log.values());
+    }
+
+    /**
+     * order.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong order() {
+        return readInteger("order");
+    }
+
+    /**
+     * os-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<OsType>> osType() {
+        return readOpenWord("os-type", OsType.values());
+    }
+
+    /**
+     * param.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> param() {
+        return readText("param");
+    }
+
+    /**
+     * path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> path() {
+        return readText("path");
+    }
+
+    /**
+     * port-range.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> portRange() {
+        return readText("port-range");
+    }
+
+    /**
+     * protocol.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Protocol>> protocol() {
+        return readOpenWord("protocol", Protocol.values());
+    }
+
+    /** The words of <code>log</code>. */
+    public enum Log implements Word {
+        /** <code>config</code>. */
+        CONFIG("config"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>packet</code>. */
+        PACKET("packet"),
+        /** <code>summary</code>. */
+        SUMMARY("summary"),
+        /** <code>verbose</code>. */
+        VERBOSE("verbose"),
+        ;
+
+        private final String text;
+
+        Log(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>os-type</code>. */
+    public enum OsType implements Word {
+        /** <code>android</code>. */
+        ANDROID("android"),
+        /** <code>ios</code>. */
+        IOS("ios"),
+        /** <code>mac</code>. */
+        MAC("mac"),
+        /** <code>unix</code>. */
+        UNIX("unix"),
+        /** <code>windows</code>. */
+        WINDOWS("windows"),
+        ;
+
+        private final String text;
+
+        OsType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>protocol</code>. */
+    public enum Protocol implements Word {
+        /** <code>exch-comm</code>. */
+        EXCH_COMM("exch-comm"),
+        /** <code>exch-imap</code>. */
+        EXCH_IMAP("exch-imap"),
+        /** <code>exch-ldap</code>. */
+        EXCH_LDAP("exch-ldap"),
+        /** <code>exch-mtax400</code>. */
+        EXCH_MTAX400("exch-mtax400"),
+        /** <code>exch-nntp</code>. */
+        EXCH_NNTP("exch-nntp"),
+        /** <code>exch-pop3</code>. */
+        EXCH_POP3("exch-pop3"),
+        /** <code>exch-smtp</code>. */
+        EXCH_SMTP("exch-smtp"),
+        /** <code>ftp</code>. */
+        FTP("ftp"),
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>https</code>. */
+        HTTPS("https"),
+        /** <code>ica</code>. */
+        ICA("ica"),
+        /** <code>icasr</code>. */
+        ICASR("icasr"),
+        /** <code>imap</code>. */
+        IMAP("imap"),
+        /** <code>ldap</code>. */
+        LDAP("ldap"),
+        /** <code>msfs</code>. */
+        MSFS("msfs"),
+        /** <code>msrpc</code>. */
+        MSRPC("msrpc"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>pop</code>. */
+        POP("pop"),
+        /** <code>rdp</code>. */
+        RDP("rdp"),
+        /** <code>smtp</code>. */
+        SMTP("smtp"),
+        /** <code>ssh</code>. */
+        SSH("ssh"),
+        /** <code>telnet</code>. */
+        TELNET("telnet"),
+        /** <code>vnc</code>. */
+        VNC("vnc"),
+        ;
+
+        private final String text;
+
+        Protocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

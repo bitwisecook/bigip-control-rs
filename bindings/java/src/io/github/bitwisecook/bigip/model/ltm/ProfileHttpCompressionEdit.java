@@ -46,8 +46,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setAllowHttp10(String value) {
-        change("allow-http-10", value);
+    public ProfileHttpCompressionEdit setAllowHttp10(boolean value) {
+        change("allow-http-10", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -67,7 +67,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setAppService(String value) {
+    public ProfileHttpCompressionEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -88,8 +89,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setBrowserWorkarounds(String value) {
-        change("browser-workarounds", value);
+    public ProfileHttpCompressionEdit setBrowserWorkarounds(boolean value) {
+        change("browser-workarounds", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -172,8 +173,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setCpuSaver(String value) {
-        change("cpu-saver", value);
+    public ProfileHttpCompressionEdit setCpuSaver(boolean value) {
+        change("cpu-saver", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -340,8 +341,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setKeepAcceptEncoding(String value) {
-        change("keep-accept-encoding", value);
+    public ProfileHttpCompressionEdit setKeepAcceptEncoding(boolean value) {
+        change("keep-accept-encoding", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -361,7 +362,7 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setMethodPrefer(String value) {
+    public ProfileHttpCompressionEdit setMethodPrefer(ProfileHttpCompression.MethodPrefer value) {
         change("method-prefer", value);
         return this;
     }
@@ -403,7 +404,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setTmPartition(String value) {
+    public ProfileHttpCompressionEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -424,8 +426,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setSelective(String value) {
-        change("selective", value);
+    public ProfileHttpCompressionEdit setSelective(boolean value) {
+        change("selective", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -487,8 +489,8 @@ public final class ProfileHttpCompressionEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttpCompressionEdit setVaryHeader(String value) {
-        change("vary-header", value);
+    public ProfileHttpCompressionEdit setVaryHeader(boolean value) {
+        change("vary-header", value ? "enabled" : "disabled");
         return this;
     }
 

@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>ltm/profile/stream</code> in a transaction. A setter sets a field, and a
@@ -44,7 +45,8 @@ public final class ProfileStreamEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileStreamEdit setAppService(String value) {
+    public ProfileStreamEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -86,7 +88,7 @@ public final class ProfileStreamEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileStreamEdit setChunking(String value) {
+    public ProfileStreamEdit setChunking(ProfileStream.Chunking value) {
         change("chunking", value);
         return this;
     }
@@ -102,12 +104,34 @@ public final class ProfileStreamEdit extends Edit {
     }
 
     /**
+     * Sets: chunking. Default: <code>disabled</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileStreamEdit setChunking(ValueOrText<ProfileStream.Chunking> value) {
+        change("chunking", value);
+        return this;
+    }
+
+    /**
+     * Sets: chunking. Default: <code>disabled</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileStreamEdit setChunking(String value) {
+        change("chunking", value);
+        return this;
+    }
+
+    /**
      * Sets: defaults-from.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileStreamEdit setDefaultsFrom(String value) {
+    public ProfileStreamEdit setDefaultsFrom(Named<ProfileStream> value) {
         change("defaults-from", value);
         return this;
     }
@@ -149,7 +173,8 @@ public final class ProfileStreamEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileStreamEdit setTmPartition(String value) {
+    public ProfileStreamEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -203,6 +228,48 @@ public final class ProfileStreamEdit extends Edit {
      */
     public ProfileStreamEdit clearTmTarget() {
         clearField("tm-target");
+        return this;
+    }
+
+    /**
+     * Sets: chunking-enabled.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileStreamEdit setChunkingEnabled(boolean value) {
+        change("chunking-enabled", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>chunking-enabled</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearChunkingEnabled() {
+        clearField("chunking-enabled");
+        return this;
+    }
+
+    /**
+     * Sets: target.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileStreamEdit setTarget(String value) {
+        change("target", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>target</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileStreamEdit clearTarget() {
+        clearField("target");
         return this;
     }
 }

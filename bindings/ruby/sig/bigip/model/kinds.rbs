@@ -49,7 +49,9 @@ module BigIP
     class KindObject
       KIND: String
       ACCESS: String
+      WORDS: Hash[Symbol, Hash[Symbol, String]]
 
+      def self.words: (String | Symbol field) -> Hash[Symbol, String]
       def self.ref: (?String name) -> Key
 
       def initialize: (View view, Observation observation) -> void
@@ -61,6 +63,7 @@ module BigIP
       def parent: () -> KindObject?
       def used_by: () -> Users
       def field_state: (String | Symbol field) -> Field
+      def word: (String | Symbol field) -> untyped
       def ==: (untyped other) -> bool
       def eql?: (untyped other) -> bool
       def hash: () -> Integer
@@ -71,6 +74,29 @@ module BigIP
 
     module Certificate
       def matches?: (::BigIP::Model::Sys::FileSslKey key) -> bool
+    end
+
+    class OutsideRange
+      attr_reader text: String
+
+      def initialize: (String text) -> void
+    end
+
+    class VariableRange
+      attr_reader type: (:words | :integer | :text | :address | :ports | :other)
+      attr_reader words: Array[String]
+      attr_reader min: Integer?
+      attr_reader max: Integer?
+      attr_reader text: String
+    end
+
+    # The typed value of a database variable. A word and ports are text.
+    type variable_value = bool | Integer | String | Address | OutsideRange | nil
+
+    module Variable
+      def typed_value: () -> variable_value
+      def typed_default: () -> variable_value
+      def permits: () -> VariableRange
     end
 
     class Link[out T]

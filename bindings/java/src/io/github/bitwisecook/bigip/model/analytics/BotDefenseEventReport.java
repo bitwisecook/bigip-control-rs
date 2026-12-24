@@ -8,13 +8,20 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * analytics/bot-defense-event/report.
  *
- * <p>Kind <code>analytics/bot-defense-event/report</code>. Access: refer.
+ * <p>Kind <code>analytics/bot-defense-event/report</code>. Access: read.
  */
 public final class BotDefenseEventReport extends TypedObject
         implements Named<BotDefenseEventReport> {
@@ -22,7 +29,7 @@ public final class BotDefenseEventReport extends TypedObject
     public static final String KIND = "analytics/bot-defense-event/report";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +40,233 @@ public final class BotDefenseEventReport extends TypedObject
      */
     public BotDefenseEventReport(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * device.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> device() {
+        return readText("device");
+    }
+
+    /**
+     * device-group.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceGroup() {
+        return readText("device-group");
+    }
+
+    /**
+     * device-list.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> deviceList() {
+        return readText("device-list");
+    }
+
+    /**
+     * displayed-measure.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> displayedMeasure() {
+        return readText("displayed-measure");
+    }
+
+    /**
+     * email-addresses.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
+    }
+
+    /**
+     * file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> file() {
+        return readText("file");
+    }
+
+    /**
+     * format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
+    }
+
+    /**
+     * limit. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong limit() {
+        return readInteger("limit");
+    }
+
+    /**
+     * measures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
+    }
+
+    /**
+     * range.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> range() {
+        return readText("range");
+    }
+
+    /**
+     * smtp-config-override.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfigOverride() {
+        return smtpConfigOverrideLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfigOverride}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            smtpConfigOverrideLink() {
+        return readLink(
+                "smtp-config-override", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
+    }
+
+    /**
+     * view-by.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>occurrences</code>. */
+        OCCURRENCES("occurrences"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>bot-category</code>. */
+        BOT_CATEGORY("bot-category"),
+        /** <code>bot-classification</code>. */
+        BOT_CLASSIFICATION("bot-classification"),
+        /** <code>implied-mitigation-action</code>. */
+        IMPLIED_MITIGATION_ACTION("implied-mitigation-action"),
+        /** <code>micro-service-type</code>. */
+        MICRO_SERVICE_TYPE("micro-service-type"),
+        /** <code>mobile-app-emulation-mode</code>. */
+        MOBILE_APP_EMULATION_MODE("mobile-app-emulation-mode"),
+        /** <code>mobile-app-jailbroken</code>. */
+        MOBILE_APP_JAILBROKEN("mobile-app-jailbroken"),
+        /** <code>mobile-app-version</code>. */
+        MOBILE_APP_VERSION("mobile-app-version"),
+        /** <code>mobile-is-human-behavior</code>. */
+        MOBILE_IS_HUMAN_BEHAVIOR("mobile-is-human-behavior"),
+        /** <code>profile</code>. */
+        PROFILE("profile"),
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** <code>micro-service-name</code>. */
+        MICRO_SERVICE_NAME("micro-service-name"),
+        /** <code>mobile-app-name</code>. */
+        MOBILE_APP_NAME("mobile-app-name"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

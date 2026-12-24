@@ -300,6 +300,51 @@ pub(crate) fn leave_unstated(input: &mut Input) {
         }
     }
     input.parts.iter_mut().for_each(leave_unstated);
+    leave_blocks(input);
+}
+
+/// Text leaves out a nested block, or a field in one, that has its default. A
+/// block that is not there is still a block, and a field without a known default
+/// is one that the text does not give.
+fn leave_blocks(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        if let Form::Block(kind) = &field.form
+            && !input.lists.contains_key(&*field.name)
+            && !input.blocks.contains_key(&*field.name)
+        {
+            let block = Input::new(kind.clone(), "");
+            input.blocks.insert((*field.name).into(), vec![block]);
+        }
+    }
+    let inherits = known.is_some_and(|known| known.get("defaults-from").is_some());
+    for block in input.blocks.values_mut().flatten() {
+        leave_members(block, inherits);
+    }
+}
+
+/// A profile without a value shows the value of its parent, which the text does
+/// not give, so there no default is certain.
+fn leave_members(block: &mut Input, inherits: bool) {
+    let known = crate::schema().get(&block.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let name = &*field.name;
+        let given = block.words.contains_key(name)
+            || block.lists.contains_key(name)
+            || block.blocks.contains_key(name);
+        let certain = field.omitted.is_some() && !inherits;
+        match &field.form {
+            _ if given => {}
+            Form::Block(kind) => {
+                let inner = Input::new(kind.clone(), "");
+                block.blocks.insert(name.into(), vec![inner]);
+            }
+            _ if !certain => _ = block.not_given.insert(name.into()),
+            _ => {}
+        }
+    }
+    let inner = block.blocks.values_mut().flatten();
+    inner.for_each(|block| leave_members(block, inherits));
 }
 
 /// Takes away the folder that the text reader puts before the bare name of an

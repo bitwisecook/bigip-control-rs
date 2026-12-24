@@ -10,11 +10,16 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/dos/profile/custom-signatures.
  *
- * <p>Kind <code>security/dos/profile/custom-signatures</code>. Access: refer.
+ * <p>Kind <code>security/dos/profile/custom-signatures</code>. Access: read.
  */
 public final class DosProfileCustomSignature extends TypedObject
         implements Named<DosProfileCustomSignature> {
@@ -22,7 +27,7 @@ public final class DosProfileCustomSignature extends TypedObject
     public static final String KIND = "security/dos/profile/custom-signatures";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +38,96 @@ public final class DosProfileCustomSignature extends TypedObject
      */
     public DosProfileCustomSignature(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * manual-detection-threshold.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong manualDetectionThreshold() {
+        return readInteger("manual-detection-threshold");
+    }
+
+    /**
+     * manual-mitigation-threshold.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong manualMitigationThreshold() {
+        return readInteger("manual-mitigation-threshold");
+    }
+
+    /**
+     * state.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<State> state() {
+        return readWord("state", State.values());
+    }
+
+    /**
+     * threshold-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ThresholdMode>> thresholdMode() {
+        return readOpenWord("threshold-mode", ThresholdMode.values());
+    }
+
+    /** The words of <code>state</code>. */
+    public enum State implements Word {
+        /** <code>detect-only</code>. */
+        DETECT_ONLY("detect-only"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>learn-only</code>. */
+        LEARN_ONLY("learn-only"),
+        /** <code>mitigate</code>. */
+        MITIGATE("mitigate"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        State(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>threshold-mode</code>. */
+    public enum ThresholdMode implements Word {
+        /** <code>fully-automatic</code>. */
+        FULLY_AUTOMATIC("fully-automatic"),
+        /** <code>manual</code>. */
+        MANUAL("manual"),
+        /** <code>stress-based-mitigation</code>. */
+        STRESS_BASED_MITIGATION("stress-based-mitigation"),
+        ;
+
+        private final String text;
+
+        ThresholdMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

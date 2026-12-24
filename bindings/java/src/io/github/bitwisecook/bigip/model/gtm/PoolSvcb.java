@@ -8,10 +8,15 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * gtm/pool/svcb.
@@ -37,6 +42,239 @@ public final class PoolSvcb extends TypedObject implements Named<PoolSvcb> {
     }
 
     /**
+     * alternate-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AlternateMode> alternateMode() {
+        return readWord("alternate-mode", AlternateMode.values());
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * fallback-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FallbackMode> fallbackMode() {
+        return readWord("fallback-mode", FallbackMode.values());
+    }
+
+    /**
+     * load-balancing-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LoadBalancingMode> loadBalancingMode() {
+        return readWord("load-balancing-mode", LoadBalancingMode.values());
+    }
+
+    /**
+     * manual-resume.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> manualResume() {
+        return readFlag("manual-resume");
+    }
+
+    /**
+     * max-answers-returned.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxAnswersReturned() {
+        return readInteger("max-answers-returned");
+    }
+
+    /**
+     * min-members-up-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<MinMembersUpMode>> minMembersUpMode() {
+        return readOpenWord("min-members-up-mode", MinMembersUpMode.values());
+    }
+
+    /**
+     * qos-hit-ratio.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong qosHitRatio() {
+        return readInteger("qos-hit-ratio");
+    }
+
+    /**
+     * qos-hops.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong qosHops() {
+        return readInteger("qos-hops");
+    }
+
+    /**
+     * qos-kilobytes-second.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong qosKilobytesSecond() {
+        return readInteger("qos-kilobytes-second");
+    }
+
+    /**
+     * qos-lcs.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong qosLcs() {
+        return readInteger("qos-lcs");
+    }
+
+    /**
+     * qos-packet-rate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong qosPacketRate() {
+        return readInteger("qos-packet-rate");
+    }
+
+    /**
+     * qos-rtt.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong qosRtt() {
+        return readInteger("qos-rtt");
+    }
+
+    /**
+     * qos-topology.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong qosTopology() {
+        return readInteger("qos-topology");
+    }
+
+    /**
+     * qos-vs-capacity.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong qosVsCapacity() {
+        return readInteger("qos-vs-capacity");
+    }
+
+    /**
+     * qos-vs-score.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong qosVsScore() {
+        return readInteger("qos-vs-score");
+    }
+
+    /**
+     * ratio.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> ratio() {
+        return readFlag("ratio");
+    }
+
+    /**
+     * ttl.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ttl() {
+        return readInteger("ttl");
+    }
+
+    /**
+     * verify-member-availability.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> verifyMemberAvailability() {
+        return readFlag("verify-member-availability");
+    }
+
+    /**
      * members.
      *
      * @return each part by its name, in order
@@ -45,5 +283,174 @@ public final class PoolSvcb extends TypedObject implements Named<PoolSvcb> {
      */
     public Map<String, PoolSvcbMember> members() {
         return readParts("members", PoolSvcbMember.class);
+    }
+
+    /** The words of <code>alternate-mode</code>. */
+    public enum AlternateMode implements Word {
+        /** <code>drop-packet</code>. */
+        DROP_PACKET("drop-packet"),
+        /** <code>fallback-ip</code>. */
+        FALLBACK_IP("fallback-ip"),
+        /** <code>global-availability</code>. */
+        GLOBAL_AVAILABILITY("global-availability"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>packet-rate</code>. */
+        PACKET_RATE("packet-rate"),
+        /** <code>ratio</code>. */
+        RATIO("ratio"),
+        /** <code>return-to-dns</code>. */
+        RETURN_TO_DNS("return-to-dns"),
+        /** <code>round-robin</code>. */
+        ROUND_ROBIN("round-robin"),
+        /** <code>static-persistence</code>. */
+        STATIC_PERSISTENCE("static-persistence"),
+        /** <code>topology</code>. */
+        TOPOLOGY("topology"),
+        /** <code>virtual-server-capacity</code>. */
+        VIRTUAL_SERVER_CAPACITY("virtual-server-capacity"),
+        /** <code>virtual-server-score</code>. */
+        VIRTUAL_SERVER_SCORE("virtual-server-score"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AlternateMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>fallback-mode</code>. */
+    public enum FallbackMode implements Word {
+        /** <code>completion-rate</code>. */
+        COMPLETION_RATE("completion-rate"),
+        /** <code>cpu</code>. */
+        CPU("cpu"),
+        /** <code>drop-packet</code>. */
+        DROP_PACKET("drop-packet"),
+        /** <code>fallback-ip</code>. */
+        FALLBACK_IP("fallback-ip"),
+        /** <code>fewest-hops</code>. */
+        FEWEST_HOPS("fewest-hops"),
+        /** <code>global-availability</code>. */
+        GLOBAL_AVAILABILITY("global-availability"),
+        /** <code>kilobytes-per-second</code>. */
+        KILOBYTES_PER_SECOND("kilobytes-per-second"),
+        /** <code>least-connections</code>. */
+        LEAST_CONNECTIONS("least-connections"),
+        /** <code>lowest-round-trip-time</code>. */
+        LOWEST_ROUND_TRIP_TIME("lowest-round-trip-time"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>packet-rate</code>. */
+        PACKET_RATE("packet-rate"),
+        /** <code>quality-of-service</code>. */
+        QUALITY_OF_SERVICE("quality-of-service"),
+        /** <code>ratio</code>. */
+        RATIO("ratio"),
+        /** <code>return-to-dns</code>. */
+        RETURN_TO_DNS("return-to-dns"),
+        /** <code>round-robin</code>. */
+        ROUND_ROBIN("round-robin"),
+        /** <code>static-persistence</code>. */
+        STATIC_PERSISTENCE("static-persistence"),
+        /** <code>topology</code>. */
+        TOPOLOGY("topology"),
+        /** <code>virtual-server-capacity</code>. */
+        VIRTUAL_SERVER_CAPACITY("virtual-server-capacity"),
+        /** <code>virtual-server-score</code>. */
+        VIRTUAL_SERVER_SCORE("virtual-server-score"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FallbackMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>load-balancing-mode</code>. */
+    public enum LoadBalancingMode implements Word {
+        /** <code>completion-rate</code>. */
+        COMPLETION_RATE("completion-rate"),
+        /** <code>cpu</code>. */
+        CPU("cpu"),
+        /** <code>drop-packet</code>. */
+        DROP_PACKET("drop-packet"),
+        /** <code>fallback-ip</code>. */
+        FALLBACK_IP("fallback-ip"),
+        /** <code>fewest-hops</code>. */
+        FEWEST_HOPS("fewest-hops"),
+        /** <code>global-availability</code>. */
+        GLOBAL_AVAILABILITY("global-availability"),
+        /** <code>kilobytes-per-second</code>. */
+        KILOBYTES_PER_SECOND("kilobytes-per-second"),
+        /** <code>least-connections</code>. */
+        LEAST_CONNECTIONS("least-connections"),
+        /** <code>lowest-round-trip-time</code>. */
+        LOWEST_ROUND_TRIP_TIME("lowest-round-trip-time"),
+        /** <code>packet-rate</code>. */
+        PACKET_RATE("packet-rate"),
+        /** <code>quality-of-service</code>. */
+        QUALITY_OF_SERVICE("quality-of-service"),
+        /** <code>ratio</code>. */
+        RATIO("ratio"),
+        /** <code>return-to-dns</code>. */
+        RETURN_TO_DNS("return-to-dns"),
+        /** <code>round-robin</code>. */
+        ROUND_ROBIN("round-robin"),
+        /** <code>static-persistence</code>. */
+        STATIC_PERSISTENCE("static-persistence"),
+        /** <code>topology</code>. */
+        TOPOLOGY("topology"),
+        /** <code>virtual-server-capacity</code>. */
+        VIRTUAL_SERVER_CAPACITY("virtual-server-capacity"),
+        /** <code>virtual-server-score</code>. */
+        VIRTUAL_SERVER_SCORE("virtual-server-score"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LoadBalancingMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>min-members-up-mode</code>. */
+    public enum MinMembersUpMode implements Word {
+        /** <code>off</code>. */
+        OFF("off"),
+        /** <code>percent</code>. */
+        PERCENT("percent"),
+        ;
+
+        private final String text;
+
+        MinMembersUpMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

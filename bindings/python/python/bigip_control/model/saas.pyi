@@ -9,6 +9,7 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import ltm as _ltm
 from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
@@ -19,6 +20,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -28,6 +30,42 @@ class Saas(Object):
     Kind ``saas``. Access: refer.
     """
 
+class ApAiProfileJsInjectLocation(Word):
+    """The words of ``ApAiProfile.js_inject_location``."""
+
+    BODY = "body"
+    HEAD = "head"
+
+class ApAiProfileJsInjectScriptAttribute(Word):
+    """The words of ``ApAiProfile.js_inject_script_attribute``."""
+
+    ASYNC = "async"
+    ASYNC_DEFER = "async-defer"
+    DEFER = "defer"
+    SYNC = "sync"
+
+class ApAiProfileLinks(ObjectLinks):
+    """The state of each link of a ``saas/ap-ai/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ApAiProfile]:
+        """defaults-from."""
+    @property
+    def domain_pool(self) -> Link[_ltm.Pool]:
+        """domain-pool."""
+    @property
+    def irules(self) -> tuple[Link[_ltm.Rule], ...]:
+        """irules."""
+    @property
+    def ivs_ssl(self) -> Link[_ltm.ProfileServerSsl]:
+        """ivs-ssl."""
+    @property
+    def proxy_pool(self) -> Link[_ltm.Pool]:
+        """proxy-pool."""
+
 class ApAiProfile(Object):
     """saas/ap-ai/profile.
 
@@ -35,10 +73,13 @@ class ApAiProfile(Object):
     """
 
     @property
-    def account_protection(self) -> str | None:
+    def links(self) -> ApAiProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def account_protection(self) -> bool | None:
         """account-protection."""
     @property
-    def add_connecting_ip(self) -> str | None:
+    def add_connecting_ip(self) -> bool | None:
         """add-connecting-ip."""
     @property
     def ai_header_name(self) -> str | None:
@@ -47,13 +88,16 @@ class ApAiProfile(Object):
     def ap_header_name(self) -> str | None:
         """ap-header-name."""
     @property
-    def authentication_intelligence(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def authentication_intelligence(self) -> bool | None:
         """authentication-intelligence."""
     @property
     def block_response_body(self) -> str | None:
         """block-response-body."""
     @property
-    def block_response_code(self) -> int | None:
+    def block_response_code(self) -> int | str | None:
         """block-response-code."""
     @property
     def block_response_content_type(self) -> str | None:
@@ -62,26 +106,56 @@ class ApAiProfile(Object):
     def connecting_ip_header(self) -> str | None:
         """connecting-ip-header."""
     @property
-    def decrypt_cookie(self) -> str | None:
+    def customer_id(self) -> str | None:
+        """customer-id."""
+    @property
+    def decrypt_cookie(self) -> bool | None:
         """decrypt-cookie."""
     @property
-    def gui_advanced(self) -> str | None:
+    def defaults_from(self) -> ApAiProfile | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def domain_pool(self) -> _ltm.Pool | None:
+        """domain-pool."""
+    @property
+    def encryption_key(self) -> str | None:
+        """encryption-key."""
+    @property
+    def gui_advanced(self) -> bool | None:
         """gui-advanced."""
     @property
     def hostname(self) -> str | None:
         """hostname."""
     @property
-    def js_inject_exclude_paths_enable(self) -> str | None:
+    def irules(self) -> Links[_ltm.Rule]:
+        """irules."""
+    @property
+    def ivs_ssl(self) -> _ltm.ProfileServerSsl | None:
+        """ivs-ssl."""
+    @property
+    def js_inject_exclude_paths(self) -> tuple[str, ...] | None:
+        """js-inject-exclude-paths."""
+    @property
+    def js_inject_exclude_paths_enable(self) -> bool | None:
         """js-inject-exclude-paths-enable."""
     @property
-    def js_inject_include_paths_enable(self) -> str | None:
+    def js_inject_include_paths(self) -> tuple[str, ...] | None:
+        """js-inject-include-paths."""
+    @property
+    def js_inject_include_paths_enable(self) -> bool | None:
         """js-inject-include-paths-enable."""
     @property
-    def js_inject_location(self) -> str | None:
+    def js_inject_location(self) -> ApAiProfileJsInjectLocation | None:
         """js-inject-location."""
     @property
-    def js_inject_script_attribute(self) -> str | None:
+    def js_inject_script_attribute(self) -> ApAiProfileJsInjectScriptAttribute | None:
         """js-inject-script-attribute."""
+    @property
+    def js_path(self) -> str | None:
+        """js-path."""
     @property
     def protected_endpoints(self) -> Mapping[str, ApAiProfileProtectedEndpoint]:
         """protected-endpoints."""
@@ -89,26 +163,133 @@ class ApAiProfile(Object):
     def proxy_destination(self) -> str | None:
         """proxy-destination."""
     @property
+    def proxy_pool(self) -> _ltm.Pool | None:
+        """proxy-pool."""
+    @property
+    def proxy_username(self) -> str | None:
+        """proxy-username."""
+    @property
     def recommendation_cookie_name(self) -> str | None:
         """recommendation-cookie-name."""
     @property
-    def redirect_response_code(self) -> int | None:
+    def redirect_path(self) -> str | None:
+        """redirect-path."""
+    @property
+    def redirect_response_code(self) -> int | str | None:
         """redirect-response-code."""
     @property
     def telemetry_path(self) -> str | None:
         """telemetry-path."""
     @property
-    def use_proxy_server(self) -> str | None:
+    def use_proxy_server(self) -> bool | None:
         """use-proxy-server."""
     @property
-    def use_sni(self) -> str | None:
+    def use_sni(self) -> bool | None:
         """use-sni."""
+
+class ApAiProfileProtectedEndpointEnforcementMode(Word):
+    """The words of ``ApAiProfileProtectedEndpoint.enforcement_mode``."""
+
+    MITIGATE = "mitigate"
+    MONITOR = "monitor"
+
+class ApAiProfileProtectedEndpointMitigationAction(Word):
+    """The words of ``ApAiProfileProtectedEndpoint.mitigation_action``."""
+
+    BLOCK = "block"
+    REDIRECT = "redirect"
+
+class ApAiProfileProtectedEndpointLinks(ObjectLinks):
+    """The state of each link of a ``saas/ap-ai/profile/protected-endpoints``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class ApAiProfileProtectedEndpoint(Object):
     """saas/ap-ai/profile/protected-endpoints.
 
-    Kind ``saas/ap-ai/profile/protected-endpoints``. Access: refer.
+    Kind ``saas/ap-ai/profile/protected-endpoints``. Access: read.
     """
+
+    @property
+    def links(self) -> ApAiProfileProtectedEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def ai_endpoint(self) -> bool | None:
+        """ai-endpoint."""
+    @property
+    def ap_endpoint(self) -> bool | None:
+        """ap-endpoint."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def enforcement_mode(self) -> ApAiProfileProtectedEndpointEnforcementMode | None:
+        """enforcement-mode."""
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def max_cookie_age(self) -> int | str | None:
+        """max-cookie-age."""
+    @property
+    def mitigate_malformed_cookie(self) -> bool | None:
+        """mitigate-malformed-cookie."""
+    @property
+    def mitigate_max_cookie_age(self) -> bool | None:
+        """mitigate-max-cookie-age."""
+    @property
+    def mitigate_missing_cookie(self) -> bool | None:
+        """mitigate-missing-cookie."""
+    @property
+    def mitigation_action(self) -> ApAiProfileProtectedEndpointMitigationAction | None:
+        """mitigation-action."""
+    @property
+    def path(self) -> str | None:
+        """path."""
+
+class AtiProfileJsInjectLocation(Word):
+    """The words of ``AtiProfile.js_inject_location``."""
+
+    BODY = "body"
+    HEAD = "head"
+
+class AtiProfileJsInjectScriptAttribute(Word):
+    """The words of ``AtiProfile.js_inject_script_attribute``."""
+
+    ASYNC = "async"
+    ASYNC_DEFER = "async-defer"
+    DEFER = "defer"
+    SYNC = "sync"
+
+class AtiProfileLinks(ObjectLinks):
+    """The state of each link of a ``saas/ati/profile``."""
+
+    @property
+    def api_svc_domain_pool(self) -> Link[_ltm.Pool]:
+        """api-svc-domain-pool."""
+    @property
+    def api_svc_ivs_ssl(self) -> Link[_ltm.ProfileServerSsl]:
+        """api-svc-ivs-ssl."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def bas_domain_pool(self) -> Link[_ltm.Pool]:
+        """bas-domain-pool."""
+    @property
+    def bas_ivs_ssl(self) -> Link[_ltm.ProfileServerSsl]:
+        """bas-ivs-ssl."""
+    @property
+    def defaults_from(self) -> Link[AtiProfile]:
+        """defaults-from."""
+    @property
+    def irules(self) -> tuple[Link[_ltm.Rule], ...]:
+        """irules."""
+    @property
+    def proxy_pool(self) -> Link[_ltm.Pool]:
+        """proxy-pool."""
 
 class AtiProfile(Object):
     """saas/ati/profile.
@@ -117,26 +298,47 @@ class AtiProfile(Object):
     """
 
     @property
-    def api_svc_add_connecting_ip(self) -> str | None:
+    def links(self) -> AtiProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def api_svc_add_connecting_ip(self) -> bool | None:
         """api-svc-add-connecting-ip."""
     @property
     def api_svc_connecting_ip_header(self) -> str | None:
         """api-svc-connecting-ip-header."""
     @property
+    def api_svc_domain_pool(self) -> _ltm.Pool | None:
+        """api-svc-domain-pool."""
+    @property
     def api_svc_hostname(self) -> str | None:
         """api-svc-hostname."""
+    @property
+    def api_svc_ivs_ssl(self) -> _ltm.ProfileServerSsl | None:
+        """api-svc-ivs-ssl."""
+    @property
+    def api_svc_js_path(self) -> str | None:
+        """api-svc-js-path."""
     @property
     def api_svc_telemetry_path(self) -> str | None:
         """api-svc-telemetry-path."""
     @property
-    def api_svc_use_sni(self) -> str | None:
+    def api_svc_use_sni(self) -> bool | None:
         """api-svc-use-sni."""
     @property
-    def bas_enable(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def bas_domain_pool(self) -> _ltm.Pool | None:
+        """bas-domain-pool."""
+    @property
+    def bas_enable(self) -> bool | None:
         """bas-enable."""
     @property
     def bas_hostname(self) -> str | None:
         """bas-hostname."""
+    @property
+    def bas_ivs_ssl(self) -> _ltm.ProfileServerSsl | None:
+        """bas-ivs-ssl."""
     @property
     def bas_proxy_destination(self) -> str | None:
         """bas-proxy-destination."""
@@ -144,33 +346,137 @@ class AtiProfile(Object):
     def bas_telemetry_path(self) -> str | None:
         """bas-telemetry-path."""
     @property
-    def gui_advanced(self) -> str | None:
+    def customer_id(self) -> str | None:
+        """customer-id."""
+    @property
+    def defaults_from(self) -> AtiProfile | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def gui_advanced(self) -> bool | None:
         """gui-advanced."""
     @property
-    def js_inject_exclude_paths_enable(self) -> str | None:
+    def irules(self) -> Links[_ltm.Rule]:
+        """irules."""
+    @property
+    def js_inject_exclude_paths(self) -> tuple[str, ...] | None:
+        """js-inject-exclude-paths."""
+    @property
+    def js_inject_exclude_paths_enable(self) -> bool | None:
         """js-inject-exclude-paths-enable."""
     @property
-    def js_inject_include_paths_enable(self) -> str | None:
+    def js_inject_include_paths(self) -> tuple[str, ...] | None:
+        """js-inject-include-paths."""
+    @property
+    def js_inject_include_paths_enable(self) -> bool | None:
         """js-inject-include-paths-enable."""
     @property
-    def js_inject_location(self) -> str | None:
+    def js_inject_location(self) -> AtiProfileJsInjectLocation | None:
         """js-inject-location."""
     @property
-    def js_inject_script_attribute(self) -> str | None:
+    def js_inject_script_attribute(self) -> AtiProfileJsInjectScriptAttribute | None:
         """js-inject-script-attribute."""
     @property
     def proxy_destination(self) -> str | None:
         """proxy-destination."""
     @property
-    def use_proxy_server(self) -> str | None:
+    def proxy_pool(self) -> _ltm.Pool | None:
+        """proxy-pool."""
+    @property
+    def proxy_username(self) -> str | None:
+        """proxy-username."""
+    @property
+    def use_proxy_server(self) -> bool | None:
         """use-proxy-server."""
+
+class BdProfileDeploymentEnvironment(Word):
+    """The words of ``BdProfile.deployment_environment``."""
+
+    PRE_PRODUCTION = "pre-production"
+    PRODUCTION = "production"
+
+class BdProfileJsMode(Word):
+    """The words of ``BdProfile.js_mode``."""
+
+    ASYNC_NO_CACHING = "async-no-caching"
+    ASYNC_WITH_CACHING = "async-with-caching"
+    ASYNC_AND_CACHING_WITH_DEFER_XHR = "async-and-caching-with-defer-XHR"
+    SYNC = "sync"
+
+class BdProfileLocationForShapeJsInjection(Word):
+    """The words of ``BdProfile.location_for_shape_js_injection``."""
+
+    AFTER_HEAD = "after-head"
+    AFTER_TITLE = "after-title"
+    BEFORE_SCRIPT = "before-script"
+
+class BdProfileLogLevel(Word):
+    """The words of ``BdProfile.log_level``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    DEFAULT_VALUE = "default-value"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARN = "warn"
+
+class BdProfileMitigationHandler(Word):
+    """The words of ``BdProfile.mitigation_handler``."""
+
+    BIGIP = "bigip"
+    SHAPE_POLICY = "shape-policy"
+
+class BdProfileMobileMitigationHandler(Word):
+    """The words of ``BdProfile.mobile_mitigation_handler``."""
+
+    BIGIP = "bigip"
+    SHAPE_POLICY = "shape-policy"
+
+class BdProfileServiceLevel(Word):
+    """The words of ``BdProfile.service_level``."""
+
+    STANDARD = "standard"
+    ENTERPRISE = "enterprise"
+
+class BdProfileSourceOfClientIpAddress(Word):
+    """The words of ``BdProfile.source_of_client_ip_address``."""
+
+    CONNECTING_IP = "connecting-ip"
+    CUSTOM = "custom"
+    X_FORWARDED_FOR = "x-forwarded-for"
 
 class BdProfileLinks(ObjectLinks):
     """The state of each link of a ``saas/bd/profile``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[BdProfile]:
+        """defaults-from."""
+    @property
+    def irules(self) -> tuple[Link[_ltm.Rule], ...]:
+        """irules."""
+    @property
     def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
         """log-publisher."""
+    @property
+    def mobile_shape_protection_pool(self) -> Link[_ltm.Pool]:
+        """mobile-shape-protection-pool."""
+    @property
+    def proxy_pool(self) -> Link[_ltm.Pool]:
+        """proxy-pool."""
+    @property
+    def shape_protection_pool(self) -> Link[_ltm.Pool]:
+        """shape-protection-pool."""
+    @property
+    def ssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
+        """ssl-profile."""
 
 class BdProfile(Object):
     """saas/bd/profile.
@@ -182,16 +488,34 @@ class BdProfile(Object):
     def links(self) -> BdProfileLinks:
         """Each link of the object with its state."""
     @property
+    def allow_headers(self) -> tuple[str, ...] | None:
+        """allow-headers."""
+    @property
+    def allow_ip_addresses(self) -> tuple[str, ...] | None:
+        """allow-ip-addresses."""
+    @property
+    def api_auth_key(self) -> str | None:
+        """api-auth-key."""
+    @property
     def api_hostname(self) -> str | None:
         """api-hostname."""
     @property
-    def bigip_handles_js_injections(self) -> str | None:
+    def api_key(self) -> str | None:
+        """api-key."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def application_id(self) -> str | None:
+        """application-id."""
+    @property
+    def bigip_handles_js_injections(self) -> bool | None:
         """bigip-handles-js-injections."""
     @property
     def block_response_body(self) -> str | None:
         """block-response-body."""
     @property
-    def block_response_code(self) -> int | None:
+    def block_response_code(self) -> int | str | None:
         """block-response-code."""
     @property
     def block_response_content_type(self) -> str | None:
@@ -200,58 +524,93 @@ class BdProfile(Object):
     def block_responses(self) -> Mapping[str, BdProfileBlockResponse]:
         """block-responses."""
     @property
-    def cors_support(self) -> str | None:
+    def cors_support(self) -> bool | None:
         """cors-support."""
     @property
-    def deployment_environment(self) -> str | None:
+    def custom_client_ip(self) -> str | None:
+        """custom-client-ip."""
+    @property
+    def dashboard_link(self) -> str | None:
+        """dashboard-link."""
+    @property
+    def defaults_from(self) -> BdProfile | None:
+        """defaults-from."""
+    @property
+    def deployment_environment(self) -> BdProfileDeploymentEnvironment | None:
         """deployment-environment."""
     @property
-    def exclude_js_injection_from_specific_url(self) -> str | None:
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def exclude_js_injection_from_specific_url(self) -> bool | None:
         """exclude-js-injection-from-specific-url."""
     @property
-    def include_post_body(self) -> str | None:
+    def header_name(self) -> str | None:
+        """header-name."""
+    @property
+    def header_value(self) -> str | None:
+        """header-value."""
+    @property
+    def include_post_body(self) -> bool | None:
         """include-post-body."""
     @property
-    def inject_js_in_specific_url(self) -> str | None:
+    def inject_js_in_specific_url(self) -> bool | None:
         """inject-js-in-specific-url."""
     @property
-    def inject_telemetry_js_in_body_tag(self) -> str | None:
+    def inject_telemetry_js_in_body_tag(self) -> bool | None:
         """inject-telemetry-js-in-body-tag."""
     @property
-    def js_mode(self) -> str | None:
+    def irules(self) -> Links[_ltm.Rule]:
+        """irules."""
+    @property
+    def js_inject_exclude_paths(self) -> tuple[str, ...] | None:
+        """js-inject-exclude-paths."""
+    @property
+    def js_inject_include_paths(self) -> tuple[str, ...] | None:
+        """js-inject-include-paths."""
+    @property
+    def js_mode(self) -> BdProfileJsMode | None:
         """js-mode."""
     @property
-    def location_for_shape_js_injection(self) -> str | None:
+    def location_for_shape_js_injection(
+        self,
+    ) -> BdProfileLocationForShapeJsInjection | None:
         """location-for-shape-js-injection."""
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> BdProfileLogLevel | None:
         """log-level."""
     @property
     def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
-    def mitigation_handler(self) -> str | None:
+    def mitigation_handler(self) -> BdProfileMitigationHandler | None:
         """mitigation-handler."""
     @property
     def mobile_api_hostname(self) -> str | None:
         """mobile-api-hostname."""
     @property
-    def mobile_applications_in_scope(self) -> str | None:
+    def mobile_applications_in_scope(self) -> bool | None:
         """mobile-applications-in-scope."""
     @property
     def mobile_block_response_body(self) -> str | None:
         """mobile-block-response-body."""
     @property
-    def mobile_block_response_code(self) -> int | None:
+    def mobile_block_response_code(self) -> int | str | None:
         """mobile-block-response-code."""
     @property
     def mobile_block_response_content_type(self) -> str | None:
         """mobile-block-response-content-type."""
     @property
-    def mobile_include_post_body(self) -> str | None:
+    def mobile_identifier_body_keywords(self) -> tuple[str, ...] | None:
+        """mobile-identifier-body-keywords."""
+    @property
+    def mobile_identifier_request_headers(self) -> tuple[str, ...] | None:
+        """mobile-identifier-request-headers."""
+    @property
+    def mobile_include_post_body(self) -> bool | None:
         """mobile-include-post-body."""
     @property
-    def mobile_mitigation_handler(self) -> str | None:
+    def mobile_mitigation_handler(self) -> BdProfileMobileMitigationHandler | None:
         """mobile-mitigation-handler."""
     @property
     def mobile_protected_endpoints(
@@ -259,77 +618,364 @@ class BdProfile(Object):
     ) -> Mapping[str, BdProfileMobileProtectedEndpoint]:
         """mobile-protected-endpoints."""
     @property
+    def mobile_proxy_shape_endpoint_url(self) -> str | None:
+        """mobile-proxy-shape-endpoint-url."""
+    @property
     def mobile_sdk_config_fetch_url_android(self) -> str | None:
         """mobile-sdk-config-fetch-url-android."""
     @property
     def mobile_sdk_config_fetch_url_ios(self) -> str | None:
         """mobile-sdk-config-fetch-url-ios."""
     @property
+    def mobile_sdk_reload_header_name(self) -> str | None:
+        """mobile-sdk-reload-header-name."""
+    @property
+    def mobile_shape_protection_pool(self) -> _ltm.Pool | None:
+        """mobile-shape-protection-pool."""
+    @property
+    def mobile_telemetry_header_prefix(self) -> str | None:
+        """mobile-telemetry-header-prefix."""
+    @property
+    def pool_cookie_persistence(self) -> bool | None:
+        """pool-cookie-persistence."""
+    @property
     def protected_endpoints(self) -> Mapping[str, BdProfileProtectedEndpoint]:
         """protected-endpoints."""
     @property
-    def redirect_response_code(self) -> int | None:
+    def proxy_pool(self) -> _ltm.Pool | None:
+        """proxy-pool."""
+    @property
+    def proxy_shape_endpoint_url(self) -> str | None:
+        """proxy-shape-endpoint-url."""
+    @property
+    def proxy_username(self) -> str | None:
+        """proxy-username."""
+    @property
+    def redirect_path(self) -> str | None:
+        """redirect-path."""
+    @property
+    def redirect_response_code(self) -> int | str | None:
         """redirect-response-code."""
     @property
     def redirect_responses(self) -> Mapping[str, BdProfileRedirectResponse]:
         """redirect-responses."""
     @property
-    def report_transaction_result(self) -> str | None:
+    def report_transaction_result(self) -> bool | None:
         """report-transaction-result."""
     @property
-    def service_level(self) -> str | None:
+    def rewrite_xff_header_with_connecting_ip(self) -> bool | None:
+        """rewrite-xff-header-with-connecting-ip."""
+    @property
+    def service_level(self) -> BdProfileServiceLevel | None:
         """service-level."""
     @property
-    def shape_api_response_timeout(self) -> int | None:
+    def shape_api_response_timeout(self) -> int | str | None:
         """shape-api-response-timeout."""
+    @property
+    def shape_inference_header(self) -> str | None:
+        """shape-inference-header."""
     @property
     def shape_js_url_or_path(self) -> str | None:
         """shape-js-url-or-path."""
     @property
-    def source_of_client_ip_address(self) -> str | None:
+    def shape_protection_pool(self) -> _ltm.Pool | None:
+        """shape-protection-pool."""
+    @property
+    def source_of_client_ip_address(self) -> BdProfileSourceOfClientIpAddress | None:
         """source-of-client-ip-address."""
+    @property
+    def ssl_profile(self) -> _ltm.ProfileServerSsl | None:
+        """ssl-profile."""
     @property
     def telemetry_header_prefix(self) -> str | None:
         """telemetry-header-prefix."""
     @property
-    def telemetry_request_body_size(self) -> int | None:
+    def telemetry_request_body_size(self) -> int | str | None:
         """telemetry-request-body-size."""
     @property
-    def tls_fingerprint(self) -> str | None:
+    def tenant_id(self) -> str | None:
+        """tenant-id."""
+    @property
+    def tls_fingerprint(self) -> bool | None:
         """tls-fingerprint."""
     @property
-    def use_proxy(self) -> str | None:
+    def use_proxy(self) -> bool | None:
         """use-proxy."""
     @property
-    def use_sni(self) -> str | None:
+    def use_sni(self) -> bool | None:
         """use-sni."""
     @property
-    def web_applications_in_scope(self) -> str | None:
+    def web_applications_in_scope(self) -> bool | None:
         """web-applications-in-scope."""
+
+class BdProfileBlockResponseLinks(ObjectLinks):
+    """The state of each link of a ``saas/bd/profile/block-responses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class BdProfileBlockResponse(Object):
     """saas/bd/profile/block-responses.
 
-    Kind ``saas/bd/profile/block-responses``. Access: refer.
+    Kind ``saas/bd/profile/block-responses``. Access: read.
     """
+
+    @property
+    def links(self) -> BdProfileBlockResponseLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def block_response_body(self) -> str | None:
+        """block-response-body."""
+    @property
+    def block_response_code(self) -> int | str | None:
+        """block-response-code."""
+    @property
+    def block_response_content_type(self) -> str | None:
+        """block-response-content-type."""
+
+class BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier(Word):
+    """The words of ``BdProfileMobileProtectedEndpoint.check_mobile_request_identifier``."""
+
+    BODY = "body"
+    HEADER = "header"
+    SKIP = "skip"
+
+class BdProfileMobileProtectedEndpointFlowLabel(Word):
+    """The words of ``BdProfileMobileProtectedEndpoint.flow_label``."""
+
+    ACCOUNT_CREATION = "account-creation"
+    ADD_TO_CART = "add-to-cart"
+    CHECKOUT = "checkout"
+    FLIGHT_SEARCH = "flight-search"
+    GIFT_CARD_VALIDATION = "gift-card-validation"
+    LOGIN = "login"
+    LOGIN_MFA = "login-MFA"
+    LOGOUT = "logout"
+    MONEY_TRANSFER = "money-transfer"
+    ORDER_SUBMIT = "order-submit"
+    PASSWORD_RESET = "password-reset"
+    PAYMENT_BILLING = "payment-billing"
+    PRODUCT_SEARCH = "product-search"
+    PROFILE_UPDATE = "profile-update"
+    PROFILE_VIEW = "profile-view"
+    ROOM_SEARCH = "room-search"
+    TOKEN_REFRESH = "token-refresh"
+    UNDEFINED = "undefined"
+
+class BdProfileMobileProtectedEndpointMitigationAction(Word):
+    """The words of ``BdProfileMobileProtectedEndpoint.mitigation_action``."""
+
+    BLOCK = "block"
+    CONTINUE = "continue"
+
+class BdProfileMobileProtectedEndpointLinks(ObjectLinks):
+    """The state of each link of a ``saas/bd/profile/mobile-protected-endpoints``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class BdProfileMobileProtectedEndpoint(Object):
     """saas/bd/profile/mobile-protected-endpoints.
 
-    Kind ``saas/bd/profile/mobile-protected-endpoints``. Access: refer.
+    Kind ``saas/bd/profile/mobile-protected-endpoints``. Access: read.
     """
+
+    @property
+    def links(self) -> BdProfileMobileProtectedEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def any_method(self) -> bool | None:
+        """any-method."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def block_response_name(self) -> str | None:
+        """block-response-name."""
+    @property
+    def check_mobile_request_identifier(
+        self,
+    ) -> BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier | None:
+        """check-mobile-request-identifier."""
+    @property
+    def endpoint(self) -> str | None:
+        """endpoint."""
+    @property
+    def flow_label(self) -> BdProfileMobileProtectedEndpointFlowLabel | None:
+        """flow-label."""
+    @property
+    def get(self) -> bool | None:
+        """get."""
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def mitigation_action(
+        self,
+    ) -> BdProfileMobileProtectedEndpointMitigationAction | None:
+        """mitigation-action."""
+    @property
+    def post(self) -> bool | None:
+        """post."""
+    @property
+    def put(self) -> bool | None:
+        """put."""
+
+class BdProfileProtectedEndpointFlowLabel(Word):
+    """The words of ``BdProfileProtectedEndpoint.flow_label``."""
+
+    ACCOUNT_CREATION = "account-creation"
+    ADD_TO_CART = "add-to-cart"
+    CHECKOUT = "checkout"
+    FLIGHT_SEARCH = "flight-search"
+    GIFT_CARD_VALIDATION = "gift-card-validation"
+    LOGIN = "login"
+    LOGIN_MFA = "login-MFA"
+    LOGOUT = "logout"
+    MONEY_TRANSFER = "money-transfer"
+    ORDER_SUBMIT = "order-submit"
+    PASSWORD_RESET = "password-reset"
+    PAYMENT_BILLING = "payment-billing"
+    PRODUCT_SEARCH = "product-search"
+    PROFILE_UPDATE = "profile-update"
+    PROFILE_VIEW = "profile-view"
+    ROOM_SEARCH = "room-search"
+    TOKEN_REFRESH = "token-refresh"
+    UNDEFINED = "undefined"
+
+class BdProfileProtectedEndpointMitigationAction(Word):
+    """The words of ``BdProfileProtectedEndpoint.mitigation_action``."""
+
+    BLOCK = "block"
+    CONTINUE = "continue"
+    DROP = "drop"
+    REDIRECT = "redirect"
+
+class BdProfileProtectedEndpointLinks(ObjectLinks):
+    """The state of each link of a ``saas/bd/profile/protected-endpoints``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class BdProfileProtectedEndpoint(Object):
     """saas/bd/profile/protected-endpoints.
 
-    Kind ``saas/bd/profile/protected-endpoints``. Access: refer.
+    Kind ``saas/bd/profile/protected-endpoints``. Access: read.
     """
+
+    @property
+    def links(self) -> BdProfileProtectedEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def any_method(self) -> bool | None:
+        """any-method."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def block_response_name(self) -> str | None:
+        """block-response-name."""
+    @property
+    def endpoint(self) -> str | None:
+        """endpoint."""
+    @property
+    def flow_label(self) -> BdProfileProtectedEndpointFlowLabel | None:
+        """flow-label."""
+    @property
+    def get_document(self) -> bool | None:
+        """get-document."""
+    @property
+    def get_xhr_or_fetch(self) -> bool | None:
+        """get-xhr-or-fetch."""
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def mitigation_action(self) -> BdProfileProtectedEndpointMitigationAction | None:
+        """mitigation-action."""
+    @property
+    def post(self) -> bool | None:
+        """post."""
+    @property
+    def put(self) -> bool | None:
+        """put."""
+    @property
+    def redirect_response_name(self) -> str | None:
+        """redirect-response-name."""
+
+class BdProfileRedirectResponseLinks(ObjectLinks):
+    """The state of each link of a ``saas/bd/profile/redirect-responses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class BdProfileRedirectResponse(Object):
     """saas/bd/profile/redirect-responses.
 
-    Kind ``saas/bd/profile/redirect-responses``. Access: refer.
+    Kind ``saas/bd/profile/redirect-responses``. Access: read.
     """
+
+    @property
+    def links(self) -> BdProfileRedirectResponseLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def redirect_path(self) -> str | None:
+        """redirect-path."""
+    @property
+    def redirect_response_code(self) -> int | str | None:
+        """redirect-response-code."""
+
+class CsdProfileJsInjectLocation(Word):
+    """The words of ``CsdProfile.js_inject_location``."""
+
+    BODY = "body"
+    HEAD = "head"
+
+class CsdProfileJsInjectScriptAttribute(Word):
+    """The words of ``CsdProfile.js_inject_script_attribute``."""
+
+    ASYNC = "async"
+    ASYNC_DEFER = "async-defer"
+    DEFER = "defer"
+    SYNC = "sync"
+
+class CsdProfileLinks(ObjectLinks):
+    """The state of each link of a ``saas/csd/profile``."""
+
+    @property
+    def api_domain_pool(self) -> Link[_ltm.Pool]:
+        """api-domain-pool."""
+    @property
+    def api_ivs_ssl(self) -> Link[_ltm.ProfileServerSsl]:
+        """api-ivs-ssl."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[CsdProfile]:
+        """defaults-from."""
+    @property
+    def irules(self) -> tuple[Link[_ltm.Rule], ...]:
+        """irules."""
+    @property
+    def proxy_pool(self) -> Link[_ltm.Pool]:
+        """proxy-pool."""
+    @property
+    def telemetry_domain_pool(self) -> Link[_ltm.Pool]:
+        """telemetry-domain-pool."""
+    @property
+    def telemetry_ivs_ssl(self) -> Link[_ltm.ProfileServerSsl]:
+        """telemetry-ivs-ssl."""
 
 class CsdProfile(Object):
     """saas/csd/profile.
@@ -338,35 +984,80 @@ class CsdProfile(Object):
     """
 
     @property
-    def add_connecting_ip(self) -> str | None:
+    def links(self) -> CsdProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def add_connecting_ip(self) -> bool | None:
         """add-connecting-ip."""
+    @property
+    def api_domain_pool(self) -> _ltm.Pool | None:
+        """api-domain-pool."""
     @property
     def api_hostname(self) -> str | None:
         """api-hostname."""
     @property
+    def api_ivs_ssl(self) -> _ltm.ProfileServerSsl | None:
+        """api-ivs-ssl."""
+    @property
+    def api_js_path(self) -> str | None:
+        """api-js-path."""
+    @property
     def api_proxy_destination(self) -> str | None:
         """api-proxy-destination."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
     @property
     def connecting_ip_header(self) -> str | None:
         """connecting-ip-header."""
     @property
-    def gui_advanced(self) -> str | None:
+    def customer_id(self) -> str | None:
+        """customer-id."""
+    @property
+    def defaults_from(self) -> CsdProfile | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def gui_advanced(self) -> bool | None:
         """gui-advanced."""
     @property
-    def js_inject_exclude_paths_enable(self) -> str | None:
+    def irules(self) -> Links[_ltm.Rule]:
+        """irules."""
+    @property
+    def js_inject_exclude_paths(self) -> tuple[str, ...] | None:
+        """js-inject-exclude-paths."""
+    @property
+    def js_inject_exclude_paths_enable(self) -> bool | None:
         """js-inject-exclude-paths-enable."""
     @property
-    def js_inject_include_paths_enable(self) -> str | None:
+    def js_inject_include_paths(self) -> tuple[str, ...] | None:
+        """js-inject-include-paths."""
+    @property
+    def js_inject_include_paths_enable(self) -> bool | None:
         """js-inject-include-paths-enable."""
     @property
-    def js_inject_location(self) -> str | None:
+    def js_inject_location(self) -> CsdProfileJsInjectLocation | None:
         """js-inject-location."""
     @property
-    def js_inject_script_attribute(self) -> str | None:
+    def js_inject_script_attribute(self) -> CsdProfileJsInjectScriptAttribute | None:
         """js-inject-script-attribute."""
+    @property
+    def proxy_pool(self) -> _ltm.Pool | None:
+        """proxy-pool."""
+    @property
+    def proxy_username(self) -> str | None:
+        """proxy-username."""
+    @property
+    def telemetry_domain_pool(self) -> _ltm.Pool | None:
+        """telemetry-domain-pool."""
     @property
     def telemetry_hostname(self) -> str | None:
         """telemetry-hostname."""
+    @property
+    def telemetry_ivs_ssl(self) -> _ltm.ProfileServerSsl | None:
+        """telemetry-ivs-ssl."""
     @property
     def telemetry_path(self) -> str | None:
         """telemetry-path."""
@@ -374,22 +1065,51 @@ class CsdProfile(Object):
     def telemetry_proxy_destination(self) -> str | None:
         """telemetry-proxy-destination."""
     @property
-    def use_proxy_server(self) -> str | None:
+    def use_proxy_server(self) -> bool | None:
         """use-proxy-server."""
     @property
-    def use_sni(self) -> str | None:
+    def use_sni(self) -> bool | None:
         """use-sni."""
 
 __all__ = [
     "ApAiProfile",
+    "ApAiProfileJsInjectLocation",
+    "ApAiProfileJsInjectScriptAttribute",
+    "ApAiProfileLinks",
     "ApAiProfileProtectedEndpoint",
+    "ApAiProfileProtectedEndpointEnforcementMode",
+    "ApAiProfileProtectedEndpointLinks",
+    "ApAiProfileProtectedEndpointMitigationAction",
     "AtiProfile",
+    "AtiProfileJsInjectLocation",
+    "AtiProfileJsInjectScriptAttribute",
+    "AtiProfileLinks",
     "BdProfile",
     "BdProfileBlockResponse",
+    "BdProfileBlockResponseLinks",
+    "BdProfileDeploymentEnvironment",
+    "BdProfileJsMode",
     "BdProfileLinks",
+    "BdProfileLocationForShapeJsInjection",
+    "BdProfileLogLevel",
+    "BdProfileMitigationHandler",
+    "BdProfileMobileMitigationHandler",
     "BdProfileMobileProtectedEndpoint",
+    "BdProfileMobileProtectedEndpointCheckMobileRequestIdentifier",
+    "BdProfileMobileProtectedEndpointFlowLabel",
+    "BdProfileMobileProtectedEndpointLinks",
+    "BdProfileMobileProtectedEndpointMitigationAction",
     "BdProfileProtectedEndpoint",
+    "BdProfileProtectedEndpointFlowLabel",
+    "BdProfileProtectedEndpointLinks",
+    "BdProfileProtectedEndpointMitigationAction",
     "BdProfileRedirectResponse",
+    "BdProfileRedirectResponseLinks",
+    "BdProfileServiceLevel",
+    "BdProfileSourceOfClientIpAddress",
     "CsdProfile",
+    "CsdProfileJsInjectLocation",
+    "CsdProfileJsInjectScriptAttribute",
+    "CsdProfileLinks",
     "Saas",
 ]

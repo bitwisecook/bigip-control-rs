@@ -10,7 +10,10 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +44,25 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -100,8 +116,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> explicitFlowMigration() {
-        return readText("explicit-flow-migration");
+    public Optional<Boolean> explicitFlowMigration() {
+        return readFlag("explicit-flow-migration");
     }
 
     /**
@@ -111,8 +127,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hardwareSynCookie() {
-        return readText("hardware-syn-cookie");
+    public Optional<Boolean> hardwareSynCookie() {
+        return readFlag("hardware-syn-cookie");
     }
 
     /**
@@ -122,8 +138,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> idleTimeout() {
-        return readText("idle-timeout");
+    public Optional<NumberOrWord> idleTimeout() {
+        return readNumberOrWord("idle-timeout");
     }
 
     /**
@@ -133,8 +149,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipDfMode() {
-        return readText("ip-df-mode");
+    public Optional<ValueOrText<IpDfMode>> ipDfMode() {
+        return readOpenWord("ip-df-mode", IpDfMode.values());
     }
 
     /**
@@ -144,8 +160,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipTosToClient() {
-        return readText("ip-tos-to-client");
+    public Optional<NumberOrWord> ipTosToClient() {
+        return readNumberOrWord("ip-tos-to-client");
     }
 
     /**
@@ -155,8 +171,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipTosToServer() {
-        return readText("ip-tos-to-server");
+    public Optional<NumberOrWord> ipTosToServer() {
+        return readNumberOrWord("ip-tos-to-server");
     }
 
     /**
@@ -166,8 +182,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipTtlMode() {
-        return readText("ip-ttl-mode");
+    public Optional<IpTtlMode> ipTtlMode() {
+        return readWord("ip-ttl-mode", IpTtlMode.values());
     }
 
     /**
@@ -199,8 +215,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> keepAliveInterval() {
-        return readText("keep-alive-interval");
+    public Optional<NumberOrWord> keepAliveInterval() {
+        return readNumberOrWord("keep-alive-interval");
     }
 
     /**
@@ -210,8 +226,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lateBinding() {
-        return readText("late-binding");
+    public Optional<Boolean> lateBinding() {
+        return readFlag("late-binding");
     }
 
     /**
@@ -221,8 +237,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> linkQosToClient() {
-        return readText("link-qos-to-client");
+    public Optional<NumberOrWord> linkQosToClient() {
+        return readNumberOrWord("link-qos-to-client");
     }
 
     /**
@@ -232,8 +248,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> linkQosToServer() {
-        return readText("link-qos-to-server");
+    public Optional<NumberOrWord> linkQosToServer() {
+        return readNumberOrWord("link-qos-to-server");
     }
 
     /**
@@ -243,8 +259,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> looseClose() {
-        return readText("loose-close");
+    public Optional<Boolean> looseClose() {
+        return readFlag("loose-close");
     }
 
     /**
@@ -254,8 +270,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> looseInitialization() {
-        return readText("loose-initialization");
+    public Optional<Boolean> looseInitialization() {
+        return readFlag("loose-initialization");
     }
 
     /**
@@ -272,12 +288,23 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -287,8 +314,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> priorityToClient() {
-        return readText("priority-to-client");
+    public Optional<NumberOrWord> priorityToClient() {
+        return readNumberOrWord("priority-to-client");
     }
 
     /**
@@ -298,8 +325,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> priorityToServer() {
-        return readText("priority-to-server");
+    public Optional<NumberOrWord> priorityToServer() {
+        return readNumberOrWord("priority-to-server");
     }
 
     /**
@@ -309,8 +336,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pvaAcceleration() {
-        return readText("pva-acceleration");
+    public Optional<PvaAcceleration> pvaAcceleration() {
+        return readWord("pva-acceleration", PvaAcceleration.values());
     }
 
     /**
@@ -342,8 +369,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pvaFlowAging() {
-        return readText("pva-flow-aging");
+    public Optional<Boolean> pvaFlowAging() {
+        return readFlag("pva-flow-aging");
     }
 
     /**
@@ -353,8 +380,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pvaFlowEvict() {
-        return readText("pva-flow-evict");
+    public Optional<Boolean> pvaFlowEvict() {
+        return readFlag("pva-flow-evict");
     }
 
     /**
@@ -364,8 +391,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pvaOffloadDynamic() {
-        return readText("pva-offload-dynamic");
+    public Optional<Boolean> pvaOffloadDynamic() {
+        return readFlag("pva-offload-dynamic");
     }
 
     /**
@@ -375,8 +402,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pvaOffloadState() {
-        return readText("pva-offload-state");
+    public Optional<PvaOffloadState> pvaOffloadState() {
+        return readWord("pva-offload-state", PvaOffloadState.values());
     }
 
     /**
@@ -386,8 +413,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> reassembleFragments() {
-        return readText("reassemble-fragments");
+    public Optional<Boolean> reassembleFragments() {
+        return readFlag("reassemble-fragments");
     }
 
     /**
@@ -408,8 +435,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> resetOnTimeout() {
-        return readText("reset-on-timeout");
+    public Optional<Boolean> resetOnTimeout() {
+        return readFlag("reset-on-timeout");
     }
 
     /**
@@ -419,8 +446,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rttFromClient() {
-        return readText("rtt-from-client");
+    public Optional<Boolean> rttFromClient() {
+        return readFlag("rtt-from-client");
     }
 
     /**
@@ -430,8 +457,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rttFromServer() {
-        return readText("rtt-from-server");
+    public Optional<Boolean> rttFromServer() {
+        return readFlag("rtt-from-server");
     }
 
     /**
@@ -441,8 +468,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serverSack() {
-        return readText("server-sack");
+    public Optional<Boolean> serverSack() {
+        return readFlag("server-sack");
     }
 
     /**
@@ -452,8 +479,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serverTimestamp() {
-        return readText("server-timestamp");
+    public Optional<Boolean> serverTimestamp() {
+        return readFlag("server-timestamp");
     }
 
     /**
@@ -463,8 +490,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> softwareSynCookie() {
-        return readText("software-syn-cookie");
+    public Optional<Boolean> softwareSynCookie() {
+        return readFlag("software-syn-cookie");
     }
 
     /**
@@ -474,8 +501,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> synCookieEnable() {
-        return readText("syn-cookie-enable");
+    public Optional<Boolean> synCookieEnable() {
+        return readFlag("syn-cookie-enable");
     }
 
     /**
@@ -485,8 +512,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> synCookieWhitelist() {
-        return readText("syn-cookie-whitelist");
+    public Optional<Boolean> synCookieWhitelist() {
+        return readFlag("syn-cookie-whitelist");
     }
 
     /**
@@ -496,8 +523,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpCloseTimeout() {
-        return readText("tcp-close-timeout");
+    public Optional<NumberOrWord> tcpCloseTimeout() {
+        return readNumberOrWord("tcp-close-timeout");
     }
 
     /**
@@ -507,8 +534,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpGenerateIsn() {
-        return readText("tcp-generate-isn");
+    public Optional<ValueOrText<TcpGenerateIsn>> tcpGenerateIsn() {
+        return readOpenWord("tcp-generate-isn", TcpGenerateIsn.values());
     }
 
     /**
@@ -518,8 +545,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpHandshakeTimeout() {
-        return readText("tcp-handshake-timeout");
+    public Optional<NumberOrWord> tcpHandshakeTimeout() {
+        return readNumberOrWord("tcp-handshake-timeout");
     }
 
     /**
@@ -529,8 +556,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpStripSack() {
-        return readText("tcp-strip-sack");
+    public Optional<Boolean> tcpStripSack() {
+        return readFlag("tcp-strip-sack");
     }
 
     /**
@@ -551,8 +578,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpTimestampMode() {
-        return readText("tcp-timestamp-mode");
+    public Optional<TcpTimestampMode> tcpTimestampMode() {
+        return readWord("tcp-timestamp-mode", TcpTimestampMode.values());
     }
 
     /**
@@ -562,8 +589,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpWscaleMode() {
-        return readText("tcp-wscale-mode");
+    public Optional<TcpWscaleMode> tcpWscaleMode() {
+        return readWord("tcp-wscale-mode", TcpWscaleMode.values());
     }
 
     /**
@@ -573,8 +600,19 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> timeoutRecovery() {
-        return readText("timeout-recovery");
+    public Optional<TimeoutRecovery> timeoutRecovery() {
+        return readWord("timeout-recovery", TimeoutRecovery.values());
+    }
+
+    /**
+     * ip-ttl-value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ipTtlValue() {
+        return readInteger("ip-ttl-value");
     }
 
     /**
@@ -595,8 +633,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> otherPvaOffloadDirection() {
-        return readText("other-pva-offload-direction");
+    public Optional<OtherPvaOffloadDirection> otherPvaOffloadDirection() {
+        return readWord("other-pva-offload-direction", OtherPvaOffloadDirection.values());
     }
 
     /**
@@ -617,8 +655,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> otherPvaWhentoOffload() {
-        return readText("other-pva-whento-offload");
+    public Optional<OtherPvaWhentoOffload> otherPvaWhentoOffload() {
+        return readWord("other-pva-whento-offload", OtherPvaWhentoOffload.values());
     }
 
     /**
@@ -628,8 +666,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pvaOffloadDynamicPriority() {
-        return readText("pva-offload-dynamic-priority");
+    public Optional<Boolean> pvaOffloadDynamicPriority() {
+        return readFlag("pva-offload-dynamic-priority");
     }
 
     /**
@@ -639,8 +677,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pvaOffloadInitialPriority() {
-        return readText("pva-offload-initial-priority");
+    public Optional<ValueOrText<PvaOffloadInitialPriority>> pvaOffloadInitialPriority() {
+        return readOpenWord("pva-offload-initial-priority", PvaOffloadInitialPriority.values());
     }
 
     /**
@@ -650,8 +688,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> resetOnClientFin() {
-        return readText("reset-on-client-fin");
+    public Optional<Boolean> resetOnClientFin() {
+        return readFlag("reset-on-client-fin");
     }
 
     /**
@@ -661,8 +699,8 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> synCookieDsrFlowResetBy() {
-        return readText("syn-cookie-dsr-flow-reset-by");
+    public Optional<SynCookieDsrFlowResetBy> synCookieDsrFlowResetBy() {
+        return readWord("syn-cookie-dsr-flow-reset-by", SynCookieDsrFlowResetBy.values());
     }
 
     /**
@@ -677,14 +715,25 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
     }
 
     /**
+     * tcp-generate-is.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> tcpGenerateIs() {
+        return readFlag("tcp-generate-is");
+    }
+
+    /**
      * tcp-pva-offload-direction.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpPvaOffloadDirection() {
-        return readText("tcp-pva-offload-direction");
+    public Optional<TcpPvaOffloadDirection> tcpPvaOffloadDirection() {
+        return readWord("tcp-pva-offload-direction", TcpPvaOffloadDirection.values());
     }
 
     /**
@@ -694,7 +743,324 @@ public final class ProfileFastl4 extends TypedObject implements Named<ProfileFas
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpPvaWhentoOffload() {
-        return readText("tcp-pva-whento-offload");
+    public Optional<TcpPvaWhentoOffload> tcpPvaWhentoOffload() {
+        return readWord("tcp-pva-whento-offload", TcpPvaWhentoOffload.values());
+    }
+
+    /** The words of <code>ip-df-mode</code>. */
+    public enum IpDfMode implements Word {
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>set</code>. */
+        SET("set"),
+        /** <code>clear</code>. */
+        CLEAR("clear"),
+        /** <code>pmtu</code>. */
+        PMTU("pmtu"),
+        ;
+
+        private final String text;
+
+        IpDfMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ip-ttl-mode</code>. */
+    public enum IpTtlMode implements Word {
+        /** <code>proxy</code>. */
+        PROXY("proxy"),
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>decrement</code>. */
+        DECREMENT("decrement"),
+        /** <code>set</code>. */
+        SET("set"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IpTtlMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>pva-acceleration</code>. */
+    public enum PvaAcceleration implements Word {
+        /** <code>full</code>. */
+        FULL("full"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>partial</code>. */
+        PARTIAL("partial"),
+        /** <code>dedicated</code>. */
+        DEDICATED("dedicated"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PvaAcceleration(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>pva-offload-state</code>. */
+    public enum PvaOffloadState implements Word {
+        /** <code>embryonic</code>. */
+        EMBRYONIC("embryonic"),
+        /** <code>establish</code>. */
+        ESTABLISH("establish"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PvaOffloadState(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>tcp-generate-isn</code>. */
+    public enum TcpGenerateIsn implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        TcpGenerateIsn(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>tcp-timestamp-mode</code>. */
+    public enum TcpTimestampMode implements Word {
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>rewrite</code>. */
+        REWRITE("rewrite"),
+        /** <code>strip</code>. */
+        STRIP("strip"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TcpTimestampMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>tcp-wscale-mode</code>. */
+    public enum TcpWscaleMode implements Word {
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>rewrite</code>. */
+        REWRITE("rewrite"),
+        /** <code>strip</code>. */
+        STRIP("strip"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TcpWscaleMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>timeout-recovery</code>. */
+    public enum TimeoutRecovery implements Word {
+        /** <code>disconnect</code>. */
+        DISCONNECT("disconnect"),
+        /** <code>fallback</code>. */
+        FALLBACK("fallback"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TimeoutRecovery(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>other-pva-offload-direction</code>. */
+    public enum OtherPvaOffloadDirection implements Word {
+        /** <code>bidirectional</code>. */
+        BIDIRECTIONAL("bidirectional"),
+        /** <code>client-to-server-only</code>. */
+        CLIENT_TO_SERVER_ONLY("client-to-server-only"),
+        /** <code>server-to-client-only</code>. */
+        SERVER_TO_CLIENT_ONLY("server-to-client-only"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        OtherPvaOffloadDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>other-pva-whento-offload</code>. */
+    public enum OtherPvaWhentoOffload implements Word {
+        /** <code>after-packets-per-direction</code>. */
+        AFTER_PACKETS_PER_DIRECTION("after-packets-per-direction"),
+        /** <code>after-packets-both-direction</code>. */
+        AFTER_PACKETS_BOTH_DIRECTION("after-packets-both-direction"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        OtherPvaWhentoOffload(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>pva-offload-initial-priority</code>. */
+    public enum PvaOffloadInitialPriority implements Word {
+        /** <code>low</code>. */
+        LOW("low"),
+        /** <code>medium</code>. */
+        MEDIUM("medium"),
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        PvaOffloadInitialPriority(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>syn-cookie-dsr-flow-reset-by</code>. */
+    public enum SynCookieDsrFlowResetBy implements Word {
+        /** <code>bigip</code>. */
+        BIGIP("bigip"),
+        /** <code>client</code>. */
+        CLIENT("client"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SynCookieDsrFlowResetBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>tcp-pva-offload-direction</code>. */
+    public enum TcpPvaOffloadDirection implements Word {
+        /** <code>bidirectional</code>. */
+        BIDIRECTIONAL("bidirectional"),
+        /** <code>client-to-server-only</code>. */
+        CLIENT_TO_SERVER_ONLY("client-to-server-only"),
+        /** <code>server-to-client-only</code>. */
+        SERVER_TO_CLIENT_ONLY("server-to-client-only"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TcpPvaOffloadDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>tcp-pva-whento-offload</code>. */
+    public enum TcpPvaWhentoOffload implements Word {
+        /** <code>embryonic</code>. */
+        EMBRYONIC("embryonic"),
+        /** <code>establish</code>. */
+        ESTABLISH("establish"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TcpPvaWhentoOffload(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

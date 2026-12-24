@@ -14,7 +14,7 @@ use std::{
 
 use bigip_control_generator::{Access, Field, Form, Interface, Item, Kind, Language, Module};
 
-use crate::Files;
+use crate::{Files, js_components};
 
 const JS: Language = Language::JavaScript;
 
@@ -50,6 +50,7 @@ pub(crate) fn files(interface: &Interface) -> Files {
     let (index, types) = catalogue_files(interface, &names);
     files.insert(PathBuf::from("_catalogue.mjs"), index);
     files.insert(PathBuf::from("_catalogue.d.mts"), types);
+    files.extend(js_components::files(interface));
     files
 }
 
@@ -482,6 +483,17 @@ impl Types<'_> {
                 "  /**\n   * True if the key belongs to the certificate: both have the same public key. It throws if the source does\n   \
                  * not give one of the two, such as for a key with a passphrase.\n   */\n  \
                  matches(key: FileSslKey): boolean;\n",
+            );
+        }
+        if &*kind.id == "sys/db" {
+            out.push_str(
+                "  /**\n   * The value in its own type, from the range of the device. `value` is the text of the device. It throws for a\n   \
+                 * secret, and if the source does not give the range, such as an SCF.\n   */\n  \
+                 get typedValue(): $kinds.VariableValue;\n  \
+                 /** The default of the device in its own type. It throws as `typedValue` does. */\n  \
+                 get typedDefault(): $kinds.VariableValue;\n  \
+                 /** The values that the device permits. */\n  \
+                 get permits(): $kinds.VariableRange;\n",
             );
         }
         out.push_str("}\n");

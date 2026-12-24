@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,19 +46,32 @@ public final class PacketFilter extends TypedObject implements Named<PacketFilte
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> action() {
-        return readText("action");
+    public Optional<Action> action() {
+        return readWord("action", Action.values());
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -88,8 +103,8 @@ public final class PacketFilter extends TypedObject implements Named<PacketFilte
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logging() {
-        return readText("logging");
+    public Optional<Boolean> logging() {
+        return readFlag("logging");
     }
 
     /**
@@ -106,12 +121,23 @@ public final class PacketFilter extends TypedObject implements Named<PacketFilte
     /**
      * rate-class.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rateClass() {
-        return readText("rate-class");
+    public Optional<RateShapingClass> rateClass() {
+        return rateClassLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #rateClass}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RateShapingClass>> rateClassLink() {
+        return readLink("rate-class", RateShapingClass.class);
     }
 
     /**
@@ -128,11 +154,47 @@ public final class PacketFilter extends TypedObject implements Named<PacketFilte
     /**
      * vlan.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vlan() {
-        return readText("vlan");
+    public Optional<Vlan> vlan() {
+        return vlanLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #vlan}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Vlan>> vlanLink() {
+        return readLink("vlan", Vlan.class);
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>accept</code>. */
+        ACCEPT("accept"),
+        /** <code>continue</code>. */
+        CONTINUE("continue"),
+        /** <code>discard</code>. */
+        DISCARD("discard"),
+        /** <code>reject</code>. */
+        REJECT("reject"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -9,8 +9,10 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -37,6 +39,30 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      */
     public MessageRoutingSipProfileRouter(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -73,6 +99,17 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
     }
 
     /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
      * dialog-establishment-timeout.
      *
      * @return the value, or empty when it is not set
@@ -90,8 +127,54 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> inheritedTrafficGroup() {
-        return readText("inherited-traffic-group");
+    public Optional<Boolean> inheritedTrafficGroup() {
+        return readFlag("inherited-traffic-group");
+    }
+
+    /**
+     * log-profile.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AlgLogProfile> logProfile() {
+        return logProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logProfile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AlgLogProfile>> logProfileLink() {
+        return readLink("log-profile", AlgLogProfile.class);
+    }
+
+    /**
+     * log-publisher.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> logPublisher() {
+        return logPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logPublisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            logPublisherLink() {
+        return readLink(
+                "log-publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
@@ -156,8 +239,8 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mirror() {
-        return readText("mirror");
+    public Optional<Boolean> mirror() {
+        return readFlag("mirror");
     }
 
     /**
@@ -178,8 +261,8 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> nonregisterSubscriberCallout() {
-        return readText("nonregister-subscriber-callout");
+    public Optional<Boolean> nonregisterSubscriberCallout() {
+        return readFlag("nonregister-subscriber-callout");
     }
 
     /**
@@ -189,8 +272,30 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> nonregisterSubscriberListener() {
-        return readText("nonregister-subscriber-listener");
+    public Optional<Boolean> nonregisterSubscriberListener() {
+        return readFlag("nonregister-subscriber-listener");
+    }
+
+    /**
+     * nonregistered-subscriber-callout.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> nonregisteredSubscriberCallout() {
+        return readFlag("nonregistered-subscriber-callout");
+    }
+
+    /**
+     * nonregistered-subscriber-listener.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> nonregisteredSubscriberListener() {
+        return readFlag("nonregistered-subscriber-listener");
     }
 
     /**
@@ -200,8 +305,8 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> operationMode() {
-        return readText("operation-mode");
+    public Optional<OperationMode> operationMode() {
+        return readWord("operation-mode", OperationMode.values());
     }
 
     /**
@@ -211,8 +316,8 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> perPeerStats() {
-        return readText("per-peer-stats");
+    public Optional<Boolean> perPeerStats() {
+        return readFlag("per-peer-stats");
     }
 
     /**
@@ -224,6 +329,17 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      */
     public OptionalLong registrationTimeout() {
         return readInteger("registration-timeout");
+    }
+
+    /**
+     * routes.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<MessageRoutingSipRoute> routes() {
+        return readLinks("routes", null, MessageRoutingSipRoute.class);
     }
 
     /**
@@ -255,7 +371,28 @@ public final class MessageRoutingSipProfileRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useLocalConnection() {
-        return readText("use-local-connection");
+    public Optional<Boolean> useLocalConnection() {
+        return readFlag("use-local-connection");
+    }
+
+    /** The words of <code>operation-mode</code>. */
+    public enum OperationMode implements Word {
+        /** <code>load-balancing</code>. */
+        LOAD_BALANCING("load-balancing"),
+        /** <code>application-level-gateway</code>. */
+        APPLICATION_LEVEL_GATEWAY("application-level-gateway"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        OperationMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

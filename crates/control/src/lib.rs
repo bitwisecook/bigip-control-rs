@@ -60,6 +60,10 @@ pub mod baseline {
             Entry, Extension, Footprint, History, InspectionFailure, Preview, SideEffect, Task,
             TaskId, TaskState,
         };
+        pub use bigip_adaptor::document_view::{
+            DocumentChanges, DocumentObject, DocumentProperty, DocumentView, Effect, FieldChange,
+            Unclear, document_view,
+        };
         /// A declaration from typed objects or from JSON, with its links.
         pub mod declaration {
             pub use bigip_application::document::{Finding, Level, Link, Rule, Target};

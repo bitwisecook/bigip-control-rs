@@ -8,13 +8,18 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * sys/crypto/cert-order-manager.
  *
- * <p>Kind <code>sys/crypto/cert-order-manager</code>. Access: refer.
+ * <p>Kind <code>sys/crypto/cert-order-manager</code>. Access: read.
  */
 public final class CryptoCertOrderManager extends TypedObject
         implements Named<CryptoCertOrderManager> {
@@ -22,7 +27,7 @@ public final class CryptoCertOrderManager extends TypedObject
     public static final String KIND = "sys/crypto/cert-order-manager";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +38,206 @@ public final class CryptoCertOrderManager extends TypedObject
      */
     public CryptoCertOrderManager(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * additional-headers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> additionalHeaders() {
+        return readText("additional-headers");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
+    }
+
+    /**
+     * authority.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Authority> authority() {
+        return readWord("authority", Authority.values());
+    }
+
+    /**
+     * auto-renew. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> autoRenew() {
+        return readFlag("auto-renew");
+    }
+
+    /**
+     * base-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> baseUrl() {
+        return readText("base-url");
+    }
+
+    /**
+     * ca-cert.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FileSslCert> caCert() {
+        return caCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #caCert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslCert>> caCertLink() {
+        return readLink("ca-cert", FileSslCert.class);
+    }
+
+    /**
+     * client-cert.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FileSslCert> clientCert() {
+        return clientCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #clientCert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslCert>> clientCertLink() {
+        return readLink("client-cert", FileSslCert.class);
+    }
+
+    /**
+     * client-key.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> clientKey() {
+        return readText("client-key");
+    }
+
+    /**
+     * internal-proxy.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<InternalProxy> internalProxy() {
+        return internalProxyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #internalProxy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<InternalProxy>> internalProxyLink() {
+        return readLink("internal-proxy", InternalProxy.class);
+    }
+
+    /**
+     * login-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> loginName() {
+        return readText("login-name");
+    }
+
+    /**
+     * order-info. Default: <code>none</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> orderInfo() {
+        return readText("order-info");
+    }
+
+    /**
+     * validity-days. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong validityDays() {
+        return readInteger("validity-days");
+    }
+
+    /** The words of <code>authority</code>. */
+    public enum Authority implements Word {
+        /** <code>comodo</code>. */
+        COMODO("comodo"),
+        /** <code>digicert</code>. */
+        DIGICERT("digicert"),
+        /** <code>godaddy</code>. */
+        GODADDY("godaddy"),
+        /** <code>symantec</code>. */
+        SYMANTEC("symantec"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Authority(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

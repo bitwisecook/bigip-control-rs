@@ -1259,3 +1259,29 @@ fn a_save_over_tmsh_names_its_partitions() {
         );
     }
 }
+
+#[test]
+fn only_a_device_shell_gives_the_descriptions_of_the_variables() {
+    let disk = Arc::new(Disk {
+        part: Some(16),
+        ..Disk::default()
+    });
+    let text =
+        "# Rule\n\n#\n#  One of the lab.\n#\n[Lab.One]\nrealm=Common\n\n[Lab.Two]\ntype=string\n";
+    let path = "/defaults/BigDB.dat".to_owned();
+    disk.files.lock().unwrap().insert(path, text.into());
+    let call = Call::default();
+
+    let found = every_carrier(&disk, &admin_tmsh())
+        .variable_descriptions(&call)
+        .unwrap();
+    assert_eq!(found["lab.one"].text.as_deref(), Some("One of the lab."));
+    assert_eq!(found["lab.one"].realm.as_deref(), Some("common"));
+    assert_eq!(found["lab.two"], crate::variable::Description::default());
+    assert!(disk.shell.lock().unwrap().iter().all(|(_, read)| *read));
+
+    let sent = disk.shell.lock().unwrap().len();
+    let refused = every_carrier(&disk, &manager()).variable_descriptions(&call);
+    assert_eq!(refused.unwrap_err().class, Class::Denied);
+    assert_eq!(disk.shell.lock().unwrap().len(), sent);
+}

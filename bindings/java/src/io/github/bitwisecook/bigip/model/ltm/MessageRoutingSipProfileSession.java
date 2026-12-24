@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -46,8 +48,43 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowUnknownMethods() {
-        return readText("allow-unknown-methods");
+    public Optional<Boolean> allowUnknownMethods() {
+        return readFlag("allow-unknown-methods");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * custom-via.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> customVia() {
+        return readText("custom-via");
     }
 
     /**
@@ -73,14 +110,25 @@ public final class MessageRoutingSipProfileSession extends TypedObject
     }
 
     /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
      * do-not-connect-back.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> doNotConnectBack() {
-        return readText("do-not-connect-back");
+    public Optional<Boolean> doNotConnectBack() {
+        return readFlag("do-not-connect-back");
     }
 
     /**
@@ -90,8 +138,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enableSipFirewall() {
-        return readText("enable-sip-firewall");
+    public Optional<Boolean> enableSipFirewall() {
+        return readFlag("enable-sip-firewall");
     }
 
     /**
@@ -101,8 +149,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> generateResponseOnFailure() {
-        return readText("generate-response-on-failure");
+    public Optional<Boolean> generateResponseOnFailure() {
+        return readFlag("generate-response-on-failure");
     }
 
     /**
@@ -112,8 +160,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> honorRouteHeader() {
-        return readText("honor-route-header");
+    public Optional<Boolean> honorRouteHeader() {
+        return readFlag("honor-route-header");
     }
 
     /**
@@ -123,8 +171,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> honorRouteMode() {
-        return readText("honor-route-mode");
+    public Optional<HonorRouteMode> honorRouteMode() {
+        return readWord("honor-route-mode", HonorRouteMode.values());
     }
 
     /**
@@ -134,8 +182,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> honorVia() {
-        return readText("honor-via");
+    public Optional<Boolean> honorVia() {
+        return readFlag("honor-via");
     }
 
     /**
@@ -145,8 +193,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> insertRecordRouteHeader() {
-        return readText("insert-record-route-header");
+    public Optional<Boolean> insertRecordRouteHeader() {
+        return readFlag("insert-record-route-header");
     }
 
     /**
@@ -156,8 +204,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> insertViaHeader() {
-        return readText("insert-via-header");
+    public Optional<Boolean> insertViaHeader() {
+        return readFlag("insert-via-header");
     }
 
     /**
@@ -167,8 +215,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> loopDetection() {
-        return readText("loop-detection");
+    public Optional<Boolean> loopDetection() {
+        return readFlag("loop-detection");
     }
 
     /**
@@ -178,8 +226,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> loopDetectionMode() {
-        return readText("loop-detection-mode");
+    public Optional<ValueOrText<LoopDetectionMode>> loopDetectionMode() {
+        return readOpenWord("loop-detection-mode", LoopDetectionMode.values());
     }
 
     /**
@@ -189,8 +237,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> maintenanceMode() {
-        return readText("maintenance-mode");
+    public Optional<Boolean> maintenanceMode() {
+        return readFlag("maintenance-mode");
     }
 
     /**
@@ -200,8 +248,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> maxForwardsCheck() {
-        return readText("max-forwards-check");
+    public Optional<Boolean> maxForwardsCheck() {
+        return readFlag("max-forwards-check");
     }
 
     /**
@@ -244,8 +292,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> passthruMode() {
-        return readText("passthru-mode");
+    public Optional<Boolean> passthruMode() {
+        return readFlag("passthru-mode");
     }
 
     /**
@@ -255,8 +303,8 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> recordRouteMode() {
-        return readText("record-route-mode");
+    public Optional<RecordRouteMode> recordRouteMode() {
+        return readWord("record-route-mode", RecordRouteMode.values());
     }
 
     /**
@@ -268,5 +316,67 @@ public final class MessageRoutingSipProfileSession extends TypedObject
      */
     public OptionalLong servicePort() {
         return readInteger("service-port");
+    }
+
+    /** The words of <code>honor-route-mode</code>. */
+    public enum HonorRouteMode implements Word {
+        /** <code>loose</code>. */
+        LOOSE("loose"),
+        /** <code>strict</code>. */
+        STRICT("strict"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        HonorRouteMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>loop-detection-mode</code>. */
+    public enum LoopDetectionMode implements Word {
+        /** <code>Loose</code>. */
+        LOOSE("Loose"),
+        /** <code>Strict</code>. */
+        STRICT("Strict"),
+        ;
+
+        private final String text;
+
+        LoopDetectionMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>record-route-mode</code>. */
+    public enum RecordRouteMode implements Word {
+        /** <code>single</code>. */
+        SINGLE("single"),
+        /** <code>double</code>. */
+        DOUBLE("double"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RecordRouteMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

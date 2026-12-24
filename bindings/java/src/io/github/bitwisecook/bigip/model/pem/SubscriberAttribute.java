@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.pem;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -39,12 +42,25 @@ public final class SubscriberAttribute extends TypedObject implements Named<Subs
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -65,8 +81,8 @@ public final class SubscriberAttribute extends TypedObject implements Named<Subs
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> export() {
-        return readText("export");
+    public Optional<Boolean> export() {
+        return readFlag("export");
     }
 
     /**
@@ -83,12 +99,23 @@ public final class SubscriberAttribute extends TypedObject implements Named<Subs
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -98,7 +125,50 @@ public final class SubscriberAttribute extends TypedObject implements Named<Subs
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> wellKnownAttrId() {
-        return readText("well-known-attr-id");
+    public Optional<ValueOrText<WellKnownAttrId>> wellKnownAttrId() {
+        return readOpenWord("well-known-attr-id", WellKnownAttrId.values());
+    }
+
+    /**
+     * import.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> import_() {
+        return readFlag("import");
+    }
+
+    /** The words of <code>well-known-attr-id</code>. */
+    public enum WellKnownAttrId implements Word {
+        /** <code>called-station-id</code>. */
+        CALLED_STATION_ID("called-station-id"),
+        /** <code>calling-station-id</code>. */
+        CALLING_STATION_ID("calling-station-id"),
+        /** <code>imeisv</code>. */
+        IMEISV("imeisv"),
+        /** <code>imsi</code>. */
+        IMSI("imsi"),
+        /** <code>ipaddr</code>. */
+        IPADDR("ipaddr"),
+        /** <code>not-defined</code>. */
+        NOT_DEFINED("not-defined"),
+        /** <code>subs-id</code>. */
+        SUBS_ID("subs-id"),
+        /** <code>user-location-info</code>. */
+        USER_LOCATION_INFO("user-location-info"),
+        ;
+
+        private final String text;
+
+        WellKnownAttrId(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

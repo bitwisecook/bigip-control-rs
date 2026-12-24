@@ -528,7 +528,10 @@ ltm virtual /P/web {
         // the default.
         assert_eq!(member.node_name()?.as_deref(), Some("/P/web1"));
         assert_eq!(
-            checkout.load_balancing_mode()?.as_deref(),
+            checkout
+                .load_balancing_mode()?
+                .as_ref()
+                .map(ltm::PoolLoadBalancingMode::as_str),
             Some("round-robin")
         );
     }

@@ -282,8 +282,10 @@ impl<C: TmshCarrier> TmshDriver<C> {
     /// its full path. The merge is sent once and never again.
     ///
     /// # Errors
-    /// The problem of the carrier, or the refusal of tmsh.
+    /// `bigip.tmsh.unescaped-variable` for a database variable whose value has
+    /// no escapes, the problem of the carrier, or the refusal of tmsh.
     pub fn merge(&self, call: &Call, stanza: &str) -> Result<TmshReply, Problem> {
+        check_variables(stanza)?;
         let mut input = String::from("cd /\nload sys config merge from-terminal\n");
         input.push_str(stanza);
         if !stanza.ends_with('\n') {
@@ -678,6 +680,47 @@ fn names_another(command: Option<&str>, problem: &Problem) -> bool {
             .iter()
             .filter(|word| !options.contains(&&***word))
             .any(|word| is_named(word))
+}
+
+/// Refuses text in which the value of a database variable has a quotation mark
+/// or a backslash without an escape. An SCF and `tmsh list` write it like that,
+/// and a merge of it succeeds but gives the variable another value. A value
+/// that has only pairs of backslashes reads as escaped.
+pub(crate) fn check_variables(text: &str) -> Result<(), Problem> {
+    let mut variable = None;
+    for line in text.lines() {
+        if let Some(header) = line.strip_prefix("sys db ") {
+            variable = header.split_whitespace().next();
+        } else if line.starts_with('}') {
+            variable = None;
+        }
+        let Some(name) = variable else { continue };
+        let value = line
+            .trim()
+            .strip_prefix("value \"")
+            .and_then(|rest| rest.strip_suffix('"'));
+        if value.is_some_and(|value| !is_escaped(value)) {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.tmsh.unescaped-variable",
+                format!(
+                    "the value of the database variable {name} has a quotation mark or a backslash without an escape, so a merge gives it another value; write a backslash before each"
+                ),
+            )
+            .delivered(Delivery::NotSent));
+        }
+    }
+    Ok(())
+}
+
+fn is_escaped(value: &str) -> bool {
+    let mut chars = value.chars();
+    while let Some(c) = chars.next() {
+        if c == '"' || (c == '\\' && !matches!(chars.next(), Some('"' | '\\'))) {
+            return false;
+        }
+    }
+    true
 }
 
 #[cfg(test)]

@@ -66,12 +66,6 @@ facts = { name = "url" }
 [[record]]
 part = "model"
 record = "field"
-id = "wam/application#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "wam/application#collect-roi-statistics"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -168,6 +162,12 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "wam/application#policy"
+facts = { to = ["wam/policy"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wam/application#roi-report-collect-statistics"
 facts = { keywords = ["caching-bytes-saved", "client-ibred-links", "compression-bytes-saved", "icc-refed-links", "inlined-links", "caching-requests-saved", "client-ibred-links-recd", "icc-inlined-links", "image-opt-bytes-saved", "minification-bytes-saved"], closed = true, form = "list" }
 
@@ -182,6 +182,12 @@ part = "model"
 record = "field"
 id = "wam/application#roi-report-frequency"
 facts = { keywords = ["every-month", "every-week"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/application#roi-report-smtp-config"
+facts = { to = ["sys/smtp-server"], form = "link" }
 
 [[record]]
 part = "model"
@@ -224,12 +230,6 @@ part = "rest"
 record = "field"
 id = "wam/domain/list#domains"
 facts = { name = "domains" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "wam/object-type#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -318,14 +318,20 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "wam/policy#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "wam/policy#code"
+facts = { form = "integer" }
 
 [[record]]
 part = "model"
 record = "field"
-id = "wam/policy#code"
-facts = { form = "integer" }
+id = "wam/policy#copy-from"
+facts = { to = ["wam/policy"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy#nodes"
+facts = { to = ["wam/policy/nodes"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -918,6 +924,12 @@ facts = { name = "factor" }
 [[record]]
 part = "model"
 record = "field"
+id = "wam/policy/nodes#invalidations"
+facts = { to = ["wam/policy/nodes/invalidations"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wam/policy/nodes#jpeg-progressive-encoding"
 facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
 
@@ -1158,6 +1170,12 @@ facts = { name = "lifetimeUseHeuristic" }
 [[record]]
 part = "model"
 record = "field"
+id = "wam/policy/nodes#matching"
+facts = { to = ["wam/policy/nodes/matching"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wam/policy/nodes#none"
 facts = { form = "text", keywords = ["proxy", "proxy-override"], closed = true, unstated = "unread" }
 
@@ -1278,6 +1296,12 @@ facts = { name = "responseCodesCached" }
 [[record]]
 part = "model"
 record = "field"
+id = "wam/policy/nodes#substitutions"
+facts = { to = ["wam/policy/nodes/substitutions"], form = "parts" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wam/policy/nodes#value-case-sensitive"
 facts = { form = "text", keywords = ["yes", "no"], closed = true, unstated = "unread" }
 
@@ -1346,6 +1370,12 @@ part = "rest"
 record = "member"
 id = "wam/policy/nodes#values/invert-match"
 facts = { name = "invertMatch" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#variation"
+facts = { to = ["wam/policy/nodes/variation"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -1476,20 +1506,14 @@ facts = { keywords = ["yes", "no"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "wam/policy/nodes/invalidations#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "wam/policy/nodes/invalidations#broadcast"
 facts = { keywords = ["no", "yes"], closed = true }
 
 [[record]]
 part = "model"
 record = "field"
-id = "wam/policy/nodes/invalidations/cache-content#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "wam/policy/nodes/invalidations#cache-content"
+facts = { to = ["wam/policy/nodes/invalidations/cache-content"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -1590,12 +1614,6 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "field"
-id = "wam/policy/nodes/matching#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "wam/policy/nodes/matching#arg-direction"
 facts = { keywords = ["left-to-right", "right-to-left"], closed = true }
 
@@ -1692,12 +1710,6 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "field"
-id = "wam/policy/nodes/substitutions#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "wam/policy/nodes/substitutions#dst-direction"
 facts = { keywords = ["left-to-right", "right-to-left"], closed = true }
 
@@ -1730,12 +1742,6 @@ part = "model"
 record = "field"
 id = "wam/policy/nodes/substitutions#src-url"
 facts = { keywords = ["absolute", "relative"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "wam/policy/nodes/variation#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1848,32 +1854,14 @@ facts = { name = "matchAll" }
 [[record]]
 part = "model"
 record = "field"
-id = "wam/resource/concat-set#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "wam/resource/concat-set#type"
 facts = { keywords = ["css", "js"] }
 
 [[record]]
 part = "model"
 record = "field"
-id = "wam/resource/domain-list#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "wam/resource/domain-list#domains"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "wam/resource/url#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"

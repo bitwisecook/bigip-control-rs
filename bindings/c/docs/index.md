@@ -28,6 +28,7 @@ give its path to `bigip_invoke`. Free the reply with `bigip_free`.
 #include <stdlib.h>
 
 int main(void) {
+    // Send one request to the bridge program. It does not connect to a device.
     char *response = NULL;
     if (bigip_invoke(NULL,
             "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}",
@@ -35,6 +36,7 @@ int main(void) {
         fputs("BIG-IP bridge invocation failed\n", stderr);
         return EXIT_FAILURE;
     }
+    // Show the reply. It is JSON, with a result or with an error.
     puts(response);
     bigip_free(response);
     return EXIT_SUCCESS;
@@ -70,6 +72,7 @@ Then get the device of an authority, load objects into a view, and change them
 through a transaction. A transaction gives a durable run and its outcome.
 
 ```c
+// Open the device: a connection, a driver for the connection, and an adaptor for the driver.
 bigip_connection_exchange(rest_driver, &connection, &error);
 bigip_driver_rest(connection, &driver, &error);
 bigip_drivers *drivers = bigip_drivers_new();
@@ -78,13 +81,18 @@ bigip_adaptor_open(drivers, NULL, NULL, &adaptor, &error);
 bigip_adaptor_device(adaptor, "east-a", &device, &error);
 bigip_device_key(device, "ltm/pool", "/Common/checkout", &pool, &error);
 
+// Draft a new ratio for one member of the pool. This step changes only the draft.
 bigip_device_transaction(device, "change-42", &tx, &error);
 const char *path[] = {"members", "/Common/web1:80", "ratio"};
 bigip_data ratio = {.type = BIGIP_DATA_INTEGER, .integer = 5};
 bigip_transaction_set(tx, pool, path, 3, &ratio, &error);
+
+// Read the pool, and compare it with the draft. The preview shows each change.
 bigip_transaction_load(tx, NULL, &error);
 bigip_transaction_preview(tx, &preview, &error);
-bigip_call *call = bigip_call_new(30000);       /* 30 s for this wait */
+
+// Send the change, and wait for the result for a maximum of 30 seconds.
+bigip_call *call = bigip_call_new(30000);
 if (bigip_transaction_commit(tx, call, &outcome, &error) == BIGIP_FAILED) {
     fprintf(stderr, "%s: %s\n", bigip_error_code(error), bigip_error_message(error));
 }
@@ -206,6 +214,27 @@ The `kind` of a side effect gives its other members:
 | `other-communities` | `device` and `document`, two numbers of SNMP communities |
 | `module` | `module`, `from` and `to` |
 
+`bigip_device_onboarding_changes` reads the objects that a document names, and
+gives each native field that the document sets. It changes nothing. DO also
+changes objects that the document does not name, so read the preview too. This
+JSON has values, but not one of a secret. Each item of `fields` has:
+
+| Member | Value |
+|---|---|
+| `paths` | The JSON pointers of the properties that set the field. It is empty for an entry that only the device has. |
+| `key` | The object, as `kind`, `name` and `parent`. Null if the document does not name it. |
+| `field` | The name of the field, such as `mtu` |
+| `effect` | `same`, `change`, `create`, `extra` (only the device has this entry), `secret` or `unclear` |
+| `reason` | Only for `unclear`: `no_name`, `packed` (the device has the value inside another text), `not_read`, `no_type`, `form` or null |
+| `now`, `after` | The value on the device and in the document, as `state` and `value`. Null if there is none. A `secret` does not have these members. |
+
+`state` is `known`, `null`, `unset`, `unread` or `opaque`. An address and an
+integer that a `double` cannot hold are texts. `unmapped` has the `class` and
+the `path` of each property that the library knows no native field for.
+
+`bigip_document_view` gives the same objects as a view, without a device, and
+`bigip_view_document_object` finds the object of a block.
+
 The preview is not complete, so an empty list does not prove that nothing else
 changes. `bigip_device_onboarding_task` reads one DO task from its UUID. Its
 `state` is `running`, `succeeded`, `failed` or `unknown`. Free each result with
@@ -280,10 +309,13 @@ It does not write to the device. Give `expected` to adopt only objects that are
 as that view read them.
 
 ```c
+// Record that "shop" owns the members of the pool. This step does not write to the device.
 const char *managed[] = {"members"};
 bigip_adoption adoption = {.owner = "shop", .managed = managed, .managed_count = 1,
                            .actor = "ops", .approval = "CHG-1", .expected = review};
 bigip_device_adopt(device, keys, 1, &adoption, &claims, &error);
+
+// Tell the transaction who its owner is. It then can change the objects of "shop".
 bigip_transaction_set_owner(tx, "shop", &error);
 ```
 
@@ -300,52 +332,94 @@ bigip_transaction_set_owner(tx, "shop", &error);
 ## Read and change typed objects
 
 The folder [bigip/model](../bigip/model) has one generated header for each
-module of the catalogue, such as `ltm.h`. `catalogue.h` includes them all, and
-[`kinds.h`](../bigip/model/kinds.h) has the rules. Each function is
+module of the catalogue, such as `ltm.h`. Each kind of object has a struct, and
+each field has a function with its own type. `catalogue.h` includes all the
+headers, and [`kinds.h`](../bigip/model/kinds.h) has the rules. Each function is
 `static inline` over `control.h`, so a header links nothing new.
+
+This example goes from a virtual server to its certificate and its key. It
+shows the serial number, and tells if the two match:
+
+<!-- example: source bindings/c/examples/adaptor/certificate_path.c -->
+
+### Find objects and read fields
+
+| Call | Result |
+| --- | --- |
+| `bigip_ltm_pool_find(view, "/Common/web", &pool, &error)` | The object of a name |
+| `bigip_ltm_pool_next(view, &cursor, &pool, &error)` | The next object of the kind |
+| `bigip_ltm_pool_of(object, &pool)` | True if an object of any kind is a pool |
+| `bigip_ltm_pool_get_description(pool, &text, &error)` | The value of a field |
+| `bigip_ltm_pool_next_members(pool, &cursor, &member, &error)` | The next part or link of a field |
+
+Each of these calls, except `_of`, gives a `bigip_got`:
+
+| Value | Meaning |
+| --- | --- |
+| `BIGIP_GOT_VALUE` | The output has the value. |
+| `BIGIP_GOT_EMPTY` | The device has no such object, the field is not set, or the list has no more items. |
+| `BIGIP_GOT_WORD` | The field has a word in place of its usual value. The function with `_text` or `_name` gives it. |
+| `BIGIP_GOT_FAILED` | The error tells why there is no value. |
+
+A kind or a field that the load did not read is an error with the code
+`bigip.view.not-loaded`, and never an empty list or an empty field. A cursor
+starts at 0. You can continue a list after the error of one item.
+
+- The view lends each text, address, network and list. They stay valid until you
+  free the view.
+- An address or an endpoint is a `bigip_endpoint`, and a network is a
+  `bigip_network`. `bigip_network_contains` tells if an address is in a network.
+  The `text` of a network is the text of the device, because BIG-IP takes
+  `192.0.2.5` and `192.0.2.5/32` as different entries.
+- A time is a `time_t`. `enabled` and `disabled` are a `bool`.
+- A field with a fixed set of words gives an `enum`, and a `switch` takes it. A
+  later version of BIG-IP can give a new word. The enum is then
+  `..._UNRECOGNISED`, and the function with `_text` gives the word. `..._text()`
+  and `..._from()` change an enum to a word and back.
+- A field with a link has two functions. `..._get_cert()` gives the other object,
+  or the reason why the view does not have it. `..._get_cert_name()` gives its
+  full path, and works without the object.
+- A field with more links has `..._get_profiles()`, which gives the names, and
+  `..._next_profiles()`, which gives the objects. If the targets can have many
+  kinds, `next` takes a kind, or NULL for all of them.
+- `bigip_object_next_user` gives the objects with a link to an object, and
+  `bigip_object_parent` gives the owner of a part. `pool.object` is the object
+  of any kind behind `pool`.
+
+### Change objects
 
 ```c
 #include "c/bigip/model/ltm.h"
 
-bigip_ltm_pool pool;
-const char *mode;
-if (bigip_ltm_pool_of(bigip_view_get(view, key), &pool) &&
-    bigip_ltm_pool_get_load_balancing_mode(pool, &mode) == BIGIP_GOT_VALUE) {
-    puts(mode);
-}
-size_t cursor = 0;
-const char *name;
-bigip_ltm_pool_member member;
-while (bigip_ltm_pool_next_members(pool, &cursor, &name, &member)) {
-    int64_t ratio;
-    if (bigip_ltm_pool_member_get_ratio(member, &ratio) == BIGIP_GOT_VALUE) {
-        printf("%s %lld\n", name, (long long) ratio);
-    }
-}
-
+// Open a transaction. The next steps change only the draft, and not the device.
 bigip_ltm_pool_edit edit;
-bigip_ltm_pool_edit_of(tx, key, &edit);
-bigip_ltm_pool_set_description(edit, "checkout", &error);
-bigip_ltm_pool_member_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1:80"), 5, &error);
-bigip_ltm_pool_clear_description(edit, &error);
+check(bigip_device_transaction(device, "change-42", &tx, &error), &error);
+
+// Get the edit of the pool. It is false if the object is not a pool.
+if (!bigip_ltm_pool_edit_of(tx, bigip_object_ref(pool.object), &edit)) stop("not a pool");
+
+// Set the description, and give the number of active members its default.
+check(bigip_ltm_pool_set_description(edit, "checkout", &error), &error);
+check(bigip_ltm_pool_clear_min_active_members(edit, &error), &error);
+
+// Change one member. The other members stay as they are.
+check(bigip_ltm_pool_member_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1:80"), 5, &error), &error);
+
+// Send all the changes together. If the device refuses one, it changes nothing.
+check(bigip_transaction_commit(tx, NULL, &outcome, &error), &error);
 ```
 
-- `bigip_key_part` gives the key of a part, such as a member of a pool, for
-  `bigip_transaction_add` and `bigip_transaction_delete`.
-- `bigip_<kind>_of` refuses an observation of another kind, and
-  `bigip_<kind>_edit_of` a key of another kind.
-- A getter returns `BIGIP_GOT_VALUE`, `BIGIP_GOT_EMPTY` for a field that is not
-  set or is null, or `BIGIP_GOT_NOT_LOADED` for a field that the load did not
-  read. An absent value never looks empty.
-- Text values are borrowed from the view. A link is its name, and an address
-  or an endpoint is its text: `bigip_endpoint_parse` gives its parts. A field
-  of links gives a `bigip_names`.
 - An edit has a `set` and a `clear` function for each field that a program can
   change. A field that the device sets has none.
+- `bigip_key_part` gives the key of a part, such as a member of a pool, for
+  `bigip_transaction_add` and `bigip_transaction_delete`.
+- `bigip_ltm_pool_edit_of` refuses a key of another kind.
 
-The [test](../tests/model/kinds_test.c) uses the pool and its members with the
-fixture device. After a change of the catalogue, `bigip-control-generate c
-bindings/c/bigip/model` writes the headers again.
+The tests [kinds_test.c](../tests/model/kinds_test.c),
+[links_test.c](../tests/model/links_test.c) and
+[lists_test.c](../tests/model/lists_test.c) use these calls. After a change of
+the catalogue, `bigip-control-generate c bindings/c/bigip/model` writes the
+headers again.
 
 ## API reference
 
@@ -438,15 +512,19 @@ This one reads Vault. `vault_read` and `vault_free` are functions of your progra
 example with libcurl:
 
 ```c
+// Answers one question for a secret. The context has the connection to Vault.
 static bool vault_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
     char *value = NULL;
     int status = vault_read(context, lookup->location, lookup->version, &value);
+    // Vault does not have the secret. The library then asks the next store.
     if (status == 404) return true;
+    // The library copies the value, so the program can overwrite its own copy.
     bool stored = status == 200 && bigip_secret_answer_set(answer, value, strlen(value));
-    vault_free(value); // overwrites the value
+    vault_free(value);
     return stored;
 }
 
+// Make the resolver, and give it to the providers of the adaptor.
 const bigip_secret_resolver *secrets = bigip_secret_resolver_new(vault_secret, vault, NULL, &error);
 ```
 

@@ -102,7 +102,16 @@ def checkout(tmp_path):
         {"required": ["class", "declaration"], "properties": {"class": {"const": "DO"}, "declaration": {}}}
     ))
     (tmp_path / "src/lib").mkdir()
-    settings = [{"nameless": True, "schemaClass": "Provision"}, {"schemaClass": "VLAN"}]
+    settings = [
+        {"path": "/tm/sys/provision", "nameless": True, "schemaClass": "Provision", "properties": []},
+        {"path": "/tm/net/vlan", "schemaClass": "VLAN", "properties": [
+            {"id": "tag"},
+            {"id": "tagMode", "newId": "tagged", "truth": "yes", "falsehood": "no"},
+        ]},
+        {"path": "/tm/auth/user", "schemaClass": "User", "properties": [{"id": "shell"}],
+         "schemaMerge": {"specificTo": {"property": "kind", "value": "regular"}}},
+        {"schemaClass": "License", "nameless": True, "properties": []},
+    ]
     (tmp_path / "src/lib/configItems.json").write_text(json.dumps(settings))
     git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com"]
     subprocess.run([*git, "init", "-q"], check=True)
@@ -120,6 +129,14 @@ def reviewed(path="SelfIp.vlan", classes=("VLAN",)):
         "link": [{"paths": [path], "classes": list(classes)}],
         "units": {"seconds": ["VLAN.tag"]},
         "secrets": {"paths": []},
+        "native": {
+            "unknown": [],
+            "kinds": {},
+            "unmapped": {"names": [], "classes": ["DO", "Device", "License", "Remote", "SelfIp", "Tenant"]},
+            "ignore": [],
+            "object": [],
+            "field": [{"paths": ["User.kind", "User.old"], "none": "The account of root"}],
+        },
     }
 
 
@@ -129,8 +146,9 @@ def test_each_condition_of_a_class_gives_its_properties(checkout):
     classes = result["classes"]
     assert classes["VLAN"]["properties"] == {
         "class": named("VLAN"),
-        "tag": {"type": "integer", "minimum": 1, "maximum": 4094, "default": 1, "unit": "seconds"},
-        "tagged": {"type": "flag"},
+        "tag": {"type": "integer", "minimum": 1, "maximum": 4094, "default": 1, "field": "net/vlan#tag",
+                "unit": "seconds"},
+        "tagged": {"type": "flag", "field": "net/vlan#tag-mode", "flag": ["yes", "no"]},
     }
     own = classes["SelfIp"]["properties"]
     assert own["address"] == {"type": "address", "prefix": "optional", "route_domain": True}
@@ -146,7 +164,7 @@ def test_each_condition_of_a_class_gives_its_properties(checkout):
     words = {"type": "word", "words": ["none", "nominal"], "closed": True}
     assert classes["Provision"] == {
         "type": "block", "properties": {"class": named("Provision")}, "others": words,
-        "required": ["class"], "single": True,
+        "required": ["class"], "single": True, "objects": [{"kind": "sys/provision", "name": "only"}],
     }
 
 
@@ -156,7 +174,9 @@ def test_the_word_of_one_property_selects_the_others(checkout):
     assert list(classes["User"]["properties"]) == ["class", "kind"]
     assert classes["User"]["variants"] == {"by": "kind", "of": {
         "root": {"type": "block", "properties": {"old": {"type": "text"}}, "required": ["old"]},
-        "regular": {"type": "block", "properties": {"shell": {"type": "word", "words": ["a", "b"]}}},
+        "regular": {"type": "block", "properties": {
+            "shell": {"type": "word", "words": ["a", "b"], "field": "auth/user#shell"}
+        }, "objects": [{"kind": "auth/user", "name": "key"}]},
     }}
     assert classes["License"]["variants"]["of"]["pool"]["properties"] == {"pool": {"type": "text"}}
     remote = classes["Remote"]
@@ -198,6 +218,37 @@ def test_blocks_with_one_name_must_be_equal(checkout):
 def test_a_reviewed_name_that_the_schema_does_not_have_fails(checkout, wrong):
     with pytest.raises(SystemExit, match="the schema has no"):
         tool.catalogue(checkout, wrong)
+
+
+def test_a_property_without_a_native_field_needs_a_reason(checkout):
+    facts = reviewed()
+    facts["native"]["field"] = []
+    with pytest.raises(SystemExit, match="no native field and no reason: User.kind, User.old"):
+        tool.catalogue(checkout, facts)
+
+
+def test_a_row_of_f5_without_a_property_must_be_in_the_reviewed_file(checkout):
+    path = checkout / "src/lib/configItems.json"
+    items = json.loads(path.read_text())
+    items[1]["properties"].append({"id": "mtu"})
+    path.write_text(json.dumps(items))
+    with pytest.raises(SystemExit, match="VLAN has no property for mtu"):
+        tool.catalogue(checkout, reviewed())
+    facts = reviewed()
+    facts["native"]["ignore"] = [{"class": "VLAN", "ids": ["mtu"]}]
+    tool.catalogue(checkout, facts)
+
+
+def test_a_block_with_a_name_continues_the_field_of_its_place():
+    classes = json.loads(tool.OUTPUT.read_text())["classes"]
+    entry = classes["RouteMap"]["properties"]["entries"]["of"]["properties"]
+    ipv6 = entry["match"]["properties"]["ipv6"]
+    assert ipv6["field"] == "net/routing/route-map/entries#match/ipv6"
+    assert classes[ipv6["class"]]["properties"]["nextHop"]["field"] == "/next-hop"
+    names = classes["VLAN"]["properties"]["interfaces"]["of"]["properties"]["name"]
+    assert names["field"] == "net/vlan/interfaces#name"
+    vxlan = classes["Tunnel"]["variants"]["of"]["vxlan"]["objects"]
+    assert [one["kind"] for one in vxlan] == ["net/tunnels/tunnel", "net/tunnels/vxlan"]
 
 
 def test_the_file_of_the_catalogue_has_every_reviewed_fact():

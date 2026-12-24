@@ -8,13 +8,20 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * security/bot-defense/profile/micro-services.
  *
- * <p>Kind <code>security/bot-defense/profile/micro-services</code>. Access: refer.
+ * <p>Kind <code>security/bot-defense/profile/micro-services</code>. Access: read.
  */
 public final class BotDefenseProfileMicroService extends TypedObject
         implements Named<BotDefenseProfileMicroService> {
@@ -22,7 +29,7 @@ public final class BotDefenseProfileMicroService extends TypedObject
     public static final String KIND = "security/bot-defense/profile/micro-services";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +40,239 @@ public final class BotDefenseProfileMicroService extends TypedObject
      */
     public BotDefenseProfileMicroService(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Action> action() {
+        return readWord("action", Action.values());
+    }
+
+    /**
+     * allow-browser-access.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> allowBrowserAccess() {
+        return readFlag("allow-browser-access");
+    }
+
+    /**
+     * browser-mitigation-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<BrowserMitigationAction>> browserMitigationAction() {
+        return readOpenWord("browser-mitigation-action", BrowserMitigationAction.values());
+    }
+
+    /**
+     * class-overrides.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileMicroServiceClassOverride> classOverrides() {
+        return readParts("class-overrides", BotDefenseProfileMicroServiceClassOverride.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * detection-threshold.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong detectionThreshold() {
+        return readInteger("detection-threshold");
+    }
+
+    /**
+     * detection-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong detectionTime() {
+        return readInteger("detection-time");
+    }
+
+    /**
+     * enforcement-mode.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<EnforcementMode> enforcementMode() {
+        return readWord("enforcement-mode", EnforcementMode.values());
+    }
+
+    /**
+     * hostname.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> hostname() {
+        return readText("hostname");
+    }
+
+    /**
+     * match-order.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong matchOrder() {
+        return readInteger("match-order");
+    }
+
+    /**
+     * mitigation-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong mitigationTime() {
+        return readInteger("mitigation-time");
+    }
+
+    /**
+     * type.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseMicroService> type() {
+        return typeLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #type}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BotDefenseMicroService>> typeLink() {
+        return readLink("type", BotDefenseMicroService.class);
+    }
+
+    /**
+     * urls.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, BotDefenseProfileMicroServiceUrl> urls() {
+        return readParts("urls", BotDefenseProfileMicroServiceUrl.class);
+    }
+
+    /** The words of <code>action</code>. */
+    public enum Action implements Word {
+        /** <code>alarm</code>. */
+        ALARM("alarm"),
+        /** <code>block</code>. */
+        BLOCK("block"),
+        /** <code>captcha</code>. */
+        CAPTCHA("captcha"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>tcp-reset</code>. */
+        TCP_RESET("tcp-reset"),
+        /** <code>redirect-to-pool</code>. */
+        REDIRECT_TO_POOL("redirect-to-pool"),
+        /** <code>honeypot-page</code>. */
+        HONEYPOT_PAGE("honeypot-page"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Action(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>browser-mitigation-action</code>. */
+    public enum BrowserMitigationAction implements Word {
+        /** <code>block</code>. */
+        BLOCK("block"),
+        /** <code>honeypot-page</code>. */
+        HONEYPOT_PAGE("honeypot-page"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>redirect-to-pool</code>. */
+        REDIRECT_TO_POOL("redirect-to-pool"),
+        /** <code>tcp-reset</code>. */
+        TCP_RESET("tcp-reset"),
+        ;
+
+        private final String text;
+
+        BrowserMitigationAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>enforcement-mode</code>. */
+    public enum EnforcementMode implements Word {
+        /** <code>blocking</code>. */
+        BLOCKING("blocking"),
+        /** <code>profile-default</code>. */
+        PROFILE_DEFAULT("profile-default"),
+        /** <code>transparent</code>. */
+        TRANSPARENT("transparent"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        EnforcementMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

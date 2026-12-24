@@ -703,6 +703,12 @@ fn reviewed_scope(document: &Json) -> Result<Json, Problem> {
     Ok(json!({"schema": document["schemaVersion"], "entries": scope_json(&scope)}))
 }
 
+pub(crate) fn check_document(document: &Json) -> Result<(), Problem> {
+    footprint(document)
+        .ok_or_else(|| invalid_document("expected a local DO Device declaration"))?;
+    check_types(document)
+}
+
 /// Refuses a known property with a value of a wrong type. A property that the
 /// types do not know stays for the check of DO.
 fn check_types(document: &Json) -> Result<(), Problem> {

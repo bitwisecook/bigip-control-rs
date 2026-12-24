@@ -11,7 +11,10 @@
 package io.github.bitwisecook.bigip.kotlin.model.vcmp
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Address
+import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.Links
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.vcmp.Guest
 import io.github.bitwisecook.bigip.model.vcmp.TrafficProfile
 import io.github.bitwisecook.bigip.model.vcmp.VirtualDisk
@@ -22,8 +25,12 @@ val Guest.allowedSlots: Long?
     get() = allowedSlots().orNull()
 
 /** app-service. */
-val Guest.appService: String?
+val Guest.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Guest.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** assigned-slots. */
 val Guest.assignedSlots: Long?
@@ -50,15 +57,15 @@ val Guest.initialImage: String?
     get() = initialImage().orElse(null)
 
 /** management-gw. */
-val Guest.managementGw: String?
+val Guest.managementGw: Address?
     get() = managementGw().orElse(null)
 
 /** management-ip. */
-val Guest.managementIp: String?
+val Guest.managementIp: Guest.ManagementIp?
     get() = managementIp().orElse(null)
 
 /** management-network. Default: `bridged`. */
-val Guest.managementNetwork: String?
+val Guest.managementNetwork: ValueOrText<Guest.ManagementNetwork>?
     get() = managementNetwork().orElse(null)
 
 /** min-slots. Default: `1`. */
@@ -78,7 +85,7 @@ val Guest.sslMode: String?
     get() = sslMode().orElse(null)
 
 /** state. Default: `configured`. */
-val Guest.state: String?
+val Guest.state: Guest.State?
     get() = state().orElse(null)
 
 /** sym-unit-key. */
@@ -86,20 +93,32 @@ val Guest.symUnitKey: String?
     get() = symUnitKey().orElse(null)
 
 /** traffic-profile. */
-val Guest.trafficProfile: String?
+val Guest.trafficProfile: TrafficProfile?
     get() = trafficProfile().orElse(null)
 
+/** The link of [trafficProfile], with the name of its target. It does not follow the link. */
+val Guest.trafficProfileLink: Link<TrafficProfile>?
+    get() = trafficProfileLink().orElse(null)
+
 /** virtual-disk. */
-val Guest.virtualDisk: String?
+val Guest.virtualDisk: VirtualDisk?
     get() = virtualDisk().orElse(null)
+
+/** The link of [virtualDisk], with the name of its target. It does not follow the link. */
+val Guest.virtualDiskLink: Link<VirtualDisk>?
+    get() = virtualDiskLink().orElse(null)
 
 /** vlans. */
 val Guest.vlans: Links<io.github.bitwisecook.bigip.model.net.Vlan>
     get() = vlans()
 
 /** app-service. */
-val TrafficProfile.appService: String?
+val TrafficProfile.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val TrafficProfile.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** color-policer. */
 val TrafficProfile.colorPolicer: String?

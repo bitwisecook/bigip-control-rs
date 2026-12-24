@@ -10,18 +10,22 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * apm/sso/form-basedv2/forms.
  *
- * <p>Kind <code>apm/sso/form-basedv2/forms</code>. Access: refer.
+ * <p>Kind <code>apm/sso/form-basedv2/forms</code>. Access: read.
  */
 public final class SsoFormBasedv2Form extends TypedObject implements Named<SsoFormBasedv2Form> {
     /** The kind. */
     public static final String KIND = "apm/sso/form-basedv2/forms";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +36,302 @@ public final class SsoFormBasedv2Form extends TypedObject implements Named<SsoFo
      */
     public SsoFormBasedv2Form(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * id-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<IdType>> idType() {
+        return readOpenWord("id-type", IdType.values());
+    }
+
+    /**
+     * request-method.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<RequestMethod>> requestMethod() {
+        return readOpenWord("request-method", RequestMethod.values());
+    }
+
+    /**
+     * request-negative.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> requestNegative() {
+        return readFlag("request-negative");
+    }
+
+    /**
+     * request-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> requestPrefix() {
+        return readFlag("request-prefix");
+    }
+
+    /**
+     * request-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<RequestType>> requestType() {
+        return readOpenWord("request-type", RequestType.values());
+    }
+
+    /**
+     * request-value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> requestValue() {
+        return readText("request-value");
+    }
+
+    /**
+     * submit-autodetect.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> submitAutodetect() {
+        return readFlag("submit-autodetect");
+    }
+
+    /**
+     * submit-javascript-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SubmitJavascriptType>> submitJavascriptType() {
+        return readOpenWord("submit-javascript-type", SubmitJavascriptType.values());
+    }
+
+    /**
+     * submit-method.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SubmitMethod>> submitMethod() {
+        return readOpenWord("submit-method", SubmitMethod.values());
+    }
+
+    /**
+     * submit-negative.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> submitNegative() {
+        return readFlag("submit-negative");
+    }
+
+    /**
+     * submit-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> submitPrefix() {
+        return readFlag("submit-prefix");
+    }
+
+    /**
+     * submit-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SubmitType>> submitType() {
+        return readOpenWord("submit-type", SubmitType.values());
+    }
+
+    /**
+     * success-match-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<SuccessMatchType>> successMatchType() {
+        return readOpenWord("success-match-type", SuccessMatchType.values());
+    }
+
+    /** The words of <code>id-type</code>. */
+    public enum IdType implements Word {
+        /** <code>action</code>. */
+        ACTION("action"),
+        /** <code>id</code>. */
+        ID("id"),
+        /** <code>inputs</code>. */
+        INPUTS("inputs"),
+        /** <code>name</code>. */
+        NAME("name"),
+        /** <code>order</code>. */
+        ORDER("order"),
+        ;
+
+        private final String text;
+
+        IdType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-method</code>. */
+    public enum RequestMethod implements Word {
+        /** <code>get</code>. */
+        GET("get"),
+        /** <code>post</code>. */
+        POST("post"),
+        ;
+
+        private final String text;
+
+        RequestMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-type</code>. */
+    public enum RequestType implements Word {
+        /** <code>cookie</code>. */
+        COOKIE("cookie"),
+        /** <code>header</code>. */
+        HEADER("header"),
+        /** <code>uri</code>. */
+        URI("uri"),
+        ;
+
+        private final String text;
+
+        RequestType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>submit-javascript-type</code>. */
+    public enum SubmitJavascriptType implements Word {
+        /** <code>auto</code>. */
+        AUTO("auto"),
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>extra</code>. */
+        EXTRA("extra"),
+        ;
+
+        private final String text;
+
+        SubmitJavascriptType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>submit-method</code>. */
+    public enum SubmitMethod implements Word {
+        /** <code>get</code>. */
+        GET("get"),
+        /** <code>post</code>. */
+        POST("post"),
+        ;
+
+        private final String text;
+
+        SubmitMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>submit-type</code>. */
+    public enum SubmitType implements Word {
+        /** <code>cookie</code>. */
+        COOKIE("cookie"),
+        /** <code>header</code>. */
+        HEADER("header"),
+        /** <code>uri</code>. */
+        URI("uri"),
+        ;
+
+        private final String text;
+
+        SubmitType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>success-match-type</code>. */
+    public enum SuccessMatchType implements Word {
+        /** <code>cookie</code>. */
+        COOKIE("cookie"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>url</code>. */
+        URL("url"),
+        ;
+
+        private final String text;
+
+        SuccessMatchType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

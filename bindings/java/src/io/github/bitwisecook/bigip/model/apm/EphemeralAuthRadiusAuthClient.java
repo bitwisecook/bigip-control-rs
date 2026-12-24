@@ -8,13 +8,18 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * apm/ephemeral-auth/radius-auth/client.
  *
- * <p>Kind <code>apm/ephemeral-auth/radius-auth/client</code>. Access: refer.
+ * <p>Kind <code>apm/ephemeral-auth/radius-auth/client</code>. Access: read.
  */
 public final class EphemeralAuthRadiusAuthClient extends TypedObject
         implements Named<EphemeralAuthRadiusAuthClient> {
@@ -22,7 +27,7 @@ public final class EphemeralAuthRadiusAuthClient extends TypedObject
     public static final String KIND = "apm/ephemeral-auth/radius-auth/client";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +38,88 @@ public final class EphemeralAuthRadiusAuthClient extends TypedObject
      */
     public EphemeralAuthRadiusAuthClient(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * nas-ip. Default: <code>any6</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> nasIp() {
+        return readText("nas-ip");
+    }
+
+    /**
+     * vendor-name. Default: <code>cisco</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<VendorName>> vendorName() {
+        return readOpenWord("vendor-name", VendorName.values());
+    }
+
+    /** The words of <code>vendor-name</code>. */
+    public enum VendorName implements Word {
+        /** <code>cisco</code>. */
+        CISCO("cisco"),
+        /** <code>bluecoat</code>. */
+        BLUECOAT("bluecoat"),
+        /** <code>f5</code>. */
+        F5("f5"),
+        /** <code>juniper</code>. */
+        JUNIPER("juniper"),
+        /** <code>paloalto</code>. */
+        PALOALTO("paloalto"),
+        ;
+
+        private final String text;
+
+        VendorName(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

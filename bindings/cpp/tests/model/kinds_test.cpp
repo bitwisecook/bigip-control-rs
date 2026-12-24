@@ -57,7 +57,7 @@ static void a_class_reads_typed_fields() {
     const auto view = o.device.load(ltm::Pool::named(POOL));
     const auto checkout = view.at<ltm::Pool>(POOL);
     assert(checkout.name() == POOL && checkout.ref().kind() == ltm::Pool::kind);
-    assert(checkout.load_balancing_mode() == "round-robin");
+    assert(checkout.load_balancing_mode() == ltm::PoolLoadBalancingMode::round_robin);
     assert(!checkout.description());
     const auto members = checkout.members();
     assert(members.size() == 2 && members[0].name() == WEB1 && members[1].name() == WEB2);

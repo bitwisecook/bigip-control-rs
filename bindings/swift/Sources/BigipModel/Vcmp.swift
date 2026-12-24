@@ -79,8 +79,13 @@ extension Vcmp {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// assigned-slots.
@@ -114,18 +119,18 @@ extension Vcmp {
         }
 
         /// management-gw.
-        public var managementGw: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("management-gw") }
+        public var managementGw: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("management-gw") }
         }
 
         /// management-ip.
-        public var managementIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("management-ip") }
+        public var managementIp: ManagementIp? {
+            get throws(BigipErrors.BigipError) { try _word("management-ip") }
         }
 
         /// management-network. Default: `bridged`.
-        public var managementNetwork: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("management-network") }
+        public var managementNetwork: ManagementNetwork? {
+            get throws(BigipErrors.BigipError) { try _word("management-network") }
         }
 
         /// min-slots. Default: `1`.
@@ -149,8 +154,8 @@ extension Vcmp {
         }
 
         /// state. Default: `configured`.
-        public var state: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("state") }
+        public var state: State? {
+            get throws(BigipErrors.BigipError) { try _word("state") }
         }
 
         /// sym-unit-key.
@@ -159,18 +164,122 @@ extension Vcmp {
         }
 
         /// traffic-profile.
-        public var trafficProfile: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("traffic-profile") }
+        public var trafficProfile: BigipModel.Vcmp.TrafficProfile? {
+            get throws(BigipErrors.BigipError) { try trafficProfileLink?.target }
+        }
+
+        /// The link of `trafficProfile`, with the name of its target. It does not follow the link.
+        public var trafficProfileLink: BigipModel.Link<BigipModel.Vcmp.TrafficProfile>? {
+            get throws(BigipErrors.BigipError) { try _link("traffic-profile") }
         }
 
         /// virtual-disk.
-        public var virtualDisk: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtual-disk") }
+        public var virtualDisk: BigipModel.Vcmp.VirtualDisk? {
+            get throws(BigipErrors.BigipError) { try virtualDiskLink?.target }
+        }
+
+        /// The link of `virtualDisk`, with the name of its target. It does not follow the link.
+        public var virtualDiskLink: BigipModel.Link<BigipModel.Vcmp.VirtualDisk>? {
+            get throws(BigipErrors.BigipError) { try _link("virtual-disk") }
         }
 
         /// vlans.
         public var vlans: BigipModel.Links<BigipModel.Net.Vlan> {
             get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// The words of `management-ip`.
+        public enum ManagementIp: BigipModel.Word {
+            /// `ip-address/netmask`
+            case ipAddressNetmask
+            /// `ip-address/prefixlen`
+            case ipAddressPrefixlen
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "ip-address/netmask": self = .ipAddressNetmask
+                case "ip-address/prefixlen": self = .ipAddressPrefixlen
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .ipAddressNetmask: "ip-address/netmask"
+                case .ipAddressPrefixlen: "ip-address/prefixlen"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `management-network`.
+        public enum ManagementNetwork: BigipModel.Word {
+            /// `bridged`
+            case bridged
+            /// `isolated`
+            case isolated
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bridged": self = .bridged
+                case "isolated": self = .isolated
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bridged: "bridged"
+                case .isolated: "isolated"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `state`.
+        public enum State: BigipModel.Word {
+            /// `configured`
+            case configured
+            /// `provisioned`
+            case provisioned
+            /// `deployed`
+            case deployed
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "configured": self = .configured
+                case "provisioned": self = .provisioned
+                case "deployed": self = .deployed
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .configured: "configured"
+                case .provisioned: "provisioned"
+                case .deployed: "deployed"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -254,8 +363,13 @@ extension Vcmp {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// color-policer.

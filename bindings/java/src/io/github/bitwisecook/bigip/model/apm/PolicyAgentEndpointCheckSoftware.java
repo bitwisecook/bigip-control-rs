@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -40,12 +42,25 @@ public final class PolicyAgentEndpointCheckSoftware extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +70,8 @@ public final class PolicyAgentEndpointCheckSoftware extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> checkListType() {
-        return readText("check-list-type");
+    public Optional<CheckListType> checkListType() {
+        return readWord("check-list-type", CheckListType.values());
     }
 
     /**
@@ -66,8 +81,8 @@ public final class PolicyAgentEndpointCheckSoftware extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collect() {
-        return readText("collect");
+    public Optional<Boolean> collect() {
+        return readFlag("collect");
     }
 
     /**
@@ -77,19 +92,30 @@ public final class PolicyAgentEndpointCheckSoftware extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> continuousCheck() {
-        return readText("continuous-check");
+    public Optional<Boolean> continuousCheck() {
+        return readFlag("continuous-check");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -99,8 +125,8 @@ public final class PolicyAgentEndpointCheckSoftware extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<Type> type() {
+        return readWord("type", Type.values());
     }
 
     /**
@@ -112,5 +138,59 @@ public final class PolicyAgentEndpointCheckSoftware extends TypedObject
      */
     public Optional<String> items() {
         return readText("items");
+    }
+
+    /** The words of <code>check-list-type</code>. */
+    public enum CheckListType implements Word {
+        /** <code>required</code>. */
+        REQUIRED("required"),
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>deny</code>. */
+        DENY("deny"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CheckListType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>antivirus</code>. */
+        ANTIVIRUS("antivirus"),
+        /** <code>firewall</code>. */
+        FIREWALL("firewall"),
+        /** <code>patch-management</code>. */
+        PATCH_MANAGEMENT("patch-management"),
+        /** <code>antispyware</code>. */
+        ANTISPYWARE("antispyware"),
+        /** <code>peer-to-peer</code>. */
+        PEER_TO_PEER("peer-to-peer"),
+        /** <code>hard-disk-encryption</code>. */
+        HARD_DISK_ENCRYPTION("hard-disk-encryption"),
+        /** <code>health-agent</code>. */
+        HEALTH_AGENT("health-agent"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

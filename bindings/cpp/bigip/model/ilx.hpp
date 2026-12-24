@@ -14,6 +14,15 @@
  * each kind that the library can manage. kinds.hpp has the rules.
  */
 
+namespace bigip::model::auth {
+class Partition;
+}
+namespace bigip::model::sys {
+class ApplicationService;
+class FileSslCert;
+class LogConfigPublisher;
+} // namespace bigip::model::sys
+
 /** The kinds of the module `ilx`. */
 namespace bigip::model::ilx {
 
@@ -56,6 +65,10 @@ class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
         : ::bigip::model::Typed<GlobalSettings>(::std::move(view), observation) {}
     /** debug-port-blacklist. */
     ::std::optional<::std::int64_t> debug_port_blacklist() const { return integer_("debug-port-blacklist"); }
+    /** log-publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
+    }
 };
 
 /**
@@ -89,7 +102,9 @@ class Plugin : public ::bigip::model::Typed<Plugin> {
     Plugin(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Plugin>(::std::move(view), observation) {}
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
     /** description. */
@@ -101,11 +116,17 @@ class Plugin : public ::bigip::model::Typed<Plugin> {
     /** enabled. Default: `enabled`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** from-workspace. */
-    ::std::optional<::std::string> from_workspace() const { return text_("from-workspace"); }
+    ::bigip::model::Link<::bigip::model::ilx::Workspace> from_workspace() const {
+        return link_<::bigip::model::ilx::Workspace>("from-workspace");
+    }
     /** log-publisher. Default: `/Common/local-db-publisher`. */
-    ::std::optional<::std::string> log_publisher() const { return text_("log-publisher"); }
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
+    }
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** plugin-id. Default: `0`. */
     ::std::optional<::std::int64_t> plugin_id() const { return integer_("plugin-id"); }
     /** revision. Default: `0`. */
@@ -115,6 +136,17 @@ class Plugin : public ::bigip::model::Typed<Plugin> {
     /** extensions. */
     ::std::optional<::std::string> extensions() const { return text_("extensions"); }
 };
+
+/** The words of `concurrency-mode` of `ilx/plugin/extensions`. A field gives them as a bigip::model::Word. */
+enum class PluginExtensionConcurrencyMode {
+    dedicated,   /**< `dedicated` */
+    single,      /**< `single` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PluginExtensionConcurrencyMode) noexcept {
+    return {{"dedicated", "single"}};
+}
 
 /**
  * ilx/plugin/extensions.
@@ -133,13 +165,17 @@ class PluginExtension : public ::bigip::model::Typed<PluginExtension> {
     /** allowed-route-domains. */
     ::std::optional<::std::string> allowed_route_domains() const { return text_("allowed-route-domains"); }
     /** app-service. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
     /** command-arguments. */
     ::std::optional<::std::string> command_arguments() const { return text_("command-arguments"); }
     /** command-options. */
     ::std::optional<::std::string> command_options() const { return text_("command-options"); }
     /** concurrency-mode. Default: `dedicated`. */
-    ::std::optional<::std::string> concurrency_mode() const { return text_("concurrency-mode"); }
+    ::std::optional<::bigip::model::Word<PluginExtensionConcurrencyMode>> concurrency_mode() const {
+        return word_<PluginExtensionConcurrencyMode>("concurrency-mode");
+    }
     /** data-groups. */
     ::std::optional<::std::string> data_groups() const { return text_("data-groups"); }
     /** debug-port-range-high. Default: `65535`. */
@@ -157,13 +193,17 @@ class PluginExtension : public ::bigip::model::Typed<PluginExtension> {
     /** heartbeat-interval. Default: `15`. */
     ::std::optional<::std::int64_t> heartbeat_interval() const { return integer_("heartbeat-interval"); }
     /** ilx-logging. Default: `disabled`. */
-    ::std::optional<::std::string> ilx_logging() const { return text_("ilx-logging"); }
+    ::std::optional<bool> ilx_logging() const { return flag_("ilx-logging"); }
     /** max-restarts. Default: `5`. */
     ::std::optional<::std::int64_t> max_restarts() const { return integer_("max-restarts"); }
     /** restart-interval. Default: `60`. */
     ::std::optional<::std::int64_t> restart_interval() const { return integer_("restart-interval"); }
     /** trace-level. Default: `0`. */
     ::std::optional<::std::int64_t> trace_level() const { return integer_("trace-level"); }
+    /** log-publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
+    }
 };
 
 /**
@@ -181,11 +221,41 @@ class Workspace : public ::bigip::model::Typed<Workspace> {
     Workspace(::bigip::View view, ::bigip::Observation observation)
         : ::bigip::model::Typed<Workspace>(::std::move(view), observation) {}
     /** tm-partition. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
     /** staged-directory. The device sets it. */
     ::std::optional<::std::string> staged_directory() const { return text_("staged-directory"); }
     /** version. */
     ::std::optional<::std::string> version() const { return text_("version"); }
+    /** archive. */
+    ::std::optional<::std::string> archive() const { return text_("archive"); }
+    /** ca-file. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
+        return link_<::bigip::model::sys::FileSslCert>("ca-file");
+    }
+    /** certificate-verification. */
+    ::std::optional<bool> certificate_verification() const { return flag_("certificate-verification"); }
+    /** extension. */
+    ::std::optional<::std::string> extension() const { return text_("extension"); }
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** from-archive. */
+    ::std::optional<::std::string> from_archive() const { return text_("from-archive"); }
+    /** from-plugin. */
+    ::bigip::model::Link<::bigip::model::ilx::Plugin> from_plugin() const {
+        return link_<::bigip::model::ilx::Plugin>("from-plugin");
+    }
+    /** from-uri. */
+    ::std::optional<::std::string> from_uri() const { return text_("from-uri"); }
+    /** from-workspace. */
+    ::bigip::model::Link<::bigip::model::ilx::Workspace> from_workspace() const {
+        return link_<::bigip::model::ilx::Workspace>("from-workspace");
+    }
+    /** node-version. */
+    ::std::optional<::std::string> node_version() const { return text_("node-version"); }
+    /** rule. */
+    ::std::optional<::std::string> rule() const { return text_("rule"); }
 };
 
 } // namespace bigip::model::ilx

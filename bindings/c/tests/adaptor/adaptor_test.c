@@ -574,13 +574,13 @@ static void a_driver_of_the_program_carries_a_secret(void) {
     bigip_fixture_device_free(plain);
 }
 
-/* A device with no iApp service, and a folder for it. */
+/* A device with no iApp service and no AS3, and a folder for the service. */
 static bool answer_iapp(void *context, const bigip_rest_message *request,
                         bigip_rest_answer *answer) {
     (void)context;
     static const char body[] = "{\"fullPath\":\"/P\"}";
-    bool service = strstr(request->target, "/application/service/") != NULL;
-    return bigip_rest_answer_set_status(answer, service ? 404 : 200) &&
+    bool absent = strstr(request->target, "/application/service/") || strstr(request->target, "~appsvcs");
+    return bigip_rest_answer_set_status(answer, absent ? 404 : 200) &&
            bigip_rest_answer_add_header(answer, "Content-Type", "application/json") &&
            bigip_rest_answer_add_body(answer, body, strlen(body));
 }
@@ -1735,8 +1735,9 @@ static void links_go_from_a_virtual_server_to_a_certificate_and_back(void) {
     assert(bigip_drivers_add(drivers, "saved", driver, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_adaptor_open(drivers, NULL, NULL, &adaptor, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_adaptor_device(adaptor, "saved", &device, NULL) == BIGIP_SUCCEEDED);
+    static const char *const kinds[] = {"ltm/virtual"};
     static const char *const follow[] = {"profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"};
-    const bigip_load_options options = {.kind = "ltm/virtual", .follow = follow, .follow_count = 2};
+    const bigip_load_options options = {.kinds = kinds, .kind_count = 1, .follow = follow, .follow_count = 2};
     bigip_view *view = NULL;
     assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
 
@@ -1871,7 +1872,8 @@ static void a_database_variable_has_its_own_type(void) {
     assert(bigip_drivers_add(drivers, "saved", driver, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_adaptor_open(drivers, NULL, NULL, &adaptor, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_adaptor_device(adaptor, "saved", &device, NULL) == BIGIP_SUCCEEDED);
-    const bigip_load_options options = {.kind = "sys/db"};
+    const char *const kinds[] = {"sys/db"};
+    const bigip_load_options options = {.kinds = kinds, .kind_count = 1};
     assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
 
     bigip_variable *found = variable_of(device, view, "lab.switch", false);
@@ -1923,6 +1925,10 @@ static void a_database_variable_has_its_own_type(void) {
     assert(bigip_view_variable(view, key, &found, &error) == BIGIP_FAILED && found == NULL);
     assert(strstr(bigip_error_message(error), "hunter2") == NULL);
     expect_code(error, "bigip.view.not-loaded");
+    assert(bigip_view_variable_range(view, key, &found, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_variable_get(found)->type == BIGIP_VARIABLE_UNSET);
+    assert(bigip_variable_permits(found)->type == BIGIP_RANGE_TEXT);
+    bigip_variable_free(found);
 
     bigip_key_free(key);
     bigip_view_free(view);

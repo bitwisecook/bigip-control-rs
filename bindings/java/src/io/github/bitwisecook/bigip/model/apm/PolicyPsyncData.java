@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -54,8 +55,8 @@ public final class PolicyPsyncData extends TypedObject implements Named<PolicyPs
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> createdByPsyncMgr() {
-        return readText("created-by-psync-mgr");
+    public Optional<Boolean> createdByPsyncMgr() {
+        return readFlag("created-by-psync-mgr");
     }
 
     /**
@@ -76,30 +77,52 @@ public final class PolicyPsyncData extends TypedObject implements Named<PolicyPs
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hasLocationSpecific() {
-        return readText("has-location-specific");
+    public Optional<Boolean> hasLocationSpecific() {
+        return readFlag("has-location-specific");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * psync-data-file.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> psyncDataFile() {
-        return readText("psync-data-file");
+    public Optional<PolicyPsyncDataFile> psyncDataFile() {
+        return psyncDataFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #psyncDataFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyPsyncDataFile>> psyncDataFileLink() {
+        return readLink("psync-data-file", PolicyPsyncDataFile.class);
     }
 
     /**

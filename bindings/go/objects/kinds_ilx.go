@@ -42,6 +42,16 @@ func (o IlxGlobalSettings) DebugPortBlacklist() (int64, error) {
 	return integer(o.node, "debug-port-blacklist")
 }
 
+// LogPublisherLink returns the link of [IlxGlobalSettings.LogPublisher] with its state.
+func (o IlxGlobalSettings) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o IlxGlobalSettings) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
 // IlxNodeVersion is an object of the kind ilx/node-version.
 //
 // ilx/node-version.
@@ -74,8 +84,13 @@ func (IlxPlugin) Kind() string { return KindIlxPlugin }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o IlxPlugin) Ref() Ref[IlxPlugin] { return Ref[IlxPlugin]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o IlxPlugin) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [IlxPlugin.AppService] with its state.
+func (o IlxPlugin) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o IlxPlugin) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CachePath returns cache-path. cache-path.
 func (o IlxPlugin) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -92,14 +107,29 @@ func (o IlxPlugin) DiskSpace() (int64, error) { return integer(o.node, "disk-spa
 // Enabled returns enabled. enabled. Default: enabled.
 func (o IlxPlugin) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
-// FromWorkspace returns from-workspace. from-workspace.
-func (o IlxPlugin) FromWorkspace() (string, error) { return text(o.node, "from-workspace") }
+// FromWorkspaceLink returns the link of [IlxPlugin.FromWorkspace] with its state.
+func (o IlxPlugin) FromWorkspaceLink() Link[IlxWorkspace] {
+	return linkOf[IlxWorkspace](o.node, "from-workspace")
+}
 
-// LogPublisher returns log-publisher. log-publisher. Default: /Common/local-db-publisher.
-func (o IlxPlugin) LogPublisher() (string, error) { return text(o.node, "log-publisher") }
+// FromWorkspace follows the link from-workspace. from-workspace.
+func (o IlxPlugin) FromWorkspace() (IlxWorkspace, error) { return o.FromWorkspaceLink().Get() }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o IlxPlugin) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// LogPublisherLink returns the link of [IlxPlugin.LogPublisher] with its state.
+func (o IlxPlugin) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher. Default: /Common/local-db-publisher.
+func (o IlxPlugin) LogPublisher() (SysLogConfigPublisher, error) { return o.LogPublisherLink().Get() }
+
+// TmPartitionLink returns the link of [IlxPlugin.TmPartition] with its state.
+func (o IlxPlugin) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o IlxPlugin) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // PluginID returns plugin-id. plugin-id. Default: 0.
 func (o IlxPlugin) PluginID() (int64, error) { return integer(o.node, "plugin-id") }
@@ -112,6 +142,25 @@ func (o IlxPlugin) StagedDirectory() (string, error) { return text(o.node, "stag
 
 // Extensions returns extensions. extensions.
 func (o IlxPlugin) Extensions() (string, error) { return text(o.node, "extensions") }
+
+// IlxPluginExtensionConcurrencyMode is a word of the method ConcurrencyMode of [IlxPluginExtension]. A device of a later version
+// can give another word.
+type IlxPluginExtensionConcurrencyMode string
+
+// The words that the catalogue has.
+const (
+	IlxPluginExtensionConcurrencyModeDedicated IlxPluginExtensionConcurrencyMode = "dedicated"
+	IlxPluginExtensionConcurrencyModeSingle    IlxPluginExtensionConcurrencyMode = "single"
+)
+
+// Known is true for a word that the catalogue has.
+func (word IlxPluginExtensionConcurrencyMode) Known() bool {
+	switch word {
+	case IlxPluginExtensionConcurrencyModeDedicated, IlxPluginExtensionConcurrencyModeSingle:
+		return true
+	}
+	return false
+}
 
 // IlxPluginExtension is an object of the kind ilx/plugin/extensions.
 //
@@ -136,8 +185,15 @@ func (o IlxPluginExtension) AllowedRouteDomains() (string, error) {
 	return text(o.node, "allowed-route-domains")
 }
 
-// AppService returns app-service. app-service.
-func (o IlxPluginExtension) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [IlxPluginExtension.AppService] with its state.
+func (o IlxPluginExtension) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o IlxPluginExtension) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CommandArguments returns command-arguments. command-arguments.
 func (o IlxPluginExtension) CommandArguments() (string, error) {
@@ -148,8 +204,8 @@ func (o IlxPluginExtension) CommandArguments() (string, error) {
 func (o IlxPluginExtension) CommandOptions() (string, error) { return text(o.node, "command-options") }
 
 // ConcurrencyMode returns concurrency-mode. concurrency-mode. Default: dedicated.
-func (o IlxPluginExtension) ConcurrencyMode() (string, error) {
-	return text(o.node, "concurrency-mode")
+func (o IlxPluginExtension) ConcurrencyMode() (IlxPluginExtensionConcurrencyMode, error) {
+	return word[IlxPluginExtensionConcurrencyMode](o.node, "concurrency-mode")
 }
 
 // DataGroups returns data-groups. data-groups.
@@ -187,7 +243,7 @@ func (o IlxPluginExtension) HeartbeatInterval() (int64, error) {
 }
 
 // IlxLogging returns ilx-logging. ilx-logging. Default: disabled.
-func (o IlxPluginExtension) IlxLogging() (string, error) { return text(o.node, "ilx-logging") }
+func (o IlxPluginExtension) IlxLogging() (bool, error) { return flag(o.node, "ilx-logging") }
 
 // MaxRestarts returns max-restarts. max-restarts. Default: 5.
 func (o IlxPluginExtension) MaxRestarts() (int64, error) { return integer(o.node, "max-restarts") }
@@ -199,6 +255,16 @@ func (o IlxPluginExtension) RestartInterval() (int64, error) {
 
 // TraceLevel returns trace-level. trace-level. Default: 0.
 func (o IlxPluginExtension) TraceLevel() (int64, error) { return integer(o.node, "trace-level") }
+
+// LogPublisherLink returns the link of [IlxPluginExtension.LogPublisher] with its state.
+func (o IlxPluginExtension) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o IlxPluginExtension) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
 
 // IlxWorkspace is an object of the kind ilx/workspace.
 //
@@ -216,11 +282,66 @@ func (IlxWorkspace) Kind() string { return KindIlxWorkspace }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o IlxWorkspace) Ref() Ref[IlxWorkspace] { return Ref[IlxWorkspace]{o.NativeKey()} }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o IlxWorkspace) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [IlxWorkspace.TmPartition] with its state.
+func (o IlxWorkspace) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o IlxWorkspace) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // StagedDirectory returns staged-directory. staged-directory. The device sets it.
 func (o IlxWorkspace) StagedDirectory() (string, error) { return text(o.node, "staged-directory") }
 
 // Version returns version. version.
 func (o IlxWorkspace) Version() (string, error) { return text(o.node, "version") }
+
+// Archive returns archive. archive.
+func (o IlxWorkspace) Archive() (string, error) { return text(o.node, "archive") }
+
+// CAFileLink returns the link of [IlxWorkspace.CAFile] with its state.
+func (o IlxWorkspace) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o IlxWorkspace) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o IlxWorkspace) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
+
+// Extension returns extension. extension.
+func (o IlxWorkspace) Extension() (string, error) { return text(o.node, "extension") }
+
+// File returns file. file.
+func (o IlxWorkspace) File() (string, error) { return text(o.node, "file") }
+
+// FromArchive returns from-archive. from-archive.
+func (o IlxWorkspace) FromArchive() (string, error) { return text(o.node, "from-archive") }
+
+// FromPluginLink returns the link of [IlxWorkspace.FromPlugin] with its state.
+func (o IlxWorkspace) FromPluginLink() Link[IlxPlugin] {
+	return linkOf[IlxPlugin](o.node, "from-plugin")
+}
+
+// FromPlugin follows the link from-plugin. from-plugin.
+func (o IlxWorkspace) FromPlugin() (IlxPlugin, error) { return o.FromPluginLink().Get() }
+
+// FromURI returns from-uri. from-uri.
+func (o IlxWorkspace) FromURI() (string, error) { return text(o.node, "from-uri") }
+
+// FromWorkspaceLink returns the link of [IlxWorkspace.FromWorkspace] with its state.
+func (o IlxWorkspace) FromWorkspaceLink() Link[IlxWorkspace] {
+	return linkOf[IlxWorkspace](o.node, "from-workspace")
+}
+
+// FromWorkspace follows the link from-workspace. from-workspace.
+func (o IlxWorkspace) FromWorkspace() (IlxWorkspace, error) { return o.FromWorkspaceLink().Get() }
+
+// NodeVersion returns node-version. node-version.
+func (o IlxWorkspace) NodeVersion() (string, error) { return text(o.node, "node-version") }
+
+// Rule returns rule. rule.
+func (o IlxWorkspace) Rule() (string, error) { return text(o.node, "rule") }

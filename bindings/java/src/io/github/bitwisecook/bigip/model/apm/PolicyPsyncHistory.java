@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -77,30 +81,52 @@ public final class PolicyPsyncHistory extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lsoDefFalseObjList() {
-        return readText("lso-def-false-obj-list");
+    public Optional<List<String>> lsoDefFalseObjList() {
+        return readList("lso-def-false-obj-list", text -> text);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * psync-data-file.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> psyncDataFile() {
-        return readText("psync-data-file");
+    public Optional<PolicyPsyncDataFile> psyncDataFile() {
+        return psyncDataFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #psyncDataFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyPsyncDataFile>> psyncDataFileLink() {
+        return readLink("psync-data-file", PolicyPsyncDataFile.class);
     }
 
     /**
@@ -165,8 +191,8 @@ public final class PolicyPsyncHistory extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> syncStatus() {
-        return readText("sync-status");
+    public Optional<ValueOrText<SyncStatus>> syncStatus() {
+        return readOpenWord("sync-status", SyncStatus.values());
     }
 
     /**
@@ -178,5 +204,43 @@ public final class PolicyPsyncHistory extends TypedObject implements Named<Polic
      */
     public Optional<String> updateTime() {
         return readText("update-time");
+    }
+
+    /** The words of <code>sync-status</code>. */
+    public enum SyncStatus implements Word {
+        /** <code>not-initiated</code>. */
+        NOT_INITIATED("not-initiated"),
+        /** <code>aborted</code>. */
+        ABORTED("aborted"),
+        /** <code>completed</code>. */
+        COMPLETED("completed"),
+        /** <code>create-failed-on-target</code>. */
+        CREATE_FAILED_ON_TARGET("create-failed-on-target"),
+        /** <code>initiated</code>. */
+        INITIATED("initiated"),
+        /** <code>invalid</code>. */
+        INVALID("invalid"),
+        /** <code>pending-creation-on-target</code>. */
+        PENDING_CREATION_ON_TARGET("pending-creation-on-target"),
+        /** <code>pending-location-specific-updates</code>. */
+        PENDING_LOCATION_SPECIFIC_UPDATES("pending-location-specific-updates"),
+        /** <code>success-secondary</code>. */
+        SUCCESS_SECONDARY("success-secondary"),
+        /** <code>sync-blob-arrived-on-target</code>. */
+        SYNC_BLOB_ARRIVED_ON_TARGET("sync-blob-arrived-on-target"),
+        /** <code>user-changes-failed</code>. */
+        USER_CHANGES_FAILED("user-changes-failed"),
+        ;
+
+        private final String text;
+
+        SyncStatus(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

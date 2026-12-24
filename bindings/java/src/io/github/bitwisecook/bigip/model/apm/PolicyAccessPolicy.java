@@ -12,7 +12,10 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -108,12 +111,25 @@ public final class PolicyAccessPolicy extends TypedObject implements Named<Polic
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -123,8 +139,8 @@ public final class PolicyAccessPolicy extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> macros() {
-        return readText("macros");
+    public Optional<List<String>> macros() {
+        return readList("macros", text -> text);
     }
 
     /**
@@ -141,12 +157,23 @@ public final class PolicyAccessPolicy extends TypedObject implements Named<Polic
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -156,7 +183,47 @@ public final class PolicyAccessPolicy extends TypedObject implements Named<Polic
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>access-policy</code>. */
+        ACCESS_POLICY("access-policy"),
+        /** <code>api-protection</code>. */
+        API_PROTECTION("api-protection"),
+        /** <code>api-protection-macro</code>. */
+        API_PROTECTION_MACRO("api-protection-macro"),
+        /** <code>api-protection-subroutine</code>. */
+        API_PROTECTION_SUBROUTINE("api-protection-subroutine"),
+        /** <code>api-protection-subroutine-macro</code>. */
+        API_PROTECTION_SUBROUTINE_MACRO("api-protection-subroutine-macro"),
+        /** <code>macro</code>. */
+        MACRO("macro"),
+        /** <code>per-rq-policy</code>. */
+        PER_RQ_POLICY("per-rq-policy"),
+        /** <code>per-rq-policy-macro</code>. */
+        PER_RQ_POLICY_MACRO("per-rq-policy-macro"),
+        /** <code>ssl-orchestrator-policy</code>. */
+        SSL_ORCHESTRATOR_POLICY("ssl-orchestrator-policy"),
+        /** <code>ssl-orchestrator-policy-macro</code>. */
+        SSL_ORCHESTRATOR_POLICY_MACRO("ssl-orchestrator-policy-macro"),
+        /** <code>subroutine</code>. */
+        SUBROUTINE("subroutine"),
+        /** <code>subroutine-macro</code>. */
+        SUBROUTINE_MACRO("subroutine-macro"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

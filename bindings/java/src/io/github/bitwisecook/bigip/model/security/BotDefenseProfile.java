@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -45,8 +48,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowBrowserAccess() {
-        return readText("allow-browser-access");
+    public Optional<Boolean> allowBrowserAccess() {
+        return readFlag("allow-browser-access");
     }
 
     /**
@@ -79,8 +82,32 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> apiAccessStrictMitigation() {
-        return readText("api-access-strict-mitigation");
+    public Optional<Boolean> apiAccessStrictMitigation() {
+        return readFlag("api-access-strict-mitigation");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -90,8 +117,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> browserMitigationAction() {
-        return readText("browser-mitigation-action");
+    public Optional<ValueOrText<BrowserMitigationAction>> browserMitigationAction() {
+        return readOpenWord("browser-mitigation-action", BrowserMitigationAction.values());
     }
 
     /**
@@ -112,8 +139,41 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> crossDomainRequests() {
-        return readText("cross-domain-requests");
+    public Optional<CrossDomainRequests> crossDomainRequests() {
+        return readWord("cross-domain-requests", CrossDomainRequests.values());
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseProfile> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BotDefenseProfile>> defaultsFromLink() {
+        return readLink("defaults-from", BotDefenseProfile.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
     }
 
     /**
@@ -123,8 +183,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> deviceidMode() {
-        return readText("deviceid-mode");
+    public Optional<DeviceidMode> deviceidMode() {
+        return readWord("deviceid-mode", DeviceidMode.values());
     }
 
     /**
@@ -134,8 +194,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dosAttackStrictMitigation() {
-        return readText("dos-attack-strict-mitigation");
+    public Optional<Boolean> dosAttackStrictMitigation() {
+        return readFlag("dos-attack-strict-mitigation");
     }
 
     /**
@@ -145,8 +205,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enforcementMode() {
-        return readText("enforcement-mode");
+    public Optional<EnforcementMode> enforcementMode() {
+        return readWord("enforcement-mode", EnforcementMode.values());
     }
 
     /**
@@ -200,8 +260,31 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> performChallengeInTransparent() {
-        return readText("perform-challenge-in-transparent");
+    public Optional<Boolean> performChallengeInTransparent() {
+        return readFlag("perform-challenge-in-transparent");
+    }
+
+    /**
+     * redirect-to-pool-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> redirectToPoolName() {
+        return redirectToPoolNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #redirectToPoolName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> redirectToPoolNameLink() {
+        return readLink("redirect-to-pool-name", io.github.bitwisecook.bigip.model.ltm.Pool.class);
     }
 
     /**
@@ -234,8 +317,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signatureStagingUponUpdate() {
-        return readText("signature-staging-upon-update");
+    public Optional<Boolean> signatureStagingUponUpdate() {
+        return readFlag("signature-staging-upon-update");
     }
 
     /**
@@ -245,8 +328,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> singlePageApplication() {
-        return readText("single-page-application");
+    public Optional<Boolean> singlePageApplication() {
+        return readFlag("single-page-application");
     }
 
     /**
@@ -278,8 +361,8 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> template() {
-        return readText("template");
+    public Optional<Template> template() {
+        return readWord("template", Template.values());
     }
 
     /**
@@ -291,5 +374,119 @@ public final class BotDefenseProfile extends TypedObject implements Named<BotDef
      */
     public Map<String, BotDefenseProfileWhitelist> whitelist() {
         return readParts("whitelist", BotDefenseProfileWhitelist.class);
+    }
+
+    /** The words of <code>browser-mitigation-action</code>. */
+    public enum BrowserMitigationAction implements Word {
+        /** <code>block</code>. */
+        BLOCK("block"),
+        /** <code>honeypot-page</code>. */
+        HONEYPOT_PAGE("honeypot-page"),
+        /** <code>redirect-to-pool</code>. */
+        REDIRECT_TO_POOL("redirect-to-pool"),
+        /** <code>tcp-reset</code>. */
+        TCP_RESET("tcp-reset"),
+        ;
+
+        private final String text;
+
+        BrowserMitigationAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cross-domain-requests</code>. */
+    public enum CrossDomainRequests implements Word {
+        /** <code>allow-all</code>. */
+        ALLOW_ALL("allow-all"),
+        /** <code>validate-bulk</code>. */
+        VALIDATE_BULK("validate-bulk"),
+        /** <code>validate-upon-request</code>. */
+        VALIDATE_UPON_REQUEST("validate-upon-request"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        CrossDomainRequests(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>deviceid-mode</code>. */
+    public enum DeviceidMode implements Word {
+        /** <code>generate-after-access</code>. */
+        GENERATE_AFTER_ACCESS("generate-after-access"),
+        /** <code>generate-before-access</code>. */
+        GENERATE_BEFORE_ACCESS("generate-before-access"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DeviceidMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>enforcement-mode</code>. */
+    public enum EnforcementMode implements Word {
+        /** <code>blocking</code>. */
+        BLOCKING("blocking"),
+        /** <code>transparent</code>. */
+        TRANSPARENT("transparent"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        EnforcementMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>template</code>. */
+    public enum Template implements Word {
+        /** <code>balanced</code>. */
+        BALANCED("balanced"),
+        /** <code>relaxed</code>. */
+        RELAXED("relaxed"),
+        /** <code>strict</code>. */
+        STRICT("strict"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Template(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

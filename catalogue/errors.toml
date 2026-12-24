@@ -861,6 +861,18 @@ facts = { class = "unsupported", advice = "never", template = "the {driver} driv
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.document.device"
+facts = { class = "invalid", advice = "never", template = "the document does not name the device that it configures" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.document.name"
+facts = { class = "invalid", advice = "never", template = "the document does not give the name of this object" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.driver.failed"
 facts = { class = "unavailable", advice = "after-delay", template = "the function of the driver gave no answer" }
 
@@ -958,7 +970,7 @@ facts = { class = "unsupported", advice = "never", template = "" }
 part = "errors"
 record = "code"
 id = "bigip.fence.lost-race"
-facts = { class = "conflict", advice = "refresh", template = "an attempt of a different run committed the fence" }
+facts = { class = "conflict", advice = "refresh", template = "another run changed the object first, so this run changed nothing" }
 
 [[record]]
 part = "errors"
@@ -1365,6 +1377,12 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.unproven-write"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.vlans"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -1481,6 +1499,12 @@ part = "errors"
 record = "code"
 id = "bigip.rest.no-kind"
 facts = { class = "unsupported", advice = "never", template = "the device does not have this kind of object, because of its version or its modules" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rest.token-limit"
+facts = { class = "exhausted", advice = "after-delay", template = "the account has the maximum number of login tokens on the device. Close other sessions of this account, or try again after their tokens end" }
 
 [[record]]
 part = "errors"
@@ -1715,6 +1739,12 @@ part = "errors"
 record = "code"
 id = "bigip.tmsh.no-kind"
 facts = { class = "unsupported", advice = "never", template = "tmsh does not have this kind of object, because of the version, the modules or the role of the account" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmsh.unescaped-variable"
+facts = { class = "invalid", advice = "never", template = "" }
 
 [[record]]
 part = "errors"

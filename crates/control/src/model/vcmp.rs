@@ -52,7 +52,17 @@ impl<'v> Guest<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
@@ -108,24 +118,24 @@ impl<'v> Guest<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn management_gw(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("management-gw")
+    pub fn management_gw(&self) -> Result<Option<Address>, Error> {
+        self.0.address("management-gw")
     }
 
     /// management-ip.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn management_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("management-ip")
+    pub fn management_ip(&self) -> Result<Option<GuestManagementIp>, Error> {
+        self.0.word("management-ip")
     }
 
     /// management-network. Default: `bridged`.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn management_network(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("management-network")
+    pub fn management_network(&self) -> Result<Option<GuestManagementNetwork>, Error> {
+        self.0.word("management-network")
     }
 
     /// min-slots. Default: `1`.
@@ -164,8 +174,8 @@ impl<'v> Guest<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn state(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("state")
+    pub fn state(&self) -> Result<Option<GuestState>, Error> {
+        self.0.word("state")
     }
 
     /// sym-unit-key.
@@ -180,7 +190,16 @@ impl<'v> Guest<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn traffic_profile(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn traffic_profile(&self) -> Result<Option<TrafficProfile<'v>>, Error> {
+        self.0.link("traffic-profile")
+    }
+
+    /// The full path of the target of [`traffic_profile`](Self::traffic_profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn traffic_profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-profile")
     }
 
@@ -188,7 +207,16 @@ impl<'v> Guest<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn virtual_disk(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    pub fn virtual_disk(&self) -> Result<Option<VirtualDisk<'v>>, Error> {
+        self.0.link("virtual-disk")
+    }
+
+    /// The full path of the target of [`virtual_disk`](Self::virtual_disk), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_disk_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-disk")
     }
 
@@ -199,6 +227,31 @@ impl<'v> Guest<'v> {
     #[cfg(feature = "model-net")]
     pub fn vlans(&self) -> Result<Links<'v, super::net::Vlan<'v>>, Error> {
         self.0.links("vlans")
+    }
+}
+
+words! {
+    /// The words of `management-ip` of `vcmp/guest`.
+    GuestManagementIp {
+        IpAddressNetmask = "ip-address/netmask",
+        IpAddressPrefixlen = "ip-address/prefixlen",
+    }
+}
+
+words! {
+    /// The words of `management-network` of `vcmp/guest`.
+    GuestManagementNetwork {
+        Bridged = "bridged",
+        Isolated = "isolated",
+    }
+}
+
+words! {
+    /// The words of `state` of `vcmp/guest`.
+    GuestState {
+        Configured = "configured",
+        Provisioned = "provisioned",
+        Deployed = "deployed",
     }
 }
 
@@ -242,7 +295,17 @@ impl<'v> TrafficProfile<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 

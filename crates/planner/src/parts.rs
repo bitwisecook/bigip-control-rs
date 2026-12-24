@@ -902,10 +902,56 @@ fn is_new_defense(text: &str) -> bool {
     serde_json::from_str::<serde_json::Value>(text).is_ok_and(|held| held == new)
 }
 
+/// Whether each word in a block is the one that BIG-IP gives to a new object.
+/// tmsh gives a block, and REST gives an object. A setting that is not in the
+/// list, or has another word, makes the block a real choice.
+fn is_new_block(text: &str, new: &[(&str, &str)]) -> bool {
+    let plain = |name: &str| name.replace('-', "").to_ascii_lowercase();
+    let is_new = |name: &str, word: &str| {
+        let name = plain(name);
+        new.iter()
+            .any(|(setting, default)| plain(setting) == name && *default == word)
+    };
+    if let Ok(serde_json::Value::Object(settings)) = serde_json::from_str(text) {
+        return settings.iter().all(|(name, value)| {
+            let word = value.as_str().map_or_else(|| value.to_string(), Into::into);
+            is_new(name, &word)
+        });
+    }
+    let Some(inside) = text
+        .trim()
+        .strip_prefix('{')
+        .and_then(|text| text.strip_suffix('}'))
+    else {
+        return false;
+    };
+    let words: Vec<_> = inside.split_whitespace().collect();
+    words
+        .chunks(2)
+        .all(|pair| matches!(pair, [name, word] if is_new(name, word)))
+}
+
 /// Whether a field that the catalogue does not describe has the value that
-/// the device gives to each new pool member or XML profile. A create gives it
-/// again.
+/// the device gives to each new object. A create gives it again.
 pub(crate) fn implied(kind: &Kind, name: &str, text: &str) -> bool {
+    let new: &[_] = match (kind.path().as_str(), name) {
+        // BIG-IP with AFM gives this block to each virtual server.
+        ("ltm/virtual", "security-nat-policy" | "securityNatPolicy") => &[
+            ("policy", "none"),
+            ("use-device-policy", "no"),
+            ("use-route-domain-policy", "no"),
+        ],
+        ("net/vlan", "sflow") => &[
+            ("poll-interval", "0"),
+            ("poll-interval-global", "yes"),
+            ("sampling-rate", "0"),
+            ("sampling-rate-global", "yes"),
+        ],
+        _ => &[],
+    };
+    if !new.is_empty() {
+        return is_new_block(text, new);
+    }
     if kind.path() == "asm/policy/xml-profile" {
         return name == "defenseAttributes" && is_new_defense(text);
     }
@@ -978,6 +1024,54 @@ mod tests {
             "{ autopopulate disabled interval 60 }",
         ] {
             assert!(!implied(&member, "fqdn", text), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_block_with_the_words_of_a_new_object_comes_back_with_a_create() {
+        let (listener, vlan) = (Kind::new("ltm/virtual"), Kind::new("net/vlan"));
+        for (kind, name, text, expected) in [
+            (
+                &listener,
+                "securityNatPolicy",
+                r#"{"useDevicePolicy":"no","useRouteDomainPolicy":"no"}"#,
+                true,
+            ),
+            (
+                &listener,
+                "security-nat-policy",
+                "{\n policy none\n use-device-policy no\n use-route-domain-policy no\n}",
+                true,
+            ),
+            (
+                &listener,
+                "securityNatPolicy",
+                r#"{"policy":"/P/nat","useDevicePolicy":"no"}"#,
+                false,
+            ),
+            (
+                &listener,
+                "securityNatPolicy",
+                r#"{"useDevicePolicy":"yes","useRouteDomainPolicy":"no"}"#,
+                false,
+            ),
+            (
+                &listener,
+                "security-nat-policy",
+                "{ use-device-policy no new-setting no }",
+                false,
+            ),
+            (&listener, "security-nat-policy", "no", false),
+            (&listener, "other", "{ use-device-policy no }", false),
+            (
+                &vlan,
+                "sflow",
+                r#"{"pollInterval":0,"pollIntervalGlobal":"yes","samplingRate":0,"samplingRateGlobal":"yes"}"#,
+                true,
+            ),
+            (&vlan, "sflow", r#"{"pollInterval":10}"#, false),
+        ] {
+            assert_eq!(implied(kind, name, text), expected, "{kind} {name} {text}");
         }
     }
 

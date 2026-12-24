@@ -9,6 +9,10 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $apm from "./apm.mjs";
+import type * as $ltm from "./ltm.mjs";
+import type * as $net from "./net.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * api-protection.
@@ -32,18 +36,52 @@ export class ProfileApiprotection extends $kinds.KindObject<
 > {
   static readonly KIND: "api-protection/profile/apiprotection";
   static readonly ACCESS: "read";
+  /** access-profile. */
+  get accessProfile(): $apm.ProfileAccess | null;
+  /** The full path that `accessProfile` gives, also if the load did not read the object. */
+  get accessProfileName(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** base-path. */
+  get basePath(): string | null;
   /** black-white-lists. */
   get blackWhiteLists(): $kinds.Parts<ProfileApiprotectionBlackWhiteList>;
   /** create-security-policy. */
-  get createSecurityPolicy(): string | null;
+  get createSecurityPolicy(): boolean | null;
+  /** default-response. */
+  get defaultResponse(): Response | null;
+  /** The full path that `defaultResponse` gives, also if the load did not read the object. */
+  get defaultResponseName(): string | null;
+  /** default-server. */
+  get defaultServer(): Server | null;
+  /** The full path that `defaultServer` gives, also if the load did not read the object. */
+  get defaultServerName(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): ProfileApiprotection | "apiprotection" | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** dns-mode. */
-  get dnsMode(): string | null;
+  get dnsMode(): $kinds.Word<"ipv4-only" | "ipv6-only" | "ipv6-prefer"> | null;
+  /** dns-resolver. */
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
   /** last-generated-path-id. */
   get lastGeneratedPathId(): number | null;
   /** max-concurrent-subsessions. */
   get maxConcurrentSubsessions(): number | null;
+  /** openapi-version. */
+  get openapiVersion(): string | null;
   /** paths. */
   get paths(): $kinds.Parts<ProfileApiprotectionPath>;
+  /** per-request-policy. */
+  get perRequestPolicy(): $apm.PolicyAccessPolicy | null;
+  /** The full path that `perRequestPolicy` gives, also if the load did not read the object. */
+  get perRequestPolicyName(): string | null;
   /** rate-limiting-configs. */
   get rateLimitingConfigs(): $kinds.Parts<
     ProfileApiprotectionRateLimitingConfig
@@ -57,36 +95,56 @@ export class ProfileApiprotection extends $kinds.KindObject<
   /** servers. */
   get servers(): $kinds.Parts<ProfileApiprotectionServer>;
   /** use-pool. */
-  get usePool(): string | null;
+  get usePool(): boolean | null;
 }
 
 /**
  * api-protection/profile/apiprotection/black-white-lists.
  *
- * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
+ * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: read.
  */
 export class ProfileApiprotectionBlackWhiteList extends $kinds.KindObject<
   "api-protection/profile/apiprotection/black-white-lists"
 > {
   static readonly KIND:
     "api-protection/profile/apiprotection/black-white-lists";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): ProfileApiprotection;
+  /** type. */
+  get type(): $kinds.Word<"blacklist" | "whitelist"> | null;
 }
 
 /**
  * api-protection/profile/apiprotection/paths.
  *
- * Kind `api-protection/profile/apiprotection/paths`. Access: refer.
+ * Kind `api-protection/profile/apiprotection/paths`. Access: read.
  */
 export class ProfileApiprotectionPath extends $kinds.KindObject<
   "api-protection/profile/apiprotection/paths"
 > {
   static readonly KIND: "api-protection/profile/apiprotection/paths";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
   /** The object that has this part. */
   get parent(): ProfileApiprotection;
+  /** active. */
+  get active(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** method. */
+  get method(): string | null;
+  /** path-id. */
+  get pathId(): number | null;
+  /** server. */
+  get server(): Server | null;
+  /** The full path that `server` gives, also if the load did not read the object. */
+  get serverName(): string | null;
+  /** uri. */
+  get uri(): string | null;
 }
 
 /**
@@ -150,13 +208,33 @@ export class ProfileApiprotectionServer extends $kinds.KindObject<
 /**
  * api-protection/rate-limiting-config.
  *
- * Kind `api-protection/rate-limiting-config`. Access: refer.
+ * Kind `api-protection/rate-limiting-config`. Access: read.
  */
 export class RateLimitingConfig extends $kinds.KindObject<
   "api-protection/rate-limiting-config"
 > {
   static readonly KIND: "api-protection/rate-limiting-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** enable-quota. Default: `true`. */
+  get enableQuota(): boolean | null;
+  /** enable-spike-limit. Default: `true`. */
+  get enableSpikeLimit(): boolean | null;
+  /** keys. */
+  get keys(): $kinds.Parts<RateLimitingConfigKey>;
+  /** max-quota-requests. */
+  get maxQuotaRequests(): string | null;
+  /** max-spike-requests. */
+  get maxSpikeRequests(): string | null;
+  /** quota-interval. Default: `1`. */
+  get quotaInterval(): number | null;
+  /** spike-interval. Default: `10`. */
+  get spikeInterval(): number | null;
 }
 
 /**
@@ -169,52 +247,100 @@ export class RateLimitingConfigKey extends $kinds.KindObject<
 > {
   static readonly KIND: "api-protection/rate-limiting-config/keys";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): RateLimitingConfig;
 }
 
 /**
  * api-protection/rate-limiting-key.
  *
- * Kind `api-protection/rate-limiting-key`. Access: refer.
+ * Kind `api-protection/rate-limiting-key`. Access: read.
  */
 export class RateLimitingKey extends $kinds.KindObject<
   "api-protection/rate-limiting-key"
 > {
   static readonly KIND: "api-protection/rate-limiting-key";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** key-name. */
+  get keyName(): string | null;
+  /** key-value. */
+  get keyValue(): string | null;
 }
 
 /**
  * api-protection/response.
  *
- * Kind `api-protection/response`. Access: refer.
+ * Kind `api-protection/response`. Access: read.
  */
 export class Response extends $kinds.KindObject<
   "api-protection/response"
 > {
   static readonly KIND: "api-protection/response";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** body. */
+  get body(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** headers. */
+  get headers(): $kinds.Parts<ResponseHeader>;
+  /** status-code. */
+  get statusCode(): string | null;
+  /** status-string. */
+  get statusString(): string | null;
 }
 
 /**
  * api-protection/response/headers.
  *
- * Kind `api-protection/response/headers`. Access: refer.
+ * Kind `api-protection/response/headers`. Access: read.
  */
 export class ResponseHeader extends $kinds.KindObject<
   "api-protection/response/headers"
 > {
   static readonly KIND: "api-protection/response/headers";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Response;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** header-name. */
+  get headerName(): string | null;
+  /** header-value. */
+  get headerValue(): string | null;
 }
 
 /**
  * api-protection/server.
  *
- * Kind `api-protection/server`. Access: refer.
+ * Kind `api-protection/server`. Access: read.
  */
 export class Server extends $kinds.KindObject<
   "api-protection/server"
 > {
   static readonly KIND: "api-protection/server";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** serverssl-profile. */
+  get serversslProfile(): $ltm.ProfileServerSsl | null;
+  /** The full path that `serversslProfile` gives, also if the load did not read the object. */
+  get serversslProfileName(): string | null;
+  /** url. */
+  get url(): string | null;
 }

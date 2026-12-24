@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.wam;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -40,12 +43,25 @@ public final class Application extends TypedObject implements Named<Application>
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -66,8 +82,8 @@ public final class Application extends TypedObject implements Named<Application>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> collectRoiStatistics() {
-        return readText("collect-roi-statistics");
+    public Optional<Boolean> collectRoiStatistics() {
+        return readFlag("collect-roi-statistics");
     }
 
     /**
@@ -143,8 +159,8 @@ public final class Application extends TypedObject implements Named<Application>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> infoHeader() {
-        return readText("info-header");
+    public Optional<InfoHeader> infoHeader() {
+        return readWord("info-header", InfoHeader.values());
     }
 
     /**
@@ -154,19 +170,30 @@ public final class Application extends TypedObject implements Named<Application>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> multibox() {
-        return readText("multibox");
+    public Optional<Multibox> multibox() {
+        return readWord("multibox", Multibox.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -176,8 +203,8 @@ public final class Application extends TypedObject implements Named<Application>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> perfMonitor() {
-        return readText("perf-monitor");
+    public Optional<Boolean> perfMonitor() {
+        return readFlag("perf-monitor");
     }
 
     /**
@@ -194,12 +221,23 @@ public final class Application extends TypedObject implements Named<Application>
     /**
      * policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> policy() {
-        return readText("policy");
+    public Optional<Policy> policy() {
+        return policyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #policy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Policy>> policyLink() {
+        return readLink("policy", Policy.class);
     }
 
     /**
@@ -220,8 +258,10 @@ public final class Application extends TypedObject implements Named<Application>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> roiReportCollectStatistics() {
-        return readText("roi-report-collect-statistics");
+    public Optional<List<RoiReportCollectStatistics>> roiReportCollectStatistics() {
+        return readList(
+                "roi-report-collect-statistics",
+                text -> word(text, RoiReportCollectStatistics.values()));
     }
 
     /**
@@ -231,8 +271,8 @@ public final class Application extends TypedObject implements Named<Application>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> roiReportEmailAddresses() {
-        return readText("roi-report-email-addresses");
+    public Optional<List<String>> roiReportEmailAddresses() {
+        return readList("roi-report-email-addresses", text -> text);
     }
 
     /**
@@ -242,8 +282,8 @@ public final class Application extends TypedObject implements Named<Application>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> roiReportFrequency() {
-        return readText("roi-report-frequency");
+    public Optional<RoiReportFrequency> roiReportFrequency() {
+        return readWord("roi-report-frequency", RoiReportFrequency.values());
     }
 
     /**
@@ -271,12 +311,26 @@ public final class Application extends TypedObject implements Named<Application>
     /**
      * roi-report-smtp-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> roiReportSmtpConfig() {
-        return readText("roi-report-smtp-config");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> roiReportSmtpConfig() {
+        return roiReportSmtpConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #roiReportSmtpConfig}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            roiReportSmtpConfigLink() {
+        return readLink(
+                "roi-report-smtp-config", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**
@@ -286,7 +340,134 @@ public final class Application extends TypedObject implements Named<Application>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sendMetadata() {
-        return readText("send-metadata");
+    public Optional<SendMetadata> sendMetadata() {
+        return readWord("send-metadata", SendMetadata.values());
+    }
+
+    /** The words of <code>info-header</code>. */
+    public enum InfoHeader implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>standard</code>. */
+        STANDARD("standard"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        InfoHeader(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>multibox</code>. */
+    public enum Multibox implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>farm</code>. */
+        FARM("farm"),
+        /** <code>symmetric</code>. */
+        SYMMETRIC("symmetric"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Multibox(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>roi-report-collect-statistics</code>. */
+    public enum RoiReportCollectStatistics implements Word {
+        /** <code>caching-bytes-saved</code>. */
+        CACHING_BYTES_SAVED("caching-bytes-saved"),
+        /** <code>client-ibred-links</code>. */
+        CLIENT_IBRED_LINKS("client-ibred-links"),
+        /** <code>compression-bytes-saved</code>. */
+        COMPRESSION_BYTES_SAVED("compression-bytes-saved"),
+        /** <code>icc-refed-links</code>. */
+        ICC_REFED_LINKS("icc-refed-links"),
+        /** <code>inlined-links</code>. */
+        INLINED_LINKS("inlined-links"),
+        /** <code>caching-requests-saved</code>. */
+        CACHING_REQUESTS_SAVED("caching-requests-saved"),
+        /** <code>client-ibred-links-recd</code>. */
+        CLIENT_IBRED_LINKS_RECD("client-ibred-links-recd"),
+        /** <code>icc-inlined-links</code>. */
+        ICC_INLINED_LINKS("icc-inlined-links"),
+        /** <code>image-opt-bytes-saved</code>. */
+        IMAGE_OPT_BYTES_SAVED("image-opt-bytes-saved"),
+        /** <code>minification-bytes-saved</code>. */
+        MINIFICATION_BYTES_SAVED("minification-bytes-saved"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RoiReportCollectStatistics(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>roi-report-frequency</code>. */
+    public enum RoiReportFrequency implements Word {
+        /** <code>every-month</code>. */
+        EVERY_MONTH("every-month"),
+        /** <code>every-week</code>. */
+        EVERY_WEEK("every-week"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RoiReportFrequency(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>send-metadata</code>. */
+    public enum SendMetadata implements Word {
+        /** <code>never</code>. */
+        NEVER("never"),
+        /** <code>always</code>. */
+        ALWAYS("always"),
+        /** <code>uncompressed</code>. */
+        UNCOMPRESSED("uncompressed"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SendMetadata(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

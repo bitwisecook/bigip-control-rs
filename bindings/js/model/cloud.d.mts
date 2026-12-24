@@ -9,6 +9,7 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
 
 /**
  * cloud/cm/device-group.
@@ -49,35 +50,69 @@ export class LtmPoolMembers extends $kinds.KindObject<
 /**
  * cloud/ltm/pools.
  *
- * Kind `cloud/ltm/pools`. Access: refer.
+ * Kind `cloud/ltm/pools`. Access: read.
  */
 export class LtmPools extends $kinds.KindObject<
   "cloud/ltm/pools"
 > {
   static readonly KIND: "cloud/ltm/pools";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** auth-partition. */
+  get authPartition(): $auth.Partition | null;
+  /** The full path that `authPartition` gives, also if the load did not read the object. */
+  get authPartitionName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
+  /** object-id. */
+  get objectId(): number | null;
+  /** pool-member-references. */
+  get poolMemberReferences(): $kinds.Links<LtmPoolMembers>;
 }
 
 /**
  * cloud/ltm/virtual-servers.
  *
- * Kind `cloud/ltm/virtual-servers`. Access: refer.
+ * Kind `cloud/ltm/virtual-servers`. Access: read.
  */
 export class LtmVirtualServers extends $kinds.KindObject<
   "cloud/ltm/virtual-servers"
 > {
   static readonly KIND: "cloud/ltm/virtual-servers";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** address. */
+  get address(): string | null;
+  /** auth-partition. */
+  get authPartition(): $auth.Partition | null;
+  /** The full path that `authPartition` gives, also if the load did not read the object. */
+  get authPartitionName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
+  /** object-id. */
+  get objectId(): number | null;
+  /** pool-reference. */
+  get poolReference(): LtmPools | null;
+  /** The full path that `poolReference` gives, also if the load did not read the object. */
+  get poolReferenceName(): string | null;
+  /** port. */
+  get port(): number | null;
 }
 
 /**
  * cloud/services/iapp.
  *
- * Kind `cloud/services/iapp`. Access: refer.
+ * Kind `cloud/services/iapp`. Access: read.
  */
 export class ServicesIapp extends $kinds.KindObject<
   "cloud/services/iapp"
 > {
   static readonly KIND: "cloud/services/iapp";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** items. */
+  get items(): readonly string[] | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
 }

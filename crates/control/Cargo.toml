@@ -98,6 +98,10 @@ name = "as3_workload"
 required-features = ["document-types"]
 
 [[test]]
+name = "lists"
+required-features = ["model-ltm", "model-sys"]
+
+[[test]]
 name = "loaded_views"
 required-features = ["model-cli", "model-gtm", "model-ltm"]
 

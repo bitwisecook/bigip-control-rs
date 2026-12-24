@@ -22,14 +22,42 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ProfileApiprotectionLinks
+
+        # access-profile.
+        def access_profile: () -> (::BigIP::Model::Apm::ProfileAccess)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # base-path.
+        def base_path: () -> String?
+
         # black-white-lists.
         def black_white_lists: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionBlackWhiteList]
 
         # create-security-policy.
-        def create_security_policy: () -> String?
+        def create_security_policy: () -> bool?
+        def create_security_policy?: () -> bool
+
+        # default-response.
+        def default_response: () -> (::BigIP::Model::ApiProtection::Response)?
+
+        # default-server.
+        def default_server: () -> (::BigIP::Model::ApiProtection::Server)?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::ApiProtection::ProfileApiprotection | :apiprotection | String)?
+
+        # description.
+        def description: () -> String?
 
         # dns-mode.
-        def dns_mode: () -> String?
+        def dns_mode: () -> (:ipv4_only | :ipv6_only | :ipv6_prefer | String)?
+
+        # dns-resolver.
+        def dns_resolver: () -> (::BigIP::Model::Net::DnsResolver)?
 
         # last-generated-path-id.
         def last_generated_path_id: () -> Integer?
@@ -37,8 +65,14 @@ module BigIP
         # max-concurrent-subsessions.
         def max_concurrent_subsessions: () -> Integer?
 
+        # openapi-version.
+        def openapi_version: () -> String?
+
         # paths.
         def paths: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionPath]
+
+        # per-request-policy.
+        def per_request_policy: () -> (::BigIP::Model::Apm::PolicyAccessPolicy)?
 
         # rate-limiting-configs.
         def rate_limiting_configs: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionRateLimitingConfig]
@@ -56,23 +90,69 @@ module BigIP
         def servers: () -> Hash[String, ::BigIP::Model::ApiProtection::ProfileApiprotectionServer]
 
         # use-pool.
-        def use_pool: () -> String?
+        def use_pool: () -> bool?
+        def use_pool?: () -> bool
+      end
+
+      # The state of each link of a <tt>api-protection/profile/apiprotection</tt>.
+      class ProfileApiprotectionLinks < ::BigIP::Model::ObjectLinks
+        def access_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::ProfileAccess]
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def default_response: () -> ::BigIP::Model::Link[::BigIP::Model::ApiProtection::Response]
+        def default_server: () -> ::BigIP::Model::Link[::BigIP::Model::ApiProtection::Server]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::ApiProtection::ProfileApiprotection]
+        def dns_resolver: () -> ::BigIP::Model::Link[::BigIP::Model::Net::DnsResolver]
+        def per_request_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Apm::PolicyAccessPolicy]
       end
 
       # api-protection/profile/apiprotection/black-white-lists.
       #
-      # Kind <tt>api-protection/profile/apiprotection/black-white-lists</tt>. Access: refer.
+      # Kind <tt>api-protection/profile/apiprotection/black-white-lists</tt>. Access: read.
       class ProfileApiprotectionBlackWhiteList < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # type.
+        def `type`: () -> (:blacklist | :whitelist | String)?
       end
 
       # api-protection/profile/apiprotection/paths.
       #
-      # Kind <tt>api-protection/profile/apiprotection/paths</tt>. Access: refer.
+      # Kind <tt>api-protection/profile/apiprotection/paths</tt>. Access: read.
       class ProfileApiprotectionPath < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileApiprotectionPathLinks
+
+        # active.
+        def active: () -> bool?
+        def active?: () -> bool
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # method.
+        def method_value: () -> String?
+
+        # path-id.
+        def path_id: () -> Integer?
+
+        # server.
+        def server: () -> (::BigIP::Model::ApiProtection::Server)?
+
+        # uri.
+        def uri: () -> String?
+      end
+
+      # The state of each link of a <tt>api-protection/profile/apiprotection/paths</tt>.
+      class ProfileApiprotectionPathLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def server: () -> ::BigIP::Model::Link[::BigIP::Model::ApiProtection::Server]
       end
 
       # api-protection/profile/apiprotection/rate-limiting-configs.
@@ -109,10 +189,47 @@ module BigIP
 
       # api-protection/rate-limiting-config.
       #
-      # Kind <tt>api-protection/rate-limiting-config</tt>. Access: refer.
+      # Kind <tt>api-protection/rate-limiting-config</tt>. Access: read.
       class RateLimitingConfig < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RateLimitingConfigLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # enable-quota. Default: <tt>true</tt>.
+        def enable_quota: () -> bool?
+        def enable_quota?: () -> bool
+
+        # enable-spike-limit. Default: <tt>true</tt>.
+        def enable_spike_limit: () -> bool?
+        def enable_spike_limit?: () -> bool
+
+        # keys.
+        def keys: () -> Hash[String, ::BigIP::Model::ApiProtection::RateLimitingConfigKey]
+
+        # max-quota-requests.
+        def max_quota_requests: () -> String?
+
+        # max-spike-requests.
+        def max_spike_requests: () -> String?
+
+        # quota-interval. Default: <tt>1</tt>.
+        def quota_interval: () -> Integer?
+
+        # spike-interval. Default: <tt>10</tt>.
+        def spike_interval: () -> Integer?
+      end
+
+      # The state of each link of a <tt>api-protection/rate-limiting-config</tt>.
+      class RateLimitingConfigLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # api-protection/rate-limiting-config/keys.
@@ -125,34 +242,118 @@ module BigIP
 
       # api-protection/rate-limiting-key.
       #
-      # Kind <tt>api-protection/rate-limiting-key</tt>. Access: refer.
+      # Kind <tt>api-protection/rate-limiting-key</tt>. Access: read.
       class RateLimitingKey < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RateLimitingKeyLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # key-name.
+        def key_name: () -> String?
+
+        # key-value.
+        def key_value: () -> String?
+      end
+
+      # The state of each link of a <tt>api-protection/rate-limiting-key</tt>.
+      class RateLimitingKeyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # api-protection/response.
       #
-      # Kind <tt>api-protection/response</tt>. Access: refer.
+      # Kind <tt>api-protection/response</tt>. Access: read.
       class Response < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ResponseLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # body.
+        def body: () -> String?
+
+        # description.
+        def description: () -> String?
+
+        # headers.
+        def headers: () -> Hash[String, ::BigIP::Model::ApiProtection::ResponseHeader]
+
+        # status-code.
+        def status_code: () -> String?
+
+        # status-string.
+        def status_string: () -> String?
+      end
+
+      # The state of each link of a <tt>api-protection/response</tt>.
+      class ResponseLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # api-protection/response/headers.
       #
-      # Kind <tt>api-protection/response/headers</tt>. Access: refer.
+      # Kind <tt>api-protection/response/headers</tt>. Access: read.
       class ResponseHeader < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ResponseHeaderLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # header-name.
+        def header_name: () -> String?
+
+        # header-value.
+        def header_value: () -> String?
+      end
+
+      # The state of each link of a <tt>api-protection/response/headers</tt>.
+      class ResponseHeaderLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # api-protection/server.
       #
-      # Kind <tt>api-protection/server</tt>. Access: refer.
+      # Kind <tt>api-protection/server</tt>. Access: read.
       class Server < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ServerLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # serverssl-profile.
+        def serverssl_profile: () -> (::BigIP::Model::Ltm::ProfileServerSsl)?
+
+        # url.
+        def url: () -> String?
+      end
+
+      # The state of each link of a <tt>api-protection/server</tt>.
+      class ServerLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def serverssl_profile: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileServerSsl]
       end
     end
   end

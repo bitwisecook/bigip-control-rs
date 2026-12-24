@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_WOM_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_WOM_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,135 +14,401 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `wom`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `wom`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
 
-/**
- * wom.
- *
- * Kind `wom`. Access: refer.
- */
-typedef struct bigip_wom {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom;
+/** The words of `origin` of `wom/advertised-route`. */
+typedef enum bigip_wom_advertised_route_origin {
+    BIGIP_WOM_ADVERTISED_ROUTE_ORIGIN_UNRECOGNISED =
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_WOM_ADVERTISED_ROUTE_ORIGIN_CONFIGURED, /**< `configured` */
+    BIGIP_WOM_ADVERTISED_ROUTE_ORIGIN_DISCOVERED, /**< `discovered` */
+    BIGIP_WOM_ADVERTISED_ROUTE_ORIGIN_MANUALLY_SAVED, /**< `manually-saved` */
+    BIGIP_WOM_ADVERTISED_ROUTE_ORIGIN_PERSISTABLE,    /**< `persistable` */
+} bigip_wom_advertised_route_origin;
 
-/**
- * wom/advertised-route.
- *
- * Kind `wom/advertised-route`. Access: read.
- */
-typedef struct bigip_wom_advertised_route {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_advertised_route;
+static const char *const bigip_wom_advertised_route_origin_words[] = {
+    "configured", "discovered", "manually-saved", "persistable"};
 
-/**
- * wom/deduplication.
- *
- * Kind `wom/deduplication`. Access: read.
- */
-typedef struct bigip_wom_deduplication {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_deduplication;
+/** The word of a value, or NULL for BIGIP_WOM_ADVERTISED_ROUTE_ORIGIN_UNRECOGNISED. */
+static inline const char *
+bigip_wom_advertised_route_origin_text(bigip_wom_advertised_route_origin value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_wom_advertised_route_origin_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * wom/diagnose-conn.
- *
- * Kind `wom/diagnose-conn`. Access: refer.
- */
-typedef struct bigip_wom_diagnose_conn {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_diagnose_conn;
+/** The value of a word, or BIGIP_WOM_ADVERTISED_ROUTE_ORIGIN_UNRECOGNISED. */
+static inline bigip_wom_advertised_route_origin
+bigip_wom_advertised_route_origin_from(const char *text) {
+    return (bigip_wom_advertised_route_origin)bigip_model_word(
+        text, bigip_wom_advertised_route_origin_words, 4);
+}
 
-/**
- * wom/endpoint-discovery.
- *
- * Kind `wom/endpoint-discovery`. Access: read.
- */
-typedef struct bigip_wom_endpoint_discovery {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_endpoint_discovery;
+/** The words of `codec` of `wom/deduplication`. */
+typedef enum bigip_wom_deduplication_codec {
+    BIGIP_WOM_DEDUPLICATION_CODEC_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_WOM_DEDUPLICATION_CODEC_SDD_V2,           /**< `sdd-v2` */
+    BIGIP_WOM_DEDUPLICATION_CODEC_SDD_V3,           /**< `sdd-v3` */
+} bigip_wom_deduplication_codec;
 
-/**
- * wom/local-endpoint.
- *
- * Kind `wom/local-endpoint`. Access: read.
- */
-typedef struct bigip_wom_local_endpoint {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_local_endpoint;
+static const char *const bigip_wom_deduplication_codec_words[] = {"sdd-v2", "sdd-v3"};
 
-/**
- * wom/profile/cifs.
- *
- * Kind `wom/profile/cifs`. Access: read.
- */
-typedef struct bigip_wom_profile_cifs {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_profile_cifs;
+/** The word of a value, or NULL for BIGIP_WOM_DEDUPLICATION_CODEC_UNRECOGNISED. */
+static inline const char *bigip_wom_deduplication_codec_text(bigip_wom_deduplication_codec value) {
+    return (int)value > 0 && (int)value <= 2 ? bigip_wom_deduplication_codec_words[(int)value - 1]
+                                             : NULL;
+}
 
-/**
- * wom/profile/isession.
- *
- * Kind `wom/profile/isession`. Access: read.
- */
-typedef struct bigip_wom_profile_isession {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_profile_isession;
+/** The value of a word, or BIGIP_WOM_DEDUPLICATION_CODEC_UNRECOGNISED. */
+static inline bigip_wom_deduplication_codec bigip_wom_deduplication_codec_from(const char *text) {
+    return (bigip_wom_deduplication_codec)bigip_model_word(text,
+                                                           bigip_wom_deduplication_codec_words, 2);
+}
 
-/**
- * wom/profile/mapi.
- *
- * Kind `wom/profile/mapi`. Access: read.
- */
-typedef struct bigip_wom_profile_mapi {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_profile_mapi;
+/** The words of `mode` of `wom/endpoint-discovery`. */
+typedef enum bigip_wom_endpoint_discovery_mode {
+    BIGIP_WOM_ENDPOINT_DISCOVERY_MODE_UNRECOGNISED =
+        0,                                         /**< A word that this version does not know. */
+    BIGIP_WOM_ENDPOINT_DISCOVERY_MODE_DISABLE,     /**< `disable` */
+    BIGIP_WOM_ENDPOINT_DISCOVERY_MODE_ENABLE_ALL,  /**< `enable-all` */
+    BIGIP_WOM_ENDPOINT_DISCOVERY_MODE_ENABLE_ICMP, /**< `enable-icmp` */
+    BIGIP_WOM_ENDPOINT_DISCOVERY_MODE_ENABLE_TCP,  /**< `enable-tcp` */
+} bigip_wom_endpoint_discovery_mode;
 
-/**
- * wom/profile/passthru-woc-plugin.
- *
- * Kind `wom/profile/passthru-woc-plugin`. Access: read.
- */
-typedef struct bigip_wom_profile_passthru_woc_plugin {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_profile_passthru_woc_plugin;
+static const char *const bigip_wom_endpoint_discovery_mode_words[] = {"disable", "enable-all",
+                                                                      "enable-icmp", "enable-tcp"};
 
-/**
- * wom/remote-endpoint.
- *
- * Kind `wom/remote-endpoint`. Access: read.
- */
-typedef struct bigip_wom_remote_endpoint {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_remote_endpoint;
+/** The word of a value, or NULL for BIGIP_WOM_ENDPOINT_DISCOVERY_MODE_UNRECOGNISED. */
+static inline const char *
+bigip_wom_endpoint_discovery_mode_text(bigip_wom_endpoint_discovery_mode value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_wom_endpoint_discovery_mode_words[(int)value - 1]
+               : NULL;
+}
 
-/**
- * wom/remote-route.
- *
- * Kind `wom/remote-route`. Access: refer.
- */
-typedef struct bigip_wom_remote_route {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_remote_route;
+/** The value of a word, or BIGIP_WOM_ENDPOINT_DISCOVERY_MODE_UNRECOGNISED. */
+static inline bigip_wom_endpoint_discovery_mode
+bigip_wom_endpoint_discovery_mode_from(const char *text) {
+    return (bigip_wom_endpoint_discovery_mode)bigip_model_word(
+        text, bigip_wom_endpoint_discovery_mode_words, 4);
+}
 
-/**
- * wom/server-discovery.
- *
- * Kind `wom/server-discovery`. Access: read.
- */
-typedef struct bigip_wom_server_discovery {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_server_discovery;
+/** The words of `ip-encap-type` of `wom/local-endpoint`. */
+typedef enum bigip_wom_local_endpoint_ip_encap_type {
+    BIGIP_WOM_LOCAL_ENDPOINT_IP_ENCAP_TYPE_UNRECOGNISED =
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_WOM_LOCAL_ENDPOINT_IP_ENCAP_TYPE_GRE,   /**< `gre` */
+    BIGIP_WOM_LOCAL_ENDPOINT_IP_ENCAP_TYPE_IPIP,  /**< `ipip` */
+    BIGIP_WOM_LOCAL_ENDPOINT_IP_ENCAP_TYPE_IPSEC, /**< `ipsec` */
+    BIGIP_WOM_LOCAL_ENDPOINT_IP_ENCAP_TYPE_NONE,  /**< `none` */
+} bigip_wom_local_endpoint_ip_encap_type;
 
-/**
- * wom/verify-config.
- *
- * Kind `wom/verify-config`. Access: refer.
- */
-typedef struct bigip_wom_verify_config {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_wom_verify_config;
+static const char *const bigip_wom_local_endpoint_ip_encap_type_words[] = {"gre", "ipip", "ipsec",
+                                                                           "none"};
+
+/** The word of a value, or NULL for BIGIP_WOM_LOCAL_ENDPOINT_IP_ENCAP_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_wom_local_endpoint_ip_encap_type_text(bigip_wom_local_endpoint_ip_encap_type value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_wom_local_endpoint_ip_encap_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_LOCAL_ENDPOINT_IP_ENCAP_TYPE_UNRECOGNISED. */
+static inline bigip_wom_local_endpoint_ip_encap_type
+bigip_wom_local_endpoint_ip_encap_type_from(const char *text) {
+    return (bigip_wom_local_endpoint_ip_encap_type)bigip_model_word(
+        text, bigip_wom_local_endpoint_ip_encap_type_words, 4);
+}
+
+/** The words of `no-route` of `wom/local-endpoint`. */
+typedef enum bigip_wom_local_endpoint_no_route {
+    BIGIP_WOM_LOCAL_ENDPOINT_NO_ROUTE_UNRECOGNISED =
+        0,                                      /**< A word that this version does not know. */
+    BIGIP_WOM_LOCAL_ENDPOINT_NO_ROUTE_DROP,     /**< `drop` */
+    BIGIP_WOM_LOCAL_ENDPOINT_NO_ROUTE_PASSTHRU, /**< `passthru` */
+} bigip_wom_local_endpoint_no_route;
+
+static const char *const bigip_wom_local_endpoint_no_route_words[] = {"drop", "passthru"};
+
+/** The word of a value, or NULL for BIGIP_WOM_LOCAL_ENDPOINT_NO_ROUTE_UNRECOGNISED. */
+static inline const char *
+bigip_wom_local_endpoint_no_route_text(bigip_wom_local_endpoint_no_route value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_wom_local_endpoint_no_route_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_LOCAL_ENDPOINT_NO_ROUTE_UNRECOGNISED. */
+static inline bigip_wom_local_endpoint_no_route
+bigip_wom_local_endpoint_no_route_from(const char *text) {
+    return (bigip_wom_local_endpoint_no_route)bigip_model_word(
+        text, bigip_wom_local_endpoint_no_route_words, 2);
+}
+
+/** The words of `snat` of `wom/local-endpoint`. */
+typedef enum bigip_wom_local_endpoint_snat {
+    BIGIP_WOM_LOCAL_ENDPOINT_SNAT_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_WOM_LOCAL_ENDPOINT_SNAT_LOCAL,            /**< `local` */
+    BIGIP_WOM_LOCAL_ENDPOINT_SNAT_NONE,             /**< `none` */
+    BIGIP_WOM_LOCAL_ENDPOINT_SNAT_REMOTE,           /**< `remote` */
+} bigip_wom_local_endpoint_snat;
+
+static const char *const bigip_wom_local_endpoint_snat_words[] = {"local", "none", "remote"};
+
+/** The word of a value, or NULL for BIGIP_WOM_LOCAL_ENDPOINT_SNAT_UNRECOGNISED. */
+static inline const char *bigip_wom_local_endpoint_snat_text(bigip_wom_local_endpoint_snat value) {
+    return (int)value > 0 && (int)value <= 3 ? bigip_wom_local_endpoint_snat_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_LOCAL_ENDPOINT_SNAT_UNRECOGNISED. */
+static inline bigip_wom_local_endpoint_snat bigip_wom_local_endpoint_snat_from(const char *text) {
+    return (bigip_wom_local_endpoint_snat)bigip_model_word(text,
+                                                           bigip_wom_local_endpoint_snat_words, 3);
+}
+
+/** The words of `target-virtual` of `wom/profile/isession`. */
+typedef enum bigip_wom_profile_isession_target_virtual {
+    BIGIP_WOM_PROFILE_ISESSION_TARGET_VIRTUAL_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_WOM_PROFILE_ISESSION_TARGET_VIRTUAL_NONE, /**< `none` */
+    BIGIP_WOM_PROFILE_ISESSION_TARGET_VIRTUAL_HOST_MATCH_ALL,         /**< `host-match-all` */
+    BIGIP_WOM_PROFILE_ISESSION_TARGET_VIRTUAL_HOST_MATCH_NO_ISESSION, /**< `host-match-no-isession`
+                                                                       */
+    BIGIP_WOM_PROFILE_ISESSION_TARGET_VIRTUAL_VIRTUAL_MATCH_ALL,      /**< `virtual-match-all` */
+} bigip_wom_profile_isession_target_virtual;
+
+static const char *const bigip_wom_profile_isession_target_virtual_words[] = {
+    "none", "host-match-all", "host-match-no-isession", "virtual-match-all"};
+
+/** The word of a value, or NULL for BIGIP_WOM_PROFILE_ISESSION_TARGET_VIRTUAL_UNRECOGNISED. */
+static inline const char *
+bigip_wom_profile_isession_target_virtual_text(bigip_wom_profile_isession_target_virtual value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_wom_profile_isession_target_virtual_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_PROFILE_ISESSION_TARGET_VIRTUAL_UNRECOGNISED. */
+static inline bigip_wom_profile_isession_target_virtual
+bigip_wom_profile_isession_target_virtual_from(const char *text) {
+    return (bigip_wom_profile_isession_target_virtual)bigip_model_word(
+        text, bigip_wom_profile_isession_target_virtual_words, 4);
+}
+
+/** The words of `dedup-action` of `wom/remote-endpoint`. */
+typedef enum bigip_wom_remote_endpoint_dedup_action {
+    BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_ACTION_UNRECOGNISED =
+        0,                                       /**< A word that this version does not know. */
+    BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_ACTION_NONE, /**< `none` */
+    BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_ACTION_CACHE_REFRESH, /**< `cache-refresh` */
+} bigip_wom_remote_endpoint_dedup_action;
+
+static const char *const bigip_wom_remote_endpoint_dedup_action_words[] = {"none", "cache-refresh"};
+
+/** The word of a value, or NULL for BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_ACTION_UNRECOGNISED. */
+static inline const char *
+bigip_wom_remote_endpoint_dedup_action_text(bigip_wom_remote_endpoint_dedup_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_wom_remote_endpoint_dedup_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_ACTION_UNRECOGNISED. */
+static inline bigip_wom_remote_endpoint_dedup_action
+bigip_wom_remote_endpoint_dedup_action_from(const char *text) {
+    return (bigip_wom_remote_endpoint_dedup_action)bigip_model_word(
+        text, bigip_wom_remote_endpoint_dedup_action_words, 2);
+}
+
+/** The words of `dedup-codec` of `wom/remote-endpoint`. */
+typedef enum bigip_wom_remote_endpoint_dedup_codec {
+    BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_CODEC_UNRECOGNISED =
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_CODEC_SDD_V2, /**< `sdd-v2` */
+    BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_CODEC_SDD_V3, /**< `sdd-v3` */
+} bigip_wom_remote_endpoint_dedup_codec;
+
+static const char *const bigip_wom_remote_endpoint_dedup_codec_words[] = {"sdd-v2", "sdd-v3"};
+
+/** The word of a value, or NULL for BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_CODEC_UNRECOGNISED. */
+static inline const char *
+bigip_wom_remote_endpoint_dedup_codec_text(bigip_wom_remote_endpoint_dedup_codec value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_wom_remote_endpoint_dedup_codec_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_REMOTE_ENDPOINT_DEDUP_CODEC_UNRECOGNISED. */
+static inline bigip_wom_remote_endpoint_dedup_codec
+bigip_wom_remote_endpoint_dedup_codec_from(const char *text) {
+    return (bigip_wom_remote_endpoint_dedup_codec)bigip_model_word(
+        text, bigip_wom_remote_endpoint_dedup_codec_words, 2);
+}
+
+/** The words of `internal-forwarding` of `wom/remote-endpoint`. */
+typedef enum bigip_wom_remote_endpoint_internal_forwarding {
+    BIGIP_WOM_REMOTE_ENDPOINT_INTERNAL_FORWARDING_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_WOM_REMOTE_ENDPOINT_INTERNAL_FORWARDING_DEFAULT,  /**< `default` */
+    BIGIP_WOM_REMOTE_ENDPOINT_INTERNAL_FORWARDING_DISABLED, /**< `disabled` */
+    BIGIP_WOM_REMOTE_ENDPOINT_INTERNAL_FORWARDING_ENABLED,  /**< `enabled` */
+} bigip_wom_remote_endpoint_internal_forwarding;
+
+static const char *const bigip_wom_remote_endpoint_internal_forwarding_words[] = {
+    "default", "disabled", "enabled"};
+
+/** The word of a value, or NULL for BIGIP_WOM_REMOTE_ENDPOINT_INTERNAL_FORWARDING_UNRECOGNISED. */
+static inline const char *bigip_wom_remote_endpoint_internal_forwarding_text(
+    bigip_wom_remote_endpoint_internal_forwarding value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_wom_remote_endpoint_internal_forwarding_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_REMOTE_ENDPOINT_INTERNAL_FORWARDING_UNRECOGNISED. */
+static inline bigip_wom_remote_endpoint_internal_forwarding
+bigip_wom_remote_endpoint_internal_forwarding_from(const char *text) {
+    return (bigip_wom_remote_endpoint_internal_forwarding)bigip_model_word(
+        text, bigip_wom_remote_endpoint_internal_forwarding_words, 3);
+}
+
+/** The words of `ip-encap-type` of `wom/remote-endpoint`. */
+typedef enum bigip_wom_remote_endpoint_ip_encap_type {
+    BIGIP_WOM_REMOTE_ENDPOINT_IP_ENCAP_TYPE_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_WOM_REMOTE_ENDPOINT_IP_ENCAP_TYPE_DEFAULT, /**< `default` */
+    BIGIP_WOM_REMOTE_ENDPOINT_IP_ENCAP_TYPE_GRE,     /**< `gre` */
+    BIGIP_WOM_REMOTE_ENDPOINT_IP_ENCAP_TYPE_IPIP,    /**< `ipip` */
+    BIGIP_WOM_REMOTE_ENDPOINT_IP_ENCAP_TYPE_IPSEC,   /**< `ipsec` */
+    BIGIP_WOM_REMOTE_ENDPOINT_IP_ENCAP_TYPE_NONE,    /**< `none` */
+} bigip_wom_remote_endpoint_ip_encap_type;
+
+static const char *const bigip_wom_remote_endpoint_ip_encap_type_words[] = {
+    "default", "gre", "ipip", "ipsec", "none"};
+
+/** The word of a value, or NULL for BIGIP_WOM_REMOTE_ENDPOINT_IP_ENCAP_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_wom_remote_endpoint_ip_encap_type_text(bigip_wom_remote_endpoint_ip_encap_type value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_wom_remote_endpoint_ip_encap_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_REMOTE_ENDPOINT_IP_ENCAP_TYPE_UNRECOGNISED. */
+static inline bigip_wom_remote_endpoint_ip_encap_type
+bigip_wom_remote_endpoint_ip_encap_type_from(const char *text) {
+    return (bigip_wom_remote_endpoint_ip_encap_type)bigip_model_word(
+        text, bigip_wom_remote_endpoint_ip_encap_type_words, 5);
+}
+
+/** The words of `origin` of `wom/remote-endpoint`. */
+typedef enum bigip_wom_remote_endpoint_origin {
+    BIGIP_WOM_REMOTE_ENDPOINT_ORIGIN_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_WOM_REMOTE_ENDPOINT_ORIGIN_CONFIGURED,     /**< `configured` */
+    BIGIP_WOM_REMOTE_ENDPOINT_ORIGIN_DISCOVERED,     /**< `discovered` */
+    BIGIP_WOM_REMOTE_ENDPOINT_ORIGIN_MANUALLY_SAVED, /**< `manually-saved` */
+    BIGIP_WOM_REMOTE_ENDPOINT_ORIGIN_PERSISTABLE,    /**< `persistable` */
+} bigip_wom_remote_endpoint_origin;
+
+static const char *const bigip_wom_remote_endpoint_origin_words[] = {
+    "configured", "discovered", "manually-saved", "persistable"};
+
+/** The word of a value, or NULL for BIGIP_WOM_REMOTE_ENDPOINT_ORIGIN_UNRECOGNISED. */
+static inline const char *
+bigip_wom_remote_endpoint_origin_text(bigip_wom_remote_endpoint_origin value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_wom_remote_endpoint_origin_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_REMOTE_ENDPOINT_ORIGIN_UNRECOGNISED. */
+static inline bigip_wom_remote_endpoint_origin
+bigip_wom_remote_endpoint_origin_from(const char *text) {
+    return (bigip_wom_remote_endpoint_origin)bigip_model_word(
+        text, bigip_wom_remote_endpoint_origin_words, 4);
+}
+
+/** The words of `snat` of `wom/remote-endpoint`. */
+typedef enum bigip_wom_remote_endpoint_snat {
+    BIGIP_WOM_REMOTE_ENDPOINT_SNAT_UNRECOGNISED = 0, /**< A word that this version does not know. */
+    BIGIP_WOM_REMOTE_ENDPOINT_SNAT_DEFAULT,          /**< `default` */
+    BIGIP_WOM_REMOTE_ENDPOINT_SNAT_LOCAL,            /**< `local` */
+    BIGIP_WOM_REMOTE_ENDPOINT_SNAT_NONE,             /**< `none` */
+    BIGIP_WOM_REMOTE_ENDPOINT_SNAT_REMOTE,           /**< `remote` */
+} bigip_wom_remote_endpoint_snat;
+
+static const char *const bigip_wom_remote_endpoint_snat_words[] = {"default", "local", "none",
+                                                                   "remote"};
+
+/** The word of a value, or NULL for BIGIP_WOM_REMOTE_ENDPOINT_SNAT_UNRECOGNISED. */
+static inline const char *
+bigip_wom_remote_endpoint_snat_text(bigip_wom_remote_endpoint_snat value) {
+    return (int)value > 0 && (int)value <= 4 ? bigip_wom_remote_endpoint_snat_words[(int)value - 1]
+                                             : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_REMOTE_ENDPOINT_SNAT_UNRECOGNISED. */
+static inline bigip_wom_remote_endpoint_snat bigip_wom_remote_endpoint_snat_from(const char *text) {
+    return (bigip_wom_remote_endpoint_snat)bigip_model_word(
+        text, bigip_wom_remote_endpoint_snat_words, 4);
+}
+
+/** The words of `filter-mode` of `wom/server-discovery`. */
+typedef enum bigip_wom_server_discovery_filter_mode {
+    BIGIP_WOM_SERVER_DISCOVERY_FILTER_MODE_UNRECOGNISED =
+        0,                                          /**< A word that this version does not know. */
+    BIGIP_WOM_SERVER_DISCOVERY_FILTER_MODE_EXCLUDE, /**< `exclude` */
+    BIGIP_WOM_SERVER_DISCOVERY_FILTER_MODE_INCLUDE, /**< `include` */
+} bigip_wom_server_discovery_filter_mode;
+
+static const char *const bigip_wom_server_discovery_filter_mode_words[] = {"exclude", "include"};
+
+/** The word of a value, or NULL for BIGIP_WOM_SERVER_DISCOVERY_FILTER_MODE_UNRECOGNISED. */
+static inline const char *
+bigip_wom_server_discovery_filter_mode_text(bigip_wom_server_discovery_filter_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_wom_server_discovery_filter_mode_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_SERVER_DISCOVERY_FILTER_MODE_UNRECOGNISED. */
+static inline bigip_wom_server_discovery_filter_mode
+bigip_wom_server_discovery_filter_mode_from(const char *text) {
+    return (bigip_wom_server_discovery_filter_mode)bigip_model_word(
+        text, bigip_wom_server_discovery_filter_mode_words, 2);
+}
+
+/** The words of `time-unit` of `wom/server-discovery`. */
+typedef enum bigip_wom_server_discovery_time_unit {
+    BIGIP_WOM_SERVER_DISCOVERY_TIME_UNIT_UNRECOGNISED =
+        0,                                        /**< A word that this version does not know. */
+    BIGIP_WOM_SERVER_DISCOVERY_TIME_UNIT_DAYS,    /**< `days` */
+    BIGIP_WOM_SERVER_DISCOVERY_TIME_UNIT_HOURS,   /**< `hours` */
+    BIGIP_WOM_SERVER_DISCOVERY_TIME_UNIT_MINUTES, /**< `minutes` */
+} bigip_wom_server_discovery_time_unit;
+
+static const char *const bigip_wom_server_discovery_time_unit_words[] = {"days", "hours",
+                                                                         "minutes"};
+
+/** The word of a value, or NULL for BIGIP_WOM_SERVER_DISCOVERY_TIME_UNIT_UNRECOGNISED. */
+static inline const char *
+bigip_wom_server_discovery_time_unit_text(bigip_wom_server_discovery_time_unit value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_wom_server_discovery_time_unit_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_WOM_SERVER_DISCOVERY_TIME_UNIT_UNRECOGNISED. */
+static inline bigip_wom_server_discovery_time_unit
+bigip_wom_server_discovery_time_unit_from(const char *text) {
+    return (bigip_wom_server_discovery_time_unit)bigip_model_word(
+        text, bigip_wom_server_discovery_time_unit_words, 3);
+}
 
 // wom
 
@@ -150,9 +416,21 @@ typedef struct bigip_wom_verify_config {
 #define BIGIP_WOM_KIND "wom"
 /** The access to `wom`: `refer`. */
 #define BIGIP_WOM_ACCESS "refer"
-/** True, and the object, if the observation has the kind `wom`. */
-static inline bool bigip_wom_of(const bigip_observation *observation, bigip_wom *object) {
-    return bigip_model_of(observation, "wom", &object->observation);
+/** True, and the struct, if an object has the kind `wom`. */
+static inline bool bigip_wom_of(bigip_object any, bigip_wom *object) {
+    return bigip_model_of(any, "wom", &object->object);
+}
+/** The `wom` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The name of the
+ * only object of its kind is NULL. */
+static inline bigip_got bigip_wom_find(const bigip_view *view, const char *name, bigip_wom *object,
+                                       bigip_error **error) {
+    return bigip_model_find(view, "wom", name, &object->object, error);
+}
+/** The next `wom` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_wom_next(const bigip_view *view, size_t *cursor, bigip_wom *object,
+                                       bigip_error **error) {
+    return bigip_model_next(view, "wom", cursor, &object->object, error);
 }
 
 // wom/advertised-route
@@ -161,45 +439,80 @@ static inline bool bigip_wom_of(const bigip_observation *observation, bigip_wom 
 #define BIGIP_WOM_ADVERTISED_ROUTE_KIND "wom/advertised-route"
 /** The access to `wom/advertised-route`: `read`. */
 #define BIGIP_WOM_ADVERTISED_ROUTE_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/advertised-route`. */
-static inline bool bigip_wom_advertised_route_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `wom/advertised-route`. */
+static inline bool bigip_wom_advertised_route_of(bigip_object any,
                                                  bigip_wom_advertised_route *object) {
-    return bigip_model_of(observation, "wom/advertised-route", &object->observation);
+    return bigip_model_of(any, "wom/advertised-route", &object->object);
+}
+/** The `wom/advertised-route` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_advertised_route_find(const bigip_view *view, const char *name,
+                                                        bigip_wom_advertised_route *object,
+                                                        bigip_error **error) {
+    return bigip_model_find(view, "wom/advertised-route", name, &object->object, error);
+}
+/** The next `wom/advertised-route` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_advertised_route_next(const bigip_view *view, size_t *cursor,
+                                                        bigip_wom_advertised_route *object,
+                                                        bigip_error **error) {
+    return bigip_model_next(view, "wom/advertised-route", cursor, &object->object, error);
 }
 /** app-service. */
+static inline bigip_got bigip_wom_advertised_route_get_app_service(
+    bigip_wom_advertised_route object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
 static inline bigip_got
-bigip_wom_advertised_route_get_app_service(bigip_wom_advertised_route object, const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+bigip_wom_advertised_route_get_app_service_name(bigip_wom_advertised_route object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** description. */
 static inline bigip_got
-bigip_wom_advertised_route_get_description(bigip_wom_advertised_route object, const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+bigip_wom_advertised_route_get_description(bigip_wom_advertised_route object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** dest. */
 static inline bigip_got bigip_wom_advertised_route_get_dest(bigip_wom_advertised_route object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "dest", value);
+                                                            const bigip_network **value,
+                                                            bigip_error **error) {
+    return bigip_model_network(object.object, "dest", value, error);
 }
 /** include. Default: `enabled`. */
 static inline bigip_got bigip_wom_advertised_route_get_include(bigip_wom_advertised_route object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "include", value);
+                                                               bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "include", value, error);
 }
 /** label. */
 static inline bigip_got bigip_wom_advertised_route_get_label(bigip_wom_advertised_route object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "label", value);
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "label", value, error);
 }
 /** metric. */
 static inline bigip_got bigip_wom_advertised_route_get_metric(bigip_wom_advertised_route object,
-                                                              int64_t *value) {
-    return bigip_model_integer(object.observation, "metric", value);
+                                                              int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "metric", value, error);
+}
+/** The word of `origin`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_advertised_route_get_origin_text(bigip_wom_advertised_route object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "origin", value, error);
 }
 /** origin. Default: `configured`. */
-static inline bigip_got bigip_wom_advertised_route_get_origin(bigip_wom_advertised_route object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "origin", value);
+static inline bigip_got
+bigip_wom_advertised_route_get_origin(bigip_wom_advertised_route object,
+                                      bigip_wom_advertised_route_origin *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_advertised_route_get_origin_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_advertised_route_origin_from(text);
+    return got;
 }
 
 // wom/deduplication
@@ -208,50 +521,79 @@ static inline bigip_got bigip_wom_advertised_route_get_origin(bigip_wom_advertis
 #define BIGIP_WOM_DEDUPLICATION_KIND "wom/deduplication"
 /** The access to `wom/deduplication`: `read`. */
 #define BIGIP_WOM_DEDUPLICATION_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/deduplication`. */
-static inline bool bigip_wom_deduplication_of(const bigip_observation *observation,
-                                              bigip_wom_deduplication *object) {
-    return bigip_model_of(observation, "wom/deduplication", &object->observation);
+/** True, and the struct, if an object has the kind `wom/deduplication`. */
+static inline bool bigip_wom_deduplication_of(bigip_object any, bigip_wom_deduplication *object) {
+    return bigip_model_of(any, "wom/deduplication", &object->object);
+}
+/** The `wom/deduplication` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_deduplication_find(const bigip_view *view, const char *name,
+                                                     bigip_wom_deduplication *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "wom/deduplication", name, &object->object, error);
+}
+/** The next `wom/deduplication` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_deduplication_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_wom_deduplication *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "wom/deduplication", cursor, &object->object, error);
 }
 /** active-codec. Default: `sdd-v2`. */
 static inline bigip_got bigip_wom_deduplication_get_active_codec(bigip_wom_deduplication object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "active-codec", value);
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "active-codec", value, error);
+}
+/** The word of `codec`, also one that this version does not know. */
+static inline bigip_got bigip_wom_deduplication_get_codec_text(bigip_wom_deduplication object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "codec", value, error);
 }
 /** codec. Default: `sdd-v2`. */
 static inline bigip_got bigip_wom_deduplication_get_codec(bigip_wom_deduplication object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "codec", value);
+                                                          bigip_wom_deduplication_codec *value,
+                                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_deduplication_get_codec_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_deduplication_codec_from(text);
+    return got;
 }
 /** description. */
 static inline bigip_got bigip_wom_deduplication_get_description(bigip_wom_deduplication object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** dictionary-size. Default: `128`. */
 static inline bigip_got bigip_wom_deduplication_get_dictionary_size(bigip_wom_deduplication object,
-                                                                    int64_t *value) {
-    return bigip_model_integer(object.observation, "dictionary-size", value);
+                                                                    int64_t *value,
+                                                                    bigip_error **error) {
+    return bigip_model_integer(object.object, "dictionary-size", value, error);
 }
 /** disabled. Default: `true`. */
 static inline bigip_got bigip_wom_deduplication_get_disabled(bigip_wom_deduplication object,
-                                                             bool *value) {
-    return bigip_model_flag(object.observation, "disabled", value);
+                                                             bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "disabled", value, error);
 }
 /** disk-cache-size. Default: `0`. */
 static inline bigip_got bigip_wom_deduplication_get_disk_cache_size(bigip_wom_deduplication object,
-                                                                    int64_t *value) {
-    return bigip_model_integer(object.observation, "disk-cache-size", value);
+                                                                    int64_t *value,
+                                                                    bigip_error **error) {
+    return bigip_model_integer(object.object, "disk-cache-size", value, error);
 }
 /** enabled. Default: `true`. */
 static inline bigip_got bigip_wom_deduplication_get_enabled(bigip_wom_deduplication object,
-                                                            bool *value) {
-    return bigip_model_flag(object.observation, "enabled", value);
+                                                            bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
 }
 /** max-endpoint-count. Default: `1`. */
 static inline bigip_got
-bigip_wom_deduplication_get_max_endpoint_count(bigip_wom_deduplication object, int64_t *value) {
-    return bigip_model_integer(object.observation, "max-endpoint-count", value);
+bigip_wom_deduplication_get_max_endpoint_count(bigip_wom_deduplication object, int64_t *value,
+                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "max-endpoint-count", value, error);
 }
 
 // wom/diagnose-conn
@@ -260,10 +602,23 @@ bigip_wom_deduplication_get_max_endpoint_count(bigip_wom_deduplication object, i
 #define BIGIP_WOM_DIAGNOSE_CONN_KIND "wom/diagnose-conn"
 /** The access to `wom/diagnose-conn`: `refer`. */
 #define BIGIP_WOM_DIAGNOSE_CONN_ACCESS "refer"
-/** True, and the object, if the observation has the kind `wom/diagnose-conn`. */
-static inline bool bigip_wom_diagnose_conn_of(const bigip_observation *observation,
-                                              bigip_wom_diagnose_conn *object) {
-    return bigip_model_of(observation, "wom/diagnose-conn", &object->observation);
+/** True, and the struct, if an object has the kind `wom/diagnose-conn`. */
+static inline bool bigip_wom_diagnose_conn_of(bigip_object any, bigip_wom_diagnose_conn *object) {
+    return bigip_model_of(any, "wom/diagnose-conn", &object->object);
+}
+/** The `wom/diagnose-conn` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_diagnose_conn_find(const bigip_view *view, const char *name,
+                                                     bigip_wom_diagnose_conn *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "wom/diagnose-conn", name, &object->object, error);
+}
+/** The next `wom/diagnose-conn` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_diagnose_conn_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_wom_diagnose_conn *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "wom/diagnose-conn", cursor, &object->object, error);
 }
 
 // wom/endpoint-discovery
@@ -272,63 +627,89 @@ static inline bool bigip_wom_diagnose_conn_of(const bigip_observation *observati
 #define BIGIP_WOM_ENDPOINT_DISCOVERY_KIND "wom/endpoint-discovery"
 /** The access to `wom/endpoint-discovery`: `read`. */
 #define BIGIP_WOM_ENDPOINT_DISCOVERY_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/endpoint-discovery`. */
-static inline bool bigip_wom_endpoint_discovery_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `wom/endpoint-discovery`. */
+static inline bool bigip_wom_endpoint_discovery_of(bigip_object any,
                                                    bigip_wom_endpoint_discovery *object) {
-    return bigip_model_of(observation, "wom/endpoint-discovery", &object->observation);
+    return bigip_model_of(any, "wom/endpoint-discovery", &object->object);
+}
+/** The `wom/endpoint-discovery` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_endpoint_discovery_find(const bigip_view *view, const char *name,
+                                                          bigip_wom_endpoint_discovery *object,
+                                                          bigip_error **error) {
+    return bigip_model_find(view, "wom/endpoint-discovery", name, &object->object, error);
+}
+/** The next `wom/endpoint-discovery` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_wom_endpoint_discovery_next(const bigip_view *view, size_t *cursor,
+                                                          bigip_wom_endpoint_discovery *object,
+                                                          bigip_error **error) {
+    return bigip_model_next(view, "wom/endpoint-discovery", cursor, &object->object, error);
 }
 /** auto-save. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_endpoint_discovery_get_auto_save(bigip_wom_endpoint_discovery object,
-                                           const char **value) {
-    return bigip_model_text(object.observation, "auto-save", value);
+bigip_wom_endpoint_discovery_get_auto_save(bigip_wom_endpoint_discovery object, bool *value,
+                                           bigip_error **error) {
+    return bigip_model_flag(object.object, "auto-save", value, error);
 }
 /** description. */
 static inline bigip_got
 bigip_wom_endpoint_discovery_get_description(bigip_wom_endpoint_discovery object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** discoverable. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_endpoint_discovery_get_discoverable(bigip_wom_endpoint_discovery object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "discoverable", value);
+bigip_wom_endpoint_discovery_get_discoverable(bigip_wom_endpoint_discovery object, bool *value,
+                                              bigip_error **error) {
+    return bigip_model_flag(object.object, "discoverable", value, error);
 }
 /** discovered-endpoint. Default: `enabled`. */
 static inline bigip_got
 bigip_wom_endpoint_discovery_get_discovered_endpoint(bigip_wom_endpoint_discovery object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "discovered-endpoint", value);
+                                                     bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "discovered-endpoint", value, error);
 }
 /** icmp-max-requests. Default: `1024`. */
 static inline bigip_got
 bigip_wom_endpoint_discovery_get_icmp_max_requests(bigip_wom_endpoint_discovery object,
-                                                   int64_t *value) {
-    return bigip_model_integer(object.observation, "icmp-max-requests", value);
+                                                   int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "icmp-max-requests", value, error);
 }
 /** icmp-min-backoff. Default: `5`. */
 static inline bigip_got
 bigip_wom_endpoint_discovery_get_icmp_min_backoff(bigip_wom_endpoint_discovery object,
-                                                  int64_t *value) {
-    return bigip_model_integer(object.observation, "icmp-min-backoff", value);
+                                                  int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "icmp-min-backoff", value, error);
 }
 /** icmp-num-retries. Default: `10`. */
 static inline bigip_got
 bigip_wom_endpoint_discovery_get_icmp_num_retries(bigip_wom_endpoint_discovery object,
-                                                  int64_t *value) {
-    return bigip_model_integer(object.observation, "icmp-num-retries", value);
+                                                  int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "icmp-num-retries", value, error);
 }
 /** max-endpoint-count. Default: `0`. */
 static inline bigip_got
 bigip_wom_endpoint_discovery_get_max_endpoint_count(bigip_wom_endpoint_discovery object,
-                                                    int64_t *value) {
-    return bigip_model_integer(object.observation, "max-endpoint-count", value);
+                                                    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-endpoint-count", value, error);
+}
+/** The word of `mode`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_mode_text(bigip_wom_endpoint_discovery object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "mode", value, error);
 }
 /** mode. Default: `enable-all`. */
-static inline bigip_got bigip_wom_endpoint_discovery_get_mode(bigip_wom_endpoint_discovery object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "mode", value);
+static inline bigip_got
+bigip_wom_endpoint_discovery_get_mode(bigip_wom_endpoint_discovery object,
+                                      bigip_wom_endpoint_discovery_mode *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_endpoint_discovery_get_mode_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_endpoint_discovery_mode_from(text);
+    return got;
 }
 
 // wom/local-endpoint
@@ -337,71 +718,131 @@ static inline bigip_got bigip_wom_endpoint_discovery_get_mode(bigip_wom_endpoint
 #define BIGIP_WOM_LOCAL_ENDPOINT_KIND "wom/local-endpoint"
 /** The access to `wom/local-endpoint`: `read`. */
 #define BIGIP_WOM_LOCAL_ENDPOINT_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/local-endpoint`. */
-static inline bool bigip_wom_local_endpoint_of(const bigip_observation *observation,
-                                               bigip_wom_local_endpoint *object) {
-    return bigip_model_of(observation, "wom/local-endpoint", &object->observation);
+/** True, and the struct, if an object has the kind `wom/local-endpoint`. */
+static inline bool bigip_wom_local_endpoint_of(bigip_object any, bigip_wom_local_endpoint *object) {
+    return bigip_model_of(any, "wom/local-endpoint", &object->object);
+}
+/** The `wom/local-endpoint` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_local_endpoint_find(const bigip_view *view, const char *name,
+                                                      bigip_wom_local_endpoint *object,
+                                                      bigip_error **error) {
+    return bigip_model_find(view, "wom/local-endpoint", name, &object->object, error);
+}
+/** The next `wom/local-endpoint` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_local_endpoint_next(const bigip_view *view, size_t *cursor,
+                                                      bigip_wom_local_endpoint *object,
+                                                      bigip_error **error) {
+    return bigip_model_next(view, "wom/local-endpoint", cursor, &object->object, error);
 }
 /** addresses. */
 static inline bigip_got bigip_wom_local_endpoint_get_addresses(bigip_wom_local_endpoint object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "addresses", value);
+                                                               bigip_addresses *value,
+                                                               bigip_error **error) {
+    return bigip_model_addresses(object.object, "addresses", value, error);
 }
 /** allow-nat. Default: `enabled`. */
 static inline bigip_got bigip_wom_local_endpoint_get_allow_nat(bigip_wom_local_endpoint object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "allow-nat", value);
+                                                               bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "allow-nat", value, error);
 }
 /** description. */
 static inline bigip_got bigip_wom_local_endpoint_get_description(bigip_wom_local_endpoint object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** endpoint. Default: `enabled`. */
 static inline bigip_got bigip_wom_local_endpoint_get_endpoint(bigip_wom_local_endpoint object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "endpoint", value);
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "endpoint", value, error);
 }
 /** internal-forwarding. Default: `disabled`. */
 static inline bigip_got
-bigip_wom_local_endpoint_get_internal_forwarding(bigip_wom_local_endpoint object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "internal-forwarding", value);
+bigip_wom_local_endpoint_get_internal_forwarding(bigip_wom_local_endpoint object, bool *value,
+                                                 bigip_error **error) {
+    return bigip_model_flag(object.object, "internal-forwarding", value, error);
 }
 /** ip-encap-mtu. */
 static inline bigip_got bigip_wom_local_endpoint_get_ip_encap_mtu(bigip_wom_local_endpoint object,
-                                                                  int64_t *value) {
-    return bigip_model_integer(object.observation, "ip-encap-mtu", value);
+                                                                  int64_t *value,
+                                                                  bigip_error **error) {
+    return bigip_model_integer(object.object, "ip-encap-mtu", value, error);
 }
 /** ip-encap-profile. */
 static inline bigip_got
-bigip_wom_local_endpoint_get_ip_encap_profile(bigip_wom_local_endpoint object, const char **value) {
-    return bigip_model_text(object.observation, "ip-encap-profile", value);
+bigip_wom_local_endpoint_get_ip_encap_profile(bigip_wom_local_endpoint object, const char **value,
+                                              bigip_error **error) {
+    return bigip_model_text(object.object, "ip-encap-profile", value, error);
+}
+/** The word of `ip-encap-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_local_endpoint_get_ip_encap_type_text(bigip_wom_local_endpoint object, const char **value,
+                                                bigip_error **error) {
+    return bigip_model_text(object.object, "ip-encap-type", value, error);
 }
 /** ip-encap-type. Default: `none`. */
-static inline bigip_got bigip_wom_local_endpoint_get_ip_encap_type(bigip_wom_local_endpoint object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "ip-encap-type", value);
+static inline bigip_got
+bigip_wom_local_endpoint_get_ip_encap_type(bigip_wom_local_endpoint object,
+                                           bigip_wom_local_endpoint_ip_encap_type *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_local_endpoint_get_ip_encap_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_local_endpoint_ip_encap_type_from(text);
+    return got;
+}
+/** The word of `no-route`, also one that this version does not know. */
+static inline bigip_got bigip_wom_local_endpoint_get_no_route_text(bigip_wom_local_endpoint object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_text(object.object, "no-route", value, error);
 }
 /** no-route. Default: `passthru`. */
-static inline bigip_got bigip_wom_local_endpoint_get_no_route(bigip_wom_local_endpoint object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "no-route", value);
+static inline bigip_got
+bigip_wom_local_endpoint_get_no_route(bigip_wom_local_endpoint object,
+                                      bigip_wom_local_endpoint_no_route *value,
+                                      bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_local_endpoint_get_no_route_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_local_endpoint_no_route_from(text);
+    return got;
 }
 /** server-ssl. */
-static inline bigip_got bigip_wom_local_endpoint_get_server_ssl(bigip_wom_local_endpoint object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "server-ssl", value);
+static inline bigip_got
+bigip_wom_local_endpoint_get_server_ssl(bigip_wom_local_endpoint object,
+                                        bigip_ltm_profile_server_ssl *target, bigip_error **error) {
+    return bigip_model_link(object.object, "server-ssl", &target->object, error);
+}
+/** The full path that `server-ssl` gives. */
+static inline bigip_got
+bigip_wom_local_endpoint_get_server_ssl_name(bigip_wom_local_endpoint object, const char **value,
+                                             bigip_error **error) {
+    return bigip_model_link_name(object.object, "server-ssl", value, error);
+}
+/** The word of `snat`, also one that this version does not know. */
+static inline bigip_got bigip_wom_local_endpoint_get_snat_text(bigip_wom_local_endpoint object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "snat", value, error);
 }
 /** snat. Default: `none`. */
 static inline bigip_got bigip_wom_local_endpoint_get_snat(bigip_wom_local_endpoint object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "snat", value);
+                                                          bigip_wom_local_endpoint_snat *value,
+                                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_local_endpoint_get_snat_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_local_endpoint_snat_from(text);
+    return got;
 }
 /** tunnel-port. Default: `443`. */
 static inline bigip_got bigip_wom_local_endpoint_get_tunnel_port(bigip_wom_local_endpoint object,
-                                                                 int64_t *value) {
-    return bigip_model_integer(object.observation, "tunnel-port", value);
+                                                                 int64_t *value,
+                                                                 bigip_error **error) {
+    return bigip_model_integer(object.object, "tunnel-port", value, error);
 }
 
 // wom/profile/cifs
@@ -410,60 +851,97 @@ static inline bigip_got bigip_wom_local_endpoint_get_tunnel_port(bigip_wom_local
 #define BIGIP_WOM_PROFILE_CIFS_KIND "wom/profile/cifs"
 /** The access to `wom/profile/cifs`: `read`. */
 #define BIGIP_WOM_PROFILE_CIFS_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/profile/cifs`. */
-static inline bool bigip_wom_profile_cifs_of(const bigip_observation *observation,
-                                             bigip_wom_profile_cifs *object) {
-    return bigip_model_of(observation, "wom/profile/cifs", &object->observation);
+/** True, and the struct, if an object has the kind `wom/profile/cifs`. */
+static inline bool bigip_wom_profile_cifs_of(bigip_object any, bigip_wom_profile_cifs *object) {
+    return bigip_model_of(any, "wom/profile/cifs", &object->object);
+}
+/** The `wom/profile/cifs` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_profile_cifs_find(const bigip_view *view, const char *name,
+                                                    bigip_wom_profile_cifs *object,
+                                                    bigip_error **error) {
+    return bigip_model_find(view, "wom/profile/cifs", name, &object->object, error);
+}
+/** The next `wom/profile/cifs` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_profile_cifs_next(const bigip_view *view, size_t *cursor,
+                                                    bigip_wom_profile_cifs *object,
+                                                    bigip_error **error) {
+    return bigip_model_next(view, "wom/profile/cifs", cursor, &object->object, error);
 }
 /** app-service. */
-static inline bigip_got bigip_wom_profile_cifs_get_app_service(bigip_wom_profile_cifs object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+static inline bigip_got
+bigip_wom_profile_cifs_get_app_service(bigip_wom_profile_cifs object,
+                                       bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_wom_profile_cifs_get_app_service_name(bigip_wom_profile_cifs object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** defaults-from. */
 static inline bigip_got bigip_wom_profile_cifs_get_defaults_from(bigip_wom_profile_cifs object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "defaults-from", value);
+                                                                 bigip_wom_profile_cifs *target,
+                                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "defaults-from", &target->object, error);
+}
+/** The full path that `defaults-from` gives. */
+static inline bigip_got bigip_wom_profile_cifs_get_defaults_from_name(bigip_wom_profile_cifs object,
+                                                                      const char **value,
+                                                                      bigip_error **error) {
+    return bigip_model_link_name(object.object, "defaults-from", value, error);
 }
 /** description. */
 static inline bigip_got bigip_wom_profile_cifs_get_description(bigip_wom_profile_cifs object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** fast-close. Default: `enabled`. */
 static inline bigip_got bigip_wom_profile_cifs_get_fast_close(bigip_wom_profile_cifs object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "fast-close", value);
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "fast-close", value, error);
 }
 /** fast-set-file-info. Default: `enabled`. */
 static inline bigip_got bigip_wom_profile_cifs_get_fast_set_file_info(bigip_wom_profile_cifs object,
-                                                                      const char **value) {
-    return bigip_model_text(object.observation, "fast-set-file-info", value);
+                                                                      bool *value,
+                                                                      bigip_error **error) {
+    return bigip_model_flag(object.object, "fast-set-file-info", value, error);
 }
 /** office-2003-extended. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_profile_cifs_get_office_2003_extended(bigip_wom_profile_cifs object, const char **value) {
-    return bigip_model_text(object.observation, "office-2003-extended", value);
+bigip_wom_profile_cifs_get_office_2003_extended(bigip_wom_profile_cifs object, bool *value,
+                                                bigip_error **error) {
+    return bigip_model_flag(object.object, "office-2003-extended", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_wom_profile_cifs_get_tm_partition(bigip_wom_profile_cifs object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                                bigip_auth_partition *target,
+                                                                bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_wom_profile_cifs_get_tm_partition_name(bigip_wom_profile_cifs object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** read-ahead. Default: `enabled`. */
 static inline bigip_got bigip_wom_profile_cifs_get_read_ahead(bigip_wom_profile_cifs object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "read-ahead", value);
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "read-ahead", value, error);
 }
 /** record-replay. Default: `enabled`. */
 static inline bigip_got bigip_wom_profile_cifs_get_record_replay(bigip_wom_profile_cifs object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "record-replay", value);
+                                                                 bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "record-replay", value, error);
 }
 /** write-behind. Default: `enabled`. */
 static inline bigip_got bigip_wom_profile_cifs_get_write_behind(bigip_wom_profile_cifs object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "write-behind", value);
+                                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "write-behind", value, error);
 }
 
 // wom/profile/isession
@@ -472,89 +950,134 @@ static inline bigip_got bigip_wom_profile_cifs_get_write_behind(bigip_wom_profil
 #define BIGIP_WOM_PROFILE_ISESSION_KIND "wom/profile/isession"
 /** The access to `wom/profile/isession`: `read`. */
 #define BIGIP_WOM_PROFILE_ISESSION_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/profile/isession`. */
-static inline bool bigip_wom_profile_isession_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `wom/profile/isession`. */
+static inline bool bigip_wom_profile_isession_of(bigip_object any,
                                                  bigip_wom_profile_isession *object) {
-    return bigip_model_of(observation, "wom/profile/isession", &object->observation);
+    return bigip_model_of(any, "wom/profile/isession", &object->object);
+}
+/** The `wom/profile/isession` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_profile_isession_find(const bigip_view *view, const char *name,
+                                                        bigip_wom_profile_isession *object,
+                                                        bigip_error **error) {
+    return bigip_model_find(view, "wom/profile/isession", name, &object->object, error);
+}
+/** The next `wom/profile/isession` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_profile_isession_next(const bigip_view *view, size_t *cursor,
+                                                        bigip_wom_profile_isession *object,
+                                                        bigip_error **error) {
+    return bigip_model_next(view, "wom/profile/isession", cursor, &object->object, error);
 }
 /** adaptive-compression. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_profile_isession_get_adaptive_compression(bigip_wom_profile_isession object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "adaptive-compression", value);
+bigip_wom_profile_isession_get_adaptive_compression(bigip_wom_profile_isession object, bool *value,
+                                                    bigip_error **error) {
+    return bigip_model_flag(object.object, "adaptive-compression", value, error);
 }
 /** app-service. */
+static inline bigip_got bigip_wom_profile_isession_get_app_service(
+    bigip_wom_profile_isession object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
 static inline bigip_got
-bigip_wom_profile_isession_get_app_service(bigip_wom_profile_isession object, const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+bigip_wom_profile_isession_get_app_service_name(bigip_wom_profile_isession object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** compression. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_profile_isession_get_compression(bigip_wom_profile_isession object, const char **value) {
-    return bigip_model_text(object.observation, "compression", value);
+bigip_wom_profile_isession_get_compression(bigip_wom_profile_isession object, bool *value,
+                                           bigip_error **error) {
+    return bigip_model_flag(object.object, "compression", value, error);
 }
 /** compression-codecs. */
 static inline bigip_got
 bigip_wom_profile_isession_get_compression_codecs(bigip_wom_profile_isession object,
-                                                  bigip_names *value) {
-    return bigip_model_links(object.observation, "compression-codecs", value);
+                                                  bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "compression-codecs", value, error);
 }
 /** data-encryption. Default: `disabled`. */
 static inline bigip_got
-bigip_wom_profile_isession_get_data_encryption(bigip_wom_profile_isession object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "data-encryption", value);
+bigip_wom_profile_isession_get_data_encryption(bigip_wom_profile_isession object, bool *value,
+                                               bigip_error **error) {
+    return bigip_model_flag(object.object, "data-encryption", value, error);
 }
 /** deduplication. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_profile_isession_get_deduplication(bigip_wom_profile_isession object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "deduplication", value);
+bigip_wom_profile_isession_get_deduplication(bigip_wom_profile_isession object, bool *value,
+                                             bigip_error **error) {
+    return bigip_model_flag(object.object, "deduplication", value, error);
 }
 /** defaults-from. */
+static inline bigip_got bigip_wom_profile_isession_get_defaults_from(
+    bigip_wom_profile_isession object, bigip_wom_profile_isession *target, bigip_error **error) {
+    return bigip_model_link(object.object, "defaults-from", &target->object, error);
+}
+/** The full path that `defaults-from` gives. */
 static inline bigip_got
-bigip_wom_profile_isession_get_defaults_from(bigip_wom_profile_isession object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "defaults-from", value);
+bigip_wom_profile_isession_get_defaults_from_name(bigip_wom_profile_isession object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "defaults-from", value, error);
 }
 /** deflate-compression-level. Default: `1`. */
 static inline bigip_got
 bigip_wom_profile_isession_get_deflate_compression_level(bigip_wom_profile_isession object,
-                                                         int64_t *value) {
-    return bigip_model_integer(object.observation, "deflate-compression-level", value);
+                                                         int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "deflate-compression-level", value, error);
 }
 /** description. */
 static inline bigip_got
-bigip_wom_profile_isession_get_description(bigip_wom_profile_isession object, const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+bigip_wom_profile_isession_get_description(bigip_wom_profile_isession object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** mode. Default: `enabled`. */
 static inline bigip_got bigip_wom_profile_isession_get_mode(bigip_wom_profile_isession object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "mode", value);
+                                                            bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mode", value, error);
 }
 /** tm-partition. */
 static inline bigip_got
-bigip_wom_profile_isession_get_tm_partition(bigip_wom_profile_isession object, const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+bigip_wom_profile_isession_get_tm_partition(bigip_wom_profile_isession object,
+                                            bigip_auth_partition *target, bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got
+bigip_wom_profile_isession_get_tm_partition_name(bigip_wom_profile_isession object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 /** port-transparency. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_profile_isession_get_port_transparency(bigip_wom_profile_isession object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "port-transparency", value);
+bigip_wom_profile_isession_get_port_transparency(bigip_wom_profile_isession object, bool *value,
+                                                 bigip_error **error) {
+    return bigip_model_flag(object.object, "port-transparency", value, error);
 }
 /** reuse-connection. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_profile_isession_get_reuse_connection(bigip_wom_profile_isession object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "reuse-connection", value);
+bigip_wom_profile_isession_get_reuse_connection(bigip_wom_profile_isession object, bool *value,
+                                                bigip_error **error) {
+    return bigip_model_flag(object.object, "reuse-connection", value, error);
+}
+/** The word of `target-virtual`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_profile_isession_get_target_virtual_text(bigip_wom_profile_isession object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "target-virtual", value, error);
 }
 /** target-virtual. Default: `virtual-match-all`. */
 static inline bigip_got
 bigip_wom_profile_isession_get_target_virtual(bigip_wom_profile_isession object,
-                                              const char **value) {
-    return bigip_model_text(object.observation, "target-virtual", value);
+                                              bigip_wom_profile_isession_target_virtual *value,
+                                              bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_profile_isession_get_target_virtual_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_profile_isession_target_virtual_from(text);
+    return got;
 }
 
 // wom/profile/mapi
@@ -563,41 +1086,77 @@ bigip_wom_profile_isession_get_target_virtual(bigip_wom_profile_isession object,
 #define BIGIP_WOM_PROFILE_MAPI_KIND "wom/profile/mapi"
 /** The access to `wom/profile/mapi`: `read`. */
 #define BIGIP_WOM_PROFILE_MAPI_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/profile/mapi`. */
-static inline bool bigip_wom_profile_mapi_of(const bigip_observation *observation,
-                                             bigip_wom_profile_mapi *object) {
-    return bigip_model_of(observation, "wom/profile/mapi", &object->observation);
+/** True, and the struct, if an object has the kind `wom/profile/mapi`. */
+static inline bool bigip_wom_profile_mapi_of(bigip_object any, bigip_wom_profile_mapi *object) {
+    return bigip_model_of(any, "wom/profile/mapi", &object->object);
+}
+/** The `wom/profile/mapi` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_profile_mapi_find(const bigip_view *view, const char *name,
+                                                    bigip_wom_profile_mapi *object,
+                                                    bigip_error **error) {
+    return bigip_model_find(view, "wom/profile/mapi", name, &object->object, error);
+}
+/** The next `wom/profile/mapi` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_profile_mapi_next(const bigip_view *view, size_t *cursor,
+                                                    bigip_wom_profile_mapi *object,
+                                                    bigip_error **error) {
+    return bigip_model_next(view, "wom/profile/mapi", cursor, &object->object, error);
 }
 /** app-service. */
-static inline bigip_got bigip_wom_profile_mapi_get_app_service(bigip_wom_profile_mapi object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+static inline bigip_got
+bigip_wom_profile_mapi_get_app_service(bigip_wom_profile_mapi object,
+                                       bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_wom_profile_mapi_get_app_service_name(bigip_wom_profile_mapi object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 /** defaults-from. */
 static inline bigip_got bigip_wom_profile_mapi_get_defaults_from(bigip_wom_profile_mapi object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "defaults-from", value);
+                                                                 bigip_wom_profile_mapi *target,
+                                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "defaults-from", &target->object, error);
+}
+/** The full path that `defaults-from` gives. */
+static inline bigip_got bigip_wom_profile_mapi_get_defaults_from_name(bigip_wom_profile_mapi object,
+                                                                      const char **value,
+                                                                      bigip_error **error) {
+    return bigip_model_link_name(object.object, "defaults-from", value, error);
 }
 /** description. */
 static inline bigip_got bigip_wom_profile_mapi_get_description(bigip_wom_profile_mapi object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** discover-exchange-servers. Default: `disabled`. */
 static inline bigip_got
-bigip_wom_profile_mapi_get_discover_exchange_servers(bigip_wom_profile_mapi object,
-                                                     const char **value) {
-    return bigip_model_text(object.observation, "discover-exchange-servers", value);
+bigip_wom_profile_mapi_get_discover_exchange_servers(bigip_wom_profile_mapi object, bool *value,
+                                                     bigip_error **error) {
+    return bigip_model_flag(object.object, "discover-exchange-servers", value, error);
 }
 /** native-compression. Default: `disabled`. */
 static inline bigip_got bigip_wom_profile_mapi_get_native_compression(bigip_wom_profile_mapi object,
-                                                                      const char **value) {
-    return bigip_model_text(object.observation, "native-compression", value);
+                                                                      bool *value,
+                                                                      bigip_error **error) {
+    return bigip_model_flag(object.object, "native-compression", value, error);
 }
 /** tm-partition. */
 static inline bigip_got bigip_wom_profile_mapi_get_tm_partition(bigip_wom_profile_mapi object,
-                                                                const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                                bigip_auth_partition *target,
+                                                                bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_wom_profile_mapi_get_tm_partition_name(bigip_wom_profile_mapi object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 
 // wom/profile/passthru-woc-plugin
@@ -606,17 +1165,40 @@ static inline bigip_got bigip_wom_profile_mapi_get_tm_partition(bigip_wom_profil
 #define BIGIP_WOM_PROFILE_PASSTHRU_WOC_PLUGIN_KIND "wom/profile/passthru-woc-plugin"
 /** The access to `wom/profile/passthru-woc-plugin`: `read`. */
 #define BIGIP_WOM_PROFILE_PASSTHRU_WOC_PLUGIN_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/profile/passthru-woc-plugin`. */
+/** True, and the struct, if an object has the kind `wom/profile/passthru-woc-plugin`. */
 static inline bool
-bigip_wom_profile_passthru_woc_plugin_of(const bigip_observation *observation,
+bigip_wom_profile_passthru_woc_plugin_of(bigip_object any,
                                          bigip_wom_profile_passthru_woc_plugin *object) {
-    return bigip_model_of(observation, "wom/profile/passthru-woc-plugin", &object->observation);
+    return bigip_model_of(any, "wom/profile/passthru-woc-plugin", &object->object);
+}
+/** The `wom/profile/passthru-woc-plugin` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_wom_profile_passthru_woc_plugin_find(const bigip_view *view, const char *name,
+                                           bigip_wom_profile_passthru_woc_plugin *object,
+                                           bigip_error **error) {
+    return bigip_model_find(view, "wom/profile/passthru-woc-plugin", name, &object->object, error);
+}
+/** The next `wom/profile/passthru-woc-plugin` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_wom_profile_passthru_woc_plugin_next(const bigip_view *view, size_t *cursor,
+                                           bigip_wom_profile_passthru_woc_plugin *object,
+                                           bigip_error **error) {
+    return bigip_model_next(view, "wom/profile/passthru-woc-plugin", cursor, &object->object,
+                            error);
 }
 /** tm-partition. */
 static inline bigip_got
 bigip_wom_profile_passthru_woc_plugin_get_tm_partition(bigip_wom_profile_passthru_woc_plugin object,
-                                                       const char **value) {
-    return bigip_model_text(object.observation, "tm-partition", value);
+                                                       bigip_auth_partition *target,
+                                                       bigip_error **error) {
+    return bigip_model_link(object.object, "tm-partition", &target->object, error);
+}
+/** The full path that `tm-partition` gives. */
+static inline bigip_got bigip_wom_profile_passthru_woc_plugin_get_tm_partition_name(
+    bigip_wom_profile_passthru_woc_plugin object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
 
 // wom/remote-endpoint
@@ -625,92 +1207,193 @@ bigip_wom_profile_passthru_woc_plugin_get_tm_partition(bigip_wom_profile_passthr
 #define BIGIP_WOM_REMOTE_ENDPOINT_KIND "wom/remote-endpoint"
 /** The access to `wom/remote-endpoint`: `read`. */
 #define BIGIP_WOM_REMOTE_ENDPOINT_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/remote-endpoint`. */
-static inline bool bigip_wom_remote_endpoint_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `wom/remote-endpoint`. */
+static inline bool bigip_wom_remote_endpoint_of(bigip_object any,
                                                 bigip_wom_remote_endpoint *object) {
-    return bigip_model_of(observation, "wom/remote-endpoint", &object->observation);
+    return bigip_model_of(any, "wom/remote-endpoint", &object->object);
+}
+/** The `wom/remote-endpoint` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_remote_endpoint_find(const bigip_view *view, const char *name,
+                                                       bigip_wom_remote_endpoint *object,
+                                                       bigip_error **error) {
+    return bigip_model_find(view, "wom/remote-endpoint", name, &object->object, error);
+}
+/** The next `wom/remote-endpoint` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_remote_endpoint_next(const bigip_view *view, size_t *cursor,
+                                                       bigip_wom_remote_endpoint *object,
+                                                       bigip_error **error) {
+    return bigip_model_next(view, "wom/remote-endpoint", cursor, &object->object, error);
 }
 /** address. */
 static inline bigip_got bigip_wom_remote_endpoint_get_address(bigip_wom_remote_endpoint object,
-                                                              const char **value) {
-    return bigip_model_text(object.observation, "address", value);
+                                                              const bigip_endpoint **value,
+                                                              bigip_error **error) {
+    return bigip_model_address(object.object, "address", value, error);
 }
 /** allow-routing. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_remote_endpoint_get_allow_routing(bigip_wom_remote_endpoint object, const char **value) {
-    return bigip_model_text(object.observation, "allow-routing", value);
+bigip_wom_remote_endpoint_get_allow_routing(bigip_wom_remote_endpoint object, bool *value,
+                                            bigip_error **error) {
+    return bigip_model_flag(object.object, "allow-routing", value, error);
 }
 /** app-service. */
-static inline bigip_got bigip_wom_remote_endpoint_get_app_service(bigip_wom_remote_endpoint object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+static inline bigip_got bigip_wom_remote_endpoint_get_app_service(
+    bigip_wom_remote_endpoint object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_wom_remote_endpoint_get_app_service_name(bigip_wom_remote_endpoint object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** The word of `dedup-action`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_remote_endpoint_get_dedup_action_text(bigip_wom_remote_endpoint object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "dedup-action", value, error);
 }
 /** dedup-action. */
-static inline bigip_got bigip_wom_remote_endpoint_get_dedup_action(bigip_wom_remote_endpoint object,
-                                                                   const char **value) {
-    return bigip_model_text(object.observation, "dedup-action", value);
+static inline bigip_got
+bigip_wom_remote_endpoint_get_dedup_action(bigip_wom_remote_endpoint object,
+                                           bigip_wom_remote_endpoint_dedup_action *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_remote_endpoint_get_dedup_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_remote_endpoint_dedup_action_from(text);
+    return got;
+}
+/** The word of `dedup-codec`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_remote_endpoint_get_dedup_codec_text(bigip_wom_remote_endpoint object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_text(object.object, "dedup-codec", value, error);
 }
 /** dedup-codec. Default: `sdd-v2`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_dedup_codec(bigip_wom_remote_endpoint object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "dedup-codec", value);
+static inline bigip_got
+bigip_wom_remote_endpoint_get_dedup_codec(bigip_wom_remote_endpoint object,
+                                          bigip_wom_remote_endpoint_dedup_codec *value,
+                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_remote_endpoint_get_dedup_codec_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_remote_endpoint_dedup_codec_from(text);
+    return got;
 }
 /** description. */
 static inline bigip_got bigip_wom_remote_endpoint_get_description(bigip_wom_remote_endpoint object,
-                                                                  const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+                                                                  const char **value,
+                                                                  bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 /** endpoint. Default: `enabled`. */
 static inline bigip_got bigip_wom_remote_endpoint_get_endpoint(bigip_wom_remote_endpoint object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "endpoint", value);
+                                                               bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "endpoint", value, error);
+}
+/** The word of `internal-forwarding`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_remote_endpoint_get_internal_forwarding_text(bigip_wom_remote_endpoint object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "internal-forwarding", value, error);
 }
 /** internal-forwarding. Default: `default`. */
-static inline bigip_got
-bigip_wom_remote_endpoint_get_internal_forwarding(bigip_wom_remote_endpoint object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "internal-forwarding", value);
+static inline bigip_got bigip_wom_remote_endpoint_get_internal_forwarding(
+    bigip_wom_remote_endpoint object, bigip_wom_remote_endpoint_internal_forwarding *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_wom_remote_endpoint_get_internal_forwarding_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_remote_endpoint_internal_forwarding_from(text);
+    return got;
 }
 /** ip-encap-mtu. */
 static inline bigip_got bigip_wom_remote_endpoint_get_ip_encap_mtu(bigip_wom_remote_endpoint object,
-                                                                   int64_t *value) {
-    return bigip_model_integer(object.observation, "ip-encap-mtu", value);
+                                                                   int64_t *value,
+                                                                   bigip_error **error) {
+    return bigip_model_integer(object.object, "ip-encap-mtu", value, error);
 }
 /** ip-encap-profile. */
 static inline bigip_got
-bigip_wom_remote_endpoint_get_ip_encap_profile(bigip_wom_remote_endpoint object,
-                                               const char **value) {
-    return bigip_model_text(object.observation, "ip-encap-profile", value);
+bigip_wom_remote_endpoint_get_ip_encap_profile(bigip_wom_remote_endpoint object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_text(object.object, "ip-encap-profile", value, error);
+}
+/** The word of `ip-encap-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_remote_endpoint_get_ip_encap_type_text(bigip_wom_remote_endpoint object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "ip-encap-type", value, error);
 }
 /** ip-encap-type. Default: `default`. */
 static inline bigip_got
-bigip_wom_remote_endpoint_get_ip_encap_type(bigip_wom_remote_endpoint object, const char **value) {
-    return bigip_model_text(object.observation, "ip-encap-type", value);
+bigip_wom_remote_endpoint_get_ip_encap_type(bigip_wom_remote_endpoint object,
+                                            bigip_wom_remote_endpoint_ip_encap_type *value,
+                                            bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_remote_endpoint_get_ip_encap_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_remote_endpoint_ip_encap_type_from(text);
+    return got;
+}
+/** The word of `origin`, also one that this version does not know. */
+static inline bigip_got bigip_wom_remote_endpoint_get_origin_text(bigip_wom_remote_endpoint object,
+                                                                  const char **value,
+                                                                  bigip_error **error) {
+    return bigip_model_text(object.object, "origin", value, error);
 }
 /** origin. Default: `configured`. */
-static inline bigip_got bigip_wom_remote_endpoint_get_origin(bigip_wom_remote_endpoint object,
-                                                             const char **value) {
-    return bigip_model_text(object.observation, "origin", value);
+static inline bigip_got
+bigip_wom_remote_endpoint_get_origin(bigip_wom_remote_endpoint object,
+                                     bigip_wom_remote_endpoint_origin *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_remote_endpoint_get_origin_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_remote_endpoint_origin_from(text);
+    return got;
 }
 /** server-ssl. */
-static inline bigip_got bigip_wom_remote_endpoint_get_server_ssl(bigip_wom_remote_endpoint object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "server-ssl", value);
+static inline bigip_got bigip_wom_remote_endpoint_get_server_ssl(
+    bigip_wom_remote_endpoint object, bigip_ltm_profile_server_ssl *target, bigip_error **error) {
+    return bigip_model_link(object.object, "server-ssl", &target->object, error);
+}
+/** The full path that `server-ssl` gives. */
+static inline bigip_got
+bigip_wom_remote_endpoint_get_server_ssl_name(bigip_wom_remote_endpoint object, const char **value,
+                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "server-ssl", value, error);
+}
+/** The word of `snat`, also one that this version does not know. */
+static inline bigip_got bigip_wom_remote_endpoint_get_snat_text(bigip_wom_remote_endpoint object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_text(object.object, "snat", value, error);
 }
 /** snat. Default: `default`. */
 static inline bigip_got bigip_wom_remote_endpoint_get_snat(bigip_wom_remote_endpoint object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "snat", value);
+                                                           bigip_wom_remote_endpoint_snat *value,
+                                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_remote_endpoint_get_snat_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_remote_endpoint_snat_from(text);
+    return got;
 }
 /** tunnel-encrypt. Default: `enabled`. */
 static inline bigip_got
-bigip_wom_remote_endpoint_get_tunnel_encrypt(bigip_wom_remote_endpoint object, const char **value) {
-    return bigip_model_text(object.observation, "tunnel-encrypt", value);
+bigip_wom_remote_endpoint_get_tunnel_encrypt(bigip_wom_remote_endpoint object, bool *value,
+                                             bigip_error **error) {
+    return bigip_model_flag(object.object, "tunnel-encrypt", value, error);
 }
 /** tunnel-port. Default: `443`. */
 static inline bigip_got bigip_wom_remote_endpoint_get_tunnel_port(bigip_wom_remote_endpoint object,
-                                                                  int64_t *value) {
-    return bigip_model_integer(object.observation, "tunnel-port", value);
+                                                                  int64_t *value,
+                                                                  bigip_error **error) {
+    return bigip_model_integer(object.object, "tunnel-port", value, error);
 }
 
 // wom/remote-route
@@ -719,10 +1402,23 @@ static inline bigip_got bigip_wom_remote_endpoint_get_tunnel_port(bigip_wom_remo
 #define BIGIP_WOM_REMOTE_ROUTE_KIND "wom/remote-route"
 /** The access to `wom/remote-route`: `refer`. */
 #define BIGIP_WOM_REMOTE_ROUTE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `wom/remote-route`. */
-static inline bool bigip_wom_remote_route_of(const bigip_observation *observation,
-                                             bigip_wom_remote_route *object) {
-    return bigip_model_of(observation, "wom/remote-route", &object->observation);
+/** True, and the struct, if an object has the kind `wom/remote-route`. */
+static inline bool bigip_wom_remote_route_of(bigip_object any, bigip_wom_remote_route *object) {
+    return bigip_model_of(any, "wom/remote-route", &object->object);
+}
+/** The `wom/remote-route` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_remote_route_find(const bigip_view *view, const char *name,
+                                                    bigip_wom_remote_route *object,
+                                                    bigip_error **error) {
+    return bigip_model_find(view, "wom/remote-route", name, &object->object, error);
+}
+/** The next `wom/remote-route` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_remote_route_next(const bigip_view *view, size_t *cursor,
+                                                    bigip_wom_remote_route *object,
+                                                    bigip_error **error) {
+    return bigip_model_next(view, "wom/remote-route", cursor, &object->object, error);
 }
 
 // wom/server-discovery
@@ -731,78 +1427,122 @@ static inline bool bigip_wom_remote_route_of(const bigip_observation *observatio
 #define BIGIP_WOM_SERVER_DISCOVERY_KIND "wom/server-discovery"
 /** The access to `wom/server-discovery`: `read`. */
 #define BIGIP_WOM_SERVER_DISCOVERY_ACCESS "read"
-/** True, and the object, if the observation has the kind `wom/server-discovery`. */
-static inline bool bigip_wom_server_discovery_of(const bigip_observation *observation,
+/** True, and the struct, if an object has the kind `wom/server-discovery`. */
+static inline bool bigip_wom_server_discovery_of(bigip_object any,
                                                  bigip_wom_server_discovery *object) {
-    return bigip_model_of(observation, "wom/server-discovery", &object->observation);
+    return bigip_model_of(any, "wom/server-discovery", &object->object);
+}
+/** The `wom/server-discovery` of a full name, or BIGIP_GOT_EMPTY if the device does not have it.
+ * The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_server_discovery_find(const bigip_view *view, const char *name,
+                                                        bigip_wom_server_discovery *object,
+                                                        bigip_error **error) {
+    return bigip_model_find(view, "wom/server-discovery", name, &object->object, error);
+}
+/** The next `wom/server-discovery` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_server_discovery_next(const bigip_view *view, size_t *cursor,
+                                                        bigip_wom_server_discovery *object,
+                                                        bigip_error **error) {
+    return bigip_model_next(view, "wom/server-discovery", cursor, &object->object, error);
 }
 /** auto-save. Default: `enabled`. */
 static inline bigip_got bigip_wom_server_discovery_get_auto_save(bigip_wom_server_discovery object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "auto-save", value);
+                                                                 bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "auto-save", value, error);
 }
 /** description. */
 static inline bigip_got
-bigip_wom_server_discovery_get_description(bigip_wom_server_discovery object, const char **value) {
-    return bigip_model_text(object.observation, "description", value);
+bigip_wom_server_discovery_get_description(bigip_wom_server_discovery object, const char **value,
+                                           bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** The word of `filter-mode`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_server_discovery_get_filter_mode_text(bigip_wom_server_discovery object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "filter-mode", value, error);
 }
 /** filter-mode. Default: `exclude`. */
 static inline bigip_got
-bigip_wom_server_discovery_get_filter_mode(bigip_wom_server_discovery object, const char **value) {
-    return bigip_model_text(object.observation, "filter-mode", value);
+bigip_wom_server_discovery_get_filter_mode(bigip_wom_server_discovery object,
+                                           bigip_wom_server_discovery_filter_mode *value,
+                                           bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_server_discovery_get_filter_mode_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_server_discovery_filter_mode_from(text);
+    return got;
 }
 /** idle-time-limit. Default: `0`. */
 static inline bigip_got
-bigip_wom_server_discovery_get_idle_time_limit(bigip_wom_server_discovery object, int64_t *value) {
-    return bigip_model_integer(object.observation, "idle-time-limit", value);
+bigip_wom_server_discovery_get_idle_time_limit(bigip_wom_server_discovery object, int64_t *value,
+                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "idle-time-limit", value, error);
 }
 /** ip-ttl-limit. Default: `5`. */
 static inline bigip_got
-bigip_wom_server_discovery_get_ip_ttl_limit(bigip_wom_server_discovery object, int64_t *value) {
-    return bigip_model_integer(object.observation, "ip-ttl-limit", value);
+bigip_wom_server_discovery_get_ip_ttl_limit(bigip_wom_server_discovery object, int64_t *value,
+                                            bigip_error **error) {
+    return bigip_model_integer(object.object, "ip-ttl-limit", value, error);
 }
 /** max-server-count. Default: `50`. */
 static inline bigip_got
-bigip_wom_server_discovery_get_max_server_count(bigip_wom_server_discovery object, int64_t *value) {
-    return bigip_model_integer(object.observation, "max-server-count", value);
+bigip_wom_server_discovery_get_max_server_count(bigip_wom_server_discovery object, int64_t *value,
+                                                bigip_error **error) {
+    return bigip_model_integer(object.object, "max-server-count", value, error);
 }
 /** min-idle-time. Default: `0`. */
 static inline bigip_got
-bigip_wom_server_discovery_get_min_idle_time(bigip_wom_server_discovery object, int64_t *value) {
-    return bigip_model_integer(object.observation, "min-idle-time", value);
+bigip_wom_server_discovery_get_min_idle_time(bigip_wom_server_discovery object, int64_t *value,
+                                             bigip_error **error) {
+    return bigip_model_integer(object.object, "min-idle-time", value, error);
 }
 /** min-prefix-length-ipv4. Default: `32`. */
 static inline bigip_got
 bigip_wom_server_discovery_get_min_prefix_length_ipv4(bigip_wom_server_discovery object,
-                                                      int64_t *value) {
-    return bigip_model_integer(object.observation, "min-prefix-length-ipv4", value);
+                                                      int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "min-prefix-length-ipv4", value, error);
 }
 /** min-prefix-length-ipv6. Default: `128`. */
 static inline bigip_got
 bigip_wom_server_discovery_get_min_prefix_length_ipv6(bigip_wom_server_discovery object,
-                                                      int64_t *value) {
-    return bigip_model_integer(object.observation, "min-prefix-length-ipv6", value);
+                                                      int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "min-prefix-length-ipv6", value, error);
 }
 /** mode. Default: `enabled`. */
 static inline bigip_got bigip_wom_server_discovery_get_mode(bigip_wom_server_discovery object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "mode", value);
+                                                            bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mode", value, error);
 }
 /** rtt-threshold. Default: `10`. */
 static inline bigip_got
-bigip_wom_server_discovery_get_rtt_threshold(bigip_wom_server_discovery object, int64_t *value) {
-    return bigip_model_integer(object.observation, "rtt-threshold", value);
+bigip_wom_server_discovery_get_rtt_threshold(bigip_wom_server_discovery object, int64_t *value,
+                                             bigip_error **error) {
+    return bigip_model_integer(object.object, "rtt-threshold", value, error);
 }
 /** subnet-filter. */
 static inline bigip_got
 bigip_wom_server_discovery_get_subnet_filter(bigip_wom_server_discovery object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "subnet-filter", value);
+                                             bigip_networks *value, bigip_error **error) {
+    return bigip_model_networks(object.object, "subnet-filter", value, error);
+}
+/** The word of `time-unit`, also one that this version does not know. */
+static inline bigip_got
+bigip_wom_server_discovery_get_time_unit_text(bigip_wom_server_discovery object, const char **value,
+                                              bigip_error **error) {
+    return bigip_model_text(object.object, "time-unit", value, error);
 }
 /** time-unit. Default: `days`. */
-static inline bigip_got bigip_wom_server_discovery_get_time_unit(bigip_wom_server_discovery object,
-                                                                 const char **value) {
-    return bigip_model_text(object.observation, "time-unit", value);
+static inline bigip_got
+bigip_wom_server_discovery_get_time_unit(bigip_wom_server_discovery object,
+                                         bigip_wom_server_discovery_time_unit *value,
+                                         bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_wom_server_discovery_get_time_unit_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_wom_server_discovery_time_unit_from(text);
+    return got;
 }
 
 // wom/verify-config
@@ -811,10 +1551,23 @@ static inline bigip_got bigip_wom_server_discovery_get_time_unit(bigip_wom_serve
 #define BIGIP_WOM_VERIFY_CONFIG_KIND "wom/verify-config"
 /** The access to `wom/verify-config`: `refer`. */
 #define BIGIP_WOM_VERIFY_CONFIG_ACCESS "refer"
-/** True, and the object, if the observation has the kind `wom/verify-config`. */
-static inline bool bigip_wom_verify_config_of(const bigip_observation *observation,
-                                              bigip_wom_verify_config *object) {
-    return bigip_model_of(observation, "wom/verify-config", &object->observation);
+/** True, and the struct, if an object has the kind `wom/verify-config`. */
+static inline bool bigip_wom_verify_config_of(bigip_object any, bigip_wom_verify_config *object) {
+    return bigip_model_of(any, "wom/verify-config", &object->object);
+}
+/** The `wom/verify-config` of a full name, or BIGIP_GOT_EMPTY if the device does not have it. The
+ * name of the only object of its kind is NULL. */
+static inline bigip_got bigip_wom_verify_config_find(const bigip_view *view, const char *name,
+                                                     bigip_wom_verify_config *object,
+                                                     bigip_error **error) {
+    return bigip_model_find(view, "wom/verify-config", name, &object->object, error);
+}
+/** The next `wom/verify-config` of the view, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_wom_verify_config_next(const bigip_view *view, size_t *cursor,
+                                                     bigip_wom_verify_config *object,
+                                                     bigip_error **error) {
+    return bigip_model_next(view, "wom/verify-config", cursor, &object->object, error);
 }
 
 #ifdef __cplusplus

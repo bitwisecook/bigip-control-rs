@@ -356,6 +356,7 @@ type retainedView interface {
 	partsError(object unsafe.Pointer, field, kind string) error
 	objectError(key Key) error
 	pair(certificate unsafe.Pointer, other retainedView, key unsafe.Pointer) (bool, error)
+	variable(key unsafe.Pointer, part variablePart) (VariableValue, VariableRange, error)
 }
 
 // lentLinks are links with the key of each target in place of the object.

@@ -65,8 +65,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> CertLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cache-path.
         def cache_path: () -> String?
@@ -117,7 +120,7 @@ module BigIP
         def mode: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # revision. Default: <tt>0</tt>.
         def revision: () -> Integer?
@@ -147,6 +150,12 @@ module BigIP
         def version: () -> Integer?
       end
 
+      # The state of each link of a <tt>cm/cert</tt>.
+      class CertLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # cm/config-sync.
       #
       # Kind <tt>cm/config-sync</tt>. Access: refer.
@@ -169,7 +178,7 @@ module BigIP
         def active_modules: () -> Array[String]?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # base-mac.
         def base_mac: () -> String?
@@ -184,13 +193,13 @@ module BigIP
         def chassis_id: () -> String?
 
         # chassis-type. Default: <tt>individual</tt>.
-        def chassis_type: () -> String?
+        def chassis_type: () -> (:individual | :viprion | String)?
 
         # comment.
         def comment: () -> String?
 
         # configsync-ip.
-        def configsync_ip: () -> String?
+        def configsync_ip: () -> ::BigIP::Address?
 
         # contact.
         def contact: () -> String?
@@ -202,7 +211,7 @@ module BigIP
         def edition: () -> String?
 
         # failover-state. Default: <tt>unknown</tt>.
-        def failover_state: () -> String?
+        def failover_state: () -> (:active | :standby | :unknown | String)?
 
         # ha-capacity. Default: <tt>0</tt>.
         def ha_capacity: () -> Integer?
@@ -220,22 +229,22 @@ module BigIP
         def location: () -> String?
 
         # management-ip.
-        def management_ip: () -> String?
+        def management_ip: () -> ::BigIP::Address?
 
         # marketing-name.
         def marketing_name: () -> String?
 
         # mirror-ip.
-        def mirror_ip: () -> String?
+        def mirror_ip: () -> ::BigIP::Address?
 
         # mirror-secondary-ip.
-        def mirror_secondary_ip: () -> String?
+        def mirror_secondary_ip: () -> ::BigIP::Address?
 
         # multicast-interface.
         def multicast_interface: () -> String?
 
         # multicast-ip.
-        def multicast_ip: () -> String?
+        def multicast_ip: () -> ::BigIP::Address?
 
         # multicast-port.
         def multicast_port: () -> Integer?
@@ -244,7 +253,7 @@ module BigIP
         def optional_modules: () -> Array[String]?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # platform-id.
         def platform_id: () -> String?
@@ -253,7 +262,7 @@ module BigIP
         def product: () -> String?
 
         # self-device. Default: <tt>false</tt>.
-        def self_device: () -> String?
+        def self_device: () -> (:true | :false | String)?
 
         # time-limited-modules.
         def time_limited_modules: () -> Array[String]?
@@ -270,14 +279,16 @@ module BigIP
         # alternate-ip.
         def alternate_ip: () -> String?
 
-        # mgmt-unicast-mode.
-        def mgmt_unicast_mode: () -> String?
+        # mgmt-unicast-mode. Default: <tt>both</tt>.
+        def mgmt_unicast_mode: () -> (:both | :ipv4 | :ipv6 | String)?
       end
 
       # The state of each link of a <tt>cm/device</tt>.
       class DeviceObjectLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def cert: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::Cert]
         def key: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::KeyObject]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # cm/device-group.
@@ -287,20 +298,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> DeviceGroupLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # asm-sync. Default: <tt>disabled</tt>.
-        def asm_sync: () -> String?
+        def asm_sync: () -> bool?
+        def asm_sync?: () -> bool
 
         # auto-sync. Default: <tt>disabled</tt>.
-        def auto_sync: () -> String?
+        def auto_sync: () -> bool?
+        def auto_sync?: () -> bool
 
         # description.
         def description: () -> String?
 
         # full-load-on-sync. Default: <tt>false</tt>.
-        def full_load_on_sync: () -> String?
+        def full_load_on_sync: () -> bool?
+        def full_load_on_sync?: () -> bool
 
         # hidden. Default: <tt>false</tt>.
         def hidden: () -> String?
@@ -309,19 +326,27 @@ module BigIP
         def incremental_config_sync_size_max: () -> Integer?
 
         # network-failover. Default: <tt>enabled</tt>.
-        def network_failover: () -> String?
+        def network_failover: () -> bool?
+        def network_failover?: () -> bool
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # save-on-auto-sync. Default: <tt>false</tt>.
-        def save_on_auto_sync: () -> String?
+        def save_on_auto_sync: () -> bool?
+        def save_on_auto_sync?: () -> bool
 
         # type. Default: <tt>sync-only</tt>.
-        def `type`: () -> String?
+        def `type`: () -> (:sync_only | :sync_failover | String)?
 
         # devices.
         def devices: () -> String?
+      end
+
+      # The state of each link of a <tt>cm/device-group</tt>.
+      class DeviceGroupLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # cm/device-group/devices.
@@ -351,8 +376,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> KeyObjectLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # cache-path.
         def cache_path: () -> String?
@@ -376,7 +404,7 @@ module BigIP
         def key_size: () -> Integer?
 
         # key-type. Default: <tt>rsa-private</tt>.
-        def key_type: () -> String?
+        def key_type: () -> (:rsa_private | :dsa_private | String)?
 
         # last-update-time.
         def last_update_time: () -> String?
@@ -385,13 +413,13 @@ module BigIP
         def mode: () -> Integer?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # revision. Default: <tt>0</tt>.
         def revision: () -> Integer?
 
         # security-type. Default: <tt>normal</tt>.
-        def security_type: () -> String?
+        def security_type: () -> (:normal | :fips | :password | :nethsm | String)?
 
         # size.
         def size: () -> Integer?
@@ -404,6 +432,12 @@ module BigIP
 
         # updated-by.
         def updated_by: () -> String?
+      end
+
+      # The state of each link of a <tt>cm/key</tt>.
+      class KeyObjectLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # cm/remove-from-trust.
@@ -460,10 +494,10 @@ module BigIP
         def links: () -> TrafficGroupLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # auto-failback-enabled.
-        def auto_failback_enabled: () -> String?
+        def auto_failback_enabled: () -> (:enabled | :disabled | :false | String)?
 
         # auto-failback-time. Default: <tt>60</tt>.
         def auto_failback_time: () -> Integer?
@@ -475,22 +509,22 @@ module BigIP
         def description: () -> String?
 
         # failover-method. Default: <tt>ha-order</tt>.
-        def failover_method: () -> String?
+        def failover_method: () -> (:ha_score | :ha_order | String)?
 
         # ha-group.
-        def ha_group: () -> String?
+        def ha_group: () -> (::BigIP::Model::Sys::HaGroup)?
 
         # ha-load-factor. Default: <tt>1</tt>.
         def ha_load_factor: () -> Integer?
 
         # is-floating. Default: <tt>true</tt>.
-        def is_floating: () -> String?
+        def is_floating: () -> (:false | :true | String)?
 
         # mac.
         def mac: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # unit-id.
         def unit_id: () -> Integer?
@@ -501,6 +535,9 @@ module BigIP
 
       # The state of each link of a <tt>cm/traffic-group</tt>.
       class TrafficGroupLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def ha_group: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::HaGroup]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def ha_order: () -> Array[::BigIP::Model::Link[::BigIP::Model::Cm::DeviceObject]]
       end
 
@@ -515,7 +552,7 @@ module BigIP
         def links: () -> TrustDomainLinks
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # ca-cert.
         def ca_cert: () -> (::BigIP::Model::Cm::Cert)?
@@ -524,7 +561,7 @@ module BigIP
         def ca_cert_bundle: () -> (::BigIP::Model::Cm::Cert)?
 
         # ca-devices.
-        def ca_devices: () -> String?
+        def ca_devices: () -> ::BigIP::Model::Links[::BigIP::Model::Cm::DeviceObject]
 
         # ca-key.
         def ca_key: () -> (::BigIP::Model::Cm::KeyObject)?
@@ -542,10 +579,10 @@ module BigIP
         def tm_name: () -> String?
 
         # non-ca-devices.
-        def non_ca_devices: () -> String?
+        def non_ca_devices: () -> ::BigIP::Model::Links[::BigIP::Model::Cm::DeviceObject]
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # password.
         def password: () -> String?
@@ -563,20 +600,27 @@ module BigIP
         def signature: () -> String?
 
         # status. Default: <tt>not-set</tt>.
-        def status: () -> String?
+        def status: () -> (:initialized | :not_set | String)?
 
         # trust-group.
         def trust_group: () -> (::BigIP::Model::Cm::DeviceGroup)?
 
         # username.
         def username: () -> String?
+
+        # delete.
+        def delete: () -> Array[String]?
       end
 
       # The state of each link of a <tt>cm/trust-domain</tt>.
       class TrustDomainLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def ca_cert: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::Cert]
         def ca_cert_bundle: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::Cert]
+        def ca_devices: () -> Array[::BigIP::Model::Link[::BigIP::Model::Cm::DeviceObject]]
         def ca_key: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::KeyObject]
+        def non_ca_devices: () -> Array[::BigIP::Model::Link[::BigIP::Model::Cm::DeviceObject]]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def trust_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::DeviceGroup]
       end
 

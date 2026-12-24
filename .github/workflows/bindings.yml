@@ -268,9 +268,9 @@ jobs:
       - name: Check JavaScript and TypeScript management
         run: |
           python tools/node_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
-          node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret}/*.test.mjs
-          npm exec --yes --package=node@22.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret}/*.test.mjs
-          npm exec --yes --package=node@24.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret}/*.test.mjs
+          node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret,workload}/*.test.mjs
+          npm exec --yes --package=node@22.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret,workload}/*.test.mjs
+          npm exec --yes --package=node@24.24.0 -- node --test bindings/js/test/browser.test.mjs bindings/js/test/{adaptor,document,driver,estate,model,profile,secret,workload}/*.test.mjs
           npm run --prefix bindings/js check
           npm exec --yes --package=typescript@5.9.3 -- tsc --project bindings/js/tsconfig.check.json
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
@@ -674,7 +674,7 @@ jobs:
           python bindings/tests/test_private_ca.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '21'
       - name: Check the Java binding on the supported minimum
         env:
@@ -682,7 +682,7 @@ jobs:
         run: bash bindings/tests/test-bindings.sh java
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
-          distribution: temurin
+          distribution: zulu
           java-version: '27'
       - name: Check binding protocol parity
         env:

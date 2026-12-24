@@ -36,7 +36,6 @@ pub extern "C" fn bigip_device_authority(device: Option<&DeviceHandle>) -> *cons
 /// What a load reads, and the limit of its wait.
 #[repr(C)]
 pub struct LoadOptions {
-    kind: *const c_char,
     keys: *const Option<&'static KeyHandle>,
     key_count: usize,
     follow: *const *const c_char,
@@ -63,7 +62,7 @@ impl LoadOptions {
                 texts_in(self.kinds, self.kind_count)?,
             )
         };
-        let mut read = Read {
+        let read = Read {
             names: keys
                 .iter()
                 .map(|k| {
@@ -76,11 +75,6 @@ impl LoadOptions {
             whole: self.whole,
             partial: self.partial,
         };
-        if !self.kind.is_null() {
-            // SAFETY: a non-null kind is readable.
-            let kind = unsafe { text_in(self.kind, "kind") }?;
-            read.kinds.insert(Kind::new(kind));
-        }
         if read.kinds.is_empty() && read.names.is_empty() {
             return Err(invalid("give a kind or keys"));
         }
@@ -303,6 +297,38 @@ pub unsafe extern "C" fn bigip_device_onboarding_preview(
             move |call| device.onboarding_preview(call, &document),
         )?;
         Ok(onboarding::preview(&preview))
+    })
+}
+
+/// Shows the values of now and after for each native field that the document
+/// sets, as JSON. Free the text with `bigip_text_free`.
+///
+/// # Safety
+/// The document is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_onboarding_changes(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    // SAFETY: the caller promises a readable document.
+    let document = unsafe { text_in(document, "DO declaration") };
+    json_out(out, error, || {
+        // The error of the parser can show a part of a secret.
+        let document: serde_json::Value = serde_json::from_str(document?)
+            .map_err(|_| invalid("expected a JSON Declarative Onboarding declaration"))?;
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let changes = wait(
+            call,
+            || None,
+            move |call| device.onboarding_changes(call, &document),
+        )?;
+        Ok(onboarding::changes(&changes))
     })
 }
 

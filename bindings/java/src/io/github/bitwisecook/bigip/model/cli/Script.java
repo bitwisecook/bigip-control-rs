@@ -11,6 +11,8 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -77,8 +79,8 @@ public final class Script extends TypedObject implements Named<Script> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> totalSigningStatus() {
-        return readText("total-signing-status");
+    public Optional<ValueOrText<TotalSigningStatus>> totalSigningStatus() {
+        return readOpenWord("total-signing-status", TotalSigningStatus.values());
     }
 
     /**
@@ -88,30 +90,98 @@ public final class Script extends TypedObject implements Named<Script> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> verificationStatus() {
-        return readText("verification-status");
+    public Optional<ValueOrText<VerificationStatus>> verificationStatus() {
+        return readOpenWord("verification-status", VerificationStatus.values());
     }
 
     /**
-     * app-service.
+     * Application service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * Checksum of the script.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<String> scriptChecksum() {
+        return readText("script-checksum");
+    }
+
+    /**
+     * Signature of the script.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> scriptSignature() {
+        return readText("script-signature");
+    }
+
+    /**
+     * Key that signed the script. The device sets it.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> signingKey() {
+        return signingKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #signingKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> signingKeyLink() {
+        return readLink("signing-key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -137,28 +207,6 @@ public final class Script extends TypedObject implements Named<Script> {
     }
 
     /**
-     * script-checksum.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> scriptChecksum() {
-        return readText("script-checksum");
-    }
-
-    /**
-     * script-signature.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> scriptSignature() {
-        return readText("script-signature");
-    }
-
-    /**
      * signing-action. Default: <code>none</code>.
      *
      * @return the value, or empty when it is not set
@@ -169,25 +217,49 @@ public final class Script extends TypedObject implements Named<Script> {
         return readText("signing-action");
     }
 
-    /**
-     * signing-key.
-     *
-     * @return the object at the end of the link, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> signingKey() {
-        return signingKeyLink().map(Link::get);
+    /** The words of <code>total-signing-status</code>. */
+    public enum TotalSigningStatus implements Word {
+        /** <code>checksum</code>. */
+        CHECKSUM("checksum"),
+        /** <code>init</code>. */
+        INIT("init"),
+        /** <code>not-all-signed</code>. */
+        NOT_ALL_SIGNED("not-all-signed"),
+        /** <code>one-cert-signed</code>. */
+        ONE_CERT_SIGNED("one-cert-signed"),
+        ;
+
+        private final String text;
+
+        TotalSigningStatus(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 
-    /**
-     * The link of {@link #signingKey}, with the name of its target. It does not follow the link.
-     *
-     * @return the link, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> signingKeyLink() {
-        return readLink("signing-key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
+    /** The words of <code>verification-status</code>. */
+    public enum VerificationStatus implements Word {
+        /** <code>checksum-verified</code>. */
+        CHECKSUM_VERIFIED("checksum-verified"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>signature-verified</code>. */
+        SIGNATURE_VERIFIED("signature-verified"),
+        ;
+
+        private final String text;
+
+        VerificationStatus(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

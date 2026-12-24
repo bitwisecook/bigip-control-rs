@@ -147,7 +147,7 @@ order = 112
 
 [[kind.field]]
 name = "create-time"
-form = "text"
+form = "time"
 device = true
 rest = "createTime"
 display = "Created"
@@ -155,7 +155,9 @@ order = 113
 
 [[kind.field]]
 name = "created-by"
-form = "text"
+form = "link"
+to = ["auth/user"]
+mention = true
 device = true
 rest = "createdBy"
 display = "Created by"
@@ -163,7 +165,7 @@ order = 114
 
 [[kind.field]]
 name = "last-update-time"
-form = "text"
+form = "time"
 device = true
 rest = "lastUpdateTime"
 display = "Last change"
@@ -171,7 +173,9 @@ order = 115
 
 [[kind.field]]
 name = "updated-by"
-form = "text"
+form = "link"
+to = ["auth/user"]
+mention = true
 device = true
 rest = "updatedBy"
 display = "Changed by"

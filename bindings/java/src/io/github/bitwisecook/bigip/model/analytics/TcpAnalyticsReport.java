@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -99,8 +103,8 @@ public final class TcpAnalyticsReport extends TypedObject implements Named<TcpAn
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**
@@ -121,8 +125,8 @@ public final class TcpAnalyticsReport extends TypedObject implements Named<TcpAn
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -143,8 +147,8 @@ public final class TcpAnalyticsReport extends TypedObject implements Named<TcpAn
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -172,12 +176,26 @@ public final class TcpAnalyticsReport extends TypedObject implements Named<TcpAn
     /**
      * smtp-config-override.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpConfigOverride() {
-        return readText("smtp-config-override");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfigOverride() {
+        return smtpConfigOverrideLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfigOverride}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            smtpConfigOverrideLink() {
+        return readLink(
+                "smtp-config-override", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**
@@ -187,7 +205,141 @@ public final class TcpAnalyticsReport extends TypedObject implements Named<TcpAn
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>avg-connection-goodput-received</code>. */
+        AVG_CONNECTION_GOODPUT_RECEIVED("avg-connection-goodput-received"),
+        /** <code>avg-connection-goodput-sent</code>. */
+        AVG_CONNECTION_GOODPUT_SENT("avg-connection-goodput-sent"),
+        /** <code>connections-closed</code>. */
+        CONNECTIONS_CLOSED("connections-closed"),
+        /** <code>connections-length-mean</code>. */
+        CONNECTIONS_LENGTH_MEAN("connections-length-mean"),
+        /** <code>connections-opened</code>. */
+        CONNECTIONS_OPENED("connections-opened"),
+        /** <code>delaystate-3whs</code>. */
+        DELAYSTATE_3WHS("delaystate-3whs"),
+        /** <code>delaystate-app</code>. */
+        DELAYSTATE_APP("delaystate-app"),
+        /** <code>delaystate-closing</code>. */
+        DELAYSTATE_CLOSING("delaystate-closing"),
+        /** <code>delaystate-cwnd</code>. */
+        DELAYSTATE_CWND("delaystate-cwnd"),
+        /** <code>delaystate-nagle</code>. */
+        DELAYSTATE_NAGLE("delaystate-nagle"),
+        /** <code>delaystate-ratepace</code>. */
+        DELAYSTATE_RATEPACE("delaystate-ratepace"),
+        /** <code>delaystate-retx</code>. */
+        DELAYSTATE_RETX("delaystate-retx"),
+        /** <code>delaystate-rwnd</code>. */
+        DELAYSTATE_RWND("delaystate-rwnd"),
+        /** <code>delaystate-sndbuf</code>. */
+        DELAYSTATE_SNDBUF("delaystate-sndbuf"),
+        /** <code>delaystate-waitforack</code>. */
+        DELAYSTATE_WAITFORACK("delaystate-waitforack"),
+        /** <code>goodput-received</code>. */
+        GOODPUT_RECEIVED("goodput-received"),
+        /** <code>goodput-sent</code>. */
+        GOODPUT_SENT("goodput-sent"),
+        /** <code>max-connection-goodput-received</code>. */
+        MAX_CONNECTION_GOODPUT_RECEIVED("max-connection-goodput-received"),
+        /** <code>max-connection-goodput-sent</code>. */
+        MAX_CONNECTION_GOODPUT_SENT("max-connection-goodput-sent"),
+        /** <code>min-connection-goodput-received</code>. */
+        MIN_CONNECTION_GOODPUT_RECEIVED("min-connection-goodput-received"),
+        /** <code>min-connection-goodput-sent</code>. */
+        MIN_CONNECTION_GOODPUT_SENT("min-connection-goodput-sent"),
+        /** <code>packet-loss-rate</code>. */
+        PACKET_LOSS_RATE("packet-loss-rate"),
+        /** <code>packets-lost</code>. */
+        PACKETS_LOST("packets-lost"),
+        /** <code>packets-received</code>. */
+        PACKETS_RECEIVED("packets-received"),
+        /** <code>packets-sent</code>. */
+        PACKETS_SENT("packets-sent"),
+        /** <code>rtt-avg</code>. */
+        RTT_AVG("rtt-avg"),
+        /** <code>rtt-max</code>. */
+        RTT_MAX("rtt-max"),
+        /** <code>rtt-min</code>. */
+        RTT_MIN("rtt-min"),
+        /** <code>rttvar-mean</code>. */
+        RTTVAR_MEAN("rttvar-mean"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>application</code>. */
+        APPLICATION("application"),
+        /** <code>city-postcode</code>. */
+        CITY_POSTCODE("city-postcode"),
+        /** <code>continent-code</code>. */
+        CONTINENT_CODE("continent-code"),
+        /** <code>country-region</code>. */
+        COUNTRY_REGION("country-region"),
+        /** <code>nexthop</code>. */
+        NEXTHOP("nexthop"),
+        /** <code>remote-address</code>. */
+        REMOTE_ADDRESS("remote-address"),
+        /** <code>request-side</code>. */
+        REQUEST_SIDE("request-side"),
+        /** <code>subnet</code>. */
+        SUBNET("subnet"),
+        /** <code>user-key</code>. */
+        USER_KEY("user-key"),
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

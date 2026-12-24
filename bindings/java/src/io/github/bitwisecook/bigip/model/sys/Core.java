@@ -10,18 +10,21 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * sys/core.
  *
- * <p>Kind <code>sys/core</code>. Access: refer.
+ * <p>Kind <code>sys/core</code>. Access: read.
  */
 public final class Core extends TypedObject implements Named<Core> {
     /** The kind. */
     public static final String KIND = "sys/core";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +35,178 @@ public final class Core extends TypedObject implements Named<Core> {
      */
     public Core(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * bigd-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigdAction> bigdAction() {
+        return readWord("bigd-action", BigdAction.values());
+    }
+
+    /**
+     * bigd-manage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> bigdManage() {
+        return readFlag("bigd-manage");
+    }
+
+    /**
+     * bigd-max.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> bigdMax() {
+        return readText("bigd-max");
+    }
+
+    /**
+     * mcpd-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<McpdAction> mcpdAction() {
+        return readWord("mcpd-action", McpdAction.values());
+    }
+
+    /**
+     * mcpd-manage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mcpdManage() {
+        return readFlag("mcpd-manage");
+    }
+
+    /**
+     * mcpd-max.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> mcpdMax() {
+        return readText("mcpd-max");
+    }
+
+    /**
+     * retention.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> retention() {
+        return readText("retention");
+    }
+
+    /**
+     * tmm-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<TmmAction> tmmAction() {
+        return readWord("tmm-action", TmmAction.values());
+    }
+
+    /**
+     * tmm-manage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> tmmManage() {
+        return readFlag("tmm-manage");
+    }
+
+    /**
+     * tmm-max.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tmmMax() {
+        return readText("tmm-max");
+    }
+
+    /** The words of <code>bigd-action</code>. */
+    public enum BigdAction implements Word {
+        /** <code>skip</code>. */
+        SKIP("skip"),
+        /** <code>rotate</code>. */
+        ROTATE("rotate"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        BigdAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mcpd-action</code>. */
+    public enum McpdAction implements Word {
+        /** <code>skip</code>. */
+        SKIP("skip"),
+        /** <code>rotate</code>. */
+        ROTATE("rotate"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        McpdAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>tmm-action</code>. */
+    public enum TmmAction implements Word {
+        /** <code>skip</code>. */
+        SKIP("skip"),
+        /** <code>rotate</code>. */
+        ROTATE("rotate"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TmmAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

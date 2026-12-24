@@ -42,20 +42,167 @@ read_kind! {
 read_kind! {
     /// cloud/ltm/pools.
     ///
-    /// Kind `cloud/ltm/pools`. Access: refer.
-    LtmPools, "cloud/ltm/pools", Refer
+    /// Kind `cloud/ltm/pools`. Access: read.
+    LtmPools, "cloud/ltm/pools", Read
+}
+
+impl<'v> LtmPools<'v> {
+    /// auth-partition.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn auth_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("auth-partition")
+    }
+
+    /// The full path of the target of [`auth_partition`](Self::auth_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn auth_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("auth-partition")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// object-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn object_id(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("object-id")
+    }
+
+    /// pool-member-references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pool_member_references(&self) -> Result<Links<'v, LtmPoolMembers<'v>>, Error> {
+        self.0.links("pool-member-references")
+    }
 }
 
 read_kind! {
     /// cloud/ltm/virtual-servers.
     ///
-    /// Kind `cloud/ltm/virtual-servers`. Access: refer.
-    LtmVirtualServers, "cloud/ltm/virtual-servers", Refer
+    /// Kind `cloud/ltm/virtual-servers`. Access: read.
+    LtmVirtualServers, "cloud/ltm/virtual-servers", Read
+}
+
+impl<'v> LtmVirtualServers<'v> {
+    /// address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address(&self) -> Result<Option<Address>, Error> {
+        self.0.address("address")
+    }
+
+    /// auth-partition.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn auth_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("auth-partition")
+    }
+
+    /// The full path of the target of [`auth_partition`](Self::auth_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn auth_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("auth-partition")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
+
+    /// object-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn object_id(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("object-id")
+    }
+
+    /// pool-reference.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pool_reference(&self) -> Result<Option<LtmPools<'v>>, Error> {
+        self.0.link("pool-reference")
+    }
+
+    /// The full path of the target of [`pool_reference`](Self::pool_reference), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_reference_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool-reference")
+    }
+
+    /// port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("port")
+    }
 }
 
 read_kind! {
     /// cloud/services/iapp.
     ///
-    /// Kind `cloud/services/iapp`. Access: refer.
-    ServicesIapp, "cloud/services/iapp", Refer
+    /// Kind `cloud/services/iapp`. Access: read.
+    ServicesIapp, "cloud/services/iapp", Read
+}
+
+impl<'v> ServicesIapp<'v> {
+    /// items.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn items(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("items")
+    }
+
+    /// last-update-micros.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn last_update_micros(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("last-update-micros")
+    }
 }

@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,12 +43,25 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,19 +71,30 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> debug() {
-        return readText("debug");
+    public Optional<Boolean> debug() {
+        return readFlag("debug");
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<MonitorSoap> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MonitorSoap>> defaultsFromLink() {
+        return readLink("defaults-from", MonitorSoap.class);
     }
 
     /**
@@ -99,8 +126,8 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> expectFault() {
-        return readText("expect-fault");
+    public Optional<Boolean> expectFault() {
+        return readFlag("expect-fault");
     }
 
     /**
@@ -121,8 +148,8 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> manualResume() {
-        return readText("manual-resume");
+    public Optional<Boolean> manualResume() {
+        return readFlag("manual-resume");
     }
 
     /**
@@ -165,8 +192,8 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> parameterType() {
-        return readText("parameter-type");
+    public Optional<ValueOrText<ParameterType>> parameterType() {
+        return readOpenWord("parameter-type", ParameterType.values());
     }
 
     /**
@@ -183,12 +210,23 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -209,8 +247,8 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocol() {
-        return readText("protocol");
+    public Optional<Protocol> protocol() {
+        return readWord("protocol", Protocol.values());
     }
 
     /**
@@ -220,8 +258,8 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> returnType() {
-        return readText("return-type");
+    public Optional<ValueOrText<ReturnType>> returnType() {
+        return readOpenWord("return-type", ReturnType.values());
     }
 
     /**
@@ -299,5 +337,82 @@ public final class MonitorSoap extends TypedObject implements Named<MonitorSoap>
      */
     public Optional<String> username() {
         return readText("username");
+    }
+
+    /** The words of <code>parameter-type</code>. */
+    public enum ParameterType implements Word {
+        /** <code>bool</code>. */
+        BOOL("bool"),
+        /** <code>long</code>. */
+        LONG("long"),
+        /** <code>int</code>. */
+        INT("int"),
+        /** <code>string</code>. */
+        STRING("string"),
+        ;
+
+        private final String text;
+
+        ParameterType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>protocol</code>. */
+    public enum Protocol implements Word {
+        /** <code>http</code>. */
+        HTTP("http"),
+        /** <code>https</code>. */
+        HTTPS("https"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Protocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>return-type</code>. */
+    public enum ReturnType implements Word {
+        /** <code>bool</code>. */
+        BOOL("bool"),
+        /** <code>char</code>. */
+        CHAR("char"),
+        /** <code>double</code>. */
+        DOUBLE("double"),
+        /** <code>long</code>. */
+        LONG("long"),
+        /** <code>short</code>. */
+        SHORT("short"),
+        /** <code>float</code>. */
+        FLOAT("float"),
+        /** <code>int</code>. */
+        INT("int"),
+        /** <code>string</code>. */
+        STRING("string"),
+        ;
+
+        private final String text;
+
+        ReturnType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

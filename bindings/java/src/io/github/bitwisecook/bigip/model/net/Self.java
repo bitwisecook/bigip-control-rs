@@ -11,8 +11,11 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.BigipObject;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -46,8 +49,8 @@ public final class Self extends TypedObject implements Named<Self> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> address() {
-        return readText("address");
+    public Optional<Network> address() {
+        return readNetwork("address");
     }
 
     /**
@@ -57,19 +60,32 @@ public final class Self extends TypedObject implements Named<Self> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> addressSource() {
-        return readText("address-source");
+    public Optional<AddressSource> addressSource() {
+        return readWord("address-source", AddressSource.values());
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -97,23 +113,53 @@ public final class Self extends TypedObject implements Named<Self> {
     /**
      * fw-enforced-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwEnforcedPolicy() {
-        return readText("fw-enforced-policy");
+    public Optional<io.github.bitwisecook.bigip.model.security.FirewallPolicy> fwEnforcedPolicy() {
+        return fwEnforcedPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fwEnforcedPolicy}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.FirewallPolicy>>
+            fwEnforcedPolicyLink() {
+        return readLink(
+                "fw-enforced-policy",
+                io.github.bitwisecook.bigip.model.security.FirewallPolicy.class);
     }
 
     /**
      * fw-staged-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwStagedPolicy() {
-        return readText("fw-staged-policy");
+    public Optional<io.github.bitwisecook.bigip.model.security.FirewallPolicy> fwStagedPolicy() {
+        return fwStagedPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fwStagedPolicy}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.FirewallPolicy>>
+            fwStagedPolicyLink() {
+        return readLink(
+                "fw-staged-policy",
+                io.github.bitwisecook.bigip.model.security.FirewallPolicy.class);
     }
 
     /**
@@ -130,23 +176,45 @@ public final class Self extends TypedObject implements Named<Self> {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * service-policy.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> servicePolicy() {
-        return readText("service-policy");
+    public Optional<ServicePolicy> servicePolicy() {
+        return servicePolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #servicePolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ServicePolicy>> servicePolicyLink() {
+        return readLink("service-policy", ServicePolicy.class);
     }
 
     /**
@@ -246,5 +314,37 @@ public final class Self extends TypedObject implements Named<Self> {
      */
     public Optional<String> undefined() {
         return readText("undefined");
+    }
+
+    /**
+     * allow-service.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> allowService() {
+        return readList("allow-service", text -> text);
+    }
+
+    /** The words of <code>address-source</code>. */
+    public enum AddressSource implements Word {
+        /** <code>from-management</code>. */
+        FROM_MANAGEMENT("from-management"),
+        /** <code>from-user</code>. */
+        FROM_USER("from-user"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AddressSource(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

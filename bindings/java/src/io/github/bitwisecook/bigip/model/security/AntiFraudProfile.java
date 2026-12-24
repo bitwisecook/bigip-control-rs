@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -44,8 +48,8 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> alertClientSideCaching() {
-        return readText("alert-client-side-caching");
+    public Optional<Boolean> alertClientSideCaching() {
+        return readFlag("alert-client-side-caching");
     }
 
     /**
@@ -73,23 +77,48 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
     /**
      * alert-pool.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> alertPool() {
-        return readText("alert-pool");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> alertPool() {
+        return alertPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #alertPool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> alertPoolLink() {
+        return readLink("alert-pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
     }
 
     /**
      * alert-publisher.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> alertPublisher() {
-        return readText("alert-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> alertPublisher() {
+        return alertPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #alertPublisher}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            alertPublisherLink() {
+        return readLink(
+                "alert-publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
@@ -106,12 +135,25 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -161,12 +203,24 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
     /**
      * cloud-service-pool.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cloudServicePool() {
-        return readText("cloud-service-pool");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> cloudServicePool() {
+        return cloudServicePoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #cloudServicePool}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> cloudServicePoolLink() {
+        return readLink("cloud-service-pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
     }
 
     /**
@@ -183,12 +237,23 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<AntiFraudProfile> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AntiFraudProfile>> defaultsFromLink() {
+        return readLink("defaults-from", AntiFraudProfile.class);
     }
 
     /**
@@ -209,8 +274,8 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> encryptionStagingMode() {
-        return readText("encryption-staging-mode");
+    public Optional<Boolean> encryptionStagingMode() {
+        return readFlag("encryption-staging-mode");
     }
 
     /**
@@ -249,23 +314,50 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * risk-engine-publisher.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> riskEnginePublisher() {
-        return readText("risk-engine-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>
+            riskEnginePublisher() {
+        return riskEnginePublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #riskEnginePublisher}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            riskEnginePublisherLink() {
+        return readLink(
+                "risk-engine-publisher",
+                io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
@@ -286,8 +378,8 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> triggerIrule() {
-        return readText("trigger-irule");
+    public Optional<ValueOrText<TriggerIrule>> triggerIrule() {
+        return readOpenWord("trigger-irule", TriggerIrule.values());
     }
 
     /**
@@ -297,8 +389,8 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> whitelistCustomAlerts() {
-        return readText("whitelist-custom-alerts");
+    public Optional<List<String>> whitelistCustomAlerts() {
+        return readList("whitelist-custom-alerts", text -> text);
     }
 
     /**
@@ -310,5 +402,118 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
      */
     public Optional<String> users() {
         return readText("users");
+    }
+
+    /**
+     * dummy-alert-html-maximum-length.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong dummyAlertHtmlMaximumLength() {
+        return readInteger("dummy-alert-html-maximum-length");
+    }
+
+    /**
+     * geolocation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> geolocation() {
+        return readFlag("geolocation");
+    }
+
+    /**
+     * javascript-grace-threshold.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong javascriptGraceThreshold() {
+        return readInteger("javascript-grace-threshold");
+    }
+
+    /**
+     * javascript-removal-location.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> javascriptRemovalLocation() {
+        return readText("javascript-removal-location");
+    }
+
+    /**
+     * local-syslog-publisher.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>
+            localSyslogPublisher() {
+        return localSyslogPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #localSyslogPublisher}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            localSyslogPublisherLink() {
+        return readLink(
+                "local-syslog-publisher",
+                io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
+    }
+
+    /**
+     * referrer-info-header.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> referrerInfoHeader() {
+        return readText("referrer-info-header");
+    }
+
+    /**
+     * risk-engine-path.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> riskEnginePath() {
+        return readText("risk-engine-path");
+    }
+
+    /** The words of <code>trigger-irule</code>. */
+    public enum TriggerIrule implements Word {
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        ;
+
+        private final String text;
+
+        TriggerIrule(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

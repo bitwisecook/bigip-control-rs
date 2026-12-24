@@ -535,3 +535,46 @@ fn an_outline_gives_the_class_and_the_variant_of_each_block() {
         ]
     );
 }
+
+/// Each text of the document with a secret in its place, but not the class.
+fn with_secrets(value: &mut Value) {
+    match value {
+        Value::Object(map) => {
+            let fields = map.iter_mut().filter(|(name, _)| *name != "class");
+            fields.for_each(|(_, value)| with_secrets(value));
+        }
+        Value::Array(all) => all.iter_mut().for_each(with_secrets),
+        Value::String(text) => *text = "hunter2".into(),
+        _ => {}
+    }
+}
+
+#[test]
+fn an_outline_and_a_finding_never_have_a_value_of_the_document() {
+    let onboarding = json!({
+        "schemaVersion": "1.47.0",
+        "class": "Device",
+        "Common": {
+            "class": "Tenant",
+            "license": {"class": "License", "licenseType": "regKey", "regKey": "A"},
+            "admin": {"class": "User", "userType": "regular", "password": "A"},
+            "new": {"class": "NewClass", "password": "A", "block": {"secret": "A"}},
+        },
+    });
+    let own = read(include_str!("../../../catalogue/documents/do.json"));
+    for (schema, mut document) in [(as3(), shop()), (own, onboarding)] {
+        let before = schema.outline(&document).len();
+        with_secrets(&mut document);
+        assert!(document.to_string().contains("hunter2"));
+        let outline = schema.outline(&document);
+        let found = schema.check(&document);
+        assert!(before > 0 && !outline.is_empty() && !found.is_empty());
+        let shown = format!(
+            "{outline:?} {} {found:?} {} {:?}",
+            json!(outline),
+            json!(found),
+            shown(&found)
+        );
+        assert!(!shown.contains("hunter2"), "{shown}");
+    }
+}

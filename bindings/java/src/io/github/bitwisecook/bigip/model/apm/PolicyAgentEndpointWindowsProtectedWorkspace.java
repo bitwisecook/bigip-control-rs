@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -44,8 +47,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowBurnCid() {
-        return readText("allow-burn-cid");
+    public Optional<Boolean> allowBurnCid() {
+        return readFlag("allow-burn-cid");
     }
 
     /**
@@ -55,8 +58,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowPrinterUse() {
-        return readText("allow-printer-use");
+    public Optional<Boolean> allowPrinterUse() {
+        return readFlag("allow-printer-use");
     }
 
     /**
@@ -66,8 +69,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowUserSwitch() {
-        return readText("allow-user-switch");
+    public Optional<Boolean> allowUserSwitch() {
+        return readFlag("allow-user-switch");
     }
 
     /**
@@ -77,19 +80,32 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> allowedNetworkShares() {
-        return readText("allowed-network-shares");
+    public Optional<List<String>> allowedNetworkShares() {
+        return readList("allowed-network-shares", text -> text);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -99,8 +115,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> cleanMemoryOnExit() {
-        return readText("clean-memory-on-exit");
+    public Optional<Boolean> cleanMemoryOnExit() {
+        return readFlag("clean-memory-on-exit");
     }
 
     /**
@@ -110,19 +126,30 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> closeGoogleDesktopSearch() {
-        return readText("close-google-desktop-search");
+    public Optional<Boolean> closeGoogleDesktopSearch() {
+        return readFlag("close-google-desktop-search");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -143,8 +170,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> storageLocationSelection() {
-        return readText("storage-location-selection");
+    public Optional<Boolean> storageLocationSelection() {
+        return readFlag("storage-location-selection");
     }
 
     /**
@@ -154,8 +181,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> storagePasswordProtection() {
-        return readText("storage-password-protection");
+    public Optional<Boolean> storagePasswordProtection() {
+        return readFlag("storage-password-protection");
     }
 
     /**
@@ -165,8 +192,8 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> storagePersistence() {
-        return readText("storage-persistence");
+    public Optional<Boolean> storagePersistence() {
+        return readFlag("storage-persistence");
     }
 
     /**
@@ -176,7 +203,30 @@ public final class PolicyAgentEndpointWindowsProtectedWorkspace extends TypedObj
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> usbFlashAccess() {
-        return readText("usb-flash-access");
+    public Optional<UsbFlashAccess> usbFlashAccess() {
+        return readWord("usb-flash-access", UsbFlashAccess.values());
+    }
+
+    /** The words of <code>usb-flash-access</code>. */
+    public enum UsbFlashAccess implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>ironkey</code>. */
+        IRONKEY("ironkey"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        UsbFlashAccess(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 
@@ -501,7 +502,7 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setAlertTimeout(String value) {
+    public ProfileServerSslEdit setAlertTimeout(NumberOrWord value) {
         change("alert-timeout", value);
         return this;
     }
@@ -517,13 +518,24 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: alert-timeout.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setAlertTimeout(long value) {
+        change("alert-timeout", value);
+        return this;
+    }
+
+    /**
      * Sets: allow-expired-crl.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setAllowExpiredCrl(String value) {
-        change("allow-expired-crl", value);
+    public ProfileServerSslEdit setAllowExpiredCrl(boolean value) {
+        change("allow-expired-crl", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -543,7 +555,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setAppService(String value) {
+    public ProfileServerSslEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -564,8 +577,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setBypassOnClientCertFail(String value) {
-        change("bypass-on-client-cert-fail", value);
+    public ProfileServerSslEdit setBypassOnClientCertFail(boolean value) {
+        change("bypass-on-client-cert-fail", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -585,8 +598,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setBypassOnHandshakeAlert(String value) {
-        change("bypass-on-handshake-alert", value);
+    public ProfileServerSslEdit setBypassOnHandshakeAlert(boolean value) {
+        change("bypass-on-handshake-alert", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -648,7 +661,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setCrlFile(String value) {
+    public ProfileServerSslEdit setCrlFile(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslCrl> value) {
         change("crl-file", value);
         return this;
     }
@@ -690,8 +704,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setGenericAlert(String value) {
-        change("generic-alert", value);
+    public ProfileServerSslEdit setGenericAlert(boolean value) {
+        change("generic-alert", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -711,7 +725,7 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setHandshakeTimeout(String value) {
+    public ProfileServerSslEdit setHandshakeTimeout(NumberOrWord value) {
         change("handshake-timeout", value);
         return this;
     }
@@ -727,12 +741,23 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: handshake-timeout.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setHandshakeTimeout(long value) {
+        change("handshake-timeout", value);
+        return this;
+    }
+
+    /**
      * Sets: max-active-handshakes. Default: <code>0</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setMaxActiveHandshakes(String value) {
+    public ProfileServerSslEdit setMaxActiveHandshakes(NumberOrWord value) {
         change("max-active-handshakes", value);
         return this;
     }
@@ -748,13 +773,24 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: max-active-handshakes. Default: <code>0</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setMaxActiveHandshakes(long value) {
+        change("max-active-handshakes", value);
+        return this;
+    }
+
+    /**
      * Sets: mod-ssl-methods.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setModSslMethods(String value) {
-        change("mod-ssl-methods", value);
+    public ProfileServerSslEdit setModSslMethods(boolean value) {
+        change("mod-ssl-methods", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -774,8 +810,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setMode(String value) {
-        change("mode", value);
+    public ProfileServerSslEdit setMode(boolean value) {
+        change("mode", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -795,7 +831,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setOcsp(String value) {
+    public ProfileServerSslEdit setOcsp(
+            Named<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorOcsp> value) {
         change("ocsp", value);
         return this;
     }
@@ -816,7 +853,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setTmPartition(String value) {
+    public ProfileServerSslEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -858,8 +896,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setProxySsl(String value) {
-        change("proxy-ssl", value);
+    public ProfileServerSslEdit setProxySsl(boolean value) {
+        change("proxy-ssl", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -879,8 +917,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setProxySslPassthrough(String value) {
-        change("proxy-ssl-passthrough", value);
+    public ProfileServerSslEdit setProxySslPassthrough(boolean value) {
+        change("proxy-ssl-passthrough", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -900,7 +938,7 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setRenegotiatePeriod(String value) {
+    public ProfileServerSslEdit setRenegotiatePeriod(NumberOrWord value) {
         change("renegotiate-period", value);
         return this;
     }
@@ -916,12 +954,23 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: renegotiate-period.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setRenegotiatePeriod(long value) {
+        change("renegotiate-period", value);
+        return this;
+    }
+
+    /**
      * Sets: renegotiate-size.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setRenegotiateSize(String value) {
+    public ProfileServerSslEdit setRenegotiateSize(NumberOrWord value) {
         change("renegotiate-size", value);
         return this;
     }
@@ -937,13 +986,24 @@ public final class ProfileServerSslEdit extends Edit {
     }
 
     /**
+     * Sets: renegotiate-size.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setRenegotiateSize(long value) {
+        change("renegotiate-size", value);
+        return this;
+    }
+
+    /**
      * Sets: renegotiation.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setRenegotiation(String value) {
-        change("renegotiation", value);
+    public ProfileServerSslEdit setRenegotiation(boolean value) {
+        change("renegotiation", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -963,8 +1023,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setRetainCertificate(String value) {
-        change("retain-certificate", value);
+    public ProfileServerSslEdit setRetainCertificate(boolean value) {
+        change("retain-certificate", value ? "true" : "false");
         return this;
     }
 
@@ -984,7 +1044,7 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setSecureRenegotiation(String value) {
+    public ProfileServerSslEdit setSecureRenegotiation(ProfileServerSsl.SecureRenegotiation value) {
         change("secure-renegotiation", value);
         return this;
     }
@@ -1005,8 +1065,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setSessionMirroring(String value) {
-        change("session-mirroring", value);
+    public ProfileServerSslEdit setSessionMirroring(boolean value) {
+        change("session-mirroring", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1026,8 +1086,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setSessionTicket(String value) {
-        change("session-ticket", value);
+    public ProfileServerSslEdit setSessionTicket(boolean value) {
+        change("session-ticket", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1047,8 +1107,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setSniDefault(String value) {
-        change("sni-default", value);
+    public ProfileServerSslEdit setSniDefault(boolean value) {
+        change("sni-default", value ? "true" : "false");
         return this;
     }
 
@@ -1068,8 +1128,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setSniRequire(String value) {
-        change("sni-require", value);
+    public ProfileServerSslEdit setSniRequire(boolean value) {
+        change("sni-require", value ? "true" : "false");
         return this;
     }
 
@@ -1089,8 +1149,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setSslForwardProxy(String value) {
-        change("ssl-forward-proxy", value);
+    public ProfileServerSslEdit setSslForwardProxy(boolean value) {
+        change("ssl-forward-proxy", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1110,8 +1170,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setSslForwardProxyBypass(String value) {
-        change("ssl-forward-proxy-bypass", value);
+    public ProfileServerSslEdit setSslForwardProxyBypass(boolean value) {
+        change("ssl-forward-proxy-bypass", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1131,7 +1191,7 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setSslSignHash(String value) {
+    public ProfileServerSslEdit setSslSignHash(ProfileServerSsl.SslSignHash value) {
         change("ssl-sign-hash", value);
         return this;
     }
@@ -1152,8 +1212,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setStrictResume(String value) {
-        change("strict-resume", value);
+    public ProfileServerSslEdit setStrictResume(boolean value) {
+        change("strict-resume", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1173,8 +1233,8 @@ public final class ProfileServerSslEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileServerSslEdit setUncleanShutdown(String value) {
-        change("unclean-shutdown", value);
+    public ProfileServerSslEdit setUncleanShutdown(boolean value) {
+        change("unclean-shutdown", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1185,6 +1245,425 @@ public final class ProfileServerSslEdit extends Edit {
      */
     public ProfileServerSslEdit clearUncleanShutdown() {
         clearField("unclean-shutdown");
+        return this;
+    }
+
+    /**
+     * Sets: c3d-ca-cert.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dCaCert(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslCert> value) {
+        change("c3d-ca-cert", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-ca-cert</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dCaCert() {
+        clearField("c3d-ca-cert");
+        return this;
+    }
+
+    /**
+     * Sets: c3d-ca-key.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dCaKey(
+            Named<io.github.bitwisecook.bigip.model.sys.FileSslKey> value) {
+        change("c3d-ca-key", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-ca-key</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dCaKey() {
+        clearField("c3d-ca-key");
+        return this;
+    }
+
+    /**
+     * Sets: c3d-cache-forged-cert.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dCacheForgedCert(boolean value) {
+        change("c3d-cache-forged-cert", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-cache-forged-cert</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dCacheForgedCert() {
+        clearField("c3d-cache-forged-cert");
+        return this;
+    }
+
+    /**
+     * Sets: c3d-override-cert-start-date.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setC3dOverrideCertStartDate(boolean value) {
+        change("c3d-override-cert-start-date", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>c3d-override-cert-start-date</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearC3dOverrideCertStartDate() {
+        clearField("c3d-override-cert-start-date");
+        return this;
+    }
+
+    /**
+     * Sets: log-publisher.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogPublisher(
+            Named<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> value) {
+        change("log-publisher", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-publisher</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogPublisher() {
+        clearField("log-publisher");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-c3d-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslC3dEvents(ProfileServerSsl.LogSslC3dEvents value) {
+        change("log-ssl-c3d-events", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-ssl-c3d-events</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogSslC3dEvents() {
+        clearField("log-ssl-c3d-events");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-c3d-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslC3dEvents(
+            ValueOrText<ProfileServerSsl.LogSslC3dEvents> value) {
+        change("log-ssl-c3d-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-c3d-events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslC3dEvents(String value) {
+        change("log-ssl-c3d-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-client-authentication-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslClientAuthenticationEvents(
+            ProfileServerSsl.LogSslClientAuthenticationEvents value) {
+        change("log-ssl-client-authentication-events", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-ssl-client-authentication-events</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogSslClientAuthenticationEvents() {
+        clearField("log-ssl-client-authentication-events");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-client-authentication-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslClientAuthenticationEvents(
+            ValueOrText<ProfileServerSsl.LogSslClientAuthenticationEvents> value) {
+        change("log-ssl-client-authentication-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-client-authentication-events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslClientAuthenticationEvents(String value) {
+        change("log-ssl-client-authentication-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-forward-proxy-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslForwardProxyEvents(
+            ProfileServerSsl.LogSslForwardProxyEvents value) {
+        change("log-ssl-forward-proxy-events", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-ssl-forward-proxy-events</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogSslForwardProxyEvents() {
+        clearField("log-ssl-forward-proxy-events");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-forward-proxy-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslForwardProxyEvents(
+            ValueOrText<ProfileServerSsl.LogSslForwardProxyEvents> value) {
+        change("log-ssl-forward-proxy-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-forward-proxy-events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslForwardProxyEvents(String value) {
+        change("log-ssl-forward-proxy-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-handshake-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslHandshakeEvents(
+            ProfileServerSsl.LogSslHandshakeEvents value) {
+        change("log-ssl-handshake-events", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>log-ssl-handshake-events</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearLogSslHandshakeEvents() {
+        clearField("log-ssl-handshake-events");
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-handshake-events.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslHandshakeEvents(
+            ValueOrText<ProfileServerSsl.LogSslHandshakeEvents> value) {
+        change("log-ssl-handshake-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: log-ssl-handshake-events.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setLogSslHandshakeEvents(String value) {
+        change("log-ssl-handshake-events", value);
+        return this;
+    }
+
+    /**
+     * Sets: revoked-cert-status-response-control.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setRevokedCertStatusResponseControl(
+            ProfileServerSsl.RevokedCertStatusResponseControl value) {
+        change("revoked-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>revoked-cert-status-response-control</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearRevokedCertStatusResponseControl() {
+        clearField("revoked-cert-status-response-control");
+        return this;
+    }
+
+    /**
+     * Sets: revoked-cert-status-response-control.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setRevokedCertStatusResponseControl(
+            ValueOrText<ProfileServerSsl.RevokedCertStatusResponseControl> value) {
+        change("revoked-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Sets: revoked-cert-status-response-control.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setRevokedCertStatusResponseControl(String value) {
+        change("revoked-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Sets: ssl-c3d.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setSslC3d(boolean value) {
+        change("ssl-c3d", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>ssl-c3d</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearSslC3d() {
+        clearField("ssl-c3d");
+        return this;
+    }
+
+    /**
+     * Sets: ssl-forward-proxy-verified-handshake.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setSslForwardProxyVerifiedHandshake(boolean value) {
+        change("ssl-forward-proxy-verified-handshake", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>ssl-forward-proxy-verified-handshake</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearSslForwardProxyVerifiedHandshake() {
+        clearField("ssl-forward-proxy-verified-handshake");
+        return this;
+    }
+
+    /**
+     * Sets: unknown-cert-status-response-control.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setUnknownCertStatusResponseControl(
+            ProfileServerSsl.UnknownCertStatusResponseControl value) {
+        change("unknown-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>unknown-cert-status-response-control</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileServerSslEdit clearUnknownCertStatusResponseControl() {
+        clearField("unknown-cert-status-response-control");
+        return this;
+    }
+
+    /**
+     * Sets: unknown-cert-status-response-control.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileServerSslEdit setUnknownCertStatusResponseControl(
+            ValueOrText<ProfileServerSsl.UnknownCertStatusResponseControl> value) {
+        change("unknown-cert-status-response-control", value);
+        return this;
+    }
+
+    /**
+     * Sets: unknown-cert-status-response-control.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileServerSslEdit setUnknownCertStatusResponseControl(String value) {
+        change("unknown-cert-status-response-control", value);
         return this;
     }
 }

@@ -9,6 +9,7 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -18,6 +19,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -39,29 +41,102 @@ class LtmPoolMembers(Object):
     Kind ``cloud/ltm/pool-members``. Access: refer.
     """
 
+class LtmPoolsLinks(ObjectLinks):
+    """The state of each link of a ``cloud/ltm/pools``."""
+
+    @property
+    def auth_partition(self) -> Link[_auth.Partition]:
+        """auth-partition."""
+    @property
+    def pool_member_references(self) -> tuple[Link[LtmPoolMembers], ...]:
+        """pool-member-references."""
+
 class LtmPools(Object):
     """cloud/ltm/pools.
 
-    Kind ``cloud/ltm/pools``. Access: refer.
+    Kind ``cloud/ltm/pools``. Access: read.
     """
+
+    @property
+    def links(self) -> LtmPoolsLinks:
+        """Each link of the object with its state."""
+    @property
+    def auth_partition(self) -> _auth.Partition | None:
+        """auth-partition."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def object_id(self) -> int | None:
+        """object-id."""
+    @property
+    def pool_member_references(self) -> Links[LtmPoolMembers]:
+        """pool-member-references."""
+
+class LtmVirtualServersLinks(ObjectLinks):
+    """The state of each link of a ``cloud/ltm/virtual-servers``."""
+
+    @property
+    def auth_partition(self) -> Link[_auth.Partition]:
+        """auth-partition."""
+    @property
+    def pool_reference(self) -> Link[LtmPools]:
+        """pool-reference."""
 
 class LtmVirtualServers(Object):
     """cloud/ltm/virtual-servers.
 
-    Kind ``cloud/ltm/virtual-servers``. Access: refer.
+    Kind ``cloud/ltm/virtual-servers``. Access: read.
     """
+
+    @property
+    def links(self) -> LtmVirtualServersLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Address | None:
+        """address."""
+    @property
+    def auth_partition(self) -> _auth.Partition | None:
+        """auth-partition."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
+    @property
+    def object_id(self) -> int | None:
+        """object-id."""
+    @property
+    def pool_reference(self) -> LtmPools | None:
+        """pool-reference."""
+    @property
+    def port(self) -> int | None:
+        """port."""
 
 class ServicesIapp(Object):
     """cloud/services/iapp.
 
-    Kind ``cloud/services/iapp``. Access: refer.
+    Kind ``cloud/services/iapp``. Access: read.
     """
+
+    @property
+    def items(self) -> tuple[str, ...] | None:
+        """items."""
+    @property
+    def last_update_micros(self) -> int | None:
+        """last-update-micros."""
 
 __all__ = [
     "CmDeviceGroup",
     "LtmNodeAddresses",
     "LtmPoolMembers",
     "LtmPools",
+    "LtmPoolsLinks",
     "LtmVirtualServers",
+    "LtmVirtualServersLinks",
     "ServicesIapp",
 ]

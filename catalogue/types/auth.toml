@@ -13,7 +13,7 @@ layer = "reviewed"
 part = "model"
 record = "field"
 id = "auth/apm-auth#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -25,7 +25,7 @@ facts = { to = ["apm/profile/access"], form = "link" }
 part = "model"
 record = "field"
 id = "auth/cert-ldap#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -133,7 +133,7 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 part = "model"
 record = "field"
 id = "auth/ldap#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -277,7 +277,7 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 part = "model"
 record = "field"
 id = "auth/radius#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"
@@ -295,7 +295,13 @@ facts = { keywords = ["default", "login", "framed", "callback-login", "callback-
 part = "model"
 record = "field"
 id = "auth/radius-server#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/remote-role#role-info"
+facts = { to = ["auth/remote-role/role-info"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -320,6 +326,12 @@ part = "model"
 record = "field"
 id = "auth/remote-role/role-info#user-partition"
 facts = { to = ["auth/partition"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "auth/remote-user#default-partition"
+facts = { to = ["auth/partition"], keywords = ["all"], form = "link" }
 
 [[record]]
 part = "model"
@@ -355,7 +367,7 @@ facts = { keywords = ["send-to-first-server", "send-to-all-servers"], closed = t
 part = "model"
 record = "field"
 id = "auth/tacacs#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+facts = { to = ["sys/application/service"] }
 
 [[record]]
 part = "model"

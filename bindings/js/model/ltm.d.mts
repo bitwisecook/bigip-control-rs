@@ -12,7 +12,9 @@ import * as $kinds from "./_kinds.mjs";
 import type * as $apm from "./apm.mjs";
 import type * as $auth from "./auth.mjs";
 import type * as $cm from "./cm.mjs";
+import type * as $ilx from "./ilx.mjs";
 import type * as $net from "./net.mjs";
+import type * as $pem from "./pem.mjs";
 import type * as $security from "./security.mjs";
 import type * as $sys from "./sys.mjs";
 
@@ -39,15 +41,21 @@ export class AlgLogProfile extends $kinds.KindObject<
   static readonly KIND: "ltm/alg-log-profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** csv-format. Default: `disabled`. */
-  get csvFormat(): string | null;
+  get csvFormat(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): AlgLogProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -61,7 +69,9 @@ export class AuthCrldpServer extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/crldp-server";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** base-dn. */
   get baseDn(): string | null;
   /** description. */
@@ -69,11 +79,13 @@ export class AuthCrldpServer extends $kinds.KindObject<
   /** host. */
   get host(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `389`. */
   get port(): number | null;
   /** reverse-dn. Default: `disabled`. */
-  get reverseDn(): string | null;
+  get reverseDn(): boolean | null;
 }
 
 /**
@@ -87,17 +99,21 @@ export class AuthKerberosDelegation extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/kerberos-delegation";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-principal. */
   get clientPrincipal(): string | null;
   /** debug-logging. Default: `disabled`. */
-  get debugLogging(): string | null;
+  get debugLogging(): boolean | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** protocol-transition. Default: `disabled`. */
-  get protocolTransition(): string | null;
+  get protocolTransition(): boolean | null;
   /** server-principal. */
   get serverPrincipal(): string | null;
 }
@@ -113,19 +129,25 @@ export class AuthLdap extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/ldap";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** bind-dn. */
   get bindDn(): string | null;
-  /** bind-pw. */
-  get bindPw(): string | null;
+  /**
+   * bind-pw.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get bindPw(): never;
   /** bind-timeout. Default: `30`. */
   get bindTimeout(): number | null;
   /** check-host-attr. Default: `disabled`. */
-  get checkHostAttr(): string | null;
+  get checkHostAttr(): boolean | null;
   /** check-roles-group. Default: `disabled`. */
-  get checkRolesGroup(): string | null;
+  get checkRolesGroup(): boolean | null;
   /** debug. Default: `disabled`. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** description. */
   get description(): string | null;
   /** filter. */
@@ -137,41 +159,55 @@ export class AuthLdap extends $kinds.KindObject<
   /** idle-timeout. Default: `3600`. */
   get idleTimeout(): number | null;
   /** ignore-auth-info-unavail. Default: `no`. */
-  get ignoreAuthInfoUnavail(): string | null;
+  get ignoreAuthInfoUnavail(): boolean | null;
   /** ignore-unknown-user. Default: `disabled`. */
-  get ignoreUnknownUser(): string | null;
+  get ignoreUnknownUser(): boolean | null;
   /** login-attribute. */
   get loginAttribute(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `389`. */
   get port(): number | null;
   /** scope. Default: `sub`. */
-  get scope(): string | null;
+  get scope(): $kinds.Word<"base" | "one" | "sub"> | null;
   /** search-base-dn. */
   get searchBaseDn(): string | null;
   /** search-timeout. Default: `30`. */
   get searchTimeout(): number | null;
   /** servers. */
-  get servers(): string | null;
+  get servers(): readonly string[] | null;
   /** ssl. Default: `disabled`. */
-  get ssl(): string | null;
+  get ssl(): $kinds.Word<"disabled" | "enabled" | "start-tls"> | null;
   /** ssl-ca-cert-file. */
-  get sslCaCertFile(): string | null;
+  get sslCaCertFile(): $sys.FileSslCert | null;
+  /** The full path that `sslCaCertFile` gives, also if the load did not read the object. */
+  get sslCaCertFileName(): string | null;
   /** ssl-check-peer. Default: `disabled`. */
-  get sslCheckPeer(): string | null;
+  get sslCheckPeer(): boolean | null;
   /** ssl-ciphers. */
   get sslCiphers(): string | null;
   /** ssl-client-cert. */
-  get sslClientCert(): string | null;
+  get sslClientCert(): $sys.FileSslCert | null;
+  /** The full path that `sslClientCert` gives, also if the load did not read the object. */
+  get sslClientCertName(): string | null;
   /** ssl-client-key. */
-  get sslClientKey(): string | null;
+  get sslClientKey(): $sys.FileSslKey | null;
+  /** The full path that `sslClientKey` gives, also if the load did not read the object. */
+  get sslClientKeyName(): string | null;
   /** user-template. */
   get userTemplate(): string | null;
   /** version. Default: `3`. */
   get version(): number | null;
   /** warnings. Default: `enabled`. */
-  get warnings(): string | null;
+  get warnings(): boolean | null;
+  /** group-member-attr. */
+  get groupMemberAttr(): string | null;
+  /** include. */
+  get include(): string | null;
+  /** referrals. Default: `yes`. */
+  get referrals(): $kinds.Word<"yes" | "no"> | null;
 }
 
 /**
@@ -185,35 +221,43 @@ export class AuthOcspResponder extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/ocsp-responder";
   static readonly ACCESS: "read";
   /** allow-certs. Default: `enabled`. */
-  get allowCerts(): string | null;
+  get allowCerts(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** ca-file. */
-  get caFile(): string | null;
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
   /** ca-path. */
   get caPath(): string | null;
   /** cert-id-digest. Default: `sha1`. */
-  get certIdDigest(): string | null;
+  get certIdDigest(): $kinds.Word<"md5" | "sha1"> | null;
   /** chain. Default: `enabled`. */
-  get chain(): string | null;
+  get chain(): boolean | null;
   /** check-certs. Default: `enabled`. */
-  get checkCerts(): string | null;
+  get checkCerts(): boolean | null;
   /** description. */
   get description(): string | null;
   /** explicit. Default: `enabled`. */
-  get explicit(): string | null;
+  get explicit(): boolean | null;
   /** ignore-aia. Default: `disabled`. */
-  get ignoreAia(): string | null;
+  get ignoreAia(): boolean | null;
   /** intern. Default: `enabled`. */
-  get intern(): string | null;
+  get intern(): boolean | null;
   /** nonce. Default: `enabled`. */
-  get nonce(): string | null;
+  get nonce(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** sign-digest. Default: `sha1`. */
-  get signDigest(): string | null;
+  get signDigest(): $kinds.Word<"md5" | "sha1"> | null;
   /** sign-key. */
-  get signKey(): string | null;
+  get signKey(): $sys.FileSslKey | null;
+  /** The full path that `signKey` gives, also if the load did not read the object. */
+  get signKeyName(): string | null;
   /**
    * sign-key-pass-phrase.
    *
@@ -221,27 +265,35 @@ export class AuthOcspResponder extends $kinds.KindObject<
    */
   get signKeyPassPhrase(): never;
   /** sign-other. */
-  get signOther(): string | null;
+  get signOther(): $sys.FileSslCert | null;
+  /** The full path that `signOther` gives, also if the load did not read the object. */
+  get signOtherName(): string | null;
   /** signer. */
-  get signer(): string | null;
+  get signer(): $sys.FileSslCert | null;
+  /** The full path that `signer` gives, also if the load did not read the object. */
+  get signerName(): string | null;
   /** status-age. Default: `0`. */
   get statusAge(): number | null;
   /** trust-other. Default: `disabled`. */
-  get trustOther(): string | null;
+  get trustOther(): boolean | null;
   /** url. */
   get url(): string | null;
   /** va-file. */
-  get vaFile(): string | null;
+  get vaFile(): $sys.FileSslCert | null;
+  /** The full path that `vaFile` gives, also if the load did not read the object. */
+  get vaFileName(): string | null;
   /** validity-period. Default: `300`. */
   get validityPeriod(): number | null;
   /** verify. Default: `enabled`. */
-  get verify(): string | null;
+  get verify(): boolean | null;
   /** verify-cert. Default: `enabled`. */
-  get verifyCert(): string | null;
+  get verifyCert(): boolean | null;
   /** verify-other. */
-  get verifyOther(): string | null;
+  get verifyOther(): $sys.FileSslCert | null;
+  /** The full path that `verifyOther` gives, also if the load did not read the object. */
+  get verifyOtherName(): string | null;
   /** verify-sig. Default: `enabled`. */
-  get verifySig(): string | null;
+  get verifySig(): boolean | null;
 }
 
 /**
@@ -255,27 +307,39 @@ export class AuthProfile extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** configuration. */
-  get configuration(): string | null;
-  /** cookie-key. Default: `abc123`. */
-  get cookieKey(): string | null;
+  get configuration(): AuthProfileConfigurationTarget | null;
+  /** The full path that `configuration` gives, also if the load did not read the object. */
+  get configurationName(): string | null;
+  /**
+   * cookie-key. Default: `abc123`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get cookieKey(): never;
   /** cookie-name. Default: `f5auth`. */
   get cookieName(): string | null;
   /** credential-source. Default: `http-basic-auth`. */
   get credentialSource(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): AuthProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** enabled. Default: `yes`. */
-  get enabled(): string | null;
+  get enabled(): boolean | null;
   /** file-name. */
   get fileName(): string | null;
   /** idle-timeout. Default: `300`. */
   get idleTimeout(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rule. */
   get rule(): Rule | null;
   /** The full path that `rule` gives, also if the load did not read the object. */
@@ -295,23 +359,42 @@ export class AuthRadius extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/radius";
   static readonly ACCESS: "read";
   /** accounting-bug. Default: `disabled`. */
-  get accountingBug(): string | null;
+  get accountingBug(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-id. */
   get clientId(): string | null;
   /** debug. Default: `disabled`. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** retries. Default: `3`. */
   get retries(): number | null;
   /** service-type. Default: `authenticate-only`. */
-  get serviceType(): string | null;
+  get serviceType():
+    | $kinds.Word<
+      | "default"
+      | "login"
+      | "framed"
+      | "callback-login"
+      | "callback-framed"
+      | "outbound"
+      | "administrative"
+      | "nas-prompt"
+      | "authenticate-only"
+      | "callback-nas-prompt"
+      | "call-check"
+      | "callback-administrative"
+    >
+    | null;
   /** servers. */
-  get servers(): $kinds.Links<$auth.RadiusServer>;
+  get servers(): $kinds.Links<AuthRadiusServer>;
 }
 
 /**
@@ -325,11 +408,15 @@ export class AuthRadiusServer extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/radius-server";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `1812`. */
   get port(): number | null;
   /**
@@ -363,7 +450,9 @@ export class AuthSslCcLdap extends $kinds.KindObject<
    */
   get adminPassword(): never;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-size. Default: `20000`. */
   get cacheSize(): number | null;
   /** cache-timeout. Default: `300`. */
@@ -373,7 +462,7 @@ export class AuthSslCcLdap extends $kinds.KindObject<
   /** certmap-key. */
   get certmapKey(): string | null;
   /** certmap-user-serial. Default: `no`. */
-  get certmapUserSerial(): string | null;
+  get certmapUserSerial(): boolean | null;
   /** description. */
   get description(): string | null;
   /** group-base. */
@@ -383,15 +472,17 @@ export class AuthSslCcLdap extends $kinds.KindObject<
   /** group-member-key. */
   get groupMemberKey(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** role-key. */
   get roleKey(): string | null;
   /** search-type. Default: `user`. */
-  get searchType(): string | null;
+  get searchType(): $kinds.Word<"cert" | "certmap" | "user"> | null;
   /** secure. Default: `no`. */
-  get secure(): string | null;
+  get secure(): boolean | null;
   /** servers. */
-  get servers(): string | null;
+  get servers(): readonly string[] | null;
   /** user-base. */
   get userBase(): string | null;
   /** user-class. */
@@ -399,9 +490,9 @@ export class AuthSslCcLdap extends $kinds.KindObject<
   /** user-key. */
   get userKey(): string | null;
   /** valid-groups. */
-  get validGroups(): string | null;
+  get validGroups(): readonly string[] | null;
   /** valid-roles. */
-  get validRoles(): string | null;
+  get validRoles(): readonly string[] | null;
 }
 
 /**
@@ -415,7 +506,9 @@ export class AuthSslCrldp extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/ssl-crldp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-timeout. Default: `86400`. */
   get cacheTimeout(): number | null;
   /** connection-timeout. Default: `15`. */
@@ -423,11 +516,13 @@ export class AuthSslCrldp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** update-interval. Default: `0`. */
   get updateInterval(): number | null;
   /** use-issuer. Default: `disabled`. */
-  get useIssuer(): string | null;
+  get useIssuer(): boolean | null;
   /** servers. */
   get servers(): $kinds.Links<AuthCrldpServer>;
 }
@@ -443,11 +538,15 @@ export class AuthSslOcsp extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/ssl-ocsp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** responders. */
   get responders(): $kinds.Links<AuthOcspResponder>;
 }
@@ -463,19 +562,27 @@ export class AuthTacacs extends $kinds.KindObject<
   static readonly KIND: "ltm/auth/tacacs";
   static readonly ACCESS: "read";
   /** accounting. Default: `send-to-first-server`. */
-  get accounting(): string | null;
+  get accounting():
+    | $kinds.Word<"send-to-all-servers" | "send-to-first-server">
+    | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** authentication. Default: `use-first-server`. */
-  get authentication(): string | null;
+  get authentication():
+    | $kinds.Word<"use-all-servers" | "use-first-server">
+    | null;
   /** debug. Default: `disabled`. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** description. */
   get description(): string | null;
   /** encryption. Default: `enabled`. */
-  get encryption(): string | null;
+  get encryption(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** protocol. */
   get protocol(): string | null;
   /**
@@ -485,7 +592,7 @@ export class AuthTacacs extends $kinds.KindObject<
    */
   get secret(): never;
   /** servers. */
-  get servers(): string | null;
+  get servers(): readonly string[] | null;
   /** service. */
   get service(): string | null;
   /** timeout. Default: `10`. */
@@ -515,9 +622,13 @@ export class CipherGroup extends $kinds.KindObject<
   /** Exclude. */
   get exclude(): $kinds.Links<CipherRule>;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /** The fields of `ltm/cipher/group` that an edit can set. */
@@ -527,15 +638,17 @@ export interface CipherGroupFields {
   /** Description. */
   description?: string;
   /** Order of the ciphers. Default: `default`. */
-  ordering?: "default" | "fips" | "hardware" | "speed" | "strength";
+  ordering?: $kinds.Word<
+    "default" | "fips" | "hardware" | "speed" | "strength"
+  >;
   /** Require. */
   require?: $kinds.LinksInput<"ltm/cipher/rule">;
   /** Exclude. */
   exclude?: $kinds.LinksInput<"ltm/cipher/rule">;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
 }
 
 /** The changes to one `ltm/cipher/group` in a transaction. */
@@ -570,9 +683,15 @@ export class CipherRule extends $kinds.KindObject<
   /** Key exchange groups. Default: `DEFAULT`. */
   get dhGroups(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** signature-algorithms. */
+  get signatureAlgorithms(): string | null;
 }
 
 /** The fields of `ltm/cipher/rule` that an edit can set. */
@@ -584,9 +703,11 @@ export interface CipherRuleFields {
   /** Key exchange groups. Default: `DEFAULT`. */
   dhGroups?: string;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
+  /** signature-algorithms. */
+  signatureAlgorithms?: string;
 }
 
 /** The changes to one `ltm/cipher/rule` in a transaction. */
@@ -615,7 +736,9 @@ export class ClassificationApplication extends $kinds.KindObject<
   static readonly KIND: "ltm/classification/application";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** application-id. */
   get applicationId(): number | null;
   /** category. */
@@ -627,37 +750,49 @@ export class ClassificationApplication extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined. Default: `no`. */
   get predefined(): string | null;
   /** risk. Default: `0`. */
   get risk(): number | null;
   /** status. Default: `enabled`. */
-  get status(): string | null;
+  get status(): boolean | null;
 }
 
 /**
  * ltm/classification/auto-update/settings.
  *
- * Kind `ltm/classification/auto-update/settings`. Access: refer.
+ * Kind `ltm/classification/auto-update/settings`. Access: read.
  */
 export class ClassificationAutoUpdateSettings extends $kinds.KindObject<
   "ltm/classification/auto-update/settings"
 > {
   static readonly KIND: "ltm/classification/auto-update/settings";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** auto-update-interval. Default: `weekly`. */
+  get autoUpdateInterval(): $kinds.Word<"daily" | "monthly" | "weekly"> | null;
+  /** enabled. Default: `no`. */
+  get enabled(): boolean | null;
 }
 
 /**
  * ltm/classification/auto-update/status.
  *
- * Kind `ltm/classification/auto-update/status`. Access: refer.
+ * Kind `ltm/classification/auto-update/status`. Access: read.
  */
 export class ClassificationAutoUpdateStatus extends $kinds.KindObject<
   "ltm/classification/auto-update/status"
 > {
   static readonly KIND: "ltm/classification/auto-update/status";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** last-updated-time. The device sets it. */
+  get lastUpdatedTime(): string | null;
+  /** message. The device sets it. */
+  get message(): string | null;
+  /** progress-status. The device sets it. */
+  get progressStatus(): string | null;
 }
 
 /**
@@ -671,7 +806,9 @@ export class ClassificationCategory extends $kinds.KindObject<
   static readonly KIND: "ltm/classification/category";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** category-id. */
   get categoryId(): number | null;
   /** description. */
@@ -679,7 +816,9 @@ export class ClassificationCategory extends $kinds.KindObject<
   /** irule-event. Default: `disabled`. */
   get iruleEvent(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** state. Default: `enabled`. */
   get state(): string | null;
 }
@@ -695,21 +834,25 @@ export class ClassificationCe extends $kinds.KindObject<
   static readonly KIND: "ltm/classification/ce";
   static readonly ACCESS: "read";
   /** allow-reclassification. Default: `on`. */
-  get allowReclassification(): string | null;
+  get allowReclassification(): $kinds.Word<"on" | "off"> | null;
   /** analyze-dns. Default: `off`. */
-  get analyzeDns(): string | null;
+  get analyzeDns(): $kinds.Word<"on" | "off"> | null;
   /** analyze-ssl-serverside. Default: `off`. */
-  get analyzeSslServerside(): string | null;
+  get analyzeSslServerside(): $kinds.Word<"on" | "off"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-results. Default: `on`. */
-  get cacheResults(): string | null;
+  get cacheResults(): $kinds.Word<"on" | "off"> | null;
   /** description. */
   get description(): string | null;
   /** flow-bundling. Default: `on`. */
-  get flowBundling(): string | null;
+  get flowBundling(): $kinds.Word<"on" | "off"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** policies. */
   get policies(): $kinds.Links<Policy>;
 }
@@ -739,9 +882,11 @@ export class ClassificationSignatureDefinition extends $kinds.KindObject<
   /** message. */
   get message(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** progress-status. Default: `none`. */
-  get progressStatus(): string | null;
+  get progressStatus(): $kinds.Word<"success" | "failure"> | null;
 }
 
 /**
@@ -759,9 +904,11 @@ export class ClassificationSignatureUpdateSchedule extends $kinds.KindObject<
   /** auto-update-enabled. Default: `false`. */
   get autoUpdateEnabled(): boolean | null;
   /** auto-update-interval. Default: `weekly`. */
-  get autoUpdateInterval(): string | null;
+  get autoUpdateInterval(): $kinds.Word<"daily" | "weekly" | "monthly"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -787,7 +934,9 @@ export class ClassificationSignatureVersion extends $kinds.KindObject<
   /** im-version. */
   get imVersion(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** qm-protocols-filename. */
   get qmProtocolsFilename(): string | null;
   /** qm-protocols-version. */
@@ -881,11 +1030,15 @@ export class ClassificationUrlCatPolicy extends $kinds.KindObject<
   static readonly KIND: "ltm/classification/url-cat-policy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** feed-lists. */
   get feedLists(): $kinds.Links<ClassificationUrldbFeedList>;
 }
@@ -901,15 +1054,21 @@ export class ClassificationUrlCategory extends $kinds.KindObject<
   static readonly KIND: "ltm/classification/url-category";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** irule-event. Default: `disabled`. */
-  get iruleEvent(): string | null;
+  get iruleEvent(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** urlcat-id. */
   get urlcatId(): number | null;
+  /** url-category-id. */
+  get urlCategoryId(): number | null;
 }
 
 /**
@@ -923,9 +1082,16 @@ export class ClassificationUrldbFeedList extends $kinds.KindObject<
   static readonly KIND: "ltm/classification/urldb-feed-list";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** default-url-category. */
-  get defaultUrlCategory(): string | null;
+  get defaultUrlCategory():
+    | ClassificationUrlCategory
+    | $sys.UrlDbUrlCategory
+    | null;
+  /** The full path that `defaultUrlCategory` gives, also if the load did not read the object. */
+  get defaultUrlCategoryName(): string | null;
   /** description. */
   get description(): string | null;
   /** disabled. Default: `false`. */
@@ -933,7 +1099,9 @@ export class ClassificationUrldbFeedList extends $kinds.KindObject<
   /** enabled. Default: `false`. */
   get enabled(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -941,7 +1109,7 @@ export class ClassificationUrldbFeedList extends $kinds.KindObject<
    */
   get password(): never;
   /** poll-interval. Default: `0`. */
-  get pollInterval(): string | null;
+  get pollInterval(): number | null;
   /** upload-type. Default: `location`. */
   get uploadType(): string | null;
   /** url. */
@@ -961,7 +1129,9 @@ export class ClassificationUrldbFile extends $kinds.KindObject<
   static readonly KIND: "ltm/classification/urldb-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
@@ -977,7 +1147,9 @@ export class ClassificationUrldbFile extends $kinds.KindObject<
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** size. */
@@ -988,6 +1160,12 @@ export class ClassificationUrldbFile extends $kinds.KindObject<
   get systemPath(): string | null;
   /** updated-by. */
   get updatedBy(): string | null;
+  /** ca-file. */
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
@@ -1001,9 +1179,13 @@ export class ClientsslProxyCachedCerts extends $kinds.KindObject<
   static readonly KIND: "ltm/clientssl-proxy/cached-certs";
   static readonly ACCESS: "read";
   /** clientssl-profile. */
-  get clientsslProfile(): string | null;
+  get clientsslProfile(): ProfileClientSsl | null;
+  /** The full path that `clientsslProfile` gives, also if the load did not read the object. */
+  get clientsslProfileName(): string | null;
   /** virtual. */
-  get virtual(): string | null;
+  get virtual(): Virtual | null;
+  /** The full path that `virtual` gives, also if the load did not read the object. */
+  get virtualName(): string | null;
 }
 
 /**
@@ -1017,9 +1199,13 @@ export class ClientsslOcspStaplingResponses extends $kinds.KindObject<
   static readonly KIND: "ltm/clientssl/ocsp-stapling-responses";
   static readonly ACCESS: "read";
   /** clientssl-profile. */
-  get clientsslProfile(): string | null;
+  get clientsslProfile(): ProfileClientSsl | null;
+  /** The full path that `clientsslProfile` gives, also if the load did not read the object. */
+  get clientsslProfileName(): string | null;
   /** virtual. */
-  get virtual(): string | null;
+  get virtual(): Virtual | null;
+  /** The full path that `virtual` gives, also if the load did not read the object. */
+  get virtualName(): string | null;
 }
 
 /**
@@ -1037,13 +1223,17 @@ export class DataGroupExternal extends $kinds.KindObject<
   /** The full path that `externalFileName` gives, also if the load did not read the object. */
   get externalFileNameName(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. */
-  get type(): string | null;
+  get type(): $kinds.Word<"integer" | "ip" | "string"> | null;
 }
 
 /** The fields of `ltm/data-group/external` that an edit can set. */
@@ -1051,13 +1241,13 @@ export interface DataGroupExternalFields {
   /** File. Only a replacement of the object changes it. */
   externalFileName?: $kinds.LinkInput<"sys/file/data-group">;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** description. */
   description?: string;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** type. */
-  type?: string;
+  type?: "integer" | "ip" | "string";
 }
 
 /** The changes to one `ltm/data-group/external` in a transaction. */
@@ -1086,13 +1276,17 @@ export class DataGroupInternal extends $kinds.KindObject<
   static readonly KIND: "ltm/data-group/internal";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. */
-  get type(): string | null;
+  get type(): $kinds.Word<"integer"> | null;
   /** records. */
   get records(): $kinds.Parts<DataGroupInternalRecord>;
 }
@@ -1138,9 +1332,9 @@ export class DnsAnalyticsGlobalSettings extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/analytics/global-settings";
   static readonly ACCESS: "read";
   /** collect-client-ip. Default: `enabled`. */
-  get collectClientIp(): string | null;
+  get collectClientIp(): boolean | null;
   /** collect-query-name. Default: `enabled`. */
-  get collectQueryName(): string | null;
+  get collectQueryName(): boolean | null;
 }
 
 /**
@@ -1159,16 +1353,16 @@ export class DnsCacheGlobalSettings extends $kinds.KindObject<
   get cacheMinimumTtl(): number | null;
   /** resolver-edns-buffer-size. Default: `4096`. */
   get resolverEdnsBufferSize(): number | null;
-  /** serve-expired. */
-  get serveExpired(): string | null;
-  /** serve-expired-client-timeout. */
+  /** serve-expired. Default: `no`. */
+  get serveExpired(): boolean | null;
+  /** serve-expired-client-timeout. Default: `1800`. */
   get serveExpiredClientTimeout(): number | null;
-  /** serve-expired-reply-ttl. */
+  /** serve-expired-reply-ttl. Default: `30`. */
   get serveExpiredReplyTtl(): number | null;
-  /** serve-expired-ttl. */
+  /** serve-expired-ttl. Default: `86400`. */
   get serveExpiredTtl(): number | null;
-  /** serve-expired-ttl-reset. */
-  get serveExpiredTtlReset(): string | null;
+  /** serve-expired-ttl-reset. Default: `no`. */
+  get serveExpiredTtlReset(): boolean | null;
 }
 
 /**
@@ -1194,7 +1388,13 @@ export class DnsCacheRecordsKey extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/cache/records/key";
   static readonly ACCESS: "read";
   /** cache. */
-  get cache(): string | null;
+  get cache():
+    | DnsCacheResolver
+    | DnsCacheTransparent
+    | DnsCacheValidatingResolver
+    | null;
+  /** The full path that `cache` gives, also if the load did not read the object. */
+  get cacheName(): string | null;
   /** owner. */
   get owner(): string | null;
   /** slot. Default: `0`. The device sets it. */
@@ -1214,7 +1414,13 @@ export class DnsCacheRecordsMsg extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/cache/records/msg";
   static readonly ACCESS: "read";
   /** cache. */
-  get cache(): string | null;
+  get cache():
+    | DnsCacheResolver
+    | DnsCacheTransparent
+    | DnsCacheValidatingResolver
+    | null;
+  /** The full path that `cache` gives, also if the load did not read the object. */
+  get cacheName(): string | null;
   /** qname. */
   get qname(): string | null;
   /** rcode. Default: `-1`. */
@@ -1238,7 +1444,13 @@ export class DnsCacheRecordsNameserver extends $kinds.KindObject<
   /** address. */
   get address(): string | null;
   /** cache. */
-  get cache(): string | null;
+  get cache():
+    | DnsCacheResolver
+    | DnsCacheTransparent
+    | DnsCacheValidatingResolver
+    | null;
+  /** The full path that `cache` gives, also if the load did not read the object. */
+  get cacheName(): string | null;
   /** has-edns. Default: `-1`. */
   get hasEdns(): string | null;
   /** has-lame. Default: `-1`. */
@@ -1266,7 +1478,13 @@ export class DnsCacheRecordsRrset extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/cache/records/rrset";
   static readonly ACCESS: "read";
   /** cache. */
-  get cache(): string | null;
+  get cache():
+    | DnsCacheResolver
+    | DnsCacheTransparent
+    | DnsCacheValidatingResolver
+    | null;
+  /** The full path that `cache` gives, also if the load did not read the object. */
+  get cacheName(): string | null;
   /** tm-class. */
   get tmClass(): string | null;
   /** owner. */
@@ -1294,15 +1512,17 @@ export class DnsCacheResolver extends $kinds.KindObject<
   /** allowed-query-time. Default: `200`. */
   get allowedQueryTime(): number | null;
   /** answer-default-zones. Default: `no`. */
-  get answerDefaultZones(): string | null;
+  get answerDefaultZones(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** idx. Default: `0`. */
   get idx(): number | null;
   /** local-zones. */
-  get localZones(): string | null;
+  get localZones(): readonly string[] | null;
   /** max-concurrent-queries. Default: `1024`. */
   get maxConcurrentQueries(): number | null;
   /** max-concurrent-tcp. Default: `20`. */
@@ -1314,29 +1534,43 @@ export class DnsCacheResolver extends $kinds.KindObject<
   /** nameserver-cache-count. Default: `16536`. */
   get nameserverCacheCount(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** randomize-query-name-case. Default: `yes`. */
-  get randomizeQueryNameCase(): string | null;
+  get randomizeQueryNameCase(): boolean | null;
   /** root-hints. */
-  get rootHints(): string | null;
+  get rootHints(): readonly string[] | null;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): $net.RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
   /** rrset-cache-size. Default: `10485760`. */
   get rrsetCacheSize(): number | null;
   /** rrset-rotate. Default: `none`. */
-  get rrsetRotate(): string | null;
+  get rrsetRotate(): $kinds.Word<"query-id"> | null;
   /** type. Default: `cache-resolver`. */
   get type(): string | null;
   /** unwanted-query-reply-threshold. Default: `0`. */
   get unwantedQueryReplyThreshold(): number | null;
   /** use-ipv4. Default: `yes`. */
-  get useIpv4(): string | null;
+  get useIpv4(): boolean | null;
   /** use-ipv6. Default: `yes`. */
-  get useIpv6(): string | null;
+  get useIpv6(): boolean | null;
   /** use-tcp. Default: `yes`. */
-  get useTcp(): string | null;
+  get useTcp(): boolean | null;
   /** use-udp. Default: `yes`. */
-  get useUdp(): string | null;
+  get useUdp(): boolean | null;
+  /** nameserver-min-rtt. Default: `50`. */
+  get nameserverMinRtt(): number | null;
+  /** nameserver-ttl. Default: `900`. */
+  get nameserverTtl(): number | null;
+  /** outbound-msg-retry. Default: `5`. */
+  get outboundMsgRetry(): number | null;
+  /** prefetch. Default: `no`. */
+  get prefetch(): boolean | null;
+  /** qname-minimisation. Default: `no`. */
+  get qnameMinimisation(): boolean | null;
 }
 
 /**
@@ -1350,23 +1584,29 @@ export class DnsCacheTransparent extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/cache/transparent";
   static readonly ACCESS: "read";
   /** answer-default-zones. Default: `no`. */
-  get answerDefaultZones(): string | null;
+  get answerDefaultZones(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** idx. Default: `0`. */
   get idx(): number | null;
   /** local-zones. */
-  get localZones(): string | null;
+  get localZones(): readonly string[] | null;
   /** msg-cache-size. Default: `1048576`. */
   get msgCacheSize(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rrset-cache-size. Default: `10485760`. */
   get rrsetCacheSize(): number | null;
   /** rrset-rotate. Default: `none`. */
-  get rrsetRotate(): string | null;
+  get rrsetRotate(): $kinds.Word<"query-id"> | null;
   /** type. Default: `cache-resolver`. */
   get type(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -1382,19 +1622,21 @@ export class DnsCacheValidatingResolver extends $kinds.KindObject<
   /** allowed-query-time. Default: `200`. */
   get allowedQueryTime(): number | null;
   /** answer-default-zones. Default: `no`. */
-  get answerDefaultZones(): string | null;
+  get answerDefaultZones(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** dlv-anchors. */
-  get dlvAnchors(): string | null;
+  get dlvAnchors(): readonly string[] | null;
   /** idx. Default: `0`. */
   get idx(): number | null;
   /** ignore-cd. Default: `no`. */
-  get ignoreCd(): string | null;
+  get ignoreCd(): boolean | null;
   /** key-cache-size. Default: `1048576`. */
   get keyCacheSize(): number | null;
   /** local-zones. */
-  get localZones(): string | null;
+  get localZones(): readonly string[] | null;
   /** max-concurrent-queries. Default: `1024`. */
   get maxConcurrentQueries(): number | null;
   /** max-concurrent-tcp. Default: `20`. */
@@ -1406,33 +1648,49 @@ export class DnsCacheValidatingResolver extends $kinds.KindObject<
   /** nameserver-cache-count. Default: `16536`. */
   get nameserverCacheCount(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** prefetch-key. Default: `yes`. */
-  get prefetchKey(): string | null;
+  get prefetchKey(): boolean | null;
   /** randomize-query-name-case. Default: `yes`. */
-  get randomizeQueryNameCase(): string | null;
+  get randomizeQueryNameCase(): boolean | null;
   /** root-hints. */
-  get rootHints(): string | null;
+  get rootHints(): readonly string[] | null;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): $net.RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
   /** rrset-cache-size. Default: `10485760`. */
   get rrsetCacheSize(): number | null;
   /** rrset-rotate. Default: `none`. */
-  get rrsetRotate(): string | null;
+  get rrsetRotate(): $kinds.Word<"query-id"> | null;
   /** trust-anchors. */
-  get trustAnchors(): string | null;
+  get trustAnchors(): readonly string[] | null;
   /** type. Default: `cache-resolver`. */
   get type(): string | null;
   /** unwanted-query-reply-threshold. Default: `0`. */
   get unwantedQueryReplyThreshold(): number | null;
   /** use-ipv4. Default: `yes`. */
-  get useIpv4(): string | null;
+  get useIpv4(): boolean | null;
   /** use-ipv6. Default: `yes`. */
-  get useIpv6(): string | null;
+  get useIpv6(): boolean | null;
   /** use-tcp. Default: `yes`. */
-  get useTcp(): string | null;
+  get useTcp(): boolean | null;
   /** use-udp. Default: `yes`. */
-  get useUdp(): string | null;
+  get useUdp(): boolean | null;
+  /** description. */
+  get description(): string | null;
+  /** nameserver-min-rtt. Default: `50`. */
+  get nameserverMinRtt(): number | null;
+  /** nameserver-ttl. Default: `900`. */
+  get nameserverTtl(): number | null;
+  /** outbound-msg-retry. Default: `5`. */
+  get outboundMsgRetry(): number | null;
+  /** prefetch. Default: `no`. */
+  get prefetch(): boolean | null;
+  /** qname-minimisation. Default: `no`. */
+  get qnameMinimisation(): boolean | null;
 }
 
 /**
@@ -1458,13 +1716,25 @@ export class DnsDnssecKey extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/dnssec/key";
   static readonly ACCESS: "read";
   /** algorithm. Default: `rsasha1`. */
-  get algorithm(): string | null;
+  get algorithm():
+    | $kinds.Word<
+      | "rsasha1"
+      | "rsasha256"
+      | "rsasha512"
+      | "ecdsap256sha256"
+      | "ecdsap384sha384"
+    >
+    | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** bit-width. Default: `1024`. */
   get bitWidth(): number | null;
   /** certificate-file. */
-  get certificateFile(): string | null;
+  get certificateFile(): $sys.FileSslCert | null;
+  /** The full path that `certificateFile` gives, also if the load did not read the object. */
+  get certificateFileName(): string | null;
   /** description. */
   get description(): string | null;
   /** disabled. Default: `true`. */
@@ -1472,21 +1742,23 @@ export class DnsDnssecKey extends $kinds.KindObject<
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
   /** expiration-period. Default: `0`. */
-  get expirationPeriod(): string | null;
+  get expirationPeriod(): number | null;
   /** key-file. */
-  get keyFile(): string | null;
+  get keyFile(): $sys.FileSslKey | null;
+  /** The full path that `keyFile` gives, also if the load did not read the object. */
+  get keyFileName(): string | null;
   /** key-type. Default: `zsk`. */
-  get keyType(): string | null;
+  get keyType(): $kinds.Word<"ksk" | "zsk"> | null;
   /** rollover-period. Default: `0`. */
-  get rolloverPeriod(): string | null;
+  get rolloverPeriod(): number | null;
   /** signature-pub-period. Default: `403200`. */
-  get signaturePubPeriod(): string | null;
+  get signaturePubPeriod(): number | null;
   /** signature-valid-period. Default: `604800`. */
-  get signatureValidPeriod(): string | null;
+  get signatureValidPeriod(): number | null;
   /** ttl. Default: `86400`. */
   get ttl(): number | null;
   /** use-fips. Default: `none`. */
-  get useFips(): string | null;
+  get useFips(): $kinds.Word<"external" | "internal" | "none"> | null;
   /** tm-generation. */
   get tmGeneration(): string | null;
 }
@@ -1502,17 +1774,19 @@ export class DnsDnssecZone extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/dnssec/zone";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** disabled. Default: `true`. */
   get disabled(): boolean | null;
   /** ds-algorithm. Default: `sha1`. */
-  get dsAlgorithm(): string | null;
+  get dsAlgorithm(): $kinds.Word<"sha1" | "sha256" | "sha384"> | null;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
   /** indicate-authenticated. Default: `disabled`. */
-  get indicateAuthenticated(): string | null;
+  get indicateAuthenticated(): boolean | null;
   /** nsec3-algorithm. Default: `sha1`. */
   get nsec3Algorithm(): string | null;
   /** nsec3-iterations. Default: `1`. */
@@ -1525,42 +1799,86 @@ export class DnsDnssecZone extends $kinds.KindObject<
   get xfrSoaSerial(): number | null;
   /** keys. */
   get keys(): $kinds.Links<DnsDnssecKey>;
+  /** ds-algorithms. */
+  get dsAlgorithms():
+    | readonly $kinds.Word<"sha1" | "sha256" | "sha384">[]
+    | null;
+  /** external-delegations. */
+  get externalDelegations(): $kinds.Parts<DnsDnssecZoneExternalDelegation>;
+  /** nsec3-salt. Default: `enabled`. */
+  get nsec3Salt(): string | null;
+  /** publish-cds-cdnskey. Default: `disabled`. */
+  get publishCdsCdnskey(): boolean | null;
+  /** secure-delegations. */
+  get secureDelegations(): readonly string[] | null;
 }
 
 /**
  * ltm/dns/dnssec/zone/external-delegations.
  *
- * Kind `ltm/dns/dnssec/zone/external-delegations`. Access: refer.
+ * Kind `ltm/dns/dnssec/zone/external-delegations`. Access: read.
  */
 export class DnsDnssecZoneExternalDelegation extends $kinds.KindObject<
   "ltm/dns/dnssec/zone/external-delegations"
 > {
   static readonly KIND: "ltm/dns/dnssec/zone/external-delegations";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): DnsDnssecZone;
+  /** ds-records. */
+  get dsRecords(): readonly string[] | null;
+  /** secure. */
+  get secure(): boolean | null;
 }
 
 /**
  * ltm/dns/hpke/key.
  *
- * Kind `ltm/dns/hpke/key`. Access: refer.
+ * Kind `ltm/dns/hpke/key`. Access: read.
  */
 export class DnsHpkeKey extends $kinds.KindObject<
   "ltm/dns/hpke/key"
 > {
   static readonly KIND: "ltm/dns/hpke/key";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** profile. */
+  get profile(): DnsHpkeProfile | null;
+  /** The full path that `profile` gives, also if the load did not read the object. */
+  get profileName(): string | null;
 }
 
 /**
  * ltm/dns/hpke/profile.
  *
- * Kind `ltm/dns/hpke/profile`. Access: refer.
+ * Kind `ltm/dns/hpke/profile`. Access: read.
  */
 export class DnsHpkeProfile extends $kinds.KindObject<
   "ltm/dns/hpke/profile"
 > {
   static readonly KIND: "ltm/dns/hpke/profile";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** aead. Default: `aes128gcm`. */
+  get aead(): $kinds.Word<"aes128gcm"> | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** expiration-period. Default: `0`. */
+  get expirationPeriod(): number | null;
+  /** kdf. Default: `hkdfsha256`. */
+  get kdf(): string | null;
+  /** kem. Default: `x25519`. */
+  get kem(): string | null;
+  /** rollover-period. Default: `0`. */
+  get rolloverPeriod(): number | null;
 }
 
 /**
@@ -1576,15 +1894,25 @@ export class DnsNameserver extends $kinds.KindObject<
   /** address. Default: `127.0.0.1`. */
   get address(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `53`. */
   get port(): number | null;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): $net.RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
   /** tsig-key. */
-  get tsigKey(): string | null;
+  get tsigKey(): DnsTsigKey | null;
+  /** The full path that `tsigKey` gives, also if the load did not read the object. */
+  get tsigKeyName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -1598,17 +1926,25 @@ export class DnsTsigKey extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/tsig-key";
   static readonly ACCESS: "read";
   /** algorithm. Default: `hmacmd5`. */
-  get algorithm(): string | null;
+  get algorithm():
+    | $kinds.Word<"hmacmd5" | "hmacsha1" | "hmacsha256" | "hmacsha512">
+    | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * secret.
    *
    * No read gives a secret, so this always throws.
    */
   get secret(): never;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -1622,25 +1958,37 @@ export class DnsZone extends $kinds.KindObject<
   static readonly KIND: "ltm/dns/zone";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** dns-express-allow-notify. */
-  get dnsExpressAllowNotify(): string | null;
+  get dnsExpressAllowNotify(): readonly string[] | null;
   /** dns-express-enabled. Default: `yes`. */
-  get dnsExpressEnabled(): string | null;
+  get dnsExpressEnabled(): boolean | null;
   /** dns-express-notify-action. Default: `consume`. */
-  get dnsExpressNotifyAction(): string | null;
+  get dnsExpressNotifyAction():
+    | $kinds.Word<"consume" | "bypass" | "repeat">
+    | null;
   /** dns-express-notify-tsig-verify. Default: `yes`. */
-  get dnsExpressNotifyTsigVerify(): string | null;
+  get dnsExpressNotifyTsigVerify(): boolean | null;
   /** dns-express-server. */
-  get dnsExpressServer(): string | null;
+  get dnsExpressServer(): DnsNameserver | null;
+  /** The full path that `dnsExpressServer` gives, also if the load did not read the object. */
+  get dnsExpressServerName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** response-policy. Default: `no`. */
-  get responsePolicy(): string | null;
+  get responsePolicy(): boolean | null;
   /** server-tsig-key. */
-  get serverTsigKey(): string | null;
+  get serverTsigKey(): DnsTsigKey | null;
+  /** The full path that `serverTsigKey` gives, also if the load did not read the object. */
+  get serverTsigKeyName(): string | null;
   /** transfer-clients. */
   get transferClients(): $kinds.Links<DnsNameserver>;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -1654,7 +2002,9 @@ export class EvictionPolicy extends $kinds.KindObject<
   static readonly KIND: "ltm/eviction-policy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** high-water. Default: `95`. */
@@ -1662,7 +2012,9 @@ export class EvictionPolicy extends $kinds.KindObject<
   /** low-water. Default: `85`. */
   get lowWater(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1680,21 +2032,21 @@ export class GlobalSettingsConnection extends $kinds.KindObject<
   /** adaptive-reaper-lowater. */
   get adaptiveReaperLowater(): number | null;
   /** auto-last-hop. */
-  get autoLastHop(): string | null;
+  get autoLastHop(): boolean | null;
   /** default-vs-syn-challenge-threshold. */
-  get defaultVsSynChallengeThreshold(): string | null;
+  get defaultVsSynChallengeThreshold(): number | "infinite" | null;
   /** global-flow-eviction-policy. */
   get globalFlowEvictionPolicy(): EvictionPolicy | null;
   /** The full path that `globalFlowEvictionPolicy` gives, also if the load did not read the object. */
   get globalFlowEvictionPolicyName(): string | null;
   /** global-syn-challenge-threshold. */
-  get globalSynChallengeThreshold(): string | null;
+  get globalSynChallengeThreshold(): number | "infinite" | null;
   /** syncookies-threshold. */
   get syncookiesThreshold(): number | null;
   /** vlan-keyed-conn. */
-  get vlanKeyedConn(): string | null;
+  get vlanKeyedConn(): boolean | null;
   /** vlan-syn-cookie. */
-  get vlanSynCookie(): string | null;
+  get vlanSynCookie(): boolean | null;
 }
 
 /**
@@ -1712,25 +2064,27 @@ export class GlobalSettingsGeneral extends $kinds.KindObject<
   /** l2-cache-timeout. */
   get l2CacheTimeout(): number | null;
   /** maintenance-mode. */
-  get maintenanceMode(): string | null;
+  get maintenanceMode(): boolean | null;
   /** share-single-mac. */
-  get shareSingleMac(): string | null;
+  get shareSingleMac(): $kinds.Word<"unique" | "global" | "vmw-compat"> | null;
   /** snat-packet-forward. */
-  get snatPacketForward(): string | null;
-  /** mgmt-auto-last-hop. */
-  get mgmtAutoLastHop(): string | null;
+  get snatPacketForward(): boolean | null;
+  /** mgmt-auto-last-hop. Default: `enabled`. */
+  get mgmtAutoLastHop(): boolean | null;
 }
 
 /**
  * ltm/global-settings/rule.
  *
- * Kind `ltm/global-settings/rule`. Access: refer.
+ * Kind `ltm/global-settings/rule`. Access: read.
  */
 export class GlobalSettingsRule extends $kinds.KindObject<
   "ltm/global-settings/rule"
 > {
   static readonly KIND: "ltm/global-settings/rule";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** rule-aborted-log-ratio. Default: `1`. */
+  get ruleAbortedLogRatio(): number | null;
 }
 
 /**
@@ -1744,13 +2098,13 @@ export class GlobalSettingsTrafficControl extends $kinds.KindObject<
   static readonly KIND: "ltm/global-settings/traffic-control";
   static readonly ACCESS: "read";
   /** accept-ip-options. */
-  get acceptIpOptions(): string | null;
+  get acceptIpOptions(): boolean | null;
   /** accept-ip-source-route. */
-  get acceptIpSourceRoute(): string | null;
+  get acceptIpSourceRoute(): boolean | null;
   /** allow-ip-source-route. */
-  get allowIpSourceRoute(): string | null;
+  get allowIpSourceRoute(): boolean | null;
   /** continue-matching. */
-  get continueMatching(): string | null;
+  get continueMatching(): boolean | null;
   /** max-icmp-rate. */
   get maxIcmpRate(): number | null;
   /** max-reject-rate. */
@@ -1760,7 +2114,7 @@ export class GlobalSettingsTrafficControl extends $kinds.KindObject<
   /** min-path-mtu. */
   get minPathMtu(): number | null;
   /** path-mtu-discovery. */
-  get pathMtuDiscovery(): string | null;
+  get pathMtuDiscovery(): boolean | null;
   /** port-find-linear. */
   get portFindLinear(): number | null;
   /** port-find-random. */
@@ -1770,9 +2124,9 @@ export class GlobalSettingsTrafficControl extends $kinds.KindObject<
   /** port-find-threshold-trigger. */
   get portFindThresholdTrigger(): number | null;
   /** port-find-threshold-warning. */
-  get portFindThresholdWarning(): string | null;
+  get portFindThresholdWarning(): boolean | null;
   /** reject-unmatched. */
-  get rejectUnmatched(): string | null;
+  get rejectUnmatched(): boolean | null;
 }
 
 /**
@@ -1786,11 +2140,15 @@ export class HtmlRuleCommentRaiseEvent extends $kinds.KindObject<
   static readonly KIND: "ltm/html-rule/comment-raise-event";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1804,11 +2162,15 @@ export class HtmlRuleCommentRemove extends $kinds.KindObject<
   static readonly KIND: "ltm/html-rule/comment-remove";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1822,11 +2184,15 @@ export class HtmlRuleTagAppendHtml extends $kinds.KindObject<
   static readonly KIND: "ltm/html-rule/tag-append-html";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1840,11 +2206,15 @@ export class HtmlRuleTagPrependHtml extends $kinds.KindObject<
   static readonly KIND: "ltm/html-rule/tag-prepend-html";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1858,11 +2228,15 @@ export class HtmlRuleTagRaiseEvent extends $kinds.KindObject<
   static readonly KIND: "ltm/html-rule/tag-raise-event";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1876,11 +2250,15 @@ export class HtmlRuleTagRemove extends $kinds.KindObject<
   static readonly KIND: "ltm/html-rule/tag-remove";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1894,11 +2272,15 @@ export class HtmlRuleTagRemoveAttribute extends $kinds.KindObject<
   static readonly KIND: "ltm/html-rule/tag-remove-attribute";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1912,13 +2294,19 @@ export class Ifile extends $kinds.KindObject<
   static readonly KIND: "ltm/ifile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** file-name. */
-  get fileName(): string | null;
+  get fileName(): $sys.FileIfile | null;
+  /** The full path that `fileName` gives, also if the load did not read the object. */
+  get fileNameName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1980,15 +2368,23 @@ export class LsnLogProfile extends $kinds.KindObject<
   static readonly KIND: "ltm/lsn-log-profile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** csv-format. Default: `disabled`. */
-  get csvFormat(): string | null;
+  get csvFormat(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): LsnLogProfile | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** subscriber-id. */
+  get subscriberId(): boolean | null;
 }
 
 /**
@@ -2002,7 +2398,9 @@ export class LsnPool extends $kinds.KindObject<
   static readonly KIND: "ltm/lsn-pool";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-connection-limit. Default: `0`. */
   get clientConnectionLimit(): number | null;
   /** description. */
@@ -2012,39 +2410,88 @@ export class LsnPool extends $kinds.KindObject<
   /** egress-interfaces-enabled. Default: `false`. */
   get egressInterfacesEnabled(): boolean | null;
   /** hairpin-mode. Default: `disabled`. */
-  get hairpinMode(): string | null;
+  get hairpinMode(): boolean | null;
   /** icmp-echo. Default: `disabled`. */
-  get icmpEcho(): string | null;
+  get icmpEcho(): boolean | null;
   /** inbound-connections. Default: `disabled`. */
-  get inboundConnections(): string | null;
+  get inboundConnections():
+    | $kinds.Word<"automatic" | "explicit" | "disabled">
+    | null;
   /** log-profile. */
-  get logProfile(): string | null;
+  get logProfile(): LsnLogProfile | null;
+  /** The full path that `logProfile` gives, also if the load did not read the object. */
+  get logProfileName(): string | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** mode. Default: `napt`. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"deterministic" | "napt" | "pba"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** route-advertisement. Default: `disabled`. */
-  get routeAdvertisement(): string | null;
+  get routeAdvertisement(): boolean | null;
   /** translation-port-range. */
-  get translationPortRange(): string | null;
+  get translationPortRange(): number | null;
   /** undefined. */
   get undefined(): string | null;
   /** egress-interfaces. */
-  get egressInterfaces(): $kinds.Links<$net.TunnelsTunnel>;
+  get egressInterfaces(): $kinds.Links<
+    $net.TunnelsTunnel | $net.Vlan | $net.VlanGroup
+  >;
+  /** backup-members. */
+  get backupMembers(): readonly string[] | null;
+  /** members. */
+  get members(): readonly string[] | null;
 }
 
 /**
  * ltm/message-routing/diameter/peer.
  *
- * Kind `ltm/message-routing/diameter/peer`. Access: refer.
+ * Kind `ltm/message-routing/diameter/peer`. Access: read.
  */
 export class MessageRoutingDiameterPeer extends $kinds.KindObject<
   "ltm/message-routing/diameter/peer"
 > {
   static readonly KIND: "ltm/message-routing/diameter/peer";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auto-initialization. Default: `disabled`. */
+  get autoInitialization(): boolean | null;
+  /** auto-initialization-interval. Default: `5000`. */
+  get autoInitializationInterval(): number | null;
+  /** connection-mode. Default: `per-peer`. */
+  get connectionMode():
+    | $kinds.Word<
+      | "per-peer"
+      | "per-blade"
+      | "per-tmm"
+      | "per-client"
+      | "per-client-per-blade"
+      | "per-client-per-tmm"
+      | "per-peer-alternate-tmm"
+      | "per-client-alternate-tmm"
+    >
+    | null;
+  /** description. */
+  get description(): string | null;
+  /** number-connections. Default: `1`. */
+  get numberConnections(): number | null;
+  /** pool. */
+  get pool(): Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** ratio. Default: `1`. */
+  get ratio(): number | null;
+  /** transport-config. */
+  get transportConfig(): MessageRoutingDiameterTransportConfig | null;
+  /** The full path that `transportConfig` gives, also if the load did not read the object. */
+  get transportConfigName(): string | null;
 }
 
 /**
@@ -2081,14 +2528,30 @@ export class MessageRoutingDiameterProfileRouter extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/message-routing/diameter/profile/router";
   static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** associate-clientside-to-poolmember. */
-  get associateClientsideToPoolmember(): string | null;
+  get associateClientsideToPoolmember(): boolean | null;
+  /** defaults-from. */
+  get defaultsFrom(): MessageRoutingDiameterProfileRouter | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** dictionary-name. */
+  get dictionaryName(): DataGroupInternal | null;
+  /** The full path that `dictionaryName` gives, also if the load did not read the object. */
+  get dictionaryNameName(): string | null;
+  /** ha-message-sweeper-interval. */
+  get haMessageSweeperInterval(): number | null;
   /** ignore-peer-port. */
-  get ignorePeerPort(): string | null;
+  get ignorePeerPort(): boolean | null;
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
   /** irule-scope-message. */
-  get iruleScopeMessage(): string | null;
+  get iruleScopeMessage(): boolean | null;
   /** max-pending-bytes. */
   get maxPendingBytes(): number | null;
   /** max-pending-messages. */
@@ -2096,13 +2559,19 @@ export class MessageRoutingDiameterProfileRouter extends $kinds.KindObject<
   /** max-retries. */
   get maxRetries(): number | null;
   /** mirror. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
+  /** mirrored. */
+  get mirrored(): boolean | null;
   /** mirrored-message-sweeper-interval. */
   get mirroredMessageSweeperInterval(): number | null;
   /** pending-request-sweeper-interval. */
   get pendingRequestSweeperInterval(): number | null;
   /** per-peer-stats. */
-  get perPeerStats(): string | null;
+  get perPeerStats(): boolean | null;
+  /** routes. */
+  get routes(): $kinds.Links<MessageRoutingDiameterRoute>;
+  /** supported-applications. */
+  get supportedApplications(): readonly string[] | null;
   /** traffic-group. */
   get trafficGroup(): $cm.TrafficGroup | null;
   /** The full path that `trafficGroup` gives, also if the load did not read the object. */
@@ -2110,7 +2579,7 @@ export class MessageRoutingDiameterProfileRouter extends $kinds.KindObject<
   /** transaction-timeout. */
   get transactionTimeout(): number | null;
   /** use-local-connection. */
-  get useLocalConnection(): string | null;
+  get useLocalConnection(): boolean | null;
 }
 
 /**
@@ -2125,6 +2594,10 @@ export class MessageRoutingDiameterProfileSession extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** acct-application-id. */
   get acctApplicationId(): number | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** array-acct-application-id. */
   get arrayAcctApplicationId(): readonly number[] | null;
   /** array-auth-application-id. */
@@ -2133,14 +2606,26 @@ export class MessageRoutingDiameterProfileSession extends $kinds.KindObject<
   get arrayRetransmissionResultCodes(): readonly number[] | null;
   /** auth-application-id. */
   get authApplicationId(): number | null;
+  /** defaults-from. */
+  get defaultsFrom(): MessageRoutingDiameterProfileSession | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** dest-host-rewrite. */
+  get destHostRewrite(): string | null;
+  /** dest-realm-rewrite. */
+  get destRealmRewrite(): string | null;
   /** discard-unroutable. */
-  get discardUnroutable(): string | null;
+  get discardUnroutable(): boolean | null;
   /** disconnect-peer-action. */
-  get disconnectPeerAction(): string | null;
+  get disconnectPeerAction():
+    | $kinds.Word<"disable" | "force-offline" | "none">
+    | null;
   /** dynamic-route-insertion. */
-  get dynamicRouteInsertion(): string | null;
+  get dynamicRouteInsertion(): boolean | null;
   /** dynamic-route-lookup. */
-  get dynamicRouteLookup(): string | null;
+  get dynamicRouteLookup(): boolean | null;
   /** dynamic-route-timeout. */
   get dynamicRouteTimeout(): number | null;
   /** egress-critical-message-rate-limit. */
@@ -2152,19 +2637,27 @@ export class MessageRoutingDiameterProfileSession extends $kinds.KindObject<
   /** handshake-timeout. */
   get handshakeTimeout(): number | null;
   /** host-ip-address. */
-  get hostIpAddress(): string | null;
+  get hostIpAddress(): $kinds.Word<"disabled" | "enabled" | "any6"> | null;
   /** ingress-critical-message-rate-limit. */
   get ingressCriticalMessageRateLimit(): number | null;
   /** ingress-major-message-rate-limit. */
   get ingressMajorMessageRateLimit(): number | null;
   /** loop-detection. */
-  get loopDetection(): string | null;
+  get loopDetection(): boolean | null;
   /** max-message-size. */
   get maxMessageSize(): number | null;
   /** max-retransmissions. */
   get maxRetransmissions(): number | null;
   /** max-watchdog-failures. */
   get maxWatchdogFailures(): number | null;
+  /** origin-host. */
+  get originHost(): string | null;
+  /** origin-host-rewrite. */
+  get originHostRewrite(): string | null;
+  /** origin-realm. */
+  get originRealm(): string | null;
+  /** origin-realm-rewrite. */
+  get originRealmRewrite(): string | null;
   /** peer-delay-critical-limit. */
   get peerDelayCriticalLimit(): number | null;
   /** peer-errors-major-threshold. */
@@ -2176,13 +2669,19 @@ export class MessageRoutingDiameterProfileSession extends $kinds.KindObject<
   /** persist-timeout. */
   get persistTimeout(): number | null;
   /** persist-type. */
-  get persistType(): string | null;
+  get persistType(): $kinds.Word<"avp" | "custom" | "none"> | null;
+  /** product-name. */
+  get productName(): string | null;
   /** reset-on-timeout. */
-  get resetOnTimeout(): string | null;
+  get resetOnTimeout(): boolean | null;
   /** respond-unroutable. */
-  get respondUnroutable(): string | null;
+  get respondUnroutable(): boolean | null;
   /** retransmission-action. */
-  get retransmissionAction(): string | null;
+  get retransmissionAction():
+    | $kinds.Word<
+      "disabled" | "busy" | "unable" | "retransmit" | "retransmit-alternate"
+    >
+    | null;
   /** retransmission-queue-limit-high. */
   get retransmissionQueueLimitHigh(): number | null;
   /** retransmission-queue-limit-low. */
@@ -2194,7 +2693,7 @@ export class MessageRoutingDiameterProfileSession extends $kinds.KindObject<
   /** retransmission-timeout. */
   get retransmissionTimeout(): number | null;
   /** route-unconfigured-peers. */
-  get routeUnconfiguredPeers(): string | null;
+  get routeUnconfiguredPeers(): boolean | null;
   /** vendor-id. */
   get vendorId(): number | null;
   /** vendor-specific-acct-application-id. */
@@ -2210,31 +2709,67 @@ export class MessageRoutingDiameterProfileSession extends $kinds.KindObject<
 /**
  * ltm/message-routing/diameter/route.
  *
- * Kind `ltm/message-routing/diameter/route`. Access: refer.
+ * Kind `ltm/message-routing/diameter/route`. Access: read.
  */
 export class MessageRoutingDiameterRoute extends $kinds.KindObject<
   "ltm/message-routing/diameter/route"
 > {
   static readonly KIND: "ltm/message-routing/diameter/route";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** application-id. Default: `0`. */
+  get applicationId(): number | null;
+  /** description. */
+  get description(): string | null;
+  /** destination-realm. */
+  get destinationRealm(): string | null;
+  /** origin-realm. */
+  get originRealm(): string | null;
+  /** peer-selection-mode. Default: `sequential`. */
+  get peerSelectionMode(): $kinds.Word<"ratio" | "sequential"> | null;
+  /** peers. */
+  get peers(): $kinds.Links<MessageRoutingDiameterPeer>;
+  /** virtual-server. */
+  get virtualServer(): Virtual | null;
+  /** The full path that `virtualServer` gives, also if the load did not read the object. */
+  get virtualServerName(): string | null;
 }
 
 /**
  * ltm/message-routing/diameter/transport-config.
  *
- * Kind `ltm/message-routing/diameter/transport-config`. Access: refer.
+ * Kind `ltm/message-routing/diameter/transport-config`. Access: read.
  */
 export class MessageRoutingDiameterTransportConfig extends $kinds.KindObject<
   "ltm/message-routing/diameter/transport-config"
 > {
   static readonly KIND: "ltm/message-routing/diameter/transport-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** profiles. */
+  get profiles(): $kinds.Parts<MessageRoutingDiameterTransportConfigProfile>;
+  /** rules. */
+  get rules(): readonly string[] | null;
+  /** source-port. Default: `0`. */
+  get sourcePort(): number | null;
+  /** source-port-mode. Default: `change`. */
+  get sourcePortMode():
+    | $kinds.Word<"change" | "preserve" | "preserve-strict">
+    | null;
 }
 
 /**
  * ltm/message-routing/diameter/transport-config/profiles.
  *
- * Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: refer.
+ * Kind `ltm/message-routing/diameter/transport-config/profiles`. Access: read.
  */
 export class MessageRoutingDiameterTransportConfigProfile
   extends $kinds.KindObject<
@@ -2242,19 +2777,58 @@ export class MessageRoutingDiameterTransportConfigProfile
   > {
   static readonly KIND:
     "ltm/message-routing/diameter/transport-config/profiles";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): MessageRoutingDiameterTransportConfig;
+  /** context. */
+  get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
 }
 
 /**
  * ltm/message-routing/generic/peer.
  *
- * Kind `ltm/message-routing/generic/peer`. Access: refer.
+ * Kind `ltm/message-routing/generic/peer`. Access: read.
  */
 export class MessageRoutingGenericPeer extends $kinds.KindObject<
   "ltm/message-routing/generic/peer"
 > {
   static readonly KIND: "ltm/message-routing/generic/peer";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auto-initialization. Default: `disabled`. */
+  get autoInitialization(): boolean | null;
+  /** auto-initialization-interval. Default: `5000`. */
+  get autoInitializationInterval(): number | null;
+  /** connection-mode. Default: `per-peer`. */
+  get connectionMode():
+    | $kinds.Word<
+      | "per-peer"
+      | "per-blade"
+      | "per-tmm"
+      | "per-client"
+      | "per-client-per-blade"
+      | "per-client-per-tmm"
+      | "per-peer-alternate-tmm"
+      | "per-client-alternate-tmm"
+    >
+    | null;
+  /** description. */
+  get description(): string | null;
+  /** number-connections. Default: `1`. */
+  get numberConnections(): number | null;
+  /** pool. */
+  get pool(): Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** ratio. Default: `1`. */
+  get ratio(): number | null;
+  /** transport-config. */
+  get transportConfig(): MessageRoutingGenericTransportConfig | null;
+  /** The full path that `transportConfig` gives, also if the load did not read the object. */
+  get transportConfigName(): string | null;
 }
 
 /**
@@ -2291,16 +2865,28 @@ export class MessageRoutingGenericProtocol extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/message-routing/generic/protocol";
   static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cur-pending-req-sweeper-interval. */
   get curPendingReqSweeperInterval(): number | null;
+  /** defaults-from. */
+  get defaultsFrom(): MessageRoutingGenericProtocol | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** disable-parser. */
-  get disableParser(): string | null;
+  get disableParser(): boolean | null;
   /** max-egress-buffer. */
   get maxEgressBuffer(): number | null;
   /** max-message-size. */
   get maxMessageSize(): number | null;
+  /** message-terminator. */
+  get messageTerminator(): string | null;
   /** no-response. */
-  get noResponse(): string | null;
+  get noResponse(): boolean | null;
   /** transaction-timeout. */
   get transactionTimeout(): number | null;
 }
@@ -2308,13 +2894,27 @@ export class MessageRoutingGenericProtocol extends $kinds.KindObject<
 /**
  * ltm/message-routing/generic/route.
  *
- * Kind `ltm/message-routing/generic/route`. Access: refer.
+ * Kind `ltm/message-routing/generic/route`. Access: read.
  */
 export class MessageRoutingGenericRoute extends $kinds.KindObject<
   "ltm/message-routing/generic/route"
 > {
   static readonly KIND: "ltm/message-routing/generic/route";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** destination-address. */
+  get destinationAddress(): string | null;
+  /** peer-selection-mode. Default: `sequential`. */
+  get peerSelectionMode(): $kinds.Word<"sequential" | "ratio"> | null;
+  /** peers. */
+  get peers(): $kinds.Links<MessageRoutingGenericPeer>;
+  /** source-address. */
+  get sourceAddress(): string | null;
 }
 
 /**
@@ -2327,12 +2927,24 @@ export class MessageRoutingGenericRouter extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/message-routing/generic/router";
   static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): MessageRoutingGenericRouter | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** ha-message-sweeper-interval. */
+  get haMessageSweeperInterval(): number | null;
   /** ignore-client-port. */
-  get ignoreClientPort(): string | null;
+  get ignoreClientPort(): boolean | null;
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
   /** irule-scope-message. */
-  get iruleScopeMessage(): string | null;
+  get iruleScopeMessage(): boolean | null;
   /** max-payload-pending-bytes. */
   get maxPayloadPendingBytes(): number | null;
   /** max-pending-bytes. */
@@ -2342,54 +2954,92 @@ export class MessageRoutingGenericRouter extends $kinds.KindObject<
   /** max-retries. */
   get maxRetries(): number | null;
   /** mirror. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
+  /** mirrored. */
+  get mirrored(): boolean | null;
   /** mirrored-message-sweeper-interval. */
   get mirroredMessageSweeperInterval(): number | null;
   /** per-peer-stats. */
-  get perPeerStats(): string | null;
+  get perPeerStats(): boolean | null;
+  /** routes. */
+  get routes(): $kinds.Links<MessageRoutingGenericRoute>;
   /** traffic-group. */
   get trafficGroup(): $cm.TrafficGroup | null;
   /** The full path that `trafficGroup` gives, also if the load did not read the object. */
   get trafficGroupName(): string | null;
   /** use-local-connection. */
-  get useLocalConnection(): string | null;
+  get useLocalConnection(): boolean | null;
 }
 
 /**
  * ltm/message-routing/generic/transport-config.
  *
- * Kind `ltm/message-routing/generic/transport-config`. Access: refer.
+ * Kind `ltm/message-routing/generic/transport-config`. Access: read.
  */
 export class MessageRoutingGenericTransportConfig extends $kinds.KindObject<
   "ltm/message-routing/generic/transport-config"
 > {
   static readonly KIND: "ltm/message-routing/generic/transport-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** profiles. */
+  get profiles(): $kinds.Parts<MessageRoutingGenericTransportConfigProfile>;
+  /** rules. */
+  get rules(): readonly string[] | null;
+  /** source-port. Default: `0`. */
+  get sourcePort(): number | null;
+  /** source-port-mode. Default: `change`. */
+  get sourcePortMode():
+    | $kinds.Word<"change" | "preserve" | "preserve-strict">
+    | null;
 }
 
 /**
  * ltm/message-routing/generic/transport-config/profiles.
  *
- * Kind `ltm/message-routing/generic/transport-config/profiles`. Access: refer.
+ * Kind `ltm/message-routing/generic/transport-config/profiles`. Access: read.
  */
 export class MessageRoutingGenericTransportConfigProfile
   extends $kinds.KindObject<
     "ltm/message-routing/generic/transport-config/profiles"
   > {
   static readonly KIND: "ltm/message-routing/generic/transport-config/profiles";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): MessageRoutingGenericTransportConfig;
+  /** context. */
+  get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
 }
 
 /**
  * ltm/message-routing/mqtt/peer.
  *
- * Kind `ltm/message-routing/mqtt/peer`. Access: refer.
+ * Kind `ltm/message-routing/mqtt/peer`. Access: read.
  */
 export class MessageRoutingMqttPeer extends $kinds.KindObject<
   "ltm/message-routing/mqtt/peer"
 > {
   static readonly KIND: "ltm/message-routing/mqtt/peer";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** pool. */
+  get pool(): Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** transport-config. */
+  get transportConfig(): MessageRoutingMqttTransportConfig | null;
+  /** The full path that `transportConfig` gives, also if the load did not read the object. */
+  get transportConfigName(): string | null;
 }
 
 /**
@@ -2426,6 +3076,16 @@ export class MessageRoutingMqttProfileRouter extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/message-routing/mqtt/profile/router";
   static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): MessageRoutingMqttProfileRouter | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
   /** max-payload-pending-bytes. */
@@ -2437,13 +3097,15 @@ export class MessageRoutingMqttProfileRouter extends $kinds.KindObject<
   /** max-retries. */
   get maxRetries(): number | null;
   /** per-peer-stats. */
-  get perPeerStats(): string | null;
+  get perPeerStats(): boolean | null;
+  /** route. */
+  get route(): $kinds.Links<MessageRoutingMqttRoute>;
   /** traffic-group. */
   get trafficGroup(): $cm.TrafficGroup | null;
   /** The full path that `trafficGroup` gives, also if the load did not read the object. */
   get trafficGroupName(): string | null;
   /** use-local-connection. */
-  get useLocalConnection(): string | null;
+  get useLocalConnection(): boolean | null;
 }
 
 /**
@@ -2456,62 +3118,145 @@ export class MessageRoutingMqttProfileSession extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/message-routing/mqtt/profile/session";
   static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-will-handling-mode. */
-  get clientWillHandlingMode(): string | null;
+  get clientWillHandlingMode(): $kinds.Word<"ignore"> | null;
+  /** clientid-prefix. */
+  get clientidPrefix(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): MessageRoutingMqttProfileSession | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** keepalive-int. */
   get keepaliveInt(): number | null;
   /** peered-session-mode. */
-  get peeredSessionMode(): string | null;
+  get peeredSessionMode(): boolean | null;
+  /** proxy-topic-prefix. */
+  get proxyTopicPrefix(): string | null;
   /** server-will-handling-mode. */
-  get serverWillHandlingMode(): string | null;
+  get serverWillHandlingMode(): $kinds.Word<"ignore"> | null;
 }
 
 /**
  * ltm/message-routing/mqtt/route.
  *
- * Kind `ltm/message-routing/mqtt/route`. Access: refer.
+ * Kind `ltm/message-routing/mqtt/route`. Access: read.
  */
 export class MessageRoutingMqttRoute extends $kinds.KindObject<
   "ltm/message-routing/mqtt/route"
 > {
   static readonly KIND: "ltm/message-routing/mqtt/route";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** peer. */
+  get peer(): MessageRoutingMqttPeer | null;
+  /** The full path that `peer` gives, also if the load did not read the object. */
+  get peerName(): string | null;
+  /** virtual-server. */
+  get virtualServer(): Virtual | null;
+  /** The full path that `virtualServer` gives, also if the load did not read the object. */
+  get virtualServerName(): string | null;
 }
 
 /**
  * ltm/message-routing/mqtt/transport-config.
  *
- * Kind `ltm/message-routing/mqtt/transport-config`. Access: refer.
+ * Kind `ltm/message-routing/mqtt/transport-config`. Access: read.
  */
 export class MessageRoutingMqttTransportConfig extends $kinds.KindObject<
   "ltm/message-routing/mqtt/transport-config"
 > {
   static readonly KIND: "ltm/message-routing/mqtt/transport-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** profiles. */
+  get profiles(): $kinds.Parts<MessageRoutingMqttTransportConfigProfile>;
+  /** rules. */
+  get rules(): readonly string[] | null;
+  /** source-port. Default: `0`. */
+  get sourcePort(): number | null;
+  /** source-port-mode. Default: `change`. */
+  get sourcePortMode():
+    | $kinds.Word<"change" | "preserve" | "preserve-strict">
+    | null;
 }
 
 /**
  * ltm/message-routing/mqtt/transport-config/profiles.
  *
- * Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: refer.
+ * Kind `ltm/message-routing/mqtt/transport-config/profiles`. Access: read.
  */
 export class MessageRoutingMqttTransportConfigProfile extends $kinds.KindObject<
   "ltm/message-routing/mqtt/transport-config/profiles"
 > {
   static readonly KIND: "ltm/message-routing/mqtt/transport-config/profiles";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): MessageRoutingMqttTransportConfig;
+  /** context. */
+  get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
 }
 
 /**
  * ltm/message-routing/sip/peer.
  *
- * Kind `ltm/message-routing/sip/peer`. Access: refer.
+ * Kind `ltm/message-routing/sip/peer`. Access: read.
  */
 export class MessageRoutingSipPeer extends $kinds.KindObject<
   "ltm/message-routing/sip/peer"
 > {
   static readonly KIND: "ltm/message-routing/sip/peer";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auto-initialization. Default: `disabled`. */
+  get autoInitialization(): boolean | null;
+  /** auto-initialization-interval. Default: `5000`. */
+  get autoInitializationInterval(): number | null;
+  /** connection-mode. Default: `per-peer`. */
+  get connectionMode():
+    | $kinds.Word<
+      | "per-peer"
+      | "per-blade"
+      | "per-tmm"
+      | "per-client"
+      | "per-client-per-blade"
+      | "per-client-per-tmm"
+      | "per-peer-alternate-tmm"
+      | "per-client-alternate-tmm"
+    >
+    | null;
+  /** description. */
+  get description(): string | null;
+  /** number-connections. Default: `1`. */
+  get numberConnections(): number | null;
+  /** pool. */
+  get pool(): Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** ratio. Default: `1`. */
+  get ratio(): number | null;
+  /** transport-config. */
+  get transportConfig(): MessageRoutingSipTransportConfig | null;
+  /** The full path that `transportConfig` gives, also if the load did not read the object. */
+  get transportConfigName(): string | null;
 }
 
 /**
@@ -2548,16 +3293,30 @@ export class MessageRoutingSipProfileRouter extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/message-routing/sip/profile/router";
   static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** concurrent-sessions-per-subscriber. */
   get concurrentSessionsPerSubscriber(): number | null;
   /** defaults-from. */
   get defaultsFrom(): MessageRoutingSipProfileRouter | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
   get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** dialog-establishment-timeout. */
   get dialogEstablishmentTimeout(): number | null;
   /** inherited-traffic-group. */
-  get inheritedTrafficGroup(): string | null;
+  get inheritedTrafficGroup(): boolean | null;
+  /** log-profile. */
+  get logProfile(): AlgLogProfile | null;
+  /** The full path that `logProfile` gives, also if the load did not read the object. */
+  get logProfileName(): string | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** max-global-registrations. */
   get maxGlobalRegistrations(): number | null;
   /** max-pending-bytes. */
@@ -2569,25 +3328,33 @@ export class MessageRoutingSipProfileRouter extends $kinds.KindObject<
   /** max-retries. */
   get maxRetries(): number | null;
   /** mirror. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mirrored-message-sweeper-interval. */
   get mirroredMessageSweeperInterval(): number | null;
   /** nonregister-subscriber-callout. */
-  get nonregisterSubscriberCallout(): string | null;
+  get nonregisterSubscriberCallout(): boolean | null;
   /** nonregister-subscriber-listener. */
-  get nonregisterSubscriberListener(): string | null;
+  get nonregisterSubscriberListener(): boolean | null;
+  /** nonregistered-subscriber-callout. */
+  get nonregisteredSubscriberCallout(): boolean | null;
+  /** nonregistered-subscriber-listener. */
+  get nonregisteredSubscriberListener(): boolean | null;
   /** operation-mode. */
-  get operationMode(): string | null;
+  get operationMode():
+    | $kinds.Word<"load-balancing" | "application-level-gateway">
+    | null;
   /** per-peer-stats. */
-  get perPeerStats(): string | null;
+  get perPeerStats(): boolean | null;
   /** registration-timeout. */
   get registrationTimeout(): number | null;
+  /** routes. */
+  get routes(): $kinds.Links<MessageRoutingSipRoute>;
   /** traffic-group. */
   get trafficGroup(): $cm.TrafficGroup | null;
   /** The full path that `trafficGroup` gives, also if the load did not read the object. */
   get trafficGroupName(): string | null;
   /** use-local-connection. */
-  get useLocalConnection(): string | null;
+  get useLocalConnection(): boolean | null;
 }
 
 /**
@@ -2601,35 +3368,43 @@ export class MessageRoutingSipProfileSession extends $kinds.KindObject<
   static readonly KIND: "ltm/message-routing/sip/profile/session";
   static readonly ACCESS: "read";
   /** allow-unknown-methods. */
-  get allowUnknownMethods(): string | null;
+  get allowUnknownMethods(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** custom-via. */
+  get customVia(): string | null;
   /** defaults-from. */
   get defaultsFrom(): MessageRoutingSipProfileSession | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
   get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** do-not-connect-back. */
-  get doNotConnectBack(): string | null;
+  get doNotConnectBack(): boolean | null;
   /** enable-sip-firewall. */
-  get enableSipFirewall(): string | null;
+  get enableSipFirewall(): boolean | null;
   /** generate-response-on-failure. */
-  get generateResponseOnFailure(): string | null;
+  get generateResponseOnFailure(): boolean | null;
   /** honor-route-header. */
-  get honorRouteHeader(): string | null;
+  get honorRouteHeader(): boolean | null;
   /** honor-route-mode. */
-  get honorRouteMode(): string | null;
+  get honorRouteMode(): $kinds.Word<"loose" | "strict"> | null;
   /** honor-via. */
-  get honorVia(): string | null;
+  get honorVia(): boolean | null;
   /** insert-record-route-header. */
-  get insertRecordRouteHeader(): string | null;
+  get insertRecordRouteHeader(): boolean | null;
   /** insert-via-header. */
-  get insertViaHeader(): string | null;
+  get insertViaHeader(): boolean | null;
   /** loop-detection. */
-  get loopDetection(): string | null;
+  get loopDetection(): boolean | null;
   /** loop-detection-mode. */
-  get loopDetectionMode(): string | null;
+  get loopDetectionMode(): $kinds.Word<"Loose" | "Strict"> | null;
   /** maintenance-mode. */
-  get maintenanceMode(): string | null;
+  get maintenanceMode(): boolean | null;
   /** max-forwards-check. */
-  get maxForwardsCheck(): string | null;
+  get maxForwardsCheck(): boolean | null;
   /** max-msg-header-count. */
   get maxMsgHeaderCount(): number | null;
   /** max-msg-header-size. */
@@ -2637,9 +3412,9 @@ export class MessageRoutingSipProfileSession extends $kinds.KindObject<
   /** max-msg-size. */
   get maxMsgSize(): number | null;
   /** passthru-mode. */
-  get passthruMode(): string | null;
+  get passthruMode(): boolean | null;
   /** record-route-mode. */
-  get recordRouteMode(): string | null;
+  get recordRouteMode(): $kinds.Word<"single" | "double"> | null;
   /** service-port. */
   get servicePort(): number | null;
 }
@@ -2647,37 +3422,77 @@ export class MessageRoutingSipProfileSession extends $kinds.KindObject<
 /**
  * ltm/message-routing/sip/route.
  *
- * Kind `ltm/message-routing/sip/route`. Access: refer.
+ * Kind `ltm/message-routing/sip/route`. Access: read.
  */
 export class MessageRoutingSipRoute extends $kinds.KindObject<
   "ltm/message-routing/sip/route"
 > {
   static readonly KIND: "ltm/message-routing/sip/route";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** from-uri. */
+  get fromUri(): string | null;
+  /** peer-selection-mode. Default: `sequential`. */
+  get peerSelectionMode(): $kinds.Word<"ratio" | "sequential"> | null;
+  /** peers. */
+  get peers(): $kinds.Links<MessageRoutingSipPeer>;
+  /** request-uri. */
+  get requestUri(): string | null;
+  /** to-uri. */
+  get toUri(): string | null;
+  /** virtual-server. */
+  get virtualServer(): Virtual | null;
+  /** The full path that `virtualServer` gives, also if the load did not read the object. */
+  get virtualServerName(): string | null;
 }
 
 /**
  * ltm/message-routing/sip/transport-config.
  *
- * Kind `ltm/message-routing/sip/transport-config`. Access: refer.
+ * Kind `ltm/message-routing/sip/transport-config`. Access: read.
  */
 export class MessageRoutingSipTransportConfig extends $kinds.KindObject<
   "ltm/message-routing/sip/transport-config"
 > {
   static readonly KIND: "ltm/message-routing/sip/transport-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** profiles. */
+  get profiles(): $kinds.Parts<MessageRoutingSipTransportConfigProfile>;
+  /** rules. */
+  get rules(): readonly string[] | null;
+  /** source-port. Default: `0`. */
+  get sourcePort(): number | null;
+  /** source-port-mode. Default: `change`. */
+  get sourcePortMode():
+    | $kinds.Word<"change" | "preserve" | "preserve-strict">
+    | null;
 }
 
 /**
  * ltm/message-routing/sip/transport-config/profiles.
  *
- * Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
+ * Kind `ltm/message-routing/sip/transport-config/profiles`. Access: read.
  */
 export class MessageRoutingSipTransportConfigProfile extends $kinds.KindObject<
   "ltm/message-routing/sip/transport-config/profiles"
 > {
   static readonly KIND: "ltm/message-routing/sip/transport-config/profiles";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): MessageRoutingSipTransportConfig;
+  /** context. */
+  get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
 }
 
 /**
@@ -2691,27 +3506,37 @@ export class MonitorArp extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/arp";
   static readonly ACCESS: "read";
   /** adaptive. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
   get adaptiveLimit(): number | null;
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): MonitorArp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** destination. */
   get destination(): string | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
 }
@@ -2727,13 +3552,17 @@ export class MonitorDiameter extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/diameter";
   static readonly ACCESS: "read";
   /** acct-application-id. */
-  get acctApplicationId(): string | null;
+  get acctApplicationId(): number | "none" | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auth-application-id. */
-  get authApplicationId(): string | null;
+  get authApplicationId(): number | "none" | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorDiameter | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -2743,13 +3572,15 @@ export class MonitorDiameter extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** origin-host. */
   get originHost(): string | null;
   /** origin-realm. */
   get originRealm(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** product-name. */
   get productName(): string | null;
   /** time-until-up. */
@@ -2759,15 +3590,17 @@ export class MonitorDiameter extends $kinds.KindObject<
   /** up-interval. */
   get upInterval(): number | null;
   /** vendor-id. */
-  get vendorId(): string | null;
+  get vendorId(): number | null;
   /** vendor-specific-acct-application-id. */
-  get vendorSpecificAcctApplicationId(): string | null;
+  get vendorSpecificAcctApplicationId(): number | "none" | null;
   /** vendor-specific-auth-application-id. */
-  get vendorSpecificAuthApplicationId(): string | null;
+  get vendorSpecificAuthApplicationId(): number | "none" | null;
   /** vendor-specific-vendor-id. */
-  get vendorSpecificVendorId(): string | null;
+  get vendorSpecificVendorId(): number | "none" | null;
   /** mode. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"tcp" | "mr-tcp" | "mr-sctp"> | null;
+  /** snat-pool. */
+  get snatPool(): string | null;
 }
 
 /**
@@ -2781,11 +3614,11 @@ export class MonitorDns extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/dns";
   static readonly ACCESS: "read";
   /** accept-rcode. */
-  get acceptRcode(): string | null;
+  get acceptRcode(): $kinds.Word<"no-error" | "anything"> | null;
   /** adaptive. Default: `disabled`. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. Default: `relative`. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
@@ -2793,11 +3626,17 @@ export class MonitorDns extends $kinds.KindObject<
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
   /** answer-contains. */
-  get answerContains(): string | null;
+  get answerContains():
+    | $kinds.Word<"query-type" | "any-type" | "anything">
+    | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorDns | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -2805,23 +3644,25 @@ export class MonitorDns extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** qname. */
   get qname(): string | null;
   /** qtype. */
-  get qtype(): string | null;
+  get qtype(): $kinds.Word<"a" | "aaaa"> | null;
   /** recv. */
   get recv(): string | null;
   /** reverse. */
-  get reverse(): string | null;
+  get reverse(): boolean | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
 }
@@ -2837,11 +3678,15 @@ export class MonitorExternal extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/external";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** args. */
   get args(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorExternal | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -2849,11 +3694,15 @@ export class MonitorExternal extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** run. */
-  get run(): string | null;
+  get run(): $sys.FileExternalMonitor | null;
+  /** The full path that `run` gives, also if the load did not read the object. */
+  get runName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
@@ -2861,7 +3710,7 @@ export class MonitorExternal extends $kinds.KindObject<
   /** up-interval. */
   get upInterval(): number | null;
   /** user-defined. */
-  get userDefined(): string | null;
+  get userDefined(): readonly string[] | null;
 }
 
 /**
@@ -2875,13 +3724,17 @@ export class MonitorFirepass extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/firepass";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cipherlist. */
   get cipherlist(): string | null;
   /** concurrency-limit. */
   get concurrencyLimit(): number | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorFirepass | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -2891,7 +3744,9 @@ export class MonitorFirepass extends $kinds.KindObject<
   /** max-load-average. */
   get maxLoadAverage(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -2929,11 +3784,15 @@ export class MonitorFtp extends $kinds.KindObject<
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorFtp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -2943,11 +3802,13 @@ export class MonitorFtp extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** mode. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"port"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -2975,9 +3836,9 @@ export class MonitorGatewayIcmp extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/gateway-icmp";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. Default: `relative`. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
@@ -2985,9 +3846,13 @@ export class MonitorGatewayIcmp extends $kinds.KindObject<
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorGatewayIcmp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -2995,17 +3860,21 @@ export class MonitorGatewayIcmp extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
+  /** snat-pool. */
+  get snatPool(): string | null;
 }
 
 /**
@@ -3019,9 +3888,9 @@ export class MonitorHttp extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/http";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. Default: `relative`. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
@@ -3029,9 +3898,13 @@ export class MonitorHttp extends $kinds.KindObject<
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorHttp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3041,9 +3914,11 @@ export class MonitorHttp extends $kinds.KindObject<
   /** ip-dscp. Default: `0`. */
   get ipDscp(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3055,7 +3930,7 @@ export class MonitorHttp extends $kinds.KindObject<
   /** recv-disable. */
   get recvDisable(): string | null;
   /** reverse. */
-  get reverse(): string | null;
+  get reverse(): boolean | null;
   /** send. */
   get send(): string | null;
   /** time-until-up. */
@@ -3063,11 +3938,15 @@ export class MonitorHttp extends $kinds.KindObject<
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
   /** username. */
   get username(): string | null;
+  /** ip-tos. */
+  get ipTos(): number | null;
+  /** snat-pool. */
+  get snatPool(): string | null;
 }
 
 /**
@@ -3081,17 +3960,25 @@ export class MonitorHttp2 extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/http2";
   static readonly ACCESS: "read";
   /** adaptive. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
   get adaptiveLimit(): number | null;
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorHttp2 | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** destination. */
   get destination(): string | null;
   /** interval. */
@@ -3099,21 +3986,31 @@ export class MonitorHttp2 extends $kinds.KindObject<
   /** ip-dscp. */
   get ipDscp(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** recv. */
   get recv(): string | null;
+  /** recv-disable. */
+  get recvDisable(): string | null;
   /** reverse. */
-  get reverse(): string | null;
+  get reverse(): boolean | null;
   /** send. */
   get send(): string | null;
+  /** snat-pool. */
+  get snatPool(): string | null;
+  /** ssl-profile. */
+  get sslProfile(): ProfileServerSsl | null;
+  /** The full path that `sslProfile` gives, also if the load did not read the object. */
+  get sslProfileName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
+  /** username. */
+  get username(): string | null;
 }
 
 /**
@@ -3127,9 +4024,9 @@ export class MonitorHttps extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/https";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. Default: `relative`. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
@@ -3137,15 +4034,21 @@ export class MonitorHttps extends $kinds.KindObject<
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cert. */
-  get cert(): string | null;
+  get cert(): $sys.FileSslCert | null;
+  /** The full path that `cert` gives, also if the load did not read the object. */
+  get certName(): string | null;
   /** cipherlist. */
   get cipherlist(): string | null;
   /** compatibility. */
-  get compatibility(): string | null;
+  get compatibility(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorHttps | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3155,11 +4058,15 @@ export class MonitorHttps extends $kinds.KindObject<
   /** ip-dscp. Default: `0`. */
   get ipDscp(): number | null;
   /** key. */
-  get key(): string | null;
+  get key(): $sys.FileSslKey | null;
+  /** The full path that `key` gives, also if the load did not read the object. */
+  get keyName(): string | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3171,7 +4078,7 @@ export class MonitorHttps extends $kinds.KindObject<
   /** recv-disable. */
   get recvDisable(): string | null;
   /** reverse. */
-  get reverse(): string | null;
+  get reverse(): boolean | null;
   /** send. */
   get send(): string | null;
   /** time-until-up. */
@@ -3179,11 +4086,17 @@ export class MonitorHttps extends $kinds.KindObject<
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
   /** username. */
   get username(): string | null;
+  /** snat-pool. */
+  get snatPool(): string | null;
+  /** ssl-profile. */
+  get sslProfile(): ProfileServerSsl | null;
+  /** The full path that `sslProfile` gives, also if the load did not read the object. */
+  get sslProfileName(): string | null;
 }
 
 /**
@@ -3197,9 +4110,9 @@ export class MonitorIcmp extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/icmp";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. Default: `relative`. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
@@ -3207,9 +4120,13 @@ export class MonitorIcmp extends $kinds.KindObject<
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorIcmp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3217,15 +4134,17 @@ export class MonitorIcmp extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
 }
@@ -3241,11 +4160,15 @@ export class MonitorImap extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/imap";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorImap | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3255,9 +4178,11 @@ export class MonitorImap extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3285,9 +4210,13 @@ export class MonitorInband extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/inband";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorInband | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3297,7 +4226,9 @@ export class MonitorInband extends $kinds.KindObject<
   /** failures. */
   get failures(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** response-time. */
   get responseTime(): number | null;
   /** retry-time. */
@@ -3315,15 +4246,19 @@ export class MonitorLdap extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/ldap";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** base. */
   get base(): string | null;
   /** chase-referrals. */
-  get chaseReferrals(): string | null;
+  get chaseReferrals(): boolean | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorLdap | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3333,11 +4268,13 @@ export class MonitorLdap extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** mandatory-attributes. */
-  get mandatoryAttributes(): string | null;
+  get mandatoryAttributes(): boolean | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3345,7 +4282,7 @@ export class MonitorLdap extends $kinds.KindObject<
    */
   get password(): never;
   /** security. */
-  get security(): string | null;
+  get security(): $kinds.Word<"none" | "ssl" | "tls"> | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
@@ -3367,11 +4304,15 @@ export class MonitorModuleScore extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/module-score";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorModuleScore | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3379,11 +4320,19 @@ export class MonitorModuleScore extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pool. */
-  get pool(): string | null;
-  /** snmp-community. */
-  get snmpCommunity(): string | null;
+  get pool(): Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /**
+   * snmp-community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get snmpCommunity(): never;
   /** snmp-ip-address. */
   get snmpIpAddress(): string | null;
   /** snmp-port. */
@@ -3408,22 +4357,40 @@ export class MonitorMqtt extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/monitor/mqtt";
   static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** clientid. */
+  get clientid(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
+  /** defaults-from. */
+  get defaultsFrom(): MonitorMqtt | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
   /** destination. */
   get destination(): string | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** mqtt-version. */
-  get mqttVersion(): string | null;
+  get mqttVersion(): $kinds.Word<"3.1"> | null;
+  /** snat-pool. */
+  get snatPool(): Snatpool | null;
+  /** The full path that `snatPool` gives, also if the load did not read the object. */
+  get snatPoolName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** up-interval. */
   get upInterval(): number | null;
+  /** username. */
+  get username(): string | null;
 }
 
 /**
@@ -3437,15 +4404,19 @@ export class MonitorMssql extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/mssql";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** count. */
-  get count(): string | null;
+  get count(): number | null;
   /** database. */
   get database(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorMssql | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3453,9 +4424,11 @@ export class MonitorMssql extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3491,15 +4464,19 @@ export class MonitorMysql extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/mysql";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** count. */
-  get count(): string | null;
+  get count(): number | null;
   /** database. */
   get database(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorMysql | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3507,9 +4484,11 @@ export class MonitorMysql extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3545,11 +4524,15 @@ export class MonitorNntp extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/nntp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorNntp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3557,11 +4540,13 @@ export class MonitorNntp extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** newsgroup. */
   get newsgroup(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3589,9 +4574,13 @@ export class MonitorNone extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/none";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorNone | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** destination. */
   get destination(): string | null;
   /** ignore-down-response. */
@@ -3599,7 +4588,9 @@ export class MonitorNone extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** probe-timeout. */
   get probeTimeout(): number | null;
   /** time-until-up. */
@@ -3621,15 +4612,19 @@ export class MonitorOracle extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/oracle";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** count. */
-  get count(): string | null;
+  get count(): number | null;
   /** database. */
   get database(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorOracle | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3637,9 +4632,11 @@ export class MonitorOracle extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3675,11 +4672,15 @@ export class MonitorPop3 extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/pop3";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorPop3 | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3687,9 +4688,11 @@ export class MonitorPop3 extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3717,15 +4720,19 @@ export class MonitorPostgresql extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/postgresql";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** count. */
-  get count(): string | null;
+  get count(): number | null;
   /** database. */
   get database(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorPostgresql | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3733,9 +4740,11 @@ export class MonitorPostgresql extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3771,11 +4780,15 @@ export class MonitorRadius extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/radius";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorRadius | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3783,11 +4796,13 @@ export class MonitorRadius extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** nas-ip-address. */
   get nasIpAddress(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -3821,11 +4836,15 @@ export class MonitorRadiusAccounting extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/radius-accounting";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorRadiusAccounting | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3833,11 +4852,13 @@ export class MonitorRadiusAccounting extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** nas-ip-address. */
   get nasIpAddress(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * secret.
    *
@@ -3867,11 +4888,15 @@ export class MonitorRealServer extends $kinds.KindObject<
   /** agent. */
   get agent(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-command. */
   get tmCommand(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorRealServer | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3883,7 +4908,9 @@ export class MonitorRealServer extends $kinds.KindObject<
   /** metrics. */
   get metrics(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
@@ -3901,11 +4928,15 @@ export class MonitorRpc extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/rpc";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorRpc | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3913,13 +4944,15 @@ export class MonitorRpc extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** mode. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"tcp" | "udp"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** program-number. */
-  get programNumber(): string | null;
+  get programNumber(): number | "none" | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
@@ -3927,7 +4960,7 @@ export class MonitorRpc extends $kinds.KindObject<
   /** up-interval. */
   get upInterval(): number | null;
   /** version-number. */
-  get versionNumber(): string | null;
+  get versionNumber(): number | "none" | null;
 }
 
 /**
@@ -3941,25 +4974,31 @@ export class MonitorSasp extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/sasp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorSasp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
   get destination(): string | null;
   /** interval. */
-  get interval(): string | null;
+  get interval(): number | "auto" | null;
   /** mode. Default: `push`. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"pull" | "push"> | null;
   /** mon-interval. */
   get monInterval(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** primary-address. */
   get primaryAddress(): string | null;
   /** protocol. */
-  get protocol(): string | null;
+  get protocol(): $kinds.Word<"tcp" | "udp"> | null;
   /** secondary-address. */
   get secondaryAddress(): string | null;
   /** service. */
@@ -3981,11 +5020,15 @@ export class MonitorScripted extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/scripted";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorScripted | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -3995,9 +5038,11 @@ export class MonitorScripted extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
@@ -4017,37 +5062,59 @@ export class MonitorSip extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/sip";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cert. */
-  get cert(): string | null;
+  get cert(): $sys.FileSslCert | null;
+  /** The full path that `cert` gives, also if the load did not read the object. */
+  get certName(): string | null;
   /** cipherlist. */
   get cipherlist(): string | null;
   /** compatibility. */
-  get compatibility(): string | null;
+  get compatibility(): boolean | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorSip | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
   get destination(): string | null;
   /** filter. */
-  get filter(): string | null;
+  get filter(): $kinds.Word<"any" | "none" | "status"> | null;
   /** filter-neg. */
-  get filterNeg(): string | null;
+  get filterNeg(): $kinds.Word<"any" | "none" | "status"> | null;
   /** headers. */
   get headers(): string | null;
   /** interval. */
   get interval(): number | null;
   /** key. */
-  get key(): string | null;
+  get key(): $sys.FileSslKey | null;
+  /** The full path that `key` gives, also if the load did not read the object. */
+  get keyName(): string | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** mode. */
-  get mode(): string | null;
+  get mode():
+    | $kinds.Word<
+      | "sips"
+      | "tcp"
+      | "tls"
+      | "udp"
+      | "mr-tls"
+      | "mr-sips"
+      | "mr-tcp"
+      | "mr-udp"
+      | "mr-sctp"
+    >
+    | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** request. */
   get request(): string | null;
   /** time-until-up. */
@@ -4056,6 +5123,10 @@ export class MonitorSip extends $kinds.KindObject<
   get timeout(): number | null;
   /** up-interval. */
   get upInterval(): number | null;
+  /** snat-pool. */
+  get snatPool(): string | null;
+  /** username. */
+  get username(): string | null;
 }
 
 /**
@@ -4069,11 +5140,15 @@ export class MonitorSmb extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/smb";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorSmb | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4083,9 +5158,11 @@ export class MonitorSmb extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -4117,11 +5194,15 @@ export class MonitorSmtp extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/smtp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorSmtp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4131,9 +5212,11 @@ export class MonitorSmtp extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
@@ -4153,17 +5236,25 @@ export class MonitorSnmpDca extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/snmp-dca";
   static readonly ACCESS: "read";
   /** agent-type. */
-  get agentType(): string | null;
+  get agentType(): $kinds.Word<"generic" | "other" | "win2000" | "UCD"> | null;
   /** app-service. */
-  get appService(): string | null;
-  /** community. */
-  get community(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /**
+   * community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get community(): never;
   /** cpu-coefficient. */
   get cpuCoefficient(): string | null;
   /** cpu-threshold. */
-  get cpuThreshold(): string | null;
+  get cpuThreshold(): number | "none" | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorSnmpDca | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4171,23 +5262,25 @@ export class MonitorSnmpDca extends $kinds.KindObject<
   /** disk-coefficient. */
   get diskCoefficient(): string | null;
   /** disk-threshold. */
-  get diskThreshold(): string | null;
+  get diskThreshold(): number | "none" | null;
   /** interval. */
   get interval(): number | null;
   /** memory-coefficient. */
   get memoryCoefficient(): string | null;
   /** memory-threshold. */
-  get memoryThreshold(): string | null;
+  get memoryThreshold(): number | "none" | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** user-defined. */
-  get userDefined(): string | null;
+  get userDefined(): readonly string[] | null;
   /** version. */
-  get version(): string | null;
+  get version(): number | "none" | "v1" | null;
 }
 
 /**
@@ -4201,11 +5294,19 @@ export class MonitorSnmpDcaBase extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/snmp-dca-base";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
-  /** community. */
-  get community(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /**
+   * community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get community(): never;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorSnmpDcaBase | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4213,15 +5314,19 @@ export class MonitorSnmpDcaBase extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** user-defined. */
-  get userDefined(): string | null;
+  get userDefined(): readonly string[] | null;
   /** version. */
-  get version(): string | null;
+  get version(): number | "none" | "v1" | null;
+  /** cpu-coefficient. */
+  get cpuCoefficient(): number | "none" | null;
 }
 
 /**
@@ -4235,21 +5340,25 @@ export class MonitorSoap extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/soap";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorSoap | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
   get destination(): string | null;
   /** expect-fault. */
-  get expectFault(): string | null;
+  get expectFault(): boolean | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** method. */
   get method(): string | null;
   /** namespace. */
@@ -4257,11 +5366,13 @@ export class MonitorSoap extends $kinds.KindObject<
   /** parameter-name. */
   get parameterName(): string | null;
   /** parameter-type. */
-  get parameterType(): string | null;
+  get parameterType(): $kinds.Word<"bool" | "long" | "int" | "string"> | null;
   /** parameter-value. */
   get parameterValue(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -4269,9 +5380,13 @@ export class MonitorSoap extends $kinds.KindObject<
    */
   get password(): never;
   /** protocol. */
-  get protocol(): string | null;
+  get protocol(): $kinds.Word<"http" | "https"> | null;
   /** return-type. */
-  get returnType(): string | null;
+  get returnType():
+    | $kinds.Word<
+      "bool" | "char" | "double" | "long" | "short" | "float" | "int" | "string"
+    >
+    | null;
   /** return-value. */
   get returnValue(): string | null;
   /** soap-action. */
@@ -4299,9 +5414,9 @@ export class MonitorTcp extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/tcp";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. Default: `relative`. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
@@ -4309,9 +5424,13 @@ export class MonitorTcp extends $kinds.KindObject<
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorTcp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4321,15 +5440,17 @@ export class MonitorTcp extends $kinds.KindObject<
   /** ip-dscp. Default: `0`. */
   get ipDscp(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** recv. */
   get recv(): string | null;
   /** recv-disable. */
   get recvDisable(): string | null;
   /** reverse. */
-  get reverse(): string | null;
+  get reverse(): boolean | null;
   /** send. */
   get send(): string | null;
   /** time-until-up. */
@@ -4337,9 +5458,11 @@ export class MonitorTcp extends $kinds.KindObject<
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
+  /** snat-pool. */
+  get snatPool(): string | null;
 }
 
 /**
@@ -4353,9 +5476,9 @@ export class MonitorTcpEcho extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/tcp-echo";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. Default: `relative`. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
@@ -4363,9 +5486,13 @@ export class MonitorTcpEcho extends $kinds.KindObject<
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorTcpEcho | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4373,17 +5500,21 @@ export class MonitorTcpEcho extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
+  /** snat-pool. */
+  get snatPool(): string | null;
 }
 
 /**
@@ -4397,9 +5528,13 @@ export class MonitorTcpHalfOpen extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/tcp-half-open";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorTcpHalfOpen | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4407,17 +5542,21 @@ export class MonitorTcpHalfOpen extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
+  /** snat-pool. */
+  get snatPool(): string | null;
 }
 
 /**
@@ -4431,9 +5570,9 @@ export class MonitorUdp extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/udp";
   static readonly ACCESS: "read";
   /** adaptive. Default: `disabled`. */
-  get adaptive(): string | null;
+  get adaptive(): boolean | null;
   /** adaptive-divergence-type. Default: `relative`. */
-  get adaptiveDivergenceType(): string | null;
+  get adaptiveDivergenceType(): $kinds.Word<"relative" | "absolute"> | null;
   /** adaptive-divergence-value. */
   get adaptiveDivergenceValue(): number | null;
   /** adaptive-limit. */
@@ -4441,11 +5580,15 @@ export class MonitorUdp extends $kinds.KindObject<
   /** adaptive-sampling-timespan. */
   get adaptiveSamplingTimespan(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorUdp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4453,15 +5596,17 @@ export class MonitorUdp extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** recv. */
   get recv(): string | null;
   /** recv-disable. */
   get recvDisable(): string | null;
   /** reverse. */
-  get reverse(): string | null;
+  get reverse(): boolean | null;
   /** send. */
   get send(): string | null;
   /** time-until-up. */
@@ -4469,7 +5614,7 @@ export class MonitorUdp extends $kinds.KindObject<
   /** timeout. */
   get timeout(): number | null;
   /** transparent. */
-  get transparent(): string | null;
+  get transparent(): boolean | null;
   /** up-interval. */
   get upInterval(): number | null;
 }
@@ -4485,11 +5630,15 @@ export class MonitorVirtualLocation extends $kinds.KindObject<
   static readonly KIND: "ltm/monitor/virtual-location";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorVirtualLocation | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4497,9 +5646,13 @@ export class MonitorVirtualLocation extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** time-until-up. */
   get timeUntilUp(): number | null;
   /** timeout. */
@@ -4521,15 +5674,19 @@ export class MonitorWap extends $kinds.KindObject<
   /** accounting-node. */
   get accountingNode(): string | null;
   /** accounting-port. */
-  get accountingPort(): string | null;
+  get accountingPort(): number | "none" | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** call-id. */
   get callId(): string | null;
   /** debug. */
-  get debug(): string | null;
+  get debug(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorWap | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4539,9 +5696,11 @@ export class MonitorWap extends $kinds.KindObject<
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
-  get manualResume(): string | null;
+  get manualResume(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** recv. */
   get recv(): string | null;
   /**
@@ -4577,11 +5736,15 @@ export class MonitorWmi extends $kinds.KindObject<
   /** agent. */
   get agent(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-command. */
   get tmCommand(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): MonitorWmi | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination. */
@@ -4593,7 +5756,9 @@ export class MonitorWmi extends $kinds.KindObject<
   /** metrics. */
   get metrics(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -4610,6 +5775,8 @@ export class MonitorWmi extends $kinds.KindObject<
   get url(): string | null;
   /** username. */
   get username(): string | null;
+  /** command. */
+  get command(): string | null;
 }
 
 /**
@@ -4623,11 +5790,13 @@ export class Nat extends $kinds.KindObject<
   static readonly KIND: "ltm/nat";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arp. Default: `enabled`. */
-  get arp(): string | null;
+  get arp(): boolean | null;
   /** auto-lasthop. Default: `default`. */
-  get autoLasthop(): string | null;
+  get autoLasthop(): $kinds.Word<"default" | "enabled" | "disabled"> | null;
   /** description. */
   get description(): string | null;
   /** disabled. Default: `true`. */
@@ -4637,13 +5806,17 @@ export class Nat extends $kinds.KindObject<
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
   /** originating-address. */
-  get originatingAddress(): string | null;
+  get originatingAddress(): $kinds.Word<"any6"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** traffic-group. */
-  get trafficGroup(): string | null;
+  get trafficGroup(): $cm.TrafficGroup | "default" | "non-default" | null;
+  /** The full path that `trafficGroup` gives, also if the load did not read the object. */
+  get trafficGroupName(): string | null;
   /** translation-address. */
-  get translationAddress(): string | null;
+  get translationAddress(): $kinds.Word<"any6"> | null;
   /** unit. Default: `1`. */
   get unit(): number | null;
   /** vlans-disabled. */
@@ -4651,19 +5824,25 @@ export class Nat extends $kinds.KindObject<
   /** vlans-enabled. */
   get vlansEnabled(): boolean | null;
   /** vlans. */
-  get vlans(): $kinds.Links<$net.TunnelsTunnel>;
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
 }
 
 /**
  * ltm/nat-stats.
  *
- * Kind `ltm/nat-stats`. Access: refer.
+ * Kind `ltm/nat-stats`. Access: read.
  */
 export class NatStats extends $kinds.KindObject<
   "ltm/nat-stats"
 > {
   static readonly KIND: "ltm/nat-stats";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** roll-up-level. */
+  get rollUpLevel(): string | null;
+  /** stat. */
+  get stat(): string | null;
+  /** tm-name. */
+  get tmName(): string | null;
 }
 
 /**
@@ -4683,7 +5862,7 @@ export class Node extends $kinds.KindObject<
   /** Description. */
   get description(): string | null;
   /** Connection rate limit. Default: `disabled`. */
-  get rateLimit(): string | null;
+  get rateLimit(): number | "disabled" | null;
   /** Dynamic ratio. Default: `1`. */
   get dynamicRatio(): number | null;
   /** Health monitors. Default: `default`. */
@@ -4695,15 +5874,19 @@ export class Node extends $kinds.KindObject<
   /** Log of monitor actions. Default: `disabled`. */
   get logging(): boolean | null;
   /** Session. Default: `user-enabled`. */
-  get session(): string | null;
+  get session(): $kinds.Word<"user-enabled" | "user-disabled"> | null;
   /** State. The device sets it. */
-  get state(): string | null;
+  get state(): $kinds.Word<"user-down" | "user-up"> | null;
   /** Made from a domain name. Default: `false`. The device sets it. */
   get ephemeral(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** fqdn. Default: `none`. Only a replacement of the object changes it. */
   get fqdn(): string | null;
   /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
@@ -4725,7 +5908,7 @@ export interface NodeFields {
   /** Description. */
   description?: string;
   /** Connection rate limit. Default: `disabled`. */
-  rateLimit?: string;
+  rateLimit?: number | bigint | "disabled";
   /** Dynamic ratio. Default: `1`. */
   dynamicRatio?: number | bigint;
   /** Health monitors. Default: `default`. */
@@ -4737,11 +5920,11 @@ export interface NodeFields {
   /** Log of monitor actions. Default: `disabled`. */
   logging?: boolean;
   /** Session. Default: `user-enabled`. */
-  session?: string;
+  session?: $kinds.Word<"user-enabled" | "user-disabled">;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** fqdn. Default: `none`. Only a replacement of the object changes it. */
   fqdn?: string;
   /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
@@ -4780,11 +5963,15 @@ export class PersistenceCookie extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/cookie";
   static readonly ACCESS: "read";
   /** always-send. Default: `disabled`. */
-  get alwaysSend(): string | null;
+  get alwaysSend(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cookie-encryption. Default: `disabled`. */
-  get cookieEncryption(): string | null;
+  get cookieEncryption():
+    | $kinds.Word<"required" | "preferred" | "disabled">
+    | null;
   /**
    * cookie-encryption-passphrase.
    *
@@ -4794,7 +5981,9 @@ export class PersistenceCookie extends $kinds.KindObject<
   /** cookie-name. */
   get cookieName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceCookie | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** expiration. Default: `0`. */
@@ -4804,29 +5993,31 @@ export class PersistenceCookie extends $kinds.KindObject<
   /** hash-offset. Default: `0`. */
   get hashOffset(): number | null;
   /** httponly. Default: `enabled`. */
-  get httponly(): string | null;
+  get httponly(): boolean | null;
   /** match-across-pools. Default: `disabled`. */
-  get matchAcrossPools(): string | null;
+  get matchAcrossPools(): boolean | null;
   /** match-across-services. Default: `disabled`. */
-  get matchAcrossServices(): string | null;
+  get matchAcrossServices(): boolean | null;
   /** match-across-virtuals. Default: `disabled`. */
-  get matchAcrossVirtuals(): string | null;
+  get matchAcrossVirtuals(): boolean | null;
   /** method. */
-  get method(): string | null;
+  get method(): $kinds.Word<"hash" | "insert" | "passive" | "rewrite"> | null;
   /** mirror. Default: `disabled`. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mode. */
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** secure. Default: `enabled`. */
-  get secure(): string | null;
+  get secure(): boolean | null;
   /** timeout. Default: `180`. */
-  get timeout(): string | null;
+  get timeout(): number | "indefinite" | null;
   /** encrypt-cookie-poolname. */
-  get encryptCookiePoolname(): string | null;
+  get encryptCookiePoolname(): boolean | null;
 }
 
 /**
@@ -4840,31 +6031,37 @@ export class PersistenceDestAddr extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/dest-addr";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceDestAddr | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** hash-algorithm. Default: `default`. */
-  get hashAlgorithm(): string | null;
+  get hashAlgorithm(): $kinds.Word<"carp" | "default"> | null;
   /** mask. */
   get mask(): string | null;
   /** match-across-pools. Default: `disabled`. */
-  get matchAcrossPools(): string | null;
+  get matchAcrossPools(): boolean | null;
   /** match-across-services. Default: `disabled`. */
-  get matchAcrossServices(): string | null;
+  get matchAcrossServices(): boolean | null;
   /** match-across-virtuals. Default: `disabled`. */
-  get matchAcrossVirtuals(): string | null;
+  get matchAcrossVirtuals(): boolean | null;
   /** mirror. Default: `disabled`. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mode. */
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** timeout. Default: `180`. */
-  get timeout(): string | null;
+  get timeout(): number | null;
 }
 
 /**
@@ -4880,11 +6077,13 @@ export class PersistenceGlobalSettings extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** dest-addr-limit-mode. */
-  get destAddrLimitMode(): string | null;
+  get destAddrLimitMode(): $kinds.Word<"timeout" | "maxcount"> | null;
   /** dest-addr-max. */
   get destAddrMax(): number | null;
   /** proxy-group. */
-  get proxyGroup(): string | null;
+  get proxyGroup(): DataGroupInternal | null;
+  /** The full path that `proxyGroup` gives, also if the load did not read the object. */
+  get proxyGroupName(): string | null;
 }
 
 /**
@@ -4898,13 +6097,17 @@ export class PersistenceHash extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/hash";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceHash | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** hash-algorithm. Default: `default`. */
-  get hashAlgorithm(): string | null;
+  get hashAlgorithm(): $kinds.Word<"carp" | "default"> | null;
   /** hash-buffer-limit. Default: `0`. */
   get hashBufferLimit(): number | null;
   /** hash-end-pattern. */
@@ -4916,23 +6119,27 @@ export class PersistenceHash extends $kinds.KindObject<
   /** hash-start-pattern. */
   get hashStartPattern(): string | null;
   /** match-across-pools. Default: `disabled`. */
-  get matchAcrossPools(): string | null;
+  get matchAcrossPools(): boolean | null;
   /** match-across-services. Default: `disabled`. */
-  get matchAcrossServices(): string | null;
+  get matchAcrossServices(): boolean | null;
   /** match-across-virtuals. Default: `disabled`. */
-  get matchAcrossVirtuals(): string | null;
+  get matchAcrossVirtuals(): boolean | null;
   /** mirror. Default: `disabled`. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mode. */
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rule. */
-  get rule(): string | null;
+  get rule(): Rule | null;
+  /** The full path that `rule` gives, also if the load did not read the object. */
+  get ruleName(): string | null;
   /** timeout. Default: `180`. */
-  get timeout(): string | null;
+  get timeout(): number | null;
 }
 
 /**
@@ -4946,27 +6153,33 @@ export class PersistenceHost extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/host";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceHost | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** match-across-pools. Default: `disabled`. */
-  get matchAcrossPools(): string | null;
+  get matchAcrossPools(): boolean | null;
   /** match-across-services. Default: `disabled`. */
-  get matchAcrossServices(): string | null;
+  get matchAcrossServices(): boolean | null;
   /** match-across-virtuals. Default: `disabled`. */
-  get matchAcrossVirtuals(): string | null;
+  get matchAcrossVirtuals(): boolean | null;
   /** mirror. Default: `disabled`. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mode. */
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** timeout. Default: `180`. */
-  get timeout(): string | null;
+  get timeout(): number | null;
 }
 
 /**
@@ -4980,13 +6193,17 @@ export class PersistenceMcp extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/mcp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceMcp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** override-connection-limit. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
 }
 
 /**
@@ -5000,29 +6217,35 @@ export class PersistenceMsrdp extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/msrdp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceMsrdp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** has-session-dir. Default: `yes`. */
-  get hasSessionDir(): string | null;
+  get hasSessionDir(): boolean | null;
   /** match-across-pools. Default: `disabled`. */
-  get matchAcrossPools(): string | null;
+  get matchAcrossPools(): boolean | null;
   /** match-across-services. Default: `disabled`. */
-  get matchAcrossServices(): string | null;
+  get matchAcrossServices(): boolean | null;
   /** match-across-virtuals. Default: `disabled`. */
-  get matchAcrossVirtuals(): string | null;
+  get matchAcrossVirtuals(): boolean | null;
   /** mirror. Default: `disabled`. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mode. */
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** timeout. Default: `180`. */
-  get timeout(): string | null;
+  get timeout(): number | null;
 }
 
 /**
@@ -5046,9 +6269,13 @@ export class PersistencePersistRecords extends $kinds.KindObject<
   /** node-port. */
   get nodePort(): number | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** virtual. */
-  get virtual(): string | null;
+  get virtual(): Virtual | null;
+  /** The full path that `virtual` gives, also if the load did not read the object. */
+  get virtualName(): string | null;
 }
 
 /**
@@ -5062,29 +6289,37 @@ export class PersistenceSip extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/sip";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceSip | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** match-across-pools. Default: `disabled`. */
-  get matchAcrossPools(): string | null;
+  get matchAcrossPools(): boolean | null;
   /** match-across-services. Default: `disabled`. */
-  get matchAcrossServices(): string | null;
+  get matchAcrossServices(): boolean | null;
   /** match-across-virtuals. Default: `disabled`. */
-  get matchAcrossVirtuals(): string | null;
+  get matchAcrossVirtuals(): boolean | null;
   /** mirror. Default: `disabled`. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mode. */
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** sip-info. */
-  get sipInfo(): string | null;
+  get sipInfo():
+    | $kinds.Word<"Call-ID" | "From" | "SIP-ETag" | "Subject" | "To">
+    | null;
   /** timeout. Default: `180`. */
-  get timeout(): string | null;
+  get timeout(): number | null;
 }
 
 /**
@@ -5098,37 +6333,45 @@ export class PersistenceSourceAddr extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/source-addr";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceSourceAddr | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** hash-algorithm. Default: `default`. */
-  get hashAlgorithm(): string | null;
+  get hashAlgorithm(): $kinds.Word<"carp" | "default"> | null;
   /** map-proxies. Default: `enabled`. */
-  get mapProxies(): string | null;
+  get mapProxies(): boolean | null;
   /** map-proxy-address. */
   get mapProxyAddress(): string | null;
   /** map-proxy-class. */
-  get mapProxyClass(): string | null;
+  get mapProxyClass(): DataGroupExternal | DataGroupInternal | null;
+  /** The full path that `mapProxyClass` gives, also if the load did not read the object. */
+  get mapProxyClassName(): string | null;
   /** mask. */
   get mask(): string | null;
   /** match-across-pools. Default: `disabled`. */
-  get matchAcrossPools(): string | null;
+  get matchAcrossPools(): boolean | null;
   /** match-across-services. Default: `disabled`. */
-  get matchAcrossServices(): string | null;
+  get matchAcrossServices(): boolean | null;
   /** match-across-virtuals. Default: `disabled`. */
-  get matchAcrossVirtuals(): string | null;
+  get matchAcrossVirtuals(): boolean | null;
   /** mirror. Default: `disabled`. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mode. */
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** timeout. Default: `180`. */
-  get timeout(): string | null;
+  get timeout(): number | null;
 }
 
 /**
@@ -5142,27 +6385,33 @@ export class PersistenceSsl extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/ssl";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceSsl | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** match-across-pools. Default: `disabled`. */
-  get matchAcrossPools(): string | null;
+  get matchAcrossPools(): boolean | null;
   /** match-across-services. Default: `disabled`. */
-  get matchAcrossServices(): string | null;
+  get matchAcrossServices(): boolean | null;
   /** match-across-virtuals. Default: `disabled`. */
-  get matchAcrossVirtuals(): string | null;
+  get matchAcrossVirtuals(): boolean | null;
   /** mirror. Default: `disabled`. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mode. */
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** timeout. Default: `180`. */
-  get timeout(): string | null;
+  get timeout(): number | null;
 }
 
 /**
@@ -5176,29 +6425,39 @@ export class PersistenceUniversal extends $kinds.KindObject<
   static readonly KIND: "ltm/persistence/universal";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): PersistenceUniversal | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** match-across-pools. Default: `disabled`. */
-  get matchAcrossPools(): string | null;
+  get matchAcrossPools(): boolean | null;
   /** match-across-services. Default: `disabled`. */
-  get matchAcrossServices(): string | null;
+  get matchAcrossServices(): boolean | null;
   /** match-across-virtuals. Default: `disabled`. */
-  get matchAcrossVirtuals(): string | null;
+  get matchAcrossVirtuals(): boolean | null;
   /** mirror. Default: `disabled`. */
-  get mirror(): string | null;
+  get mirror(): boolean | null;
   /** mode. */
   get mode(): string | null;
   /** override-connection-limit. Default: `disabled`. */
-  get overrideConnectionLimit(): string | null;
+  get overrideConnectionLimit(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rule. */
-  get rule(): string | null;
+  get rule(): Rule | null;
+  /** The full path that `rule` gives, also if the load did not read the object. */
+  get ruleName(): string | null;
   /** timeout. Default: `180`. */
-  get timeout(): string | null;
+  get timeout(): number | null;
+  /** method. */
+  get method(): $kinds.Word<"hash" | "insert" | "passive" | "rewrite"> | null;
 }
 
 /**
@@ -5212,17 +6471,23 @@ export class Policy extends $kinds.KindObject<
   static readonly KIND: "ltm/policy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** controls. */
   get controls(): readonly string[] | null;
   /** copy-from. */
-  get copyFrom(): string | null;
+  get copyFrom(): Policy | null;
+  /** The full path that `copyFrom` gives, also if the load did not read the object. */
+  get copyFromName(): string | null;
   /** create-draft. */
   get createDraft(): boolean | null;
   /** description. */
   get description(): string | null;
   /** draft-copy. */
-  get draftCopy(): string | null;
+  get draftCopy(): Policy | null;
+  /** The full path that `draftCopy` gives, also if the load did not read the object. */
+  get draftCopyName(): string | null;
   /** hints. Default: `0`. */
   get hints(): string | null;
   /** last-modified. */
@@ -5230,9 +6495,13 @@ export class Policy extends $kinds.KindObject<
   /** legacy. */
   get legacy(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** published-copy. */
-  get publishedCopy(): string | null;
+  get publishedCopy(): Policy | null;
+  /** The full path that `publishedCopy` gives, also if the load did not read the object. */
+  get publishedCopyName(): string | null;
   /** requires. */
   get requires(): readonly string[] | null;
   /** status. Default: `uninitialized`. */
@@ -5256,11 +6525,17 @@ export class PolicyStrategy extends $kinds.KindObject<
   static readonly KIND: "ltm/policy-strategy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** strategy. Default: `first-match`. */
-  get strategy(): string | null;
+  get strategy():
+    | $kinds.Word<"first-match" | "all-match" | "best-match">
+    | null;
   /** operands. */
   get operands(): string | null;
 }
@@ -5280,7 +6555,9 @@ export class PolicyStrategyOperand extends $kinds.KindObject<
   /** alpn. Default: `all`. */
   get alpn(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** application. Default: `all`. */
   get application(): boolean | null;
   /** application-id. Default: `all`. */
@@ -5442,7 +6719,9 @@ export class PolicyRule extends $kinds.KindObject<
   /** The object that has this part. */
   get parent(): Policy;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** ordinal. */
@@ -5464,7 +6743,9 @@ export class PolicyRuleAction extends $kinds.KindObject<
   static readonly KIND: "ltm/policy/rules/actions";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** application. */
   get application(): string | null;
   /** asm. */
@@ -5486,7 +6767,9 @@ export class PolicyRuleAction extends $kinds.KindObject<
   /** classify. */
   get classify(): boolean | null;
   /** clone-pool. */
-  get clonePool(): string | null;
+  get clonePool(): Pool | null;
+  /** The full path that `clonePool` gives, also if the load did not read the object. */
+  get clonePoolName(): string | null;
   /** code. */
   get code(): number | null;
   /** compress. */
@@ -5552,11 +6835,15 @@ export class PolicyRuleAction extends $kinds.KindObject<
   /** http-uri. */
   get httpUri(): boolean | null;
   /** ifile. */
-  get ifile(): string | null;
+  get ifile(): Ifile | null;
+  /** The full path that `ifile` gives, also if the load did not read the object. */
+  get ifileName(): string | null;
   /** insert. */
   get insert(): boolean | null;
   /** internal-virtual. */
-  get internalVirtual(): string | null;
+  get internalVirtual(): Virtual | null;
+  /** The full path that `internalVirtual` gives, also if the load did not read the object. */
+  get internalVirtualName(): string | null;
   /** ip-address. */
   get ipAddress(): string | null;
   /** key. */
@@ -5596,7 +6883,9 @@ export class PolicyRuleAction extends $kinds.KindObject<
   /** policy. */
   get policy(): string | null;
   /** pool. */
-  get pool(): string | null;
+  get pool(): Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
   /** port. */
   get port(): number | null;
   /** priority. */
@@ -5608,7 +6897,9 @@ export class PolicyRuleAction extends $kinds.KindObject<
   /** query-string. */
   get queryString(): string | null;
   /** rateclass. */
-  get rateclass(): string | null;
+  get rateclass(): $net.RateShapingClass | null;
+  /** The full path that `rateclass` gives, also if the load did not read the object. */
+  get rateclassName(): string | null;
   /** redirect. */
   get redirect(): boolean | null;
   /** reject. */
@@ -5640,7 +6931,9 @@ export class PolicyRuleAction extends $kinds.KindObject<
   /** snat. */
   get snat(): string | null;
   /** snatpool. */
-  get snatpool(): string | null;
+  get snatpool(): Snatpool | null;
+  /** The full path that `snatpool` gives, also if the load did not read the object. */
+  get snatpoolName(): string | null;
   /** source-address. */
   get sourceAddress(): boolean | null;
   /** ssl-client-hello. Default: `request`. */
@@ -5668,9 +6961,13 @@ export class PolicyRuleAction extends $kinds.KindObject<
   /** value. */
   get value(): string | null;
   /** virtual. */
-  get virtual(): string | null;
+  get virtual(): Virtual | null;
+  /** The full path that `virtual` gives, also if the load did not read the object. */
+  get virtualName(): string | null;
   /** vlan. */
-  get vlan(): string | null;
+  get vlan(): $net.TunnelsTunnel | $net.Vlan | $net.VlanGroup | null;
+  /** The full path that `vlan` gives, also if the load did not read the object. */
+  get vlanName(): string | null;
   /** vlan-id. */
   get vlanId(): number | null;
   /** wam. */
@@ -5702,7 +6999,9 @@ export class PolicyRuleCondition extends $kinds.KindObject<
   /** alpn. Default: `all`. */
   get alpn(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** application. Default: `all`. */
   get application(): boolean | null;
   /** application-id. Default: `all`. */
@@ -5746,7 +7045,9 @@ export class PolicyRuleCondition extends $kinds.KindObject<
   /** cpu-usage. */
   get cpuUsage(): boolean | null;
   /** datagroup. */
-  get datagroup(): string | null;
+  get datagroup(): DataGroupExternal | DataGroupInternal | null;
+  /** The full path that `datagroup` gives, also if the load did not read the object. */
+  get datagroupName(): string | null;
   /** device-make. Default: `all`. */
   get deviceMake(): boolean | null;
   /** device-model. Default: `all`. */
@@ -5930,7 +7231,29 @@ export class Pool extends $kinds.KindObject<
   /** Description. */
   get description(): string | null;
   /** Load balancing method. Default: `round-robin`. */
-  get loadBalancingMode(): string | null;
+  get loadBalancingMode():
+    | $kinds.Word<
+      | "dynamic-ratio-member"
+      | "dynamic-ratio-node"
+      | "fastest-app-response"
+      | "fastest-node"
+      | "least-connections-member"
+      | "least-connections-node"
+      | "least-sessions"
+      | "observed-member"
+      | "observed-node"
+      | "predictive-member"
+      | "predictive-node"
+      | "ratio-least-connections-member"
+      | "ratio-least-connections-node"
+      | "ratio-member"
+      | "ratio-node"
+      | "ratio-session"
+      | "round-robin"
+      | "weighted-least-connections-member"
+      | "weighted-least-connections-node"
+    >
+    | null;
   /** Priority group activation. Default: `0`. */
   get minActiveMembers(): number | null;
   /** Allow SNAT. Default: `yes`. */
@@ -5948,13 +7271,13 @@ export class Pool extends $kinds.KindObject<
   /** Ignore persisted weight. Default: `disabled`. */
   get ignorePersistedWeight(): boolean | null;
   /** IP ToS to client. Default: `pass-through`. */
-  get ipTosToClient(): string | null;
+  get ipTosToClient(): $kinds.Word<"pass-through"> | null;
   /** IP ToS to server. Default: `pass-through`. */
-  get ipTosToServer(): string | null;
+  get ipTosToServer(): $kinds.Word<"pass-through"> | null;
   /** Link QoS to client. Default: `pass-through`. */
-  get linkQosToClient(): string | null;
+  get linkQosToClient(): $kinds.Word<"pass-through"> | null;
   /** Link QoS to server. Default: `pass-through`. */
-  get linkQosToServer(): string | null;
+  get linkQosToServer(): $kinds.Word<"pass-through"> | null;
   /** Minimum up members. Default: `0`. */
   get minUpMembers(): number | null;
   /** Minimum up members action. Default: `failover`. */
@@ -5978,13 +7301,17 @@ export class Pool extends $kinds.KindObject<
   /** Slow ramp time. Default: `10`. */
   get slowRampTime(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
   /** profiles. */
-  get profiles(): $kinds.Links<$net.TunnelsGre>;
+  get profiles(): $kinds.Links<PoolProfilesTarget>;
 }
 
 /** The fields of `ltm/pool` that an edit can set. */
@@ -5994,7 +7321,27 @@ export interface PoolFields {
   /** Description. */
   description?: string;
   /** Load balancing method. Default: `round-robin`. */
-  loadBalancingMode?: string;
+  loadBalancingMode?: $kinds.Word<
+    | "dynamic-ratio-member"
+    | "dynamic-ratio-node"
+    | "fastest-app-response"
+    | "fastest-node"
+    | "least-connections-member"
+    | "least-connections-node"
+    | "least-sessions"
+    | "observed-member"
+    | "observed-node"
+    | "predictive-member"
+    | "predictive-node"
+    | "ratio-least-connections-member"
+    | "ratio-least-connections-node"
+    | "ratio-member"
+    | "ratio-node"
+    | "ratio-session"
+    | "round-robin"
+    | "weighted-least-connections-member"
+    | "weighted-least-connections-node"
+  >;
   /** Priority group activation. Default: `0`. */
   minActiveMembers?: number | bigint;
   /** Allow SNAT. Default: `yes`. */
@@ -6008,13 +7355,13 @@ export interface PoolFields {
   /** Ignore persisted weight. Default: `disabled`. */
   ignorePersistedWeight?: boolean;
   /** IP ToS to client. Default: `pass-through`. */
-  ipTosToClient?: string;
+  ipTosToClient?: $kinds.Word<"pass-through">;
   /** IP ToS to server. Default: `pass-through`. */
-  ipTosToServer?: string;
+  ipTosToServer?: $kinds.Word<"pass-through">;
   /** Link QoS to client. Default: `pass-through`. */
-  linkQosToClient?: string;
+  linkQosToClient?: $kinds.Word<"pass-through">;
   /** Link QoS to server. Default: `pass-through`. */
-  linkQosToServer?: string;
+  linkQosToServer?: $kinds.Word<"pass-through">;
   /** Minimum up members. Default: `0`. */
   minUpMembers?: number | bigint;
   /** Minimum up members action. Default: `failover`. */
@@ -6034,13 +7381,13 @@ export interface PoolFields {
   /** Slow ramp time. Default: `10`. */
   slowRampTime?: number | bigint;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** traffic-acceleration-status. Default: `none`. */
   trafficAccelerationStatus?: string;
   /** profiles. */
-  profiles?: $kinds.LinksInput<"net/tunnels/gre">;
+  profiles?: $kinds.LinksInput<PoolProfilesTarget["kind"]>;
 }
 
 /** The parts of `ltm/pool` that an edit can set, by name. A part that is not here stays as it is. */
@@ -6089,7 +7436,7 @@ export class PoolMember extends $kinds.KindObject<
   /** Description. */
   get description(): string | null;
   /** Connection rate limit. Default: `disabled`. */
-  get rateLimit(): string | null;
+  get rateLimit(): number | "disabled" | null;
   /** Priority group. Default: `0`. */
   get priorityGroup(): number | null;
   /** Ratio. Default: `1`. */
@@ -6097,23 +7444,27 @@ export class PoolMember extends $kinds.KindObject<
   /** Health monitors. Default: `default`. */
   get monitor(): $kinds.MonitorRule<PoolMemberMonitorTarget> | null;
   /** Session. Default: `user-enabled`. */
-  get session(): string | null;
+  get session():
+    | $kinds.Word<"user-enabled" | "user-disabled" | "monitor-enabled">
+    | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** dynamic-ratio. Default: `1`. */
   get dynamicRatio(): number | null;
   /** ephemeral. Default: `false`. The device sets it. */
   get ephemeral(): string | null;
   /** inherit-profile. Default: `enabled`. */
-  get inheritProfile(): string | null;
+  get inheritProfile(): boolean | null;
   /** logging. Default: `disabled`. */
-  get logging(): string | null;
+  get logging(): boolean | null;
   /** state. */
-  get state(): string | null;
+  get state(): $kinds.Word<"user-up" | "user-down" | "down"> | null;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
   /** profiles. */
-  get profiles(): $kinds.Links<$net.TunnelsGre>;
+  get profiles(): $kinds.Links<PoolMemberProfilesTarget>;
   /** fqdn. Default: `none`. Only a replacement of the object changes it. */
   get fqdn(): string | null;
   /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
@@ -6131,7 +7482,7 @@ export interface PoolMemberFields {
   /** Description. */
   description?: string;
   /** Connection rate limit. Default: `disabled`. */
-  rateLimit?: string;
+  rateLimit?: number | bigint | "disabled";
   /** Priority group. Default: `0`. */
   priorityGroup?: number | bigint;
   /** Ratio. Default: `1`. */
@@ -6139,21 +7490,21 @@ export interface PoolMemberFields {
   /** Health monitors. Default: `default`. */
   monitor?: $kinds.MonitorRule | string;
   /** Session. Default: `user-enabled`. */
-  session?: string;
+  session?: $kinds.Word<"user-enabled" | "user-disabled" | "monitor-enabled">;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** dynamic-ratio. Default: `1`. */
   dynamicRatio?: number | bigint;
   /** inherit-profile. Default: `enabled`. */
-  inheritProfile?: string;
+  inheritProfile?: boolean;
   /** logging. Default: `disabled`. */
-  logging?: string;
+  logging?: boolean;
   /** state. */
-  state?: string;
+  state?: $kinds.Word<"user-up" | "user-down" | "down">;
   /** traffic-acceleration-status. Default: `none`. */
   trafficAccelerationStatus?: string;
   /** profiles. */
-  profiles?: $kinds.LinksInput<"net/tunnels/gre">;
+  profiles?: $kinds.LinksInput<PoolMemberProfilesTarget["kind"]>;
   /** fqdn. Default: `none`. Only a replacement of the object changes it. */
   fqdn?: string;
   /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
@@ -6180,9 +7531,13 @@ export class ProfileAimcp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/aimcp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileAimcp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
 }
@@ -6198,99 +7553,184 @@ export class ProfileAnalytics extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/analytics";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** captured-traffic-external-logging. */
-  get capturedTrafficExternalLogging(): string | null;
+  get capturedTrafficExternalLogging(): boolean | null;
   /** captured-traffic-internal-logging. */
-  get capturedTrafficInternalLogging(): string | null;
+  get capturedTrafficInternalLogging(): boolean | null;
   /** collect-geo. */
-  get collectGeo(): string | null;
+  get collectGeo(): boolean | null;
   /** collect-http-throughput. */
-  get collectHttpThroughput(): string | null;
+  get collectHttpThroughput(): boolean | null;
   /** collect-http-timing-metrics. Default: `disabled`. */
-  get collectHttpTimingMetrics(): string | null;
+  get collectHttpTimingMetrics(): boolean | null;
   /** collect-ip. */
-  get collectIp(): string | null;
+  get collectIp(): boolean | null;
   /** collect-max-tps-and-throughput. */
-  get collectMaxTpsAndThroughput(): string | null;
+  get collectMaxTpsAndThroughput(): boolean | null;
   /** collect-methods. */
-  get collectMethods(): string | null;
+  get collectMethods(): boolean | null;
   /** collect-page-load-time. */
-  get collectPageLoadTime(): string | null;
+  get collectPageLoadTime(): boolean | null;
   /** collect-response-codes. */
-  get collectResponseCodes(): string | null;
+  get collectResponseCodes(): boolean | null;
   /** collect-server-latency. */
-  get collectServerLatency(): string | null;
+  get collectServerLatency(): boolean | null;
   /** collect-subnets. */
-  get collectSubnets(): string | null;
+  get collectSubnets(): boolean | null;
   /** collect-url. */
-  get collectUrl(): string | null;
+  get collectUrl(): boolean | null;
   /** collect-user-agent. */
-  get collectUserAgent(): string | null;
+  get collectUserAgent(): boolean | null;
   /** collect-user-sessions. */
-  get collectUserSessions(): string | null;
+  get collectUserSessions(): boolean | null;
   /** collected-stats-external-logging. */
-  get collectedStatsExternalLogging(): string | null;
+  get collectedStatsExternalLogging(): boolean | null;
   /** collected-stats-internal-logging. */
-  get collectedStatsInternalLogging(): string | null;
+  get collectedStatsInternalLogging(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileAnalytics | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** external-logging-publisher. */
-  get externalLoggingPublisher(): string | null;
+  get externalLoggingPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `externalLoggingPublisher` gives, also if the load did not read the object. */
+  get externalLoggingPublisherName(): string | null;
   /** notification-by-email. */
-  get notificationByEmail(): string | null;
+  get notificationByEmail(): boolean | null;
   /** notification-by-snmp. */
-  get notificationBySnmp(): string | null;
+  get notificationBySnmp(): boolean | null;
   /** notification-by-syslog. */
-  get notificationBySyslog(): string | null;
+  get notificationBySyslog(): boolean | null;
   /** notification-email-addresses. */
   get notificationEmailAddresses(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** publish-irule-statistics. Default: `disabled`. */
-  get publishIruleStatistics(): string | null;
+  get publishIruleStatistics(): boolean | null;
   /** sampling. Default: `enabled`. */
-  get sampling(): string | null;
+  get sampling(): boolean | null;
   /** sampling-ratio. Default: `2`. */
   get samplingRatio(): number | null;
   /** session-cookie-security. Default: `ssl-only`. */
-  get sessionCookieSecurity(): string | null;
+  get sessionCookieSecurity():
+    | $kinds.Word<"always-secure" | "ssl-only" | "never-secure">
+    | null;
   /** session-timeout. Default: `1800`. */
   get sessionTimeout(): number | null;
   /** session-timeout-minutes. Default: `30`. */
-  get sessionTimeoutMinutes(): string | null;
+  get sessionTimeoutMinutes(): number | null;
   /** smtp-config. */
-  get smtpConfig(): string | null;
+  get smtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `smtpConfig` gives, also if the load did not read the object. */
+  get smtpConfigName(): string | null;
   /** alerts. */
   get alerts(): string | null;
   /** traffic-capture. */
   get trafficCapture(): string | null;
+  /** countries-for-stat-collection. */
+  get countriesForStatCollection(): readonly string[] | null;
+  /** ips-for-stat-collection. */
+  get ipsForStatCollection(): readonly string[] | null;
+  /** subnets-for-stat-collection. */
+  get subnetsForStatCollection(): readonly string[] | null;
+  /** urls-for-stat-collection. */
+  get urlsForStatCollection(): readonly string[] | null;
 }
 
 /**
  * ltm/profile/analytics/alerts.
  *
- * Kind `ltm/profile/analytics/alerts`. Access: refer.
+ * Kind `ltm/profile/analytics/alerts`. Access: read.
  */
 export class ProfileAnalyticsAlert extends $kinds.KindObject<
   "ltm/profile/analytics/alerts"
 > {
   static readonly KIND: "ltm/profile/analytics/alerts";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** granularity. */
+  get granularity():
+    | $kinds.Word<"application" | "pool-member" | "virtual-server">
+    | null;
+  /** metric. */
+  get metric():
+    | $kinds.Word<
+      | "average-page-load-time"
+      | "average-request-throughput"
+      | "average-response-throughput"
+      | "average-server-latency"
+      | "average-tps"
+      | "max-page-load-time"
+      | "max-request-throughput"
+      | "max-server-latency"
+      | "max-response-throughput"
+      | "max-tps"
+    >
+    | null;
+  /** sample-period. */
+  get samplePeriod(): number | null;
+  /** threshold. */
+  get threshold(): number | null;
+  /** threshold-relation. */
+  get thresholdRelation(): $kinds.Word<"above" | "below"> | null;
 }
 
 /**
  * ltm/profile/analytics/traffic-capture.
  *
- * Kind `ltm/profile/analytics/traffic-capture`. Access: refer.
+ * Kind `ltm/profile/analytics/traffic-capture`. Access: read.
  */
 export class ProfileAnalyticsTrafficCapture extends $kinds.KindObject<
   "ltm/profile/analytics/traffic-capture"
 > {
   static readonly KIND: "ltm/profile/analytics/traffic-capture";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** captured-protocols. */
+  get capturedProtocols(): $kinds.Word<"all" | "http" | "https"> | null;
+  /** client-ips. */
+  get clientIps(): readonly string[] | null;
+  /** dos-activity. */
+  get dosActivity(): $kinds.Word<"any" | "mitigated-by-dosl7"> | null;
+  /** node-addresses. */
+  get nodeAddresses(): readonly string[] | null;
+  /** request-captured-parts. */
+  get requestCapturedParts():
+    | $kinds.Word<"all" | "body" | "headers" | "none">
+    | null;
+  /** request-content-filter-search-part. */
+  get requestContentFilterSearchPart():
+    | $kinds.Word<"all" | "body" | "headers" | "none" | "uri">
+    | null;
+  /** request-content-filter-search-string. */
+  get requestContentFilterSearchString(): string | null;
+  /** response-captured-parts. */
+  get responseCapturedParts():
+    | $kinds.Word<"all" | "body" | "headers" | "none">
+    | null;
+  /** response-content-filter-search-part. */
+  get responseContentFilterSearchPart():
+    | $kinds.Word<"all" | "body" | "headers" | "none">
+    | null;
+  /** response-content-filter-search-string. */
+  get responseContentFilterSearchString(): string | null;
+  /** url-filter-type. */
+  get urlFilterType(): $kinds.Word<"all" | "black-list" | "white-list"> | null;
+  /** virtual-servers. */
+  get virtualServers(): readonly string[] | null;
 }
 
 /**
@@ -6304,23 +7744,33 @@ export class ProfileCertificateAuthority extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/certificate-authority";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** authenticate-depth. */
   get authenticateDepth(): number | null;
   /** ca-file. */
-  get caFile(): string | null;
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
   /** crl-file. */
-  get crlFile(): string | null;
+  get crlFile(): $sys.FileSslCrl | null;
+  /** The full path that `crlFile` gives, also if the load did not read the object. */
+  get crlFileName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileCertificateAuthority | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** update-crl. */
-  get updateCrl(): string | null;
+  get updateCrl(): boolean | null;
 }
 
 /**
@@ -6334,11 +7784,13 @@ export class ProfileClassification extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/classification";
   static readonly ACCESS: "read";
   /** app-detection. Default: `on`. */
-  get appDetection(): string | null;
+  get appDetection(): $kinds.Word<"on" | "off"> | null;
   /** avr-publisher. */
-  get avrPublisher(): string | null;
+  get avrPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `avrPublisher` gives, also if the load did not read the object. */
+  get avrPublisherName(): string | null;
   /** avr-stat-collect. Default: `off`. */
-  get avrStatCollect(): string | null;
+  get avrStatCollect(): $kinds.Word<"on" | "off"> | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileClassification | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -6346,21 +7798,27 @@ export class ProfileClassification extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** irule-event. Default: `on`. */
-  get iruleEvent(): string | null;
+  get iruleEvent(): $kinds.Word<"on" | "off"> | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** log-unclassified-domain. Default: `off`. */
-  get logUnclassifiedDomain(): string | null;
+  get logUnclassifiedDomain(): $kinds.Word<"on" | "off"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** preset. Default: `/Common/ce`. */
   get preset(): ClassificationCe | null;
   /** The full path that `preset` gives, also if the load did not read the object. */
   get presetName(): string | null;
   /** smtp-server. */
-  get smtpServer(): string | null;
+  get smtpServer(): $sys.SmtpServer | null;
+  /** The full path that `smtpServer` gives, also if the load did not read the object. */
+  get smtpServerName(): string | null;
   /** urlcat. Default: `off`. */
-  get urlcat(): string | null;
+  get urlcat(): $kinds.Word<"on" | "off"> | null;
 }
 
 /**
@@ -6374,15 +7832,21 @@ export class ProfileClientLdap extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/client-ldap";
   static readonly ACCESS: "read";
   /** activation-mode. Default: `none`. */
-  get activationMode(): string | null;
+  get activationMode(): $kinds.Word<"none" | "allow" | "require"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileClientLdap | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -6434,7 +7898,7 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** Bypass on a handshake alert. Default: `disabled`. */
   get bypassOnHandshakeAlert(): boolean | null;
   /** Unknown OCSP status of a delegated certificate. */
-  get c3dDropUnknownOcspStatus(): string | null;
+  get c3dDropUnknownOcspStatus(): $kinds.Word<"drop" | "ignore"> | null;
   /** Trusted certificate authorities. */
   get caFile(): $sys.FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -6452,7 +7916,11 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** The full path that `clientCertCa` gives, also if the load did not read the object. */
   get clientCertCaName(): string | null;
   /** TLS 1.3 early data. */
-  get data0rtt(): string | null;
+  get data0rtt():
+    | $kinds.Word<
+      "disabled" | "enabled-with-anti-replay" | "enabled-no-anti-replay"
+    >
+    | null;
   /** Default action of the forward proxy bypass. Default: `intercept`. */
   get forwardProxyBypassDefaultAction():
     | $kinds.Word<"bypass" | "intercept">
@@ -6462,21 +7930,37 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** Handshake timeout. */
   get handshakeTimeout(): $kinds.Word<"indefinite"> | null;
   /** CA key chain comes from the parent. The device sets it. */
-  get inheritCaCertkeychain(): string | null;
+  get inheritCaCertkeychain(): boolean | null;
   /** Key chain comes from the parent. Default: `false`. The device sets it. */
-  get inheritCertkeychain(): string | null;
+  get inheritCertkeychain(): boolean | null;
   /** Log publisher. */
   get logPublisher(): $sys.LogConfigPublisher | null;
   /** The full path that `logPublisher` gives, also if the load did not read the object. */
   get logPublisherName(): string | null;
   /** Log level of delegation events. */
-  get logSslC3dEvents(): string | null;
+  get logSslC3dEvents():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
   /** Log level of client authentication events. */
-  get logSslClientAuthenticationEvents(): string | null;
+  get logSslClientAuthenticationEvents():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
   /** Log level of forward proxy events. */
-  get logSslForwardProxyEvents(): string | null;
+  get logSslForwardProxyEvents():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
   /** Log level of handshake events. */
-  get logSslHandshakeEvents(): string | null;
+  get logSslHandshakeEvents():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
   /** Maximum active handshakes. Default: `0`. */
   get maxActiveHandshakes(): $kinds.Word<"indefinite"> | null;
   /** Maximum renegotiations of the profile each minute. Default: `0`. */
@@ -6494,7 +7978,9 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** OCSP stapling. Default: `disabled`. */
   get ocspStapling(): boolean | null;
   /** Client certificate. Default: `ignore`. */
-  get peerCertMode(): $kinds.Word<"ignore" | "request" | "require"> | null;
+  get peerCertMode():
+    | $kinds.Word<"auto" | "ignore" | "request" | "require">
+    | null;
   /** Timeout when the peer does not renegotiate. Default: `10`. */
   get peerNoRenegotiateTimeout(): $kinds.Word<"indefinite"> | null;
   /** Proxy SSL. Default: `disabled`. */
@@ -6528,15 +8014,15 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** SNI is required. Default: `false`. */
   get sniRequire(): boolean | null;
   /** Client certificate constrained delegation. */
-  get sslC3d(): string | null;
+  get sslC3d(): boolean | null;
   /** Forward proxy. Default: `disabled`. */
   get sslForwardProxy(): boolean | null;
   /** Forward proxy bypass. Default: `disabled`. */
   get sslForwardProxyBypass(): boolean | null;
   /** Verified handshake of the forward proxy. */
-  get sslForwardProxyVerifiedHandshake(): string | null;
+  get sslForwardProxyVerifiedHandshake(): boolean | null;
   /** Signature hash. Default: `any`. */
-  get sslSignHash(): string | null;
+  get sslSignHash(): $kinds.Word<"any" | "sha1" | "sha256" | "sha384"> | null;
   /** Strict resume. */
   get strictResume(): boolean | null;
   /** Unclean shutdown. */
@@ -6546,23 +8032,37 @@ export class ProfileClientSsl extends $kinds.KindObject<
   /** Extensions of the hello message. */
   get helloExtensionIncludes(): readonly string[] | null;
   /** alert-timeout. */
-  get alertTimeout(): string | null;
+  get alertTimeout(): number | "indefinite" | "immediate" | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** crl-file. */
-  get crlFile(): string | null;
+  get crlFile(): $sys.FileSslCrl | null;
+  /** The full path that `crlFile` gives, also if the load did not read the object. */
+  get crlFileName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination-ip-blacklist. */
-  get destinationIpBlacklist(): string | null;
+  get destinationIpBlacklist(): DataGroupExternal | DataGroupInternal | null;
+  /** The full path that `destinationIpBlacklist` gives, also if the load did not read the object. */
+  get destinationIpBlacklistName(): string | null;
   /** destination-ip-whitelist. */
-  get destinationIpWhitelist(): string | null;
+  get destinationIpWhitelist(): DataGroupExternal | DataGroupInternal | null;
+  /** The full path that `destinationIpWhitelist` gives, also if the load did not read the object. */
+  get destinationIpWhitelistName(): string | null;
   /** hostname-blacklist. */
-  get hostnameBlacklist(): string | null;
+  get hostnameBlacklist(): DataGroupExternal | DataGroupInternal | null;
+  /** The full path that `hostnameBlacklist` gives, also if the load did not read the object. */
+  get hostnameBlacklistName(): string | null;
   /** hostname-whitelist. */
-  get hostnameWhitelist(): string | null;
+  get hostnameWhitelist(): DataGroupExternal | DataGroupInternal | null;
+  /** The full path that `hostnameWhitelist` gives, also if the load did not read the object. */
+  get hostnameWhitelistName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * passphrase.
    *
@@ -6570,9 +8070,13 @@ export class ProfileClientSsl extends $kinds.KindObject<
    */
   get passphrase(): never;
   /** proxy-ca-cert. */
-  get proxyCaCert(): string | null;
+  get proxyCaCert(): $sys.FileSslCert | null;
+  /** The full path that `proxyCaCert` gives, also if the load did not read the object. */
+  get proxyCaCertName(): string | null;
   /** proxy-ca-key. */
-  get proxyCaKey(): string | null;
+  get proxyCaKey(): $sys.FileSslKey | null;
+  /** The full path that `proxyCaKey` gives, also if the load did not read the object. */
+  get proxyCaKeyName(): string | null;
   /**
    * proxy-ca-passphrase.
    *
@@ -6580,9 +8084,24 @@ export class ProfileClientSsl extends $kinds.KindObject<
    */
   get proxyCaPassphrase(): never;
   /** source-ip-blacklist. */
-  get sourceIpBlacklist(): string | null;
+  get sourceIpBlacklist(): DataGroupExternal | DataGroupInternal | null;
+  /** The full path that `sourceIpBlacklist` gives, also if the load did not read the object. */
+  get sourceIpBlacklistName(): string | null;
   /** source-ip-whitelist. */
-  get sourceIpWhitelist(): string | null;
+  get sourceIpWhitelist(): DataGroupExternal | DataGroupInternal | null;
+  /** The full path that `sourceIpWhitelist` gives, also if the load did not read the object. */
+  get sourceIpWhitelistName(): string | null;
+  /** c3d-client-fallback-cert. */
+  get c3dClientFallbackCert(): $sys.FileSslCert | null;
+  /** The full path that `c3dClientFallbackCert` gives, also if the load did not read the object. */
+  get c3dClientFallbackCertName(): string | null;
+  /** c3d-ocsp. */
+  get c3dOcsp():
+    | ProfileOcspStaplingParams
+    | $sys.CryptoCertValidatorOcsp
+    | null;
+  /** The full path that `c3dOcsp` gives, also if the load did not read the object. */
+  get c3dOcspName(): string | null;
   /** cert-key-chain. */
   get certKeyChain(): $kinds.Parts<ProfileClientSslCertKeyChain>;
 }
@@ -6618,7 +8137,7 @@ export interface ProfileClientSslFields {
   /** Bypass on a handshake alert. Default: `disabled`. */
   bypassOnHandshakeAlert?: boolean;
   /** Unknown OCSP status of a delegated certificate. */
-  c3dDropUnknownOcspStatus?: string;
+  c3dDropUnknownOcspStatus?: $kinds.Word<"drop" | "ignore">;
   /** Trusted certificate authorities. */
   caFile?: $kinds.LinkInput<"sys/file/ssl-cert">;
   /** Session cache size. */
@@ -6632,7 +8151,7 @@ export interface ProfileClientSslFields {
   /** Advertised certificate authorities. */
   clientCertCa?: $kinds.LinkInput<"sys/file/ssl-cert">;
   /** TLS 1.3 early data. */
-  data0rtt?: string;
+  data0rtt?: "disabled" | "enabled-with-anti-replay" | "enabled-no-anti-replay";
   /** Default action of the forward proxy bypass. Default: `intercept`. */
   forwardProxyBypassDefaultAction?: "bypass" | "intercept";
   /** Generic alert. Default: `enabled`. */
@@ -6642,13 +8161,21 @@ export interface ProfileClientSslFields {
   /** Log publisher. */
   logPublisher?: $kinds.LinkInput<"sys/log-config/publisher">;
   /** Log level of delegation events. */
-  logSslC3dEvents?: string;
+  logSslC3dEvents?: $kinds.Word<
+    "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+  >;
   /** Log level of client authentication events. */
-  logSslClientAuthenticationEvents?: string;
+  logSslClientAuthenticationEvents?: $kinds.Word<
+    "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+  >;
   /** Log level of forward proxy events. */
-  logSslForwardProxyEvents?: string;
+  logSslForwardProxyEvents?: $kinds.Word<
+    "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+  >;
   /** Log level of handshake events. */
-  logSslHandshakeEvents?: string;
+  logSslHandshakeEvents?: $kinds.Word<
+    "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+  >;
   /** Maximum active handshakes. Default: `0`. */
   maxActiveHandshakes?: $kinds.Word<"indefinite">;
   /** Maximum renegotiations of the profile each minute. Default: `0`. */
@@ -6666,7 +8193,7 @@ export interface ProfileClientSslFields {
   /** OCSP stapling. Default: `disabled`. */
   ocspStapling?: boolean;
   /** Client certificate. Default: `ignore`. */
-  peerCertMode?: "ignore" | "request" | "require";
+  peerCertMode?: "auto" | "ignore" | "request" | "require";
   /** Timeout when the peer does not renegotiate. Default: `10`. */
   peerNoRenegotiateTimeout?: $kinds.Word<"indefinite">;
   /** Proxy SSL. Default: `disabled`. */
@@ -6698,15 +8225,15 @@ export interface ProfileClientSslFields {
   /** SNI is required. Default: `false`. */
   sniRequire?: boolean;
   /** Client certificate constrained delegation. */
-  sslC3d?: string;
+  sslC3d?: boolean;
   /** Forward proxy. Default: `disabled`. */
   sslForwardProxy?: boolean;
   /** Forward proxy bypass. Default: `disabled`. */
   sslForwardProxyBypass?: boolean;
   /** Verified handshake of the forward proxy. */
-  sslForwardProxyVerifiedHandshake?: string;
+  sslForwardProxyVerifiedHandshake?: boolean;
   /** Signature hash. Default: `any`. */
-  sslSignHash?: string;
+  sslSignHash?: "any" | "sha1" | "sha256" | "sha384";
   /** Strict resume. */
   strictResume?: boolean;
   /** Unclean shutdown. */
@@ -6716,35 +8243,53 @@ export interface ProfileClientSslFields {
   /** Extensions of the hello message. */
   helloExtensionIncludes?: readonly string[];
   /** alert-timeout. */
-  alertTimeout?: string;
+  alertTimeout?: number | bigint | "indefinite" | "immediate";
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** crl-file. */
-  crlFile?: string;
+  crlFile?: $kinds.LinkInput<"sys/file/ssl-crl">;
   /** description. */
   description?: string;
   /** destination-ip-blacklist. */
-  destinationIpBlacklist?: string;
+  destinationIpBlacklist?: $kinds.LinkInput<
+    "ltm/data-group/external" | "ltm/data-group/internal"
+  >;
   /** destination-ip-whitelist. */
-  destinationIpWhitelist?: string;
+  destinationIpWhitelist?: $kinds.LinkInput<
+    "ltm/data-group/external" | "ltm/data-group/internal"
+  >;
   /** hostname-blacklist. */
-  hostnameBlacklist?: string;
+  hostnameBlacklist?: $kinds.LinkInput<
+    "ltm/data-group/external" | "ltm/data-group/internal"
+  >;
   /** hostname-whitelist. */
-  hostnameWhitelist?: string;
+  hostnameWhitelist?: $kinds.LinkInput<
+    "ltm/data-group/external" | "ltm/data-group/internal"
+  >;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** passphrase. */
   passphrase?: $kinds.SecretToken;
   /** proxy-ca-cert. */
-  proxyCaCert?: string;
+  proxyCaCert?: $kinds.LinkInput<"sys/file/ssl-cert">;
   /** proxy-ca-key. */
-  proxyCaKey?: string;
+  proxyCaKey?: $kinds.LinkInput<"sys/file/ssl-key">;
   /** proxy-ca-passphrase. */
   proxyCaPassphrase?: $kinds.SecretToken;
   /** source-ip-blacklist. */
-  sourceIpBlacklist?: string;
+  sourceIpBlacklist?: $kinds.LinkInput<
+    "ltm/data-group/external" | "ltm/data-group/internal"
+  >;
   /** source-ip-whitelist. */
-  sourceIpWhitelist?: string;
+  sourceIpWhitelist?: $kinds.LinkInput<
+    "ltm/data-group/external" | "ltm/data-group/internal"
+  >;
+  /** c3d-client-fallback-cert. */
+  c3dClientFallbackCert?: $kinds.LinkInput<"sys/file/ssl-cert">;
+  /** c3d-ocsp. */
+  c3dOcsp?: $kinds.LinkInput<
+    "ltm/profile/ocsp-stapling-params" | "sys/crypto/cert-validator/ocsp"
+  >;
 }
 
 /** The parts of `ltm/profile/client-ssl` that an edit can set, by name. A part that is not here stays as it is. */
@@ -6841,15 +8386,19 @@ export class ProfileConnector extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/connector";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
-  /** connect-on-data. */
-  get connectOnData(): string | null;
-  /** connection-timeout. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** connect-on-data. Default: `disabled`. */
+  get connectOnData(): boolean | null;
+  /** connection-timeout. Default: `0`. */
   get connectionTimeout(): number | null;
   /** entry-virtual-server. */
-  get entryVirtualServer(): string | null;
-  /** service-down-action. */
-  get serviceDownAction(): string | null;
+  get entryVirtualServer(): Virtual | null;
+  /** The full path that `entryVirtualServer` gives, also if the load did not read the object. */
+  get entryVirtualServerName(): string | null;
+  /** service-down-action. Default: `ignore`. */
+  get serviceDownAction(): $kinds.Word<"ignore" | "reset" | "drop"> | null;
 }
 
 /**
@@ -6863,7 +8412,9 @@ export class ProfileDhcpv4 extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/dhcpv4";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** default-lease-time. Default: `86400`. */
   get defaultLeaseTime(): number | null;
   /** defaults-from. */
@@ -6873,23 +8424,25 @@ export class ProfileDhcpv4 extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `60`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | "indefinite" | null;
   /** max-hops. Default: `4`. */
   get maxHops(): number | null;
   /** mode. Default: `relay`. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"relay" | "forwarding"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** transaction-timeout. Default: `45`. */
   get transactionTimeout(): number | null;
   /** ttl-dec-value. Default: `by-1`. */
-  get ttlDecValue(): string | null;
+  get ttlDecValue(): $kinds.Word<"by-0" | "by-1" | "by-2" | "by-4"> | null;
   /** ttl-value. Default: `0`. */
   get ttlValue(): number | null;
   /** lease-query-max-retry. */
   get leaseQueryMaxRetry(): number | null;
   /** lease-query-only. */
-  get leaseQueryOnly(): string | null;
+  get leaseQueryOnly(): boolean | null;
 }
 
 /**
@@ -6903,7 +8456,9 @@ export class ProfileDhcpv6 extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/dhcpv6";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** default-lease-time. Default: `86400`. */
   get defaultLeaseTime(): number | null;
   /** defaults-from. */
@@ -6913,17 +8468,19 @@ export class ProfileDhcpv6 extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `60`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | "indefinite" | null;
   /** mode. Default: `relay`. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"relay" | "forwarding"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** transaction-timeout. Default: `45`. */
   get transactionTimeout(): number | null;
   /** lease-query-max-retry. */
   get leaseQueryMaxRetry(): number | null;
   /** lease-query-only. */
-  get leaseQueryOnly(): string | null;
+  get leaseQueryOnly(): boolean | null;
 }
 
 /**
@@ -6937,11 +8494,15 @@ export class ProfileDiameter extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/diameter";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** connection-prime. Default: `disabled`. */
-  get connectionPrime(): string | null;
+  get connectionPrime(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileDiameter | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** destination-realm. */
@@ -6949,7 +8510,7 @@ export class ProfileDiameter extends $kinds.KindObject<
   /** handshake-timeout. Default: `10`. */
   get handshakeTimeout(): number | null;
   /** host-ip-rewrite. Default: `enabled`. */
-  get hostIpRewrite(): string | null;
+  get hostIpRewrite(): boolean | null;
   /** max-retransmit-attempts. Default: `1`. */
   get maxRetransmitAttempts(): number | null;
   /** max-watchdog-failure. Default: `10`. */
@@ -6965,15 +8526,19 @@ export class ProfileDiameter extends $kinds.KindObject<
   /** parent-avp. */
   get parentAvp(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** persist-avp. */
   get persistAvp(): string | null;
   /** reset-on-timeout. Default: `enabled`. */
-  get resetOnTimeout(): string | null;
+  get resetOnTimeout(): boolean | null;
   /** retransmit-timeout. Default: `10`. */
   get retransmitTimeout(): number | null;
   /** watchdog-timeout. Default: `0`. */
   get watchdogTimeout(): number | null;
+  /** overwrite-destination-host. */
+  get overwriteDestinationHost(): boolean | null;
 }
 
 /**
@@ -6987,59 +8552,85 @@ export class ProfileDns extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/dns";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** avr-dnsstat-sample-rate. Default: `0`. */
   get avrDnsstatSampleRate(): number | null;
   /** cache. */
-  get cache(): string | null;
+  get cache():
+    | DnsCacheResolver
+    | DnsCacheTransparent
+    | DnsCacheValidatingResolver
+    | null;
+  /** The full path that `cache` gives, also if the load did not read the object. */
+  get cacheName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileDns | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** dns-security. */
-  get dnsSecurity(): string | null;
+  get dnsSecurity(): $security.DnsProfile | null;
+  /** The full path that `dnsSecurity` gives, also if the load did not read the object. */
+  get dnsSecurityName(): string | null;
   /** dns64. Default: `disabled`. */
-  get dns64(): string | null;
+  get dns64():
+    | $kinds.Word<"disabled" | "secondary" | "immediate" | "v4-only">
+    | null;
   /** dns64-additional-section-rewrite. Default: `disabled`. */
-  get dns64AdditionalSectionRewrite(): string | null;
+  get dns64AdditionalSectionRewrite():
+    | $kinds.Word<"disabled" | "v6-only" | "v4-only" | "any">
+    | null;
   /** dns64-prefix. */
   get dns64Prefix(): string | null;
   /** enable-cache. Default: `no`. */
-  get enableCache(): string | null;
+  get enableCache(): boolean | null;
   /** enable-dns-express. Default: `yes`. */
-  get enableDnsExpress(): string | null;
+  get enableDnsExpress(): boolean | null;
   /** enable-dns-firewall. Default: `no`. */
-  get enableDnsFirewall(): string | null;
+  get enableDnsFirewall(): boolean | null;
   /** enable-dnssec. Default: `yes`. */
-  get enableDnssec(): string | null;
+  get enableDnssec(): boolean | null;
   /** enable-gtm. Default: `yes`. */
-  get enableGtm(): string | null;
+  get enableGtm(): boolean | null;
   /** enable-hardware-query-validation. Default: `no`. */
-  get enableHardwareQueryValidation(): string | null;
+  get enableHardwareQueryValidation(): boolean | null;
   /** enable-hardware-response-cache. Default: `no`. */
-  get enableHardwareResponseCache(): string | null;
+  get enableHardwareResponseCache(): boolean | null;
   /** enable-logging. Default: `no`. */
-  get enableLogging(): string | null;
+  get enableLogging(): boolean | null;
   /** enable-rapid-response. Default: `no`. */
-  get enableRapidResponse(): string | null;
+  get enableRapidResponse(): boolean | null;
   /** log-profile. */
-  get logProfile(): string | null;
+  get logProfile(): ProfileDnsLogging | null;
+  /** The full path that `logProfile` gives, also if the load did not read the object. */
+  get logProfileName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** process-rd. Default: `yes`. */
-  get processRd(): string | null;
+  get processRd(): boolean | null;
   /** process-xfr. Default: `no`. */
-  get processXfr(): string | null;
+  get processXfr(): boolean | null;
   /** rapid-response-last-action. Default: `drop`. */
-  get rapidResponseLastAction(): string | null;
+  get rapidResponseLastAction():
+    | $kinds.Word<
+      "allow" | "drop" | "noerror" | "nxdomain" | "refuse" | "truncate"
+    >
+    | null;
   /** unhandled-query-action. Default: `allow`. */
-  get unhandledQueryAction(): string | null;
+  get unhandledQueryAction():
+    | $kinds.Word<"allow" | "drop" | "hint" | "noerror" | "reject">
+    | null;
   /** use-local-bind. Default: `yes`. */
-  get useLocalBind(): string | null;
+  get useLocalBind(): boolean | null;
   /** edns0-client-subnet-insert. */
-  get edns0ClientSubnetInsert(): string | null;
+  get edns0ClientSubnetInsert(): boolean | null;
   /** enable-odoh. */
-  get enableOdoh(): string | null;
+  get enableOdoh(): boolean | null;
 }
 
 /**
@@ -7053,27 +8644,33 @@ export class ProfileDnsLogging extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/dns-logging";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** enable-query-logging. Default: `yes`. */
-  get enableQueryLogging(): string | null;
+  get enableQueryLogging(): boolean | null;
   /** enable-response-logging. Default: `no`. */
-  get enableResponseLogging(): string | null;
+  get enableResponseLogging(): boolean | null;
   /** include-complete-answer. Default: `yes`. */
-  get includeCompleteAnswer(): string | null;
+  get includeCompleteAnswer(): boolean | null;
   /** include-query-id. Default: `no`. */
-  get includeQueryId(): string | null;
+  get includeQueryId(): boolean | null;
   /** include-source. Default: `yes`. */
-  get includeSource(): string | null;
+  get includeSource(): boolean | null;
   /** include-timestamp. Default: `yes`. */
-  get includeTimestamp(): string | null;
+  get includeTimestamp(): boolean | null;
   /** include-view. Default: `yes`. */
-  get includeView(): string | null;
+  get includeView(): boolean | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -7087,9 +8684,13 @@ export class ProfileDohProxy extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/doh-proxy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileDohProxy | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
 }
@@ -7105,9 +8706,13 @@ export class ProfileDohServer extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/doh-server";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileDohServer | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
 }
@@ -7123,7 +8728,9 @@ export class ProfileFasthttp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/fasthttp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-close-timeout. Default: `5`. */
   get clientCloseTimeout(): number | null;
   /** connpool-idle-timeout-override. Default: `0`. */
@@ -7135,27 +8742,29 @@ export class ProfileFasthttp extends $kinds.KindObject<
   /** connpool-min-size. Default: `4`. */
   get connpoolMinSize(): number | null;
   /** connpool-replenish. Default: `enabled`. */
-  get connpoolReplenish(): string | null;
+  get connpoolReplenish(): boolean | null;
   /** connpool-step. Default: `4`. */
   get connpoolStep(): number | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileFasthttp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** force-http-10-response. Default: `disabled`. */
-  get forceHttp10Response(): string | null;
+  get forceHttp10Response(): boolean | null;
   /** hardware-syn-cookie. Default: `disabled`. */
-  get hardwareSynCookie(): string | null;
+  get hardwareSynCookie(): boolean | null;
   /** header-insert. */
   get headerInsert(): string | null;
   /** http-11-close-workarounds. Default: `disabled`. */
-  get http11CloseWorkarounds(): string | null;
+  get http11CloseWorkarounds(): boolean | null;
   /** idle-timeout. Default: `300`. */
   get idleTimeout(): number | null;
   /** insert-xforwarded-for. Default: `disabled`. */
-  get insertXforwardedFor(): string | null;
+  get insertXforwardedFor(): boolean | null;
   /** layer-7. Default: `enabled`. */
-  get layer7(): string | null;
+  get layer7(): boolean | null;
   /** max-header-size. Default: `32768`. */
   get maxHeaderSize(): number | null;
   /** max-requests. Default: `0`. */
@@ -7163,19 +8772,21 @@ export class ProfileFasthttp extends $kinds.KindObject<
   /** mss-override. Default: `0`. */
   get mssOverride(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** receive-window-size. */
   get receiveWindowSize(): number | null;
   /** reset-on-timeout. Default: `enabled`. */
-  get resetOnTimeout(): string | null;
+  get resetOnTimeout(): boolean | null;
   /** server-close-timeout. Default: `5`. */
   get serverCloseTimeout(): number | null;
   /** server-sack. Default: `disabled`. */
-  get serverSack(): string | null;
+  get serverSack(): boolean | null;
   /** server-timestamp. Default: `disabled`. */
-  get serverTimestamp(): string | null;
+  get serverTimestamp(): boolean | null;
   /** unclean-shutdown. Default: `disabled`. */
-  get uncleanShutdown(): string | null;
+  get uncleanShutdown(): $kinds.Word<"disabled" | "enabled" | "fast"> | null;
 }
 
 /**
@@ -7189,7 +8800,9 @@ export class ProfileFastl4 extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/fastl4";
   static readonly ACCESS: "manage";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-timeout. Default: `30`. */
   get clientTimeout(): number | null;
   /** defaults-from. */
@@ -7199,121 +8812,147 @@ export class ProfileFastl4 extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** explicit-flow-migration. Default: `disabled`. */
-  get explicitFlowMigration(): string | null;
+  get explicitFlowMigration(): boolean | null;
   /** hardware-syn-cookie. Default: `disabled`. */
-  get hardwareSynCookie(): string | null;
+  get hardwareSynCookie(): boolean | null;
   /** idle-timeout. Default: `300`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | "immediate" | "indefinite" | null;
   /** ip-df-mode. Default: `preserve`. */
-  get ipDfMode(): string | null;
+  get ipDfMode(): $kinds.Word<"preserve" | "set" | "clear" | "pmtu"> | null;
   /** ip-tos-to-client. Default: `65535`. */
-  get ipTosToClient(): string | null;
+  get ipTosToClient(): number | "pass-through" | null;
   /** ip-tos-to-server. Default: `65535`. */
-  get ipTosToServer(): string | null;
+  get ipTosToServer(): number | "pass-through" | null;
   /** ip-ttl-mode. Default: `decrement`. */
-  get ipTtlMode(): string | null;
+  get ipTtlMode():
+    | $kinds.Word<"proxy" | "preserve" | "decrement" | "set">
+    | null;
   /** ip-ttl-v4. Default: `255`. */
   get ipTtlV4(): number | null;
   /** ip-ttl-v6. Default: `64`. */
   get ipTtlV6(): number | null;
   /** keep-alive-interval. Default: `0`. */
-  get keepAliveInterval(): string | null;
+  get keepAliveInterval(): number | "disabled" | null;
   /** late-binding. Default: `disabled`. */
-  get lateBinding(): string | null;
+  get lateBinding(): boolean | null;
   /** link-qos-to-client. Default: `65535`. */
-  get linkQosToClient(): string | null;
+  get linkQosToClient(): number | "pass-through" | null;
   /** link-qos-to-server. Default: `65535`. */
-  get linkQosToServer(): string | null;
+  get linkQosToServer(): number | "pass-through" | null;
   /** loose-close. Default: `disabled`. */
-  get looseClose(): string | null;
+  get looseClose(): boolean | null;
   /** loose-initialization. Default: `disabled`. */
-  get looseInitialization(): string | null;
+  get looseInitialization(): boolean | null;
   /** mss-override. Default: `0`. */
   get mssOverride(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** priority-to-client. Default: `65535`. */
-  get priorityToClient(): string | null;
+  get priorityToClient(): number | "pass-through" | null;
   /** priority-to-server. Default: `65535`. */
-  get priorityToServer(): string | null;
+  get priorityToServer(): number | "pass-through" | null;
   /** pva-acceleration. Default: `full`. */
-  get pvaAcceleration(): string | null;
+  get pvaAcceleration():
+    | $kinds.Word<"full" | "none" | "partial" | "dedicated">
+    | null;
   /** pva-dynamic-client-packets. Default: `1`. */
   get pvaDynamicClientPackets(): number | null;
   /** pva-dynamic-server-packets. Default: `0`. */
   get pvaDynamicServerPackets(): number | null;
   /** pva-flow-aging. Default: `enabled`. */
-  get pvaFlowAging(): string | null;
+  get pvaFlowAging(): boolean | null;
   /** pva-flow-evict. Default: `enabled`. */
-  get pvaFlowEvict(): string | null;
+  get pvaFlowEvict(): boolean | null;
   /** pva-offload-dynamic. Default: `enabled`. */
-  get pvaOffloadDynamic(): string | null;
+  get pvaOffloadDynamic(): boolean | null;
   /** pva-offload-state. Default: `embryonic`. */
-  get pvaOffloadState(): string | null;
+  get pvaOffloadState(): $kinds.Word<"embryonic" | "establish"> | null;
   /** reassemble-fragments. Default: `enabled`. */
-  get reassembleFragments(): string | null;
+  get reassembleFragments(): boolean | null;
   /** receive-window-size. */
   get receiveWindowSize(): number | null;
   /** reset-on-timeout. */
-  get resetOnTimeout(): string | null;
+  get resetOnTimeout(): boolean | null;
   /** rtt-from-client. Default: `disabled`. */
-  get rttFromClient(): string | null;
+  get rttFromClient(): boolean | null;
   /** rtt-from-server. Default: `disabled`. */
-  get rttFromServer(): string | null;
+  get rttFromServer(): boolean | null;
   /** server-sack. Default: `disabled`. */
-  get serverSack(): string | null;
+  get serverSack(): boolean | null;
   /** server-timestamp. Default: `disabled`. */
-  get serverTimestamp(): string | null;
+  get serverTimestamp(): boolean | null;
   /** software-syn-cookie. Default: `disabled`. */
-  get softwareSynCookie(): string | null;
+  get softwareSynCookie(): boolean | null;
   /** syn-cookie-enable. Default: `enabled`. */
-  get synCookieEnable(): string | null;
+  get synCookieEnable(): boolean | null;
   /** syn-cookie-whitelist. Default: `disabled`. */
-  get synCookieWhitelist(): string | null;
+  get synCookieWhitelist(): boolean | null;
   /** tcp-close-timeout. Default: `5`. */
-  get tcpCloseTimeout(): string | null;
+  get tcpCloseTimeout(): number | "immediate" | "indefinite" | null;
   /** tcp-generate-isn. */
-  get tcpGenerateIsn(): string | null;
+  get tcpGenerateIsn(): $kinds.Word<"enabled" | "disabled"> | null;
   /** tcp-handshake-timeout. Default: `5`. */
-  get tcpHandshakeTimeout(): string | null;
+  get tcpHandshakeTimeout(): number | "immediate" | "indefinite" | null;
   /** tcp-strip-sack. */
-  get tcpStripSack(): string | null;
+  get tcpStripSack(): boolean | null;
   /** tcp-time-wait-timeout. Default: `0`. */
   get tcpTimeWaitTimeout(): number | null;
   /** tcp-timestamp-mode. Default: `preserve`. */
-  get tcpTimestampMode(): string | null;
+  get tcpTimestampMode(): $kinds.Word<"preserve" | "rewrite" | "strip"> | null;
   /** tcp-wscale-mode. Default: `preserve`. */
-  get tcpWscaleMode(): string | null;
+  get tcpWscaleMode(): $kinds.Word<"preserve" | "rewrite" | "strip"> | null;
   /** timeout-recovery. Default: `disconnect`. */
-  get timeoutRecovery(): string | null;
+  get timeoutRecovery(): $kinds.Word<"disconnect" | "fallback"> | null;
+  /** ip-ttl-value. */
+  get ipTtlValue(): number | null;
   /** other-pva-clientpkts-threshold. */
   get otherPvaClientpktsThreshold(): number | null;
   /** other-pva-offload-direction. */
-  get otherPvaOffloadDirection(): string | null;
+  get otherPvaOffloadDirection():
+    | $kinds.Word<
+      "bidirectional" | "client-to-server-only" | "server-to-client-only"
+    >
+    | null;
   /** other-pva-serverpkts-threshold. */
   get otherPvaServerpktsThreshold(): number | null;
   /** other-pva-whento-offload. */
-  get otherPvaWhentoOffload(): string | null;
+  get otherPvaWhentoOffload():
+    | $kinds.Word<
+      "after-packets-per-direction" | "after-packets-both-direction"
+    >
+    | null;
   /** pva-offload-dynamic-priority. */
-  get pvaOffloadDynamicPriority(): string | null;
+  get pvaOffloadDynamicPriority(): boolean | null;
   /** pva-offload-initial-priority. */
-  get pvaOffloadInitialPriority(): string | null;
+  get pvaOffloadInitialPriority():
+    | $kinds.Word<"low" | "medium" | "high">
+    | null;
   /** reset-on-client-fin. */
-  get resetOnClientFin(): string | null;
+  get resetOnClientFin(): boolean | null;
   /** syn-cookie-dsr-flow-reset-by. */
-  get synCookieDsrFlowResetBy(): string | null;
+  get synCookieDsrFlowResetBy():
+    | $kinds.Word<"bigip" | "client" | "none">
+    | null;
   /** syn-cookie-mss. */
   get synCookieMss(): number | null;
+  /** tcp-generate-is. */
+  get tcpGenerateIs(): boolean | null;
   /** tcp-pva-offload-direction. */
-  get tcpPvaOffloadDirection(): string | null;
+  get tcpPvaOffloadDirection():
+    | $kinds.Word<
+      "bidirectional" | "client-to-server-only" | "server-to-client-only"
+    >
+    | null;
   /** tcp-pva-whento-offload. */
-  get tcpPvaWhentoOffload(): string | null;
+  get tcpPvaWhentoOffload(): $kinds.Word<"embryonic" | "establish"> | null;
 }
 
 /** The fields of `ltm/profile/fastl4` that an edit can set. */
 export interface ProfileFastl4Fields {
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** client-timeout. Default: `30`. */
   clientTimeout?: number | bigint;
   /** defaults-from. */
@@ -7321,115 +8960,127 @@ export interface ProfileFastl4Fields {
   /** description. */
   description?: string;
   /** explicit-flow-migration. Default: `disabled`. */
-  explicitFlowMigration?: string;
+  explicitFlowMigration?: boolean;
   /** hardware-syn-cookie. Default: `disabled`. */
-  hardwareSynCookie?: string;
+  hardwareSynCookie?: boolean;
   /** idle-timeout. Default: `300`. */
-  idleTimeout?: string;
+  idleTimeout?: number | bigint | "immediate" | "indefinite";
   /** ip-df-mode. Default: `preserve`. */
-  ipDfMode?: string;
+  ipDfMode?: $kinds.Word<"preserve" | "set" | "clear" | "pmtu">;
   /** ip-tos-to-client. Default: `65535`. */
-  ipTosToClient?: string;
+  ipTosToClient?: number | bigint | "pass-through";
   /** ip-tos-to-server. Default: `65535`. */
-  ipTosToServer?: string;
+  ipTosToServer?: number | bigint | "pass-through";
   /** ip-ttl-mode. Default: `decrement`. */
-  ipTtlMode?: string;
+  ipTtlMode?: "proxy" | "preserve" | "decrement" | "set";
   /** ip-ttl-v4. Default: `255`. */
   ipTtlV4?: number | bigint;
   /** ip-ttl-v6. Default: `64`. */
   ipTtlV6?: number | bigint;
   /** keep-alive-interval. Default: `0`. */
-  keepAliveInterval?: string;
+  keepAliveInterval?: number | bigint | "disabled";
   /** late-binding. Default: `disabled`. */
-  lateBinding?: string;
+  lateBinding?: boolean;
   /** link-qos-to-client. Default: `65535`. */
-  linkQosToClient?: string;
+  linkQosToClient?: number | bigint | "pass-through";
   /** link-qos-to-server. Default: `65535`. */
-  linkQosToServer?: string;
+  linkQosToServer?: number | bigint | "pass-through";
   /** loose-close. Default: `disabled`. */
-  looseClose?: string;
+  looseClose?: boolean;
   /** loose-initialization. Default: `disabled`. */
-  looseInitialization?: string;
+  looseInitialization?: boolean;
   /** mss-override. Default: `0`. */
   mssOverride?: number | bigint;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** priority-to-client. Default: `65535`. */
-  priorityToClient?: string;
+  priorityToClient?: number | bigint | "pass-through";
   /** priority-to-server. Default: `65535`. */
-  priorityToServer?: string;
+  priorityToServer?: number | bigint | "pass-through";
   /** pva-acceleration. Default: `full`. */
-  pvaAcceleration?: string;
+  pvaAcceleration?: "full" | "none" | "partial" | "dedicated";
   /** pva-dynamic-client-packets. Default: `1`. */
   pvaDynamicClientPackets?: number | bigint;
   /** pva-dynamic-server-packets. Default: `0`. */
   pvaDynamicServerPackets?: number | bigint;
   /** pva-flow-aging. Default: `enabled`. */
-  pvaFlowAging?: string;
+  pvaFlowAging?: boolean;
   /** pva-flow-evict. Default: `enabled`. */
-  pvaFlowEvict?: string;
+  pvaFlowEvict?: boolean;
   /** pva-offload-dynamic. Default: `enabled`. */
-  pvaOffloadDynamic?: string;
+  pvaOffloadDynamic?: boolean;
   /** pva-offload-state. Default: `embryonic`. */
-  pvaOffloadState?: string;
+  pvaOffloadState?: "embryonic" | "establish";
   /** reassemble-fragments. Default: `enabled`. */
-  reassembleFragments?: string;
+  reassembleFragments?: boolean;
   /** receive-window-size. */
   receiveWindowSize?: number | bigint;
   /** reset-on-timeout. */
-  resetOnTimeout?: string;
+  resetOnTimeout?: boolean;
   /** rtt-from-client. Default: `disabled`. */
-  rttFromClient?: string;
+  rttFromClient?: boolean;
   /** rtt-from-server. Default: `disabled`. */
-  rttFromServer?: string;
+  rttFromServer?: boolean;
   /** server-sack. Default: `disabled`. */
-  serverSack?: string;
+  serverSack?: boolean;
   /** server-timestamp. Default: `disabled`. */
-  serverTimestamp?: string;
+  serverTimestamp?: boolean;
   /** software-syn-cookie. Default: `disabled`. */
-  softwareSynCookie?: string;
+  softwareSynCookie?: boolean;
   /** syn-cookie-enable. Default: `enabled`. */
-  synCookieEnable?: string;
+  synCookieEnable?: boolean;
   /** syn-cookie-whitelist. Default: `disabled`. */
-  synCookieWhitelist?: string;
+  synCookieWhitelist?: boolean;
   /** tcp-close-timeout. Default: `5`. */
-  tcpCloseTimeout?: string;
+  tcpCloseTimeout?: number | bigint | "immediate" | "indefinite";
   /** tcp-generate-isn. */
-  tcpGenerateIsn?: string;
+  tcpGenerateIsn?: $kinds.Word<"enabled" | "disabled">;
   /** tcp-handshake-timeout. Default: `5`. */
-  tcpHandshakeTimeout?: string;
+  tcpHandshakeTimeout?: number | bigint | "immediate" | "indefinite";
   /** tcp-strip-sack. */
-  tcpStripSack?: string;
+  tcpStripSack?: boolean;
   /** tcp-time-wait-timeout. Default: `0`. */
   tcpTimeWaitTimeout?: number | bigint;
   /** tcp-timestamp-mode. Default: `preserve`. */
-  tcpTimestampMode?: string;
+  tcpTimestampMode?: "preserve" | "rewrite" | "strip";
   /** tcp-wscale-mode. Default: `preserve`. */
-  tcpWscaleMode?: string;
+  tcpWscaleMode?: "preserve" | "rewrite" | "strip";
   /** timeout-recovery. Default: `disconnect`. */
-  timeoutRecovery?: string;
+  timeoutRecovery?: "disconnect" | "fallback";
+  /** ip-ttl-value. */
+  ipTtlValue?: number | bigint;
   /** other-pva-clientpkts-threshold. */
   otherPvaClientpktsThreshold?: number | bigint;
   /** other-pva-offload-direction. */
-  otherPvaOffloadDirection?: string;
+  otherPvaOffloadDirection?:
+    | "bidirectional"
+    | "client-to-server-only"
+    | "server-to-client-only";
   /** other-pva-serverpkts-threshold. */
   otherPvaServerpktsThreshold?: number | bigint;
   /** other-pva-whento-offload. */
-  otherPvaWhentoOffload?: string;
+  otherPvaWhentoOffload?:
+    | "after-packets-per-direction"
+    | "after-packets-both-direction";
   /** pva-offload-dynamic-priority. */
-  pvaOffloadDynamicPriority?: string;
+  pvaOffloadDynamicPriority?: boolean;
   /** pva-offload-initial-priority. */
-  pvaOffloadInitialPriority?: string;
+  pvaOffloadInitialPriority?: $kinds.Word<"low" | "medium" | "high">;
   /** reset-on-client-fin. */
-  resetOnClientFin?: string;
+  resetOnClientFin?: boolean;
   /** syn-cookie-dsr-flow-reset-by. */
-  synCookieDsrFlowResetBy?: string;
+  synCookieDsrFlowResetBy?: "bigip" | "client" | "none";
   /** syn-cookie-mss. */
   synCookieMss?: number | bigint;
+  /** tcp-generate-is. */
+  tcpGenerateIs?: boolean;
   /** tcp-pva-offload-direction. */
-  tcpPvaOffloadDirection?: string;
+  tcpPvaOffloadDirection?:
+    | "bidirectional"
+    | "client-to-server-only"
+    | "server-to-client-only";
   /** tcp-pva-whento-offload. */
-  tcpPvaWhentoOffload?: string;
+  tcpPvaWhentoOffload?: "embryonic" | "establish";
 }
 
 /** The changes to one `ltm/profile/fastl4` in a transaction. */
@@ -7458,25 +9109,35 @@ export class ProfileFix extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/fix";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileFix | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** error-action. Default: `dont-forward`. */
-  get errorAction(): string | null;
+  get errorAction(): $kinds.Word<"dont-forward" | "drop-connection"> | null;
   /** full-logon-parsing. Default: `true`. */
-  get fullLogonParsing(): string | null;
+  get fullLogonParsing(): boolean | null;
   /** message-log-publisher. */
-  get messageLogPublisher(): string | null;
+  get messageLogPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `messageLogPublisher` gives, also if the load did not read the object. */
+  get messageLogPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** quick-parsing. Default: `false`. */
-  get quickParsing(): string | null;
+  get quickParsing(): boolean | null;
   /** report-log-publisher. */
-  get reportLogPublisher(): string | null;
+  get reportLogPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `reportLogPublisher` gives, also if the load did not read the object. */
+  get reportLogPublisherName(): string | null;
   /** response-parsing. Default: `false`. */
-  get responseParsing(): string | null;
+  get responseParsing(): boolean | null;
   /** sender-tag-class. */
   get senderTagClass(): readonly string[] | null;
   /** statistics-sample-interval. Default: `20`. */
@@ -7494,35 +9155,45 @@ export class ProfileFtp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/ftp";
   static readonly ACCESS: "read";
   /** allow-ftps. Default: `disabled`. */
-  get allowFtps(): string | null;
+  get allowFtps(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileFtp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** inherit-parent-profile. Default: `disabled`. */
-  get inheritParentProfile(): string | null;
+  get inheritParentProfile(): boolean | null;
   /** inherit-vlan-list. Default: `disabled`. */
-  get inheritVlanList(): string | null;
+  get inheritVlanList(): boolean | null;
   /** log-profile. */
-  get logProfile(): string | null;
+  get logProfile(): AlgLogProfile | null;
+  /** The full path that `logProfile` gives, also if the load did not read the object. */
+  get logProfileName(): string | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `20`. */
   get port(): number | null;
   /** security. */
-  get security(): string | null;
+  get security(): boolean | null;
   /** translate-extended. Default: `enabled`. */
-  get translateExtended(): string | null;
+  get translateExtended(): boolean | null;
   /** allow-active-mode. */
-  get allowActiveMode(): string | null;
+  get allowActiveMode(): boolean | null;
   /** enforce-tls-session-reuse. */
-  get enforceTlsSessionReuse(): string | null;
+  get enforceTlsSessionReuse(): boolean | null;
   /** ftps-mode. */
-  get ftpsMode(): string | null;
+  get ftpsMode(): $kinds.Word<"disallow" | "allow" | "require"> | null;
 }
 
 /**
@@ -7536,9 +9207,13 @@ export class ProfileGeoredundancy extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/georedundancy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileGeoredundancy | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** group-id. */
@@ -7574,15 +9249,21 @@ export class ProfileGtp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/gtp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileGtp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** ingress-max. Default: `0`. */
   get ingressMax(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -7596,19 +9277,25 @@ export class ProfileHtml extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/html";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** content-detection. Default: `disabled`. */
-  get contentDetection(): string | null;
+  get contentDetection(): boolean | null;
   /** content-selection. */
   get contentSelection(): readonly string[] | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileHtml | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rules. */
-  get rules(): $kinds.Links<HtmlRuleCommentRaiseEvent>;
+  get rules(): $kinds.Links<ProfileHtmlRulesTarget>;
 }
 
 /**
@@ -7622,13 +9309,17 @@ export class ProfileHttp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/http";
   static readonly ACCESS: "manage";
   /** accept-xff. Default: `disabled`. */
-  get acceptXff(): string | null;
+  get acceptXff(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** basic-auth-realm. */
   get basicAuthRealm(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileHttp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /**
@@ -7648,23 +9339,31 @@ export class ProfileHttp extends $kinds.KindObject<
   /** header-insert. */
   get headerInsert(): string | null;
   /** insert-xforwarded-for. Default: `disabled`. */
-  get insertXforwardedFor(): string | null;
+  get insertXforwardedFor(): boolean | null;
   /** lws-separator. */
   get lwsSeparator(): string | null;
   /** lws-width. Default: `80`. */
   get lwsWidth(): number | null;
   /** oneconnect-transformations. */
-  get oneconnectTransformations(): string | null;
+  get oneconnectTransformations(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proxy-type. Default: `reverse`. */
-  get proxyType(): string | null;
+  get proxyType(): $kinds.Word<"reverse" | "explicit" | "transparent"> | null;
   /** redirect-rewrite. Default: `none`. */
-  get redirectRewrite(): string | null;
+  get redirectRewrite():
+    | $kinds.Word<"all" | "matching" | "nodes" | "none">
+    | null;
   /** request-chunking. Default: `preserve`. */
-  get requestChunking(): string | null;
+  get requestChunking():
+    | $kinds.Word<"preserve" | "rechunk" | "sustain" | "selective">
+    | null;
   /** response-chunking. Default: `preserve`. */
-  get responseChunking(): string | null;
+  get responseChunking():
+    | $kinds.Word<"preserve" | "rechunk" | "sustain" | "unchunk" | "selective">
+    | null;
   /** response-headers-permitted. */
   get responseHeadersPermitted(): readonly string[] | null;
   /** server-agent-name. Default: `BigIP`. */
@@ -7672,9 +9371,9 @@ export class ProfileHttp extends $kinds.KindObject<
   /** via-host-name. */
   get viaHostName(): string | null;
   /** via-request. Default: `preserve`. */
-  get viaRequest(): string | null;
+  get viaRequest(): $kinds.Word<"append" | "preserve" | "remove"> | null;
   /** via-response. Default: `preserve`. */
-  get viaResponse(): string | null;
+  get viaResponse(): $kinds.Word<"append" | "preserve" | "remove"> | null;
   /** xff-alternative-names. */
   get xffAlternativeNames(): readonly string[] | null;
   /** oneconnect-status-reuse. */
@@ -7684,13 +9383,13 @@ export class ProfileHttp extends $kinds.KindObject<
 /** The fields of `ltm/profile/http` that an edit can set. */
 export interface ProfileHttpFields {
   /** accept-xff. Default: `disabled`. */
-  acceptXff?: string;
+  acceptXff?: boolean;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** basic-auth-realm. */
   basicAuthRealm?: string;
   /** defaults-from. */
-  defaultsFrom?: string;
+  defaultsFrom?: $kinds.LinkInput<"ltm/profile/http">;
   /** description. */
   description?: string;
   /** encrypt-cookie-secret. */
@@ -7706,23 +9405,27 @@ export interface ProfileHttpFields {
   /** header-insert. */
   headerInsert?: string;
   /** insert-xforwarded-for. Default: `disabled`. */
-  insertXforwardedFor?: string;
+  insertXforwardedFor?: boolean;
   /** lws-separator. */
   lwsSeparator?: string;
   /** lws-width. Default: `80`. */
   lwsWidth?: number | bigint;
   /** oneconnect-transformations. */
-  oneconnectTransformations?: string;
+  oneconnectTransformations?: boolean;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** proxy-type. Default: `reverse`. */
-  proxyType?: string;
+  proxyType?: "reverse" | "explicit" | "transparent";
   /** redirect-rewrite. Default: `none`. */
-  redirectRewrite?: string;
+  redirectRewrite?: "all" | "matching" | "nodes" | "none";
   /** request-chunking. Default: `preserve`. */
-  requestChunking?: string;
+  requestChunking?: $kinds.Word<
+    "preserve" | "rechunk" | "sustain" | "selective"
+  >;
   /** response-chunking. Default: `preserve`. */
-  responseChunking?: string;
+  responseChunking?: $kinds.Word<
+    "preserve" | "rechunk" | "sustain" | "unchunk" | "selective"
+  >;
   /** response-headers-permitted. */
   responseHeadersPermitted?: readonly string[];
   /** server-agent-name. Default: `BigIP`. */
@@ -7730,9 +9433,9 @@ export interface ProfileHttpFields {
   /** via-host-name. */
   viaHostName?: string;
   /** via-request. Default: `preserve`. */
-  viaRequest?: string;
+  viaRequest?: "append" | "preserve" | "remove";
   /** via-response. Default: `preserve`. */
-  viaResponse?: string;
+  viaResponse?: "append" | "preserve" | "remove";
   /** xff-alternative-names. */
   xffAlternativeNames?: readonly string[];
   /** oneconnect-status-reuse. */
@@ -7765,11 +9468,13 @@ export class ProfileHttpCompression extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/http-compression";
   static readonly ACCESS: "manage";
   /** allow-http-10. */
-  get allowHttp10(): string | null;
+  get allowHttp10(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** browser-workarounds. */
-  get browserWorkarounds(): string | null;
+  get browserWorkarounds(): boolean | null;
   /** buffer-size. */
   get bufferSize(): number | null;
   /** content-type-exclude. */
@@ -7777,7 +9482,7 @@ export class ProfileHttpCompression extends $kinds.KindObject<
   /** content-type-include. */
   get contentTypeInclude(): readonly string[] | null;
   /** cpu-saver. */
-  get cpuSaver(): string | null;
+  get cpuSaver(): boolean | null;
   /** cpu-saver-high. Default: `90`. */
   get cpuSaverHigh(): number | null;
   /** cpu-saver-low. Default: `75`. */
@@ -7795,31 +9500,33 @@ export class ProfileHttpCompression extends $kinds.KindObject<
   /** gzip-window-size. */
   get gzipWindowSize(): number | null;
   /** keep-accept-encoding. */
-  get keepAcceptEncoding(): string | null;
+  get keepAcceptEncoding(): boolean | null;
   /** method-prefer. Default: `deflate`. */
-  get methodPrefer(): string | null;
+  get methodPrefer(): $kinds.Word<"deflate" | "gzip"> | null;
   /** min-size. */
   get minSize(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** selective. */
-  get selective(): string | null;
+  get selective(): boolean | null;
   /** uri-exclude. */
   get uriExclude(): readonly string[] | null;
   /** uri-include. */
   get uriInclude(): readonly string[] | null;
   /** vary-header. */
-  get varyHeader(): string | null;
+  get varyHeader(): boolean | null;
 }
 
 /** The fields of `ltm/profile/http-compression` that an edit can set. */
 export interface ProfileHttpCompressionFields {
   /** allow-http-10. */
-  allowHttp10?: string;
+  allowHttp10?: boolean;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** browser-workarounds. */
-  browserWorkarounds?: string;
+  browserWorkarounds?: boolean;
   /** buffer-size. */
   bufferSize?: number | bigint;
   /** content-type-exclude. */
@@ -7827,7 +9534,7 @@ export interface ProfileHttpCompressionFields {
   /** content-type-include. */
   contentTypeInclude?: readonly string[];
   /** cpu-saver. */
-  cpuSaver?: string;
+  cpuSaver?: boolean;
   /** cpu-saver-high. Default: `90`. */
   cpuSaverHigh?: number | bigint;
   /** cpu-saver-low. Default: `75`. */
@@ -7843,21 +9550,21 @@ export interface ProfileHttpCompressionFields {
   /** gzip-window-size. */
   gzipWindowSize?: number | bigint;
   /** keep-accept-encoding. */
-  keepAcceptEncoding?: string;
+  keepAcceptEncoding?: boolean;
   /** method-prefer. Default: `deflate`. */
-  methodPrefer?: string;
+  methodPrefer?: "deflate" | "gzip";
   /** min-size. */
   minSize?: number | bigint;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** selective. */
-  selective?: string;
+  selective?: boolean;
   /** uri-exclude. */
   uriExclude?: readonly string[];
   /** uri-include. */
   uriInclude?: readonly string[];
   /** vary-header. */
-  varyHeader?: string;
+  varyHeader?: boolean;
 }
 
 /** The changes to one `ltm/profile/http-compression` in a transaction. */
@@ -7886,15 +9593,21 @@ export class ProfileHttpProxyConnect extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/http-proxy-connect";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** default-state. Default: `enabled`. */
-  get defaultState(): string | null;
+  get defaultState(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileHttpProxyConnect | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -7912,33 +9625,39 @@ export class ProfileHttp2 extends $kinds.KindObject<
     | readonly $kinds.Word<"alpn" | "npn" | "always">[]
     | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** concurrent-streams-per-connection. Default: `10`. */
   get concurrentStreamsPerConnection(): number | null;
   /** connection-idle-timeout. Default: `300`. */
   get connectionIdleTimeout(): number | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileHttp2 | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** enforce-tls-requirements. Default: `enabled`. */
-  get enforceTlsRequirements(): string | null;
+  get enforceTlsRequirements(): boolean | null;
   /** frame-size. Default: `2048`. */
   get frameSize(): number | null;
   /** header-table-size. Default: `4096`. */
   get headerTableSize(): number | null;
   /** insert-header. Default: `disabled`. */
-  get insertHeader(): string | null;
+  get insertHeader(): boolean | null;
   /** insert-header-name. Default: `X-HTTP2-Enabled`. */
   get insertHeaderName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** receive-window. Default: `32`. */
   get receiveWindow(): number | null;
   /** write-size. Default: `16384`. */
   get writeSize(): number | null;
   /** include-content-length. */
-  get includeContentLength(): string | null;
+  get includeContentLength(): boolean | null;
 }
 
 /** The fields of `ltm/profile/http2` that an edit can set. */
@@ -7946,33 +9665,33 @@ export interface ProfileHttp2Fields {
   /** activation-modes. Default: `alpn npn`. */
   activationModes?: readonly $kinds.Word<"alpn" | "npn" | "always">[];
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** concurrent-streams-per-connection. Default: `10`. */
   concurrentStreamsPerConnection?: number | bigint;
   /** connection-idle-timeout. Default: `300`. */
   connectionIdleTimeout?: number | bigint;
   /** defaults-from. */
-  defaultsFrom?: string;
+  defaultsFrom?: $kinds.LinkInput<"ltm/profile/http2">;
   /** description. */
   description?: string;
   /** enforce-tls-requirements. Default: `enabled`. */
-  enforceTlsRequirements?: string;
+  enforceTlsRequirements?: boolean;
   /** frame-size. Default: `2048`. */
   frameSize?: number | bigint;
   /** header-table-size. Default: `4096`. */
   headerTableSize?: number | bigint;
   /** insert-header. Default: `disabled`. */
-  insertHeader?: string;
+  insertHeader?: boolean;
   /** insert-header-name. Default: `X-HTTP2-Enabled`. */
   insertHeaderName?: string;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** receive-window. Default: `32`. */
   receiveWindow?: number | bigint;
   /** write-size. Default: `16384`. */
   writeSize?: number | bigint;
   /** include-content-length. */
-  includeContentLength?: string;
+  includeContentLength?: boolean;
 }
 
 /** The changes to one `ltm/profile/http2` in a transaction. */
@@ -8001,9 +9720,13 @@ export class ProfileHttp3 extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/http3";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileHttp3 | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** header-table-size. */
@@ -8021,9 +9744,13 @@ export class ProfileHttprouter extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/httprouter";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileHttprouter | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
 }
@@ -8039,15 +9766,21 @@ export class ProfileIcap extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/icap";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileIcap | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** header-from. */
   get headerFrom(): string | null;
   /** host. */
   get host(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** preview-length. Default: `0`. */
   get previewLength(): number | null;
   /** referer. */
@@ -8056,18 +9789,38 @@ export class ProfileIcap extends $kinds.KindObject<
   get uri(): string | null;
   /** user-agent. */
   get userAgent(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
  * ltm/profile/iiop.
  *
- * Kind `ltm/profile/iiop`. Access: refer.
+ * Kind `ltm/profile/iiop`. Access: read.
  */
 export class ProfileIiop extends $kinds.KindObject<
   "ltm/profile/iiop"
 > {
   static readonly KIND: "ltm/profile/iiop";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** abort-on-timeout. */
+  get abortOnTimeout(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): ProfileIiop | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** persist-object-key. */
+  get persistObjectKey(): boolean | null;
+  /** persist-request-id. */
+  get persistRequestId(): boolean | null;
+  /** timeout. */
+  get timeout(): number | null;
 }
 
 /**
@@ -8081,17 +9834,25 @@ export class ProfileIlx extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/ilx";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileIlx | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** mpi-channel. */
   get mpiChannel(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** plugin. */
-  get plugin(): string | null;
+  get plugin(): $ilx.Plugin | null;
+  /** The full path that `plugin` gives, also if the load did not read the object. */
+  get pluginName(): string | null;
 }
 
 /**
@@ -8105,11 +9866,15 @@ export class ProfileImap extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/imap";
   static readonly ACCESS: "read";
   /** activation-mode. */
-  get activationMode(): string | null;
+  get activationMode(): $kinds.Word<"none" | "allow" | "require"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileImap | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
 }
@@ -8125,17 +9890,23 @@ export class ProfileIpother extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/ipother";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileIpother | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `60`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | "immediate" | "indefinite" | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** ip-ttl-mode. */
-  get ipTtlMode(): string | null;
+  get ipTtlMode(): $kinds.Word<"preserve" | "proxy" | "set"> | null;
   /** ip-ttl-v4. */
   get ipTtlV4(): number | null;
   /** ip-ttl-v6. */
@@ -8153,21 +9924,31 @@ export class ProfileIpsecalg extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/ipsecalg";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileIpsecalg | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `3600`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | null;
   /** initial-connection-timeout. Default: `3`. */
   get initialConnectionTimeout(): number | null;
   /** log-profile. */
-  get logProfile(): string | null;
+  get logProfile(): AlgLogProfile | null;
+  /** The full path that `logProfile` gives, also if the load did not read the object. */
+  get logProfileName(): string | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pending-ike-connection-limit. Default: `5`. */
   get pendingIkeConnectionLimit(): number | null;
 }
@@ -8183,9 +9964,13 @@ export class ProfileJson extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/json";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileJson | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** maximum-bytes. */
@@ -8207,13 +9992,17 @@ export class ProfileMapT extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/map-t";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** br-pfx-ignore. Default: `disabled`. */
   get brPfxIgnore(): string | null;
   /** br-prefix. */
   get brPrefix(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileMapT | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** draft-mode. Default: `disabled`. */
@@ -8225,7 +10014,9 @@ export class ProfileMapT extends $kinds.KindObject<
   /** ip6-prefix. */
   get ip6Prefix(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port-offset. Default: `6`. */
   get portOffset(): number | null;
   /** psid. Default: `0`. */
@@ -8243,9 +10034,13 @@ export class ProfileMblb extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/mblb";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileMblb | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** egress-high. */
@@ -8257,13 +10052,13 @@ export class ProfileMblb extends $kinds.KindObject<
   /** ingress-low. */
   get ingressLow(): number | null;
   /** isolate-abort. */
-  get isolateAbort(): string | null;
+  get isolateAbort(): boolean | null;
   /** isolate-client. */
-  get isolateClient(): string | null;
+  get isolateClient(): boolean | null;
   /** isolate-expire. */
-  get isolateExpire(): string | null;
+  get isolateExpire(): boolean | null;
   /** isolate-server. */
-  get isolateServer(): string | null;
+  get isolateServer(): boolean | null;
   /** min-conn. */
   get minConn(): number | null;
   /** shutdown-timeout. */
@@ -8283,13 +10078,19 @@ export class ProfileMqtt extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/mqtt";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileMqtt | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -8303,9 +10104,13 @@ export class ProfileMrRatelimit extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/mr-ratelimit";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileMrRatelimit | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** egress-byte-rate-threshold-per-conn. */
@@ -8321,37 +10126,133 @@ export class ProfileMrRatelimit extends $kinds.KindObject<
 /**
  * ltm/profile/mr-ratelimit-action.
  *
- * Kind `ltm/profile/mr-ratelimit-action`. Access: refer.
+ * Kind `ltm/profile/mr-ratelimit-action`. Access: read.
  */
 export class ProfileMrRatelimitAction extends $kinds.KindObject<
   "ltm/profile/mr-ratelimit-action"
 > {
   static readonly KIND: "ltm/profile/mr-ratelimit-action";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** defaults-from. */
+  get defaultsFrom(): ProfileMrRatelimitAction | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** priority-1. */
+  get priority1():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-2. */
+  get priority2():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-3. */
+  get priority3():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-4. */
+  get priority4():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
 }
 
 /**
  * ltm/profile/mssql.
  *
- * Kind `ltm/profile/mssql`. Access: refer.
+ * Kind `ltm/profile/mssql`. Access: read.
  */
 export class ProfileMssql extends $kinds.KindObject<
   "ltm/profile/mssql"
 > {
   static readonly KIND: "ltm/profile/mssql";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** defaults-from. */
+  get defaultsFrom(): ProfileMssql | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** read-pool. */
+  get readPool(): Pool | null;
+  /** The full path that `readPool` gives, also if the load did not read the object. */
+  get readPoolName(): string | null;
+  /** read-write-split-by-command. */
+  get readWriteSplitByCommand(): boolean | null;
+  /** read-write-split-by-user. */
+  get readWriteSplitByUser(): boolean | null;
+  /** user-can-write-by-default. */
+  get userCanWriteByDefault(): boolean | null;
+  /** user-list. */
+  get userList(): readonly string[] | null;
+  /** write-persist-timer. */
+  get writePersistTimer(): string | null;
+  /** write-pool. */
+  get writePool(): Pool | null;
+  /** The full path that `writePool` gives, also if the load did not read the object. */
+  get writePoolName(): string | null;
 }
 
 /**
  * ltm/profile/nat-stats.
  *
- * Kind `ltm/profile/nat-stats`. Access: refer.
+ * Kind `ltm/profile/nat-stats`. Access: read.
  */
 export class ProfileNatStats extends $kinds.KindObject<
   "ltm/profile/nat-stats"
 > {
   static readonly KIND: "ltm/profile/nat-stats";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -8365,15 +10266,23 @@ export class ProfileNetflow extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/netflow";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileNetflow | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** netflow-version. Default: `version-5`. */
-  get netflowVersion(): string | null;
+  get netflowVersion():
+    | $kinds.Word<"version-5" | "either-version" | "version-9">
+    | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** sampling-rate. */
   get samplingRate(): number | null;
 }
@@ -8389,9 +10298,13 @@ export class ProfileNtlm extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/ntlm";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileNtlm | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** insert-cookie-domain. */
@@ -8405,19 +10318,19 @@ export class ProfileNtlm extends $kinds.KindObject<
    */
   get insertCookiePassphrase(): never;
   /** key-by-cookie. */
-  get keyByCookie(): string | null;
+  get keyByCookie(): boolean | null;
   /** key-by-cookie-name. */
   get keyByCookieName(): string | null;
   /** key-by-domain. */
-  get keyByDomain(): string | null;
+  get keyByDomain(): boolean | null;
   /** key-by-ip-address. */
-  get keyByIpAddress(): string | null;
+  get keyByIpAddress(): boolean | null;
   /** key-by-target. */
-  get keyByTarget(): string | null;
+  get keyByTarget(): boolean | null;
   /** key-by-user. */
-  get keyByUser(): string | null;
+  get keyByUser(): boolean | null;
   /** key-by-workstation. */
-  get keyByWorkstation(): string | null;
+  get keyByWorkstation(): boolean | null;
 }
 
 /**
@@ -8431,13 +10344,17 @@ export class ProfileOcsp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/ocsp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileOcsp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** max-age. */
   get maxAge(): number | null;
   /** nonce. */
-  get nonce(): string | null;
+  get nonce(): boolean | null;
 }
 
 /**
@@ -8451,29 +10368,41 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/ocsp-stapling-params";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-error-timeout. Default: `3600`. */
   get cacheErrorTimeout(): number | null;
   /** cache-timeout. Default: `-1`. */
-  get cacheTimeout(): string | null;
+  get cacheTimeout(): number | "indefinite" | null;
   /** clock-skew. Default: `300`. */
   get clockSkew(): number | null;
   /** description. */
   get description(): string | null;
   /** dns-resolver. */
-  get dnsResolver(): string | null;
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proxy-server-pool. */
-  get proxyServerPool(): string | null;
+  get proxyServerPool(): Pool | null;
+  /** The full path that `proxyServerPool` gives, also if the load did not read the object. */
+  get proxyServerPoolName(): string | null;
   /** responder-url. */
   get responderUrl(): string | null;
   /** sign-hash. Default: `sha256`. */
-  get signHash(): string | null;
+  get signHash(): $kinds.Word<"sha256" | "sha1"> | null;
   /** signer-cert. */
-  get signerCert(): string | null;
+  get signerCert(): $sys.FileSslCert | null;
+  /** The full path that `signerCert` gives, also if the load did not read the object. */
+  get signerCertName(): string | null;
   /** signer-key. */
-  get signerKey(): string | null;
+  get signerKey(): $sys.FileSslKey | null;
+  /** The full path that `signerKey` gives, also if the load did not read the object. */
+  get signerKeyName(): string | null;
   /**
    * signer-key-passphrase.
    *
@@ -8483,13 +10412,17 @@ export class ProfileOcspStaplingParams extends $kinds.KindObject<
   /** status-age. Default: `0`. */
   get statusAge(): number | null;
   /** strict-resp-cert-check. Default: `disabled`. */
-  get strictRespCertCheck(): string | null;
+  get strictRespCertCheck(): boolean | null;
   /** timeout. Default: `8`. */
   get timeout(): number | null;
   /** trusted-ca. */
-  get trustedCa(): string | null;
+  get trustedCa(): $sys.FileSslCert | null;
+  /** The full path that `trustedCa` gives, also if the load did not read the object. */
+  get trustedCaName(): string | null;
   /** trusted-responders. */
-  get trustedResponders(): string | null;
+  get trustedResponders(): $sys.FileSslCert | null;
+  /** The full path that `trustedResponders` gives, also if the load did not read the object. */
+  get trustedRespondersName(): string | null;
   /** use-proxy-server. Default: `disabled`. */
   get useProxyServer(): string | null;
 }
@@ -8505,15 +10438,19 @@ export class ProfileOneConnect extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/one-connect";
   static readonly ACCESS: "manage";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileOneConnect | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** idle-timeout-override. Default: `0`. */
-  get idleTimeoutOverride(): string | null;
+  get idleTimeoutOverride(): $kinds.Word<"disabled" | "enabled"> | null;
   /** limit-type. Default: `none`. */
-  get limitType(): string | null;
+  get limitType(): $kinds.Word<"none" | "idle" | "strict"> | null;
   /** max-age. Default: `-1`. */
   get maxAge(): number | null;
   /** max-reuse. Default: `-1`. */
@@ -8521,9 +10458,11 @@ export class ProfileOneConnect extends $kinds.KindObject<
   /** max-size. Default: `-1`. */
   get maxSize(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** share-pools. Default: `disabled`. */
-  get sharePools(): string | null;
+  get sharePools(): boolean | null;
   /** source-mask. */
   get sourceMask(): string | null;
 }
@@ -8531,15 +10470,15 @@ export class ProfileOneConnect extends $kinds.KindObject<
 /** The fields of `ltm/profile/one-connect` that an edit can set. */
 export interface ProfileOneConnectFields {
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** defaults-from. */
-  defaultsFrom?: string;
+  defaultsFrom?: $kinds.LinkInput<"ltm/profile/one-connect">;
   /** description. */
   description?: string;
   /** idle-timeout-override. Default: `0`. */
-  idleTimeoutOverride?: string;
+  idleTimeoutOverride?: $kinds.Word<"disabled" | "enabled">;
   /** limit-type. Default: `none`. */
-  limitType?: string;
+  limitType?: "none" | "idle" | "strict";
   /** max-age. Default: `-1`. */
   maxAge?: number | bigint;
   /** max-reuse. Default: `-1`. */
@@ -8547,9 +10486,9 @@ export interface ProfileOneConnectFields {
   /** max-size. Default: `-1`. */
   maxSize?: number | bigint;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** share-pools. Default: `disabled`. */
-  sharePools?: string;
+  sharePools?: boolean;
   /** source-mask. */
   sourceMask?: string;
 }
@@ -8580,13 +10519,17 @@ export class ProfilePcp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/pcp";
   static readonly ACCESS: "read";
   /** announce-after-failover. Default: `disabled`. */
-  get announceAfterFailover(): string | null;
+  get announceAfterFailover(): boolean | null;
   /** announce-multicast. Default: `10`. */
   get announceMulticast(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfilePcp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** listening-port. Default: `5351`. */
@@ -8604,15 +10547,21 @@ export class ProfilePcp extends $kinds.KindObject<
   /** multicast-port. Default: `5350`. */
   get multicastPort(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** peer-oper-allowed. Default: `disabled`. */
   get peerOperAllowed(): string | null;
   /** rule. */
-  get rule(): string | null;
+  get rule(): Rule | null;
+  /** The full path that `rule` gives, also if the load did not read the object. */
+  get ruleName(): string | null;
   /** third-party-option. Default: `disabled`. */
-  get thirdPartyOption(): string | null;
+  get thirdPartyOption(): boolean | null;
   /** undefined. */
   get undefined(): string | null;
+  /** third-party-allowed-subnets. */
+  get thirdPartyAllowedSubnets(): readonly string[] | null;
 }
 
 /**
@@ -8626,11 +10575,15 @@ export class ProfilePop3 extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/pop3";
   static readonly ACCESS: "read";
   /** activation-mode. */
-  get activationMode(): string | null;
+  get activationMode(): $kinds.Word<"none" | "allow" | "require"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfilePop3 | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
 }
@@ -8646,19 +10599,27 @@ export class ProfilePptp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/pptp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** csv-format. Default: `disabled`. */
-  get csvFormat(): string | null;
+  get csvFormat(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfilePptp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** include-destination-ip. Default: `disabled`. */
-  get includeDestinationIp(): string | null;
+  get includeDestinationIp(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** publisher-name. */
-  get publisherName(): string | null;
+  get publisherName(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisherName` gives, also if the load did not read the object. */
+  get publisherNameName(): string | null;
 }
 
 /**
@@ -8672,15 +10633,21 @@ export class ProfileQoe extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/qoe";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileQoe | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** video. */
-  get video(): string | null;
+  get video(): boolean | null;
 }
 
 /**
@@ -8694,15 +10661,19 @@ export class ProfileQuic extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/quic";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** bidi-concurrent-streams-per-connection. */
   get bidiConcurrentStreamsPerConnection(): number | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileQuic | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** spin-bit. */
-  get spinBit(): string | null;
+  get spinBit(): boolean | null;
   /** uni-concurrent-streams-per-connection. */
   get uniConcurrentStreamsPerConnection(): number | null;
 }
@@ -8718,7 +10689,9 @@ export class ProfileRadius extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/radius";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** clients. */
   get clients(): readonly string[] | null;
   /** defaults-from. */
@@ -8728,13 +10701,17 @@ export class ProfileRadius extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pem-protocol-profile-radius. */
-  get pemProtocolProfileRadius(): string | null;
+  get pemProtocolProfileRadius(): $pem.ProtocolProfileRadius | null;
+  /** The full path that `pemProtocolProfileRadius` gives, also if the load did not read the object. */
+  get pemProtocolProfileRadiusName(): string | null;
   /** persist-avp. */
   get persistAvp(): string | null;
   /** subscriber-discovery. Default: `disabled`. */
-  get subscriberDiscovery(): string | null;
+  get subscriberDiscovery(): boolean | null;
 }
 
 /**
@@ -8768,21 +10745,29 @@ export class ProfileRequestAdapt extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/request-adapt";
   static readonly ACCESS: "read";
   /** allow-http-10. Default: `no`. */
-  get allowHttp10(): string | null;
+  get allowHttp10(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileRequestAdapt | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** enabled. Default: `yes`. */
-  get enabled(): string | null;
+  get enabled(): boolean | null;
   /** internal-virtual. */
-  get internalVirtual(): string | null;
+  get internalVirtual(): Virtual | null;
+  /** The full path that `internalVirtual` gives, also if the load did not read the object. */
+  get internalVirtualName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** preview-size. Default: `1024`. */
   get previewSize(): number | null;
   /** service-down-action. Default: `ignore`. */
-  get serviceDownAction(): string | null;
+  get serviceDownAction(): $kinds.Word<"ignore" | "reset" | "drop"> | null;
   /** timeout. Default: `0`. */
   get timeout(): number | null;
 }
@@ -8798,53 +10783,77 @@ export class ProfileRequestLog extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/request-log";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileRequestLog | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** log-request-logging-errors. Default: `no`. */
-  get logRequestLoggingErrors(): string | null;
+  get logRequestLoggingErrors(): boolean | null;
   /** log-response-by-default. Default: `yes`. */
-  get logResponseByDefault(): string | null;
+  get logResponseByDefault(): boolean | null;
   /** log-response-logging-errors. Default: `disabled`. */
-  get logResponseLoggingErrors(): string | null;
+  get logResponseLoggingErrors(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proxy-close-on-error. Default: `no`. */
-  get proxyCloseOnError(): string | null;
+  get proxyCloseOnError(): boolean | null;
   /** proxy-respond-on-logging-error. Default: `no`. */
-  get proxyRespondOnLoggingError(): string | null;
+  get proxyRespondOnLoggingError(): boolean | null;
   /** proxy-response. */
   get proxyResponse(): string | null;
   /** request-log-error-pool. */
-  get requestLogErrorPool(): string | null;
+  get requestLogErrorPool(): Pool | null;
+  /** The full path that `requestLogErrorPool` gives, also if the load did not read the object. */
+  get requestLogErrorPoolName(): string | null;
   /** request-log-error-protocol. Default: `mds-udp`. */
-  get requestLogErrorProtocol(): string | null;
+  get requestLogErrorProtocol():
+    | $kinds.Word<"mds-udp" | "TCP" | "UDP" | "mds-tcp">
+    | null;
   /** request-log-error-template. */
   get requestLogErrorTemplate(): string | null;
   /** request-log-pool. */
-  get requestLogPool(): string | null;
+  get requestLogPool(): Pool | null;
+  /** The full path that `requestLogPool` gives, also if the load did not read the object. */
+  get requestLogPoolName(): string | null;
   /** request-log-protocol. Default: `mds-udp`. */
-  get requestLogProtocol(): string | null;
+  get requestLogProtocol():
+    | $kinds.Word<"mds-udp" | "TCP" | "UDP" | "mds-tcp">
+    | null;
   /** request-log-template. */
   get requestLogTemplate(): string | null;
   /** request-logging. Default: `enabled`. */
-  get requestLogging(): string | null;
+  get requestLogging(): boolean | null;
   /** response-log-error-pool. */
-  get responseLogErrorPool(): string | null;
+  get responseLogErrorPool(): Pool | null;
+  /** The full path that `responseLogErrorPool` gives, also if the load did not read the object. */
+  get responseLogErrorPoolName(): string | null;
   /** response-log-error-protocol. Default: `mds-udp`. */
-  get responseLogErrorProtocol(): string | null;
+  get responseLogErrorProtocol():
+    | $kinds.Word<"mds-udp" | "TCP" | "UDP" | "mds-tcp">
+    | null;
   /** response-log-error-template. */
   get responseLogErrorTemplate(): string | null;
   /** response-log-pool. */
-  get responseLogPool(): string | null;
+  get responseLogPool(): Pool | null;
+  /** The full path that `responseLogPool` gives, also if the load did not read the object. */
+  get responseLogPoolName(): string | null;
   /** response-log-protocol. Default: `mds-udp`. */
-  get responseLogProtocol(): string | null;
+  get responseLogProtocol():
+    | $kinds.Word<"mds-udp" | "TCP" | "UDP" | "mds-tcp">
+    | null;
   /** response-log-template. */
   get responseLogTemplate(): string | null;
   /** response-logging. Default: `enabled`. */
-  get responseLogging(): string | null;
+  get responseLogging(): boolean | null;
+  /** log-response-logging-error. */
+  get logResponseLoggingError(): boolean | null;
 }
 
 /**
@@ -8858,21 +10867,29 @@ export class ProfileResponseAdapt extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/response-adapt";
   static readonly ACCESS: "read";
   /** allow-http-10. Default: `no`. */
-  get allowHttp10(): string | null;
+  get allowHttp10(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileResponseAdapt | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** enabled. Default: `yes`. */
-  get enabled(): string | null;
+  get enabled(): boolean | null;
   /** internal-virtual. */
-  get internalVirtual(): string | null;
+  get internalVirtual(): Virtual | null;
+  /** The full path that `internalVirtual` gives, also if the load did not read the object. */
+  get internalVirtualName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** preview-size. Default: `1024`. */
   get previewSize(): number | null;
   /** service-down-action. Default: `ignore`. */
-  get serviceDownAction(): string | null;
+  get serviceDownAction(): $kinds.Word<"ignore" | "reset" | "drop"> | null;
   /** timeout. Default: `0`. */
   get timeout(): number | null;
 }
@@ -8888,11 +10905,17 @@ export class ProfileRewrite extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/rewrite";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** bypass-list. */
   get bypassList(): readonly string[] | null;
   /** client-caching-type. Default: `cache-css-js`. */
-  get clientCachingType(): string | null;
+  get clientCachingType():
+    | $kinds.Word<
+      "cache-all" | "cache-css-js" | "cache-img-css-js" | "no-cache"
+    >
+    | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileRewrite | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -8902,7 +10925,9 @@ export class ProfileRewrite extends $kinds.KindObject<
   /** The full path that `javaCaFile` gives, also if the load did not read the object. */
   get javaCaFileName(): string | null;
   /** java-crl. */
-  get javaCrl(): string | null;
+  get javaCrl(): $sys.FileSslCrl | null;
+  /** The full path that `javaCrl` gives, also if the load did not read the object. */
+  get javaCrlName(): string | null;
   /** java-sign-key. */
   get javaSignKey(): $sys.FileSslKey | null;
   /** The full path that `javaSignKey` gives, also if the load did not read the object. */
@@ -8913,22 +10938,28 @@ export class ProfileRewrite extends $kinds.KindObject<
    * No read gives a secret, so this always throws.
    */
   get javaSignKeyPassphrase(): never;
-  /** java-sign-key-passphrase-encrypted. */
-  get javaSignKeyPassphraseEncrypted(): string | null;
+  /**
+   * java-sign-key-passphrase-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get javaSignKeyPassphraseEncrypted(): never;
   /** java-signer. */
   get javaSigner(): $sys.FileSslCert | null;
   /** The full path that `javaSigner` gives, also if the load did not read the object. */
   get javaSignerName(): string | null;
   /** location-specific. Default: `false`. */
-  get locationSpecific(): string | null;
+  get locationSpecific(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** rewrite-list. */
   get rewriteList(): readonly string[] | null;
   /** rewrite-mode. Default: `portal`. */
-  get rewriteMode(): string | null;
+  get rewriteMode(): $kinds.Word<"portal" | "uri-translation"> | null;
   /** split-tunneling. Default: `false`. */
-  get splitTunneling(): string | null;
+  get splitTunneling(): boolean | null;
   /** uri-rules. */
   get uriRules(): string | null;
 }
@@ -8936,13 +10967,15 @@ export class ProfileRewrite extends $kinds.KindObject<
 /**
  * ltm/profile/rewrite/uri-rules.
  *
- * Kind `ltm/profile/rewrite/uri-rules`. Access: refer.
+ * Kind `ltm/profile/rewrite/uri-rules`. Access: read.
  */
 export class ProfileRewriteUriRule extends $kinds.KindObject<
   "ltm/profile/rewrite/uri-rules"
 > {
   static readonly KIND: "ltm/profile/rewrite/uri-rules";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** type. */
+  get type(): $kinds.Word<"both" | "request" | "response"> | null;
 }
 
 /**
@@ -8956,41 +10989,51 @@ export class ProfileRtsp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/rtsp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** check-source. Default: `enabled`. */
-  get checkSource(): string | null;
+  get checkSource(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileRtsp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `300`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | null;
   /** log-profile. */
-  get logProfile(): string | null;
+  get logProfile(): AlgLogProfile | null;
+  /** The full path that `logProfile` gives, also if the load did not read the object. */
+  get logProfileName(): string | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** max-header-size. Default: `4096`. */
   get maxHeaderSize(): number | null;
   /** max-queued-data. Default: `32768`. */
   get maxQueuedData(): number | null;
   /** multicast-redirect. Default: `disabled`. */
-  get multicastRedirect(): string | null;
+  get multicastRedirect(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proxy. Default: `none`. */
-  get proxy(): string | null;
+  get proxy(): $kinds.Word<"external" | "internal" | "none"> | null;
   /** proxy-header. */
   get proxyHeader(): string | null;
   /** real-http-persistence. Default: `enabled`. */
-  get realHttpPersistence(): string | null;
+  get realHttpPersistence(): boolean | null;
   /** rtcp-port. Default: `0`. */
   get rtcpPort(): number | null;
   /** rtp-port. Default: `0`. */
   get rtpPort(): number | null;
   /** session-reconnect. Default: `disabled`. */
-  get sessionReconnect(): string | null;
+  get sessionReconnect(): boolean | null;
   /** unicast-redirect. Default: `disabled`. */
-  get unicastRedirect(): string | null;
+  get unicastRedirect(): boolean | null;
 }
 
 /**
@@ -9004,13 +11047,17 @@ export class ProfileSctp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/sctp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** client-side-multihoming. Default: `disabled`. */
-  get clientSideMultihoming(): string | null;
+  get clientSideMultihoming(): boolean | null;
   /** cookie-expiration. Default: `60`. */
   get cookieExpiration(): number | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSctp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** heartbeat-interval. Default: `30`. */
@@ -9024,9 +11071,9 @@ export class ProfileSctp extends $kinds.KindObject<
   /** init-max-retries. Default: `8`. */
   get initMaxRetries(): number | null;
   /** ip-tos. Default: `0`. */
-  get ipTos(): string | null;
+  get ipTos(): number | null;
   /** link-qos. Default: `0`. */
-  get linkQos(): string | null;
+  get linkQos(): number | null;
   /** max-burst. Default: `4`. */
   get maxBurst(): number | null;
   /** max-communication-paths. Default: `16`. */
@@ -9036,7 +11083,9 @@ export class ProfileSctp extends $kinds.KindObject<
   /** out-streams. Default: `2`. */
   get outStreams(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proxy-buffer-high. Default: `16384`. */
   get proxyBufferHigh(): number | null;
   /** proxy-buffer-low. Default: `4096`. */
@@ -9044,11 +11093,11 @@ export class ProfileSctp extends $kinds.KindObject<
   /** receive-chunks. Default: `256`. */
   get receiveChunks(): number | null;
   /** receive-ordered. */
-  get receiveOrdered(): string | null;
+  get receiveOrdered(): boolean | null;
   /** receive-window-size. */
   get receiveWindowSize(): number | null;
   /** reset-on-timeout. */
-  get resetOnTimeout(): string | null;
+  get resetOnTimeout(): boolean | null;
   /**
    * secret.
    *
@@ -9060,11 +11109,11 @@ export class ProfileSctp extends $kinds.KindObject<
   /** send-max-retries. Default: `10`. */
   get sendMaxRetries(): number | null;
   /** send-partial. */
-  get sendPartial(): string | null;
+  get sendPartial(): boolean | null;
   /** server-side-multihoming. Default: `disabled`. */
-  get serverSideMultihoming(): string | null;
+  get serverSideMultihoming(): boolean | null;
   /** tcp-shutdown. */
-  get tcpShutdown(): string | null;
+  get tcpShutdown(): boolean | null;
   /** transmit-chunks. Default: `256`. */
   get transmitChunks(): number | null;
   /** alternate-addresses. */
@@ -9090,15 +11139,23 @@ export class ProfileServerLdap extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/server-ldap";
   static readonly ACCESS: "read";
   /** activation-mode. Default: `none`. */
-  get activationMode(): string | null;
+  get activationMode(): $kinds.Word<"none" | "allow" | "require"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileServerLdap | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** ss-activation-mode. */
+  get ssActivationMode(): $kinds.Word<"none" | "allow" | "require"> | null;
 }
 
 /**
@@ -9162,37 +11219,45 @@ export class ProfileServerSsl extends $kinds.KindObject<
   /** Custom extensions of a delegated certificate. */
   get c3dCertExtensionCustomOids(): readonly string[] | null;
   /** alert-timeout. */
-  get alertTimeout(): string | null;
+  get alertTimeout(): number | "indefinite" | "immediate" | null;
   /** allow-expired-crl. */
-  get allowExpiredCrl(): string | null;
+  get allowExpiredCrl(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** bypass-on-client-cert-fail. Default: `disabled`. */
-  get bypassOnClientCertFail(): string | null;
+  get bypassOnClientCertFail(): boolean | null;
   /** bypass-on-handshake-alert. Default: `disabled`. */
-  get bypassOnHandshakeAlert(): string | null;
+  get bypassOnHandshakeAlert(): boolean | null;
   /** cache-size. */
   get cacheSize(): number | null;
   /** cache-timeout. */
   get cacheTimeout(): number | null;
   /** crl-file. */
-  get crlFile(): string | null;
+  get crlFile(): $sys.FileSslCrl | null;
+  /** The full path that `crlFile` gives, also if the load did not read the object. */
+  get crlFileName(): string | null;
   /** description. */
   get description(): string | null;
   /** generic-alert. Default: `enabled`. */
-  get genericAlert(): string | null;
+  get genericAlert(): boolean | null;
   /** handshake-timeout. */
-  get handshakeTimeout(): string | null;
+  get handshakeTimeout(): number | "indefinite" | null;
   /** max-active-handshakes. Default: `0`. */
-  get maxActiveHandshakes(): string | null;
+  get maxActiveHandshakes(): number | "indefinite" | null;
   /** mod-ssl-methods. */
-  get modSslMethods(): string | null;
+  get modSslMethods(): boolean | null;
   /** mode. Default: `disabled`. */
-  get mode(): string | null;
+  get mode(): boolean | null;
   /** ocsp. */
-  get ocsp(): string | null;
+  get ocsp(): $sys.CryptoCertValidatorOcsp | null;
+  /** The full path that `ocsp` gives, also if the load did not read the object. */
+  get ocspName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * passphrase.
    *
@@ -9200,37 +11265,87 @@ export class ProfileServerSsl extends $kinds.KindObject<
    */
   get passphrase(): never;
   /** proxy-ssl. Default: `disabled`. */
-  get proxySsl(): string | null;
+  get proxySsl(): boolean | null;
   /** proxy-ssl-passthrough. Default: `disabled`. */
-  get proxySslPassthrough(): string | null;
+  get proxySslPassthrough(): boolean | null;
   /** renegotiate-period. */
-  get renegotiatePeriod(): string | null;
+  get renegotiatePeriod(): number | "indefinite" | null;
   /** renegotiate-size. */
-  get renegotiateSize(): string | null;
+  get renegotiateSize(): number | "indefinite" | null;
   /** renegotiation. */
-  get renegotiation(): string | null;
+  get renegotiation(): boolean | null;
   /** retain-certificate. Default: `true`. */
-  get retainCertificate(): string | null;
+  get retainCertificate(): boolean | null;
   /** secure-renegotiation. Default: `request`. */
-  get secureRenegotiation(): string | null;
+  get secureRenegotiation():
+    | $kinds.Word<"request" | "require" | "require-strict">
+    | null;
   /** session-mirroring. Default: `disabled`. */
-  get sessionMirroring(): string | null;
+  get sessionMirroring(): boolean | null;
   /** session-ticket. */
-  get sessionTicket(): string | null;
+  get sessionTicket(): boolean | null;
   /** sni-default. Default: `false`. */
-  get sniDefault(): string | null;
+  get sniDefault(): boolean | null;
   /** sni-require. Default: `false`. */
-  get sniRequire(): string | null;
+  get sniRequire(): boolean | null;
   /** ssl-forward-proxy. Default: `disabled`. */
-  get sslForwardProxy(): string | null;
+  get sslForwardProxy(): boolean | null;
   /** ssl-forward-proxy-bypass. Default: `disabled`. */
-  get sslForwardProxyBypass(): string | null;
+  get sslForwardProxyBypass(): boolean | null;
   /** ssl-sign-hash. Default: `any`. */
-  get sslSignHash(): string | null;
+  get sslSignHash(): $kinds.Word<"any" | "sha1" | "sha256" | "sha384"> | null;
   /** strict-resume. */
-  get strictResume(): string | null;
+  get strictResume(): boolean | null;
   /** unclean-shutdown. */
-  get uncleanShutdown(): string | null;
+  get uncleanShutdown(): boolean | null;
+  /** c3d-ca-cert. */
+  get c3dCaCert(): $sys.FileSslCert | null;
+  /** The full path that `c3dCaCert` gives, also if the load did not read the object. */
+  get c3dCaCertName(): string | null;
+  /** c3d-ca-key. */
+  get c3dCaKey(): $sys.FileSslKey | null;
+  /** The full path that `c3dCaKey` gives, also if the load did not read the object. */
+  get c3dCaKeyName(): string | null;
+  /** c3d-cache-forged-cert. */
+  get c3dCacheForgedCert(): boolean | null;
+  /** c3d-override-cert-start-date. */
+  get c3dOverrideCertStartDate(): boolean | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+  /** log-ssl-c3d-events. */
+  get logSslC3dEvents():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+    >
+    | null;
+  /** log-ssl-client-authentication-events. */
+  get logSslClientAuthenticationEvents():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+    >
+    | null;
+  /** log-ssl-forward-proxy-events. */
+  get logSslForwardProxyEvents():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+    >
+    | null;
+  /** log-ssl-handshake-events. */
+  get logSslHandshakeEvents():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+    >
+    | null;
+  /** revoked-cert-status-response-control. */
+  get revokedCertStatusResponseControl(): $kinds.Word<"ignore" | "mask"> | null;
+  /** ssl-c3d. */
+  get sslC3d(): boolean | null;
+  /** ssl-forward-proxy-verified-handshake. */
+  get sslForwardProxyVerifiedHandshake(): boolean | null;
+  /** unknown-cert-status-response-control. */
+  get unknownCertStatusResponseControl(): $kinds.Word<"drop" | "mask"> | null;
 }
 
 /** The fields of `ltm/profile/server-ssl` that an edit can set. */
@@ -9270,71 +11385,105 @@ export interface ProfileServerSslFields {
   /** Custom extensions of a delegated certificate. */
   c3dCertExtensionCustomOids?: readonly string[];
   /** alert-timeout. */
-  alertTimeout?: string;
+  alertTimeout?: number | bigint | "indefinite" | "immediate";
   /** allow-expired-crl. */
-  allowExpiredCrl?: string;
+  allowExpiredCrl?: boolean;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** bypass-on-client-cert-fail. Default: `disabled`. */
-  bypassOnClientCertFail?: string;
+  bypassOnClientCertFail?: boolean;
   /** bypass-on-handshake-alert. Default: `disabled`. */
-  bypassOnHandshakeAlert?: string;
+  bypassOnHandshakeAlert?: boolean;
   /** cache-size. */
   cacheSize?: number | bigint;
   /** cache-timeout. */
   cacheTimeout?: number | bigint;
   /** crl-file. */
-  crlFile?: string;
+  crlFile?: $kinds.LinkInput<"sys/file/ssl-crl">;
   /** description. */
   description?: string;
   /** generic-alert. Default: `enabled`. */
-  genericAlert?: string;
+  genericAlert?: boolean;
   /** handshake-timeout. */
-  handshakeTimeout?: string;
+  handshakeTimeout?: number | bigint | "indefinite";
   /** max-active-handshakes. Default: `0`. */
-  maxActiveHandshakes?: string;
+  maxActiveHandshakes?: number | bigint | "indefinite";
   /** mod-ssl-methods. */
-  modSslMethods?: string;
+  modSslMethods?: boolean;
   /** mode. Default: `disabled`. */
-  mode?: string;
+  mode?: boolean;
   /** ocsp. */
-  ocsp?: string;
+  ocsp?: $kinds.LinkInput<"sys/crypto/cert-validator/ocsp">;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** passphrase. */
   passphrase?: $kinds.SecretToken;
   /** proxy-ssl. Default: `disabled`. */
-  proxySsl?: string;
+  proxySsl?: boolean;
   /** proxy-ssl-passthrough. Default: `disabled`. */
-  proxySslPassthrough?: string;
+  proxySslPassthrough?: boolean;
   /** renegotiate-period. */
-  renegotiatePeriod?: string;
+  renegotiatePeriod?: number | bigint | "indefinite";
   /** renegotiate-size. */
-  renegotiateSize?: string;
+  renegotiateSize?: number | bigint | "indefinite";
   /** renegotiation. */
-  renegotiation?: string;
+  renegotiation?: boolean;
   /** retain-certificate. Default: `true`. */
-  retainCertificate?: string;
+  retainCertificate?: boolean;
   /** secure-renegotiation. Default: `request`. */
-  secureRenegotiation?: string;
+  secureRenegotiation?: "request" | "require" | "require-strict";
   /** session-mirroring. Default: `disabled`. */
-  sessionMirroring?: string;
+  sessionMirroring?: boolean;
   /** session-ticket. */
-  sessionTicket?: string;
+  sessionTicket?: boolean;
   /** sni-default. Default: `false`. */
-  sniDefault?: string;
+  sniDefault?: boolean;
   /** sni-require. Default: `false`. */
-  sniRequire?: string;
+  sniRequire?: boolean;
   /** ssl-forward-proxy. Default: `disabled`. */
-  sslForwardProxy?: string;
+  sslForwardProxy?: boolean;
   /** ssl-forward-proxy-bypass. Default: `disabled`. */
-  sslForwardProxyBypass?: string;
+  sslForwardProxyBypass?: boolean;
   /** ssl-sign-hash. Default: `any`. */
-  sslSignHash?: string;
+  sslSignHash?: "any" | "sha1" | "sha256" | "sha384";
   /** strict-resume. */
-  strictResume?: string;
+  strictResume?: boolean;
   /** unclean-shutdown. */
-  uncleanShutdown?: string;
+  uncleanShutdown?: boolean;
+  /** c3d-ca-cert. */
+  c3dCaCert?: $kinds.LinkInput<"sys/file/ssl-cert">;
+  /** c3d-ca-key. */
+  c3dCaKey?: $kinds.LinkInput<"sys/file/ssl-key">;
+  /** c3d-cache-forged-cert. */
+  c3dCacheForgedCert?: boolean;
+  /** c3d-override-cert-start-date. */
+  c3dOverrideCertStartDate?: boolean;
+  /** log-publisher. */
+  logPublisher?: $kinds.LinkInput<"sys/log-config/publisher">;
+  /** log-ssl-c3d-events. */
+  logSslC3dEvents?: $kinds.Word<
+    "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+  >;
+  /** log-ssl-client-authentication-events. */
+  logSslClientAuthenticationEvents?: $kinds.Word<
+    "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+  >;
+  /** log-ssl-forward-proxy-events. */
+  logSslForwardProxyEvents?: $kinds.Word<
+    "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+  >;
+  /** log-ssl-handshake-events. */
+  logSslHandshakeEvents?: $kinds.Word<
+    "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice"
+  >;
+  /** revoked-cert-status-response-control. */
+  revokedCertStatusResponseControl?: $kinds.Word<"ignore" | "mask">;
+  /** ssl-c3d. */
+  sslC3d?: boolean;
+  /** ssl-forward-proxy-verified-handshake. */
+  sslForwardProxyVerifiedHandshake?: boolean;
+  /** unknown-cert-status-response-control. */
+  unknownCertStatusResponseControl?: $kinds.Word<"drop" | "mask">;
 }
 
 /** The changes to one `ltm/profile/server-ssl` in a transaction. */
@@ -9363,9 +11512,20 @@ export class ProfileService extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/service";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
-  /** type. */
-  get type(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** type. Default: `inline`. */
+  get type():
+    | $kinds.Word<
+      | "inline"
+      | "captive-portal"
+      | "icap"
+      | "inline-http"
+      | "inline-http-explicit"
+      | "tap"
+    >
+    | null;
 }
 
 /**
@@ -9379,29 +11539,37 @@ export class ProfileSip extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/sip";
   static readonly ACCESS: "read";
   /** alg-enable. Default: `disabled`. */
-  get algEnable(): string | null;
+  get algEnable(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** community. */
   get community(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSip | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** dialog-aware. Default: `disabled`. */
-  get dialogAware(): string | null;
+  get dialogAware(): boolean | null;
   /** dialog-establishment-timeout. Default: `10`. */
   get dialogEstablishmentTimeout(): number | null;
   /** enable-sip-firewall. Default: `no`. */
-  get enableSipFirewall(): string | null;
+  get enableSipFirewall(): boolean | null;
   /** insert-record-route-header. Default: `disabled`. */
-  get insertRecordRouteHeader(): string | null;
+  get insertRecordRouteHeader(): boolean | null;
   /** insert-via-header. Default: `disabled`. */
-  get insertViaHeader(): string | null;
+  get insertViaHeader(): boolean | null;
   /** log-profile. */
-  get logProfile(): string | null;
+  get logProfile(): AlgLogProfile | null;
+  /** The full path that `logProfile` gives, also if the load did not read the object. */
+  get logProfileName(): string | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** max-media-sessions. Default: `6`. */
   get maxMediaSessions(): number | null;
   /** max-registrations. Default: `100`. */
@@ -9411,19 +11579,23 @@ export class ProfileSip extends $kinds.KindObject<
   /** max-size. Default: `65535`. */
   get maxSize(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** registration-timeout. Default: `3600`. */
   get registrationTimeout(): number | null;
   /** rtp-proxy-style. Default: `symmetric`. */
-  get rtpProxyStyle(): string | null;
+  get rtpProxyStyle():
+    | $kinds.Word<"symmetric" | "restricted-by-ip-address" | "any-location">
+    | null;
   /** secure-via-header. Default: `disabled`. */
-  get secureViaHeader(): string | null;
+  get secureViaHeader(): boolean | null;
   /** security. */
-  get security(): string | null;
+  get security(): boolean | null;
   /** sip-session-timeout. Default: `300`. */
   get sipSessionTimeout(): number | null;
   /** terminate-on-bye. Default: `enabled`. */
-  get terminateOnBye(): string | null;
+  get terminateOnBye(): boolean | null;
   /** user-via-header. */
   get userViaHeader(): string | null;
 }
@@ -9439,13 +11611,17 @@ export class ProfileSmtp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/smtp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSmtp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** security. */
-  get security(): string | null;
+  get security(): boolean | null;
 }
 
 /**
@@ -9459,15 +11635,21 @@ export class ProfileSmtps extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/smtps";
   static readonly ACCESS: "read";
   /** activation-mode. Default: `none`. */
-  get activationMode(): string | null;
+  get activationMode(): $kinds.Word<"none" | "allow" | "require"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSmtps | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -9481,17 +11663,25 @@ export class ProfileSocks extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/socks";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** default-connect-handling. Default: `deny`. */
-  get defaultConnectHandling(): string | null;
+  get defaultConnectHandling(): $kinds.Word<"deny" | "allow"> | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSocks | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** dns-resolver. */
-  get dnsResolver(): string | null;
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** protocol-versions. Default: `socks4 socks4a socks5`. */
   get protocolVersions():
     | readonly $kinds.Word<"socks4" | "socks4a" | "socks5">[]
@@ -9505,7 +11695,7 @@ export class ProfileSocks extends $kinds.KindObject<
   /** The full path that `tunnelName` gives, also if the load did not read the object. */
   get tunnelNameName(): string | null;
   /** ipv6. */
-  get ipv6(): string | null;
+  get ipv6(): boolean | null;
 }
 
 /**
@@ -9519,23 +11709,29 @@ export class ProfileSplitsessionclient extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/splitsessionclient";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSplitsessionclient | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** peer-ip. */
-  get peerIp(): string | null;
+  get peerIp(): $kinds.Word<"any6"> | null;
   /** peer-port. */
   get peerPort(): number | null;
   /** http-header. */
   get httpHeader(): string | null;
   /** local-peer. */
-  get localPeer(): string | null;
+  get localPeer(): boolean | null;
   /** session-lookup-type. */
-  get sessionLookupType(): string | null;
+  get sessionLookupType(): $kinds.Word<"http-header" | "session-flow"> | null;
 }
 
 /**
@@ -9549,25 +11745,33 @@ export class ProfileSplitsessionserver extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/splitsessionserver";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSplitsessionserver | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** listen-ip. */
-  get listenIp(): string | null;
+  get listenIp(): $kinds.Word<"any6"> | null;
   /** listen-port. */
   get listenPort(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** http-header. */
   get httpHeader(): string | null;
   /** local-peer. */
-  get localPeer(): string | null;
+  get localPeer(): boolean | null;
   /** session-lookup-type. */
-  get sessionLookupType(): string | null;
+  get sessionLookupType(): $kinds.Word<"http-header" | "session-flow"> | null;
   /** splitsessionclient. */
-  get splitsessionclient(): string | null;
+  get splitsessionclient(): ProfileSplitsessionclient | null;
+  /** The full path that `splitsessionclient` gives, also if the load did not read the object. */
+  get splitsessionclientName(): string | null;
 }
 
 /**
@@ -9581,9 +11785,13 @@ export class ProfileSse extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/sse";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileSse | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** max-buffered-msg-bytes. */
@@ -9603,9 +11811,13 @@ export class ProfileStatistics extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/statistics";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileStatistics | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** field1. */
@@ -9673,7 +11885,9 @@ export class ProfileStatistics extends $kinds.KindObject<
   /** field9. */
   get field9(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -9687,41 +11901,55 @@ export class ProfileStream extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/stream";
   static readonly ACCESS: "manage";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** chunk-size. Default: `4096`. */
   get chunkSize(): number | null;
   /** chunking. Default: `disabled`. */
-  get chunking(): string | null;
+  get chunking(): $kinds.Word<"enabled" | "disabled"> | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileStream | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** source. */
   get source(): string | null;
   /** tm-target. */
   get tmTarget(): string | null;
+  /** chunking-enabled. */
+  get chunkingEnabled(): boolean | null;
+  /** target. */
+  get target(): string | null;
 }
 
 /** The fields of `ltm/profile/stream` that an edit can set. */
 export interface ProfileStreamFields {
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** chunk-size. Default: `4096`. */
   chunkSize?: number | bigint;
   /** chunking. Default: `disabled`. */
-  chunking?: string;
+  chunking?: $kinds.Word<"enabled" | "disabled">;
   /** defaults-from. */
-  defaultsFrom?: string;
+  defaultsFrom?: $kinds.LinkInput<"ltm/profile/stream">;
   /** description. */
   description?: string;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** source. */
   source?: string;
   /** tm-target. */
   tmTarget?: string;
+  /** chunking-enabled. */
+  chunkingEnabled?: boolean;
+  /** target. */
+  target?: string;
 }
 
 /** The changes to one `ltm/profile/stream` in a transaction. */
@@ -9750,47 +11978,65 @@ export class ProfileTcp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/tcp";
   static readonly ACCESS: "manage";
   /** abc. Default: `enabled`. */
-  get abc(): string | null;
+  get abc(): boolean | null;
   /** ack-on-push. Default: `disabled`. */
-  get ackOnPush(): string | null;
+  get ackOnPush(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auto-proxy-buffer-size. Default: `disabled`. */
-  get autoProxyBufferSize(): string | null;
+  get autoProxyBufferSize(): boolean | null;
   /** auto-receive-window-size. Default: `disabled`. */
-  get autoReceiveWindowSize(): string | null;
+  get autoReceiveWindowSize(): boolean | null;
   /** auto-send-buffer-size. Default: `disabled`. */
-  get autoSendBufferSize(): string | null;
+  get autoSendBufferSize(): boolean | null;
   /** close-wait-timeout. */
   get closeWaitTimeout(): number | null;
   /** cmetrics-cache. Default: `enabled`. */
-  get cmetricsCache(): string | null;
+  get cmetricsCache(): boolean | null;
   /** cmetrics-cache-timeout. Default: `0`. */
   get cmetricsCacheTimeout(): number | null;
   /** congestion-control. Default: `new-reno`. */
-  get congestionControl(): string | null;
+  get congestionControl():
+    | $kinds.Word<
+      | "high-speed"
+      | "new-reno"
+      | "none"
+      | "reno"
+      | "scalable"
+      | "vegas"
+      | "illinois"
+      | "woodside"
+      | "chd"
+      | "cdg"
+      | "cubic"
+      | "westwood"
+      | "bbr"
+    >
+    | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileTcp | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
   get defaultsFromName(): string | null;
   /** deferred-accept. */
-  get deferredAccept(): string | null;
+  get deferredAccept(): boolean | null;
   /** delay-window-control. Default: `disabled`. */
-  get delayWindowControl(): string | null;
+  get delayWindowControl(): boolean | null;
   /** delayed-acks. */
-  get delayedAcks(): string | null;
+  get delayedAcks(): boolean | null;
   /** description. */
   get description(): string | null;
   /** dsack. */
-  get dsack(): string | null;
+  get dsack(): boolean | null;
   /** early-retransmit. Default: `disabled`. */
-  get earlyRetransmit(): string | null;
+  get earlyRetransmit(): boolean | null;
   /** ecn. */
-  get ecn(): string | null;
+  get ecn(): boolean | null;
   /** enhanced-loss-recovery. Default: `disabled`. */
-  get enhancedLossRecovery(): string | null;
+  get enhancedLossRecovery(): boolean | null;
   /** fast-open. Default: `disabled`. */
-  get fastOpen(): string | null;
+  get fastOpen(): boolean | null;
   /** fast-open-cookie-expiration. Default: `21600`. */
   get fastOpenCookieExpiration(): number | null;
   /** fin-wait-2-timeout. Default: `300`. */
@@ -9798,7 +12044,7 @@ export class ProfileTcp extends $kinds.KindObject<
   /** fin-wait-timeout. */
   get finWaitTimeout(): number | null;
   /** hardware-syn-cookie. Default: `enabled`. */
-  get hardwareSynCookie(): string | null;
+  get hardwareSynCookie(): boolean | null;
   /** idle-timeout. Default: `300`. */
   get idleTimeout(): number | null;
   /** init-cwnd. Default: `0`. */
@@ -9806,11 +12052,13 @@ export class ProfileTcp extends $kinds.KindObject<
   /** init-rwnd. Default: `0`. */
   get initRwnd(): number | null;
   /** ip-df-mode. Default: `pmtu`. */
-  get ipDfMode(): string | null;
+  get ipDfMode(): $kinds.Word<"preserve" | "set" | "clear"> | null;
   /** ip-tos-to-client. Default: `0`. */
-  get ipTosToClient(): string | null;
+  get ipTosToClient(): number | null;
   /** ip-ttl-mode. Default: `proxy`. */
-  get ipTtlMode(): string | null;
+  get ipTtlMode():
+    | $kinds.Word<"proxy" | "preserve" | "decrement" | "set">
+    | null;
   /** ip-ttl-v4. Default: `255`. */
   get ipTtlV4(): number | null;
   /** ip-ttl-v6. Default: `64`. */
@@ -9818,15 +12066,15 @@ export class ProfileTcp extends $kinds.KindObject<
   /** keep-alive-interval. */
   get keepAliveInterval(): number | null;
   /** limited-transmit. Default: `enabled`. */
-  get limitedTransmit(): string | null;
+  get limitedTransmit(): boolean | null;
   /** link-qos-to-client. Default: `0`. */
-  get linkQosToClient(): string | null;
+  get linkQosToClient(): number | null;
   /** max-retrans. */
   get maxRetrans(): number | null;
   /** max-segment-size. Default: `1460`. */
   get maxSegmentSize(): number | null;
   /** md5-signature. Default: `disabled`. */
-  get md5Signature(): string | null;
+  get md5Signature(): boolean | null;
   /**
    * md5-signature-passphrase.
    *
@@ -9836,25 +12084,27 @@ export class ProfileTcp extends $kinds.KindObject<
   /** minimum-rto. Default: `0`. */
   get minimumRto(): number | null;
   /** mptcp. Default: `disabled`. */
-  get mptcp(): string | null;
+  get mptcp(): $kinds.Word<"disabled" | "enabled" | "passthrough"> | null;
   /** mptcp-csum. Default: `disabled`. */
-  get mptcpCsum(): string | null;
+  get mptcpCsum(): boolean | null;
   /** mptcp-csum-verify. Default: `disabled`. */
-  get mptcpCsumVerify(): string | null;
+  get mptcpCsumVerify(): boolean | null;
   /** mptcp-debug. Default: `disabled`. */
-  get mptcpDebug(): string | null;
+  get mptcpDebug(): boolean | null;
   /** mptcp-fallback. Default: `reset`. */
-  get mptcpFallback(): string | null;
+  get mptcpFallback():
+    | $kinds.Word<"reset" | "retransmit" | "active-accept" | "accept">
+    | null;
   /** mptcp-fastjoin. Default: `disabled`. */
-  get mptcpFastjoin(): string | null;
+  get mptcpFastjoin(): boolean | null;
   /** mptcp-idle-timeout. Default: `300`. */
   get mptcpIdleTimeout(): number | null;
   /** mptcp-join-max. Default: `5`. */
   get mptcpJoinMax(): number | null;
   /** mptcp-makeafterbreak. Default: `disabled`. */
-  get mptcpMakeafterbreak(): string | null;
+  get mptcpMakeafterbreak(): boolean | null;
   /** mptcp-nojoindssack. Default: `disabled`. */
-  get mptcpNojoindssack(): string | null;
+  get mptcpNojoindssack(): boolean | null;
   /** mptcp-rtomax. Default: `5`. */
   get mptcpRtomax(): number | null;
   /** mptcp-rxmitmin. Default: `1000`. */
@@ -9864,9 +12114,11 @@ export class ProfileTcp extends $kinds.KindObject<
   /** mptcp-timeout. Default: `3600`. */
   get mptcpTimeout(): number | null;
   /** nagle. Default: `disabled`. */
-  get nagle(): string | null;
+  get nagle(): $kinds.Word<"disabled" | "enabled" | "auto"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** pkt-loss-ignore-burst. Default: `0`. */
   get pktLossIgnoreBurst(): number | null;
   /** pkt-loss-ignore-rate. Default: `0`. */
@@ -9876,95 +12128,110 @@ export class ProfileTcp extends $kinds.KindObject<
   /** proxy-buffer-low. Default: `4096`. */
   get proxyBufferLow(): number | null;
   /** proxy-mss. Default: `enabled`. */
-  get proxyMss(): string | null;
+  get proxyMss(): boolean | null;
   /** proxy-options. Default: `enabled`. */
-  get proxyOptions(): string | null;
+  get proxyOptions(): boolean | null;
   /** rate-pace. Default: `disabled`. */
-  get ratePace(): string | null;
+  get ratePace(): boolean | null;
   /** rate-pace-max-rate. Default: `0`. */
   get ratePaceMaxRate(): number | null;
   /** receive-window-size. Default: `65535`. */
   get receiveWindowSize(): number | null;
   /** reset-on-timeout. */
-  get resetOnTimeout(): string | null;
+  get resetOnTimeout(): boolean | null;
   /** rexmt-thresh. Default: `3`. */
   get rexmtThresh(): number | null;
   /** selective-acks. */
-  get selectiveAcks(): string | null;
+  get selectiveAcks(): boolean | null;
   /** selective-nack. Default: `disabled`. */
-  get selectiveNack(): string | null;
+  get selectiveNack(): boolean | null;
   /** send-buffer-size. Default: `65535`. */
   get sendBufferSize(): number | null;
   /** slow-start. Default: `enabled`. */
-  get slowStart(): string | null;
+  get slowStart(): boolean | null;
   /** syn-cookie-enable. Default: `enabled`. */
-  get synCookieEnable(): string | null;
+  get synCookieEnable(): boolean | null;
   /** syn-cookie-whitelist. Default: `disabled`. */
-  get synCookieWhitelist(): string | null;
+  get synCookieWhitelist(): boolean | null;
   /** syn-max-retrans. */
   get synMaxRetrans(): number | null;
   /** syn-rto-base. Default: `0`. */
   get synRtoBase(): number | null;
   /** tail-loss-probe. Default: `disabled`. */
-  get tailLossProbe(): string | null;
+  get tailLossProbe(): boolean | null;
   /** tcp-options. */
   get tcpOptions(): string | null;
   /** time-wait-recycle. */
-  get timeWaitRecycle(): string | null;
+  get timeWaitRecycle(): boolean | null;
   /** time-wait-timeout. Default: `2000`. */
-  get timeWaitTimeout(): string | null;
+  get timeWaitTimeout(): number | null;
   /** timestamps. Default: `enabled`. */
-  get timestamps(): string | null;
+  get timestamps(): boolean | null;
   /** verified-accept. Default: `disabled`. */
-  get verifiedAccept(): string | null;
+  get verifiedAccept(): boolean | null;
   /** zero-window-timeout. Default: `20000`. */
   get zeroWindowTimeout(): number | null;
+  /** ip-ttl-value. */
+  get ipTtlValue(): number | null;
   /** push-flag. */
-  get pushFlag(): string | null;
+  get pushFlag(): $kinds.Word<"default" | "none" | "one" | "auto"> | null;
 }
 
 /** The fields of `ltm/profile/tcp` that an edit can set. */
 export interface ProfileTcpFields {
   /** abc. Default: `enabled`. */
-  abc?: string;
+  abc?: boolean;
   /** ack-on-push. Default: `disabled`. */
-  ackOnPush?: string;
+  ackOnPush?: boolean;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** auto-proxy-buffer-size. Default: `disabled`. */
-  autoProxyBufferSize?: string;
+  autoProxyBufferSize?: boolean;
   /** auto-receive-window-size. Default: `disabled`. */
-  autoReceiveWindowSize?: string;
+  autoReceiveWindowSize?: boolean;
   /** auto-send-buffer-size. Default: `disabled`. */
-  autoSendBufferSize?: string;
+  autoSendBufferSize?: boolean;
   /** close-wait-timeout. */
   closeWaitTimeout?: number | bigint;
   /** cmetrics-cache. Default: `enabled`. */
-  cmetricsCache?: string;
+  cmetricsCache?: boolean;
   /** cmetrics-cache-timeout. Default: `0`. */
   cmetricsCacheTimeout?: number | bigint;
   /** congestion-control. Default: `new-reno`. */
-  congestionControl?: string;
+  congestionControl?:
+    | "high-speed"
+    | "new-reno"
+    | "none"
+    | "reno"
+    | "scalable"
+    | "vegas"
+    | "illinois"
+    | "woodside"
+    | "chd"
+    | "cdg"
+    | "cubic"
+    | "westwood"
+    | "bbr";
   /** defaults-from. */
   defaultsFrom?: $kinds.LinkInput<"ltm/profile/tcp">;
   /** deferred-accept. */
-  deferredAccept?: string;
+  deferredAccept?: boolean;
   /** delay-window-control. Default: `disabled`. */
-  delayWindowControl?: string;
+  delayWindowControl?: boolean;
   /** delayed-acks. */
-  delayedAcks?: string;
+  delayedAcks?: boolean;
   /** description. */
   description?: string;
   /** dsack. */
-  dsack?: string;
+  dsack?: boolean;
   /** early-retransmit. Default: `disabled`. */
-  earlyRetransmit?: string;
+  earlyRetransmit?: boolean;
   /** ecn. */
-  ecn?: string;
+  ecn?: boolean;
   /** enhanced-loss-recovery. Default: `disabled`. */
-  enhancedLossRecovery?: string;
+  enhancedLossRecovery?: boolean;
   /** fast-open. Default: `disabled`. */
-  fastOpen?: string;
+  fastOpen?: boolean;
   /** fast-open-cookie-expiration. Default: `21600`. */
   fastOpenCookieExpiration?: number | bigint;
   /** fin-wait-2-timeout. Default: `300`. */
@@ -9972,7 +12239,7 @@ export interface ProfileTcpFields {
   /** fin-wait-timeout. */
   finWaitTimeout?: number | bigint;
   /** hardware-syn-cookie. Default: `enabled`. */
-  hardwareSynCookie?: string;
+  hardwareSynCookie?: boolean;
   /** idle-timeout. Default: `300`. */
   idleTimeout?: number | bigint;
   /** init-cwnd. Default: `0`. */
@@ -9980,11 +12247,11 @@ export interface ProfileTcpFields {
   /** init-rwnd. Default: `0`. */
   initRwnd?: number | bigint;
   /** ip-df-mode. Default: `pmtu`. */
-  ipDfMode?: string;
+  ipDfMode?: $kinds.Word<"preserve" | "set" | "clear">;
   /** ip-tos-to-client. Default: `0`. */
-  ipTosToClient?: string;
+  ipTosToClient?: number | bigint;
   /** ip-ttl-mode. Default: `proxy`. */
-  ipTtlMode?: string;
+  ipTtlMode?: "proxy" | "preserve" | "decrement" | "set";
   /** ip-ttl-v4. Default: `255`. */
   ipTtlV4?: number | bigint;
   /** ip-ttl-v6. Default: `64`. */
@@ -9992,39 +12259,39 @@ export interface ProfileTcpFields {
   /** keep-alive-interval. */
   keepAliveInterval?: number | bigint;
   /** limited-transmit. Default: `enabled`. */
-  limitedTransmit?: string;
+  limitedTransmit?: boolean;
   /** link-qos-to-client. Default: `0`. */
-  linkQosToClient?: string;
+  linkQosToClient?: number | bigint;
   /** max-retrans. */
   maxRetrans?: number | bigint;
   /** max-segment-size. Default: `1460`. */
   maxSegmentSize?: number | bigint;
   /** md5-signature. Default: `disabled`. */
-  md5Signature?: string;
+  md5Signature?: boolean;
   /** md5-signature-passphrase. */
   md5SignaturePassphrase?: $kinds.SecretToken;
   /** minimum-rto. Default: `0`. */
   minimumRto?: number | bigint;
   /** mptcp. Default: `disabled`. */
-  mptcp?: string;
+  mptcp?: "disabled" | "enabled" | "passthrough";
   /** mptcp-csum. Default: `disabled`. */
-  mptcpCsum?: string;
+  mptcpCsum?: boolean;
   /** mptcp-csum-verify. Default: `disabled`. */
-  mptcpCsumVerify?: string;
+  mptcpCsumVerify?: boolean;
   /** mptcp-debug. Default: `disabled`. */
-  mptcpDebug?: string;
+  mptcpDebug?: boolean;
   /** mptcp-fallback. Default: `reset`. */
-  mptcpFallback?: string;
+  mptcpFallback?: "reset" | "retransmit" | "active-accept" | "accept";
   /** mptcp-fastjoin. Default: `disabled`. */
-  mptcpFastjoin?: string;
+  mptcpFastjoin?: boolean;
   /** mptcp-idle-timeout. Default: `300`. */
   mptcpIdleTimeout?: number | bigint;
   /** mptcp-join-max. Default: `5`. */
   mptcpJoinMax?: number | bigint;
   /** mptcp-makeafterbreak. Default: `disabled`. */
-  mptcpMakeafterbreak?: string;
+  mptcpMakeafterbreak?: boolean;
   /** mptcp-nojoindssack. Default: `disabled`. */
-  mptcpNojoindssack?: string;
+  mptcpNojoindssack?: boolean;
   /** mptcp-rtomax. Default: `5`. */
   mptcpRtomax?: number | bigint;
   /** mptcp-rxmitmin. Default: `1000`. */
@@ -10034,9 +12301,9 @@ export interface ProfileTcpFields {
   /** mptcp-timeout. Default: `3600`. */
   mptcpTimeout?: number | bigint;
   /** nagle. Default: `disabled`. */
-  nagle?: string;
+  nagle?: "disabled" | "enabled" | "auto";
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** pkt-loss-ignore-burst. Default: `0`. */
   pktLossIgnoreBurst?: number | bigint;
   /** pkt-loss-ignore-rate. Default: `0`. */
@@ -10046,51 +12313,53 @@ export interface ProfileTcpFields {
   /** proxy-buffer-low. Default: `4096`. */
   proxyBufferLow?: number | bigint;
   /** proxy-mss. Default: `enabled`. */
-  proxyMss?: string;
+  proxyMss?: boolean;
   /** proxy-options. Default: `enabled`. */
-  proxyOptions?: string;
+  proxyOptions?: boolean;
   /** rate-pace. Default: `disabled`. */
-  ratePace?: string;
+  ratePace?: boolean;
   /** rate-pace-max-rate. Default: `0`. */
   ratePaceMaxRate?: number | bigint;
   /** receive-window-size. Default: `65535`. */
   receiveWindowSize?: number | bigint;
   /** reset-on-timeout. */
-  resetOnTimeout?: string;
+  resetOnTimeout?: boolean;
   /** rexmt-thresh. Default: `3`. */
   rexmtThresh?: number | bigint;
   /** selective-acks. */
-  selectiveAcks?: string;
+  selectiveAcks?: boolean;
   /** selective-nack. Default: `disabled`. */
-  selectiveNack?: string;
+  selectiveNack?: boolean;
   /** send-buffer-size. Default: `65535`. */
   sendBufferSize?: number | bigint;
   /** slow-start. Default: `enabled`. */
-  slowStart?: string;
+  slowStart?: boolean;
   /** syn-cookie-enable. Default: `enabled`. */
-  synCookieEnable?: string;
+  synCookieEnable?: boolean;
   /** syn-cookie-whitelist. Default: `disabled`. */
-  synCookieWhitelist?: string;
+  synCookieWhitelist?: boolean;
   /** syn-max-retrans. */
   synMaxRetrans?: number | bigint;
   /** syn-rto-base. Default: `0`. */
   synRtoBase?: number | bigint;
   /** tail-loss-probe. Default: `disabled`. */
-  tailLossProbe?: string;
+  tailLossProbe?: boolean;
   /** tcp-options. */
   tcpOptions?: string;
   /** time-wait-recycle. */
-  timeWaitRecycle?: string;
+  timeWaitRecycle?: boolean;
   /** time-wait-timeout. Default: `2000`. */
-  timeWaitTimeout?: string;
+  timeWaitTimeout?: number | bigint;
   /** timestamps. Default: `enabled`. */
-  timestamps?: string;
+  timestamps?: boolean;
   /** verified-accept. Default: `disabled`. */
-  verifiedAccept?: string;
+  verifiedAccept?: boolean;
   /** zero-window-timeout. Default: `20000`. */
   zeroWindowTimeout?: number | bigint;
+  /** ip-ttl-value. */
+  ipTtlValue?: number | bigint;
   /** push-flag. */
-  pushFlag?: string;
+  pushFlag?: "default" | "none" | "one" | "auto";
 }
 
 /** The changes to one `ltm/profile/tcp` in a transaction. */
@@ -10119,39 +12388,47 @@ export class ProfileTcpAnalytics extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/tcp-analytics";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** collect-city. */
-  get collectCity(): string | null;
+  get collectCity(): boolean | null;
   /** collect-continent. Default: `enabled`. */
-  get collectContinent(): string | null;
+  get collectContinent(): boolean | null;
   /** collect-country. Default: `enabled`. */
-  get collectCountry(): string | null;
+  get collectCountry(): boolean | null;
   /** collect-nexthop. */
-  get collectNexthop(): string | null;
+  get collectNexthop(): boolean | null;
   /** collect-post-code. */
-  get collectPostCode(): string | null;
+  get collectPostCode(): boolean | null;
   /** collect-region. */
-  get collectRegion(): string | null;
+  get collectRegion(): boolean | null;
   /** collect-remote-host-ip. */
-  get collectRemoteHostIp(): string | null;
+  get collectRemoteHostIp(): boolean | null;
   /** collect-remote-host-subnet. Default: `enabled`. */
-  get collectRemoteHostSubnet(): string | null;
+  get collectRemoteHostSubnet(): boolean | null;
   /** collected-by-client-side. Default: `enabled`. */
-  get collectedByClientSide(): string | null;
+  get collectedByClientSide(): boolean | null;
   /** collected-by-server-side. */
-  get collectedByServerSide(): string | null;
+  get collectedByServerSide(): boolean | null;
   /** collected-stats-external-logging. */
-  get collectedStatsExternalLogging(): string | null;
+  get collectedStatsExternalLogging(): boolean | null;
   /** collected-stats-internal-logging. Default: `enabled`. */
-  get collectedStatsInternalLogging(): string | null;
+  get collectedStatsInternalLogging(): boolean | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileTcpAnalytics | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** external-logging-publisher. */
-  get externalLoggingPublisher(): string | null;
+  get externalLoggingPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `externalLoggingPublisher` gives, also if the load did not read the object. */
+  get externalLoggingPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -10165,7 +12442,9 @@ export class ProfileTdr extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/tdr";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileTdr | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -10193,15 +12472,17 @@ export class ProfileTdrFilter extends $kinds.KindObject<
   /** The object that has this part. */
   get parent(): ProfileTdr;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** message-type. */
-  get messageType(): string | null;
+  get messageType(): $kinds.Word<"all" | "answer" | "request"> | null;
   /** tdr-format. */
   get tdrFormat(): string | null;
   /** traffic-direction. */
-  get trafficDirection(): string | null;
+  get trafficDirection(): $kinds.Word<"all" | "egress" | "ingress"> | null;
 }
 
 /**
@@ -10215,19 +12496,29 @@ export class ProfileTftp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/tftp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileTftp | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `30`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | null;
   /** log-profile. */
-  get logProfile(): string | null;
+  get logProfile(): AlgLogProfile | null;
+  /** The full path that `logProfile` gives, also if the load did not read the object. */
+  get logProfileName(): string | null;
   /** log-publisher. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -10241,15 +12532,21 @@ export class ProfileTrafficAcceleration extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/traffic-acceleration";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileTrafficAcceleration | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `300000`. */
   get idleTimeout(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** tcp-handshake-timeout. Default: `5000`. */
   get tcpHandshakeTimeout(): number | null;
   /** time-wait-timeout. Default: `2000`. */
@@ -10267,15 +12564,17 @@ export class ProfileUdp extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/udp";
   static readonly ACCESS: "manage";
   /** allow-no-payload. Default: `disabled`. */
-  get allowNoPayload(): string | null;
+  get allowNoPayload(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** buffer-max-bytes. Default: `655350`. */
   get bufferMaxBytes(): number | null;
   /** buffer-max-packets. Default: `0`. */
   get bufferMaxPackets(): number | null;
   /** datagram-load-balancing. Default: `disabled`. */
-  get datagramLoadBalancing(): string | null;
+  get datagramLoadBalancing(): boolean | null;
   /** defaults-from. */
   get defaultsFrom(): ProfileUdp | null;
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
@@ -10283,25 +12582,29 @@ export class ProfileUdp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `60`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | "immediate" | "indefinite" | null;
   /** ip-df-mode. Default: `pmtu`. */
-  get ipDfMode(): string | null;
+  get ipDfMode(): $kinds.Word<"pmtu" | "preserve" | "set" | "clear"> | null;
   /** ip-tos-to-client. Default: `0`. */
-  get ipTosToClient(): string | null;
+  get ipTosToClient(): number | "pass-through" | null;
   /** ip-ttl-mode. Default: `proxy`. */
-  get ipTtlMode(): string | null;
+  get ipTtlMode():
+    | $kinds.Word<"proxy" | "preserve" | "decrement" | "set">
+    | null;
   /** ip-ttl-v4. Default: `255`. */
   get ipTtlV4(): number | null;
   /** ip-ttl-v6. Default: `64`. */
   get ipTtlV6(): number | null;
   /** link-qos-to-client. Default: `0`. */
-  get linkQosToClient(): string | null;
+  get linkQosToClient(): number | "pass-through" | null;
   /** no-checksum. Default: `disabled`. */
-  get noChecksum(): string | null;
+  get noChecksum(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proxy-mss. */
-  get proxyMss(): string | null;
+  get proxyMss(): boolean | null;
   /** send-buffer-size. */
   get sendBufferSize(): number | null;
 }
@@ -10309,39 +12612,39 @@ export class ProfileUdp extends $kinds.KindObject<
 /** The fields of `ltm/profile/udp` that an edit can set. */
 export interface ProfileUdpFields {
   /** allow-no-payload. Default: `disabled`. */
-  allowNoPayload?: string;
+  allowNoPayload?: boolean;
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** buffer-max-bytes. Default: `655350`. */
   bufferMaxBytes?: number | bigint;
   /** buffer-max-packets. Default: `0`. */
   bufferMaxPackets?: number | bigint;
   /** datagram-load-balancing. Default: `disabled`. */
-  datagramLoadBalancing?: string;
+  datagramLoadBalancing?: boolean;
   /** defaults-from. */
   defaultsFrom?: $kinds.LinkInput<"ltm/profile/udp">;
   /** description. */
   description?: string;
   /** idle-timeout. Default: `60`. */
-  idleTimeout?: string;
+  idleTimeout?: number | bigint | "immediate" | "indefinite";
   /** ip-df-mode. Default: `pmtu`. */
-  ipDfMode?: string;
+  ipDfMode?: "pmtu" | "preserve" | "set" | "clear";
   /** ip-tos-to-client. Default: `0`. */
-  ipTosToClient?: string;
+  ipTosToClient?: number | bigint | "pass-through";
   /** ip-ttl-mode. Default: `proxy`. */
-  ipTtlMode?: string;
+  ipTtlMode?: "proxy" | "preserve" | "decrement" | "set";
   /** ip-ttl-v4. Default: `255`. */
   ipTtlV4?: number | bigint;
   /** ip-ttl-v6. Default: `64`. */
   ipTtlV6?: number | bigint;
   /** link-qos-to-client. Default: `0`. */
-  linkQosToClient?: string;
+  linkQosToClient?: number | bigint | "pass-through";
   /** no-checksum. Default: `disabled`. */
-  noChecksum?: string;
+  noChecksum?: boolean;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** proxy-mss. */
-  proxyMss?: string;
+  proxyMss?: boolean;
   /** send-buffer-size. */
   sendBufferSize?: number | bigint;
 }
@@ -10384,15 +12687,19 @@ export class ProfileWebAcceleration extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/web-acceleration";
   static readonly ACCESS: "manage";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** applications. */
-  get applications(): string | null;
+  get applications(): readonly string[] | null;
   /** cache-aging-rate. */
   get cacheAgingRate(): number | null;
   /** cache-client-cache-control-mode. Default: `none`. */
-  get cacheClientCacheControlMode(): string | null;
+  get cacheClientCacheControlMode():
+    | $kinds.Word<"all" | "max-age" | "none">
+    | null;
   /** cache-insert-age-header. Default: `disabled`. */
-  get cacheInsertAgeHeader(): string | null;
+  get cacheInsertAgeHeader(): boolean | null;
   /** cache-max-age. */
   get cacheMaxAge(): number | null;
   /** cache-max-entries. */
@@ -10418,21 +12725,25 @@ export class ProfileWebAcceleration extends $kinds.KindObject<
   /** metadata-cache-max-size. Default: `25`. */
   get metadataCacheMaxSize(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /** The fields of `ltm/profile/web-acceleration` that an edit can set. */
 export interface ProfileWebAccelerationFields {
   /** app-service. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** applications. */
-  applications?: string;
+  applications?: readonly string[];
   /** cache-aging-rate. */
   cacheAgingRate?: number | bigint;
   /** cache-client-cache-control-mode. Default: `none`. */
-  cacheClientCacheControlMode?: string;
+  cacheClientCacheControlMode?: "all" | "max-age" | "none";
   /** cache-insert-age-header. Default: `disabled`. */
-  cacheInsertAgeHeader?: string;
+  cacheInsertAgeHeader?: boolean;
   /** cache-max-age. */
   cacheMaxAge?: number | bigint;
   /** cache-max-entries. */
@@ -10456,7 +12767,9 @@ export interface ProfileWebAccelerationFields {
   /** metadata-cache-max-size. Default: `25`. */
   metadataCacheMaxSize?: number | bigint;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
+  /** description. */
+  description?: string;
 }
 
 /** The changes to one `ltm/profile/web-acceleration` in a transaction. */
@@ -10485,9 +12798,13 @@ export class ProfileWebSecurity extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/web-security";
   static readonly ACCESS: "read";
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileWebSecurity | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -10501,25 +12818,35 @@ export class ProfileWebsocket extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/websocket";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileWebsocket | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** masking. Default: `selective`. */
-  get masking(): string | null;
+  get masking():
+    | $kinds.Word<"preserve" | "unmask" | "remask" | "selective">
+    | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** compress-mode. */
-  get compressMode(): string | null;
+  get compressMode(): $kinds.Word<"preserved" | "typed"> | null;
   /** compression. */
-  get compression(): string | null;
+  get compression(): boolean | null;
   /** no-delay. */
-  get noDelay(): string | null;
+  get noDelay(): boolean | null;
   /** payload-processing-mode. */
-  get payloadProcessingMode(): string | null;
+  get payloadProcessingMode(): $kinds.Word<"termination"> | null;
   /** payload-protocol-profile. */
-  get payloadProtocolProfile(): string | null;
+  get payloadProtocolProfile(): ProfileMqtt | null;
+  /** The full path that `payloadProtocolProfile` gives, also if the load did not read the object. */
+  get payloadProtocolProfileName(): string | null;
   /** window-bits. */
   get windowBits(): number | null;
 }
@@ -10535,17 +12862,23 @@ export class ProfileXml extends $kinds.KindObject<
   static readonly KIND: "ltm/profile/xml";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** defaults-from. */
-  get defaultsFrom(): string | null;
+  get defaultsFrom(): ProfileXml | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** multiple-query-matches. Default: `disabled`. */
-  get multipleQueryMatches(): string | null;
+  get multipleQueryMatches(): boolean | null;
   /** namespace-mappings. */
   get namespaceMappings(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** xpath-queries. */
   get xpathQueries(): readonly string[] | null;
 }
@@ -10564,14 +12897,20 @@ export class Rule extends $kinds.KindObject<
   get definition(): string | null;
   /** Signature is not checked. Default: `false`. */
   get ignoreVerification(): boolean | null;
+  /** Application service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** Checksum of the definition. The device sets it. */
+  get definitionChecksum(): string | null;
+  /** Signature of the definition. The device sets it. */
+  get definitionSignature(): string | null;
+  /** Key that signed the rule. The device sets it. */
+  get signingKey(): $sys.FileSslKey | null;
+  /** The full path that `signingKey` gives, also if the load did not read the object. */
+  get signingKeyName(): string | null;
   /** action. Default: `none`. */
   get action(): string | null;
-  /** app-service. */
-  get appService(): string | null;
-  /** definition-checksum. */
-  get definitionChecksum(): string | null;
-  /** definition-signature. */
-  get definitionSignature(): string | null;
   /** hidden. */
   get hidden(): boolean | null;
   /** nodelete. */
@@ -10579,13 +12918,13 @@ export class Rule extends $kinds.KindObject<
   /** nowrite. */
   get nowrite(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** plugin. */
   get plugin(): string | null;
   /** public-cert. */
   get publicCert(): string | null;
-  /** signing-key. */
-  get signingKey(): string | null;
 }
 
 /** The fields of `ltm/rule` that an edit can set. */
@@ -10594,14 +12933,10 @@ export interface RuleFields {
   definition?: string;
   /** Signature is not checked. Default: `false`. */
   ignoreVerification?: boolean;
+  /** Application service. */
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** action. Default: `none`. */
   action?: string;
-  /** app-service. */
-  appService?: string;
-  /** definition-checksum. */
-  definitionChecksum?: string;
-  /** definition-signature. */
-  definitionSignature?: string;
   /** hidden. */
   hidden?: boolean;
   /** nodelete. */
@@ -10609,13 +12944,11 @@ export interface RuleFields {
   /** nowrite. */
   nowrite?: boolean;
   /** tm-partition. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** plugin. */
   plugin?: string;
   /** public-cert. */
   publicCert?: string;
-  /** signing-key. */
-  signingKey?: string;
 }
 
 /** The changes to one `ltm/rule` in a transaction. */
@@ -10636,13 +12969,35 @@ export class RuleEdit extends $kinds.KindEdit<
 /**
  * ltm/rule-profiler.
  *
- * Kind `ltm/rule-profiler`. Access: refer.
+ * Kind `ltm/rule-profiler`. Access: read.
  */
 export class RuleProfiler extends $kinds.KindObject<
   "ltm/rule-profiler"
 > {
   static readonly KIND: "ltm/rule-profiler";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** event-filter. */
+  get eventFilter(): readonly string[] | null;
+  /** occ-mask. */
+  get occMask(): readonly string[] | null;
+  /** period. Default: `10000`. */
+  get period(): number | null;
+  /** publisher. */
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
+  /** rule-filter. */
+  get ruleFilter(): readonly string[] | null;
+  /** state. Default: `disabled`. */
+  get state(): boolean | null;
+  /** vs-filter. */
+  get vsFilter(): readonly string[] | null;
 }
 
 /**
@@ -10656,29 +13011,39 @@ export class Snat extends $kinds.KindObject<
   static readonly KIND: "ltm/snat";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** auto-lasthop. Default: `default`. */
-  get autoLasthop(): string | null;
+  get autoLasthop(): $kinds.Word<"default" | "enabled" | "disabled"> | null;
   /** automap. Default: `none`. */
   get automap(): boolean | null;
   /** description. */
   get description(): string | null;
   /** mirror. */
-  get mirror(): string | null;
+  get mirror(): readonly $kinds.Word<"disabled" | "enabled">[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** snatpool. */
-  get snatpool(): string | null;
+  get snatpool(): Snatpool | null;
+  /** The full path that `snatpool` gives, also if the load did not read the object. */
+  get snatpoolName(): string | null;
   /** source-port. Default: `preserve`. */
-  get sourcePort(): string | null;
+  get sourcePort():
+    | $kinds.Word<"change" | "preserve" | "preserve-strict">
+    | null;
   /** translation. */
-  get translation(): string | null;
+  get translation(): SnatTranslation | null;
+  /** The full path that `translation` gives, also if the load did not read the object. */
+  get translationName(): string | null;
   /** vlans-disabled. */
   get vlansDisabled(): boolean | null;
   /** vlans-enabled. */
   get vlansEnabled(): boolean | null;
   /** vlans. */
-  get vlans(): $kinds.Links<$net.TunnelsTunnel>;
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
 }
 
 /**
@@ -10692,11 +13057,13 @@ export class SnatTranslation extends $kinds.KindObject<
   static readonly KIND: "ltm/snat-translation";
   static readonly ACCESS: "read";
   /** address. */
-  get address(): string | null;
+  get address(): $kinds.Word<"any6"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arp. Default: `enabled`. */
-  get arp(): string | null;
+  get arp(): boolean | null;
   /** connection-limit. Default: `0`. */
   get connectionLimit(): number | null;
   /** description. */
@@ -10708,17 +13075,21 @@ export class SnatTranslation extends $kinds.KindObject<
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
   /** ip-idle-timeout. Default: `-1`. */
-  get ipIdleTimeout(): string | null;
+  get ipIdleTimeout(): number | "indefinite" | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** tcp-idle-timeout. Default: `-1`. */
-  get tcpIdleTimeout(): string | null;
+  get tcpIdleTimeout(): number | "indefinite" | null;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
   /** traffic-group. */
-  get trafficGroup(): string | null;
+  get trafficGroup(): $cm.TrafficGroup | "default" | "non-default" | null;
+  /** The full path that `trafficGroup` gives, also if the load did not read the object. */
+  get trafficGroupName(): string | null;
   /** udp-idle-timeout. Default: `-1`. */
-  get udpIdleTimeout(): string | null;
+  get udpIdleTimeout(): number | "indefinite" | null;
   /** unit. Default: `1`. */
   get unit(): number | null;
 }
@@ -10734,11 +13105,15 @@ export class Snatpool extends $kinds.KindObject<
   static readonly KIND: "ltm/snatpool";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** traffic-acceleration-status. Default: `none`. */
   get trafficAccelerationStatus(): string | null;
   /** members. */
@@ -10756,7 +13131,9 @@ export class TacdbCustomdb extends $kinds.KindObject<
   static readonly KIND: "ltm/tacdb/customdb";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** download-status. Default: `successful`. */
@@ -10766,7 +13143,9 @@ export class TacdbCustomdb extends $kinds.KindObject<
   /** load-status. Default: `successful`. */
   get loadStatus(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /**
    * password.
    *
@@ -10774,9 +13153,9 @@ export class TacdbCustomdb extends $kinds.KindObject<
    */
   get password(): never;
   /** poll-interval. Default: `0`. */
-  get pollInterval(): string | null;
+  get pollInterval(): number | null;
   /** priority. Default: `high`. */
-  get priority(): string | null;
+  get priority(): $kinds.Word<"high" | "low"> | null;
   /** upload-type. Default: `location`. */
   get uploadType(): string | null;
   /** url. */
@@ -10796,7 +13175,9 @@ export class TacdbCustomdbFile extends $kinds.KindObject<
   static readonly KIND: "ltm/tacdb/customdb-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
@@ -10812,7 +13193,9 @@ export class TacdbCustomdbFile extends $kinds.KindObject<
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** size. */
@@ -10823,6 +13206,12 @@ export class TacdbCustomdbFile extends $kinds.KindObject<
   get systemPath(): string | null;
   /** updated-by. */
   get updatedBy(): string | null;
+  /** ca-file. */
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
@@ -10838,9 +13227,11 @@ export class TacdbLicenseddb extends $kinds.KindObject<
   /** last-sync-datetime. */
   get lastSyncDatetime(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** poll-interval. Default: `0`. */
-  get pollInterval(): string | null;
+  get pollInterval(): number | null;
   /** progress-status. Default: `not-loaded`. */
   get progressStatus(): string | null;
 }
@@ -10856,7 +13247,9 @@ export class TacdbLicenseddbFile extends $kinds.KindObject<
   static readonly KIND: "ltm/tacdb/licenseddb-file";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
@@ -10872,7 +13265,9 @@ export class TacdbLicenseddbFile extends $kinds.KindObject<
   /** mode. Default: `0`. */
   get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
   get revision(): number | null;
   /** size. */
@@ -10908,7 +13303,9 @@ export class TrafficClass extends $kinds.KindObject<
   static readonly KIND: "ltm/traffic-class";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** classification. */
   get classification(): string | null;
   /** description. */
@@ -10920,7 +13317,9 @@ export class TrafficClass extends $kinds.KindObject<
   /** destination-port. */
   get destinationPort(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** protocol. */
   get protocol(): string | null;
   /** source-address. */
@@ -10934,13 +13333,51 @@ export class TrafficClass extends $kinds.KindObject<
 /**
  * ltm/traffic-matching-criteria.
  *
- * Kind `ltm/traffic-matching-criteria`. Access: refer.
+ * Kind `ltm/traffic-matching-criteria`. Access: read.
  */
 export class TrafficMatchingCriteria extends $kinds.KindObject<
   "ltm/traffic-matching-criteria"
 > {
   static readonly KIND: "ltm/traffic-matching-criteria";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** destination-address-inline. */
+  get destinationAddressInline(): string | null;
+  /** destination-address-list. */
+  get destinationAddressList(): $net.AddressList | null;
+  /** The full path that `destinationAddressList` gives, also if the load did not read the object. */
+  get destinationAddressListName(): string | null;
+  /** destination-port-inline. Default: `0`. */
+  get destinationPortInline(): string | null;
+  /** destination-port-list. */
+  get destinationPortList(): $net.PortList | null;
+  /** The full path that `destinationPortList` gives, also if the load did not read the object. */
+  get destinationPortListName(): string | null;
+  /** protocol. Default: `any`. */
+  get protocol(): string | null;
+  /** route-domain. */
+  get routeDomain(): $net.RouteDomain | "any" | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
+  /** source-address-inline. */
+  get sourceAddressInline(): string | null;
+  /** source-address-list. */
+  get sourceAddressList(): $net.AddressList | null;
+  /** The full path that `sourceAddressList` gives, also if the load did not read the object. */
+  get sourceAddressListName(): string | null;
+  /** source-port-inline. Default: `0`. */
+  get sourcePortInline(): number | null;
+  /** source-port-list. */
+  get sourcePortList(): $net.PortList | null;
+  /** The full path that `sourcePortList` gives, also if the load did not read the object. */
+  get sourcePortListName(): string | null;
+  /** vlans. */
+  get vlans(): readonly string[] | null;
 }
 
 /**
@@ -10990,7 +13427,7 @@ export class Virtual extends $kinds.KindObject<
   /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
   get cmpEnabled(): boolean | null;
   /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-  get ipProtocol(): string | null;
+  get ipProtocol(): $kinds.Word<"any" | "tcp"> | null;
   /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
   get connectionLimit(): number | null;
   /** Source address. Source address or network allowed to match this virtual. */
@@ -11040,7 +13477,7 @@ export class Virtual extends $kinds.KindObject<
   /** Mask. Address mask for matching a network virtual destination. */
   get mask(): $kinds.Word<"any" | "any6"> | null;
   /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. */
-  get mirror(): boolean | null;
+  get mirror(): $kinds.Word<"enabled" | "disabled"> | null;
   /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
   get nat64(): boolean | null;
   /** Per flow request access policy. Per-flow request access policy reference. */
@@ -11052,7 +13489,7 @@ export class Virtual extends $kinds.KindObject<
   /** The full path that `rateClass` gives, also if the load did not read the object. */
   get rateClassName(): string | null;
   /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
-  get rateLimit(): string | null;
+  get rateLimit(): number | "disabled" | null;
   /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
   get rateLimitDstMask(): number | null;
   /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
@@ -11106,17 +13543,25 @@ export class Virtual extends $kinds.KindObject<
   /** Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes it. */
   get reject(): boolean | null;
   /** app-service. Application service that owns the object. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** bwc-policy. Bandwidth controller policy for inbound traffic. */
-  get bwcPolicy(): string | null;
+  get bwcPolicy(): $net.BwcPolicy | null;
+  /** The full path that `bwcPolicy` gives, also if the load did not read the object. */
+  get bwcPolicyName(): string | null;
   /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
   get disabled(): boolean | null;
   /** ip-intelligence-policy. Attached IP Intelligence policy. */
-  get ipIntelligencePolicy(): string | null;
+  get ipIntelligencePolicy(): $security.IpIntelligencePolicy | null;
+  /** The full path that `ipIntelligencePolicy` gives, also if the load did not read the object. */
+  get ipIntelligencePolicyName(): string | null;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
-  get mobileAppTunnel(): string | null;
+  get mobileAppTunnel(): boolean | null;
   /** tm-partition. Administrative partition indicated by this property. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
   get snat(): Snatpool | "automap" | null;
   /** The full path that `snat` gives, also if the load did not read the object. */
@@ -11163,6 +13608,10 @@ export class Virtual extends $kinds.KindObject<
   get securityLogProfiles(): $kinds.Links<$security.LogProfile>;
   /** traffic-classes. */
   get trafficClasses(): $kinds.Links<TrafficClass>;
+  /** creation-time. The device sets it. */
+  get creationTime(): string | null;
+  /** last-modified-time. The device sets it. */
+  get lastModifiedTime(): string | null;
   /** The links that have settings: each entry, by the name of its object. */
   get links(): { readonly profiles: $kinds.Parts<VirtualProfile> };
 }
@@ -11180,7 +13629,7 @@ export interface VirtualFields {
   /** CMP enabled. Controls Clustered Multiprocessing acceleration on supported platforms. Default: `yes`. */
   cmpEnabled?: boolean;
   /** Protocol. IP protocol matched by the listener, such as TCP or UDP. Default: `any`. */
-  ipProtocol?: string;
+  ipProtocol?: $kinds.Word<"any" | "tcp">;
   /** Connection limit. Maximum concurrent connections handled by this listener. Default: `0`. */
   connectionLimit?: number | bigint;
   /** Source address. Source address or network allowed to match this virtual. */
@@ -11220,7 +13669,7 @@ export interface VirtualFields {
   /** Mask. Address mask for matching a network virtual destination. */
   mask?: $kinds.Word<"any" | "any6">;
   /** Connection mirroring. Controls connection state mirroring to the standby member. Default: `disabled`. */
-  mirror?: boolean;
+  mirror?: $kinds.Word<"enabled" | "disabled">;
   /** NAT64. Controls translation between IPv6 and IPv4 on the virtual. Default: `disabled`. */
   nat64?: boolean;
   /** Per flow request access policy. Per-flow request access policy reference. */
@@ -11228,7 +13677,7 @@ export interface VirtualFields {
   /** Rate class. Name of the configured traffic rate class. */
   rateClass?: $kinds.LinkInput<"net/rate-shaping/class">;
   /** Connection rate limit. Maximum accepted connection rate per second. Default: `disabled`. */
-  rateLimit?: string;
+  rateLimit?: number | bigint | "disabled";
   /** Rate limit destination mask. Destination prefix length used for address-based rate-limit buckets. The value 0 means the full address. Default: `0`. */
   rateLimitDstMask?: number | bigint;
   /** Rate limit mode. Selects whether rate limits are grouped by virtual, source address, destination address, or a combination. Default: `object`. */
@@ -11269,17 +13718,17 @@ export interface VirtualFields {
   /** Reject. Rejects traffic addressed to this virtual. Default: `false`. Only a replacement of the object changes it. */
   reject?: boolean;
   /** app-service. Application service that owns the object. */
-  appService?: string;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** bwc-policy. Bandwidth controller policy for inbound traffic. */
-  bwcPolicy?: string;
+  bwcPolicy?: $kinds.LinkInput<"net/bwc/policy">;
   /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
   disabled?: boolean;
   /** ip-intelligence-policy. Attached IP Intelligence policy. */
-  ipIntelligencePolicy?: string;
+  ipIntelligencePolicy?: $kinds.LinkInput<"security/ip-intelligence/policy">;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
-  mobileAppTunnel?: string;
+  mobileAppTunnel?: boolean;
   /** tm-partition. Administrative partition indicated by this property. */
-  tmPartition?: string;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** snat. Legacy SNAT automap setting. Use the source address translation group on supported builds. */
   snat?: $kinds.LinkInput<"ltm/snatpool">;
   /** snatpool. Legacy SNAT pool name. See the source address translation group. */
@@ -11354,33 +13803,45 @@ export class VirtualAddress extends $kinds.KindObject<
   /** address. */
   get address(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arp. Default: `enabled`. */
-  get arp(): string | null;
+  get arp(): boolean | null;
   /** auto-delete. Default: `true`. */
-  get autoDelete(): string | null;
+  get autoDelete(): boolean | null;
   /** connection-limit. Default: `0`. */
   get connectionLimit(): number | null;
   /** description. */
   get description(): string | null;
   /** enabled. Default: `yes`. */
-  get enabled(): string | null;
+  get enabled(): boolean | null;
   /** floating. Default: `enabled`. */
   get floating(): string | null;
   /** icmp-echo. Default: `enabled`. */
-  get icmpEcho(): string | null;
+  get icmpEcho():
+    | $kinds.Word<
+      "enabled" | "disabled" | "selective" | "always" | "any" | "all"
+    >
+    | null;
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
   /** mask. */
   get mask(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** route-advertisement. Default: `disabled`. */
-  get routeAdvertisement(): string | null;
+  get routeAdvertisement():
+    | $kinds.Word<
+      "enabled" | "disabled" | "selective" | "always" | "any" | "all"
+    >
+    | null;
   /** server-scope. Default: `any`. */
-  get serverScope(): string | null;
+  get serverScope(): $kinds.Word<"all" | "any" | "none"> | null;
   /** spanning. Default: `disabled`. */
-  get spanning(): string | null;
+  get spanning(): boolean | null;
   /** traffic-group. */
   get trafficGroup(): $cm.TrafficGroup | null;
   /** The full path that `trafficGroup` gives, also if the load did not read the object. */
@@ -11402,13 +13863,17 @@ export class VirtualFwActive extends $kinds.KindObject<
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** ip-protocol. */
   get ipProtocol(): string | null;
   /** irule. */
-  get irule(): string | null;
+  get irule(): Rule | null;
+  /** The full path that `irule` gives, also if the load did not read the object. */
+  get iruleName(): string | null;
   /** irule-sample-rate. Default: `1`. */
   get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
@@ -11418,15 +13883,23 @@ export class VirtualFwActive extends $kinds.KindObject<
   /** place-before. */
   get placeBefore(): string | null;
   /** rule-list. */
-  get ruleList(): string | null;
+  get ruleList(): $security.FirewallRuleList | null;
+  /** The full path that `ruleList` gives, also if the load did not read the object. */
+  get ruleListName(): string | null;
   /** schedule. */
-  get schedule(): string | null;
+  get schedule(): $security.FirewallSchedule | null;
+  /** The full path that `schedule` gives, also if the load did not read the object. */
+  get scheduleName(): string | null;
   /** service-policy. */
-  get servicePolicy(): string | null;
+  get servicePolicy(): $net.ServicePolicy | null;
+  /** The full path that `servicePolicy` gives, also if the load did not read the object. */
+  get servicePolicyName(): string | null;
   /** status. Default: `enabled`. */
   get status(): string | null;
   /** virtual-server. */
-  get virtualServer(): string | null;
+  get virtualServer(): Virtual | null;
+  /** The full path that `virtualServer` gives, also if the load did not read the object. */
+  get virtualServerName(): string | null;
 }
 
 /**
@@ -11442,13 +13915,17 @@ export class VirtualFwEnforcedPolicyRule extends $kinds.KindObject<
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** ip-protocol. */
   get ipProtocol(): string | null;
   /** irule. */
-  get irule(): string | null;
+  get irule(): Rule | null;
+  /** The full path that `irule` gives, also if the load did not read the object. */
+  get iruleName(): string | null;
   /** irule-sample-rate. Default: `1`. */
   get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
@@ -11458,15 +13935,23 @@ export class VirtualFwEnforcedPolicyRule extends $kinds.KindObject<
   /** place-before. */
   get placeBefore(): string | null;
   /** rule-list. */
-  get ruleList(): string | null;
+  get ruleList(): $security.FirewallRuleList | null;
+  /** The full path that `ruleList` gives, also if the load did not read the object. */
+  get ruleListName(): string | null;
   /** schedule. */
-  get schedule(): string | null;
+  get schedule(): $security.FirewallSchedule | null;
+  /** The full path that `schedule` gives, also if the load did not read the object. */
+  get scheduleName(): string | null;
   /** service-policy. */
-  get servicePolicy(): string | null;
+  get servicePolicy(): $net.ServicePolicy | null;
+  /** The full path that `servicePolicy` gives, also if the load did not read the object. */
+  get servicePolicyName(): string | null;
   /** status. Default: `enabled`. */
   get status(): string | null;
   /** virtual-server. */
-  get virtualServer(): string | null;
+  get virtualServer(): Virtual | null;
+  /** The full path that `virtualServer` gives, also if the load did not read the object. */
+  get virtualServerName(): string | null;
 }
 
 /**
@@ -11482,13 +13967,17 @@ export class VirtualFwStagedPolicyRule extends $kinds.KindObject<
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** ip-protocol. */
   get ipProtocol(): string | null;
   /** irule. */
-  get irule(): string | null;
+  get irule(): Rule | null;
+  /** The full path that `irule` gives, also if the load did not read the object. */
+  get iruleName(): string | null;
   /** irule-sample-rate. Default: `1`. */
   get iruleSampleRate(): number | null;
   /** log. Default: `no`. */
@@ -11498,15 +13987,23 @@ export class VirtualFwStagedPolicyRule extends $kinds.KindObject<
   /** place-before. */
   get placeBefore(): string | null;
   /** rule-list. */
-  get ruleList(): string | null;
+  get ruleList(): $security.FirewallRuleList | null;
+  /** The full path that `ruleList` gives, also if the load did not read the object. */
+  get ruleListName(): string | null;
   /** schedule. */
-  get schedule(): string | null;
+  get schedule(): $security.FirewallSchedule | null;
+  /** The full path that `schedule` gives, also if the load did not read the object. */
+  get scheduleName(): string | null;
   /** service-policy. */
-  get servicePolicy(): string | null;
+  get servicePolicy(): $net.ServicePolicy | null;
+  /** The full path that `servicePolicy` gives, also if the load did not read the object. */
+  get servicePolicyName(): string | null;
   /** status. Default: `enabled`. */
   get status(): string | null;
   /** virtual-server. */
-  get virtualServer(): string | null;
+  get virtualServer(): Virtual | null;
+  /** The full path that `virtualServer` gives, also if the load did not read the object. */
+  get virtualServerName(): string | null;
 }
 
 /**
@@ -11580,7 +14077,9 @@ export class VirtualSecurityNatRule extends $kinds.KindObject<
   static readonly KIND: "ltm/virtual/security-nat-rules";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** ip-protocol. */
@@ -11594,6 +14093,16 @@ export class VirtualSecurityNatRule extends $kinds.KindObject<
   /** status. Default: `enabled`. */
   get status(): string | null;
 }
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type AuthProfileConfigurationTarget =
+  | AuthKerberosDelegation
+  | AuthLdap
+  | AuthRadius
+  | AuthSslCcLdap
+  | AuthSslCrldp
+  | AuthSslOcsp
+  | AuthTacacs;
 
 /** Each class that the link can lead to. `kind` tells them apart. */
 export type NodeMonitorTarget =
@@ -11686,6 +14195,25 @@ export type PoolMemberMonitorTarget =
   | MonitorWmi;
 
 /** Each class that the link can lead to. `kind` tells them apart. */
+export type PoolMemberProfilesTarget =
+  | $net.TunnelsEndpoint
+  | $net.TunnelsEtherip
+  | $net.TunnelsFec
+  | $net.TunnelsFecStat
+  | $net.TunnelsGeneve
+  | $net.TunnelsGre
+  | $net.TunnelsIpip
+  | $net.TunnelsIpsec
+  | $net.TunnelsLw4o6
+  | $net.TunnelsMap
+  | $net.TunnelsPpp
+  | $net.TunnelsTcpForward
+  | $net.TunnelsTunnel
+  | $net.TunnelsV6rd
+  | $net.TunnelsVxlan
+  | $net.TunnelsWccp;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
 export type PoolMonitorTarget =
   | MonitorArp
   | MonitorDiameter
@@ -11729,6 +14257,35 @@ export type PoolMonitorTarget =
   | MonitorVirtualLocation
   | MonitorWap
   | MonitorWmi;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type PoolProfilesTarget =
+  | $net.TunnelsEndpoint
+  | $net.TunnelsEtherip
+  | $net.TunnelsFec
+  | $net.TunnelsFecStat
+  | $net.TunnelsGeneve
+  | $net.TunnelsGre
+  | $net.TunnelsIpip
+  | $net.TunnelsIpsec
+  | $net.TunnelsLw4o6
+  | $net.TunnelsMap
+  | $net.TunnelsPpp
+  | $net.TunnelsTcpForward
+  | $net.TunnelsTunnel
+  | $net.TunnelsV6rd
+  | $net.TunnelsVxlan
+  | $net.TunnelsWccp;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type ProfileHtmlRulesTarget =
+  | HtmlRuleCommentRaiseEvent
+  | HtmlRuleCommentRemove
+  | HtmlRuleTagAppendHtml
+  | HtmlRuleTagPrependHtml
+  | HtmlRuleTagRaiseEvent
+  | HtmlRuleTagRemove
+  | HtmlRuleTagRemoveAttribute;
 
 /** Each class that the link can lead to. `kind` tells them apart. */
 export type VirtualFallbackPersistenceTarget =

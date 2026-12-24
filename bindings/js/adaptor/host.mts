@@ -56,6 +56,21 @@ export interface RawDifference {
   readonly other: Field;
 }
 
+/** The value of a database variable. `type` is a `bigip_variable_type`. */
+export interface RawVariable {
+  readonly type: number;
+  readonly value: boolean | bigint | string | null;
+}
+
+/** The range of a database variable. `type` is a `bigip_variable_range_type`. */
+export interface RawVariableRange {
+  readonly type: number;
+  readonly min: bigint | null;
+  readonly max: bigint | null;
+  readonly words: readonly string[];
+  readonly text: string;
+}
+
 export interface RawView {
   readonly handle?: ViewHandle;
   readonly authority: string;
@@ -222,8 +237,12 @@ export interface Native {
   viewCheckField(view: ViewHandle, at: ObjectIndex, field: string): Result<null>;
   viewCheckParts(view: ViewHandle, at: ObjectIndex, field: string, kind: string): Result<null>;
   viewCheckKind(view: ViewHandle, kind: string): Result<null>;
+  viewVariable(view: ViewHandle, at: ObjectIndex, isDefault: boolean): Result<RawVariable>;
+  viewVariableRange(view: ViewHandle, at: ObjectIndex): Result<RawVariableRange>;
   viewIsPair(certificateView: ViewHandle, certificate: ObjectIndex, keyView: ViewHandle, key: ObjectIndex): Result<boolean>;
   declaredView(document: string): Result<RawView>;
+  documentView(engine: string, document: string): Result<RawView>;
+  viewDocumentObject(view: ViewHandle, pointer: string, index: number): Result<RawKey | null>;
   viewDeclared(view: ViewHandle, index: number): Result<RawKey>;
   interfaceModule(module: string): Result<string>;
 }

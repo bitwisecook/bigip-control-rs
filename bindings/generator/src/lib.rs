@@ -81,6 +81,8 @@ pub enum Form {
     Endpoint,
     /// An address and a prefix.
     Network,
+    /// Where a monitor sends its probes, with `*` for a part of the member.
+    Target,
     /// A link to one object.
     Link,
     /// Links to objects.
@@ -101,11 +103,12 @@ impl Form {
     fn of(form: &str) -> Option<Self> {
         Some(match form {
             "text" => Self::Text,
-            "integer" => Self::Integer,
+            "integer" | "time" => Self::Integer,
             "flag" => Self::Flag,
             "address" => Self::Address,
             "endpoint" => Self::Endpoint,
             "network" => Self::Network,
+            "target" => Self::Target,
             "link" => Self::Link,
             "links" => Self::Links,
             "list" => Self::List,
@@ -127,6 +130,7 @@ impl Form {
             Self::Address => "address",
             Self::Endpoint => "endpoint",
             Self::Network => "network",
+            Self::Target => "target",
             Self::Link => "link",
             Self::Links => "links",
             Self::List => "list",
@@ -199,6 +203,8 @@ pub struct Field {
     pub unit: Option<Box<str>>,
     /// The device sets it, so a program only reads it.
     pub device: bool,
+    /// No lab result shows yet that BIG-IP keeps a change of it.
+    pub unproven_write: bool,
     /// Only a replacement of the object can change it.
     pub replace_only: bool,
     /// A pack reviewed it.
@@ -224,6 +230,7 @@ impl Field {
             summary: None,
             unit: None,
             device: false,
+            unproven_write: false,
             replace_only: false,
             reviewed: true,
             secret: is_secret_field(name),
@@ -231,23 +238,26 @@ impl Field {
     }
 
     /// A field that only the schema of the core has.
-    fn planned(field: &bigip_object::Field, kinds: &BTreeSet<&str>) -> Self {
+    fn planned(field: &bigip_object::Field, kinds: &BTreeSet<&str>) -> Option<Self> {
         let (form, to): (_, &[bigip_object::Kind]) = match &field.form {
             Planned::Text => (Form::Text, &[]),
-            Planned::Integer => (Form::Integer, &[]),
+            Planned::Integer | Planned::Time => (Form::Integer, &[]),
             Planned::Flag => (Form::Flag, &[]),
             Planned::Address => (Form::Address, &[]),
             Planned::Endpoint(to) => (Form::Endpoint, to),
             Planned::Network => (Form::Network, &[]),
+            Planned::Target => (Form::Target, &[]),
             Planned::Link(to) => (Form::Link, to),
             Planned::Links(to) => (Form::Links, to),
             Planned::List(_) => (Form::List, &[]),
             Planned::Monitors(to) => (Form::Monitors, to),
             Planned::Parts(to) => (Form::Parts, std::slice::from_ref(to)),
+            // No binding has a class for a nested block yet.
+            Planned::Block(_) | Planned::Blocks(_) => return None,
         };
         let to: Vec<Box<str>> = to.iter().map(|kind| kind.path().into()).collect();
         let known: Vec<Box<str>> = field.keywords.iter().map(|word| (**word).into()).collect();
-        Self {
+        Some(Self {
             to: family(&to, kinds),
             items: match field.form {
                 Planned::List(items) => items,
@@ -259,9 +269,11 @@ impl Field {
             },
             default: field.omitted.as_deref().map(Into::into),
             device: field.device,
+            unproven_write: field.unproven_write,
             replace_only: field.fixed,
+            unit: (field.form == Planned::Time).then(|| shape::SINCE_1970.into()),
             ..Self::new(&field.name, form)
-        }
+        })
     }
 
     fn of(kind: &str, entry: &FieldEntry, kinds: &BTreeSet<&str>) -> Option<Self> {
@@ -291,8 +303,12 @@ impl Field {
             default: entry.default.clone(),
             display: entry.display.clone(),
             summary: entry.summary.clone(),
-            unit: entry.unit.clone(),
+            unit: match &*entry.form {
+                "time" => Some(shape::SINCE_1970.into()),
+                _ => entry.unit.clone(),
+            },
             device: entry.device,
+            unproven_write: entry.unproven_write,
             replace_only: entry.replace_only,
             reviewed: entry.reviewed,
             secret: is_secret(kind, &entry.name),
@@ -341,7 +357,7 @@ impl Field {
     /// True when an edit class can change the field.
     #[must_use]
     pub const fn editable(&self) -> bool {
-        !self.device
+        !self.device && !self.unproven_write
     }
 }
 
@@ -480,7 +496,9 @@ fn one_of(id: &str, parts: &BTreeSet<Box<str>>) -> Box<str> {
 /// a virtual server.
 fn add_planned(fields: &mut Vec<Field>, schema: &KindSchema, kinds: &BTreeSet<&str>) {
     for planned in schema.fields.iter().filter(|f| *f.name != *NAMELESS) {
-        let planned = Field::planned(planned, kinds);
+        let Some(planned) = Field::planned(planned, kinds) else {
+            continue;
+        };
         let link = matches!(planned.form, Form::Link | Form::Links);
         match fields.iter_mut().find(|field| field.id == planned.id) {
             None => fields.push(planned),

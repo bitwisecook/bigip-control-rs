@@ -11,12 +11,6 @@ layer = "reviewed"
 
 [[record]]
 part = "model"
-record = "field"
-id = "gtm/datacenter#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "gtm/datacenter#metadata"
 facts = { form = "blocks", key = "name" }
@@ -80,12 +74,6 @@ part = "model"
 record = "field"
 id = "gtm/datacenter#prober-preference"
 facts = { keywords = ["inside-datacenter", "outside-datacenter", "pool"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/distributed-app#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -473,12 +461,6 @@ facts = { items = "address", form = "list" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "gtm/link#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "gtm/link#cost-segments"
 facts = { form = "blocks", key = "name" }
@@ -500,6 +482,18 @@ part = "rest"
 record = "member"
 id = "gtm/link#cost-segments/dollars-per-mbps"
 facts = { name = "dollarsPerMbps" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "gtm/link#cost-segments/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "gtm/link#cost-segments/name"
+facts = { name = "name" }
 
 [[record]]
 part = "model"
@@ -648,12 +642,6 @@ facts = { keywords = ["yes", "no"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/listener#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/listener#auto-lasthop"
 facts = { keywords = ["default", "enabled", "disabled"], closed = true }
 
@@ -722,6 +710,12 @@ part = "model"
 record = "field"
 id = "gtm/listener#pool"
 facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "gtm/listener#profiles"
+facts = { to = ["gtm/listener/profiles"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -1302,12 +1296,6 @@ facts = { keywords = ["average-members", "average-nodes", "none", "sum-members",
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/monitor/bigip#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/monitor/bigip#defaults-from"
 facts = { to = ["gtm/monitor/bigip"], form = "link" }
 
@@ -1316,12 +1304,6 @@ part = "model"
 record = "field"
 id = "gtm/monitor/bigip#ignore-down-response"
 facts = { keywords = ["enabled", "disabled"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/monitor/bigip-link#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1352,12 +1334,6 @@ part = "model"
 record = "field"
 id = "gtm/monitor/external#run"
 facts = { to = ["sys/file/external-monitor"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/monitor/firepass#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1662,6 +1638,12 @@ facts = { to = ["gtm/monitor/none"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "gtm/monitor/none#ignore-down-response"
+facts = { keywords = ["enabled", "disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "gtm/monitor/oracle#count"
 facts = { keywords = ["0", "1"], closed = true }
 
@@ -1728,12 +1710,6 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/monitor/radius#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/monitor/radius#debug"
 facts = { keywords = ["no", "yes"], closed = true }
 
@@ -1754,12 +1730,6 @@ part = "model"
 record = "field"
 id = "gtm/monitor/radius#nas-ip-address"
 facts = { keywords = ["none"], form = "address" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/monitor/radius-accounting#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1932,12 +1902,6 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/monitor/snmp#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/monitor/snmp#attempts"
 facts = { form = "integer", unstated = "unread" }
 
@@ -1964,12 +1928,6 @@ part = "model"
 record = "field"
 id = "gtm/monitor/snmp#version"
 facts = { keywords = ["none"], form = "integer" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/monitor/snmp-link#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -2204,12 +2162,6 @@ part = "model"
 record = "field"
 id = "gtm/pool/a#alternate-mode"
 facts = { keywords = ["drop-packet", "fallback-ip", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/pool/a#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -2586,12 +2538,6 @@ facts = { keywords = ["drop-packet", "fallback-ip", "global-availability", "none
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/pool/aaaa#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/pool/aaaa#fallback-ip"
 facts = { form = "address" }
 
@@ -2948,12 +2894,6 @@ part = "model"
 record = "field"
 id = "gtm/pool/cname#alternate-mode"
 facts = { keywords = ["drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/pool/cname#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -3480,12 +3420,6 @@ facts = { keywords = ["drop-packet", "global-availability", "none", "packet-rate
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/pool/mx#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/pool/mx#fallback-mode"
 facts = { keywords = ["completion-rate", "cpu", "drop-packet", "fewest-hops", "global-availability", "kilobytes-per-second", "least-connections", "lowest-round-trip-time", "none", "packet-rate", "quality-of-service", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
 
@@ -3632,12 +3566,6 @@ part = "model"
 record = "field"
 id = "gtm/pool/naptr#alternate-mode"
 facts = { keywords = ["drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/pool/naptr#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -3824,12 +3752,6 @@ part = "model"
 record = "field"
 id = "gtm/pool/srv#alternate-mode"
 facts = { keywords = ["drop-packet", "global-availability", "none", "packet-rate", "ratio", "return-to-dns", "round-robin", "static-persistence", "topology", "virtual-server-capacity", "virtual-server-score"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/pool/srv#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -4374,26 +4296,14 @@ facts = { name = "path" }
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/prober-pool#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/prober-pool#load-balancing-mode"
 facts = { keywords = ["global-availability", "round-robin"], closed = true }
 
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/prober-pool/members#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/region#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "gtm/prober-pool#members"
+facts = { to = ["gtm/prober-pool/members"], form = "parts" }
 
 [[record]]
 part = "model"
@@ -4574,12 +4484,6 @@ part = "rest"
 record = "member"
 id = "gtm/server#addresses/app-service"
 facts = { name = "appService" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/server#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -4795,7 +4699,7 @@ facts = { name = "require" }
 part = "model"
 record = "field"
 id = "gtm/server#virtual-server-discovery"
-facts = { keywords = ["disabled", "enabled"] }
+facts = { keywords = ["disabled", "enabled", "enabled-no-delete"] }
 
 [[record]]
 part = "model"
@@ -4880,12 +4784,6 @@ part = "rest"
 record = "member"
 id = "gtm/server/devices#description"
 facts = { name = "description" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/server/virtual-servers#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5016,12 +4914,6 @@ facts = { form = "address" }
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/topology#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/wideip/a#aliases"
 facts = { form = "text", unstated = "unread" }
 
@@ -5030,12 +4922,6 @@ part = "rest"
 record = "field"
 id = "gtm/wideip/a#aliases"
 facts = { name = "aliases" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/wideip/a#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5220,12 +5106,6 @@ facts = { name = "aliases" }
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/wideip/aaaa#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/wideip/aaaa#failure-rcode"
 facts = { keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true }
 
@@ -5402,12 +5282,6 @@ part = "rest"
 record = "field"
 id = "gtm/wideip/cname#aliases"
 facts = { name = "aliases" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/wideip/cname#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5796,12 +5670,6 @@ facts = { name = "aliases" }
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/wideip/mx#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/wideip/mx#failure-rcode"
 facts = { keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true }
 
@@ -5982,12 +5850,6 @@ facts = { name = "aliases" }
 [[record]]
 part = "model"
 record = "field"
-id = "gtm/wideip/naptr#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "gtm/wideip/naptr#failure-rcode"
 facts = { keywords = ["formerr", "noerror", "notimpl", "nxdomain", "refused", "servfail"], closed = true }
 
@@ -6164,12 +6026,6 @@ part = "rest"
 record = "field"
 id = "gtm/wideip/srv#aliases"
 facts = { name = "aliases" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "gtm/wideip/srv#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"

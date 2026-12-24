@@ -11,12 +11,6 @@ layer = "reviewed"
 
 [[record]]
 part = "model"
-record = "field"
-id = "vcmp/guest#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "vcmp/guest#capabilities"
 facts = { form = "blocks", key = "name" }
@@ -62,3 +56,15 @@ part = "model"
 record = "field"
 id = "vcmp/guest#state"
 facts = { keywords = ["configured", "provisioned", "deployed"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "vcmp/guest#traffic-profile"
+facts = { to = ["vcmp/traffic-profile"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "vcmp/guest#virtual-disk"
+facts = { to = ["vcmp/virtual-disk"], form = "link" }

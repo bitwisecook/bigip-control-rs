@@ -135,12 +135,16 @@ public struct IPNetwork: Sendable, Hashable, LosslessStringConvertible {
     public let address: Address
     /// The number of fixed bits.
     public let prefix: Int
+    /// Whether the text has no length, such as `10.0.0.1` or `any`. BIG-IP keeps `10.0.0.1` and
+    /// `10.0.0.1/32` as two entries of a list, so they are not equal.
+    public let isBare: Bool
 
     /// Nil if the address does not have so many bits.
-    public init?(_ address: Address, prefix: Int) {
+    public init?(_ address: Address, prefix: Int, isBare: Bool = false) {
         guard (0...address.ip.bytes.count * 8).contains(prefix) else { return nil }
         self.address = address
         self.prefix = prefix
+        self.isBare = isBare
     }
 
     /// Reads the syntax of the BIG-IP. A text without a length is one address, and `any` is every
@@ -150,7 +154,7 @@ public struct IPNetwork: Sendable, Hashable, LosslessStringConvertible {
         guard let address = Address(String(halves[0])) else { return nil }
         let whole = description.hasPrefix("any") ? 0 : address.ip.bytes.count * 8
         guard let prefix = halves.count == 1 ? whole : Int(halves[1]) else { return nil }
-        self.init(address, prefix: prefix)
+        self.init(address, prefix: prefix, isBare: halves.count == 1)
     }
 
     /// Whether an address is in the network. It does not compare the route domain.
@@ -162,7 +166,13 @@ public struct IPNetwork: Sendable, Hashable, LosslessStringConvertible {
             }
     }
 
-    public var description: String { "\(address)/\(prefix)" }
+    public var description: String {
+        if isBare, prefix == address.ip.bytes.count * 8 { return "\(address)" }
+        if isBare, prefix == 0, address.ip.bytes.allSatisfy({ $0 == 0 }) {
+            return (address.ip.isIPv6 ? "any6" : "any") + (address.routeDomain.map { "%\($0)" } ?? "")
+        }
+        return "\(address)/\(prefix)"
+    }
 }
 
 /// An address or a DNS name, with a port and a folder, such as `/Common/192.0.2.10%5:443`.

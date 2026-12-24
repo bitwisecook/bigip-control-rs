@@ -77,8 +77,8 @@ public final class Datastor extends TypedObject implements Named<Datastor> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> disk() {
-        return readText("disk");
+    public Optional<Boolean> disk() {
+        return readFlag("disk");
     }
 
     /**

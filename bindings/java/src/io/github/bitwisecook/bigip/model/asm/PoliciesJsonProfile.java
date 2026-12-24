@@ -11,17 +11,20 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
+import java.util.Optional;
+
 /**
  * asm/policies/json-profiles.
  *
- * <p>Kind <code>asm/policies/json-profiles</code>. Access: refer.
+ * <p>Kind <code>asm/policies/json-profiles</code>. Access: read.
  */
 public final class PoliciesJsonProfile extends TypedObject implements Named<PoliciesJsonProfile> {
     /** The kind. */
     public static final String KIND = "asm/policies/json-profiles";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +35,82 @@ public final class PoliciesJsonProfile extends TypedObject implements Named<Poli
      */
     public PoliciesJsonProfile(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * handle-json-values-as-parameters.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> handleJsonValuesAsParameters() {
+        return readFlag("handle-json-values-as-parameters");
+    }
+
+    /**
+     * has-validation-files.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> hasValidationFiles() {
+        return readFlag("has-validation-files");
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * is-default.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isDefault() {
+        return readFlag("is-default");
+    }
+
+    /**
+     * is-referenced.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isReferenced() {
+        return readFlag("is-referenced");
+    }
+
+    /**
+     * validation-files.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> validationFiles() {
+        return readList("validation-files", text -> text);
     }
 }

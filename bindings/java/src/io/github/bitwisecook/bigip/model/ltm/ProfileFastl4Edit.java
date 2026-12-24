@@ -8,6 +8,8 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 /**
  * The changes to one <code>ltm/profile/fastl4</code> in a transaction. A setter sets a field, and a
@@ -44,7 +46,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setAppService(String value) {
+    public ProfileFastl4Edit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -128,8 +131,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setExplicitFlowMigration(String value) {
-        change("explicit-flow-migration", value);
+    public ProfileFastl4Edit setExplicitFlowMigration(boolean value) {
+        change("explicit-flow-migration", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -149,8 +152,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setHardwareSynCookie(String value) {
-        change("hardware-syn-cookie", value);
+    public ProfileFastl4Edit setHardwareSynCookie(boolean value) {
+        change("hardware-syn-cookie", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -170,7 +173,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setIdleTimeout(String value) {
+    public ProfileFastl4Edit setIdleTimeout(NumberOrWord value) {
         change("idle-timeout", value);
         return this;
     }
@@ -186,12 +189,23 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: idle-timeout. Default: <code>300</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setIdleTimeout(long value) {
+        change("idle-timeout", value);
+        return this;
+    }
+
+    /**
      * Sets: ip-df-mode. Default: <code>preserve</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setIpDfMode(String value) {
+    public ProfileFastl4Edit setIpDfMode(ProfileFastl4.IpDfMode value) {
         change("ip-df-mode", value);
         return this;
     }
@@ -207,12 +221,34 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: ip-df-mode. Default: <code>preserve</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setIpDfMode(ValueOrText<ProfileFastl4.IpDfMode> value) {
+        change("ip-df-mode", value);
+        return this;
+    }
+
+    /**
+     * Sets: ip-df-mode. Default: <code>preserve</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileFastl4Edit setIpDfMode(String value) {
+        change("ip-df-mode", value);
+        return this;
+    }
+
+    /**
      * Sets: ip-tos-to-client. Default: <code>65535</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setIpTosToClient(String value) {
+    public ProfileFastl4Edit setIpTosToClient(NumberOrWord value) {
         change("ip-tos-to-client", value);
         return this;
     }
@@ -228,12 +264,23 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: ip-tos-to-client. Default: <code>65535</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setIpTosToClient(long value) {
+        change("ip-tos-to-client", value);
+        return this;
+    }
+
+    /**
      * Sets: ip-tos-to-server. Default: <code>65535</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setIpTosToServer(String value) {
+    public ProfileFastl4Edit setIpTosToServer(NumberOrWord value) {
         change("ip-tos-to-server", value);
         return this;
     }
@@ -249,12 +296,23 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: ip-tos-to-server. Default: <code>65535</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setIpTosToServer(long value) {
+        change("ip-tos-to-server", value);
+        return this;
+    }
+
+    /**
      * Sets: ip-ttl-mode. Default: <code>decrement</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setIpTtlMode(String value) {
+    public ProfileFastl4Edit setIpTtlMode(ProfileFastl4.IpTtlMode value) {
         change("ip-ttl-mode", value);
         return this;
     }
@@ -317,7 +375,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setKeepAliveInterval(String value) {
+    public ProfileFastl4Edit setKeepAliveInterval(NumberOrWord value) {
         change("keep-alive-interval", value);
         return this;
     }
@@ -333,13 +391,24 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: keep-alive-interval. Default: <code>0</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setKeepAliveInterval(long value) {
+        change("keep-alive-interval", value);
+        return this;
+    }
+
+    /**
      * Sets: late-binding. Default: <code>disabled</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setLateBinding(String value) {
-        change("late-binding", value);
+    public ProfileFastl4Edit setLateBinding(boolean value) {
+        change("late-binding", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -359,7 +428,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setLinkQosToClient(String value) {
+    public ProfileFastl4Edit setLinkQosToClient(NumberOrWord value) {
         change("link-qos-to-client", value);
         return this;
     }
@@ -375,12 +444,23 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: link-qos-to-client. Default: <code>65535</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setLinkQosToClient(long value) {
+        change("link-qos-to-client", value);
+        return this;
+    }
+
+    /**
      * Sets: link-qos-to-server. Default: <code>65535</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setLinkQosToServer(String value) {
+    public ProfileFastl4Edit setLinkQosToServer(NumberOrWord value) {
         change("link-qos-to-server", value);
         return this;
     }
@@ -396,13 +476,24 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: link-qos-to-server. Default: <code>65535</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setLinkQosToServer(long value) {
+        change("link-qos-to-server", value);
+        return this;
+    }
+
+    /**
      * Sets: loose-close. Default: <code>disabled</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setLooseClose(String value) {
-        change("loose-close", value);
+    public ProfileFastl4Edit setLooseClose(boolean value) {
+        change("loose-close", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -422,8 +513,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setLooseInitialization(String value) {
-        change("loose-initialization", value);
+    public ProfileFastl4Edit setLooseInitialization(boolean value) {
+        change("loose-initialization", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -464,7 +555,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTmPartition(String value) {
+    public ProfileFastl4Edit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -485,7 +577,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPriorityToClient(String value) {
+    public ProfileFastl4Edit setPriorityToClient(NumberOrWord value) {
         change("priority-to-client", value);
         return this;
     }
@@ -501,12 +593,23 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: priority-to-client. Default: <code>65535</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setPriorityToClient(long value) {
+        change("priority-to-client", value);
+        return this;
+    }
+
+    /**
      * Sets: priority-to-server. Default: <code>65535</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPriorityToServer(String value) {
+    public ProfileFastl4Edit setPriorityToServer(NumberOrWord value) {
         change("priority-to-server", value);
         return this;
     }
@@ -522,12 +625,23 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: priority-to-server. Default: <code>65535</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setPriorityToServer(long value) {
+        change("priority-to-server", value);
+        return this;
+    }
+
+    /**
      * Sets: pva-acceleration. Default: <code>full</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPvaAcceleration(String value) {
+    public ProfileFastl4Edit setPvaAcceleration(ProfileFastl4.PvaAcceleration value) {
         change("pva-acceleration", value);
         return this;
     }
@@ -590,8 +704,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPvaFlowAging(String value) {
-        change("pva-flow-aging", value);
+    public ProfileFastl4Edit setPvaFlowAging(boolean value) {
+        change("pva-flow-aging", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -611,8 +725,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPvaFlowEvict(String value) {
-        change("pva-flow-evict", value);
+    public ProfileFastl4Edit setPvaFlowEvict(boolean value) {
+        change("pva-flow-evict", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -632,8 +746,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPvaOffloadDynamic(String value) {
-        change("pva-offload-dynamic", value);
+    public ProfileFastl4Edit setPvaOffloadDynamic(boolean value) {
+        change("pva-offload-dynamic", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -653,7 +767,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPvaOffloadState(String value) {
+    public ProfileFastl4Edit setPvaOffloadState(ProfileFastl4.PvaOffloadState value) {
         change("pva-offload-state", value);
         return this;
     }
@@ -674,8 +788,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setReassembleFragments(String value) {
-        change("reassemble-fragments", value);
+    public ProfileFastl4Edit setReassembleFragments(boolean value) {
+        change("reassemble-fragments", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -716,8 +830,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setResetOnTimeout(String value) {
-        change("reset-on-timeout", value);
+    public ProfileFastl4Edit setResetOnTimeout(boolean value) {
+        change("reset-on-timeout", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -737,8 +851,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setRttFromClient(String value) {
-        change("rtt-from-client", value);
+    public ProfileFastl4Edit setRttFromClient(boolean value) {
+        change("rtt-from-client", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -758,8 +872,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setRttFromServer(String value) {
-        change("rtt-from-server", value);
+    public ProfileFastl4Edit setRttFromServer(boolean value) {
+        change("rtt-from-server", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -779,8 +893,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setServerSack(String value) {
-        change("server-sack", value);
+    public ProfileFastl4Edit setServerSack(boolean value) {
+        change("server-sack", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -800,8 +914,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setServerTimestamp(String value) {
-        change("server-timestamp", value);
+    public ProfileFastl4Edit setServerTimestamp(boolean value) {
+        change("server-timestamp", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -821,8 +935,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setSoftwareSynCookie(String value) {
-        change("software-syn-cookie", value);
+    public ProfileFastl4Edit setSoftwareSynCookie(boolean value) {
+        change("software-syn-cookie", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -842,8 +956,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setSynCookieEnable(String value) {
-        change("syn-cookie-enable", value);
+    public ProfileFastl4Edit setSynCookieEnable(boolean value) {
+        change("syn-cookie-enable", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -863,8 +977,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setSynCookieWhitelist(String value) {
-        change("syn-cookie-whitelist", value);
+    public ProfileFastl4Edit setSynCookieWhitelist(boolean value) {
+        change("syn-cookie-whitelist", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -884,7 +998,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTcpCloseTimeout(String value) {
+    public ProfileFastl4Edit setTcpCloseTimeout(NumberOrWord value) {
         change("tcp-close-timeout", value);
         return this;
     }
@@ -900,12 +1014,23 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: tcp-close-timeout. Default: <code>5</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpCloseTimeout(long value) {
+        change("tcp-close-timeout", value);
+        return this;
+    }
+
+    /**
      * Sets: tcp-generate-isn.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTcpGenerateIsn(String value) {
+    public ProfileFastl4Edit setTcpGenerateIsn(ProfileFastl4.TcpGenerateIsn value) {
         change("tcp-generate-isn", value);
         return this;
     }
@@ -921,12 +1046,34 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: tcp-generate-isn.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpGenerateIsn(ValueOrText<ProfileFastl4.TcpGenerateIsn> value) {
+        change("tcp-generate-isn", value);
+        return this;
+    }
+
+    /**
+     * Sets: tcp-generate-isn.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpGenerateIsn(String value) {
+        change("tcp-generate-isn", value);
+        return this;
+    }
+
+    /**
      * Sets: tcp-handshake-timeout. Default: <code>5</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTcpHandshakeTimeout(String value) {
+    public ProfileFastl4Edit setTcpHandshakeTimeout(NumberOrWord value) {
         change("tcp-handshake-timeout", value);
         return this;
     }
@@ -942,13 +1089,24 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: tcp-handshake-timeout. Default: <code>5</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpHandshakeTimeout(long value) {
+        change("tcp-handshake-timeout", value);
+        return this;
+    }
+
+    /**
      * Sets: tcp-strip-sack.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTcpStripSack(String value) {
-        change("tcp-strip-sack", value);
+    public ProfileFastl4Edit setTcpStripSack(boolean value) {
+        change("tcp-strip-sack", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -989,7 +1147,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTcpTimestampMode(String value) {
+    public ProfileFastl4Edit setTcpTimestampMode(ProfileFastl4.TcpTimestampMode value) {
         change("tcp-timestamp-mode", value);
         return this;
     }
@@ -1010,7 +1168,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTcpWscaleMode(String value) {
+    public ProfileFastl4Edit setTcpWscaleMode(ProfileFastl4.TcpWscaleMode value) {
         change("tcp-wscale-mode", value);
         return this;
     }
@@ -1031,7 +1189,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTimeoutRecovery(String value) {
+    public ProfileFastl4Edit setTimeoutRecovery(ProfileFastl4.TimeoutRecovery value) {
         change("timeout-recovery", value);
         return this;
     }
@@ -1043,6 +1201,27 @@ public final class ProfileFastl4Edit extends Edit {
      */
     public ProfileFastl4Edit clearTimeoutRecovery() {
         clearField("timeout-recovery");
+        return this;
+    }
+
+    /**
+     * Sets: ip-ttl-value.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setIpTtlValue(long value) {
+        change("ip-ttl-value", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>ip-ttl-value</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearIpTtlValue() {
+        clearField("ip-ttl-value");
         return this;
     }
 
@@ -1073,7 +1252,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setOtherPvaOffloadDirection(String value) {
+    public ProfileFastl4Edit setOtherPvaOffloadDirection(
+            ProfileFastl4.OtherPvaOffloadDirection value) {
         change("other-pva-offload-direction", value);
         return this;
     }
@@ -1115,7 +1295,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setOtherPvaWhentoOffload(String value) {
+    public ProfileFastl4Edit setOtherPvaWhentoOffload(ProfileFastl4.OtherPvaWhentoOffload value) {
         change("other-pva-whento-offload", value);
         return this;
     }
@@ -1136,8 +1316,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPvaOffloadDynamicPriority(String value) {
-        change("pva-offload-dynamic-priority", value);
+    public ProfileFastl4Edit setPvaOffloadDynamicPriority(boolean value) {
+        change("pva-offload-dynamic-priority", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1157,7 +1337,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setPvaOffloadInitialPriority(String value) {
+    public ProfileFastl4Edit setPvaOffloadInitialPriority(
+            ProfileFastl4.PvaOffloadInitialPriority value) {
         change("pva-offload-initial-priority", value);
         return this;
     }
@@ -1173,13 +1354,36 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: pva-offload-initial-priority.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setPvaOffloadInitialPriority(
+            ValueOrText<ProfileFastl4.PvaOffloadInitialPriority> value) {
+        change("pva-offload-initial-priority", value);
+        return this;
+    }
+
+    /**
+     * Sets: pva-offload-initial-priority.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileFastl4Edit setPvaOffloadInitialPriority(String value) {
+        change("pva-offload-initial-priority", value);
+        return this;
+    }
+
+    /**
      * Sets: reset-on-client-fin.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setResetOnClientFin(String value) {
-        change("reset-on-client-fin", value);
+    public ProfileFastl4Edit setResetOnClientFin(boolean value) {
+        change("reset-on-client-fin", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1199,7 +1403,8 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setSynCookieDsrFlowResetBy(String value) {
+    public ProfileFastl4Edit setSynCookieDsrFlowResetBy(
+            ProfileFastl4.SynCookieDsrFlowResetBy value) {
         change("syn-cookie-dsr-flow-reset-by", value);
         return this;
     }
@@ -1236,12 +1441,33 @@ public final class ProfileFastl4Edit extends Edit {
     }
 
     /**
+     * Sets: tcp-generate-is.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileFastl4Edit setTcpGenerateIs(boolean value) {
+        change("tcp-generate-is", value ? "enabled" : "disabled");
+        return this;
+    }
+
+    /**
+     * Clears <code>tcp-generate-is</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileFastl4Edit clearTcpGenerateIs() {
+        clearField("tcp-generate-is");
+        return this;
+    }
+
+    /**
      * Sets: tcp-pva-offload-direction.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTcpPvaOffloadDirection(String value) {
+    public ProfileFastl4Edit setTcpPvaOffloadDirection(ProfileFastl4.TcpPvaOffloadDirection value) {
         change("tcp-pva-offload-direction", value);
         return this;
     }
@@ -1262,7 +1488,7 @@ public final class ProfileFastl4Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileFastl4Edit setTcpPvaWhentoOffload(String value) {
+    public ProfileFastl4Edit setTcpPvaWhentoOffload(ProfileFastl4.TcpPvaWhentoOffload value) {
         change("tcp-pva-whento-offload", value);
         return this;
     }

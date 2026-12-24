@@ -3,10 +3,13 @@
 
 //! Views and their observations.
 
+use std::collections::BTreeMap;
 use std::ffi::{CString, c_char};
 
 use bigip_control::application::declared::document_view;
-use bigip_control::{FieldState, Observation, Presence, Problem};
+use bigip_control::application::document::Schema;
+use bigip_control::baseline::onboarding;
+use bigip_control::{FieldState, ObjectRef, Observation, Presence, Problem};
 use bigip_control_protocol::model::ViewMessage;
 
 use crate::ffi::Out;
@@ -14,6 +17,7 @@ use crate::ffi::Out;
 use super::connection::encode;
 use super::error::{ErrorOut, borrowed, done, invalid, status, text, text_out};
 use super::key::KeyHandle;
+use super::lent::Lent;
 use super::preview::copy;
 use super::value::{CValue, OwnedValue, VALUE_TEXT, optional, text_in};
 
@@ -168,8 +172,11 @@ pub struct ViewHandle {
     differences: Vec<DifferenceHandle>,
     /// The object of each resource, for a view of a document.
     declared: Vec<Result<KeyHandle, Problem>>,
+    /// The objects of each block, for a view of an onboarding document.
+    blocks: BTreeMap<String, Vec<Result<KeyHandle, Problem>>>,
     /// The view itself, for a call that compares with it, such as an adoption.
     pub(super) view: bigip_control::View,
+    pub(super) lent: Lent,
 }
 
 impl ViewHandle {
@@ -191,7 +198,9 @@ impl ViewHandle {
                 .map(ObservationHandle::new)
                 .collect(),
             declared: Vec::new(),
+            blocks: BTreeMap::new(),
             view: view.clone(),
+            lent: Lent::default(),
             refused: view.refused().keys().map(|k| text(&k.path())).collect(),
         }
     }
@@ -265,6 +274,78 @@ pub extern "C" fn bigip_view_declared<'v>(
     result
 }
 
+/// The view of the native objects that an engine document sets, without I/O.
+///
+/// # Safety
+/// The engine and the document are readable C strings, and so are the authority
+/// and the device if they are not NULL.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_document_view(
+    engine: *const c_char,
+    authority: *const c_char,
+    document: *const c_char,
+    device: *const c_char,
+    out: Out<'_, Option<Box<ViewHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises readable strings.
+        let (engine, authority, document, device) = unsafe {
+            (
+                text_in(engine, "engine")?,
+                optional(authority, "authority")?,
+                text_in(document, "document")?,
+                optional(device, "device")?,
+            )
+        };
+        if engine != "do" {
+            return Err(invalid("only the engine do has native objects"));
+        }
+        // The error of the parser can have a value of the document.
+        let document =
+            serde_json::from_str(document).map_err(|_| invalid("the document is not JSON"))?;
+        let schema = Schema::onboarding();
+        let found =
+            onboarding::document_view(schema, authority.unwrap_or_default(), &document, device)?;
+        let mut handle = ViewHandle::new(&found.view);
+        for object in found.objects {
+            let own = handle.blocks.entry(object.block).or_default();
+            own.push(object.key.map(KeyHandle::new));
+        }
+        Ok(handle)
+    })
+}
+
+/// An object of a block, by the JSON pointer of the block. After the last one
+/// it succeeds with NULL.
+///
+/// # Safety
+/// The pointer is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_document_object<'v>(
+    view: Option<&'v ViewHandle>,
+    pointer: *const c_char,
+    index: usize,
+    out: Out<'_, Option<&'v KeyHandle>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut found = None;
+    let result = done(error, || {
+        // SAFETY: the caller promises a readable string.
+        let pointer = unsafe { text_in(pointer, "pointer") }?;
+        let view = view.ok_or_else(|| invalid("missing view"))?;
+        let own = view.blocks.get(pointer).and_then(|own| own.get(index));
+        if let Some(object) = own {
+            found = Some(object.as_ref().map_err(Clone::clone)?);
+        }
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(found);
+    }
+    result
+}
+
 /// Frees a view and everything that it lent. NULL is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_view_free(_: Option<Box<ViewHandle>>) {}
@@ -303,14 +384,37 @@ pub extern "C" fn bigip_view_at(
     view.and_then(|v| v.observations.get(index))
 }
 
-/// The object of a key, or NULL if the view does not have it.
+/// The object or the part of a key, or NULL if the view does not have it.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_view_get<'a>(
     view: Option<&'a ViewHandle>,
     key: Option<&KeyHandle>,
 ) -> Option<&'a ObservationHandle> {
-    let (view, key) = (view?, key?);
-    view.observations.iter().find(|o| o.key.key == key.key)
+    find(&view?.observations, &key?.key)
+}
+
+/// The observations are in the order of their keys. An object has its parts.
+fn find<'v>(objects: &'v [ObservationHandle], key: &ObjectRef) -> Option<&'v ObservationHandle> {
+    if let Some(parent) = &key.parent {
+        let mut parts = find(objects, parent)?.parts.iter().map(|(_, part)| part);
+        return parts.find(|part| part.key.key == *key);
+    }
+    let at = |key: &ObjectRef| {
+        objects
+            .binary_search_by(|object| object.key.key.cmp(key))
+            .ok()
+    };
+    // Settings such as `sys sshd` have no name or an empty name.
+    let nameless = || {
+        let mut other = key.clone();
+        other.name = match key.name.as_deref() {
+            None => Some(Box::default()),
+            Some("") => None,
+            Some(_) => return None,
+        };
+        at(&other)
+    };
+    objects.get(at(key).or_else(nameless)?)
 }
 
 /// The number of fields that two drivers give with different values: one

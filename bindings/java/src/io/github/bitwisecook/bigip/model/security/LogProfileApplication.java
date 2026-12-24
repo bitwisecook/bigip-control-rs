@@ -8,8 +8,12 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -40,12 +44,25 @@ public final class LogProfileApplication extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +72,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> facility() {
-        return readText("facility");
+    public Optional<Facility> facility() {
+        return readWord("facility", Facility.values());
     }
 
     /**
@@ -66,8 +83,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guaranteeLogging() {
-        return readText("guarantee-logging");
+    public Optional<Boolean> guaranteeLogging() {
+        return readFlag("guarantee-logging");
     }
 
     /**
@@ -77,8 +94,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guaranteeResponseLogging() {
-        return readText("guarantee-response-logging");
+    public Optional<Boolean> guaranteeResponseLogging() {
+        return readFlag("guarantee-response-logging");
     }
 
     /**
@@ -88,8 +105,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> localStorage() {
-        return readText("local-storage");
+    public Optional<Boolean> localStorage() {
+        return readFlag("local-storage");
     }
 
     /**
@@ -99,8 +116,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logicOperation() {
-        return readText("logic-operation");
+    public Optional<LogicOperation> logicOperation() {
+        return readWord("logic-operation", LogicOperation.values());
     }
 
     /**
@@ -110,8 +127,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> maximumEntryLength() {
-        return readText("maximum-entry-length");
+    public Optional<MaximumEntryLength> maximumEntryLength() {
+        return readWord("maximum-entry-length", MaximumEntryLength.values());
     }
 
     /**
@@ -121,8 +138,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> maximumHeaderSize() {
-        return readText("maximum-header-size");
+    public Optional<NumberOrWord> maximumHeaderSize() {
+        return readNumberOrWord("maximum-header-size");
     }
 
     /**
@@ -132,8 +149,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> maximumQuerySize() {
-        return readText("maximum-query-size");
+    public Optional<NumberOrWord> maximumQuerySize() {
+        return readNumberOrWord("maximum-query-size");
     }
 
     /**
@@ -143,8 +160,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> maximumRequestSize() {
-        return readText("maximum-request-size");
+    public Optional<NumberOrWord> maximumRequestSize() {
+        return readNumberOrWord("maximum-request-size");
     }
 
     /**
@@ -154,8 +171,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocol() {
-        return readText("protocol");
+    public Optional<Protocol> protocol() {
+        return readWord("protocol", Protocol.values());
     }
 
     /**
@@ -165,8 +182,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> remoteStorage() {
-        return readText("remote-storage");
+    public Optional<ValueOrText<RemoteStorage>> remoteStorage() {
+        return readOpenWord("remote-storage", RemoteStorage.values());
     }
 
     /**
@@ -176,8 +193,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> reportAnomalies() {
-        return readText("report-anomalies");
+    public Optional<Boolean> reportAnomalies() {
+        return readFlag("report-anomalies");
     }
 
     /**
@@ -187,8 +204,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> responseLogging() {
-        return readText("response-logging");
+    public Optional<ResponseLogging> responseLogging() {
+        return readWord("response-logging", ResponseLogging.values());
     }
 
     /**
@@ -198,8 +215,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> filterGuiConfigLevel() {
-        return readText("filter-gui-config-level");
+    public Optional<ValueOrText<FilterGuiConfigLevel>> filterGuiConfigLevel() {
+        return readOpenWord("filter-gui-config-level", FilterGuiConfigLevel.values());
     }
 
     /**
@@ -209,8 +226,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> guiConfigLevel() {
-        return readText("gui-config-level");
+    public Optional<ValueOrText<GuiConfigLevel>> guiConfigLevel() {
+        return readOpenWord("gui-config-level", GuiConfigLevel.values());
     }
 
     /**
@@ -220,8 +237,8 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> loggerType() {
-        return readText("logger-type");
+    public Optional<ValueOrText<LoggerType>> loggerType() {
+        return readOpenWord("logger-type", LoggerType.values());
     }
 
     /**
@@ -231,7 +248,222 @@ public final class LogProfileApplication extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> reportChallengeFailureMessages() {
-        return readText("report-challenge-failure-messages");
+    public Optional<Boolean> reportChallengeFailureMessages() {
+        return readFlag("report-challenge-failure-messages");
+    }
+
+    /** The words of <code>facility</code>. */
+    public enum Facility implements Word {
+        /** <code>local0</code>. */
+        LOCAL0("local0"),
+        /** <code>local1</code>. */
+        LOCAL1("local1"),
+        /** <code>local2</code>. */
+        LOCAL2("local2"),
+        /** <code>local3</code>. */
+        LOCAL3("local3"),
+        /** <code>local4</code>. */
+        LOCAL4("local4"),
+        /** <code>local5</code>. */
+        LOCAL5("local5"),
+        /** <code>local6</code>. */
+        LOCAL6("local6"),
+        /** <code>local7</code>. */
+        LOCAL7("local7"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Facility(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>logic-operation</code>. */
+    public enum LogicOperation implements Word {
+        /** <code>and</code>. */
+        AND("and"),
+        /** <code>or</code>. */
+        OR("or"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogicOperation(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>maximum-entry-length</code>. */
+    public enum MaximumEntryLength implements Word {
+        /** <code>1k</code>. */
+        N1K("1k"),
+        /** <code>2k</code>. */
+        N2K("2k"),
+        /** <code>10k</code>. */
+        N10K("10k"),
+        /** <code>64k</code>. */
+        N64K("64k"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MaximumEntryLength(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>protocol</code>. */
+    public enum Protocol implements Word {
+        /** <code>udp</code>. */
+        UDP("udp"),
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>tcp-rfc3195</code>. */
+        TCP_RFC3195("tcp-rfc3195"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Protocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>remote-storage</code>. */
+    public enum RemoteStorage implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>remote</code>. */
+        REMOTE("remote"),
+        /** <code>splunk</code>. */
+        SPLUNK("splunk"),
+        /** <code>arcsight</code>. */
+        ARCSIGHT("arcsight"),
+        /** <code>bigiq</code>. */
+        BIGIQ("bigiq"),
+        /** <code>grpc</code>. */
+        GRPC("grpc"),
+        /** <code>splunk-extended</code>. */
+        SPLUNK_EXTENDED("splunk-extended"),
+        ;
+
+        private final String text;
+
+        RemoteStorage(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>response-logging</code>. */
+    public enum ResponseLogging implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>illegal</code>. */
+        ILLEGAL("illegal"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ResponseLogging(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>filter-gui-config-level</code>. */
+    public enum FilterGuiConfigLevel implements Word {
+        /** <code>advanced</code>. */
+        ADVANCED("advanced"),
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        ;
+
+        private final String text;
+
+        FilterGuiConfigLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>gui-config-level</code>. */
+    public enum GuiConfigLevel implements Word {
+        /** <code>advanced</code>. */
+        ADVANCED("advanced"),
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        ;
+
+        private final String text;
+
+        GuiConfigLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>logger-type</code>. */
+    public enum LoggerType implements Word {
+        /** <code>local</code>. */
+        LOCAL("local"),
+        /** <code>remote</code>. */
+        REMOTE("remote"),
+        ;
+
+        private final String text;
+
+        LoggerType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

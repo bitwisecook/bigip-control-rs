@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -44,7 +45,30 @@ public final class DaemonLogSettingsIcrd extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> audit() {
-        return readText("audit");
+    public Optional<Audit> audit() {
+        return readWord("audit", Audit.values());
+    }
+
+    /** The words of <code>audit</code>. */
+    public enum Audit implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>modifications</code>. */
+        MODIFICATIONS("modifications"),
+        /** <code>all</code>. */
+        ALL("all"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Audit(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

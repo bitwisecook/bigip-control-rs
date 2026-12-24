@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -99,8 +103,8 @@ public final class DosVisCommonReport extends TypedObject implements Named<DosVi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> emailAddresses() {
-        return readText("email-addresses");
+    public Optional<List<String>> emailAddresses() {
+        return readList("email-addresses", text -> text);
     }
 
     /**
@@ -121,8 +125,8 @@ public final class DosVisCommonReport extends TypedObject implements Named<DosVi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> format() {
-        return readText("format");
+    public Optional<Format> format() {
+        return readWord("format", Format.values());
     }
 
     /**
@@ -143,8 +147,8 @@ public final class DosVisCommonReport extends TypedObject implements Named<DosVi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> measures() {
-        return readText("measures");
+    public Optional<List<ValueOrText<Measures>>> measures() {
+        return readList("measures", text -> openWord(text, Measures.values()));
     }
 
     /**
@@ -172,12 +176,26 @@ public final class DosVisCommonReport extends TypedObject implements Named<DosVi
     /**
      * smtp-config-override.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpConfigOverride() {
-        return readText("smtp-config-override");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfigOverride() {
+        return smtpConfigOverrideLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfigOverride}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>>
+            smtpConfigOverrideLink() {
+        return readLink(
+                "smtp-config-override", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**
@@ -187,7 +205,115 @@ public final class DosVisCommonReport extends TypedObject implements Named<DosVi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> viewBy() {
-        return readText("view-by");
+    public Optional<ViewBy> viewBy() {
+        return readWord("view-by", ViewBy.values());
+    }
+
+    /** The words of <code>format</code>. */
+    public enum Format implements Word {
+        /** <code>csv-aggregated</code>. */
+        CSV_AGGREGATED("csv-aggregated"),
+        /** <code>csv-time-series</code>. */
+        CSV_TIME_SERIES("csv-time-series"),
+        /** <code>pdf</code>. */
+        PDF("pdf"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Format(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>measures</code>. */
+    public enum Measures implements Word {
+        /** <code>attacks-count</code>. */
+        ATTACKS_COUNT("attacks-count"),
+        /** <code>average-tps</code>. */
+        AVERAGE_TPS("average-tps"),
+        /** <code>dns-hits-count</code>. */
+        DNS_HITS_COUNT("dns-hits-count"),
+        /** <code>http-transactions</code>. */
+        HTTP_TRANSACTIONS("http-transactions"),
+        /** <code>network-allowed-requests</code>. */
+        NETWORK_ALLOWED_REQUESTS("network-allowed-requests"),
+        /** <code>network-allowed-requests-per-second</code>. */
+        NETWORK_ALLOWED_REQUESTS_PER_SECOND("network-allowed-requests-per-second"),
+        /** <code>network-dropped-requests</code>. */
+        NETWORK_DROPPED_REQUESTS("network-dropped-requests"),
+        /** <code>network-dropped-requests-per-second</code>. */
+        NETWORK_DROPPED_REQUESTS_PER_SECOND("network-dropped-requests-per-second"),
+        /** <code>network-total-requests</code>. */
+        NETWORK_TOTAL_REQUESTS("network-total-requests"),
+        /** <code>network-total-requests-per-second</code>. */
+        NETWORK_TOTAL_REQUESTS_PER_SECOND("network-total-requests-per-second"),
+        /** <code>packets-per-second</code>. */
+        PACKETS_PER_SECOND("packets-per-second"),
+        /** <code>sip-hits-count</code>. */
+        SIP_HITS_COUNT("sip-hits-count"),
+        /** <code>sip-requests-per-sec</code>. */
+        SIP_REQUESTS_PER_SEC("sip-requests-per-sec"),
+        ;
+
+        private final String text;
+
+        Measures(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>view-by</code>. */
+    public enum ViewBy implements Word {
+        /** <code>activity-type</code>. */
+        ACTIVITY_TYPE("activity-type"),
+        /** <code>application</code>. */
+        APPLICATION("application"),
+        /** <code>attack-id</code>. */
+        ATTACK_ID("attack-id"),
+        /** <code>client-ip</code>. */
+        CLIENT_IP("client-ip"),
+        /** <code>country</code>. */
+        COUNTRY("country"),
+        /** <code>country-code</code>. */
+        COUNTRY_CODE("country-code"),
+        /** <code>dos-profile</code>. */
+        DOS_PROFILE("dos-profile"),
+        /** <code>mitigation</code>. */
+        MITIGATION("mitigation"),
+        /** <code>protocol</code>. */
+        PROTOCOL("protocol"),
+        /** <code>suspected-ip</code>. */
+        SUSPECTED_IP("suspected-ip"),
+        /** <code>trigger</code>. */
+        TRIGGER("trigger"),
+        /** <code>vector</code>. */
+        VECTOR("vector"),
+        /** <code>virtual</code>. */
+        VIRTUAL("virtual"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViewBy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

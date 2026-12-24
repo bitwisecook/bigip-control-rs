@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -39,23 +42,48 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * auth-redirect-request.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> authRedirectRequest() {
-        return readText("auth-redirect-request");
+    public Optional<AaaOauthRequest> authRedirectRequest() {
+        return authRedirectRequestLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #authRedirectRequest}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaOauthRequest>> authRedirectRequestLink() {
+        return readLink("auth-redirect-request", AaaOauthRequest.class);
     }
 
     /**
@@ -65,19 +93,30 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> grantType() {
-        return readText("grant-type");
+    public Optional<ValueOrText<GrantType>> grantType() {
+        return readOpenWord("grant-type", GrantType.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -106,34 +145,68 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
     /**
      * server.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> server() {
-        return readText("server");
+    public Optional<AaaOauthServer> server() {
+        return serverLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #server}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaOauthServer>> serverLink() {
+        return readLink("server", AaaOauthServer.class);
     }
 
     /**
      * token-refresh-request.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tokenRefreshRequest() {
-        return readText("token-refresh-request");
+    public Optional<AaaOauthRequest> tokenRefreshRequest() {
+        return tokenRefreshRequestLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tokenRefreshRequest}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaOauthRequest>> tokenRefreshRequestLink() {
+        return readLink("token-refresh-request", AaaOauthRequest.class);
     }
 
     /**
      * token-request.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tokenRequest() {
-        return readText("token-request");
+    public Optional<AaaOauthRequest> tokenRequest() {
+        return tokenRequestLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tokenRequest}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaOauthRequest>> tokenRequestLink() {
+        return readLink("token-request", AaaOauthRequest.class);
     }
 
     /**
@@ -143,18 +216,232 @@ public final class PolicyAgentAaaOauth extends TypedObject implements Named<Poli
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<Type> type() {
+        return readWord("type", Type.values());
     }
 
     /**
      * validation-scopes-request.
      *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AaaOauthRequest> validationScopesRequest() {
+        return validationScopesRequestLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #validationScopesRequest}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaOauthRequest>> validationScopesRequestLink() {
+        return readLink("validation-scopes-request", AaaOauthRequest.class);
+    }
+
+    /**
+     * dynamicserver.
+     *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> validationScopesRequest() {
-        return readText("validation-scopes-request");
+    public Optional<String> dynamicserver() {
+        return readText("dynamicserver");
+    }
+
+    /**
+     * jwt-provider-list.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> jwtProviderList() {
+        return readText("jwt-provider-list");
+    }
+
+    /**
+     * openid-connect. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> openidConnect() {
+        return readFlag("openid-connect");
+    }
+
+    /**
+     * openid-flow-type. Default: <code>code</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<OpenidFlowType>> openidFlowType() {
+        return readOpenWord("openid-flow-type", OpenidFlowType.values());
+    }
+
+    /**
+     * openid-hybrid-response-type. Default: <code>code-idtoken</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<OpenidHybridResponseType>> openidHybridResponseType() {
+        return readOpenWord("openid-hybrid-response-type", OpenidHybridResponseType.values());
+    }
+
+    /**
+     * openid-userinfo-request.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> openidUserinfoRequest() {
+        return readText("openid-userinfo-request");
+    }
+
+    /**
+     * response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> response() {
+        return readText("response");
+    }
+
+    /**
+     * token-validation-mode. Default: <code>external</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<TokenValidationMode>> tokenValidationMode() {
+        return readOpenWord("token-validation-mode", TokenValidationMode.values());
+    }
+
+    /**
+     * using-dynamic-server. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> usingDynamicServer() {
+        return readFlag("using-dynamic-server");
+    }
+
+    /** The words of <code>grant-type</code>. */
+    public enum GrantType implements Word {
+        /** <code>authorization-code</code>. */
+        AUTHORIZATION_CODE("authorization-code"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        ;
+
+        private final String text;
+
+        GrantType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>client</code>. */
+        CLIENT("client"),
+        /** <code>scope</code>. */
+        SCOPE("scope"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>openid-flow-type</code>. */
+    public enum OpenidFlowType implements Word {
+        /** <code>code</code>. */
+        CODE("code"),
+        /** <code>hybrid</code>. */
+        HYBRID("hybrid"),
+        ;
+
+        private final String text;
+
+        OpenidFlowType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>openid-hybrid-response-type</code>. */
+    public enum OpenidHybridResponseType implements Word {
+        /** <code>code-idtoken</code>. */
+        CODE_IDTOKEN("code-idtoken"),
+        /** <code>code-idtoken-token</code>. */
+        CODE_IDTOKEN_TOKEN("code-idtoken-token"),
+        /** <code>code-token</code>. */
+        CODE_TOKEN("code-token"),
+        ;
+
+        private final String text;
+
+        OpenidHybridResponseType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>token-validation-mode</code>. */
+    public enum TokenValidationMode implements Word {
+        /** <code>external</code>. */
+        EXTERNAL("external"),
+        /** <code>internal</code>. */
+        INTERNAL("internal"),
+        ;
+
+        private final String text;
+
+        TokenValidationMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

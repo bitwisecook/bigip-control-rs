@@ -152,10 +152,53 @@ func (SysAppiqConfig) Kind() string { return KindSysAppiqConfig }
 func (o SysAppiqConfig) Ref() Ref[SysAppiqConfig] { return Ref[SysAppiqConfig]{o.NativeKey()} }
 
 // HostIP returns host-ip. host-ip.
-func (o SysAppiqConfig) HostIP() (string, error) { return text(o.node, "host-ip") }
+func (o SysAppiqConfig) HostIP() (model.Address, error) { return address(o.node, "host-ip") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysAppiqConfig) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysAppiqConfig.TmPartition] with its state.
+func (o SysAppiqConfig) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysAppiqConfig) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
+
+// SysApplicationAplScriptTotalSigningStatus is a word of the method TotalSigningStatus of [SysApplicationAplScript]. A device of a later version
+// can give another word.
+type SysApplicationAplScriptTotalSigningStatus string
+
+// The words that the catalogue has.
+const (
+	SysApplicationAplScriptTotalSigningStatusInit          SysApplicationAplScriptTotalSigningStatus = "init"
+	SysApplicationAplScriptTotalSigningStatusOneCertSigned SysApplicationAplScriptTotalSigningStatus = "one-cert-signed"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysApplicationAplScriptTotalSigningStatus) Known() bool {
+	switch word {
+	case SysApplicationAplScriptTotalSigningStatusInit, SysApplicationAplScriptTotalSigningStatusOneCertSigned:
+		return true
+	}
+	return false
+}
+
+// SysApplicationAplScriptVerificationStatus is a word of the method VerificationStatus of [SysApplicationAplScript]. A device of a later version
+// can give another word.
+type SysApplicationAplScriptVerificationStatus string
+
+// The words that the catalogue has.
+const (
+	SysApplicationAplScriptVerificationStatusNone              SysApplicationAplScriptVerificationStatus = "none"
+	SysApplicationAplScriptVerificationStatusSignatureVerified SysApplicationAplScriptVerificationStatus = "signature-verified"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysApplicationAplScriptVerificationStatus) Known() bool {
+	switch word {
+	case SysApplicationAplScriptVerificationStatusNone, SysApplicationAplScriptVerificationStatusSignatureVerified:
+		return true
+	}
+	return false
+}
 
 // SysApplicationAplScript is an object of the kind sys/application/apl-script.
 //
@@ -185,12 +228,19 @@ func (o SysApplicationAplScript) AplSignature() (string, error) { return text(o.
 func (o SysApplicationAplScript) Description() (string, error) { return text(o.node, "description") }
 
 // IgnoreVerification returns ignore-verification. ignore-verification. Default: false.
-func (o SysApplicationAplScript) IgnoreVerification() (string, error) {
-	return text(o.node, "ignore-verification")
+func (o SysApplicationAplScript) IgnoreVerification() (bool, error) {
+	return flag(o.node, "ignore-verification")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysApplicationAplScript) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysApplicationAplScript.TmPartition] with its state.
+func (o SysApplicationAplScript) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysApplicationAplScript) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // PublicCert returns public-cert. public-cert.
 func (o SysApplicationAplScript) PublicCert() (string, error) { return text(o.node, "public-cert") }
@@ -212,13 +262,13 @@ func (o SysApplicationAplScript) SigningKeyLink() Link[SysFileSSLKey] {
 func (o SysApplicationAplScript) SigningKey() (SysFileSSLKey, error) { return o.SigningKeyLink().Get() }
 
 // TotalSigningStatus returns total-signing-status. total-signing-status. Default: init. The device sets it.
-func (o SysApplicationAplScript) TotalSigningStatus() (string, error) {
-	return text(o.node, "total-signing-status")
+func (o SysApplicationAplScript) TotalSigningStatus() (SysApplicationAplScriptTotalSigningStatus, error) {
+	return word[SysApplicationAplScriptTotalSigningStatus](o.node, "total-signing-status")
 }
 
 // VerificationStatus returns verification-status. verification-status. Default: none. The device sets it.
-func (o SysApplicationAplScript) VerificationStatus() (string, error) {
-	return text(o.node, "verification-status")
+func (o SysApplicationAplScript) VerificationStatus() (SysApplicationAplScriptVerificationStatus, error) {
+	return word[SysApplicationAplScriptVerificationStatus](o.node, "verification-status")
 }
 
 // APIAnonymous returns api-anonymous. api-anonymous.
@@ -242,8 +292,15 @@ func (o SysApplicationCustomStat) Ref() Ref[SysApplicationCustomStat] {
 	return Ref[SysApplicationCustomStat]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysApplicationCustomStat) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysApplicationCustomStat.AppService] with its state.
+func (o SysApplicationCustomStat) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysApplicationCustomStat) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Formula returns formula. formula.
 func (o SysApplicationCustomStat) Formula() (string, error) { return text(o.node, "formula") }
@@ -275,8 +332,13 @@ func (o SysApplicationService) Ref() Ref[SysApplicationService] {
 // Description returns description. description.
 func (o SysApplicationService) Description() (string, error) { return text(o.node, "description") }
 
-// DeviceGroup returns device-group. device-group. Default: default.
-func (o SysApplicationService) DeviceGroup() (string, error) { return text(o.node, "device-group") }
+// DeviceGroupLink returns the link of [SysApplicationService.DeviceGroup] with its state.
+func (o SysApplicationService) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group. Default: default.
+func (o SysApplicationService) DeviceGroup() (CmDeviceGroup, error) { return o.DeviceGroupLink().Get() }
 
 // ExecuteAction returns execute-action. execute-action.
 func (o SysApplicationService) ExecuteAction() (string, error) { return text(o.node, "execute-action") }
@@ -291,14 +353,26 @@ func (o SysApplicationService) InheritedTrafficGroup() (string, error) {
 	return text(o.node, "inherited-traffic-group")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysApplicationService) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysApplicationService.TmPartition] with its state.
+func (o SysApplicationService) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysApplicationService) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // StrictUpdates returns strict-updates. strict-updates. Default: enabled.
-func (o SysApplicationService) StrictUpdates() (string, error) { return text(o.node, "strict-updates") }
+func (o SysApplicationService) StrictUpdates() (bool, error) { return flag(o.node, "strict-updates") }
 
-// Template returns template. template.
-func (o SysApplicationService) Template() (string, error) { return text(o.node, "template") }
+// TemplateLink returns the link of [SysApplicationService.Template] with its state.
+func (o SysApplicationService) TemplateLink() Link[SysApplicationTemplate] {
+	return linkOf[SysApplicationTemplate](o.node, "template")
+}
+
+// Template follows the link template. template.
+func (o SysApplicationService) Template() (SysApplicationTemplate, error) {
+	return o.TemplateLink().Get()
+}
 
 // TemplateModified returns template-modified. template-modified. Default: no.
 func (o SysApplicationService) TemplateModified() (string, error) {
@@ -310,11 +384,37 @@ func (o SysApplicationService) TemplatePrerequisiteErrors() (string, error) {
 	return text(o.node, "template-prerequisite-errors")
 }
 
+// TrafficGroupLink returns the link of [SysApplicationService.TrafficGroup] with its state.
+func (o SysApplicationService) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
+
 // TrafficGroup returns traffic-group. traffic-group. Default: default.
-func (o SysApplicationService) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
+func (o SysApplicationService) TrafficGroup() (LinkOrWord[CmTrafficGroup], error) {
+	return linkOrWord[CmTrafficGroup](o.node, "traffic-group")
+}
 
 // State returns state. state.
 func (o SysApplicationService) State() (string, error) { return text(o.node, "state") }
+
+// SysApplicationTemplateIgnoreVerification is a word of the method IgnoreVerification of [SysApplicationTemplate]. A device of a later version
+// can give another word.
+type SysApplicationTemplateIgnoreVerification string
+
+// The words that the catalogue has.
+const (
+	SysApplicationTemplateIgnoreVerificationFalse SysApplicationTemplateIgnoreVerification = "false"
+	SysApplicationTemplateIgnoreVerificationTrue  SysApplicationTemplateIgnoreVerification = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysApplicationTemplateIgnoreVerification) Known() bool {
+	switch word {
+	case SysApplicationTemplateIgnoreVerificationFalse, SysApplicationTemplateIgnoreVerificationTrue:
+		return true
+	}
+	return false
+}
 
 // SysApplicationTemplate is an object of the kind sys/application/template.
 //
@@ -338,12 +438,19 @@ func (o SysApplicationTemplate) Ref() Ref[SysApplicationTemplate] {
 func (o SysApplicationTemplate) Description() (string, error) { return text(o.node, "description") }
 
 // IgnoreVerification returns ignore-verification. ignore-verification. Default: false.
-func (o SysApplicationTemplate) IgnoreVerification() (string, error) {
-	return text(o.node, "ignore-verification")
+func (o SysApplicationTemplate) IgnoreVerification() (SysApplicationTemplateIgnoreVerification, error) {
+	return word[SysApplicationTemplateIgnoreVerification](o.node, "ignore-verification")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysApplicationTemplate) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysApplicationTemplate.TmPartition] with its state.
+func (o SysApplicationTemplate) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysApplicationTemplate) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // PrerequisiteErrors returns prerequisite-errors. prerequisite-errors.
 func (o SysApplicationTemplate) PrerequisiteErrors() (string, error) {
@@ -434,6 +541,11 @@ func (o SysApplicationTemplateAction) Implementation() (string, error) {
 // Presentation returns presentation. presentation.
 func (o SysApplicationTemplateAction) Presentation() (string, error) {
 	return text(o.node, "presentation")
+}
+
+// RoleACL returns role-acl. role-acl.
+func (o SysApplicationTemplateAction) RoleACL() ([]string, error) {
+	return list(o.node, "role-acl", asWord[string])
 }
 
 // SysAutoscaleGroup is an object of the kind sys/autoscale-group.
@@ -541,15 +653,18 @@ func (SysCluster) Kind() string { return KindSysCluster }
 func (o SysCluster) Ref() Ref[SysCluster] { return Ref[SysCluster]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o SysCluster) Address() (string, error) { return text(o.node, "address") }
+func (o SysCluster) Address() (model.Network, error) { return network(o.node, "address") }
 
 // MinUpMembers returns min-up-members. min-up-members. Default: 0.
 func (o SysCluster) MinUpMembers() (int64, error) { return integer(o.node, "min-up-members") }
 
 // MinUpMembersEnabled returns min-up-members-enabled. min-up-members-enabled. Default: no.
-func (o SysCluster) MinUpMembersEnabled() (string, error) {
-	return text(o.node, "min-up-members-enabled")
+func (o SysCluster) MinUpMembersEnabled() (bool, error) {
+	return flag(o.node, "min-up-members-enabled")
 }
+
+// AltAddress returns alt-address. alt-address.
+func (o SysCluster) AltAddress() (model.Network, error) { return network(o.node, "alt-address") }
 
 // SysConfig is an object of the kind sys/config.
 //
@@ -638,6 +753,15 @@ func (o SysConnection) SsServerPort() (int64, error) { return integer(o.node, "s
 // Type returns type. type. Default: any.
 func (o SysConnection) Type() (string, error) { return text(o.node, "type") }
 
+// FlowAccelType returns flow-accel-type. flow-accel-type.
+func (o SysConnection) FlowAccelType() (string, error) { return text(o.node, "flow-accel-type") }
+
+// MaxResultLimit returns max-result-limit. max-result-limit.
+func (o SysConnection) MaxResultLimit() (string, error) { return text(o.node, "max-result-limit") }
+
+// VirtualServer returns virtual-server. virtual-server.
+func (o SysConnection) VirtualServer() (string, error) { return text(o.node, "virtual-server") }
+
 // SysConsole is an object of the kind sys/console.
 //
 // sys/console.
@@ -657,11 +781,68 @@ func (o SysConsole) Ref() Ref[SysConsole] { return Ref[SysConsole]{o.NativeKey()
 // BaudRate returns baud-rate. baud-rate.
 func (o SysConsole) BaudRate() (int64, error) { return integer(o.node, "baud-rate") }
 
+// SysCoreBigdAction is a word of the method BigdAction of [SysCore]. A device of a later version
+// can give another word.
+type SysCoreBigdAction string
+
+// The words that the catalogue has.
+const (
+	SysCoreBigdActionSkip   SysCoreBigdAction = "skip"
+	SysCoreBigdActionRotate SysCoreBigdAction = "rotate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCoreBigdAction) Known() bool {
+	switch word {
+	case SysCoreBigdActionSkip, SysCoreBigdActionRotate:
+		return true
+	}
+	return false
+}
+
+// SysCoreMcpdAction is a word of the method McpdAction of [SysCore]. A device of a later version
+// can give another word.
+type SysCoreMcpdAction string
+
+// The words that the catalogue has.
+const (
+	SysCoreMcpdActionSkip   SysCoreMcpdAction = "skip"
+	SysCoreMcpdActionRotate SysCoreMcpdAction = "rotate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCoreMcpdAction) Known() bool {
+	switch word {
+	case SysCoreMcpdActionSkip, SysCoreMcpdActionRotate:
+		return true
+	}
+	return false
+}
+
+// SysCoreTMMAction is a word of the method TMMAction of [SysCore]. A device of a later version
+// can give another word.
+type SysCoreTMMAction string
+
+// The words that the catalogue has.
+const (
+	SysCoreTMMActionSkip   SysCoreTMMAction = "skip"
+	SysCoreTMMActionRotate SysCoreTMMAction = "rotate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCoreTMMAction) Known() bool {
+	switch word {
+	case SysCoreTMMActionSkip, SysCoreTMMActionRotate:
+		return true
+	}
+	return false
+}
+
 // SysCore is an object of the kind sys/core.
 //
 // sys/core.
 //
-// Kind sys/core. Access: refer.
+// Kind sys/core. Access: read.
 type SysCore struct{ node }
 
 // KindSysCore is the kind of [SysCore], for a load.
@@ -672,6 +853,42 @@ func (SysCore) Kind() string { return KindSysCore }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysCore) Ref() Ref[SysCore] { return Ref[SysCore]{o.NativeKey()} }
+
+// BigdAction returns bigd-action. bigd-action.
+func (o SysCore) BigdAction() (SysCoreBigdAction, error) {
+	return word[SysCoreBigdAction](o.node, "bigd-action")
+}
+
+// BigdManage returns bigd-manage. bigd-manage.
+func (o SysCore) BigdManage() (bool, error) { return flag(o.node, "bigd-manage") }
+
+// BigdMax returns bigd-max. bigd-max.
+func (o SysCore) BigdMax() (string, error) { return text(o.node, "bigd-max") }
+
+// McpdAction returns mcpd-action. mcpd-action.
+func (o SysCore) McpdAction() (SysCoreMcpdAction, error) {
+	return word[SysCoreMcpdAction](o.node, "mcpd-action")
+}
+
+// McpdManage returns mcpd-manage. mcpd-manage.
+func (o SysCore) McpdManage() (bool, error) { return flag(o.node, "mcpd-manage") }
+
+// McpdMax returns mcpd-max. mcpd-max.
+func (o SysCore) McpdMax() (string, error) { return text(o.node, "mcpd-max") }
+
+// Retention returns retention. retention.
+func (o SysCore) Retention() (string, error) { return text(o.node, "retention") }
+
+// TMMAction returns tmm-action. tmm-action.
+func (o SysCore) TMMAction() (SysCoreTMMAction, error) {
+	return word[SysCoreTMMAction](o.node, "tmm-action")
+}
+
+// TMMManage returns tmm-manage. tmm-manage.
+func (o SysCore) TMMManage() (bool, error) { return flag(o.node, "tmm-manage") }
+
+// TMMMax returns tmm-max. tmm-max.
+func (o SysCore) TMMMax() (string, error) { return text(o.node, "tmm-max") }
 
 // SysCPU is an object of the kind sys/cpu.
 //
@@ -693,7 +910,7 @@ func (o SysCPU) Ref() Ref[SysCPU] { return Ref[SysCPU]{o.NativeKey()} }
 //
 // sys/crypto/acceleration-strategy.
 //
-// Kind sys/crypto/acceleration-strategy. Access: refer.
+// Kind sys/crypto/acceleration-strategy. Access: read.
 type SysCryptoAccelerationStrategy struct{ node }
 
 // KindSysCryptoAccelerationStrategy is the kind of [SysCryptoAccelerationStrategy], for a load.
@@ -707,11 +924,37 @@ func (o SysCryptoAccelerationStrategy) Ref() Ref[SysCryptoAccelerationStrategy] 
 	return Ref[SysCryptoAccelerationStrategy]{o.NativeKey()}
 }
 
+// FixedRatio returns fixed-ratio. fixed-ratio. Default: 1000.
+func (o SysCryptoAccelerationStrategy) FixedRatio() (int64, error) {
+	return integer(o.node, "fixed-ratio")
+}
+
+// SysCryptoAcmeProviderAccountAction is a word of the method AccountAction of [SysCryptoAcmeProvider]. A device of a later version
+// can give another word.
+type SysCryptoAcmeProviderAccountAction string
+
+// The words that the catalogue has.
+const (
+	SysCryptoAcmeProviderAccountActionActivate   SysCryptoAcmeProviderAccountAction = "activate"
+	SysCryptoAcmeProviderAccountActionDeactivate SysCryptoAcmeProviderAccountAction = "deactivate"
+	SysCryptoAcmeProviderAccountActionUpdate     SysCryptoAcmeProviderAccountAction = "update"
+	SysCryptoAcmeProviderAccountActionNone       SysCryptoAcmeProviderAccountAction = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoAcmeProviderAccountAction) Known() bool {
+	switch word {
+	case SysCryptoAcmeProviderAccountActionActivate, SysCryptoAcmeProviderAccountActionDeactivate, SysCryptoAcmeProviderAccountActionUpdate, SysCryptoAcmeProviderAccountActionNone:
+		return true
+	}
+	return false
+}
+
 // SysCryptoAcmeProvider is an object of the kind sys/crypto/acme-provider.
 //
 // sys/crypto/acme-provider.
 //
-// Kind sys/crypto/acme-provider. Access: refer.
+// Kind sys/crypto/acme-provider. Access: read.
 type SysCryptoAcmeProvider struct{ node }
 
 // KindSysCryptoAcmeProvider is the kind of [SysCryptoAcmeProvider], for a load.
@@ -725,11 +968,81 @@ func (o SysCryptoAcmeProvider) Ref() Ref[SysCryptoAcmeProvider] {
 	return Ref[SysCryptoAcmeProvider]{o.NativeKey()}
 }
 
+// AcceptedTos returns accepted-tos. accepted-tos. Default: false.
+func (o SysCryptoAcmeProvider) AcceptedTos() (bool, error) { return flag(o.node, "accepted-tos") }
+
+// AccountAction returns account-action. account-action. Default: none.
+func (o SysCryptoAcmeProvider) AccountAction() (SysCryptoAcmeProviderAccountAction, error) {
+	return word[SysCryptoAcmeProviderAccountAction](o.node, "account-action")
+}
+
+// AccountKeyLink returns the link of [SysCryptoAcmeProvider.AccountKey] with its state.
+func (o SysCryptoAcmeProvider) AccountKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "account-key")
+}
+
+// AccountKey follows the link account-key. account-key.
+func (o SysCryptoAcmeProvider) AccountKey() (SysFileSSLKey, error) { return o.AccountKeyLink().Get() }
+
+// AccountStatus returns account-status. account-status.
+func (o SysCryptoAcmeProvider) AccountStatus() (string, error) { return text(o.node, "account-status") }
+
+// AccountURL returns account-url. account-url.
+func (o SysCryptoAcmeProvider) AccountURL() (string, error) { return text(o.node, "account-url") }
+
+// AppServiceLink returns the link of [SysCryptoAcmeProvider.AppService] with its state.
+func (o SysCryptoAcmeProvider) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoAcmeProvider) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ChallengeType returns challenge-type. challenge-type.
+func (o SysCryptoAcmeProvider) ChallengeType() ([]string, error) {
+	return list(o.node, "challenge-type", asWord[string])
+}
+
+// Contacts returns contacts. contacts.
+func (o SysCryptoAcmeProvider) Contacts() (string, error) { return text(o.node, "contacts") }
+
+// CRLNameLink returns the link of [SysCryptoAcmeProvider.CRLName] with its state.
+func (o SysCryptoAcmeProvider) CRLNameLink() Link[SysFileSSLCRL] {
+	return linkOf[SysFileSSLCRL](o.node, "crl-name")
+}
+
+// CRLName follows the link crl-name. crl-name.
+func (o SysCryptoAcmeProvider) CRLName() (SysFileSSLCRL, error) { return o.CRLNameLink().Get() }
+
+// DirectoryURL returns directory-url. directory-url.
+func (o SysCryptoAcmeProvider) DirectoryURL() (string, error) { return text(o.node, "directory-url") }
+
+// EabAlgorithm returns eab-algorithm. eab-algorithm. Default: HS256.
+func (o SysCryptoAcmeProvider) EabAlgorithm() (string, error) { return text(o.node, "eab-algorithm") }
+
+// EabKid returns eab-kid. eab-kid.
+func (o SysCryptoAcmeProvider) EabKid() (string, error) { return text(o.node, "eab-kid") }
+
+// InternalProxy returns internal-proxy. internal-proxy.
+func (o SysCryptoAcmeProvider) InternalProxy() (string, error) { return text(o.node, "internal-proxy") }
+
+// TrustedCACertLink returns the link of [SysCryptoAcmeProvider.TrustedCACert] with its state.
+func (o SysCryptoAcmeProvider) TrustedCACertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "trusted-ca-cert")
+}
+
+// TrustedCACert follows the link trusted-ca-cert. trusted-ca-cert.
+func (o SysCryptoAcmeProvider) TrustedCACert() (SysFileSSLCert, error) {
+	return o.TrustedCACertLink().Get()
+}
+
 // SysCryptoAllowKeyExport is an object of the kind sys/crypto/allow-key-export.
 //
 // sys/crypto/allow-key-export.
 //
-// Kind sys/crypto/allow-key-export. Access: refer.
+// Kind sys/crypto/allow-key-export. Access: read.
 type SysCryptoAllowKeyExport struct{ node }
 
 // KindSysCryptoAllowKeyExport is the kind of [SysCryptoAllowKeyExport], for a load.
@@ -742,6 +1055,9 @@ func (SysCryptoAllowKeyExport) Kind() string { return KindSysCryptoAllowKeyExpor
 func (o SysCryptoAllowKeyExport) Ref() Ref[SysCryptoAllowKeyExport] {
 	return Ref[SysCryptoAllowKeyExport]{o.NativeKey()}
 }
+
+// Value returns value. value. Default: enabled.
+func (o SysCryptoAllowKeyExport) Value() (string, error) { return text(o.node, "value") }
 
 // SysCryptoCABundleManager is an object of the kind sys/crypto/ca-bundle-manager.
 //
@@ -761,8 +1077,15 @@ func (o SysCryptoCABundleManager) Ref() Ref[SysCryptoCABundleManager] {
 	return Ref[SysCryptoCABundleManager]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysCryptoCABundleManager) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysCryptoCABundleManager.AppService] with its state.
+func (o SysCryptoCABundleManager) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoCABundleManager) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysCryptoCABundleManager) Description() (string, error) { return text(o.node, "description") }
@@ -772,8 +1095,15 @@ func (o SysCryptoCABundleManager) ManagedBundle() (string, error) {
 	return text(o.node, "managed-bundle")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysCryptoCABundleManager) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysCryptoCABundleManager.TmPartition] with its state.
+func (o SysCryptoCABundleManager) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysCryptoCABundleManager) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // ProxyPort returns proxy-port. proxy-port. Default: 3128.
 func (o SysCryptoCABundleManager) ProxyPort() (int64, error) { return integer(o.node, "proxy-port") }
@@ -800,7 +1130,7 @@ func (o SysCryptoCABundleManager) UpdateInterval() (int64, error) {
 }
 
 // UpdateNow returns update-now. update-now. Default: no.
-func (o SysCryptoCABundleManager) UpdateNow() (string, error) { return text(o.node, "update-now") }
+func (o SysCryptoCABundleManager) UpdateNow() (bool, error) { return flag(o.node, "update-now") }
 
 // UpdatedBy returns updated-by. updated-by.
 func (o SysCryptoCABundleManager) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
@@ -815,9 +1145,54 @@ func (o SysCryptoCABundleManager) IncludeBundle() Links[SysFileSSLCert] {
 	return linksOf[SysFileSSLCert](o.node, "include-bundle", "")
 }
 
+// ExcludeURL returns exclude-url. exclude-url.
+func (o SysCryptoCABundleManager) ExcludeURL() ([]string, error) {
+	return list(o.node, "exclude-url", asWord[string])
+}
+
 // IncludeURL returns include-url. include-url.
 func (o SysCryptoCABundleManager) IncludeURL() ([]string, error) {
 	return list(o.node, "include-url", asWord[string])
+}
+
+// SysCryptoCertCertValidationOptions is a word of the method CertValidationOptions of [SysCryptoCert]. A device of a later version
+// can give another word.
+type SysCryptoCertCertValidationOptions string
+
+// The words that the catalogue has.
+const (
+	SysCryptoCertCertValidationOptionsOCSP SysCryptoCertCertValidationOptions = "ocsp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoCertCertValidationOptions) Known() bool {
+	switch word {
+	case SysCryptoCertCertValidationOptionsOCSP:
+		return true
+	}
+	return false
+}
+
+// SysCryptoCertConsumer is a word of the method Consumer of [SysCryptoCert]. A device of a later version
+// can give another word.
+type SysCryptoCertConsumer string
+
+// The words that the catalogue has.
+const (
+	SysCryptoCertConsumerEnterpriseManager SysCryptoCertConsumer = "enterprise-manager"
+	SysCryptoCertConsumerIquery            SysCryptoCertConsumer = "iquery"
+	SysCryptoCertConsumerIqueryBig3d       SysCryptoCertConsumer = "iquery-big3d"
+	SysCryptoCertConsumerLTM               SysCryptoCertConsumer = "ltm"
+	SysCryptoCertConsumerWebserver         SysCryptoCertConsumer = "webserver"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoCertConsumer) Known() bool {
+	switch word {
+	case SysCryptoCertConsumerEnterpriseManager, SysCryptoCertConsumerIquery, SysCryptoCertConsumerIqueryBig3d, SysCryptoCertConsumerLTM, SysCryptoCertConsumerWebserver:
+		return true
+	}
+	return false
 }
 
 // SysCryptoCert is an object of the kind sys/crypto/cert.
@@ -836,12 +1211,17 @@ func (SysCryptoCert) Kind() string { return KindSysCryptoCert }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysCryptoCert) Ref() Ref[SysCryptoCert] { return Ref[SysCryptoCert]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysCryptoCert) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysCryptoCert.AppService] with its state.
+func (o SysCryptoCert) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoCert) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CertValidationOptions returns cert-validation-options. cert-validation-options.
-func (o SysCryptoCert) CertValidationOptions() (string, error) {
-	return text(o.node, "cert-validation-options")
+func (o SysCryptoCert) CertValidationOptions() ([]SysCryptoCertCertValidationOptions, error) {
+	return list(o.node, "cert-validation-options", asWord[SysCryptoCertCertValidationOptions])
 }
 
 // City returns city. city.
@@ -851,7 +1231,9 @@ func (o SysCryptoCert) City() (string, error) { return text(o.node, "city") }
 func (o SysCryptoCert) CommonName() (string, error) { return text(o.node, "common-name") }
 
 // Consumer returns consumer. consumer. Default: ltm.
-func (o SysCryptoCert) Consumer() (string, error) { return text(o.node, "consumer") }
+func (o SysCryptoCert) Consumer() (SysCryptoCertConsumer, error) {
+	return word[SysCryptoCertConsumer](o.node, "consumer")
+}
 
 // Country returns country. country.
 func (o SysCryptoCert) Country() (string, error) { return text(o.node, "country") }
@@ -865,11 +1247,19 @@ func (o SysCryptoCert) FromLocalFile() (string, error) { return text(o.node, "fr
 // FromURL returns from-url. from-url.
 func (o SysCryptoCert) FromURL() (string, error) { return text(o.node, "from-url") }
 
-// IssuerCert returns issuer-cert. issuer-cert.
-func (o SysCryptoCert) IssuerCert() (string, error) { return text(o.node, "issuer-cert") }
+// IssuerCertLink returns the link of [SysCryptoCert.IssuerCert] with its state.
+func (o SysCryptoCert) IssuerCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "issuer-cert")
+}
 
-// Key returns key. key.
-func (o SysCryptoCert) Key() (string, error) { return text(o.node, "key") }
+// IssuerCert follows the link issuer-cert. issuer-cert.
+func (o SysCryptoCert) IssuerCert() (SysFileSSLCert, error) { return o.IssuerCertLink().Get() }
+
+// KeyLink returns the link of [SysCryptoCert.Key] with its state.
+func (o SysCryptoCert) KeyLink() Link[SysFileSSLKey] { return linkOf[SysFileSSLKey](o.node, "key") }
+
+// Key follows the link key. key.
+func (o SysCryptoCert) Key() (SysFileSSLKey, error) { return o.KeyLink().Get() }
 
 // Lifetime returns lifetime. lifetime.
 func (o SysCryptoCert) Lifetime() (int64, error) { return integer(o.node, "lifetime") }
@@ -894,11 +1284,32 @@ func (o SysCryptoCert) CertValidators() (string, error) { return text(o.node, "c
 // Fingerprint returns fingerprint. fingerprint.
 func (o SysCryptoCert) Fingerprint() (string, error) { return text(o.node, "fingerprint") }
 
+// SysCryptoCertOrderManagerAuthority is a word of the method Authority of [SysCryptoCertOrderManager]. A device of a later version
+// can give another word.
+type SysCryptoCertOrderManagerAuthority string
+
+// The words that the catalogue has.
+const (
+	SysCryptoCertOrderManagerAuthorityComodo   SysCryptoCertOrderManagerAuthority = "comodo"
+	SysCryptoCertOrderManagerAuthorityDigicert SysCryptoCertOrderManagerAuthority = "digicert"
+	SysCryptoCertOrderManagerAuthorityGodaddy  SysCryptoCertOrderManagerAuthority = "godaddy"
+	SysCryptoCertOrderManagerAuthoritySymantec SysCryptoCertOrderManagerAuthority = "symantec"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoCertOrderManagerAuthority) Known() bool {
+	switch word {
+	case SysCryptoCertOrderManagerAuthorityComodo, SysCryptoCertOrderManagerAuthorityDigicert, SysCryptoCertOrderManagerAuthorityGodaddy, SysCryptoCertOrderManagerAuthoritySymantec:
+		return true
+	}
+	return false
+}
+
 // SysCryptoCertOrderManager is an object of the kind sys/crypto/cert-order-manager.
 //
 // sys/crypto/cert-order-manager.
 //
-// Kind sys/crypto/cert-order-manager. Access: refer.
+// Kind sys/crypto/cert-order-manager. Access: read.
 type SysCryptoCertOrderManager struct{ node }
 
 // KindSysCryptoCertOrderManager is the kind of [SysCryptoCertOrderManager], for a load.
@@ -910,6 +1321,74 @@ func (SysCryptoCertOrderManager) Kind() string { return KindSysCryptoCertOrderMa
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysCryptoCertOrderManager) Ref() Ref[SysCryptoCertOrderManager] {
 	return Ref[SysCryptoCertOrderManager]{o.NativeKey()}
+}
+
+// AdditionalHeaders returns additional-headers. additional-headers.
+func (o SysCryptoCertOrderManager) AdditionalHeaders() (string, error) {
+	return text(o.node, "additional-headers")
+}
+
+// AppServiceLink returns the link of [SysCryptoCertOrderManager.AppService] with its state.
+func (o SysCryptoCertOrderManager) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoCertOrderManager) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Authority returns authority. authority.
+func (o SysCryptoCertOrderManager) Authority() (SysCryptoCertOrderManagerAuthority, error) {
+	return word[SysCryptoCertOrderManagerAuthority](o.node, "authority")
+}
+
+// AutoRenew returns auto-renew. auto-renew. Default: yes.
+func (o SysCryptoCertOrderManager) AutoRenew() (bool, error) { return flag(o.node, "auto-renew") }
+
+// BaseURL returns base-url. base-url.
+func (o SysCryptoCertOrderManager) BaseURL() (string, error) { return text(o.node, "base-url") }
+
+// CACertLink returns the link of [SysCryptoCertOrderManager.CACert] with its state.
+func (o SysCryptoCertOrderManager) CACertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-cert")
+}
+
+// CACert follows the link ca-cert. ca-cert.
+func (o SysCryptoCertOrderManager) CACert() (SysFileSSLCert, error) { return o.CACertLink().Get() }
+
+// ClientCertLink returns the link of [SysCryptoCertOrderManager.ClientCert] with its state.
+func (o SysCryptoCertOrderManager) ClientCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "client-cert")
+}
+
+// ClientCert follows the link client-cert. client-cert.
+func (o SysCryptoCertOrderManager) ClientCert() (SysFileSSLCert, error) {
+	return o.ClientCertLink().Get()
+}
+
+// ClientKey returns client-key. client-key.
+func (o SysCryptoCertOrderManager) ClientKey() (string, error) { return text(o.node, "client-key") }
+
+// InternalProxyLink returns the link of [SysCryptoCertOrderManager.InternalProxy] with its state.
+func (o SysCryptoCertOrderManager) InternalProxyLink() Link[SysInternalProxy] {
+	return linkOf[SysInternalProxy](o.node, "internal-proxy")
+}
+
+// InternalProxy follows the link internal-proxy. internal-proxy.
+func (o SysCryptoCertOrderManager) InternalProxy() (SysInternalProxy, error) {
+	return o.InternalProxyLink().Get()
+}
+
+// LoginName returns login-name. login-name.
+func (o SysCryptoCertOrderManager) LoginName() (string, error) { return text(o.node, "login-name") }
+
+// OrderInfo returns order-info. order-info. Default: none.
+func (o SysCryptoCertOrderManager) OrderInfo() (string, error) { return text(o.node, "order-info") }
+
+// ValidityDays returns validity-days. validity-days. Default: 0.
+func (o SysCryptoCertOrderManager) ValidityDays() (int64, error) {
+	return integer(o.node, "validity-days")
 }
 
 // SysCryptoCertValidationResponseOCSP is an object of the kind sys/crypto/cert-validation-response/ocsp.
@@ -941,7 +1420,7 @@ func (o SysCryptoCertValidationResponseOCSP) Certificate() (string, error) {
 //
 // sys/crypto/cert-validator/crl.
 //
-// Kind sys/crypto/cert-validator/crl. Access: refer.
+// Kind sys/crypto/cert-validator/crl. Access: read.
 type SysCryptoCertValidatorCRL struct{ node }
 
 // KindSysCryptoCertValidatorCRL is the kind of [SysCryptoCertValidatorCRL], for a load.
@@ -953,6 +1432,45 @@ func (SysCryptoCertValidatorCRL) Kind() string { return KindSysCryptoCertValidat
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysCryptoCertValidatorCRL) Ref() Ref[SysCryptoCertValidatorCRL] {
 	return Ref[SysCryptoCertValidatorCRL]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SysCryptoCertValidatorCRL.AppService] with its state.
+func (o SysCryptoCertValidatorCRL) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoCertValidatorCRL) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// InternalProxy returns internal-proxy. internal-proxy.
+func (o SysCryptoCertValidatorCRL) InternalProxy() (string, error) {
+	return text(o.node, "internal-proxy")
+}
+
+// StrictRevocationCheck returns strict-revocation-check. strict-revocation-check. Default: disabled.
+func (o SysCryptoCertValidatorCRL) StrictRevocationCheck() (bool, error) {
+	return flag(o.node, "strict-revocation-check")
+}
+
+// SysCryptoCertValidatorOCSPSignHash is a word of the method SignHash of [SysCryptoCertValidatorOCSP]. A device of a later version
+// can give another word.
+type SysCryptoCertValidatorOCSPSignHash string
+
+// The words that the catalogue has.
+const (
+	SysCryptoCertValidatorOCSPSignHashSha1   SysCryptoCertValidatorOCSPSignHash = "sha1"
+	SysCryptoCertValidatorOCSPSignHashSha256 SysCryptoCertValidatorOCSPSignHash = "sha256"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoCertValidatorOCSPSignHash) Known() bool {
+	switch word {
+	case SysCryptoCertValidatorOCSPSignHashSha1, SysCryptoCertValidatorOCSPSignHashSha256:
+		return true
+	}
+	return false
 }
 
 // SysCryptoCertValidatorOCSP is an object of the kind sys/crypto/cert-validator/ocsp.
@@ -973,8 +1491,15 @@ func (o SysCryptoCertValidatorOCSP) Ref() Ref[SysCryptoCertValidatorOCSP] {
 	return Ref[SysCryptoCertValidatorOCSP]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysCryptoCertValidatorOCSP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysCryptoCertValidatorOCSP.AppService] with its state.
+func (o SysCryptoCertValidatorOCSP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoCertValidatorOCSP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CacheErrorTimeout returns cache-error-timeout. cache-error-timeout. Default: 3600.
 func (o SysCryptoCertValidatorOCSP) CacheErrorTimeout() (int64, error) {
@@ -982,8 +1507,8 @@ func (o SysCryptoCertValidatorOCSP) CacheErrorTimeout() (int64, error) {
 }
 
 // CacheTimeout returns cache-timeout. cache-timeout. Default: -1.
-func (o SysCryptoCertValidatorOCSP) CacheTimeout() (string, error) {
-	return text(o.node, "cache-timeout")
+func (o SysCryptoCertValidatorOCSP) CacheTimeout() (Number, error) {
+	return number(o.node, "cache-timeout")
 }
 
 // ClockSkew returns clock-skew. clock-skew. Default: 300.
@@ -997,19 +1522,34 @@ func (o SysCryptoCertValidatorOCSP) ConcurrentConnectionsLimit() (int64, error) 
 // Description returns description. description.
 func (o SysCryptoCertValidatorOCSP) Description() (string, error) { return text(o.node, "description") }
 
-// DNSResolver returns dns-resolver. dns-resolver.
-func (o SysCryptoCertValidatorOCSP) DNSResolver() (string, error) {
-	return text(o.node, "dns-resolver")
+// DNSResolverLink returns the link of [SysCryptoCertValidatorOCSP.DNSResolver] with its state.
+func (o SysCryptoCertValidatorOCSP) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysCryptoCertValidatorOCSP) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o SysCryptoCertValidatorOCSP) DNSResolver() (NetDNSResolver, error) {
+	return o.DNSResolverLink().Get()
 }
 
-// ProxyServerPool returns proxy-server-pool. proxy-server-pool.
-func (o SysCryptoCertValidatorOCSP) ProxyServerPool() (string, error) {
-	return text(o.node, "proxy-server-pool")
+// TmPartitionLink returns the link of [SysCryptoCertValidatorOCSP.TmPartition] with its state.
+func (o SysCryptoCertValidatorOCSP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysCryptoCertValidatorOCSP) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
+
+// ProxyServerPoolLink returns the link of [SysCryptoCertValidatorOCSP.ProxyServerPool] with its state.
+func (o SysCryptoCertValidatorOCSP) ProxyServerPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "proxy-server-pool")
+}
+
+// ProxyServerPool follows the link proxy-server-pool. proxy-server-pool.
+func (o SysCryptoCertValidatorOCSP) ProxyServerPool() (LTMPool, error) {
+	return o.ProxyServerPoolLink().Get()
 }
 
 // ResponderURL returns responder-url. responder-url.
@@ -1017,19 +1557,40 @@ func (o SysCryptoCertValidatorOCSP) ResponderURL() (string, error) {
 	return text(o.node, "responder-url")
 }
 
-// RouteDomain returns route-domain. route-domain.
-func (o SysCryptoCertValidatorOCSP) RouteDomain() (string, error) {
-	return text(o.node, "route-domain")
+// RouteDomainLink returns the link of [SysCryptoCertValidatorOCSP.RouteDomain] with its state.
+func (o SysCryptoCertValidatorOCSP) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o SysCryptoCertValidatorOCSP) RouteDomain() (NetRouteDomain, error) {
+	return o.RouteDomainLink().Get()
 }
 
 // SignHash returns sign-hash. sign-hash. Default: sha256.
-func (o SysCryptoCertValidatorOCSP) SignHash() (string, error) { return text(o.node, "sign-hash") }
+func (o SysCryptoCertValidatorOCSP) SignHash() (SysCryptoCertValidatorOCSPSignHash, error) {
+	return word[SysCryptoCertValidatorOCSPSignHash](o.node, "sign-hash")
+}
 
-// SignerCert returns signer-cert. signer-cert.
-func (o SysCryptoCertValidatorOCSP) SignerCert() (string, error) { return text(o.node, "signer-cert") }
+// SignerCertLink returns the link of [SysCryptoCertValidatorOCSP.SignerCert] with its state.
+func (o SysCryptoCertValidatorOCSP) SignerCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "signer-cert")
+}
 
-// SignerKey returns signer-key. signer-key.
-func (o SysCryptoCertValidatorOCSP) SignerKey() (string, error) { return text(o.node, "signer-key") }
+// SignerCert follows the link signer-cert. signer-cert.
+func (o SysCryptoCertValidatorOCSP) SignerCert() (SysFileSSLCert, error) {
+	return o.SignerCertLink().Get()
+}
+
+// SignerKeyLink returns the link of [SysCryptoCertValidatorOCSP.SignerKey] with its state.
+func (o SysCryptoCertValidatorOCSP) SignerKeyLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "signer-key")
+}
+
+// SignerKey follows the link signer-key. signer-key.
+func (o SysCryptoCertValidatorOCSP) SignerKey() (SysFileSSLKey, error) {
+	return o.SignerKeyLink().Get()
+}
 
 // SignerKeyPassphrase returns signer-key-passphrase. signer-key-passphrase.
 func (o SysCryptoCertValidatorOCSP) SignerKeyPassphrase() (string, error) {
@@ -1040,16 +1601,21 @@ func (o SysCryptoCertValidatorOCSP) SignerKeyPassphrase() (string, error) {
 func (o SysCryptoCertValidatorOCSP) StatusAge() (int64, error) { return integer(o.node, "status-age") }
 
 // StrictRespCertCheck returns strict-resp-cert-check. strict-resp-cert-check. Default: disabled.
-func (o SysCryptoCertValidatorOCSP) StrictRespCertCheck() (string, error) {
-	return text(o.node, "strict-resp-cert-check")
+func (o SysCryptoCertValidatorOCSP) StrictRespCertCheck() (bool, error) {
+	return flag(o.node, "strict-resp-cert-check")
 }
 
 // Timeout returns timeout. timeout. Default: 8.
-func (o SysCryptoCertValidatorOCSP) Timeout() (int64, error) { return integer(o.node, "timeout") }
+func (o SysCryptoCertValidatorOCSP) Timeout() (Number, error) { return number(o.node, "timeout") }
 
-// TrustedResponders returns trusted-responders. trusted-responders.
-func (o SysCryptoCertValidatorOCSP) TrustedResponders() (string, error) {
-	return text(o.node, "trusted-responders")
+// TrustedRespondersLink returns the link of [SysCryptoCertValidatorOCSP.TrustedResponders] with its state.
+func (o SysCryptoCertValidatorOCSP) TrustedRespondersLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "trusted-responders")
+}
+
+// TrustedResponders follows the link trusted-responders. trusted-responders.
+func (o SysCryptoCertValidatorOCSP) TrustedResponders() (SysFileSSLCert, error) {
+	return o.TrustedRespondersLink().Get()
 }
 
 // SysCryptoCertCertValidator is an object of the kind sys/crypto/cert/cert-validators.
@@ -1119,7 +1685,7 @@ func (SysCryptoClient) Kind() string { return KindSysCryptoClient }
 func (o SysCryptoClient) Ref() Ref[SysCryptoClient] { return Ref[SysCryptoClient]{o.NativeKey()} }
 
 // Addr returns addr. addr.
-func (o SysCryptoClient) Addr() (string, error) { return text(o.node, "addr") }
+func (o SysCryptoClient) Addr() (model.Address, error) { return address(o.node, "addr") }
 
 // ConnectionReset returns connection-reset. connection-reset. Default: false.
 func (o SysCryptoClient) ConnectionReset() (bool, error) { return flag(o.node, "connection-reset") }
@@ -1134,10 +1700,15 @@ func (o SysCryptoClient) Enabled() (bool, error) { return flag(o.node, "enabled"
 func (o SysCryptoClient) Heartbeat() (int64, error) { return integer(o.node, "heartbeat") }
 
 // MaxRetries returns max-retries. max-retries. Default: 65535.
-func (o SysCryptoClient) MaxRetries() (string, error) { return text(o.node, "max-retries") }
+func (o SysCryptoClient) MaxRetries() (Number, error) { return number(o.node, "max-retries") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysCryptoClient) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysCryptoClient.TmPartition] with its state.
+func (o SysCryptoClient) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysCryptoClient) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port. Default: 0.
 func (o SysCryptoClient) Port() (int64, error) { return integer(o.node, "port") }
@@ -1169,8 +1740,13 @@ func (SysCryptoCRL) Kind() string { return KindSysCryptoCRL }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysCryptoCRL) Ref() Ref[SysCryptoCRL] { return Ref[SysCryptoCRL]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysCryptoCRL) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysCryptoCRL.AppService] with its state.
+func (o SysCryptoCRL) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoCRL) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Consumer returns consumer. consumer. Default: ltm.
 func (o SysCryptoCRL) Consumer() (string, error) { return text(o.node, "consumer") }
@@ -1180,6 +1756,28 @@ func (o SysCryptoCRL) FromLocalFile() (string, error) { return text(o.node, "fro
 
 // FromURL returns from-url. from-url.
 func (o SysCryptoCRL) FromURL() (string, error) { return text(o.node, "from-url") }
+
+// SysCryptoCsrConsumer is a word of the method Consumer of [SysCryptoCsr]. A device of a later version
+// can give another word.
+type SysCryptoCsrConsumer string
+
+// The words that the catalogue has.
+const (
+	SysCryptoCsrConsumerEnterpriseManager SysCryptoCsrConsumer = "enterprise-manager"
+	SysCryptoCsrConsumerIquery            SysCryptoCsrConsumer = "iquery"
+	SysCryptoCsrConsumerIqueryBig3d       SysCryptoCsrConsumer = "iquery-big3d"
+	SysCryptoCsrConsumerLTM               SysCryptoCsrConsumer = "ltm"
+	SysCryptoCsrConsumerWebserver         SysCryptoCsrConsumer = "webserver"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoCsrConsumer) Known() bool {
+	switch word {
+	case SysCryptoCsrConsumerEnterpriseManager, SysCryptoCsrConsumerIquery, SysCryptoCsrConsumerIqueryBig3d, SysCryptoCsrConsumerLTM, SysCryptoCsrConsumerWebserver:
+		return true
+	}
+	return false
+}
 
 // SysCryptoCsr is an object of the kind sys/crypto/csr.
 //
@@ -1200,8 +1798,13 @@ func (o SysCryptoCsr) Ref() Ref[SysCryptoCsr] { return Ref[SysCryptoCsr]{o.Nativ
 // AdminEmailAddress returns admin-email-address. admin-email-address.
 func (o SysCryptoCsr) AdminEmailAddress() (string, error) { return text(o.node, "admin-email-address") }
 
-// AppService returns app-service. app-service.
-func (o SysCryptoCsr) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysCryptoCsr.AppService] with its state.
+func (o SysCryptoCsr) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoCsr) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ChallengePassword returns challenge-password. challenge-password.
 func (o SysCryptoCsr) ChallengePassword() (string, error) { return text(o.node, "challenge-password") }
@@ -1213,7 +1816,9 @@ func (o SysCryptoCsr) City() (string, error) { return text(o.node, "city") }
 func (o SysCryptoCsr) CommonName() (string, error) { return text(o.node, "common-name") }
 
 // Consumer returns consumer. consumer. Default: ltm.
-func (o SysCryptoCsr) Consumer() (string, error) { return text(o.node, "consumer") }
+func (o SysCryptoCsr) Consumer() (SysCryptoCsrConsumer, error) {
+	return word[SysCryptoCsrConsumer](o.node, "consumer")
+}
 
 // Country returns country. country.
 func (o SysCryptoCsr) Country() (string, error) { return text(o.node, "country") }
@@ -1221,8 +1826,11 @@ func (o SysCryptoCsr) Country() (string, error) { return text(o.node, "country")
 // EmailAddress returns email-address. email-address.
 func (o SysCryptoCsr) EmailAddress() (string, error) { return text(o.node, "email-address") }
 
-// Key returns key. key.
-func (o SysCryptoCsr) Key() (string, error) { return text(o.node, "key") }
+// KeyLink returns the link of [SysCryptoCsr.Key] with its state.
+func (o SysCryptoCsr) KeyLink() Link[SysFileSSLKey] { return linkOf[SysFileSSLKey](o.node, "key") }
+
+// Key follows the link key. key.
+func (o SysCryptoCsr) Key() (SysFileSSLKey, error) { return o.KeyLink().Get() }
 
 // Organization returns organization. organization.
 func (o SysCryptoCsr) Organization() (string, error) { return text(o.node, "organization") }
@@ -1237,6 +1845,12 @@ func (o SysCryptoCsr) State() (string, error) { return text(o.node, "state") }
 func (o SysCryptoCsr) SubjectAlternativeName() (string, error) {
 	return text(o.node, "subject-alternative-name")
 }
+
+// BasicConstraints returns basic-constraints. basic-constraints.
+func (o SysCryptoCsr) BasicConstraints() (string, error) { return text(o.node, "basic-constraints") }
+
+// KeyUsage returns key-usage. key-usage.
+func (o SysCryptoCsr) KeyUsage() (string, error) { return text(o.node, "key-usage") }
 
 // SysCryptoEncryptedAttributes is an object of the kind sys/crypto/encrypted-attributes.
 //
@@ -1274,6 +1888,27 @@ func (o SysCryptoFIPSByHandle) Ref() Ref[SysCryptoFIPSByHandle] {
 	return Ref[SysCryptoFIPSByHandle]{o.NativeKey()}
 }
 
+// SysCryptoFIPSExternalHsmVendor is a word of the method Vendor of [SysCryptoFIPSExternalHsm]. A device of a later version
+// can give another word.
+type SysCryptoFIPSExternalHsmVendor string
+
+// The words that the catalogue has.
+const (
+	SysCryptoFIPSExternalHsmVendorThales  SysCryptoFIPSExternalHsmVendor = "thales"
+	SysCryptoFIPSExternalHsmVendorSafenet SysCryptoFIPSExternalHsmVendor = "safenet"
+	SysCryptoFIPSExternalHsmVendorAuto    SysCryptoFIPSExternalHsmVendor = "auto"
+	SysCryptoFIPSExternalHsmVendorNone    SysCryptoFIPSExternalHsmVendor = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoFIPSExternalHsmVendor) Known() bool {
+	switch word {
+	case SysCryptoFIPSExternalHsmVendorThales, SysCryptoFIPSExternalHsmVendorSafenet, SysCryptoFIPSExternalHsmVendorAuto, SysCryptoFIPSExternalHsmVendorNone:
+		return true
+	}
+	return false
+}
+
 // SysCryptoFIPSExternalHsm is an object of the kind sys/crypto/fips/external-hsm.
 //
 // sys/crypto/fips/external-hsm.
@@ -1299,7 +1934,14 @@ func (o SysCryptoFIPSExternalHsm) NumThreads() (int64, error) { return integer(o
 func (o SysCryptoFIPSExternalHsm) Password() (string, error) { return text(o.node, "password") }
 
 // Vendor returns vendor. vendor.
-func (o SysCryptoFIPSExternalHsm) Vendor() (string, error) { return text(o.node, "vendor") }
+func (o SysCryptoFIPSExternalHsm) Vendor() (SysCryptoFIPSExternalHsmVendor, error) {
+	return word[SysCryptoFIPSExternalHsmVendor](o.node, "vendor")
+}
+
+// Pkcs11LibPath returns pkcs11-lib-path. pkcs11-lib-path.
+func (o SysCryptoFIPSExternalHsm) Pkcs11LibPath() (string, error) {
+	return text(o.node, "pkcs11-lib-path")
+}
 
 // SysCryptoFIPSKey is an object of the kind sys/crypto/fips/key.
 //
@@ -1335,6 +1977,110 @@ func (o SysCryptoFIPSNethsmPartition) Ref() Ref[SysCryptoFIPSNethsmPartition] {
 	return Ref[SysCryptoFIPSNethsmPartition]{o.NativeKey()}
 }
 
+// SysCryptoKeyConsumer is a word of the method Consumer of [SysCryptoKey]. A device of a later version
+// can give another word.
+type SysCryptoKeyConsumer string
+
+// The words that the catalogue has.
+const (
+	SysCryptoKeyConsumerEnterpriseManager SysCryptoKeyConsumer = "enterprise-manager"
+	SysCryptoKeyConsumerIquery            SysCryptoKeyConsumer = "iquery"
+	SysCryptoKeyConsumerIqueryBig3d       SysCryptoKeyConsumer = "iquery-big3d"
+	SysCryptoKeyConsumerLTM               SysCryptoKeyConsumer = "ltm"
+	SysCryptoKeyConsumerWebserver         SysCryptoKeyConsumer = "webserver"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoKeyConsumer) Known() bool {
+	switch word {
+	case SysCryptoKeyConsumerEnterpriseManager, SysCryptoKeyConsumerIquery, SysCryptoKeyConsumerIqueryBig3d, SysCryptoKeyConsumerLTM, SysCryptoKeyConsumerWebserver:
+		return true
+	}
+	return false
+}
+
+// SysCryptoKeyCurveName is a word of the method CurveName of [SysCryptoKey]. A device of a later version
+// can give another word.
+type SysCryptoKeyCurveName string
+
+// The words that the catalogue has.
+const (
+	SysCryptoKeyCurveNamePrime256v1 SysCryptoKeyCurveName = "prime256v1"
+	SysCryptoKeyCurveNameSecp384r1  SysCryptoKeyCurveName = "secp384r1"
+	SysCryptoKeyCurveNameSecp521r1  SysCryptoKeyCurveName = "secp521r1"
+	SysCryptoKeyCurveNameNone       SysCryptoKeyCurveName = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoKeyCurveName) Known() bool {
+	switch word {
+	case SysCryptoKeyCurveNamePrime256v1, SysCryptoKeyCurveNameSecp384r1, SysCryptoKeyCurveNameSecp521r1, SysCryptoKeyCurveNameNone:
+		return true
+	}
+	return false
+}
+
+// SysCryptoKeyKeySize is a word of the method KeySize of [SysCryptoKey]. A device of a later version
+// can give another word.
+type SysCryptoKeyKeySize string
+
+// The words that the catalogue has.
+const (
+	SysCryptoKeyKeySizeN512  SysCryptoKeyKeySize = "512"
+	SysCryptoKeyKeySizeN1024 SysCryptoKeyKeySize = "1024"
+	SysCryptoKeyKeySizeN2048 SysCryptoKeyKeySize = "2048"
+	SysCryptoKeyKeySizeN4096 SysCryptoKeyKeySize = "4096"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoKeyKeySize) Known() bool {
+	switch word {
+	case SysCryptoKeyKeySizeN512, SysCryptoKeyKeySizeN1024, SysCryptoKeyKeySizeN2048, SysCryptoKeyKeySizeN4096:
+		return true
+	}
+	return false
+}
+
+// SysCryptoKeyKeyType is a word of the method KeyType of [SysCryptoKey]. A device of a later version
+// can give another word.
+type SysCryptoKeyKeyType string
+
+// The words that the catalogue has.
+const (
+	SysCryptoKeyKeyTypeDSAPrivate SysCryptoKeyKeyType = "dsa-private"
+	SysCryptoKeyKeyTypeEcPrivate  SysCryptoKeyKeyType = "ec-private"
+	SysCryptoKeyKeyTypeRSAPrivate SysCryptoKeyKeyType = "rsa-private"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoKeyKeyType) Known() bool {
+	switch word {
+	case SysCryptoKeyKeyTypeDSAPrivate, SysCryptoKeyKeyTypeEcPrivate, SysCryptoKeyKeyTypeRSAPrivate:
+		return true
+	}
+	return false
+}
+
+// SysCryptoKeySecurityType is a word of the method SecurityType of [SysCryptoKey]. A device of a later version
+// can give another word.
+type SysCryptoKeySecurityType string
+
+// The words that the catalogue has.
+const (
+	SysCryptoKeySecurityTypeFIPS   SysCryptoKeySecurityType = "fips"
+	SysCryptoKeySecurityTypeNormal SysCryptoKeySecurityType = "normal"
+	SysCryptoKeySecurityTypeNethsm SysCryptoKeySecurityType = "nethsm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoKeySecurityType) Known() bool {
+	switch word {
+	case SysCryptoKeySecurityTypeFIPS, SysCryptoKeySecurityTypeNormal, SysCryptoKeySecurityTypeNethsm:
+		return true
+	}
+	return false
+}
+
 // SysCryptoKey is an object of the kind sys/crypto/key.
 //
 // sys/crypto/key.
@@ -1354,8 +2100,13 @@ func (o SysCryptoKey) Ref() Ref[SysCryptoKey] { return Ref[SysCryptoKey]{o.Nativ
 // AdminEmailAddress returns admin-email-address. admin-email-address.
 func (o SysCryptoKey) AdminEmailAddress() (string, error) { return text(o.node, "admin-email-address") }
 
-// AppService returns app-service. app-service.
-func (o SysCryptoKey) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysCryptoKey.AppService] with its state.
+func (o SysCryptoKey) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoKey) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // ChallengePassword returns challenge-password. challenge-password.
 func (o SysCryptoKey) ChallengePassword() (string, error) { return text(o.node, "challenge-password") }
@@ -1367,13 +2118,17 @@ func (o SysCryptoKey) City() (string, error) { return text(o.node, "city") }
 func (o SysCryptoKey) CommonName() (string, error) { return text(o.node, "common-name") }
 
 // Consumer returns consumer. consumer. Default: ltm.
-func (o SysCryptoKey) Consumer() (string, error) { return text(o.node, "consumer") }
+func (o SysCryptoKey) Consumer() (SysCryptoKeyConsumer, error) {
+	return word[SysCryptoKeyConsumer](o.node, "consumer")
+}
 
 // Country returns country. country.
 func (o SysCryptoKey) Country() (string, error) { return text(o.node, "country") }
 
 // CurveName returns curve-name. curve-name. Default: none.
-func (o SysCryptoKey) CurveName() (string, error) { return text(o.node, "curve-name") }
+func (o SysCryptoKey) CurveName() (SysCryptoKeyCurveName, error) {
+	return word[SysCryptoKeyCurveName](o.node, "curve-name")
+}
 
 // EmailAddress returns email-address. email-address.
 func (o SysCryptoKey) EmailAddress() (string, error) { return text(o.node, "email-address") }
@@ -1385,10 +2140,14 @@ func (o SysCryptoKey) FromLocalFile() (string, error) { return text(o.node, "fro
 func (o SysCryptoKey) FromURL() (string, error) { return text(o.node, "from-url") }
 
 // KeySize returns key-size. key-size. Default: 1024.
-func (o SysCryptoKey) KeySize() (string, error) { return text(o.node, "key-size") }
+func (o SysCryptoKey) KeySize() (SysCryptoKeyKeySize, error) {
+	return word[SysCryptoKeyKeySize](o.node, "key-size")
+}
 
 // KeyType returns key-type. key-type. Default: rsa-private.
-func (o SysCryptoKey) KeyType() (string, error) { return text(o.node, "key-type") }
+func (o SysCryptoKey) KeyType() (SysCryptoKeyKeyType, error) {
+	return word[SysCryptoKeyKeyType](o.node, "key-type")
+}
 
 // Lifetime returns lifetime. lifetime.
 func (o SysCryptoKey) Lifetime() (int64, error) { return integer(o.node, "lifetime") }
@@ -1403,7 +2162,9 @@ func (o SysCryptoKey) Ou() (string, error) { return text(o.node, "ou") }
 func (o SysCryptoKey) Passphrase() (string, error) { return text(o.node, "passphrase") }
 
 // SecurityType returns security-type. security-type. Default: normal.
-func (o SysCryptoKey) SecurityType() (string, error) { return text(o.node, "security-type") }
+func (o SysCryptoKey) SecurityType() (SysCryptoKeySecurityType, error) {
+	return word[SysCryptoKeySecurityType](o.node, "security-type")
+}
 
 // State returns state. state.
 func (o SysCryptoKey) State() (string, error) { return text(o.node, "state") }
@@ -1411,6 +2172,22 @@ func (o SysCryptoKey) State() (string, error) { return text(o.node, "state") }
 // SubjectAlternativeName returns subject-alternative-name. subject-alternative-name.
 func (o SysCryptoKey) SubjectAlternativeName() (string, error) {
 	return text(o.node, "subject-alternative-name")
+}
+
+// BasicConstraints returns basic-constraints. basic-constraints.
+func (o SysCryptoKey) BasicConstraints() (string, error) { return text(o.node, "basic-constraints") }
+
+// CertOrderManager returns the parts cert-order-manager. cert-order-manager.
+func (o SysCryptoKey) CertOrderManager() (Parts[SysCryptoKeyCertOrderManager], error) {
+	return partsOf[SysCryptoKeyCertOrderManager](o.node, "cert-order-manager")
+}
+
+// KeyUsage returns key-usage. key-usage.
+func (o SysCryptoKey) KeyUsage() (string, error) { return text(o.node, "key-usage") }
+
+// NethsmPartitionName returns nethsm-partition-name. nethsm-partition-name.
+func (o SysCryptoKey) NethsmPartitionName() (string, error) {
+	return text(o.node, "nethsm-partition-name")
 }
 
 // SysCryptoKeyAcmeProvider is an object of the kind sys/crypto/key/acme-provider.
@@ -1431,11 +2208,59 @@ func (o SysCryptoKeyAcmeProvider) Ref() Ref[SysCryptoKeyAcmeProvider] {
 	return Ref[SysCryptoKeyAcmeProvider]{o.NativeKey()}
 }
 
+// SysCryptoKeyCertOrderManagerOrderType is a word of the method OrderType of [SysCryptoKeyCertOrderManager]. A device of a later version
+// can give another word.
+type SysCryptoKeyCertOrderManagerOrderType string
+
+// The words that the catalogue has.
+const (
+	SysCryptoKeyCertOrderManagerOrderTypeCancel SysCryptoKeyCertOrderManagerOrderType = "cancel"
+	SysCryptoKeyCertOrderManagerOrderTypeNew    SysCryptoKeyCertOrderManagerOrderType = "new"
+	SysCryptoKeyCertOrderManagerOrderTypeRenew  SysCryptoKeyCertOrderManagerOrderType = "renew"
+	SysCryptoKeyCertOrderManagerOrderTypeRevoke SysCryptoKeyCertOrderManagerOrderType = "revoke"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoKeyCertOrderManagerOrderType) Known() bool {
+	switch word {
+	case SysCryptoKeyCertOrderManagerOrderTypeCancel, SysCryptoKeyCertOrderManagerOrderTypeNew, SysCryptoKeyCertOrderManagerOrderTypeRenew, SysCryptoKeyCertOrderManagerOrderTypeRevoke:
+		return true
+	}
+	return false
+}
+
+// SysCryptoKeyCertOrderManagerRevokeReason is a word of the method RevokeReason of [SysCryptoKeyCertOrderManager]. A device of a later version
+// can give another word.
+type SysCryptoKeyCertOrderManagerRevokeReason string
+
+// The words that the catalogue has.
+const (
+	SysCryptoKeyCertOrderManagerRevokeReasonAacompromise         SysCryptoKeyCertOrderManagerRevokeReason = "AACompromise"
+	SysCryptoKeyCertOrderManagerRevokeReasonAffiliationchanged   SysCryptoKeyCertOrderManagerRevokeReason = "affiliationChanged"
+	SysCryptoKeyCertOrderManagerRevokeReasonCessationofoperation SysCryptoKeyCertOrderManagerRevokeReason = "cessationOfOperation"
+	SysCryptoKeyCertOrderManagerRevokeReasonRemovefromcrl        SysCryptoKeyCertOrderManagerRevokeReason = "removeFromCRL"
+	SysCryptoKeyCertOrderManagerRevokeReasonUnspecified          SysCryptoKeyCertOrderManagerRevokeReason = "unspecified"
+	SysCryptoKeyCertOrderManagerRevokeReasonCacompromise         SysCryptoKeyCertOrderManagerRevokeReason = "CACompromise"
+	SysCryptoKeyCertOrderManagerRevokeReasonCertificatehold      SysCryptoKeyCertOrderManagerRevokeReason = "certificateHold"
+	SysCryptoKeyCertOrderManagerRevokeReasonKeycompromise        SysCryptoKeyCertOrderManagerRevokeReason = "keyCompromise"
+	SysCryptoKeyCertOrderManagerRevokeReasonPrivilegewithdrawn   SysCryptoKeyCertOrderManagerRevokeReason = "privilegeWithdrawn"
+	SysCryptoKeyCertOrderManagerRevokeReasonSuperseded           SysCryptoKeyCertOrderManagerRevokeReason = "superseded"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysCryptoKeyCertOrderManagerRevokeReason) Known() bool {
+	switch word {
+	case SysCryptoKeyCertOrderManagerRevokeReasonAacompromise, SysCryptoKeyCertOrderManagerRevokeReasonAffiliationchanged, SysCryptoKeyCertOrderManagerRevokeReasonCessationofoperation, SysCryptoKeyCertOrderManagerRevokeReasonRemovefromcrl, SysCryptoKeyCertOrderManagerRevokeReasonUnspecified, SysCryptoKeyCertOrderManagerRevokeReasonCacompromise, SysCryptoKeyCertOrderManagerRevokeReasonCertificatehold, SysCryptoKeyCertOrderManagerRevokeReasonKeycompromise, SysCryptoKeyCertOrderManagerRevokeReasonPrivilegewithdrawn, SysCryptoKeyCertOrderManagerRevokeReasonSuperseded:
+		return true
+	}
+	return false
+}
+
 // SysCryptoKeyCertOrderManager is an object of the kind sys/crypto/key/cert-order-manager.
 //
 // sys/crypto/key/cert-order-manager.
 //
-// Kind sys/crypto/key/cert-order-manager. Access: refer.
+// Kind sys/crypto/key/cert-order-manager. Access: read.
 type SysCryptoKeyCertOrderManager struct{ node }
 
 // KindSysCryptoKeyCertOrderManager is the kind of [SysCryptoKeyCertOrderManager], for a load.
@@ -1447,6 +2272,24 @@ func (SysCryptoKeyCertOrderManager) Kind() string { return KindSysCryptoKeyCertO
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysCryptoKeyCertOrderManager) Ref() Ref[SysCryptoKeyCertOrderManager] {
 	return Ref[SysCryptoKeyCertOrderManager]{o.NativeKey()}
+}
+
+// CheckStatus returns check-status. check-status.
+func (o SysCryptoKeyCertOrderManager) CheckStatus() (bool, error) {
+	return flag(o.node, "check-status")
+}
+
+// OrderID returns order-id. order-id.
+func (o SysCryptoKeyCertOrderManager) OrderID() (string, error) { return text(o.node, "order-id") }
+
+// OrderType returns order-type. order-type.
+func (o SysCryptoKeyCertOrderManager) OrderType() (SysCryptoKeyCertOrderManagerOrderType, error) {
+	return word[SysCryptoKeyCertOrderManagerOrderType](o.node, "order-type")
+}
+
+// RevokeReason returns revoke-reason. revoke-reason.
+func (o SysCryptoKeyCertOrderManager) RevokeReason() (SysCryptoKeyCertOrderManagerRevokeReason, error) {
+	return word[SysCryptoKeyCertOrderManagerRevokeReason](o.node, "revoke-reason")
 }
 
 // SysCryptoMasterKey is an object of the kind sys/crypto/master-key.
@@ -1489,8 +2332,13 @@ func (o SysCryptoPkcs12) NameValue() (string, error) { return text(o.node, "name
 // Command returns command. command. Default: install.
 func (o SysCryptoPkcs12) Command() (string, error) { return text(o.node, "command") }
 
-// AppService returns app-service. app-service.
-func (o SysCryptoPkcs12) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysCryptoPkcs12.AppService] with its state.
+func (o SysCryptoPkcs12) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysCryptoPkcs12) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Consumer returns consumer. consumer. Default: ltm.
 func (o SysCryptoPkcs12) Consumer() (string, error) { return text(o.node, "consumer") }
@@ -1527,10 +2375,12 @@ func (SysCryptoServer) Kind() string { return KindSysCryptoServer }
 func (o SysCryptoServer) Ref() Ref[SysCryptoServer] { return Ref[SysCryptoServer]{o.NativeKey()} }
 
 // Addr returns addr. addr.
-func (o SysCryptoServer) Addr() (string, error) { return text(o.node, "addr") }
+func (o SysCryptoServer) Addr() (model.Address, error) { return address(o.node, "addr") }
 
 // Clients returns clients. clients.
-func (o SysCryptoServer) Clients() (string, error) { return text(o.node, "clients") }
+func (o SysCryptoServer) Clients() ([]ValueOrText[model.Network], error) {
+	return list(o.node, "clients", orText(model.ParseNetwork))
+}
 
 // Disabled returns disabled. disabled. Default: true.
 func (o SysCryptoServer) Disabled() (bool, error) { return flag(o.node, "disabled") }
@@ -1538,8 +2388,13 @@ func (o SysCryptoServer) Disabled() (bool, error) { return flag(o.node, "disable
 // Enabled returns enabled. enabled. Default: true.
 func (o SysCryptoServer) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysCryptoServer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysCryptoServer.TmPartition] with its state.
+func (o SysCryptoServer) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysCryptoServer) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port. Default: 0.
 func (o SysCryptoServer) Port() (int64, error) { return integer(o.node, "port") }
@@ -1547,6 +2402,29 @@ func (o SysCryptoServer) Port() (int64, error) { return integer(o.node, "port") 
 // Profiles follows the links profiles. profiles.
 func (o SysCryptoServer) Profiles() Links[LTMProfileClientSSL] {
 	return linksOf[LTMProfileClientSSL](o.node, "profiles", "")
+}
+
+// SysDaemonHaHeartbeatAction is a word of the method HeartbeatAction of [SysDaemonHa]. A device of a later version
+// can give another word.
+type SysDaemonHaHeartbeatAction string
+
+// The words that the catalogue has.
+const (
+	SysDaemonHaHeartbeatActionGoOffline                 SysDaemonHaHeartbeatAction = "go-offline"
+	SysDaemonHaHeartbeatActionGoOfflineDownlinksRestart SysDaemonHaHeartbeatAction = "go-offline-downlinks-restart"
+	SysDaemonHaHeartbeatActionGoOfflineRestart          SysDaemonHaHeartbeatAction = "go-offline-restart"
+	SysDaemonHaHeartbeatActionReboot                    SysDaemonHaHeartbeatAction = "reboot"
+	SysDaemonHaHeartbeatActionRestart                   SysDaemonHaHeartbeatAction = "restart"
+	SysDaemonHaHeartbeatActionRestartAll                SysDaemonHaHeartbeatAction = "restart-all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonHaHeartbeatAction) Known() bool {
+	switch word {
+	case SysDaemonHaHeartbeatActionGoOffline, SysDaemonHaHeartbeatActionGoOfflineDownlinksRestart, SysDaemonHaHeartbeatActionGoOfflineRestart, SysDaemonHaHeartbeatActionReboot, SysDaemonHaHeartbeatActionRestart, SysDaemonHaHeartbeatActionRestartAll:
+		return true
+	}
+	return false
 }
 
 // SysDaemonHa is an object of the kind sys/daemon-ha.
@@ -1569,19 +2447,44 @@ func (o SysDaemonHa) Ref() Ref[SysDaemonHa] { return Ref[SysDaemonHa]{o.NativeKe
 func (o SysDaemonHa) Description() (string, error) { return text(o.node, "description") }
 
 // Heartbeat returns heartbeat. heartbeat. Default: enabled.
-func (o SysDaemonHa) Heartbeat() (string, error) { return text(o.node, "heartbeat") }
+func (o SysDaemonHa) Heartbeat() (bool, error) { return flag(o.node, "heartbeat") }
 
 // HeartbeatAction returns heartbeat-action. heartbeat-action. Default: restart.
-func (o SysDaemonHa) HeartbeatAction() (string, error) { return text(o.node, "heartbeat-action") }
+func (o SysDaemonHa) HeartbeatAction() (SysDaemonHaHeartbeatAction, error) {
+	return word[SysDaemonHaHeartbeatAction](o.node, "heartbeat-action")
+}
 
 // NotRunningAction returns not-running-action. not-running-action. Default: go-offline-downlinks.
 func (o SysDaemonHa) NotRunningAction() (string, error) { return text(o.node, "not-running-action") }
 
 // Running returns running. running. Default: disabled.
-func (o SysDaemonHa) Running() (string, error) { return text(o.node, "running") }
+func (o SysDaemonHa) Running() (bool, error) { return flag(o.node, "running") }
 
 // RunningTimeout returns running-timeout. running-timeout. Default: 10.
 func (o SysDaemonHa) RunningTimeout() (int64, error) { return integer(o.node, "running-timeout") }
+
+// SysDaemonLogSettingsClusterdLogLevel is a word of the method LogLevel of [SysDaemonLogSettingsClusterd]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsClusterdLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsClusterdLogLevelCritical      SysDaemonLogSettingsClusterdLogLevel = "critical"
+	SysDaemonLogSettingsClusterdLogLevelDebug         SysDaemonLogSettingsClusterdLogLevel = "debug"
+	SysDaemonLogSettingsClusterdLogLevelErrorObject   SysDaemonLogSettingsClusterdLogLevel = "error"
+	SysDaemonLogSettingsClusterdLogLevelInformational SysDaemonLogSettingsClusterdLogLevel = "informational"
+	SysDaemonLogSettingsClusterdLogLevelNotice        SysDaemonLogSettingsClusterdLogLevel = "notice"
+	SysDaemonLogSettingsClusterdLogLevelWarning       SysDaemonLogSettingsClusterdLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsClusterdLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsClusterdLogLevelCritical, SysDaemonLogSettingsClusterdLogLevelDebug, SysDaemonLogSettingsClusterdLogLevelErrorObject, SysDaemonLogSettingsClusterdLogLevelInformational, SysDaemonLogSettingsClusterdLogLevelNotice, SysDaemonLogSettingsClusterdLogLevelWarning:
+		return true
+	}
+	return false
+}
 
 // SysDaemonLogSettingsClusterd is an object of the kind sys/daemon-log-settings/clusterd.
 //
@@ -1602,7 +2505,32 @@ func (o SysDaemonLogSettingsClusterd) Ref() Ref[SysDaemonLogSettingsClusterd] {
 }
 
 // LogLevel returns log-level. log-level.
-func (o SysDaemonLogSettingsClusterd) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o SysDaemonLogSettingsClusterd) LogLevel() (SysDaemonLogSettingsClusterdLogLevel, error) {
+	return word[SysDaemonLogSettingsClusterdLogLevel](o.node, "log-level")
+}
+
+// SysDaemonLogSettingsCsyncdLogLevel is a word of the method LogLevel of [SysDaemonLogSettingsCsyncd]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsCsyncdLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsCsyncdLogLevelCritical      SysDaemonLogSettingsCsyncdLogLevel = "critical"
+	SysDaemonLogSettingsCsyncdLogLevelDebug         SysDaemonLogSettingsCsyncdLogLevel = "debug"
+	SysDaemonLogSettingsCsyncdLogLevelErrorObject   SysDaemonLogSettingsCsyncdLogLevel = "error"
+	SysDaemonLogSettingsCsyncdLogLevelInformational SysDaemonLogSettingsCsyncdLogLevel = "informational"
+	SysDaemonLogSettingsCsyncdLogLevelNotice        SysDaemonLogSettingsCsyncdLogLevel = "notice"
+	SysDaemonLogSettingsCsyncdLogLevelWarning       SysDaemonLogSettingsCsyncdLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsCsyncdLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsCsyncdLogLevelCritical, SysDaemonLogSettingsCsyncdLogLevelDebug, SysDaemonLogSettingsCsyncdLogLevelErrorObject, SysDaemonLogSettingsCsyncdLogLevelInformational, SysDaemonLogSettingsCsyncdLogLevelNotice, SysDaemonLogSettingsCsyncdLogLevelWarning:
+		return true
+	}
+	return false
+}
 
 // SysDaemonLogSettingsCsyncd is an object of the kind sys/daemon-log-settings/csyncd.
 //
@@ -1623,7 +2551,32 @@ func (o SysDaemonLogSettingsCsyncd) Ref() Ref[SysDaemonLogSettingsCsyncd] {
 }
 
 // LogLevel returns log-level. log-level.
-func (o SysDaemonLogSettingsCsyncd) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o SysDaemonLogSettingsCsyncd) LogLevel() (SysDaemonLogSettingsCsyncdLogLevel, error) {
+	return word[SysDaemonLogSettingsCsyncdLogLevel](o.node, "log-level")
+}
+
+// SysDaemonLogSettingsIcrEventdLogLevel is a word of the method LogLevel of [SysDaemonLogSettingsIcrEventd]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsIcrEventdLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsIcrEventdLogLevelCritical      SysDaemonLogSettingsIcrEventdLogLevel = "critical"
+	SysDaemonLogSettingsIcrEventdLogLevelDebug         SysDaemonLogSettingsIcrEventdLogLevel = "debug"
+	SysDaemonLogSettingsIcrEventdLogLevelErrorObject   SysDaemonLogSettingsIcrEventdLogLevel = "error"
+	SysDaemonLogSettingsIcrEventdLogLevelInformational SysDaemonLogSettingsIcrEventdLogLevel = "informational"
+	SysDaemonLogSettingsIcrEventdLogLevelNotice        SysDaemonLogSettingsIcrEventdLogLevel = "notice"
+	SysDaemonLogSettingsIcrEventdLogLevelWarning       SysDaemonLogSettingsIcrEventdLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsIcrEventdLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsIcrEventdLogLevelCritical, SysDaemonLogSettingsIcrEventdLogLevelDebug, SysDaemonLogSettingsIcrEventdLogLevelErrorObject, SysDaemonLogSettingsIcrEventdLogLevelInformational, SysDaemonLogSettingsIcrEventdLogLevelNotice, SysDaemonLogSettingsIcrEventdLogLevelWarning:
+		return true
+	}
+	return false
+}
 
 // SysDaemonLogSettingsIcrEventd is an object of the kind sys/daemon-log-settings/icr-eventd.
 //
@@ -1644,7 +2597,29 @@ func (o SysDaemonLogSettingsIcrEventd) Ref() Ref[SysDaemonLogSettingsIcrEventd] 
 }
 
 // LogLevel returns log-level. log-level.
-func (o SysDaemonLogSettingsIcrEventd) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o SysDaemonLogSettingsIcrEventd) LogLevel() (SysDaemonLogSettingsIcrEventdLogLevel, error) {
+	return word[SysDaemonLogSettingsIcrEventdLogLevel](o.node, "log-level")
+}
+
+// SysDaemonLogSettingsIcrdAudit is a word of the method Audit of [SysDaemonLogSettingsIcrd]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsIcrdAudit string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsIcrdAuditNone          SysDaemonLogSettingsIcrdAudit = "none"
+	SysDaemonLogSettingsIcrdAuditModifications SysDaemonLogSettingsIcrdAudit = "modifications"
+	SysDaemonLogSettingsIcrdAuditAll           SysDaemonLogSettingsIcrdAudit = "all"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsIcrdAudit) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsIcrdAuditNone, SysDaemonLogSettingsIcrdAuditModifications, SysDaemonLogSettingsIcrdAuditAll:
+		return true
+	}
+	return false
+}
 
 // SysDaemonLogSettingsIcrd is an object of the kind sys/daemon-log-settings/icrd.
 //
@@ -1665,7 +2640,32 @@ func (o SysDaemonLogSettingsIcrd) Ref() Ref[SysDaemonLogSettingsIcrd] {
 }
 
 // Audit returns audit. audit.
-func (o SysDaemonLogSettingsIcrd) Audit() (string, error) { return text(o.node, "audit") }
+func (o SysDaemonLogSettingsIcrd) Audit() (SysDaemonLogSettingsIcrdAudit, error) {
+	return word[SysDaemonLogSettingsIcrdAudit](o.node, "audit")
+}
+
+// SysDaemonLogSettingsLindLogLevel is a word of the method LogLevel of [SysDaemonLogSettingsLind]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsLindLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsLindLogLevelCritical      SysDaemonLogSettingsLindLogLevel = "critical"
+	SysDaemonLogSettingsLindLogLevelDebug         SysDaemonLogSettingsLindLogLevel = "debug"
+	SysDaemonLogSettingsLindLogLevelErrorObject   SysDaemonLogSettingsLindLogLevel = "error"
+	SysDaemonLogSettingsLindLogLevelInformational SysDaemonLogSettingsLindLogLevel = "informational"
+	SysDaemonLogSettingsLindLogLevelNotice        SysDaemonLogSettingsLindLogLevel = "notice"
+	SysDaemonLogSettingsLindLogLevelWarning       SysDaemonLogSettingsLindLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsLindLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsLindLogLevelCritical, SysDaemonLogSettingsLindLogLevelDebug, SysDaemonLogSettingsLindLogLevelErrorObject, SysDaemonLogSettingsLindLogLevelInformational, SysDaemonLogSettingsLindLogLevelNotice, SysDaemonLogSettingsLindLogLevelWarning:
+		return true
+	}
+	return false
+}
 
 // SysDaemonLogSettingsLind is an object of the kind sys/daemon-log-settings/lind.
 //
@@ -1686,7 +2686,56 @@ func (o SysDaemonLogSettingsLind) Ref() Ref[SysDaemonLogSettingsLind] {
 }
 
 // LogLevel returns log-level. log-level.
-func (o SysDaemonLogSettingsLind) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o SysDaemonLogSettingsLind) LogLevel() (SysDaemonLogSettingsLindLogLevel, error) {
+	return word[SysDaemonLogSettingsLindLogLevel](o.node, "log-level")
+}
+
+// SysDaemonLogSettingsMcpdAudit is a word of the method Audit of [SysDaemonLogSettingsMcpd]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsMcpdAudit string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsMcpdAuditAll      SysDaemonLogSettingsMcpdAudit = "all"
+	SysDaemonLogSettingsMcpdAuditDisabled SysDaemonLogSettingsMcpdAudit = "disabled"
+	SysDaemonLogSettingsMcpdAuditEnabled  SysDaemonLogSettingsMcpdAudit = "enabled"
+	SysDaemonLogSettingsMcpdAuditVerbose  SysDaemonLogSettingsMcpdAudit = "verbose"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsMcpdAudit) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsMcpdAuditAll, SysDaemonLogSettingsMcpdAuditDisabled, SysDaemonLogSettingsMcpdAuditEnabled, SysDaemonLogSettingsMcpdAuditVerbose:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsMcpdLogLevel is a word of the method LogLevel of [SysDaemonLogSettingsMcpd]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsMcpdLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsMcpdLogLevelAlert         SysDaemonLogSettingsMcpdLogLevel = "alert"
+	SysDaemonLogSettingsMcpdLogLevelCritical      SysDaemonLogSettingsMcpdLogLevel = "critical"
+	SysDaemonLogSettingsMcpdLogLevelDebug         SysDaemonLogSettingsMcpdLogLevel = "debug"
+	SysDaemonLogSettingsMcpdLogLevelEmergency     SysDaemonLogSettingsMcpdLogLevel = "emergency"
+	SysDaemonLogSettingsMcpdLogLevelErrorObject   SysDaemonLogSettingsMcpdLogLevel = "error"
+	SysDaemonLogSettingsMcpdLogLevelInformational SysDaemonLogSettingsMcpdLogLevel = "informational"
+	SysDaemonLogSettingsMcpdLogLevelNotice        SysDaemonLogSettingsMcpdLogLevel = "notice"
+	SysDaemonLogSettingsMcpdLogLevelPanic         SysDaemonLogSettingsMcpdLogLevel = "panic"
+	SysDaemonLogSettingsMcpdLogLevelWarning       SysDaemonLogSettingsMcpdLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsMcpdLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsMcpdLogLevelAlert, SysDaemonLogSettingsMcpdLogLevelCritical, SysDaemonLogSettingsMcpdLogLevelDebug, SysDaemonLogSettingsMcpdLogLevelEmergency, SysDaemonLogSettingsMcpdLogLevelErrorObject, SysDaemonLogSettingsMcpdLogLevelInformational, SysDaemonLogSettingsMcpdLogLevelNotice, SysDaemonLogSettingsMcpdLogLevelPanic, SysDaemonLogSettingsMcpdLogLevelWarning:
+		return true
+	}
+	return false
+}
 
 // SysDaemonLogSettingsMcpd is an object of the kind sys/daemon-log-settings/mcpd.
 //
@@ -1707,10 +2756,236 @@ func (o SysDaemonLogSettingsMcpd) Ref() Ref[SysDaemonLogSettingsMcpd] {
 }
 
 // Audit returns audit. audit.
-func (o SysDaemonLogSettingsMcpd) Audit() (string, error) { return text(o.node, "audit") }
+func (o SysDaemonLogSettingsMcpd) Audit() (SysDaemonLogSettingsMcpdAudit, error) {
+	return word[SysDaemonLogSettingsMcpdAudit](o.node, "audit")
+}
 
 // LogLevel returns log-level. log-level.
-func (o SysDaemonLogSettingsMcpd) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o SysDaemonLogSettingsMcpd) LogLevel() (SysDaemonLogSettingsMcpdLogLevel, error) {
+	return word[SysDaemonLogSettingsMcpdLogLevel](o.node, "log-level")
+}
+
+// SysDaemonLogSettingsTMMARPLogLevel is a word of the method ARPLogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMARPLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMARPLogLevelDebug         SysDaemonLogSettingsTMMARPLogLevel = "debug"
+	SysDaemonLogSettingsTMMARPLogLevelErrorObject   SysDaemonLogSettingsTMMARPLogLevel = "error"
+	SysDaemonLogSettingsTMMARPLogLevelInformational SysDaemonLogSettingsTMMARPLogLevel = "informational"
+	SysDaemonLogSettingsTMMARPLogLevelNotice        SysDaemonLogSettingsTMMARPLogLevel = "notice"
+	SysDaemonLogSettingsTMMARPLogLevelWarning       SysDaemonLogSettingsTMMARPLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMARPLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMARPLogLevelDebug, SysDaemonLogSettingsTMMARPLogLevelErrorObject, SysDaemonLogSettingsTMMARPLogLevelInformational, SysDaemonLogSettingsTMMARPLogLevelNotice, SysDaemonLogSettingsTMMARPLogLevelWarning:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsTMMHTTPCompressionLogLevel is a word of the method HTTPCompressionLogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMHTTPCompressionLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMHTTPCompressionLogLevelDebug         SysDaemonLogSettingsTMMHTTPCompressionLogLevel = "debug"
+	SysDaemonLogSettingsTMMHTTPCompressionLogLevelErrorObject   SysDaemonLogSettingsTMMHTTPCompressionLogLevel = "error"
+	SysDaemonLogSettingsTMMHTTPCompressionLogLevelInformational SysDaemonLogSettingsTMMHTTPCompressionLogLevel = "informational"
+	SysDaemonLogSettingsTMMHTTPCompressionLogLevelNotice        SysDaemonLogSettingsTMMHTTPCompressionLogLevel = "notice"
+	SysDaemonLogSettingsTMMHTTPCompressionLogLevelWarning       SysDaemonLogSettingsTMMHTTPCompressionLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMHTTPCompressionLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMHTTPCompressionLogLevelDebug, SysDaemonLogSettingsTMMHTTPCompressionLogLevelErrorObject, SysDaemonLogSettingsTMMHTTPCompressionLogLevelInformational, SysDaemonLogSettingsTMMHTTPCompressionLogLevelNotice, SysDaemonLogSettingsTMMHTTPCompressionLogLevelWarning:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsTMMHTTPLogLevel is a word of the method HTTPLogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMHTTPLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMHTTPLogLevelDebug         SysDaemonLogSettingsTMMHTTPLogLevel = "debug"
+	SysDaemonLogSettingsTMMHTTPLogLevelErrorObject   SysDaemonLogSettingsTMMHTTPLogLevel = "error"
+	SysDaemonLogSettingsTMMHTTPLogLevelInformational SysDaemonLogSettingsTMMHTTPLogLevel = "informational"
+	SysDaemonLogSettingsTMMHTTPLogLevelNotice        SysDaemonLogSettingsTMMHTTPLogLevel = "notice"
+	SysDaemonLogSettingsTMMHTTPLogLevelWarning       SysDaemonLogSettingsTMMHTTPLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMHTTPLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMHTTPLogLevelDebug, SysDaemonLogSettingsTMMHTTPLogLevelErrorObject, SysDaemonLogSettingsTMMHTTPLogLevelInformational, SysDaemonLogSettingsTMMHTTPLogLevelNotice, SysDaemonLogSettingsTMMHTTPLogLevelWarning:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsTMMIPLogLevel is a word of the method IPLogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMIPLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMIPLogLevelDebug         SysDaemonLogSettingsTMMIPLogLevel = "debug"
+	SysDaemonLogSettingsTMMIPLogLevelInformational SysDaemonLogSettingsTMMIPLogLevel = "informational"
+	SysDaemonLogSettingsTMMIPLogLevelNotice        SysDaemonLogSettingsTMMIPLogLevel = "notice"
+	SysDaemonLogSettingsTMMIPLogLevelWarning       SysDaemonLogSettingsTMMIPLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMIPLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMIPLogLevelDebug, SysDaemonLogSettingsTMMIPLogLevelInformational, SysDaemonLogSettingsTMMIPLogLevelNotice, SysDaemonLogSettingsTMMIPLogLevelWarning:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsTMMIruleLogLevel is a word of the method IruleLogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMIruleLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMIruleLogLevelDebug         SysDaemonLogSettingsTMMIruleLogLevel = "debug"
+	SysDaemonLogSettingsTMMIruleLogLevelErrorObject   SysDaemonLogSettingsTMMIruleLogLevel = "error"
+	SysDaemonLogSettingsTMMIruleLogLevelInformational SysDaemonLogSettingsTMMIruleLogLevel = "informational"
+	SysDaemonLogSettingsTMMIruleLogLevelNotice        SysDaemonLogSettingsTMMIruleLogLevel = "notice"
+	SysDaemonLogSettingsTMMIruleLogLevelWarning       SysDaemonLogSettingsTMMIruleLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMIruleLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMIruleLogLevelDebug, SysDaemonLogSettingsTMMIruleLogLevelErrorObject, SysDaemonLogSettingsTMMIruleLogLevelInformational, SysDaemonLogSettingsTMMIruleLogLevelNotice, SysDaemonLogSettingsTMMIruleLogLevelWarning:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsTMMLayer4LogLevel is a word of the method Layer4LogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMLayer4LogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMLayer4LogLevelDebug         SysDaemonLogSettingsTMMLayer4LogLevel = "debug"
+	SysDaemonLogSettingsTMMLayer4LogLevelInformational SysDaemonLogSettingsTMMLayer4LogLevel = "informational"
+	SysDaemonLogSettingsTMMLayer4LogLevelNotice        SysDaemonLogSettingsTMMLayer4LogLevel = "notice"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMLayer4LogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMLayer4LogLevelDebug, SysDaemonLogSettingsTMMLayer4LogLevelInformational, SysDaemonLogSettingsTMMLayer4LogLevelNotice:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsTMMNetLogLevel is a word of the method NetLogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMNetLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMNetLogLevelCritical      SysDaemonLogSettingsTMMNetLogLevel = "critical"
+	SysDaemonLogSettingsTMMNetLogLevelDebug         SysDaemonLogSettingsTMMNetLogLevel = "debug"
+	SysDaemonLogSettingsTMMNetLogLevelErrorObject   SysDaemonLogSettingsTMMNetLogLevel = "error"
+	SysDaemonLogSettingsTMMNetLogLevelInformational SysDaemonLogSettingsTMMNetLogLevel = "informational"
+	SysDaemonLogSettingsTMMNetLogLevelNotice        SysDaemonLogSettingsTMMNetLogLevel = "notice"
+	SysDaemonLogSettingsTMMNetLogLevelWarning       SysDaemonLogSettingsTMMNetLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMNetLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMNetLogLevelCritical, SysDaemonLogSettingsTMMNetLogLevelDebug, SysDaemonLogSettingsTMMNetLogLevelErrorObject, SysDaemonLogSettingsTMMNetLogLevelInformational, SysDaemonLogSettingsTMMNetLogLevelNotice, SysDaemonLogSettingsTMMNetLogLevelWarning:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsTMMOsLogLevel is a word of the method OsLogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMOsLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMOsLogLevelAlert         SysDaemonLogSettingsTMMOsLogLevel = "alert"
+	SysDaemonLogSettingsTMMOsLogLevelCritical      SysDaemonLogSettingsTMMOsLogLevel = "critical"
+	SysDaemonLogSettingsTMMOsLogLevelDebug         SysDaemonLogSettingsTMMOsLogLevel = "debug"
+	SysDaemonLogSettingsTMMOsLogLevelEmergency     SysDaemonLogSettingsTMMOsLogLevel = "emergency"
+	SysDaemonLogSettingsTMMOsLogLevelErrorObject   SysDaemonLogSettingsTMMOsLogLevel = "error"
+	SysDaemonLogSettingsTMMOsLogLevelInformational SysDaemonLogSettingsTMMOsLogLevel = "informational"
+	SysDaemonLogSettingsTMMOsLogLevelNotice        SysDaemonLogSettingsTMMOsLogLevel = "notice"
+	SysDaemonLogSettingsTMMOsLogLevelWarning       SysDaemonLogSettingsTMMOsLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMOsLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMOsLogLevelAlert, SysDaemonLogSettingsTMMOsLogLevelCritical, SysDaemonLogSettingsTMMOsLogLevelDebug, SysDaemonLogSettingsTMMOsLogLevelEmergency, SysDaemonLogSettingsTMMOsLogLevelErrorObject, SysDaemonLogSettingsTMMOsLogLevelInformational, SysDaemonLogSettingsTMMOsLogLevelNotice, SysDaemonLogSettingsTMMOsLogLevelWarning:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsTMMPvaLogLevel is a word of the method PvaLogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMPvaLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMPvaLogLevelDebug         SysDaemonLogSettingsTMMPvaLogLevel = "debug"
+	SysDaemonLogSettingsTMMPvaLogLevelInformational SysDaemonLogSettingsTMMPvaLogLevel = "informational"
+	SysDaemonLogSettingsTMMPvaLogLevelNotice        SysDaemonLogSettingsTMMPvaLogLevel = "notice"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMPvaLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMPvaLogLevelDebug, SysDaemonLogSettingsTMMPvaLogLevelInformational, SysDaemonLogSettingsTMMPvaLogLevelNotice:
+		return true
+	}
+	return false
+}
+
+// SysDaemonLogSettingsTMMSSLLogLevel is a word of the method SSLLogLevel of [SysDaemonLogSettingsTMM]. A device of a later version
+// can give another word.
+type SysDaemonLogSettingsTMMSSLLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysDaemonLogSettingsTMMSSLLogLevelAlert         SysDaemonLogSettingsTMMSSLLogLevel = "alert"
+	SysDaemonLogSettingsTMMSSLLogLevelCritical      SysDaemonLogSettingsTMMSSLLogLevel = "critical"
+	SysDaemonLogSettingsTMMSSLLogLevelDebug         SysDaemonLogSettingsTMMSSLLogLevel = "debug"
+	SysDaemonLogSettingsTMMSSLLogLevelEmergency     SysDaemonLogSettingsTMMSSLLogLevel = "emergency"
+	SysDaemonLogSettingsTMMSSLLogLevelErrorObject   SysDaemonLogSettingsTMMSSLLogLevel = "error"
+	SysDaemonLogSettingsTMMSSLLogLevelInformational SysDaemonLogSettingsTMMSSLLogLevel = "informational"
+	SysDaemonLogSettingsTMMSSLLogLevelNotice        SysDaemonLogSettingsTMMSSLLogLevel = "notice"
+	SysDaemonLogSettingsTMMSSLLogLevelWarning       SysDaemonLogSettingsTMMSSLLogLevel = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDaemonLogSettingsTMMSSLLogLevel) Known() bool {
+	switch word {
+	case SysDaemonLogSettingsTMMSSLLogLevelAlert, SysDaemonLogSettingsTMMSSLLogLevelCritical, SysDaemonLogSettingsTMMSSLLogLevelDebug, SysDaemonLogSettingsTMMSSLLogLevelEmergency, SysDaemonLogSettingsTMMSSLLogLevelErrorObject, SysDaemonLogSettingsTMMSSLLogLevelInformational, SysDaemonLogSettingsTMMSSLLogLevelNotice, SysDaemonLogSettingsTMMSSLLogLevelWarning:
+		return true
+	}
+	return false
+}
 
 // SysDaemonLogSettingsTMM is an object of the kind sys/daemon-log-settings/tmm.
 //
@@ -1731,42 +3006,54 @@ func (o SysDaemonLogSettingsTMM) Ref() Ref[SysDaemonLogSettingsTMM] {
 }
 
 // ARPLogLevel returns arp-log-level. arp-log-level.
-func (o SysDaemonLogSettingsTMM) ARPLogLevel() (string, error) { return text(o.node, "arp-log-level") }
+func (o SysDaemonLogSettingsTMM) ARPLogLevel() (SysDaemonLogSettingsTMMARPLogLevel, error) {
+	return word[SysDaemonLogSettingsTMMARPLogLevel](o.node, "arp-log-level")
+}
 
 // HTTPCompressionLogLevel returns http-compression-log-level. http-compression-log-level.
-func (o SysDaemonLogSettingsTMM) HTTPCompressionLogLevel() (string, error) {
-	return text(o.node, "http-compression-log-level")
+func (o SysDaemonLogSettingsTMM) HTTPCompressionLogLevel() (SysDaemonLogSettingsTMMHTTPCompressionLogLevel, error) {
+	return word[SysDaemonLogSettingsTMMHTTPCompressionLogLevel](o.node, "http-compression-log-level")
 }
 
 // HTTPLogLevel returns http-log-level. http-log-level.
-func (o SysDaemonLogSettingsTMM) HTTPLogLevel() (string, error) {
-	return text(o.node, "http-log-level")
+func (o SysDaemonLogSettingsTMM) HTTPLogLevel() (SysDaemonLogSettingsTMMHTTPLogLevel, error) {
+	return word[SysDaemonLogSettingsTMMHTTPLogLevel](o.node, "http-log-level")
 }
 
 // IPLogLevel returns ip-log-level. ip-log-level.
-func (o SysDaemonLogSettingsTMM) IPLogLevel() (string, error) { return text(o.node, "ip-log-level") }
+func (o SysDaemonLogSettingsTMM) IPLogLevel() (SysDaemonLogSettingsTMMIPLogLevel, error) {
+	return word[SysDaemonLogSettingsTMMIPLogLevel](o.node, "ip-log-level")
+}
 
 // IruleLogLevel returns irule-log-level. irule-log-level.
-func (o SysDaemonLogSettingsTMM) IruleLogLevel() (string, error) {
-	return text(o.node, "irule-log-level")
+func (o SysDaemonLogSettingsTMM) IruleLogLevel() (SysDaemonLogSettingsTMMIruleLogLevel, error) {
+	return word[SysDaemonLogSettingsTMMIruleLogLevel](o.node, "irule-log-level")
 }
 
 // Layer4LogLevel returns layer4-log-level. layer4-log-level.
-func (o SysDaemonLogSettingsTMM) Layer4LogLevel() (string, error) {
-	return text(o.node, "layer4-log-level")
+func (o SysDaemonLogSettingsTMM) Layer4LogLevel() (SysDaemonLogSettingsTMMLayer4LogLevel, error) {
+	return word[SysDaemonLogSettingsTMMLayer4LogLevel](o.node, "layer4-log-level")
 }
 
 // NetLogLevel returns net-log-level. net-log-level.
-func (o SysDaemonLogSettingsTMM) NetLogLevel() (string, error) { return text(o.node, "net-log-level") }
+func (o SysDaemonLogSettingsTMM) NetLogLevel() (SysDaemonLogSettingsTMMNetLogLevel, error) {
+	return word[SysDaemonLogSettingsTMMNetLogLevel](o.node, "net-log-level")
+}
 
 // OsLogLevel returns os-log-level. os-log-level.
-func (o SysDaemonLogSettingsTMM) OsLogLevel() (string, error) { return text(o.node, "os-log-level") }
+func (o SysDaemonLogSettingsTMM) OsLogLevel() (SysDaemonLogSettingsTMMOsLogLevel, error) {
+	return word[SysDaemonLogSettingsTMMOsLogLevel](o.node, "os-log-level")
+}
 
 // PvaLogLevel returns pva-log-level. pva-log-level.
-func (o SysDaemonLogSettingsTMM) PvaLogLevel() (string, error) { return text(o.node, "pva-log-level") }
+func (o SysDaemonLogSettingsTMM) PvaLogLevel() (SysDaemonLogSettingsTMMPvaLogLevel, error) {
+	return word[SysDaemonLogSettingsTMMPvaLogLevel](o.node, "pva-log-level")
+}
 
 // SSLLogLevel returns ssl-log-level. ssl-log-level.
-func (o SysDaemonLogSettingsTMM) SSLLogLevel() (string, error) { return text(o.node, "ssl-log-level") }
+func (o SysDaemonLogSettingsTMM) SSLLogLevel() (SysDaemonLogSettingsTMMSSLLogLevel, error) {
+	return word[SysDaemonLogSettingsTMMSSLLogLevel](o.node, "ssl-log-level")
+}
 
 // SysDatastor is an object of the kind sys/datastor.
 //
@@ -1794,7 +3081,7 @@ func (o SysDatastor) DedupCacheWeight() (int64, error) { return integer(o.node, 
 func (o SysDatastor) Description() (string, error) { return text(o.node, "description") }
 
 // Disk returns disk. disk. Default: enabled.
-func (o SysDatastor) Disk() (string, error) { return text(o.node, "disk") }
+func (o SysDatastor) Disk() (bool, error) { return flag(o.node, "disk") }
 
 // HighWaterMark returns high-water-mark. high-water-mark. Default: 90.
 func (o SysDatastor) HighWaterMark() (int64, error) { return integer(o.node, "high-water-mark") }
@@ -1808,11 +3095,30 @@ func (o SysDatastor) StoreSize() (int64, error) { return integer(o.node, "store-
 // WebCacheWeight returns web-cache-weight. web-cache-weight. Default: 10.
 func (o SysDatastor) WebCacheWeight() (int64, error) { return integer(o.node, "web-cache-weight") }
 
+// SysDBScfConfig is a word of the method ScfConfig of [SysDB]. A device of a later version
+// can give another word.
+type SysDBScfConfig string
+
+// The words that the catalogue has.
+const (
+	SysDBScfConfigFalse SysDBScfConfig = "false"
+	SysDBScfConfigTrue  SysDBScfConfig = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDBScfConfig) Known() bool {
+	switch word {
+	case SysDBScfConfigFalse, SysDBScfConfigTrue:
+		return true
+	}
+	return false
+}
+
 // SysDB is an object of the kind sys/db.
 //
 // sys/db.
 //
-// Kind sys/db. Access: read.
+// Kind sys/db. Access: manage.
 type SysDB struct{ node }
 
 // KindSysDB is the kind of [SysDB], for a load.
@@ -1824,17 +3130,43 @@ func (SysDB) Kind() string { return KindSysDB }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysDB) Ref() Ref[SysDB] { return Ref[SysDB]{o.NativeKey()} }
 
-// DefaultValue returns default-value. default-value.
-func (o SysDB) DefaultValue() (string, error) { return text(o.node, "default-value") }
-
-// ScfConfig returns scf-config. scf-config.
-func (o SysDB) ScfConfig() (string, error) { return text(o.node, "scf-config") }
-
-// Value returns value. value.
+// Value returns value. Value.
 func (o SysDB) Value() (string, error) { return text(o.node, "value") }
 
-// ValueRange returns value-range. value-range.
+// DefaultValue returns default-value. Default value. The device sets it.
+func (o SysDB) DefaultValue() (string, error) { return text(o.node, "default-value") }
+
+// ValueRange returns value-range. Range of the value. The device sets it.
 func (o SysDB) ValueRange() (string, error) { return text(o.node, "value-range") }
+
+// ScfConfig returns scf-config. In a single configuration file. The device sets it.
+func (o SysDB) ScfConfig() (SysDBScfConfig, error) { return word[SysDBScfConfig](o.node, "scf-config") }
+
+// Realm returns realm. Realm. The device sets it.
+func (o SysDB) Realm() (string, error) { return text(o.node, "realm") }
+
+// Description returns description. Description. The device sets it.
+func (o SysDB) Description() (string, error) { return text(o.node, "description") }
+
+// SysDBEdit changes one sys/db in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type SysDBEdit struct{ edit }
+
+// EditSysDB returns the edit of an object or of a name.
+func EditSysDB(tx Editor, target Named[SysDB]) SysDBEdit { return SysDBEdit{editOf(tx, target.Ref())} }
+
+// SetValue sets value. Value.
+func (e SysDBEdit) SetValue(value string) SysDBEdit {
+	e.set("value", native.Text(value))
+	return e
+}
+
+// ClearValue gives value its default.
+func (e SysDBEdit) ClearValue() SysDBEdit {
+	e.clear("value")
+	return e
+}
 
 // SysDefaultConfig is an object of the kind sys/default-config.
 //
@@ -1880,7 +3212,7 @@ func (o SysDiagsIhealth) Password() (string, error) { return text(o.node, "passw
 // User returns user. user.
 func (o SysDiagsIhealth) User() (string, error) { return text(o.node, "user") }
 
-// NoIhealth returns no-ihealth. no-ihealth.
+// NoIhealth returns no-ihealth. no-ihealth. Default: false.
 func (o SysDiagsIhealth) NoIhealth() (string, error) { return text(o.node, "no-ihealth") }
 
 // SysDiagsIhealthRequest is an object of the kind sys/diags/ihealth-request.
@@ -1972,8 +3304,15 @@ func (o SysDiagsIhealthResult) Ref() Ref[SysDiagsIhealthResult] {
 	return Ref[SysDiagsIhealthResult]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysDiagsIhealthResult) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysDiagsIhealthResult.AppService] with its state.
+func (o SysDiagsIhealthResult) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysDiagsIhealthResult) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CheckUser returns check-user. check-user.
 func (o SysDiagsIhealthResult) CheckUser() (string, error) { return text(o.node, "check-user") }
@@ -2066,6 +3405,25 @@ func (o SysDiskDirectory) Ref() Ref[SysDiskDirectory] { return Ref[SysDiskDirect
 // NewSize returns new-size. new-size.
 func (o SysDiskDirectory) NewSize() (int64, error) { return integer(o.node, "new-size") }
 
+// SysDiskLogicalDiskMode is a word of the method Mode of [SysDiskLogicalDisk]. A device of a later version
+// can give another word.
+type SysDiskLogicalDiskMode string
+
+// The words that the catalogue has.
+const (
+	SysDiskLogicalDiskModeMixed SysDiskLogicalDiskMode = "mixed"
+	SysDiskLogicalDiskModeNone  SysDiskLogicalDiskMode = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysDiskLogicalDiskMode) Known() bool {
+	switch word {
+	case SysDiskLogicalDiskModeMixed, SysDiskLogicalDiskModeNone:
+		return true
+	}
+	return false
+}
+
 // SysDiskLogicalDisk is an object of the kind sys/disk/logical-disk.
 //
 // sys/disk/logical-disk.
@@ -2085,7 +3443,9 @@ func (o SysDiskLogicalDisk) Ref() Ref[SysDiskLogicalDisk] {
 }
 
 // Mode returns mode. mode. Default: none.
-func (o SysDiskLogicalDisk) Mode() (string, error) { return text(o.node, "mode") }
+func (o SysDiskLogicalDisk) Mode() (SysDiskLogicalDiskMode, error) {
+	return word[SysDiskLogicalDiskMode](o.node, "mode")
+}
 
 // Size returns size. size.
 func (o SysDiskLogicalDisk) Size() (int64, error) { return integer(o.node, "size") }
@@ -2122,19 +3482,21 @@ func (o SysDNS) Description() (string, error) { return text(o.node, "description
 func (o SysDNS) Include() (string, error) { return text(o.node, "include") }
 
 // NameServers returns name-servers. name-servers.
-func (o SysDNS) NameServers() (string, error) { return text(o.node, "name-servers") }
+func (o SysDNS) NameServers() ([]ValueOrText[model.Address], error) {
+	return list(o.node, "name-servers", orText(model.ParseAddress))
+}
 
 // NumberOfDots returns number-of-dots. number-of-dots.
 func (o SysDNS) NumberOfDots() (int64, error) { return integer(o.node, "number-of-dots") }
 
 // Search returns search. search.
-func (o SysDNS) Search() (string, error) { return text(o.node, "search") }
+func (o SysDNS) Search() ([]string, error) { return list(o.node, "search", asWord[string]) }
 
 // SysDynadInstrumentation is an object of the kind sys/dynad/instrumentation.
 //
 // sys/dynad/instrumentation.
 //
-// Kind sys/dynad/instrumentation. Access: refer.
+// Kind sys/dynad/instrumentation. Access: read.
 type SysDynadInstrumentation struct{ node }
 
 // KindSysDynadInstrumentation is the kind of [SysDynadInstrumentation], for a load.
@@ -2148,11 +3510,14 @@ func (o SysDynadInstrumentation) Ref() Ref[SysDynadInstrumentation] {
 	return Ref[SysDynadInstrumentation]{o.NativeKey()}
 }
 
+// Active returns active. active. Default: false.
+func (o SysDynadInstrumentation) Active() (string, error) { return text(o.node, "active") }
+
 // SysDynadKey is an object of the kind sys/dynad/key.
 //
 // sys/dynad/key.
 //
-// Kind sys/dynad/key. Access: refer.
+// Kind sys/dynad/key. Access: read.
 type SysDynadKey struct{ node }
 
 // KindSysDynadKey is the kind of [SysDynadKey], for a load.
@@ -2164,11 +3529,14 @@ func (SysDynadKey) Kind() string { return KindSysDynadKey }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysDynadKey) Ref() Ref[SysDynadKey] { return Ref[SysDynadKey]{o.NativeKey()} }
 
+// Key returns key. key.
+func (o SysDynadKey) Key() (string, error) { return text(o.node, "key") }
+
 // SysDynadRpm is an object of the kind sys/dynad/rpm.
 //
 // sys/dynad/rpm.
 //
-// Kind sys/dynad/rpm. Access: refer.
+// Kind sys/dynad/rpm. Access: read.
 type SysDynadRpm struct{ node }
 
 // KindSysDynadRpm is the kind of [SysDynadRpm], for a load.
@@ -2180,11 +3548,26 @@ func (SysDynadRpm) Kind() string { return KindSysDynadRpm }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysDynadRpm) Ref() Ref[SysDynadRpm] { return Ref[SysDynadRpm]{o.NativeKey()} }
 
+// Arch returns arch. arch. The device sets it.
+func (o SysDynadRpm) Arch() (string, error) { return text(o.node, "arch") }
+
+// Description returns description. description. The device sets it.
+func (o SysDynadRpm) Description() (string, error) { return text(o.node, "description") }
+
+// Path returns path. path. The device sets it.
+func (o SysDynadRpm) Path() (string, error) { return text(o.node, "path") }
+
+// Release returns release. release. The device sets it.
+func (o SysDynadRpm) Release() (string, error) { return text(o.node, "release") }
+
+// Version returns version. version. The device sets it.
+func (o SysDynadRpm) Version() (string, error) { return text(o.node, "version") }
+
 // SysDynadSettings is an object of the kind sys/dynad/settings.
 //
 // sys/dynad/settings.
 //
-// Kind sys/dynad/settings. Access: refer.
+// Kind sys/dynad/settings. Access: read.
 type SysDynadSettings struct{ node }
 
 // KindSysDynadSettings is the kind of [SysDynadSettings], for a load.
@@ -2195,6 +3578,9 @@ func (SysDynadSettings) Kind() string { return KindSysDynadSettings }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysDynadSettings) Ref() Ref[SysDynadSettings] { return Ref[SysDynadSettings]{o.NativeKey()} }
+
+// DevelopmentMode returns development-mode. development-mode. Default: false.
+func (o SysDynadSettings) DevelopmentMode() (string, error) { return text(o.node, "development-mode") }
 
 // SysDynadStatus is an object of the kind sys/dynad/status.
 //
@@ -2230,14 +3616,26 @@ func (o SysEcmCloudProvider) Ref() Ref[SysEcmCloudProvider] {
 	return Ref[SysEcmCloudProvider]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysEcmCloudProvider) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysEcmCloudProvider.AppService] with its state.
+func (o SysEcmCloudProvider) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysEcmCloudProvider) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysEcmCloudProvider) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysEcmCloudProvider) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysEcmCloudProvider.TmPartition] with its state.
+func (o SysEcmCloudProvider) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysEcmCloudProvider) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SysEcmConfig is an object of the kind sys/ecm/config.
 //
@@ -2262,18 +3660,23 @@ func (o SysEcmConfig) Auth() (string, error) { return text(o.node, "auth") }
 func (o SysEcmConfig) CloudProvider() (string, error) { return text(o.node, "cloud-provider") }
 
 // CloudProviderProperties returns cloud-provider-properties. cloud-provider-properties.
-func (o SysEcmConfig) CloudProviderProperties() (string, error) {
-	return text(o.node, "cloud-provider-properties")
+func (o SysEcmConfig) CloudProviderProperties() ([]string, error) {
+	return list(o.node, "cloud-provider-properties", asWord[string])
 }
 
 // Config returns config. config.
 func (o SysEcmConfig) Config() (string, error) { return text(o.node, "config") }
 
-// DNSResolver returns dns-resolver. dns-resolver.
-func (o SysEcmConfig) DNSResolver() (string, error) { return text(o.node, "dns-resolver") }
+// DNSResolverLink returns the link of [SysEcmConfig.DNSResolver] with its state.
+func (o SysEcmConfig) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
+}
+
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o SysEcmConfig) DNSResolver() (NetDNSResolver, error) { return o.DNSResolverLink().Get() }
 
 // HostsIP returns hosts-ip. hosts-ip.
-func (o SysEcmConfig) HostsIP() (string, error) { return text(o.node, "hosts-ip") }
+func (o SysEcmConfig) HostsIP() ([]string, error) { return list(o.node, "hosts-ip", asWord[string]) }
 
 // HostsPort returns hosts-port. hosts-port.
 func (o SysEcmConfig) HostsPort() (int64, error) { return integer(o.node, "hosts-port") }
@@ -2293,8 +3696,13 @@ func (o SysEcmConfig) LastCommand() (string, error) { return text(o.node, "last-
 // MaxNumNodes returns max-num-nodes. max-num-nodes.
 func (o SysEcmConfig) MaxNumNodes() (int64, error) { return integer(o.node, "max-num-nodes") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysEcmConfig) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysEcmConfig.TmPartition] with its state.
+func (o SysEcmConfig) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysEcmConfig) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o SysEcmConfig) Password() (string, error) { return text(o.node, "password") }
@@ -2316,13 +3724,16 @@ func (o SysEcmConfig) TransportManagerMaxConnections() (int64, error) {
 // UserName returns user-name. user-name.
 func (o SysEcmConfig) UserName() (string, error) { return text(o.node, "user-name") }
 
-// NodesDynDisc returns nodes-dyn-disc. nodes-dyn-disc.
+// Nodes returns nodes. nodes.
+func (o SysEcmConfig) Nodes() ([]string, error) { return list(o.node, "nodes", asWord[string]) }
+
+// NodesDynDisc returns nodes-dyn-disc. nodes-dyn-disc. Default: enabled.
 func (o SysEcmConfig) NodesDynDisc() (string, error) { return text(o.node, "nodes-dyn-disc") }
 
-// NodesDynDiscUpd returns nodes-dyn-disc-upd. nodes-dyn-disc-upd.
+// NodesDynDiscUpd returns nodes-dyn-disc-upd. nodes-dyn-disc-upd. Default: disabled.
 func (o SysEcmConfig) NodesDynDiscUpd() (string, error) { return text(o.node, "nodes-dyn-disc-upd") }
 
-// TenantID returns tenant-id. tenant-id.
+// TenantID returns tenant-id. tenant-id. Default: default.
 func (o SysEcmConfig) TenantID() (string, error) { return text(o.node, "tenant-id") }
 
 // SysEcmRegister is an object of the kind sys/ecm/register.
@@ -2357,8 +3768,11 @@ func (SysFailover) Kind() string { return KindSysFailover }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFailover) Ref() Ref[SysFailover] { return Ref[SysFailover]{o.NativeKey()} }
 
-// Device returns device. device.
-func (o SysFailover) Device() (string, error) { return text(o.node, "device") }
+// DeviceLink returns the link of [SysFailover.Device] with its state.
+func (o SysFailover) DeviceLink() Link[CmDevice] { return linkOf[CmDevice](o.node, "device") }
+
+// Device follows the link device. device.
+func (o SysFailover) Device() (CmDevice, error) { return o.DeviceLink().Get() }
 
 // NoPersist returns no-persist. no-persist.
 func (o SysFailover) NoPersist() (bool, error) { return flag(o.node, "no-persist") }
@@ -2421,8 +3835,15 @@ func (o SysFileApacheSSLCert) Ref() Ref[SysFileApacheSSLCert] {
 	return Ref[SysFileApacheSSLCert]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysFileApacheSSLCert) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileApacheSSLCert.AppService] with its state.
+func (o SysFileApacheSSLCert) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileApacheSSLCert) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileApacheSSLCert) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -2480,8 +3901,13 @@ func (o SysFileApacheSSLCert) LastUpdateTime() (string, error) {
 // Mode returns mode. mode. Default: 0.
 func (o SysFileApacheSSLCert) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileApacheSSLCert) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileApacheSSLCert.TmPartition] with its state.
+func (o SysFileApacheSSLCert) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileApacheSSLCert) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o SysFileApacheSSLCert) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -2515,6 +3941,19 @@ func (o SysFileApacheSSLCert) Version() (int64, error) { return integer(o.node, 
 // BundleCertificates returns bundle-certificates. bundle-certificates. The device sets it.
 func (o SysFileApacheSSLCert) BundleCertificates() (string, error) {
 	return text(o.node, "bundle-certificates")
+}
+
+// CAFileLink returns the link of [SysFileApacheSSLCert.CAFile] with its state.
+func (o SysFileApacheSSLCert) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SysFileApacheSSLCert) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SysFileApacheSSLCert) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
 }
 
 // SysFileApacheSSLCertBundleCertificate is an object of the kind sys/file/apache-ssl-cert/bundle-certificates.
@@ -2555,9 +3994,14 @@ func (o SysFileBrowserCapabilitiesDB) Ref() Ref[SysFileBrowserCapabilitiesDB] {
 	return Ref[SysFileBrowserCapabilitiesDB]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysFileBrowserCapabilitiesDB) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SysFileBrowserCapabilitiesDB.AppService] with its state.
+func (o SysFileBrowserCapabilitiesDB) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileBrowserCapabilitiesDB) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // CachePath returns cache-path. cache-path.
@@ -2585,9 +4029,14 @@ func (o SysFileBrowserCapabilitiesDB) LastUpdateTime() (string, error) {
 // Mode returns mode. mode. Default: 0.
 func (o SysFileBrowserCapabilitiesDB) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileBrowserCapabilitiesDB) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SysFileBrowserCapabilitiesDB.TmPartition] with its state.
+func (o SysFileBrowserCapabilitiesDB) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileBrowserCapabilitiesDB) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Revision returns revision. revision. Default: 0.
@@ -2609,6 +4058,19 @@ func (o SysFileBrowserCapabilitiesDB) SystemPath() (string, error) {
 // UpdatedBy returns updated-by. updated-by.
 func (o SysFileBrowserCapabilitiesDB) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
 
+// CAFileLink returns the link of [SysFileBrowserCapabilitiesDB.CAFile] with its state.
+func (o SysFileBrowserCapabilitiesDB) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SysFileBrowserCapabilitiesDB) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SysFileBrowserCapabilitiesDB) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
+
 // SysFileDashboardViewset is an object of the kind sys/file/dashboard-viewset.
 //
 // sys/file/dashboard-viewset.
@@ -2627,8 +4089,15 @@ func (o SysFileDashboardViewset) Ref() Ref[SysFileDashboardViewset] {
 	return Ref[SysFileDashboardViewset]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysFileDashboardViewset) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileDashboardViewset.AppService] with its state.
+func (o SysFileDashboardViewset) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileDashboardViewset) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileDashboardViewset) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -2653,8 +4122,15 @@ func (o SysFileDashboardViewset) LastUpdateTime() (string, error) {
 // Mode returns mode. mode. Default: 0.
 func (o SysFileDashboardViewset) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileDashboardViewset) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileDashboardViewset.TmPartition] with its state.
+func (o SysFileDashboardViewset) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileDashboardViewset) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // Revision returns revision. revision. Default: 0.
 func (o SysFileDashboardViewset) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -2670,6 +4146,26 @@ func (o SysFileDashboardViewset) SystemPath() (string, error) { return text(o.no
 
 // UpdatedBy returns updated-by. updated-by.
 func (o SysFileDashboardViewset) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+
+// SysFileDataGroupType is a word of the method Type of [SysFileDataGroup]. A device of a later version
+// can give another word.
+type SysFileDataGroupType string
+
+// The words that the catalogue has.
+const (
+	SysFileDataGroupTypeInteger SysFileDataGroupType = "integer"
+	SysFileDataGroupTypeIP      SysFileDataGroupType = "ip"
+	SysFileDataGroupTypeString  SysFileDataGroupType = "string"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFileDataGroupType) Known() bool {
+	switch word {
+	case SysFileDataGroupTypeInteger, SysFileDataGroupTypeIP, SysFileDataGroupTypeString:
+		return true
+	}
+	return false
+}
 
 // SysFileDataGroup is an object of the kind sys/file/data-group.
 //
@@ -2687,8 +4183,15 @@ func (SysFileDataGroup) Kind() string { return KindSysFileDataGroup }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFileDataGroup) Ref() Ref[SysFileDataGroup] { return Ref[SysFileDataGroup]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysFileDataGroup) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileDataGroup.AppService] with its state.
+func (o SysFileDataGroup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileDataGroup) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileDataGroup) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -2711,8 +4214,13 @@ func (o SysFileDataGroup) LastUpdateTime() (string, error) { return text(o.node,
 // Mode returns mode. mode. Default: 0.
 func (o SysFileDataGroup) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileDataGroup) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileDataGroup.TmPartition] with its state.
+func (o SysFileDataGroup) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileDataGroup) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o SysFileDataGroup) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -2730,10 +4238,33 @@ func (o SysFileDataGroup) SourcePath() (string, error) { return text(o.node, "so
 func (o SysFileDataGroup) SystemPath() (string, error) { return text(o.node, "system-path") }
 
 // Type returns type. type.
-func (o SysFileDataGroup) Type() (string, error) { return text(o.node, "type") }
+func (o SysFileDataGroup) Type() (SysFileDataGroupType, error) {
+	return word[SysFileDataGroupType](o.node, "type")
+}
 
 // UpdatedBy returns updated-by. updated-by.
 func (o SysFileDataGroup) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+
+// CAFileLink returns the link of [SysFileDataGroup.CAFile] with its state.
+func (o SysFileDataGroup) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SysFileDataGroup) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SysFileDataGroup) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
+
+// DataGroupDescription returns data-group-description. data-group-description.
+func (o SysFileDataGroup) DataGroupDescription() (string, error) {
+	return text(o.node, "data-group-description")
+}
+
+// DataGroupName returns data-group-name. data-group-name.
+func (o SysFileDataGroup) DataGroupName() (string, error) { return text(o.node, "data-group-name") }
 
 // SysFileDeviceCapabilitiesDB is an object of the kind sys/file/device-capabilities-db.
 //
@@ -2753,8 +4284,15 @@ func (o SysFileDeviceCapabilitiesDB) Ref() Ref[SysFileDeviceCapabilitiesDB] {
 	return Ref[SysFileDeviceCapabilitiesDB]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysFileDeviceCapabilitiesDB) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileDeviceCapabilitiesDB.AppService] with its state.
+func (o SysFileDeviceCapabilitiesDB) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileDeviceCapabilitiesDB) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileDeviceCapabilitiesDB) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -2779,9 +4317,14 @@ func (o SysFileDeviceCapabilitiesDB) LastUpdateTime() (string, error) {
 // Mode returns mode. mode. Default: 0.
 func (o SysFileDeviceCapabilitiesDB) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileDeviceCapabilitiesDB) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// TmPartitionLink returns the link of [SysFileDeviceCapabilitiesDB.TmPartition] with its state.
+func (o SysFileDeviceCapabilitiesDB) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileDeviceCapabilitiesDB) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // Revision returns revision. revision. Default: 0.
@@ -2798,6 +4341,19 @@ func (o SysFileDeviceCapabilitiesDB) SystemPath() (string, error) { return text(
 
 // UpdatedBy returns updated-by. updated-by.
 func (o SysFileDeviceCapabilitiesDB) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+
+// CAFileLink returns the link of [SysFileDeviceCapabilitiesDB.CAFile] with its state.
+func (o SysFileDeviceCapabilitiesDB) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SysFileDeviceCapabilitiesDB) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SysFileDeviceCapabilitiesDB) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
 
 // SysFileExternalMonitor is an object of the kind sys/file/external-monitor.
 //
@@ -2817,8 +4373,15 @@ func (o SysFileExternalMonitor) Ref() Ref[SysFileExternalMonitor] {
 	return Ref[SysFileExternalMonitor]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysFileExternalMonitor) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileExternalMonitor.AppService] with its state.
+func (o SysFileExternalMonitor) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileExternalMonitor) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileExternalMonitor) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -2843,8 +4406,15 @@ func (o SysFileExternalMonitor) LastUpdateTime() (string, error) {
 // Mode returns mode. mode. Default: 0.
 func (o SysFileExternalMonitor) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileExternalMonitor) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileExternalMonitor.TmPartition] with its state.
+func (o SysFileExternalMonitor) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileExternalMonitor) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // Revision returns revision. revision. Default: 0.
 func (o SysFileExternalMonitor) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -2860,6 +4430,19 @@ func (o SysFileExternalMonitor) SystemPath() (string, error) { return text(o.nod
 
 // UpdatedBy returns updated-by. updated-by.
 func (o SysFileExternalMonitor) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+
+// CAFileLink returns the link of [SysFileExternalMonitor.CAFile] with its state.
+func (o SysFileExternalMonitor) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SysFileExternalMonitor) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SysFileExternalMonitor) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
 
 // SysFileIfile is an object of the kind sys/file/ifile.
 //
@@ -2877,8 +4460,13 @@ func (SysFileIfile) Kind() string { return KindSysFileIfile }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFileIfile) Ref() Ref[SysFileIfile] { return Ref[SysFileIfile]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysFileIfile) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileIfile.AppService] with its state.
+func (o SysFileIfile) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileIfile) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileIfile) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -2901,8 +4489,13 @@ func (o SysFileIfile) LastUpdateTime() (string, error) { return text(o.node, "la
 // Mode returns mode. mode. Default: 0.
 func (o SysFileIfile) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileIfile) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileIfile.TmPartition] with its state.
+func (o SysFileIfile) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileIfile) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o SysFileIfile) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -2918,6 +4511,19 @@ func (o SysFileIfile) SystemPath() (string, error) { return text(o.node, "system
 
 // UpdatedBy returns updated-by. updated-by.
 func (o SysFileIfile) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+
+// CAFileLink returns the link of [SysFileIfile.CAFile] with its state.
+func (o SysFileIfile) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SysFileIfile) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SysFileIfile) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
 
 // SysFileLwtunneltbl is an object of the kind sys/file/lwtunneltbl.
 //
@@ -2937,8 +4543,15 @@ func (o SysFileLwtunneltbl) Ref() Ref[SysFileLwtunneltbl] {
 	return Ref[SysFileLwtunneltbl]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysFileLwtunneltbl) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileLwtunneltbl.AppService] with its state.
+func (o SysFileLwtunneltbl) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileLwtunneltbl) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileLwtunneltbl) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -2961,8 +4574,13 @@ func (o SysFileLwtunneltbl) LastUpdateTime() (string, error) { return text(o.nod
 // Mode returns mode. mode. Default: 0.
 func (o SysFileLwtunneltbl) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileLwtunneltbl) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileLwtunneltbl.TmPartition] with its state.
+func (o SysFileLwtunneltbl) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileLwtunneltbl) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o SysFileLwtunneltbl) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -2979,11 +4597,24 @@ func (o SysFileLwtunneltbl) SystemPath() (string, error) { return text(o.node, "
 // UpdatedBy returns updated-by. updated-by.
 func (o SysFileLwtunneltbl) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
 
+// CAFileLink returns the link of [SysFileLwtunneltbl.CAFile] with its state.
+func (o SysFileLwtunneltbl) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SysFileLwtunneltbl) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SysFileLwtunneltbl) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
+
 // SysFileRewriteRule is an object of the kind sys/file/rewrite-rule.
 //
 // sys/file/rewrite-rule.
 //
-// Kind sys/file/rewrite-rule. Access: refer.
+// Kind sys/file/rewrite-rule. Access: read.
 type SysFileRewriteRule struct{ node }
 
 // KindSysFileRewriteRule is the kind of [SysFileRewriteRule], for a load.
@@ -2995,6 +4626,47 @@ func (SysFileRewriteRule) Kind() string { return KindSysFileRewriteRule }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFileRewriteRule) Ref() Ref[SysFileRewriteRule] {
 	return Ref[SysFileRewriteRule]{o.NativeKey()}
+}
+
+// LocalPath returns local-path. local-path.
+func (o SysFileRewriteRule) LocalPath() (string, error) { return text(o.node, "local-path") }
+
+// SysFileSSLCertKeyType is a word of the method KeyType of [SysFileSSLCert]. A device of a later version
+// can give another word.
+type SysFileSSLCertKeyType string
+
+// The words that the catalogue has.
+const (
+	SysFileSSLCertKeyTypeEcPublic   SysFileSSLCertKeyType = "ec-public"
+	SysFileSSLCertKeyTypeRSAPrivate SysFileSSLCertKeyType = "rsa-private"
+	SysFileSSLCertKeyTypeRSAPublic  SysFileSSLCertKeyType = "rsa-public"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFileSSLCertKeyType) Known() bool {
+	switch word {
+	case SysFileSSLCertKeyTypeEcPublic, SysFileSSLCertKeyTypeRSAPrivate, SysFileSSLCertKeyTypeRSAPublic:
+		return true
+	}
+	return false
+}
+
+// SysFileSSLCertCertValidationOptions is a word of the method CertValidationOptions of [SysFileSSLCert]. A device of a later version
+// can give another word.
+type SysFileSSLCertCertValidationOptions string
+
+// The words that the catalogue has.
+const (
+	SysFileSSLCertCertValidationOptionsOCSP SysFileSSLCertCertValidationOptions = "ocsp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFileSSLCertCertValidationOptions) Known() bool {
+	switch word {
+	case SysFileSSLCertCertValidationOptionsOCSP:
+		return true
+	}
+	return false
 }
 
 // SysFileSSLCert is an object of the kind sys/file/ssl-cert.
@@ -3023,7 +4695,9 @@ func (o SysFileSSLCert) Issuer() (string, error) { return text(o.node, "issuer")
 func (o SysFileSSLCert) NotAfter() (time.Time, error) { return moment(o.node, "expiration-date") }
 
 // KeyType returns key-type. Key type. Default: rsa-private. The device sets it.
-func (o SysFileSSLCert) KeyType() (string, error) { return text(o.node, "key-type") }
+func (o SysFileSSLCert) KeyType() (SysFileSSLCertKeyType, error) {
+	return word[SysFileSSLCertKeyType](o.node, "key-type")
+}
 
 // CertificateKeySize returns certificate-key-size. Key size. Unit: bits. The device sets it.
 func (o SysFileSSLCert) CertificateKeySize() (int64, error) {
@@ -3063,66 +4737,81 @@ func (o SysFileSSLCert) NotBefore() (time.Time, error) { return moment(o.node, "
 // PublicKey returns public-key. Digest of the public key. The device sets it.
 func (o SysFileSSLCert) PublicKey() (string, error) { return text(o.node, "public-key") }
 
-// AppService returns app-service. app-service.
-func (o SysFileSSLCert) AppService() (string, error) { return text(o.node, "app-service") }
+// Version returns version. X.509 version. The device sets it.
+func (o SysFileSSLCert) Version() (int64, error) { return integer(o.node, "version") }
 
-// CertValidationOptions returns cert-validation-options. cert-validation-options. Default: 0.
-func (o SysFileSSLCert) CertValidationOptions() (string, error) {
-	return text(o.node, "cert-validation-options")
-}
-
-// Checksum returns checksum. checksum.
-func (o SysFileSSLCert) Checksum() (string, error) { return text(o.node, "checksum") }
-
-// CreateTime returns create-time. create-time.
-func (o SysFileSSLCert) CreateTime() (string, error) { return text(o.node, "create-time") }
-
-// CreatedBy returns created-by. created-by.
-func (o SysFileSSLCert) CreatedBy() (string, error) { return text(o.node, "created-by") }
-
-// Email returns email. email.
+// Email returns email. Email address. The device sets it.
 func (o SysFileSSLCert) Email() (string, error) { return text(o.node, "email") }
 
-// ExpirationString returns expiration-string. expiration-string.
+// ExpirationString returns expiration-string. Expires, as text. The device sets it.
 func (o SysFileSSLCert) ExpirationString() (string, error) { return text(o.node, "expiration-string") }
 
-// IsBundle returns is-bundle. is-bundle. Default: false.
-func (o SysFileSSLCert) IsBundle() (string, error) { return text(o.node, "is-bundle") }
+// IsBundle returns is-bundle. More than one certificate. Default: false. The device sets it.
+func (o SysFileSSLCert) IsBundle() (bool, error) { return flag(o.node, "is-bundle") }
+
+// IssuerCertLink returns the link of [SysFileSSLCert.IssuerCert] with its state.
+func (o SysFileSSLCert) IssuerCertLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "issuer-cert")
+}
+
+// IssuerCert follows the link issuer-cert. Certificate of the issuer.
+func (o SysFileSSLCert) IssuerCert() (SysFileSSLCert, error) { return o.IssuerCertLink().Get() }
+
+// CertValidators follows the links cert-validators. Validators of the status.
+func (o SysFileSSLCert) CertValidators() Links[SysCryptoCertValidatorOCSP] {
+	return linksOf[SysCryptoCertValidatorOCSP](o.node, "cert-validators", "")
+}
+
+// CertValidationOptions returns cert-validation-options. Validation of the status. Default: none.
+func (o SysFileSSLCert) CertValidationOptions() ([]SysFileSSLCertCertValidationOptions, error) {
+	return list(o.node, "cert-validation-options", asWord[SysFileSSLCertCertValidationOptions])
+}
+
+// SourcePath returns source-path. Source of the file.
+func (o SysFileSSLCert) SourcePath() (string, error) { return text(o.node, "source-path") }
+
+// Checksum returns checksum. Checksum of the file. The device sets it.
+func (o SysFileSSLCert) Checksum() (string, error) { return text(o.node, "checksum") }
+
+// CreateTime returns create-time. Created. The device sets it.
+func (o SysFileSSLCert) CreateTime() (string, error) { return text(o.node, "create-time") }
+
+// CreatedBy returns created-by. Created by. The device sets it.
+func (o SysFileSSLCert) CreatedBy() (string, error) { return text(o.node, "created-by") }
+
+// LastUpdateTime returns last-update-time. Last change. The device sets it.
+func (o SysFileSSLCert) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
+
+// UpdatedBy returns updated-by. Changed by. The device sets it.
+func (o SysFileSSLCert) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+
+// Mode returns mode. Permissions of the file. Default: 0. The device sets it.
+func (o SysFileSSLCert) Mode() (int64, error) { return integer(o.node, "mode") }
+
+// Revision returns revision. Revision of the file. Default: 0. The device sets it.
+func (o SysFileSSLCert) Revision() (int64, error) { return integer(o.node, "revision") }
+
+// Size returns size. Size of the file. Unit: bytes. The device sets it.
+func (o SysFileSSLCert) Size() (int64, error) { return integer(o.node, "size") }
+
+// AppServiceLink returns the link of [SysFileSSLCert.AppService] with its state.
+func (o SysFileSSLCert) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileSSLCert) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // IsDynamic returns is-dynamic. is-dynamic. Default: false.
 func (o SysFileSSLCert) IsDynamic() (string, error) { return text(o.node, "is-dynamic") }
 
-// IssuerCert returns issuer-cert. issuer-cert.
-func (o SysFileSSLCert) IssuerCert() (string, error) { return text(o.node, "issuer-cert") }
-
-// LastUpdateTime returns last-update-time. last-update-time.
-func (o SysFileSSLCert) LastUpdateTime() (string, error) { return text(o.node, "last-update-time") }
-
-// Mode returns mode. mode. Default: 0.
-func (o SysFileSSLCert) Mode() (int64, error) { return integer(o.node, "mode") }
-
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileSSLCert) TmPartition() (string, error) { return text(o.node, "tm-partition") }
-
-// Revision returns revision. revision. Default: 0.
-func (o SysFileSSLCert) Revision() (int64, error) { return integer(o.node, "revision") }
-
-// Size returns size. size.
-func (o SysFileSSLCert) Size() (int64, error) { return integer(o.node, "size") }
-
-// SourcePath returns source-path. source-path.
-func (o SysFileSSLCert) SourcePath() (string, error) { return text(o.node, "source-path") }
-
-// UpdatedBy returns updated-by. updated-by.
-func (o SysFileSSLCert) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
-
-// Version returns version. version.
-func (o SysFileSSLCert) Version() (int64, error) { return integer(o.node, "version") }
-
-// CertValidators follows the links cert-validators. cert-validators.
-func (o SysFileSSLCert) CertValidators() Links[LTMProfileOCSPStaplingParams] {
-	return linksOf[LTMProfileOCSPStaplingParams](o.node, "cert-validators", "")
+// TmPartitionLink returns the link of [SysFileSSLCert.TmPartition] with its state.
+func (o SysFileSSLCert) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
 }
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileSSLCert) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SysFileSSLCertEdit changes one sys/file/ssl-cert in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -3146,21 +4835,33 @@ func (e SysFileSSLCertEdit) ClearCachePath() SysFileSSLCertEdit {
 	return e
 }
 
-// SetAppService sets app-service. app-service.
-func (e SysFileSSLCertEdit) SetAppService(value string) SysFileSSLCertEdit {
-	e.set("app-service", native.Text(value))
+// SetIssuerCert sets issuer-cert. Certificate of the issuer.
+func (e SysFileSSLCertEdit) SetIssuerCert(target Named[SysFileSSLCert]) SysFileSSLCertEdit {
+	linkTo(e.edit, "issuer-cert", target)
 	return e
 }
 
-// ClearAppService gives app-service its default.
-func (e SysFileSSLCertEdit) ClearAppService() SysFileSSLCertEdit {
-	e.clear("app-service")
+// ClearIssuerCert gives issuer-cert its default.
+func (e SysFileSSLCertEdit) ClearIssuerCert() SysFileSSLCertEdit {
+	e.clear("issuer-cert")
 	return e
 }
 
-// SetCertValidationOptions sets cert-validation-options. cert-validation-options. Default: 0.
-func (e SysFileSSLCertEdit) SetCertValidationOptions(value string) SysFileSSLCertEdit {
-	e.set("cert-validation-options", native.Text(value))
+// SetCertValidators sets cert-validators. Validators of the status.
+func (e SysFileSSLCertEdit) SetCertValidators(targets ...Named[SysCryptoCertValidatorOCSP]) SysFileSSLCertEdit {
+	linksTo(e.edit, "cert-validators", targets)
+	return e
+}
+
+// ClearCertValidators gives cert-validators its default.
+func (e SysFileSSLCertEdit) ClearCertValidators() SysFileSSLCertEdit {
+	e.clear("cert-validators")
+	return e
+}
+
+// SetCertValidationOptions sets cert-validation-options. Validation of the status. Default: none.
+func (e SysFileSSLCertEdit) SetCertValidationOptions(values ...SysFileSSLCertCertValidationOptions) SysFileSSLCertEdit {
+	setList(e.edit, "cert-validation-options", values, textValue)
 	return e
 }
 
@@ -3170,75 +4871,27 @@ func (e SysFileSSLCertEdit) ClearCertValidationOptions() SysFileSSLCertEdit {
 	return e
 }
 
-// SetChecksum sets checksum. checksum.
-func (e SysFileSSLCertEdit) SetChecksum(value string) SysFileSSLCertEdit {
-	e.set("checksum", native.Text(value))
+// SetSourcePath sets source-path. Source of the file.
+func (e SysFileSSLCertEdit) SetSourcePath(value string) SysFileSSLCertEdit {
+	e.set("source-path", native.Text(value))
 	return e
 }
 
-// ClearChecksum gives checksum its default.
-func (e SysFileSSLCertEdit) ClearChecksum() SysFileSSLCertEdit {
-	e.clear("checksum")
+// ClearSourcePath gives source-path its default.
+func (e SysFileSSLCertEdit) ClearSourcePath() SysFileSSLCertEdit {
+	e.clear("source-path")
 	return e
 }
 
-// SetCreateTime sets create-time. create-time.
-func (e SysFileSSLCertEdit) SetCreateTime(value string) SysFileSSLCertEdit {
-	e.set("create-time", native.Text(value))
+// SetAppService sets app-service. app-service.
+func (e SysFileSSLCertEdit) SetAppService(target Named[SysApplicationService]) SysFileSSLCertEdit {
+	linkTo(e.edit, "app-service", target)
 	return e
 }
 
-// ClearCreateTime gives create-time its default.
-func (e SysFileSSLCertEdit) ClearCreateTime() SysFileSSLCertEdit {
-	e.clear("create-time")
-	return e
-}
-
-// SetCreatedBy sets created-by. created-by.
-func (e SysFileSSLCertEdit) SetCreatedBy(value string) SysFileSSLCertEdit {
-	e.set("created-by", native.Text(value))
-	return e
-}
-
-// ClearCreatedBy gives created-by its default.
-func (e SysFileSSLCertEdit) ClearCreatedBy() SysFileSSLCertEdit {
-	e.clear("created-by")
-	return e
-}
-
-// SetEmail sets email. email.
-func (e SysFileSSLCertEdit) SetEmail(value string) SysFileSSLCertEdit {
-	e.set("email", native.Text(value))
-	return e
-}
-
-// ClearEmail gives email its default.
-func (e SysFileSSLCertEdit) ClearEmail() SysFileSSLCertEdit {
-	e.clear("email")
-	return e
-}
-
-// SetExpirationString sets expiration-string. expiration-string.
-func (e SysFileSSLCertEdit) SetExpirationString(value string) SysFileSSLCertEdit {
-	e.set("expiration-string", native.Text(value))
-	return e
-}
-
-// ClearExpirationString gives expiration-string its default.
-func (e SysFileSSLCertEdit) ClearExpirationString() SysFileSSLCertEdit {
-	e.clear("expiration-string")
-	return e
-}
-
-// SetIsBundle sets is-bundle. is-bundle. Default: false.
-func (e SysFileSSLCertEdit) SetIsBundle(value string) SysFileSSLCertEdit {
-	e.set("is-bundle", native.Text(value))
-	return e
-}
-
-// ClearIsBundle gives is-bundle its default.
-func (e SysFileSSLCertEdit) ClearIsBundle() SysFileSSLCertEdit {
-	e.clear("is-bundle")
+// ClearAppService gives app-service its default.
+func (e SysFileSSLCertEdit) ClearAppService() SysFileSSLCertEdit {
+	e.clear("app-service")
 	return e
 }
 
@@ -3254,45 +4907,9 @@ func (e SysFileSSLCertEdit) ClearIsDynamic() SysFileSSLCertEdit {
 	return e
 }
 
-// SetIssuerCert sets issuer-cert. issuer-cert.
-func (e SysFileSSLCertEdit) SetIssuerCert(value string) SysFileSSLCertEdit {
-	e.set("issuer-cert", native.Text(value))
-	return e
-}
-
-// ClearIssuerCert gives issuer-cert its default.
-func (e SysFileSSLCertEdit) ClearIssuerCert() SysFileSSLCertEdit {
-	e.clear("issuer-cert")
-	return e
-}
-
-// SetLastUpdateTime sets last-update-time. last-update-time.
-func (e SysFileSSLCertEdit) SetLastUpdateTime(value string) SysFileSSLCertEdit {
-	e.set("last-update-time", native.Text(value))
-	return e
-}
-
-// ClearLastUpdateTime gives last-update-time its default.
-func (e SysFileSSLCertEdit) ClearLastUpdateTime() SysFileSSLCertEdit {
-	e.clear("last-update-time")
-	return e
-}
-
-// SetMode sets mode. mode. Default: 0.
-func (e SysFileSSLCertEdit) SetMode(value int64) SysFileSSLCertEdit {
-	e.set("mode", native.Integer(value))
-	return e
-}
-
-// ClearMode gives mode its default.
-func (e SysFileSSLCertEdit) ClearMode() SysFileSSLCertEdit {
-	e.clear("mode")
-	return e
-}
-
 // SetTmPartition sets tm-partition. tm-partition.
-func (e SysFileSSLCertEdit) SetTmPartition(value string) SysFileSSLCertEdit {
-	e.set("tm-partition", native.Text(value))
+func (e SysFileSSLCertEdit) SetTmPartition(target Named[AuthPartition]) SysFileSSLCertEdit {
+	linkTo(e.edit, "tm-partition", target)
 	return e
 }
 
@@ -3302,76 +4919,23 @@ func (e SysFileSSLCertEdit) ClearTmPartition() SysFileSSLCertEdit {
 	return e
 }
 
-// SetRevision sets revision. revision. Default: 0.
-func (e SysFileSSLCertEdit) SetRevision(value int64) SysFileSSLCertEdit {
-	e.set("revision", native.Integer(value))
-	return e
-}
+// SysFileSSLCertBundleCertificateKeyType is a word of the method KeyType of [SysFileSSLCertBundleCertificate]. A device of a later version
+// can give another word.
+type SysFileSSLCertBundleCertificateKeyType string
 
-// ClearRevision gives revision its default.
-func (e SysFileSSLCertEdit) ClearRevision() SysFileSSLCertEdit {
-	e.clear("revision")
-	return e
-}
+// The words that the catalogue has.
+const (
+	SysFileSSLCertBundleCertificateKeyTypeEcPublic  SysFileSSLCertBundleCertificateKeyType = "ec-public"
+	SysFileSSLCertBundleCertificateKeyTypeRSAPublic SysFileSSLCertBundleCertificateKeyType = "rsa-public"
+)
 
-// SetSize sets size. size.
-func (e SysFileSSLCertEdit) SetSize(value int64) SysFileSSLCertEdit {
-	e.set("size", native.Integer(value))
-	return e
-}
-
-// ClearSize gives size its default.
-func (e SysFileSSLCertEdit) ClearSize() SysFileSSLCertEdit {
-	e.clear("size")
-	return e
-}
-
-// SetSourcePath sets source-path. source-path.
-func (e SysFileSSLCertEdit) SetSourcePath(value string) SysFileSSLCertEdit {
-	e.set("source-path", native.Text(value))
-	return e
-}
-
-// ClearSourcePath gives source-path its default.
-func (e SysFileSSLCertEdit) ClearSourcePath() SysFileSSLCertEdit {
-	e.clear("source-path")
-	return e
-}
-
-// SetUpdatedBy sets updated-by. updated-by.
-func (e SysFileSSLCertEdit) SetUpdatedBy(value string) SysFileSSLCertEdit {
-	e.set("updated-by", native.Text(value))
-	return e
-}
-
-// ClearUpdatedBy gives updated-by its default.
-func (e SysFileSSLCertEdit) ClearUpdatedBy() SysFileSSLCertEdit {
-	e.clear("updated-by")
-	return e
-}
-
-// SetVersion sets version. version.
-func (e SysFileSSLCertEdit) SetVersion(value int64) SysFileSSLCertEdit {
-	e.set("version", native.Integer(value))
-	return e
-}
-
-// ClearVersion gives version its default.
-func (e SysFileSSLCertEdit) ClearVersion() SysFileSSLCertEdit {
-	e.clear("version")
-	return e
-}
-
-// SetCertValidators sets cert-validators. cert-validators.
-func (e SysFileSSLCertEdit) SetCertValidators(targets ...Named[LTMProfileOCSPStaplingParams]) SysFileSSLCertEdit {
-	linksTo(e.edit, "cert-validators", targets)
-	return e
-}
-
-// ClearCertValidators gives cert-validators its default.
-func (e SysFileSSLCertEdit) ClearCertValidators() SysFileSSLCertEdit {
-	e.clear("cert-validators")
-	return e
+// Known is true for a word that the catalogue has.
+func (word SysFileSSLCertBundleCertificateKeyType) Known() bool {
+	switch word {
+	case SysFileSSLCertBundleCertificateKeyTypeEcPublic, SysFileSSLCertBundleCertificateKeyTypeRSAPublic:
+		return true
+	}
+	return false
 }
 
 // SysFileSSLCertBundleCertificate is an object of the kind sys/file/ssl-cert/bundle-certificates.
@@ -3404,7 +4968,9 @@ func (o SysFileSSLCertBundleCertificate) NotAfter() (int64, error) {
 }
 
 // KeyType returns key-type. key-type. The device sets it.
-func (o SysFileSSLCertBundleCertificate) KeyType() (string, error) { return text(o.node, "key-type") }
+func (o SysFileSSLCertBundleCertificate) KeyType() (SysFileSSLCertBundleCertificateKeyType, error) {
+	return word[SysFileSSLCertBundleCertificateKeyType](o.node, "key-type")
+}
 
 // CertificateKeySize returns certificate-key-size. certificate-key-size. The device sets it.
 func (o SysFileSSLCertBundleCertificate) CertificateKeySize() (int64, error) {
@@ -3440,6 +5006,17 @@ func (o SysFileSSLCertBundleCertificate) NotBefore() (time.Time, error) {
 func (o SysFileSSLCertBundleCertificate) PublicKey() (string, error) {
 	return text(o.node, "public-key")
 }
+
+// CertType returns cert-type. Type of the certificate. The device sets it.
+func (o SysFileSSLCertBundleCertificate) CertType() (string, error) { return text(o.node, "cert-type") }
+
+// ExpirationString returns expiration-string. Expires, as text. The device sets it.
+func (o SysFileSSLCertBundleCertificate) ExpirationString() (string, error) {
+	return text(o.node, "expiration-string")
+}
+
+// Version returns version. X.509 version. The device sets it.
+func (o SysFileSSLCertBundleCertificate) Version() (int64, error) { return integer(o.node, "version") }
 
 // SysFileSSLCertBundleCertificateEdit changes one sys/file/ssl-cert/bundle-certificates in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -3480,8 +5057,13 @@ func (SysFileSSLCRL) Kind() string { return KindSysFileSSLCRL }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFileSSLCRL) Ref() Ref[SysFileSSLCRL] { return Ref[SysFileSSLCRL]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysFileSSLCRL) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileSSLCRL.AppService] with its state.
+func (o SysFileSSLCRL) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileSSLCRL) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileSSLCRL) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -3504,8 +5086,13 @@ func (o SysFileSSLCRL) LastUpdateTime() (string, error) { return text(o.node, "l
 // Mode returns mode. mode. Default: 0.
 func (o SysFileSSLCRL) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileSSLCRL) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileSSLCRL.TmPartition] with its state.
+func (o SysFileSSLCRL) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileSSLCRL) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o SysFileSSLCRL) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -3521,6 +5108,19 @@ func (o SysFileSSLCRL) SystemPath() (string, error) { return text(o.node, "syste
 
 // UpdatedBy returns updated-by. updated-by.
 func (o SysFileSSLCRL) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+
+// CAFileLink returns the link of [SysFileSSLCRL.CAFile] with its state.
+func (o SysFileSSLCRL) CAFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-file")
+}
+
+// CAFile follows the link ca-file. ca-file.
+func (o SysFileSSLCRL) CAFile() (SysFileSSLCert, error) { return o.CAFileLink().Get() }
+
+// CertificateVerification returns certificate-verification. certificate-verification.
+func (o SysFileSSLCRL) CertificateVerification() (bool, error) {
+	return flag(o.node, "certificate-verification")
+}
 
 // SysFileSSLCsr is an object of the kind sys/file/ssl-csr.
 //
@@ -3541,8 +5141,13 @@ func (o SysFileSSLCsr) Ref() Ref[SysFileSSLCsr] { return Ref[SysFileSSLCsr]{o.Na
 // AdminEmail returns admin-email. admin-email.
 func (o SysFileSSLCsr) AdminEmail() (string, error) { return text(o.node, "admin-email") }
 
-// AppService returns app-service. app-service.
-func (o SysFileSSLCsr) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileSSLCsr.AppService] with its state.
+func (o SysFileSSLCsr) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileSSLCsr) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileSSLCsr) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -3580,8 +5185,13 @@ func (o SysFileSSLCsr) LastUpdateTime() (string, error) { return text(o.node, "l
 // Mode returns mode. mode. Default: 0.
 func (o SysFileSSLCsr) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileSSLCsr) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileSSLCsr.TmPartition] with its state.
+func (o SysFileSSLCsr) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileSSLCsr) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o SysFileSSLCsr) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -3609,6 +5219,25 @@ func (o SysFileSSLCsr) UpdatedBy() (string, error) { return text(o.node, "update
 // Version returns version. version.
 func (o SysFileSSLCsr) Version() (int64, error) { return integer(o.node, "version") }
 
+// SysFileSSLKeyKeyType is a word of the method KeyType of [SysFileSSLKey]. A device of a later version
+// can give another word.
+type SysFileSSLKeyKeyType string
+
+// The words that the catalogue has.
+const (
+	SysFileSSLKeyKeyTypeDSAPrivate SysFileSSLKeyKeyType = "dsa-private"
+	SysFileSSLKeyKeyTypeRSAPrivate SysFileSSLKeyKeyType = "rsa-private"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFileSSLKeyKeyType) Known() bool {
+	switch word {
+	case SysFileSSLKeyKeyTypeDSAPrivate, SysFileSSLKeyKeyTypeRSAPrivate:
+		return true
+	}
+	return false
+}
+
 // SysFileSSLKey is an object of the kind sys/file/ssl-key.
 //
 // sys/file/ssl-key.
@@ -3626,7 +5255,9 @@ func (SysFileSSLKey) Kind() string { return KindSysFileSSLKey }
 func (o SysFileSSLKey) Ref() Ref[SysFileSSLKey] { return Ref[SysFileSSLKey]{o.NativeKey()} }
 
 // KeyType returns key-type. Key type. Default: rsa-private. The device sets it.
-func (o SysFileSSLKey) KeyType() (string, error) { return text(o.node, "key-type") }
+func (o SysFileSSLKey) KeyType() (SysFileSSLKeyKeyType, error) {
+	return word[SysFileSSLKeyKeyType](o.node, "key-type")
+}
 
 // KeySize returns key-size. Key size. Unit: bits. The device sets it.
 func (o SysFileSSLKey) KeySize() (int64, error) { return integer(o.node, "key-size") }
@@ -3643,8 +5274,13 @@ func (o SysFileSSLKey) SystemPath() (string, error) { return text(o.node, "syste
 // PublicKey returns public-key. Digest of the public key. The device sets it.
 func (o SysFileSSLKey) PublicKey() (string, error) { return text(o.node, "public-key") }
 
-// AppService returns app-service. app-service.
-func (o SysFileSSLKey) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileSSLKey.AppService] with its state.
+func (o SysFileSSLKey) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileSSLKey) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Checksum returns checksum. checksum.
 func (o SysFileSSLKey) Checksum() (string, error) { return text(o.node, "checksum") }
@@ -3664,8 +5300,13 @@ func (o SysFileSSLKey) LastUpdateTime() (string, error) { return text(o.node, "l
 // Mode returns mode. mode. Default: 0.
 func (o SysFileSSLKey) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileSSLKey) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileSSLKey.TmPartition] with its state.
+func (o SysFileSSLKey) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileSSLKey) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Passphrase returns passphrase. passphrase.
 func (o SysFileSSLKey) Passphrase() (string, error) { return text(o.node, "passphrase") }
@@ -3703,11 +5344,59 @@ func (o SysFileSSLKeyAcmeProvider) Ref() Ref[SysFileSSLKeyAcmeProvider] {
 	return Ref[SysFileSSLKeyAcmeProvider]{o.NativeKey()}
 }
 
+// SysFileSSLKeyCertOrderManagerOrderType is a word of the method OrderType of [SysFileSSLKeyCertOrderManager]. A device of a later version
+// can give another word.
+type SysFileSSLKeyCertOrderManagerOrderType string
+
+// The words that the catalogue has.
+const (
+	SysFileSSLKeyCertOrderManagerOrderTypeCancel SysFileSSLKeyCertOrderManagerOrderType = "cancel"
+	SysFileSSLKeyCertOrderManagerOrderTypeNew    SysFileSSLKeyCertOrderManagerOrderType = "new"
+	SysFileSSLKeyCertOrderManagerOrderTypeRenew  SysFileSSLKeyCertOrderManagerOrderType = "renew"
+	SysFileSSLKeyCertOrderManagerOrderTypeRevoke SysFileSSLKeyCertOrderManagerOrderType = "revoke"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFileSSLKeyCertOrderManagerOrderType) Known() bool {
+	switch word {
+	case SysFileSSLKeyCertOrderManagerOrderTypeCancel, SysFileSSLKeyCertOrderManagerOrderTypeNew, SysFileSSLKeyCertOrderManagerOrderTypeRenew, SysFileSSLKeyCertOrderManagerOrderTypeRevoke:
+		return true
+	}
+	return false
+}
+
+// SysFileSSLKeyCertOrderManagerRevokeReason is a word of the method RevokeReason of [SysFileSSLKeyCertOrderManager]. A device of a later version
+// can give another word.
+type SysFileSSLKeyCertOrderManagerRevokeReason string
+
+// The words that the catalogue has.
+const (
+	SysFileSSLKeyCertOrderManagerRevokeReasonAacompromise         SysFileSSLKeyCertOrderManagerRevokeReason = "AACompromise"
+	SysFileSSLKeyCertOrderManagerRevokeReasonAffiliationchanged   SysFileSSLKeyCertOrderManagerRevokeReason = "affiliationChanged"
+	SysFileSSLKeyCertOrderManagerRevokeReasonCessationofoperation SysFileSSLKeyCertOrderManagerRevokeReason = "cessationOfOperation"
+	SysFileSSLKeyCertOrderManagerRevokeReasonRemovefromcrl        SysFileSSLKeyCertOrderManagerRevokeReason = "removeFromCRL"
+	SysFileSSLKeyCertOrderManagerRevokeReasonUnspecified          SysFileSSLKeyCertOrderManagerRevokeReason = "unspecified"
+	SysFileSSLKeyCertOrderManagerRevokeReasonCacompromise         SysFileSSLKeyCertOrderManagerRevokeReason = "CACompromise"
+	SysFileSSLKeyCertOrderManagerRevokeReasonCertificatehold      SysFileSSLKeyCertOrderManagerRevokeReason = "certificateHold"
+	SysFileSSLKeyCertOrderManagerRevokeReasonKeycompromise        SysFileSSLKeyCertOrderManagerRevokeReason = "keyCompromise"
+	SysFileSSLKeyCertOrderManagerRevokeReasonPrivilegewithdrawn   SysFileSSLKeyCertOrderManagerRevokeReason = "privilegeWithdrawn"
+	SysFileSSLKeyCertOrderManagerRevokeReasonSuperseded           SysFileSSLKeyCertOrderManagerRevokeReason = "superseded"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFileSSLKeyCertOrderManagerRevokeReason) Known() bool {
+	switch word {
+	case SysFileSSLKeyCertOrderManagerRevokeReasonAacompromise, SysFileSSLKeyCertOrderManagerRevokeReasonAffiliationchanged, SysFileSSLKeyCertOrderManagerRevokeReasonCessationofoperation, SysFileSSLKeyCertOrderManagerRevokeReasonRemovefromcrl, SysFileSSLKeyCertOrderManagerRevokeReasonUnspecified, SysFileSSLKeyCertOrderManagerRevokeReasonCacompromise, SysFileSSLKeyCertOrderManagerRevokeReasonCertificatehold, SysFileSSLKeyCertOrderManagerRevokeReasonKeycompromise, SysFileSSLKeyCertOrderManagerRevokeReasonPrivilegewithdrawn, SysFileSSLKeyCertOrderManagerRevokeReasonSuperseded:
+		return true
+	}
+	return false
+}
+
 // SysFileSSLKeyCertOrderManager is an object of the kind sys/file/ssl-key/cert-order-manager.
 //
 // sys/file/ssl-key/cert-order-manager.
 //
-// Kind sys/file/ssl-key/cert-order-manager. Access: refer.
+// Kind sys/file/ssl-key/cert-order-manager. Access: read.
 type SysFileSSLKeyCertOrderManager struct{ node }
 
 // KindSysFileSSLKeyCertOrderManager is the kind of [SysFileSSLKeyCertOrderManager], for a load.
@@ -3719,6 +5408,24 @@ func (SysFileSSLKeyCertOrderManager) Kind() string { return KindSysFileSSLKeyCer
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFileSSLKeyCertOrderManager) Ref() Ref[SysFileSSLKeyCertOrderManager] {
 	return Ref[SysFileSSLKeyCertOrderManager]{o.NativeKey()}
+}
+
+// CheckStatus returns check-status. check-status.
+func (o SysFileSSLKeyCertOrderManager) CheckStatus() (bool, error) {
+	return flag(o.node, "check-status")
+}
+
+// OrderID returns order-id. order-id.
+func (o SysFileSSLKeyCertOrderManager) OrderID() (string, error) { return text(o.node, "order-id") }
+
+// OrderType returns order-type. order-type.
+func (o SysFileSSLKeyCertOrderManager) OrderType() (SysFileSSLKeyCertOrderManagerOrderType, error) {
+	return word[SysFileSSLKeyCertOrderManagerOrderType](o.node, "order-type")
+}
+
+// RevokeReason returns revoke-reason. revoke-reason.
+func (o SysFileSSLKeyCertOrderManager) RevokeReason() (SysFileSSLKeyCertOrderManagerRevokeReason, error) {
+	return word[SysFileSSLKeyCertOrderManagerRevokeReason](o.node, "revoke-reason")
 }
 
 // SysFileSystemSSLCert is an object of the kind sys/file/system-ssl-cert.
@@ -3739,8 +5446,15 @@ func (o SysFileSystemSSLCert) Ref() Ref[SysFileSystemSSLCert] {
 	return Ref[SysFileSystemSSLCert]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysFileSystemSSLCert) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileSystemSSLCert.AppService] with its state.
+func (o SysFileSystemSSLCert) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileSystemSSLCert) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileSystemSSLCert) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -3798,8 +5512,13 @@ func (o SysFileSystemSSLCert) LastUpdateTime() (string, error) {
 // Mode returns mode. mode. Default: 0.
 func (o SysFileSystemSSLCert) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileSystemSSLCert) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileSystemSSLCert.TmPartition] with its state.
+func (o SysFileSystemSSLCert) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileSystemSSLCert) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Revision returns revision. revision. Default: 0.
 func (o SysFileSystemSSLCert) Revision() (int64, error) { return integer(o.node, "revision") }
@@ -3873,8 +5592,15 @@ func (o SysFileSystemSSLKey) Ref() Ref[SysFileSystemSSLKey] {
 	return Ref[SysFileSystemSSLKey]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysFileSystemSSLKey) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFileSystemSSLKey.AppService] with its state.
+func (o SysFileSystemSSLKey) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFileSystemSSLKey) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CachePath returns cache-path. cache-path.
 func (o SysFileSystemSSLKey) CachePath() (string, error) { return text(o.node, "cache-path") }
@@ -3908,8 +5634,13 @@ func (o SysFileSystemSSLKey) LastUpdateTime() (string, error) {
 // Mode returns mode. mode. Default: 0.
 func (o SysFileSystemSSLKey) Mode() (int64, error) { return integer(o.node, "mode") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysFileSystemSSLKey) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysFileSystemSSLKey.TmPartition] with its state.
+func (o SysFileSystemSSLKey) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysFileSystemSSLKey) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Passphrase returns passphrase. passphrase.
 func (o SysFileSystemSSLKey) Passphrase() (string, error) { return text(o.node, "passphrase") }
@@ -3978,6 +5709,44 @@ func (o SysFixConnection) SsServerPort() (int64, error) { return integer(o.node,
 // Type returns type. type. Default: any.
 func (o SysFixConnection) Type() (string, error) { return text(o.node, "type") }
 
+// SysFolderInheritedDevicegroup is a word of the method InheritedDevicegroup of [SysFolder]. A device of a later version
+// can give another word.
+type SysFolderInheritedDevicegroup string
+
+// The words that the catalogue has.
+const (
+	SysFolderInheritedDevicegroupFalse SysFolderInheritedDevicegroup = "false"
+	SysFolderInheritedDevicegroupTrue  SysFolderInheritedDevicegroup = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFolderInheritedDevicegroup) Known() bool {
+	switch word {
+	case SysFolderInheritedDevicegroupFalse, SysFolderInheritedDevicegroupTrue:
+		return true
+	}
+	return false
+}
+
+// SysFolderInheritedTrafficGroup is a word of the method InheritedTrafficGroup of [SysFolder]. A device of a later version
+// can give another word.
+type SysFolderInheritedTrafficGroup string
+
+// The words that the catalogue has.
+const (
+	SysFolderInheritedTrafficGroupFalse SysFolderInheritedTrafficGroup = "false"
+	SysFolderInheritedTrafficGroupTrue  SysFolderInheritedTrafficGroup = "true"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFolderInheritedTrafficGroup) Known() bool {
+	switch word {
+	case SysFolderInheritedTrafficGroupFalse, SysFolderInheritedTrafficGroupTrue:
+		return true
+	}
+	return false
+}
+
 // SysFolder is an object of the kind sys/folder.
 //
 // sys/folder.
@@ -3994,33 +5763,71 @@ func (SysFolder) Kind() string { return KindSysFolder }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFolder) Ref() Ref[SysFolder] { return Ref[SysFolder]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysFolder) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFolder.AppService] with its state.
+func (o SysFolder) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFolder) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o SysFolder) Description() (string, error) { return text(o.node, "description") }
 
-// DeviceGroup returns device-group. device-group. Default: default.
-func (o SysFolder) DeviceGroup() (string, error) { return text(o.node, "device-group") }
+// DeviceGroupLink returns the link of [SysFolder.DeviceGroup] with its state.
+func (o SysFolder) DeviceGroupLink() Link[CmDeviceGroup] {
+	return linkOf[CmDeviceGroup](o.node, "device-group")
+}
+
+// DeviceGroup follows the link device-group. device-group. Default: default.
+func (o SysFolder) DeviceGroup() (CmDeviceGroup, error) { return o.DeviceGroupLink().Get() }
 
 // Hidden returns hidden. hidden. Default: false.
 func (o SysFolder) Hidden() (string, error) { return text(o.node, "hidden") }
 
 // InheritedDevicegroup returns inherited-devicegroup. inherited-devicegroup. Default: false.
-func (o SysFolder) InheritedDevicegroup() (string, error) {
-	return text(o.node, "inherited-devicegroup")
+func (o SysFolder) InheritedDevicegroup() (SysFolderInheritedDevicegroup, error) {
+	return word[SysFolderInheritedDevicegroup](o.node, "inherited-devicegroup")
 }
 
 // InheritedTrafficGroup returns inherited-traffic-group. inherited-traffic-group. Default: false.
-func (o SysFolder) InheritedTrafficGroup() (string, error) {
-	return text(o.node, "inherited-traffic-group")
+func (o SysFolder) InheritedTrafficGroup() (SysFolderInheritedTrafficGroup, error) {
+	return word[SysFolderInheritedTrafficGroup](o.node, "inherited-traffic-group")
 }
 
 // NoRefCheck returns no-ref-check. no-ref-check.
-func (o SysFolder) NoRefCheck() (string, error) { return text(o.node, "no-ref-check") }
+func (o SysFolder) NoRefCheck() (bool, error) { return flag(o.node, "no-ref-check") }
+
+// TrafficGroupLink returns the link of [SysFolder.TrafficGroup] with its state.
+func (o SysFolder) TrafficGroupLink() Link[CmTrafficGroup] {
+	return linkOf[CmTrafficGroup](o.node, "traffic-group")
+}
 
 // TrafficGroup returns traffic-group. traffic-group. Default: default.
-func (o SysFolder) TrafficGroup() (string, error) { return text(o.node, "traffic-group") }
+func (o SysFolder) TrafficGroup() (LinkOrWord[CmTrafficGroup], error) {
+	return linkOrWord[CmTrafficGroup](o.node, "traffic-group")
+}
+
+// SysFpgaFirmwareConfigType is a word of the method Type of [SysFpgaFirmwareConfig]. A device of a later version
+// can give another word.
+type SysFpgaFirmwareConfigType string
+
+// The words that the catalogue has.
+const (
+	SysFpgaFirmwareConfigTypeL4PerformanceFpga       SysFpgaFirmwareConfigType = "l4-performance-fpga"
+	SysFpgaFirmwareConfigTypeL7IntelligentFpga       SysFpgaFirmwareConfigType = "l7-intelligent-fpga"
+	SysFpgaFirmwareConfigTypeStandardBalancedFpga    SysFpgaFirmwareConfigType = "standard-balanced-fpga"
+	SysFpgaFirmwareConfigTypeTrafficAccelerationFpga SysFpgaFirmwareConfigType = "traffic-acceleration-fpga"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysFpgaFirmwareConfigType) Known() bool {
+	switch word {
+	case SysFpgaFirmwareConfigTypeL4PerformanceFpga, SysFpgaFirmwareConfigTypeL7IntelligentFpga, SysFpgaFirmwareConfigTypeStandardBalancedFpga, SysFpgaFirmwareConfigTypeTrafficAccelerationFpga:
+		return true
+	}
+	return false
+}
 
 // SysFpgaFirmwareConfig is an object of the kind sys/fpga/firmware-config.
 //
@@ -4041,7 +5848,9 @@ func (o SysFpgaFirmwareConfig) Ref() Ref[SysFpgaFirmwareConfig] {
 }
 
 // Type returns type. type. Default: standard-balanced-fpga.
-func (o SysFpgaFirmwareConfig) Type() (string, error) { return text(o.node, "type") }
+func (o SysFpgaFirmwareConfig) Type() (SysFpgaFirmwareConfigType, error) {
+	return word[SysFpgaFirmwareConfigType](o.node, "type")
+}
 
 // SysFpgaInfo is an object of the kind sys/fpga/info.
 //
@@ -4059,8 +5868,13 @@ func (SysFpgaInfo) Kind() string { return KindSysFpgaInfo }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysFpgaInfo) Ref() Ref[SysFpgaInfo] { return Ref[SysFpgaInfo]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysFpgaInfo) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysFpgaInfo.AppService] with its state.
+func (o SysFpgaInfo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysFpgaInfo) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // SysFpgaTurboflexProfile is an object of the kind sys/fpga/turboflex-profile.
 //
@@ -4096,6 +5910,69 @@ func (SysGeoip) Kind() string { return KindSysGeoip }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysGeoip) Ref() Ref[SysGeoip] { return Ref[SysGeoip]{o.NativeKey()} }
 
+// SysGlobalSettingsFailsafeAction is a word of the method FailsafeAction of [SysGlobalSettings]. A device of a later version
+// can give another word.
+type SysGlobalSettingsFailsafeAction string
+
+// The words that the catalogue has.
+const (
+	SysGlobalSettingsFailsafeActionGoOffline          SysGlobalSettingsFailsafeAction = "go-offline"
+	SysGlobalSettingsFailsafeActionReboot             SysGlobalSettingsFailsafeAction = "reboot"
+	SysGlobalSettingsFailsafeActionRestartAll         SysGlobalSettingsFailsafeAction = "restart-all"
+	SysGlobalSettingsFailsafeActionGoOfflineRestartTm SysGlobalSettingsFailsafeAction = "go-offline-restart-tm"
+	SysGlobalSettingsFailsafeActionFailoverRestartTm  SysGlobalSettingsFailsafeAction = "failover-restart-tm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysGlobalSettingsFailsafeAction) Known() bool {
+	switch word {
+	case SysGlobalSettingsFailsafeActionGoOffline, SysGlobalSettingsFailsafeActionReboot, SysGlobalSettingsFailsafeActionRestartAll, SysGlobalSettingsFailsafeActionGoOfflineRestartTm, SysGlobalSettingsFailsafeActionFailoverRestartTm:
+		return true
+	}
+	return false
+}
+
+// SysGlobalSettingsHostAddrMode is a word of the method HostAddrMode of [SysGlobalSettings]. A device of a later version
+// can give another word.
+type SysGlobalSettingsHostAddrMode string
+
+// The words that the catalogue has.
+const (
+	SysGlobalSettingsHostAddrModeCustom      SysGlobalSettingsHostAddrMode = "custom"
+	SysGlobalSettingsHostAddrModeManagement  SysGlobalSettingsHostAddrMode = "management"
+	SysGlobalSettingsHostAddrModeStateMirror SysGlobalSettingsHostAddrMode = "state-mirror"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysGlobalSettingsHostAddrMode) Known() bool {
+	switch word {
+	case SysGlobalSettingsHostAddrModeCustom, SysGlobalSettingsHostAddrModeManagement, SysGlobalSettingsHostAddrModeStateMirror:
+		return true
+	}
+	return false
+}
+
+// SysGlobalSettingsMgmtDHCP is a word of the method MgmtDHCP of [SysGlobalSettings]. A device of a later version
+// can give another word.
+type SysGlobalSettingsMgmtDHCP string
+
+// The words that the catalogue has.
+const (
+	SysGlobalSettingsMgmtDHCPDhcpv4   SysGlobalSettingsMgmtDHCP = "dhcpv4"
+	SysGlobalSettingsMgmtDHCPDhcpv6   SysGlobalSettingsMgmtDHCP = "dhcpv6"
+	SysGlobalSettingsMgmtDHCPDisabled SysGlobalSettingsMgmtDHCP = "disabled"
+	SysGlobalSettingsMgmtDHCPEnabled  SysGlobalSettingsMgmtDHCP = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysGlobalSettingsMgmtDHCP) Known() bool {
+	switch word {
+	case SysGlobalSettingsMgmtDHCPDhcpv4, SysGlobalSettingsMgmtDHCPDhcpv6, SysGlobalSettingsMgmtDHCPDisabled, SysGlobalSettingsMgmtDHCPEnabled:
+		return true
+	}
+	return false
+}
+
 // SysGlobalSettings is an object of the kind sys/global-settings.
 //
 // sys/global-settings.
@@ -4129,13 +6006,15 @@ func (o SysGlobalSettings) ConsoleInactivityTimeout() (int64, error) {
 }
 
 // CustomAddr returns custom-addr. custom-addr.
-func (o SysGlobalSettings) CustomAddr() (string, error) { return text(o.node, "custom-addr") }
+func (o SysGlobalSettings) CustomAddr() (model.Address, error) { return address(o.node, "custom-addr") }
 
 // Description returns description. description.
 func (o SysGlobalSettings) Description() (string, error) { return text(o.node, "description") }
 
 // FailsafeAction returns failsafe-action. failsafe-action.
-func (o SysGlobalSettings) FailsafeAction() (string, error) { return text(o.node, "failsafe-action") }
+func (o SysGlobalSettings) FailsafeAction() (SysGlobalSettingsFailsafeAction, error) {
+	return word[SysGlobalSettingsFailsafeAction](o.node, "failsafe-action")
+}
 
 // FileBlacklistPathPrefix returns file-blacklist-path-prefix. file-blacklist-path-prefix.
 func (o SysGlobalSettings) FileBlacklistPathPrefix() (string, error) {
@@ -4158,8 +6037,8 @@ func (o SysGlobalSettings) FileWhitelistPathPrefix() (string, error) {
 }
 
 // GUISecurityBanner returns gui-security-banner. gui-security-banner.
-func (o SysGlobalSettings) GUISecurityBanner() (string, error) {
-	return text(o.node, "gui-security-banner")
+func (o SysGlobalSettings) GUISecurityBanner() (bool, error) {
+	return flag(o.node, "gui-security-banner")
 }
 
 // GUISecurityBannerText returns gui-security-banner-text. gui-security-banner-text.
@@ -4168,10 +6047,12 @@ func (o SysGlobalSettings) GUISecurityBannerText() (string, error) {
 }
 
 // GUISetup returns gui-setup. gui-setup.
-func (o SysGlobalSettings) GUISetup() (string, error) { return text(o.node, "gui-setup") }
+func (o SysGlobalSettings) GUISetup() (bool, error) { return flag(o.node, "gui-setup") }
 
 // HostAddrMode returns host-addr-mode. host-addr-mode.
-func (o SysGlobalSettings) HostAddrMode() (string, error) { return text(o.node, "host-addr-mode") }
+func (o SysGlobalSettings) HostAddrMode() (SysGlobalSettingsHostAddrMode, error) {
+	return word[SysGlobalSettingsHostAddrMode](o.node, "host-addr-mode")
+}
 
 // Hostname returns hostname. hostname.
 func (o SysGlobalSettings) Hostname() (string, error) { return text(o.node, "hostname") }
@@ -4182,53 +6063,53 @@ func (o SysGlobalSettings) HostsAllowInclude() (string, error) {
 }
 
 // LcdDisplay returns lcd-display. lcd-display.
-func (o SysGlobalSettings) LcdDisplay() (string, error) { return text(o.node, "lcd-display") }
+func (o SysGlobalSettings) LcdDisplay() (bool, error) { return flag(o.node, "lcd-display") }
 
 // LedLocator returns led-locator. led-locator.
 func (o SysGlobalSettings) LedLocator() (string, error) { return text(o.node, "led-locator") }
 
 // MgmtDHCP returns mgmt-dhcp. mgmt-dhcp. Default: enabled.
-func (o SysGlobalSettings) MgmtDHCP() (string, error) { return text(o.node, "mgmt-dhcp") }
+func (o SysGlobalSettings) MgmtDHCP() (SysGlobalSettingsMgmtDHCP, error) {
+	return word[SysGlobalSettingsMgmtDHCP](o.node, "mgmt-dhcp")
+}
 
 // NetReboot returns net-reboot. net-reboot.
-func (o SysGlobalSettings) NetReboot() (string, error) { return text(o.node, "net-reboot") }
+func (o SysGlobalSettings) NetReboot() (bool, error) { return flag(o.node, "net-reboot") }
 
 // PasswordPrompt returns password-prompt. password-prompt.
 func (o SysGlobalSettings) PasswordPrompt() (string, error) { return text(o.node, "password-prompt") }
 
 // QuietBoot returns quiet-boot. quiet-boot.
-func (o SysGlobalSettings) QuietBoot() (string, error) { return text(o.node, "quiet-boot") }
+func (o SysGlobalSettings) QuietBoot() (bool, error) { return flag(o.node, "quiet-boot") }
 
 // UsernamePrompt returns username-prompt. username-prompt.
 func (o SysGlobalSettings) UsernamePrompt() (string, error) { return text(o.node, "username-prompt") }
 
-// GUIAudit returns gui-audit. gui-audit.
-func (o SysGlobalSettings) GUIAudit() (string, error) { return text(o.node, "gui-audit") }
+// GUIAudit returns gui-audit. gui-audit. Default: disabled.
+func (o SysGlobalSettings) GUIAudit() (bool, error) { return flag(o.node, "gui-audit") }
 
-// GUIExpiredCertAlert returns gui-expired-cert-alert. gui-expired-cert-alert.
-func (o SysGlobalSettings) GUIExpiredCertAlert() (string, error) {
-	return text(o.node, "gui-expired-cert-alert")
+// GUIExpiredCertAlert returns gui-expired-cert-alert. gui-expired-cert-alert. Default: enabled.
+func (o SysGlobalSettings) GUIExpiredCertAlert() (bool, error) {
+	return flag(o.node, "gui-expired-cert-alert")
 }
 
-// SSHMaxSessionLimit returns ssh-max-session-limit. ssh-max-session-limit.
+// SSHMaxSessionLimit returns ssh-max-session-limit. ssh-max-session-limit. Default: 10.
 func (o SysGlobalSettings) SSHMaxSessionLimit() (int64, error) {
 	return integer(o.node, "ssh-max-session-limit")
 }
 
-// SSHMaxSessionLimitPerUser returns ssh-max-session-limit-per-user. ssh-max-session-limit-per-user.
+// SSHMaxSessionLimitPerUser returns ssh-max-session-limit-per-user. ssh-max-session-limit-per-user. Default: -1.
 func (o SysGlobalSettings) SSHMaxSessionLimitPerUser() (int64, error) {
 	return integer(o.node, "ssh-max-session-limit-per-user")
 }
 
-// SSHRootSessionLimit returns ssh-root-session-limit. ssh-root-session-limit.
-func (o SysGlobalSettings) SSHRootSessionLimit() (string, error) {
-	return text(o.node, "ssh-root-session-limit")
+// SSHRootSessionLimit returns ssh-root-session-limit. ssh-root-session-limit. Default: disabled.
+func (o SysGlobalSettings) SSHRootSessionLimit() (bool, error) {
+	return flag(o.node, "ssh-root-session-limit")
 }
 
-// SSHSessionLimit returns ssh-session-limit. ssh-session-limit.
-func (o SysGlobalSettings) SSHSessionLimit() (string, error) {
-	return text(o.node, "ssh-session-limit")
-}
+// SSHSessionLimit returns ssh-session-limit. ssh-session-limit. Default: disabled.
+func (o SysGlobalSettings) SSHSessionLimit() (bool, error) { return flag(o.node, "ssh-session-limit") }
 
 // SysHaGroup is an object of the kind sys/ha-group.
 //
@@ -4249,8 +6130,13 @@ func (o SysHaGroup) Ref() Ref[SysHaGroup] { return Ref[SysHaGroup]{o.NativeKey()
 // ActiveBonus returns active-bonus. active-bonus. Default: 10.
 func (o SysHaGroup) ActiveBonus() (int64, error) { return integer(o.node, "active-bonus") }
 
-// AppService returns app-service. app-service.
-func (o SysHaGroup) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysHaGroup.AppService] with its state.
+func (o SysHaGroup) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysHaGroup) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o SysHaGroup) Description() (string, error) { return text(o.node, "description") }
@@ -4309,6 +6195,167 @@ func (SysHostInfo) Kind() string { return KindSysHostInfo }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysHostInfo) Ref() Ref[SysHostInfo] { return Ref[SysHostInfo]{o.NativeKey()} }
 
+// SysHttpdAuthPamDashboardTimeout is a word of the method AuthPamDashboardTimeout of [SysHttpd]. A device of a later version
+// can give another word.
+type SysHttpdAuthPamDashboardTimeout string
+
+// The words that the catalogue has.
+const (
+	SysHttpdAuthPamDashboardTimeoutOff SysHttpdAuthPamDashboardTimeout = "off"
+	SysHttpdAuthPamDashboardTimeoutOn  SysHttpdAuthPamDashboardTimeout = "on"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysHttpdAuthPamDashboardTimeout) Known() bool {
+	switch word {
+	case SysHttpdAuthPamDashboardTimeoutOff, SysHttpdAuthPamDashboardTimeoutOn:
+		return true
+	}
+	return false
+}
+
+// SysHttpdAuthPamValidateIP is a word of the method AuthPamValidateIP of [SysHttpd]. A device of a later version
+// can give another word.
+type SysHttpdAuthPamValidateIP string
+
+// The words that the catalogue has.
+const (
+	SysHttpdAuthPamValidateIPOff SysHttpdAuthPamValidateIP = "off"
+	SysHttpdAuthPamValidateIPOn  SysHttpdAuthPamValidateIP = "on"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysHttpdAuthPamValidateIP) Known() bool {
+	switch word {
+	case SysHttpdAuthPamValidateIPOff, SysHttpdAuthPamValidateIPOn:
+		return true
+	}
+	return false
+}
+
+// SysHttpdHostnameLookup is a word of the method HostnameLookup of [SysHttpd]. A device of a later version
+// can give another word.
+type SysHttpdHostnameLookup string
+
+// The words that the catalogue has.
+const (
+	SysHttpdHostnameLookupDouble SysHttpdHostnameLookup = "double"
+	SysHttpdHostnameLookupOff    SysHttpdHostnameLookup = "off"
+	SysHttpdHostnameLookupOn     SysHttpdHostnameLookup = "on"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysHttpdHostnameLookup) Known() bool {
+	switch word {
+	case SysHttpdHostnameLookupDouble, SysHttpdHostnameLookupOff, SysHttpdHostnameLookupOn:
+		return true
+	}
+	return false
+}
+
+// SysHttpdLogLevel is a word of the method LogLevel of [SysHttpd]. A device of a later version
+// can give another word.
+type SysHttpdLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysHttpdLogLevelAlert       SysHttpdLogLevel = "alert"
+	SysHttpdLogLevelCrit        SysHttpdLogLevel = "crit"
+	SysHttpdLogLevelDebug       SysHttpdLogLevel = "debug"
+	SysHttpdLogLevelEmerg       SysHttpdLogLevel = "emerg"
+	SysHttpdLogLevelErrorObject SysHttpdLogLevel = "error"
+	SysHttpdLogLevelInfo        SysHttpdLogLevel = "info"
+	SysHttpdLogLevelNotice      SysHttpdLogLevel = "notice"
+	SysHttpdLogLevelWarn        SysHttpdLogLevel = "warn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysHttpdLogLevel) Known() bool {
+	switch word {
+	case SysHttpdLogLevelAlert, SysHttpdLogLevelCrit, SysHttpdLogLevelDebug, SysHttpdLogLevelEmerg, SysHttpdLogLevelErrorObject, SysHttpdLogLevelInfo, SysHttpdLogLevelNotice, SysHttpdLogLevelWarn:
+		return true
+	}
+	return false
+}
+
+// SysHttpdSSLOCSPEnable is a word of the method SSLOCSPEnable of [SysHttpd]. A device of a later version
+// can give another word.
+type SysHttpdSSLOCSPEnable string
+
+// The words that the catalogue has.
+const (
+	SysHttpdSSLOCSPEnableOn  SysHttpdSSLOCSPEnable = "on"
+	SysHttpdSSLOCSPEnableOff SysHttpdSSLOCSPEnable = "off"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysHttpdSSLOCSPEnable) Known() bool {
+	switch word {
+	case SysHttpdSSLOCSPEnableOn, SysHttpdSSLOCSPEnableOff:
+		return true
+	}
+	return false
+}
+
+// SysHttpdSSLOCSPOverrideResponder is a word of the method SSLOCSPOverrideResponder of [SysHttpd]. A device of a later version
+// can give another word.
+type SysHttpdSSLOCSPOverrideResponder string
+
+// The words that the catalogue has.
+const (
+	SysHttpdSSLOCSPOverrideResponderOn  SysHttpdSSLOCSPOverrideResponder = "on"
+	SysHttpdSSLOCSPOverrideResponderOff SysHttpdSSLOCSPOverrideResponder = "off"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysHttpdSSLOCSPOverrideResponder) Known() bool {
+	switch word {
+	case SysHttpdSSLOCSPOverrideResponderOn, SysHttpdSSLOCSPOverrideResponderOff:
+		return true
+	}
+	return false
+}
+
+// SysHttpdSSLVerifyClient is a word of the method SSLVerifyClient of [SysHttpd]. A device of a later version
+// can give another word.
+type SysHttpdSSLVerifyClient string
+
+// The words that the catalogue has.
+const (
+	SysHttpdSSLVerifyClientNo           SysHttpdSSLVerifyClient = "no"
+	SysHttpdSSLVerifyClientRequire      SysHttpdSSLVerifyClient = "require"
+	SysHttpdSSLVerifyClientOptional     SysHttpdSSLVerifyClient = "optional"
+	SysHttpdSSLVerifyClientOptionalNoCA SysHttpdSSLVerifyClient = "optional-no-ca"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysHttpdSSLVerifyClient) Known() bool {
+	switch word {
+	case SysHttpdSSLVerifyClientNo, SysHttpdSSLVerifyClientRequire, SysHttpdSSLVerifyClientOptional, SysHttpdSSLVerifyClientOptionalNoCA:
+		return true
+	}
+	return false
+}
+
+// SysHttpdSSLOCSPUseRequestNonce is a word of the method SSLOCSPUseRequestNonce of [SysHttpd]. A device of a later version
+// can give another word.
+type SysHttpdSSLOCSPUseRequestNonce string
+
+// The words that the catalogue has.
+const (
+	SysHttpdSSLOCSPUseRequestNonceOn  SysHttpdSSLOCSPUseRequestNonce = "on"
+	SysHttpdSSLOCSPUseRequestNonceOff SysHttpdSSLOCSPUseRequestNonce = "off"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysHttpdSSLOCSPUseRequestNonce) Known() bool {
+	switch word {
+	case SysHttpdSSLOCSPUseRequestNonceOn, SysHttpdSSLOCSPUseRequestNonceOff:
+		return true
+	}
+	return false
+}
+
 // SysHttpd is an object of the kind sys/httpd.
 //
 // sys/httpd.
@@ -4334,8 +6381,8 @@ func (o SysHttpd) Allow() ([]ValueOrText[model.Network], error) {
 func (o SysHttpd) AuthName() (string, error) { return text(o.node, "auth-name") }
 
 // AuthPamDashboardTimeout returns auth-pam-dashboard-timeout. auth-pam-dashboard-timeout.
-func (o SysHttpd) AuthPamDashboardTimeout() (string, error) {
-	return text(o.node, "auth-pam-dashboard-timeout")
+func (o SysHttpd) AuthPamDashboardTimeout() (SysHttpdAuthPamDashboardTimeout, error) {
+	return word[SysHttpdAuthPamDashboardTimeout](o.node, "auth-pam-dashboard-timeout")
 }
 
 // AuthPamIdleTimeout returns auth-pam-idle-timeout. auth-pam-idle-timeout.
@@ -4344,7 +6391,9 @@ func (o SysHttpd) AuthPamIdleTimeout() (int64, error) {
 }
 
 // AuthPamValidateIP returns auth-pam-validate-ip. auth-pam-validate-ip.
-func (o SysHttpd) AuthPamValidateIP() (string, error) { return text(o.node, "auth-pam-validate-ip") }
+func (o SysHttpd) AuthPamValidateIP() (SysHttpdAuthPamValidateIP, error) {
+	return word[SysHttpdAuthPamValidateIP](o.node, "auth-pam-validate-ip")
+}
 
 // Description returns description. description.
 func (o SysHttpd) Description() (string, error) { return text(o.node, "description") }
@@ -4356,21 +6405,23 @@ func (o SysHttpd) FastcgiTimeout() (int64, error) { return integer(o.node, "fast
 func (o SysHttpd) FIPSCipherVersion() (int64, error) { return integer(o.node, "fips-cipher-version") }
 
 // HostnameLookup returns hostname-lookup. hostname-lookup.
-func (o SysHttpd) HostnameLookup() (string, error) { return text(o.node, "hostname-lookup") }
+func (o SysHttpd) HostnameLookup() (SysHttpdHostnameLookup, error) {
+	return word[SysHttpdHostnameLookup](o.node, "hostname-lookup")
+}
 
 // Include returns include. include.
 func (o SysHttpd) Include() (string, error) { return text(o.node, "include") }
 
 // LogLevel returns log-level. log-level.
-func (o SysHttpd) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o SysHttpd) LogLevel() (SysHttpdLogLevel, error) {
+	return word[SysHttpdLogLevel](o.node, "log-level")
+}
 
 // MaxClients returns max-clients. max-clients.
 func (o SysHttpd) MaxClients() (int64, error) { return integer(o.node, "max-clients") }
 
 // RedirectHTTPToHTTPS returns redirect-http-to-https. redirect-http-to-https.
-func (o SysHttpd) RedirectHTTPToHTTPS() (string, error) {
-	return text(o.node, "redirect-http-to-https")
-}
+func (o SysHttpd) RedirectHTTPToHTTPS() (bool, error) { return flag(o.node, "redirect-http-to-https") }
 
 // RequestBodyMaxTimeout returns request-body-max-timeout. request-body-max-timeout.
 func (o SysHttpd) RequestBodyMaxTimeout() (int64, error) {
@@ -4424,11 +6475,13 @@ func (o SysHttpd) SSLOCSPDefaultResponder() (string, error) {
 }
 
 // SSLOCSPEnable returns ssl-ocsp-enable. ssl-ocsp-enable.
-func (o SysHttpd) SSLOCSPEnable() (string, error) { return text(o.node, "ssl-ocsp-enable") }
+func (o SysHttpd) SSLOCSPEnable() (SysHttpdSSLOCSPEnable, error) {
+	return word[SysHttpdSSLOCSPEnable](o.node, "ssl-ocsp-enable")
+}
 
 // SSLOCSPOverrideResponder returns ssl-ocsp-override-responder. ssl-ocsp-override-responder.
-func (o SysHttpd) SSLOCSPOverrideResponder() (string, error) {
-	return text(o.node, "ssl-ocsp-override-responder")
+func (o SysHttpd) SSLOCSPOverrideResponder() (SysHttpdSSLOCSPOverrideResponder, error) {
+	return word[SysHttpdSSLOCSPOverrideResponder](o.node, "ssl-ocsp-override-responder")
 }
 
 // SSLOCSPResponderTimeout returns ssl-ocsp-responder-timeout. ssl-ocsp-responder-timeout.
@@ -4453,39 +6506,41 @@ func (o SysHttpd) SSLPort() (int64, error) { return integer(o.node, "ssl-port") 
 func (o SysHttpd) SSLProtocol() (string, error) { return text(o.node, "ssl-protocol") }
 
 // SSLVerifyClient returns ssl-verify-client. ssl-verify-client.
-func (o SysHttpd) SSLVerifyClient() (string, error) { return text(o.node, "ssl-verify-client") }
+func (o SysHttpd) SSLVerifyClient() (SysHttpdSSLVerifyClient, error) {
+	return word[SysHttpdSSLVerifyClient](o.node, "ssl-verify-client")
+}
 
 // SSLVerifyDepth returns ssl-verify-depth. ssl-verify-depth.
 func (o SysHttpd) SSLVerifyDepth() (int64, error) { return integer(o.node, "ssl-verify-depth") }
 
-// APIRatelimit returns api-ratelimit. api-ratelimit.
+// APIRatelimit returns api-ratelimit. api-ratelimit. Default: 150.
 func (o SysHttpd) APIRatelimit() (int64, error) { return integer(o.node, "api-ratelimit") }
 
-// APIRatelimitErrcode returns api-ratelimit-errcode. api-ratelimit-errcode.
+// APIRatelimitErrcode returns api-ratelimit-errcode. api-ratelimit-errcode. Default: 429.
 func (o SysHttpd) APIRatelimitErrcode() (int64, error) {
 	return integer(o.node, "api-ratelimit-errcode")
 }
 
-// APIRequestlimit returns api-requestlimit. api-requestlimit.
+// APIRequestlimit returns api-requestlimit. api-requestlimit. Default: 20.
 func (o SysHttpd) APIRequestlimit() (int64, error) { return integer(o.node, "api-requestlimit") }
 
-// MaxConnectionsPerClient returns max-connections-per-client. max-connections-per-client.
+// MaxConnectionsPerClient returns max-connections-per-client. max-connections-per-client. Default: 20.
 func (o SysHttpd) MaxConnectionsPerClient() (int64, error) {
 	return integer(o.node, "max-connections-per-client")
 }
 
-// MaxWorkers returns max-workers. max-workers.
+// MaxWorkers returns max-workers. max-workers. Default: 25.
 func (o SysHttpd) MaxWorkers() (int64, error) { return integer(o.node, "max-workers") }
 
-// MpmType returns mpm-type. mpm-type.
+// MpmType returns mpm-type. mpm-type. Default: worker.
 func (o SysHttpd) MpmType() (string, error) { return text(o.node, "mpm-type") }
 
-// RequestTimeout returns request-timeout. request-timeout.
+// RequestTimeout returns request-timeout. request-timeout. Default: 300.
 func (o SysHttpd) RequestTimeout() (int64, error) { return integer(o.node, "request-timeout") }
 
-// SSLOCSPUseRequestNonce returns ssl-ocsp-use-request-nonce. ssl-ocsp-use-request-nonce.
-func (o SysHttpd) SSLOCSPUseRequestNonce() (string, error) {
-	return text(o.node, "ssl-ocsp-use-request-nonce")
+// SSLOCSPUseRequestNonce returns ssl-ocsp-use-request-nonce. ssl-ocsp-use-request-nonce. Default: on.
+func (o SysHttpd) SSLOCSPUseRequestNonce() (SysHttpdSSLOCSPUseRequestNonce, error) {
+	return word[SysHttpdSSLOCSPUseRequestNonce](o.node, "ssl-ocsp-use-request-nonce")
 }
 
 // SysHypervisorInfo is an object of the kind sys/hypervisor-info.
@@ -4508,7 +6563,7 @@ func (o SysHypervisorInfo) Ref() Ref[SysHypervisorInfo] { return Ref[SysHypervis
 //
 // sys/iapp-restricted-key.
 //
-// Kind sys/iapp-restricted-key. Access: refer.
+// Kind sys/iapp-restricted-key. Access: read.
 type SysIappRestrictedKey struct{ node }
 
 // KindSysIappRestrictedKey is the kind of [SysIappRestrictedKey], for a load.
@@ -4521,6 +6576,9 @@ func (SysIappRestrictedKey) Kind() string { return KindSysIappRestrictedKey }
 func (o SysIappRestrictedKey) Ref() Ref[SysIappRestrictedKey] {
 	return Ref[SysIappRestrictedKey]{o.NativeKey()}
 }
+
+// RestrictedKey returns restricted-key. restricted-key.
+func (o SysIappRestrictedKey) RestrictedKey() (string, error) { return text(o.node, "restricted-key") }
 
 // SysIcallEvent is an object of the kind sys/icall/event.
 //
@@ -4539,7 +6597,26 @@ func (SysIcallEvent) Kind() string { return KindSysIcallEvent }
 func (o SysIcallEvent) Ref() Ref[SysIcallEvent] { return Ref[SysIcallEvent]{o.NativeKey()} }
 
 // Context returns context. context.
-func (o SysIcallEvent) Context() (string, error) { return text(o.node, "context") }
+func (o SysIcallEvent) Context() ([]string, error) { return list(o.node, "context", asWord[string]) }
+
+// SysIcallHandlerPeriodicStatus is a word of the method Status of [SysIcallHandlerPeriodic]. A device of a later version
+// can give another word.
+type SysIcallHandlerPeriodicStatus string
+
+// The words that the catalogue has.
+const (
+	SysIcallHandlerPeriodicStatusActive   SysIcallHandlerPeriodicStatus = "active"
+	SysIcallHandlerPeriodicStatusInactive SysIcallHandlerPeriodicStatus = "inactive"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysIcallHandlerPeriodicStatus) Known() bool {
+	switch word {
+	case SysIcallHandlerPeriodicStatusActive, SysIcallHandlerPeriodicStatusInactive:
+		return true
+	}
+	return false
+}
 
 // SysIcallHandlerPeriodic is an object of the kind sys/icall/handler/periodic.
 //
@@ -4559,8 +6636,15 @@ func (o SysIcallHandlerPeriodic) Ref() Ref[SysIcallHandlerPeriodic] {
 	return Ref[SysIcallHandlerPeriodic]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysIcallHandlerPeriodic) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysIcallHandlerPeriodic.AppService] with its state.
+func (o SysIcallHandlerPeriodic) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysIcallHandlerPeriodic) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Arguments returns arguments. arguments.
 func (o SysIcallHandlerPeriodic) Arguments() (string, error) { return text(o.node, "arguments") }
@@ -4581,11 +6665,38 @@ func (o SysIcallHandlerPeriodic) LastOccurrence() (string, error) {
 	return text(o.node, "last-occurrence")
 }
 
-// Script returns script. script.
-func (o SysIcallHandlerPeriodic) Script() (string, error) { return text(o.node, "script") }
+// ScriptLink returns the link of [SysIcallHandlerPeriodic.Script] with its state.
+func (o SysIcallHandlerPeriodic) ScriptLink() Link[SysIcallScript] {
+	return linkOf[SysIcallScript](o.node, "script")
+}
+
+// Script follows the link script. script.
+func (o SysIcallHandlerPeriodic) Script() (SysIcallScript, error) { return o.ScriptLink().Get() }
 
 // Status returns status. status. Default: active.
-func (o SysIcallHandlerPeriodic) Status() (string, error) { return text(o.node, "status") }
+func (o SysIcallHandlerPeriodic) Status() (SysIcallHandlerPeriodicStatus, error) {
+	return word[SysIcallHandlerPeriodicStatus](o.node, "status")
+}
+
+// SysIcallHandlerPerpetualStatus is a word of the method Status of [SysIcallHandlerPerpetual]. A device of a later version
+// can give another word.
+type SysIcallHandlerPerpetualStatus string
+
+// The words that the catalogue has.
+const (
+	SysIcallHandlerPerpetualStatusActive   SysIcallHandlerPerpetualStatus = "active"
+	SysIcallHandlerPerpetualStatusInactive SysIcallHandlerPerpetualStatus = "inactive"
+	SysIcallHandlerPerpetualStatusSuspend  SysIcallHandlerPerpetualStatus = "suspend"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysIcallHandlerPerpetualStatus) Known() bool {
+	switch word {
+	case SysIcallHandlerPerpetualStatusActive, SysIcallHandlerPerpetualStatusInactive, SysIcallHandlerPerpetualStatusSuspend:
+		return true
+	}
+	return false
+}
 
 // SysIcallHandlerPerpetual is an object of the kind sys/icall/handler/perpetual.
 //
@@ -4605,17 +6716,31 @@ func (o SysIcallHandlerPerpetual) Ref() Ref[SysIcallHandlerPerpetual] {
 	return Ref[SysIcallHandlerPerpetual]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysIcallHandlerPerpetual) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysIcallHandlerPerpetual.AppService] with its state.
+func (o SysIcallHandlerPerpetual) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysIcallHandlerPerpetual) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysIcallHandlerPerpetual) Description() (string, error) { return text(o.node, "description") }
 
-// Script returns script. script.
-func (o SysIcallHandlerPerpetual) Script() (string, error) { return text(o.node, "script") }
+// ScriptLink returns the link of [SysIcallHandlerPerpetual.Script] with its state.
+func (o SysIcallHandlerPerpetual) ScriptLink() Link[SysIcallScript] {
+	return linkOf[SysIcallScript](o.node, "script")
+}
+
+// Script follows the link script. script.
+func (o SysIcallHandlerPerpetual) Script() (SysIcallScript, error) { return o.ScriptLink().Get() }
 
 // Status returns status. status. Default: active.
-func (o SysIcallHandlerPerpetual) Status() (string, error) { return text(o.node, "status") }
+func (o SysIcallHandlerPerpetual) Status() (SysIcallHandlerPerpetualStatus, error) {
+	return word[SysIcallHandlerPerpetualStatus](o.node, "status")
+}
 
 // Subscriptions returns subscriptions. subscriptions.
 func (o SysIcallHandlerPerpetual) Subscriptions() (string, error) {
@@ -4626,7 +6751,7 @@ func (o SysIcallHandlerPerpetual) Subscriptions() (string, error) {
 //
 // sys/icall/handler/perpetual/subscriptions.
 //
-// Kind sys/icall/handler/perpetual/subscriptions. Access: refer.
+// Kind sys/icall/handler/perpetual/subscriptions. Access: read.
 type SysIcallHandlerPerpetualSubscription struct{ node }
 
 // KindSysIcallHandlerPerpetualSubscription is the kind of [SysIcallHandlerPerpetualSubscription], for a load.
@@ -4640,6 +6765,30 @@ func (SysIcallHandlerPerpetualSubscription) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysIcallHandlerPerpetualSubscription) Ref() Ref[SysIcallHandlerPerpetualSubscription] {
 	return Ref[SysIcallHandlerPerpetualSubscription]{o.NativeKey()}
+}
+
+// EventName returns event-name. event-name.
+func (o SysIcallHandlerPerpetualSubscription) EventName() (string, error) {
+	return text(o.node, "event-name")
+}
+
+// SysIcallHandlerTriggeredStatus is a word of the method Status of [SysIcallHandlerTriggered]. A device of a later version
+// can give another word.
+type SysIcallHandlerTriggeredStatus string
+
+// The words that the catalogue has.
+const (
+	SysIcallHandlerTriggeredStatusActive   SysIcallHandlerTriggeredStatus = "active"
+	SysIcallHandlerTriggeredStatusInactive SysIcallHandlerTriggeredStatus = "inactive"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysIcallHandlerTriggeredStatus) Known() bool {
+	switch word {
+	case SysIcallHandlerTriggeredStatusActive, SysIcallHandlerTriggeredStatusInactive:
+		return true
+	}
+	return false
 }
 
 // SysIcallHandlerTriggered is an object of the kind sys/icall/handler/triggered.
@@ -4660,17 +6809,31 @@ func (o SysIcallHandlerTriggered) Ref() Ref[SysIcallHandlerTriggered] {
 	return Ref[SysIcallHandlerTriggered]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysIcallHandlerTriggered) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysIcallHandlerTriggered.AppService] with its state.
+func (o SysIcallHandlerTriggered) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysIcallHandlerTriggered) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysIcallHandlerTriggered) Description() (string, error) { return text(o.node, "description") }
 
-// Script returns script. script.
-func (o SysIcallHandlerTriggered) Script() (string, error) { return text(o.node, "script") }
+// ScriptLink returns the link of [SysIcallHandlerTriggered.Script] with its state.
+func (o SysIcallHandlerTriggered) ScriptLink() Link[SysIcallScript] {
+	return linkOf[SysIcallScript](o.node, "script")
+}
+
+// Script follows the link script. script.
+func (o SysIcallHandlerTriggered) Script() (SysIcallScript, error) { return o.ScriptLink().Get() }
 
 // Status returns status. status. Default: active.
-func (o SysIcallHandlerTriggered) Status() (string, error) { return text(o.node, "status") }
+func (o SysIcallHandlerTriggered) Status() (SysIcallHandlerTriggeredStatus, error) {
+	return word[SysIcallHandlerTriggeredStatus](o.node, "status")
+}
 
 // Subscriptions returns subscriptions. subscriptions.
 func (o SysIcallHandlerTriggered) Subscriptions() (string, error) {
@@ -4681,7 +6844,7 @@ func (o SysIcallHandlerTriggered) Subscriptions() (string, error) {
 //
 // sys/icall/handler/triggered/subscriptions.
 //
-// Kind sys/icall/handler/triggered/subscriptions. Access: refer.
+// Kind sys/icall/handler/triggered/subscriptions. Access: read.
 type SysIcallHandlerTriggeredSubscription struct{ node }
 
 // KindSysIcallHandlerTriggeredSubscription is the kind of [SysIcallHandlerTriggeredSubscription], for a load.
@@ -4695,6 +6858,11 @@ func (SysIcallHandlerTriggeredSubscription) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysIcallHandlerTriggeredSubscription) Ref() Ref[SysIcallHandlerTriggeredSubscription] {
 	return Ref[SysIcallHandlerTriggeredSubscription]{o.NativeKey()}
+}
+
+// EventName returns event-name. event-name.
+func (o SysIcallHandlerTriggeredSubscription) EventName() (string, error) {
+	return text(o.node, "event-name")
 }
 
 // SysIcallIstatsTrigger is an object of the kind sys/icall/istats-trigger.
@@ -4715,8 +6883,15 @@ func (o SysIcallIstatsTrigger) Ref() Ref[SysIcallIstatsTrigger] {
 	return Ref[SysIcallIstatsTrigger]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysIcallIstatsTrigger) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysIcallIstatsTrigger.AppService] with its state.
+func (o SysIcallIstatsTrigger) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysIcallIstatsTrigger) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysIcallIstatsTrigger) Description() (string, error) { return text(o.node, "description") }
@@ -4755,8 +6930,15 @@ func (SysIcallPublisher) Kind() string { return KindSysIcallPublisher }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysIcallPublisher) Ref() Ref[SysIcallPublisher] { return Ref[SysIcallPublisher]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysIcallPublisher) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysIcallPublisher.AppService] with its state.
+func (o SysIcallPublisher) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysIcallPublisher) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysIcallPublisher) Description() (string, error) { return text(o.node, "description") }
@@ -4777,8 +6959,13 @@ func (SysIcallScript) Kind() string { return KindSysIcallScript }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysIcallScript) Ref() Ref[SysIcallScript] { return Ref[SysIcallScript]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysIcallScript) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysIcallScript.AppService] with its state.
+func (o SysIcallScript) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysIcallScript) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Definition returns definition. definition.
 func (o SysIcallScript) Definition() (string, error) { return text(o.node, "definition") }
@@ -4845,7 +7032,7 @@ func (o SysIntegrityStatusCheck) Ref() Ref[SysIntegrityStatusCheck] {
 //
 // sys/internal-proxy.
 //
-// Kind sys/internal-proxy. Access: refer.
+// Kind sys/internal-proxy. Access: read.
 type SysInternalProxy struct{ node }
 
 // KindSysInternalProxy is the kind of [SysInternalProxy], for a load.
@@ -4856,6 +7043,43 @@ func (SysInternalProxy) Kind() string { return KindSysInternalProxy }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysInternalProxy) Ref() Ref[SysInternalProxy] { return Ref[SysInternalProxy]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [SysInternalProxy.AppService] with its state.
+func (o SysInternalProxy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysInternalProxy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SysInternalProxy) Description() (string, error) { return text(o.node, "description") }
+
+// DNSResolverLink returns the link of [SysInternalProxy.DNSResolver] with its state.
+func (o SysInternalProxy) DNSResolverLink() Link[NetDNSResolver] {
+	return linkOf[NetDNSResolver](o.node, "dns-resolver")
+}
+
+// DNSResolver follows the link dns-resolver. dns-resolver.
+func (o SysInternalProxy) DNSResolver() (NetDNSResolver, error) { return o.DNSResolverLink().Get() }
+
+// ProxyServerPoolLink returns the link of [SysInternalProxy.ProxyServerPool] with its state.
+func (o SysInternalProxy) ProxyServerPoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "proxy-server-pool")
+}
+
+// ProxyServerPool follows the link proxy-server-pool. proxy-server-pool.
+func (o SysInternalProxy) ProxyServerPool() (LTMPool, error) { return o.ProxyServerPoolLink().Get() }
+
+// RouteDomainLink returns the link of [SysInternalProxy.RouteDomain] with its state.
+func (o SysInternalProxy) RouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "route-domain")
+}
+
+// RouteDomain follows the link route-domain. route-domain.
+func (o SysInternalProxy) RouteDomain() (NetRouteDomain, error) { return o.RouteDomainLink().Get() }
 
 // SysIPAddress is an object of the kind sys/ip-address.
 //
@@ -4923,8 +7147,13 @@ func (SysIpfixElement) Kind() string { return KindSysIpfixElement }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysIpfixElement) Ref() Ref[SysIpfixElement] { return Ref[SysIpfixElement]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysIpfixElement) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysIpfixElement.AppService] with its state.
+func (o SysIpfixElement) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysIpfixElement) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // DataType returns data-type. data-type. Default: none.
 func (o SysIpfixElement) DataType() (string, error) { return text(o.node, "data-type") }
@@ -5070,9 +7299,14 @@ func (o SysLogConfigDestinationArcsight) Ref() Ref[SysLogConfigDestinationArcsig
 	return Ref[SysLogConfigDestinationArcsight]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLogConfigDestinationArcsight) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SysLogConfigDestinationArcsight.AppService] with its state.
+func (o SysLogConfigDestinationArcsight) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLogConfigDestinationArcsight) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -5080,9 +7314,31 @@ func (o SysLogConfigDestinationArcsight) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// ForwardTo returns forward-to. forward-to.
-func (o SysLogConfigDestinationArcsight) ForwardTo() (string, error) {
-	return text(o.node, "forward-to")
+// ForwardToLink returns the link of [SysLogConfigDestinationArcsight.ForwardTo] with its state.
+func (o SysLogConfigDestinationArcsight) ForwardToLink() Link[Object] {
+	return linkOf[Object](o.node, "forward-to")
+}
+
+// ForwardTo follows the link forward-to. forward-to.
+func (o SysLogConfigDestinationArcsight) ForwardTo() (Object, error) { return o.ForwardToLink().Get() }
+
+// SysLogConfigDestinationIpfixProtocolVersion is a word of the method ProtocolVersion of [SysLogConfigDestinationIpfix]. A device of a later version
+// can give another word.
+type SysLogConfigDestinationIpfixProtocolVersion string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigDestinationIpfixProtocolVersionIpfix    SysLogConfigDestinationIpfixProtocolVersion = "ipfix"
+	SysLogConfigDestinationIpfixProtocolVersionNetflow9 SysLogConfigDestinationIpfixProtocolVersion = "netflow-9"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigDestinationIpfixProtocolVersion) Known() bool {
+	switch word {
+	case SysLogConfigDestinationIpfixProtocolVersionIpfix, SysLogConfigDestinationIpfixProtocolVersionNetflow9:
+		return true
+	}
+	return false
 }
 
 // SysLogConfigDestinationIpfix is an object of the kind sys/log-config/destination/ipfix.
@@ -5103,9 +7359,14 @@ func (o SysLogConfigDestinationIpfix) Ref() Ref[SysLogConfigDestinationIpfix] {
 	return Ref[SysLogConfigDestinationIpfix]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLogConfigDestinationIpfix) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SysLogConfigDestinationIpfix.AppService] with its state.
+func (o SysLogConfigDestinationIpfix) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLogConfigDestinationIpfix) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -5113,17 +7374,27 @@ func (o SysLogConfigDestinationIpfix) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// PoolName returns pool-name. pool-name.
-func (o SysLogConfigDestinationIpfix) PoolName() (string, error) { return text(o.node, "pool-name") }
-
-// ProtocolVersion returns protocol-version. protocol-version. Default: ipfix.
-func (o SysLogConfigDestinationIpfix) ProtocolVersion() (string, error) {
-	return text(o.node, "protocol-version")
+// PoolNameLink returns the link of [SysLogConfigDestinationIpfix.PoolName] with its state.
+func (o SysLogConfigDestinationIpfix) PoolNameLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "pool-name")
 }
 
-// ServersslProfile returns serverssl-profile. serverssl-profile.
-func (o SysLogConfigDestinationIpfix) ServersslProfile() (string, error) {
-	return text(o.node, "serverssl-profile")
+// PoolName follows the link pool-name. pool-name.
+func (o SysLogConfigDestinationIpfix) PoolName() (LTMPool, error) { return o.PoolNameLink().Get() }
+
+// ProtocolVersion returns protocol-version. protocol-version. Default: ipfix.
+func (o SysLogConfigDestinationIpfix) ProtocolVersion() (SysLogConfigDestinationIpfixProtocolVersion, error) {
+	return word[SysLogConfigDestinationIpfixProtocolVersion](o.node, "protocol-version")
+}
+
+// ServersslProfileLink returns the link of [SysLogConfigDestinationIpfix.ServersslProfile] with its state.
+func (o SysLogConfigDestinationIpfix) ServersslProfileLink() Link[LTMProfileServerSSL] {
+	return linkOf[LTMProfileServerSSL](o.node, "serverssl-profile")
+}
+
+// ServersslProfile follows the link serverssl-profile. serverssl-profile.
+func (o SysLogConfigDestinationIpfix) ServersslProfile() (LTMProfileServerSSL, error) {
+	return o.ServersslProfileLink().Get()
 }
 
 // TemplateDeleteDelay returns template-delete-delay. template-delete-delay. Default: 5.
@@ -5136,9 +7407,14 @@ func (o SysLogConfigDestinationIpfix) TemplateRetransmitInterval() (int64, error
 	return integer(o.node, "template-retransmit-interval")
 }
 
-// TransportProfile returns transport-profile. transport-profile. Default: udp.
-func (o SysLogConfigDestinationIpfix) TransportProfile() (string, error) {
-	return text(o.node, "transport-profile")
+// TransportProfileLink returns the link of [SysLogConfigDestinationIpfix.TransportProfile] with its state.
+func (o SysLogConfigDestinationIpfix) TransportProfileLink() Link[LTMProfileUDP] {
+	return linkOf[LTMProfileUDP](o.node, "transport-profile")
+}
+
+// TransportProfile follows the link transport-profile. transport-profile. Default: udp.
+func (o SysLogConfigDestinationIpfix) TransportProfile() (LTMProfileUDP, error) {
+	return o.TransportProfileLink().Get()
 }
 
 // SysLogConfigDestinationLocalDatabase is an object of the kind sys/log-config/destination/local-database.
@@ -5166,6 +7442,56 @@ func (o SysLogConfigDestinationLocalDatabase) Description() (string, error) {
 	return text(o.node, "description")
 }
 
+// SysLogConfigDestinationLocalSyslogDefaultFacility is a word of the method DefaultFacility of [SysLogConfigDestinationLocalSyslog]. A device of a later version
+// can give another word.
+type SysLogConfigDestinationLocalSyslogDefaultFacility string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigDestinationLocalSyslogDefaultFacilityLocal0 SysLogConfigDestinationLocalSyslogDefaultFacility = "local0"
+	SysLogConfigDestinationLocalSyslogDefaultFacilityLocal1 SysLogConfigDestinationLocalSyslogDefaultFacility = "local1"
+	SysLogConfigDestinationLocalSyslogDefaultFacilityLocal2 SysLogConfigDestinationLocalSyslogDefaultFacility = "local2"
+	SysLogConfigDestinationLocalSyslogDefaultFacilityLocal3 SysLogConfigDestinationLocalSyslogDefaultFacility = "local3"
+	SysLogConfigDestinationLocalSyslogDefaultFacilityLocal4 SysLogConfigDestinationLocalSyslogDefaultFacility = "local4"
+	SysLogConfigDestinationLocalSyslogDefaultFacilityLocal5 SysLogConfigDestinationLocalSyslogDefaultFacility = "local5"
+	SysLogConfigDestinationLocalSyslogDefaultFacilityLocal6 SysLogConfigDestinationLocalSyslogDefaultFacility = "local6"
+	SysLogConfigDestinationLocalSyslogDefaultFacilityLocal7 SysLogConfigDestinationLocalSyslogDefaultFacility = "local7"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigDestinationLocalSyslogDefaultFacility) Known() bool {
+	switch word {
+	case SysLogConfigDestinationLocalSyslogDefaultFacilityLocal0, SysLogConfigDestinationLocalSyslogDefaultFacilityLocal1, SysLogConfigDestinationLocalSyslogDefaultFacilityLocal2, SysLogConfigDestinationLocalSyslogDefaultFacilityLocal3, SysLogConfigDestinationLocalSyslogDefaultFacilityLocal4, SysLogConfigDestinationLocalSyslogDefaultFacilityLocal5, SysLogConfigDestinationLocalSyslogDefaultFacilityLocal6, SysLogConfigDestinationLocalSyslogDefaultFacilityLocal7:
+		return true
+	}
+	return false
+}
+
+// SysLogConfigDestinationLocalSyslogDefaultSeverity is a word of the method DefaultSeverity of [SysLogConfigDestinationLocalSyslog]. A device of a later version
+// can give another word.
+type SysLogConfigDestinationLocalSyslogDefaultSeverity string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigDestinationLocalSyslogDefaultSeverityAlert  SysLogConfigDestinationLocalSyslogDefaultSeverity = "alert"
+	SysLogConfigDestinationLocalSyslogDefaultSeverityCrit   SysLogConfigDestinationLocalSyslogDefaultSeverity = "crit"
+	SysLogConfigDestinationLocalSyslogDefaultSeverityDebug  SysLogConfigDestinationLocalSyslogDefaultSeverity = "debug"
+	SysLogConfigDestinationLocalSyslogDefaultSeverityEmerg  SysLogConfigDestinationLocalSyslogDefaultSeverity = "emerg"
+	SysLogConfigDestinationLocalSyslogDefaultSeverityErr    SysLogConfigDestinationLocalSyslogDefaultSeverity = "err"
+	SysLogConfigDestinationLocalSyslogDefaultSeverityInfo   SysLogConfigDestinationLocalSyslogDefaultSeverity = "info"
+	SysLogConfigDestinationLocalSyslogDefaultSeverityNotice SysLogConfigDestinationLocalSyslogDefaultSeverity = "notice"
+	SysLogConfigDestinationLocalSyslogDefaultSeverityWarn   SysLogConfigDestinationLocalSyslogDefaultSeverity = "warn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigDestinationLocalSyslogDefaultSeverity) Known() bool {
+	switch word {
+	case SysLogConfigDestinationLocalSyslogDefaultSeverityAlert, SysLogConfigDestinationLocalSyslogDefaultSeverityCrit, SysLogConfigDestinationLocalSyslogDefaultSeverityDebug, SysLogConfigDestinationLocalSyslogDefaultSeverityEmerg, SysLogConfigDestinationLocalSyslogDefaultSeverityErr, SysLogConfigDestinationLocalSyslogDefaultSeverityInfo, SysLogConfigDestinationLocalSyslogDefaultSeverityNotice, SysLogConfigDestinationLocalSyslogDefaultSeverityWarn:
+		return true
+	}
+	return false
+}
+
 // SysLogConfigDestinationLocalSyslog is an object of the kind sys/log-config/destination/local-syslog.
 //
 // sys/log-config/destination/local-syslog.
@@ -5187,18 +7513,37 @@ func (o SysLogConfigDestinationLocalSyslog) Ref() Ref[SysLogConfigDestinationLoc
 }
 
 // DefaultFacility returns default-facility. default-facility. Default: local0.
-func (o SysLogConfigDestinationLocalSyslog) DefaultFacility() (string, error) {
-	return text(o.node, "default-facility")
+func (o SysLogConfigDestinationLocalSyslog) DefaultFacility() (SysLogConfigDestinationLocalSyslogDefaultFacility, error) {
+	return word[SysLogConfigDestinationLocalSyslogDefaultFacility](o.node, "default-facility")
 }
 
 // DefaultSeverity returns default-severity. default-severity. Default: info.
-func (o SysLogConfigDestinationLocalSyslog) DefaultSeverity() (string, error) {
-	return text(o.node, "default-severity")
+func (o SysLogConfigDestinationLocalSyslog) DefaultSeverity() (SysLogConfigDestinationLocalSyslogDefaultSeverity, error) {
+	return word[SysLogConfigDestinationLocalSyslogDefaultSeverity](o.node, "default-severity")
 }
 
 // Description returns description. description.
 func (o SysLogConfigDestinationLocalSyslog) Description() (string, error) {
 	return text(o.node, "description")
+}
+
+// SysLogConfigDestinationManagementPortProtocol is a word of the method Protocol of [SysLogConfigDestinationManagementPort]. A device of a later version
+// can give another word.
+type SysLogConfigDestinationManagementPortProtocol string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigDestinationManagementPortProtocolTCP SysLogConfigDestinationManagementPortProtocol = "tcp"
+	SysLogConfigDestinationManagementPortProtocolUDP SysLogConfigDestinationManagementPortProtocol = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigDestinationManagementPortProtocol) Known() bool {
+	switch word {
+	case SysLogConfigDestinationManagementPortProtocolTCP, SysLogConfigDestinationManagementPortProtocolUDP:
+		return true
+	}
+	return false
 }
 
 // SysLogConfigDestinationManagementPort is an object of the kind sys/log-config/destination/management-port.
@@ -5221,9 +7566,14 @@ func (o SysLogConfigDestinationManagementPort) Ref() Ref[SysLogConfigDestination
 	return Ref[SysLogConfigDestinationManagementPort]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLogConfigDestinationManagementPort) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SysLogConfigDestinationManagementPort.AppService] with its state.
+func (o SysLogConfigDestinationManagementPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLogConfigDestinationManagementPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -5232,16 +7582,55 @@ func (o SysLogConfigDestinationManagementPort) Description() (string, error) {
 }
 
 // IPAddress returns ip-address. ip-address.
-func (o SysLogConfigDestinationManagementPort) IPAddress() (string, error) {
-	return text(o.node, "ip-address")
+func (o SysLogConfigDestinationManagementPort) IPAddress() (model.Address, error) {
+	return address(o.node, "ip-address")
 }
 
 // Port returns port. port.
 func (o SysLogConfigDestinationManagementPort) Port() (int64, error) { return integer(o.node, "port") }
 
 // Protocol returns protocol. protocol. Default: tcp.
-func (o SysLogConfigDestinationManagementPort) Protocol() (string, error) {
-	return text(o.node, "protocol")
+func (o SysLogConfigDestinationManagementPort) Protocol() (SysLogConfigDestinationManagementPortProtocol, error) {
+	return word[SysLogConfigDestinationManagementPortProtocol](o.node, "protocol")
+}
+
+// SysLogConfigDestinationRemoteHighSpeedLogDistribution is a word of the method Distribution of [SysLogConfigDestinationRemoteHighSpeedLog]. A device of a later version
+// can give another word.
+type SysLogConfigDestinationRemoteHighSpeedLogDistribution string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigDestinationRemoteHighSpeedLogDistributionAdaptive   SysLogConfigDestinationRemoteHighSpeedLogDistribution = "adaptive"
+	SysLogConfigDestinationRemoteHighSpeedLogDistributionBalanced   SysLogConfigDestinationRemoteHighSpeedLogDistribution = "balanced"
+	SysLogConfigDestinationRemoteHighSpeedLogDistributionReplicated SysLogConfigDestinationRemoteHighSpeedLogDistribution = "replicated"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigDestinationRemoteHighSpeedLogDistribution) Known() bool {
+	switch word {
+	case SysLogConfigDestinationRemoteHighSpeedLogDistributionAdaptive, SysLogConfigDestinationRemoteHighSpeedLogDistributionBalanced, SysLogConfigDestinationRemoteHighSpeedLogDistributionReplicated:
+		return true
+	}
+	return false
+}
+
+// SysLogConfigDestinationRemoteHighSpeedLogProtocol is a word of the method Protocol of [SysLogConfigDestinationRemoteHighSpeedLog]. A device of a later version
+// can give another word.
+type SysLogConfigDestinationRemoteHighSpeedLogProtocol string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigDestinationRemoteHighSpeedLogProtocolTCP SysLogConfigDestinationRemoteHighSpeedLogProtocol = "tcp"
+	SysLogConfigDestinationRemoteHighSpeedLogProtocolUDP SysLogConfigDestinationRemoteHighSpeedLogProtocol = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigDestinationRemoteHighSpeedLogProtocol) Known() bool {
+	switch word {
+	case SysLogConfigDestinationRemoteHighSpeedLogProtocolTCP, SysLogConfigDestinationRemoteHighSpeedLogProtocolUDP:
+		return true
+	}
+	return false
 }
 
 // SysLogConfigDestinationRemoteHighSpeedLog is an object of the kind sys/log-config/destination/remote-high-speed-log.
@@ -5264,9 +7653,14 @@ func (o SysLogConfigDestinationRemoteHighSpeedLog) Ref() Ref[SysLogConfigDestina
 	return Ref[SysLogConfigDestinationRemoteHighSpeedLog]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLogConfigDestinationRemoteHighSpeedLog) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SysLogConfigDestinationRemoteHighSpeedLog.AppService] with its state.
+func (o SysLogConfigDestinationRemoteHighSpeedLog) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLogConfigDestinationRemoteHighSpeedLog) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -5275,18 +7669,93 @@ func (o SysLogConfigDestinationRemoteHighSpeedLog) Description() (string, error)
 }
 
 // Distribution returns distribution. distribution. Default: adaptive.
-func (o SysLogConfigDestinationRemoteHighSpeedLog) Distribution() (string, error) {
-	return text(o.node, "distribution")
+func (o SysLogConfigDestinationRemoteHighSpeedLog) Distribution() (SysLogConfigDestinationRemoteHighSpeedLogDistribution, error) {
+	return word[SysLogConfigDestinationRemoteHighSpeedLogDistribution](o.node, "distribution")
 }
 
-// PoolName returns pool-name. pool-name.
-func (o SysLogConfigDestinationRemoteHighSpeedLog) PoolName() (string, error) {
-	return text(o.node, "pool-name")
+// PoolNameLink returns the link of [SysLogConfigDestinationRemoteHighSpeedLog.PoolName] with its state.
+func (o SysLogConfigDestinationRemoteHighSpeedLog) PoolNameLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "pool-name")
+}
+
+// PoolName follows the link pool-name. pool-name.
+func (o SysLogConfigDestinationRemoteHighSpeedLog) PoolName() (LTMPool, error) {
+	return o.PoolNameLink().Get()
 }
 
 // Protocol returns protocol. protocol. Default: tcp.
-func (o SysLogConfigDestinationRemoteHighSpeedLog) Protocol() (string, error) {
-	return text(o.node, "protocol")
+func (o SysLogConfigDestinationRemoteHighSpeedLog) Protocol() (SysLogConfigDestinationRemoteHighSpeedLogProtocol, error) {
+	return word[SysLogConfigDestinationRemoteHighSpeedLogProtocol](o.node, "protocol")
+}
+
+// SysLogConfigDestinationRemoteSyslogDefaultFacility is a word of the method DefaultFacility of [SysLogConfigDestinationRemoteSyslog]. A device of a later version
+// can give another word.
+type SysLogConfigDestinationRemoteSyslogDefaultFacility string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal0 SysLogConfigDestinationRemoteSyslogDefaultFacility = "local0"
+	SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal1 SysLogConfigDestinationRemoteSyslogDefaultFacility = "local1"
+	SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal2 SysLogConfigDestinationRemoteSyslogDefaultFacility = "local2"
+	SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal3 SysLogConfigDestinationRemoteSyslogDefaultFacility = "local3"
+	SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal4 SysLogConfigDestinationRemoteSyslogDefaultFacility = "local4"
+	SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal5 SysLogConfigDestinationRemoteSyslogDefaultFacility = "local5"
+	SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal6 SysLogConfigDestinationRemoteSyslogDefaultFacility = "local6"
+	SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal7 SysLogConfigDestinationRemoteSyslogDefaultFacility = "local7"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigDestinationRemoteSyslogDefaultFacility) Known() bool {
+	switch word {
+	case SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal0, SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal1, SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal2, SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal3, SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal4, SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal5, SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal6, SysLogConfigDestinationRemoteSyslogDefaultFacilityLocal7:
+		return true
+	}
+	return false
+}
+
+// SysLogConfigDestinationRemoteSyslogDefaultSeverity is a word of the method DefaultSeverity of [SysLogConfigDestinationRemoteSyslog]. A device of a later version
+// can give another word.
+type SysLogConfigDestinationRemoteSyslogDefaultSeverity string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigDestinationRemoteSyslogDefaultSeverityAlert  SysLogConfigDestinationRemoteSyslogDefaultSeverity = "alert"
+	SysLogConfigDestinationRemoteSyslogDefaultSeverityCrit   SysLogConfigDestinationRemoteSyslogDefaultSeverity = "crit"
+	SysLogConfigDestinationRemoteSyslogDefaultSeverityDebug  SysLogConfigDestinationRemoteSyslogDefaultSeverity = "debug"
+	SysLogConfigDestinationRemoteSyslogDefaultSeverityEmerg  SysLogConfigDestinationRemoteSyslogDefaultSeverity = "emerg"
+	SysLogConfigDestinationRemoteSyslogDefaultSeverityErr    SysLogConfigDestinationRemoteSyslogDefaultSeverity = "err"
+	SysLogConfigDestinationRemoteSyslogDefaultSeverityInfo   SysLogConfigDestinationRemoteSyslogDefaultSeverity = "info"
+	SysLogConfigDestinationRemoteSyslogDefaultSeverityNotice SysLogConfigDestinationRemoteSyslogDefaultSeverity = "notice"
+	SysLogConfigDestinationRemoteSyslogDefaultSeverityWarn   SysLogConfigDestinationRemoteSyslogDefaultSeverity = "warn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigDestinationRemoteSyslogDefaultSeverity) Known() bool {
+	switch word {
+	case SysLogConfigDestinationRemoteSyslogDefaultSeverityAlert, SysLogConfigDestinationRemoteSyslogDefaultSeverityCrit, SysLogConfigDestinationRemoteSyslogDefaultSeverityDebug, SysLogConfigDestinationRemoteSyslogDefaultSeverityEmerg, SysLogConfigDestinationRemoteSyslogDefaultSeverityErr, SysLogConfigDestinationRemoteSyslogDefaultSeverityInfo, SysLogConfigDestinationRemoteSyslogDefaultSeverityNotice, SysLogConfigDestinationRemoteSyslogDefaultSeverityWarn:
+		return true
+	}
+	return false
+}
+
+// SysLogConfigDestinationRemoteSyslogFormat is a word of the method Format of [SysLogConfigDestinationRemoteSyslog]. A device of a later version
+// can give another word.
+type SysLogConfigDestinationRemoteSyslogFormat string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigDestinationRemoteSyslogFormatLegacyBigip SysLogConfigDestinationRemoteSyslogFormat = "legacy-bigip"
+	SysLogConfigDestinationRemoteSyslogFormatRfc3164     SysLogConfigDestinationRemoteSyslogFormat = "rfc3164"
+	SysLogConfigDestinationRemoteSyslogFormatRfc5424     SysLogConfigDestinationRemoteSyslogFormat = "rfc5424"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigDestinationRemoteSyslogFormat) Known() bool {
+	switch word {
+	case SysLogConfigDestinationRemoteSyslogFormatLegacyBigip, SysLogConfigDestinationRemoteSyslogFormatRfc3164, SysLogConfigDestinationRemoteSyslogFormatRfc5424:
+		return true
+	}
+	return false
 }
 
 // SysLogConfigDestinationRemoteSyslog is an object of the kind sys/log-config/destination/remote-syslog.
@@ -5309,19 +7778,24 @@ func (o SysLogConfigDestinationRemoteSyslog) Ref() Ref[SysLogConfigDestinationRe
 	return Ref[SysLogConfigDestinationRemoteSyslog]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLogConfigDestinationRemoteSyslog) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SysLogConfigDestinationRemoteSyslog.AppService] with its state.
+func (o SysLogConfigDestinationRemoteSyslog) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLogConfigDestinationRemoteSyslog) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // DefaultFacility returns default-facility. default-facility. Default: local0.
-func (o SysLogConfigDestinationRemoteSyslog) DefaultFacility() (string, error) {
-	return text(o.node, "default-facility")
+func (o SysLogConfigDestinationRemoteSyslog) DefaultFacility() (SysLogConfigDestinationRemoteSyslogDefaultFacility, error) {
+	return word[SysLogConfigDestinationRemoteSyslogDefaultFacility](o.node, "default-facility")
 }
 
 // DefaultSeverity returns default-severity. default-severity. Default: info.
-func (o SysLogConfigDestinationRemoteSyslog) DefaultSeverity() (string, error) {
-	return text(o.node, "default-severity")
+func (o SysLogConfigDestinationRemoteSyslog) DefaultSeverity() (SysLogConfigDestinationRemoteSyslogDefaultSeverity, error) {
+	return word[SysLogConfigDestinationRemoteSyslogDefaultSeverity](o.node, "default-severity")
 }
 
 // Description returns description. description.
@@ -5330,11 +7804,18 @@ func (o SysLogConfigDestinationRemoteSyslog) Description() (string, error) {
 }
 
 // Format returns format. format. Default: rfc3164.
-func (o SysLogConfigDestinationRemoteSyslog) Format() (string, error) { return text(o.node, "format") }
+func (o SysLogConfigDestinationRemoteSyslog) Format() (SysLogConfigDestinationRemoteSyslogFormat, error) {
+	return word[SysLogConfigDestinationRemoteSyslogFormat](o.node, "format")
+}
 
-// RemoteHighSpeedLog returns remote-high-speed-log. remote-high-speed-log.
-func (o SysLogConfigDestinationRemoteSyslog) RemoteHighSpeedLog() (string, error) {
-	return text(o.node, "remote-high-speed-log")
+// RemoteHighSpeedLogLink returns the link of [SysLogConfigDestinationRemoteSyslog.RemoteHighSpeedLog] with its state.
+func (o SysLogConfigDestinationRemoteSyslog) RemoteHighSpeedLogLink() Link[Object] {
+	return linkOf[Object](o.node, "remote-high-speed-log")
+}
+
+// RemoteHighSpeedLog follows the link remote-high-speed-log. remote-high-speed-log.
+func (o SysLogConfigDestinationRemoteSyslog) RemoteHighSpeedLog() (Object, error) {
+	return o.RemoteHighSpeedLogLink().Get()
 }
 
 // SysLogConfigDestinationSplunk is an object of the kind sys/log-config/destination/splunk.
@@ -5355,9 +7836,14 @@ func (o SysLogConfigDestinationSplunk) Ref() Ref[SysLogConfigDestinationSplunk] 
 	return Ref[SysLogConfigDestinationSplunk]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLogConfigDestinationSplunk) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SysLogConfigDestinationSplunk.AppService] with its state.
+func (o SysLogConfigDestinationSplunk) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLogConfigDestinationSplunk) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Description returns description. description.
@@ -5365,8 +7851,297 @@ func (o SysLogConfigDestinationSplunk) Description() (string, error) {
 	return text(o.node, "description")
 }
 
-// ForwardTo returns forward-to. forward-to.
-func (o SysLogConfigDestinationSplunk) ForwardTo() (string, error) { return text(o.node, "forward-to") }
+// ForwardToLink returns the link of [SysLogConfigDestinationSplunk.ForwardTo] with its state.
+func (o SysLogConfigDestinationSplunk) ForwardToLink() Link[Object] {
+	return linkOf[Object](o.node, "forward-to")
+}
+
+// ForwardTo follows the link forward-to. forward-to.
+func (o SysLogConfigDestinationSplunk) ForwardTo() (Object, error) { return o.ForwardToLink().Get() }
+
+// SysLogConfigFilterLevel is a word of the method Level of [SysLogConfigFilter]. A device of a later version
+// can give another word.
+type SysLogConfigFilterLevel string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigFilterLevelAlert  SysLogConfigFilterLevel = "alert"
+	SysLogConfigFilterLevelCrit   SysLogConfigFilterLevel = "crit"
+	SysLogConfigFilterLevelDebug  SysLogConfigFilterLevel = "debug"
+	SysLogConfigFilterLevelEmerg  SysLogConfigFilterLevel = "emerg"
+	SysLogConfigFilterLevelErr    SysLogConfigFilterLevel = "err"
+	SysLogConfigFilterLevelInfo   SysLogConfigFilterLevel = "info"
+	SysLogConfigFilterLevelNotice SysLogConfigFilterLevel = "notice"
+	SysLogConfigFilterLevelWarn   SysLogConfigFilterLevel = "warn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigFilterLevel) Known() bool {
+	switch word {
+	case SysLogConfigFilterLevelAlert, SysLogConfigFilterLevelCrit, SysLogConfigFilterLevelDebug, SysLogConfigFilterLevelEmerg, SysLogConfigFilterLevelErr, SysLogConfigFilterLevelInfo, SysLogConfigFilterLevelNotice, SysLogConfigFilterLevelWarn:
+		return true
+	}
+	return false
+}
+
+// SysLogConfigFilterSource is a word of the method Source of [SysLogConfigFilter]. A device of a later version
+// can give another word.
+type SysLogConfigFilterSource string
+
+// The words that the catalogue has.
+const (
+	SysLogConfigFilterSourceAccesscontrol         SysLogConfigFilterSource = "accesscontrol"
+	SysLogConfigFilterSourceAccessperrequest      SysLogConfigFilterSource = "accessperrequest"
+	SysLogConfigFilterSourceAdapt                 SysLogConfigFilterSource = "adapt"
+	SysLogConfigFilterSourceAdfsProxy             SysLogConfigFilterSource = "adfs-proxy"
+	SysLogConfigFilterSourceAlertd                SysLogConfigFilterSource = "alertd"
+	SysLogConfigFilterSourceAll                   SysLogConfigFilterSource = "all"
+	SysLogConfigFilterSourceAPIProtection         SysLogConfigFilterSource = "api-protection"
+	SysLogConfigFilterSourceAPMWebsso             SysLogConfigFilterSource = "apm-websso"
+	SysLogConfigFilterSourceApmacl                SysLogConfigFilterSource = "apmacl"
+	SysLogConfigFilterSourceARP                   SysLogConfigFilterSource = "arp"
+	SysLogConfigFilterSourceAuthz                 SysLogConfigFilterSource = "authz"
+	SysLogConfigFilterSourceAutodiscd             SysLogConfigFilterSource = "autodiscd"
+	SysLogConfigFilterSourceAutodosd              SysLogConfigFilterSource = "autodosd"
+	SysLogConfigFilterSourceAvr                   SysLogConfigFilterSource = "avr"
+	SysLogConfigFilterSourceBased                 SysLogConfigFilterSource = "based"
+	SysLogConfigFilterSourceBcm56xxd              SysLogConfigFilterSource = "bcm56xxd"
+	SysLogConfigFilterSourceBdosd                 SysLogConfigFilterSource = "bdosd"
+	SysLogConfigFilterSourceBig3d                 SysLogConfigFilterSource = "big3d"
+	SysLogConfigFilterSourceBig3dshim             SysLogConfigFilterSource = "big3dshim"
+	SysLogConfigFilterSourceBigd                  SysLogConfigFilterSource = "bigd"
+	SysLogConfigFilterSourceBigdb                 SysLogConfigFilterSource = "bigdb"
+	SysLogConfigFilterSourceBigdbd                SysLogConfigFilterSource = "bigdbd"
+	SysLogConfigFilterSourceBigpipe               SysLogConfigFilterSource = "bigpipe"
+	SysLogConfigFilterSourceBigstart              SysLogConfigFilterSource = "bigstart"
+	SysLogConfigFilterSourceBp                    SysLogConfigFilterSource = "bp"
+	SysLogConfigFilterSourceCheckcert             SysLogConfigFilterSource = "checkcert"
+	SysLogConfigFilterSourceChmand                SysLogConfigFilterSource = "chmand"
+	SysLogConfigFilterSourceCifs                  SysLogConfigFilterSource = "cifs"
+	SysLogConfigFilterSourceClusterd              SysLogConfigFilterSource = "clusterd"
+	SysLogConfigFilterSourceCoapi                 SysLogConfigFilterSource = "coapi"
+	SysLogConfigFilterSourceCommon                SysLogConfigFilterSource = "common"
+	SysLogConfigFilterSourceCommonF5logging       SysLogConfigFilterSource = "common-f5logging"
+	SysLogConfigFilterSourceCommonFpdd            SysLogConfigFilterSource = "common-fpdd"
+	SysLogConfigFilterSourceConfigDB              SysLogConfigFilterSource = "config-db"
+	SysLogConfigFilterSourceConnapi               SysLogConfigFilterSource = "connapi"
+	SysLogConfigFilterSourceConnector             SysLogConfigFilterSource = "connector"
+	SysLogConfigFilterSourceCryptod               SysLogConfigFilterSource = "cryptod"
+	SysLogConfigFilterSourceCs                    SysLogConfigFilterSource = "cs"
+	SysLogConfigFilterSourceCssd                  SysLogConfigFilterSource = "cssd"
+	SysLogConfigFilterSourceCsyncd                SysLogConfigFilterSource = "csyncd"
+	SysLogConfigFilterSourceDaemon                SysLogConfigFilterSource = "daemon"
+	SysLogConfigFilterSourceDebugd                SysLogConfigFilterSource = "debugd"
+	SysLogConfigFilterSourceDeflate               SysLogConfigFilterSource = "deflate"
+	SysLogConfigFilterSourceDevmgmtd              SysLogConfigFilterSource = "devmgmtd"
+	SysLogConfigFilterSourceDiameter              SysLogConfigFilterSource = "diameter"
+	SysLogConfigFilterSourceDmon                  SysLogConfigFilterSource = "dmon"
+	SysLogConfigFilterSourceDosprotect            SysLogConfigFilterSource = "dosprotect"
+	SysLogConfigFilterSourceDpi                   SysLogConfigFilterSource = "dpi"
+	SysLogConfigFilterSourceDummy                 SysLogConfigFilterSource = "dummy"
+	SysLogConfigFilterSourceDwbld                 SysLogConfigFilterSource = "dwbld"
+	SysLogConfigFilterSourceDynad                 SysLogConfigFilterSource = "dynad"
+	SysLogConfigFilterSourceDynconfd              SysLogConfigFilterSource = "dynconfd"
+	SysLogConfigFilterSourceEca                   SysLogConfigFilterSource = "eca"
+	SysLogConfigFilterSourceEmAdmin               SysLogConfigFilterSource = "em-admin"
+	SysLogConfigFilterSourceEmAlert               SysLogConfigFilterSource = "em-alert"
+	SysLogConfigFilterSourceEmClientlib           SysLogConfigFilterSource = "em-clientlib"
+	SysLogConfigFilterSourceEmCommon              SysLogConfigFilterSource = "em-common"
+	SysLogConfigFilterSourceEmDevice              SysLogConfigFilterSource = "em-device"
+	SysLogConfigFilterSourceEmDiscovery           SysLogConfigFilterSource = "em-discovery"
+	SysLogConfigFilterSourceEmFile                SysLogConfigFilterSource = "em-file"
+	SysLogConfigFilterSourceEmLib                 SysLogConfigFilterSource = "em-lib"
+	SysLogConfigFilterSourceEmReport              SysLogConfigFilterSource = "em-report"
+	SysLogConfigFilterSourceEmStats               SysLogConfigFilterSource = "em-stats"
+	SysLogConfigFilterSourceEmSwim                SysLogConfigFilterSource = "em-swim"
+	SysLogConfigFilterSourceErrdefsd              SysLogConfigFilterSource = "errdefsd"
+	SysLogConfigFilterSourceEventd                SysLogConfigFilterSource = "eventd"
+	SysLogConfigFilterSourceEvrouted              SysLogConfigFilterSource = "evrouted"
+	SysLogConfigFilterSourceF5APICom              SysLogConfigFilterSource = "f5-api-com"
+	SysLogConfigFilterSourceFflag                 SysLogConfigFilterSource = "fflag"
+	SysLogConfigFilterSourceFIPS                  SysLogConfigFilterSource = "fips"
+	SysLogConfigFilterSourceFirewallFqdn          SysLogConfigFilterSource = "firewall-fqdn"
+	SysLogConfigFilterSourceFirewallNAT           SysLogConfigFilterSource = "firewall-nat"
+	SysLogConfigFilterSourceFix                   SysLogConfigFilterSource = "fix"
+	SysLogConfigFilterSourceFlowspecd             SysLogConfigFilterSource = "flowspecd"
+	SysLogConfigFilterSourceFTP                   SysLogConfigFilterSource = "ftp"
+	SysLogConfigFilterSourceGetDossier            SysLogConfigFilterSource = "get-dossier"
+	SysLogConfigFilterSourceGpa                   SysLogConfigFilterSource = "gpa"
+	SysLogConfigFilterSourceGtmd                  SysLogConfigFilterSource = "gtmd"
+	SysLogConfigFilterSourceGtp                   SysLogConfigFilterSource = "gtp"
+	SysLogConfigFilterSourceGuestagentd           SysLogConfigFilterSource = "guestagentd"
+	SysLogConfigFilterSourceHa                    SysLogConfigFilterSource = "ha"
+	SysLogConfigFilterSourceHaTable               SysLogConfigFilterSource = "ha-table"
+	SysLogConfigFilterSourceHalmsg                SysLogConfigFilterSource = "halmsg"
+	SysLogConfigFilterSourceHclientd              SysLogConfigFilterSource = "hclientd"
+	SysLogConfigFilterSourceHornetLib             SysLogConfigFilterSource = "hornet-lib"
+	SysLogConfigFilterSourceHornetNest            SysLogConfigFilterSource = "hornet-nest"
+	SysLogConfigFilterSourceHornetNestFlowManager SysLogConfigFilterSource = "hornet-nest-flow-manager"
+	SysLogConfigFilterSourceHornetNestFlowMgr     SysLogConfigFilterSource = "hornet-nest-flow-mgr"
+	SysLogConfigFilterSourceHornetNestUpdater     SysLogConfigFilterSource = "hornet-nest-updater"
+	SysLogConfigFilterSourceHornetNeuronUpdater   SysLogConfigFilterSource = "hornet-neuron-updater"
+	SysLogConfigFilterSourceHornetServer          SysLogConfigFilterSource = "hornet-server"
+	SysLogConfigFilterSourceHornetTextClient      SysLogConfigFilterSource = "hornet-text-client"
+	SysLogConfigFilterSourceHostagentd            SysLogConfigFilterSource = "hostagentd"
+	SysLogConfigFilterSourceHtconnector           SysLogConfigFilterSource = "htconnector"
+	SysLogConfigFilterSourceHTTP                  SysLogConfigFilterSource = "http"
+	SysLogConfigFilterSourceHwctl                 SysLogConfigFilterSource = "hwctl"
+	SysLogConfigFilterSourceHwpd                  SysLogConfigFilterSource = "hwpd"
+	SysLogConfigFilterSourceICAP                  SysLogConfigFilterSource = "icap"
+	SysLogConfigFilterSourceIcrEventd             SysLogConfigFilterSource = "icr-eventd"
+	SysLogConfigFilterSourceIcrd                  SysLogConfigFilterSource = "icrd"
+	SysLogConfigFilterSourceIMAP                  SysLogConfigFilterSource = "imap"
+	SysLogConfigFilterSourceIP                    SysLogConfigFilterSource = "ip"
+	SysLogConfigFilterSourceIpfix                 SysLogConfigFilterSource = "ipfix"
+	SysLogConfigFilterSourceIpfixProxy            SysLogConfigFilterSource = "ipfix-proxy"
+	SysLogConfigFilterSourceIpfixirules           SysLogConfigFilterSource = "ipfixirules"
+	SysLogConfigFilterSourceIprepd                SysLogConfigFilterSource = "iprepd"
+	SysLogConfigFilterSourceIPs                   SysLogConfigFilterSource = "ips"
+	SysLogConfigFilterSourceIpsec                 SysLogConfigFilterSource = "ipsec"
+	SysLogConfigFilterSourceIpsecalg              SysLogConfigFilterSource = "ipsecalg"
+	SysLogConfigFilterSourceIsession              SysLogConfigFilterSource = "isession"
+	SysLogConfigFilterSourceIstatsd               SysLogConfigFilterSource = "istatsd"
+	SysLogConfigFilterSourceIvs                   SysLogConfigFilterSource = "ivs"
+	SysLogConfigFilterSourceKeymgmtd              SysLogConfigFilterSource = "keymgmtd"
+	SysLogConfigFilterSourceLacpd                 SysLogConfigFilterSource = "lacpd"
+	SysLogConfigFilterSourceLayer4                SysLogConfigFilterSource = "layer4"
+	SysLogConfigFilterSourceLibhal                SysLogConfigFilterSource = "libhal"
+	SysLogConfigFilterSourceLind                  SysLogConfigFilterSource = "lind"
+	SysLogConfigFilterSourceLldpd                 SysLogConfigFilterSource = "lldpd"
+	SysLogConfigFilterSourceLocaldb               SysLogConfigFilterSource = "localdb"
+	SysLogConfigFilterSourceLopd                  SysLogConfigFilterSource = "lopd"
+	SysLogConfigFilterSourceLSN                   SysLogConfigFilterSource = "lsn"
+	SysLogConfigFilterSourceLsnapi                SysLogConfigFilterSource = "lsnapi"
+	SysLogConfigFilterSourceMamidbridged          SysLogConfigFilterSource = "mamidbridged"
+	SysLogConfigFilterSourceMap                   SysLogConfigFilterSource = "map"
+	SysLogConfigFilterSourceMapi                  SysLogConfigFilterSource = "mapi"
+	SysLogConfigFilterSourceMcp                   SysLogConfigFilterSource = "mcp"
+	SysLogConfigFilterSourceMcpd                  SysLogConfigFilterSource = "mcpd"
+	SysLogConfigFilterSourceMcpdAPM               SysLogConfigFilterSource = "mcpd-apm"
+	SysLogConfigFilterSourceMcpdASM               SysLogConfigFilterSource = "mcpd-asm"
+	SysLogConfigFilterSourceMcpdCentmgmt          SysLogConfigFilterSource = "mcpd-centmgmt"
+	SysLogConfigFilterSourceMcpdClustering        SysLogConfigFilterSource = "mcpd-clustering"
+	SysLogConfigFilterSourceMcpdDev               SysLogConfigFilterSource = "mcpd-dev"
+	SysLogConfigFilterSourceMcpdDpi               SysLogConfigFilterSource = "mcpd-dpi"
+	SysLogConfigFilterSourceMcpdFirewall          SysLogConfigFilterSource = "mcpd-firewall"
+	SysLogConfigFilterSourceMcpdFramework         SysLogConfigFilterSource = "mcpd-framework"
+	SysLogConfigFilterSourceMcpdGTM               SysLogConfigFilterSource = "mcpd-gtm"
+	SysLogConfigFilterSourceMcpdIPs               SysLogConfigFilterSource = "mcpd-ips"
+	SysLogConfigFilterSourceMcpdLTM               SysLogConfigFilterSource = "mcpd-ltm"
+	SysLogConfigFilterSourceMcpdNet               SysLogConfigFilterSource = "mcpd-net"
+	SysLogConfigFilterSourceMcpdPEM               SysLogConfigFilterSource = "mcpd-pem"
+	SysLogConfigFilterSourceMcpdSys               SysLogConfigFilterSource = "mcpd-sys"
+	SysLogConfigFilterSourceMcpdWam               SysLogConfigFilterSource = "mcpd-wam"
+	SysLogConfigFilterSourceMcpdWoc               SysLogConfigFilterSource = "mcpd-woc"
+	SysLogConfigFilterSourceMdm                   SysLogConfigFilterSource = "mdm"
+	SysLogConfigFilterSourceMgmtAcld              SysLogConfigFilterSource = "mgmt-acld"
+	SysLogConfigFilterSourceMr                    SysLogConfigFilterSource = "mr"
+	SysLogConfigFilterSourceMrftrap               SysLogConfigFilterSource = "mrftrap"
+	SysLogConfigFilterSourceMrmqtt                SysLogConfigFilterSource = "mrmqtt"
+	SysLogConfigFilterSourceMrsip                 SysLogConfigFilterSource = "mrsip"
+	SysLogConfigFilterSourceMsgbusd               SysLogConfigFilterSource = "msgbusd"
+	SysLogConfigFilterSourceMysqlhad              SysLogConfigFilterSource = "mysqlhad"
+	SysLogConfigFilterSourceNatstatsd             SysLogConfigFilterSource = "natstatsd"
+	SysLogConfigFilterSourceNet                   SysLogConfigFilterSource = "net"
+	SysLogConfigFilterSourceNetflow               SysLogConfigFilterSource = "netflow"
+	SysLogConfigFilterSourceNetwork               SysLogConfigFilterSource = "network"
+	SysLogConfigFilterSourceNoSource              SysLogConfigFilterSource = "no-source"
+	SysLogConfigFilterSourceOauth                 SysLogConfigFilterSource = "oauth"
+	SysLogConfigFilterSourceOCSPResponder         SysLogConfigFilterSource = "ocsp-responder"
+	SysLogConfigFilterSourcePaa                   SysLogConfigFilterSource = "paa"
+	SysLogConfigFilterSourcePacketFilter          SysLogConfigFilterSource = "packet-filter"
+	SysLogConfigFilterSourcePccd                  SysLogConfigFilterSource = "pccd"
+	SysLogConfigFilterSourcePcp                   SysLogConfigFilterSource = "pcp"
+	SysLogConfigFilterSourcePEM                   SysLogConfigFilterSource = "pem"
+	SysLogConfigFilterSourcePfmand                SysLogConfigFilterSource = "pfmand"
+	SysLogConfigFilterSourcePgadmind              SysLogConfigFilterSource = "pgadmind"
+	SysLogConfigFilterSourcePhonehome             SysLogConfigFilterSource = "phonehome"
+	SysLogConfigFilterSourcePkcs11d               SysLogConfigFilterSource = "pkcs11d"
+	SysLogConfigFilterSourcePktclass              SysLogConfigFilterSource = "pktclass"
+	SysLogConfigFilterSourcePktfilter             SysLogConfigFilterSource = "pktfilter"
+	SysLogConfigFilterSourcePlugin                SysLogConfigFilterSource = "plugin"
+	SysLogConfigFilterSourcePolicy                SysLogConfigFilterSource = "policy"
+	SysLogConfigFilterSourcePop3                  SysLogConfigFilterSource = "pop3"
+	SysLogConfigFilterSourcePortalAccess          SysLogConfigFilterSource = "portal-access"
+	SysLogConfigFilterSourcePPTP                  SysLogConfigFilterSource = "pptp"
+	SysLogConfigFilterSourceProbePlusplus         SysLogConfigFilterSource = "probe-plusplus"
+	SysLogConfigFilterSourcePromptstatusd         SysLogConfigFilterSource = "promptstatusd"
+	SysLogConfigFilterSourceProvisioning          SysLogConfigFilterSource = "provisioning"
+	SysLogConfigFilterSourcePva                   SysLogConfigFilterSource = "pva"
+	SysLogConfigFilterSourcePvad                  SysLogConfigFilterSource = "pvad"
+	SysLogConfigFilterSourceQkcloud               SysLogConfigFilterSource = "qkcloud"
+	SysLogConfigFilterSourceRadius                SysLogConfigFilterSource = "radius"
+	SysLogConfigFilterSourceRamcache              SysLogConfigFilterSource = "ramcache"
+	SysLogConfigFilterSourceRba                   SysLogConfigFilterSource = "rba"
+	SysLogConfigFilterSourceRewrite               SysLogConfigFilterSource = "rewrite"
+	SysLogConfigFilterSourceRTSP                  SysLogConfigFilterSource = "rtsp"
+	SysLogConfigFilterSourceRules                 SysLogConfigFilterSource = "rules"
+	SysLogConfigFilterSourceSaas                  SysLogConfigFilterSource = "saas"
+	SysLogConfigFilterSourceSaspd                 SysLogConfigFilterSource = "saspd"
+	SysLogConfigFilterSourceScim                  SysLogConfigFilterSource = "scim"
+	SysLogConfigFilterSourceScriptd               SysLogConfigFilterSource = "scriptd"
+	SysLogConfigFilterSourceSCTP                  SysLogConfigFilterSource = "sctp"
+	SysLogConfigFilterSourceSdmd                  SysLogConfigFilterSource = "sdmd"
+	SysLogConfigFilterSourceService               SysLogConfigFilterSource = "service"
+	SysLogConfigFilterSourceSflow                 SysLogConfigFilterSource = "sflow"
+	SysLogConfigFilterSourceShell                 SysLogConfigFilterSource = "shell"
+	SysLogConfigFilterSourceShmmapd               SysLogConfigFilterSource = "shmmapd"
+	SysLogConfigFilterSourceSMTPs                 SysLogConfigFilterSource = "smtps"
+	SysLogConfigFilterSourceSNMP                  SysLogConfigFilterSource = "snmp"
+	SysLogConfigFilterSourceSod                   SysLogConfigFilterSource = "sod"
+	SysLogConfigFilterSourceSpolicy               SysLogConfigFilterSource = "spolicy"
+	SysLogConfigFilterSourceSSL                   SysLogConfigFilterSource = "ssl"
+	SysLogConfigFilterSourceSSLC3d                SysLogConfigFilterSource = "ssl-c3d"
+	SysLogConfigFilterSourceSSLCertificate        SysLogConfigFilterSource = "ssl-certificate"
+	SysLogConfigFilterSourceSSLClientAuth         SysLogConfigFilterSource = "ssl-client-auth"
+	SysLogConfigFilterSourceSSLForwardProxy       SysLogConfigFilterSource = "ssl-forward-proxy"
+	SysLogConfigFilterSourceSSLHandshake          SysLogConfigFilterSource = "ssl-handshake"
+	SysLogConfigFilterSourceSSLOrchestrator       SysLogConfigFilterSource = "ssl-orchestrator"
+	SysLogConfigFilterSourceSSO                   SysLogConfigFilterSource = "sso"
+	SysLogConfigFilterSourceStated                SysLogConfigFilterSource = "stated"
+	SysLogConfigFilterSourceStatsd                SysLogConfigFilterSource = "statsd"
+	SysLogConfigFilterSourceStatusd               SysLogConfigFilterSource = "statusd"
+	SysLogConfigFilterSourceStmm                  SysLogConfigFilterSource = "stmm"
+	SysLogConfigFilterSourceStpd                  SysLogConfigFilterSource = "stpd"
+	SysLogConfigFilterSourceSubagents             SysLogConfigFilterSource = "subagents"
+	SysLogConfigFilterSourceSwg                   SysLogConfigFilterSource = "swg"
+	SysLogConfigFilterSourceSyscall               SysLogConfigFilterSource = "syscall"
+	SysLogConfigFilterSourceSystemCheck           SysLogConfigFilterSource = "system-check"
+	SysLogConfigFilterSourceTamd                  SysLogConfigFilterSource = "tamd"
+	SysLogConfigFilterSourceTclChecker            SysLogConfigFilterSource = "tcl-checker"
+	SysLogConfigFilterSourceTcpdump               SysLogConfigFilterSource = "tcpdump"
+	SysLogConfigFilterSourceTFTP                  SysLogConfigFilterSource = "tftp"
+	SysLogConfigFilterSourceTma                   SysLogConfigFilterSource = "tma"
+	SysLogConfigFilterSourceTMM                   SysLogConfigFilterSource = "tmm"
+	SysLogConfigFilterSourceTMMTCP                SysLogConfigFilterSource = "tmm-tcp"
+	SysLogConfigFilterSourceTmrouted              SysLogConfigFilterSource = "tmrouted"
+	SysLogConfigFilterSourceTmsh                  SysLogConfigFilterSource = "tmsh"
+	SysLogConfigFilterSourceTs                    SysLogConfigFilterSource = "ts"
+	SysLogConfigFilterSourceTunnel                SysLogConfigFilterSource = "tunnel"
+	SysLogConfigFilterSourceUrlc                  SysLogConfigFilterSource = "urlc"
+	SysLogConfigFilterSourceUrldb                 SysLogConfigFilterSource = "urldb"
+	SysLogConfigFilterSourceUrldbmgrd             SysLogConfigFilterSource = "urldbmgrd"
+	SysLogConfigFilterSourceVcmpd                 SysLogConfigFilterSource = "vcmpd"
+	SysLogConfigFilterSourceVdi                   SysLogConfigFilterSource = "vdi"
+	SysLogConfigFilterSourceVxland                SysLogConfigFilterSource = "vxland"
+	SysLogConfigFilterSourceWebssh                SysLogConfigFilterSource = "webssh"
+	SysLogConfigFilterSourceWebsso                SysLogConfigFilterSource = "websso"
+	SysLogConfigFilterSourceWocPlugin             SysLogConfigFilterSource = "woc-plugin"
+	SysLogConfigFilterSourceWrUrldbd              SysLogConfigFilterSource = "wr-urldbd"
+	SysLogConfigFilterSourceXconfig               SysLogConfigFilterSource = "xconfig"
+	SysLogConfigFilterSourceXdb                   SysLogConfigFilterSource = "xdb"
+	SysLogConfigFilterSourceZfd                   SysLogConfigFilterSource = "zfd"
+	SysLogConfigFilterSourceZxfrd                 SysLogConfigFilterSource = "zxfrd"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysLogConfigFilterSource) Known() bool {
+	switch word {
+	case SysLogConfigFilterSourceAccesscontrol, SysLogConfigFilterSourceAccessperrequest, SysLogConfigFilterSourceAdapt, SysLogConfigFilterSourceAdfsProxy, SysLogConfigFilterSourceAlertd, SysLogConfigFilterSourceAll, SysLogConfigFilterSourceAPIProtection, SysLogConfigFilterSourceAPMWebsso, SysLogConfigFilterSourceApmacl, SysLogConfigFilterSourceARP, SysLogConfigFilterSourceAuthz, SysLogConfigFilterSourceAutodiscd, SysLogConfigFilterSourceAutodosd, SysLogConfigFilterSourceAvr, SysLogConfigFilterSourceBased, SysLogConfigFilterSourceBcm56xxd, SysLogConfigFilterSourceBdosd, SysLogConfigFilterSourceBig3d, SysLogConfigFilterSourceBig3dshim, SysLogConfigFilterSourceBigd, SysLogConfigFilterSourceBigdb, SysLogConfigFilterSourceBigdbd, SysLogConfigFilterSourceBigpipe, SysLogConfigFilterSourceBigstart, SysLogConfigFilterSourceBp, SysLogConfigFilterSourceCheckcert, SysLogConfigFilterSourceChmand, SysLogConfigFilterSourceCifs, SysLogConfigFilterSourceClusterd, SysLogConfigFilterSourceCoapi, SysLogConfigFilterSourceCommon, SysLogConfigFilterSourceCommonF5logging, SysLogConfigFilterSourceCommonFpdd, SysLogConfigFilterSourceConfigDB, SysLogConfigFilterSourceConnapi, SysLogConfigFilterSourceConnector, SysLogConfigFilterSourceCryptod, SysLogConfigFilterSourceCs, SysLogConfigFilterSourceCssd, SysLogConfigFilterSourceCsyncd, SysLogConfigFilterSourceDaemon, SysLogConfigFilterSourceDebugd, SysLogConfigFilterSourceDeflate, SysLogConfigFilterSourceDevmgmtd, SysLogConfigFilterSourceDiameter, SysLogConfigFilterSourceDmon, SysLogConfigFilterSourceDosprotect, SysLogConfigFilterSourceDpi, SysLogConfigFilterSourceDummy, SysLogConfigFilterSourceDwbld, SysLogConfigFilterSourceDynad, SysLogConfigFilterSourceDynconfd, SysLogConfigFilterSourceEca, SysLogConfigFilterSourceEmAdmin, SysLogConfigFilterSourceEmAlert, SysLogConfigFilterSourceEmClientlib, SysLogConfigFilterSourceEmCommon, SysLogConfigFilterSourceEmDevice, SysLogConfigFilterSourceEmDiscovery, SysLogConfigFilterSourceEmFile, SysLogConfigFilterSourceEmLib, SysLogConfigFilterSourceEmReport, SysLogConfigFilterSourceEmStats, SysLogConfigFilterSourceEmSwim, SysLogConfigFilterSourceErrdefsd, SysLogConfigFilterSourceEventd, SysLogConfigFilterSourceEvrouted, SysLogConfigFilterSourceF5APICom, SysLogConfigFilterSourceFflag, SysLogConfigFilterSourceFIPS, SysLogConfigFilterSourceFirewallFqdn, SysLogConfigFilterSourceFirewallNAT, SysLogConfigFilterSourceFix, SysLogConfigFilterSourceFlowspecd, SysLogConfigFilterSourceFTP, SysLogConfigFilterSourceGetDossier, SysLogConfigFilterSourceGpa, SysLogConfigFilterSourceGtmd, SysLogConfigFilterSourceGtp, SysLogConfigFilterSourceGuestagentd, SysLogConfigFilterSourceHa, SysLogConfigFilterSourceHaTable, SysLogConfigFilterSourceHalmsg, SysLogConfigFilterSourceHclientd, SysLogConfigFilterSourceHornetLib, SysLogConfigFilterSourceHornetNest, SysLogConfigFilterSourceHornetNestFlowManager, SysLogConfigFilterSourceHornetNestFlowMgr, SysLogConfigFilterSourceHornetNestUpdater, SysLogConfigFilterSourceHornetNeuronUpdater, SysLogConfigFilterSourceHornetServer, SysLogConfigFilterSourceHornetTextClient, SysLogConfigFilterSourceHostagentd, SysLogConfigFilterSourceHtconnector, SysLogConfigFilterSourceHTTP, SysLogConfigFilterSourceHwctl, SysLogConfigFilterSourceHwpd, SysLogConfigFilterSourceICAP, SysLogConfigFilterSourceIcrEventd, SysLogConfigFilterSourceIcrd, SysLogConfigFilterSourceIMAP, SysLogConfigFilterSourceIP, SysLogConfigFilterSourceIpfix, SysLogConfigFilterSourceIpfixProxy, SysLogConfigFilterSourceIpfixirules, SysLogConfigFilterSourceIprepd, SysLogConfigFilterSourceIPs, SysLogConfigFilterSourceIpsec, SysLogConfigFilterSourceIpsecalg, SysLogConfigFilterSourceIsession, SysLogConfigFilterSourceIstatsd, SysLogConfigFilterSourceIvs, SysLogConfigFilterSourceKeymgmtd, SysLogConfigFilterSourceLacpd, SysLogConfigFilterSourceLayer4, SysLogConfigFilterSourceLibhal, SysLogConfigFilterSourceLind, SysLogConfigFilterSourceLldpd, SysLogConfigFilterSourceLocaldb, SysLogConfigFilterSourceLopd, SysLogConfigFilterSourceLSN, SysLogConfigFilterSourceLsnapi, SysLogConfigFilterSourceMamidbridged, SysLogConfigFilterSourceMap, SysLogConfigFilterSourceMapi, SysLogConfigFilterSourceMcp, SysLogConfigFilterSourceMcpd, SysLogConfigFilterSourceMcpdAPM, SysLogConfigFilterSourceMcpdASM, SysLogConfigFilterSourceMcpdCentmgmt, SysLogConfigFilterSourceMcpdClustering, SysLogConfigFilterSourceMcpdDev, SysLogConfigFilterSourceMcpdDpi, SysLogConfigFilterSourceMcpdFirewall, SysLogConfigFilterSourceMcpdFramework, SysLogConfigFilterSourceMcpdGTM, SysLogConfigFilterSourceMcpdIPs, SysLogConfigFilterSourceMcpdLTM, SysLogConfigFilterSourceMcpdNet, SysLogConfigFilterSourceMcpdPEM, SysLogConfigFilterSourceMcpdSys, SysLogConfigFilterSourceMcpdWam, SysLogConfigFilterSourceMcpdWoc, SysLogConfigFilterSourceMdm, SysLogConfigFilterSourceMgmtAcld, SysLogConfigFilterSourceMr, SysLogConfigFilterSourceMrftrap, SysLogConfigFilterSourceMrmqtt, SysLogConfigFilterSourceMrsip, SysLogConfigFilterSourceMsgbusd, SysLogConfigFilterSourceMysqlhad, SysLogConfigFilterSourceNatstatsd, SysLogConfigFilterSourceNet, SysLogConfigFilterSourceNetflow, SysLogConfigFilterSourceNetwork, SysLogConfigFilterSourceNoSource, SysLogConfigFilterSourceOauth, SysLogConfigFilterSourceOCSPResponder, SysLogConfigFilterSourcePaa, SysLogConfigFilterSourcePacketFilter, SysLogConfigFilterSourcePccd, SysLogConfigFilterSourcePcp, SysLogConfigFilterSourcePEM, SysLogConfigFilterSourcePfmand, SysLogConfigFilterSourcePgadmind, SysLogConfigFilterSourcePhonehome, SysLogConfigFilterSourcePkcs11d, SysLogConfigFilterSourcePktclass, SysLogConfigFilterSourcePktfilter, SysLogConfigFilterSourcePlugin, SysLogConfigFilterSourcePolicy, SysLogConfigFilterSourcePop3, SysLogConfigFilterSourcePortalAccess, SysLogConfigFilterSourcePPTP, SysLogConfigFilterSourceProbePlusplus, SysLogConfigFilterSourcePromptstatusd, SysLogConfigFilterSourceProvisioning, SysLogConfigFilterSourcePva, SysLogConfigFilterSourcePvad, SysLogConfigFilterSourceQkcloud, SysLogConfigFilterSourceRadius, SysLogConfigFilterSourceRamcache, SysLogConfigFilterSourceRba, SysLogConfigFilterSourceRewrite, SysLogConfigFilterSourceRTSP, SysLogConfigFilterSourceRules, SysLogConfigFilterSourceSaas, SysLogConfigFilterSourceSaspd, SysLogConfigFilterSourceScim, SysLogConfigFilterSourceScriptd, SysLogConfigFilterSourceSCTP, SysLogConfigFilterSourceSdmd, SysLogConfigFilterSourceService, SysLogConfigFilterSourceSflow, SysLogConfigFilterSourceShell, SysLogConfigFilterSourceShmmapd, SysLogConfigFilterSourceSMTPs, SysLogConfigFilterSourceSNMP, SysLogConfigFilterSourceSod, SysLogConfigFilterSourceSpolicy, SysLogConfigFilterSourceSSL, SysLogConfigFilterSourceSSLC3d, SysLogConfigFilterSourceSSLCertificate, SysLogConfigFilterSourceSSLClientAuth, SysLogConfigFilterSourceSSLForwardProxy, SysLogConfigFilterSourceSSLHandshake, SysLogConfigFilterSourceSSLOrchestrator, SysLogConfigFilterSourceSSO, SysLogConfigFilterSourceStated, SysLogConfigFilterSourceStatsd, SysLogConfigFilterSourceStatusd, SysLogConfigFilterSourceStmm, SysLogConfigFilterSourceStpd, SysLogConfigFilterSourceSubagents, SysLogConfigFilterSourceSwg, SysLogConfigFilterSourceSyscall, SysLogConfigFilterSourceSystemCheck, SysLogConfigFilterSourceTamd, SysLogConfigFilterSourceTclChecker, SysLogConfigFilterSourceTcpdump, SysLogConfigFilterSourceTFTP, SysLogConfigFilterSourceTma, SysLogConfigFilterSourceTMM, SysLogConfigFilterSourceTMMTCP, SysLogConfigFilterSourceTmrouted, SysLogConfigFilterSourceTmsh, SysLogConfigFilterSourceTs, SysLogConfigFilterSourceTunnel, SysLogConfigFilterSourceUrlc, SysLogConfigFilterSourceUrldb, SysLogConfigFilterSourceUrldbmgrd, SysLogConfigFilterSourceVcmpd, SysLogConfigFilterSourceVdi, SysLogConfigFilterSourceVxland, SysLogConfigFilterSourceWebssh, SysLogConfigFilterSourceWebsso, SysLogConfigFilterSourceWocPlugin, SysLogConfigFilterSourceWrUrldbd, SysLogConfigFilterSourceXconfig, SysLogConfigFilterSourceXdb, SysLogConfigFilterSourceZfd, SysLogConfigFilterSourceZxfrd:
+		return true
+	}
+	return false
+}
 
 // SysLogConfigFilter is an object of the kind sys/log-config/filter.
 //
@@ -5386,23 +8161,41 @@ func (o SysLogConfigFilter) Ref() Ref[SysLogConfigFilter] {
 	return Ref[SysLogConfigFilter]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLogConfigFilter) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysLogConfigFilter.AppService] with its state.
+func (o SysLogConfigFilter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLogConfigFilter) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysLogConfigFilter) Description() (string, error) { return text(o.node, "description") }
 
 // Level returns level. level. Default: debug.
-func (o SysLogConfigFilter) Level() (string, error) { return text(o.node, "level") }
+func (o SysLogConfigFilter) Level() (SysLogConfigFilterLevel, error) {
+	return word[SysLogConfigFilterLevel](o.node, "level")
+}
 
 // MessageID returns message-id. message-id.
 func (o SysLogConfigFilter) MessageID() (string, error) { return text(o.node, "message-id") }
 
-// Publisher returns publisher. publisher.
-func (o SysLogConfigFilter) Publisher() (string, error) { return text(o.node, "publisher") }
+// PublisherLink returns the link of [SysLogConfigFilter.Publisher] with its state.
+func (o SysLogConfigFilter) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o SysLogConfigFilter) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
 
 // Source returns source. source. Default: all.
-func (o SysLogConfigFilter) Source() (string, error) { return text(o.node, "source") }
+func (o SysLogConfigFilter) Source() (SysLogConfigFilterSource, error) {
+	return word[SysLogConfigFilterSource](o.node, "source")
+}
 
 // SysLogConfigPublisher is an object of the kind sys/log-config/publisher.
 //
@@ -5422,8 +8215,15 @@ func (o SysLogConfigPublisher) Ref() Ref[SysLogConfigPublisher] {
 	return Ref[SysLogConfigPublisher]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLogConfigPublisher) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysLogConfigPublisher.AppService] with its state.
+func (o SysLogConfigPublisher) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLogConfigPublisher) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysLogConfigPublisher) Description() (string, error) { return text(o.node, "description") }
@@ -5456,8 +8256,8 @@ func (o SysLogRotate) Description() (string, error) { return text(o.node, "descr
 // IlxInclude returns ilx-include. ilx-include.
 func (o SysLogRotate) IlxInclude() (string, error) { return text(o.node, "ilx-include") }
 
-// IlxRotations returns ilx-rotations. ilx-rotations.
-func (o SysLogRotate) IlxRotations() (string, error) { return text(o.node, "ilx-rotations") }
+// IlxRotations returns ilx-rotations. ilx-rotations. Default: 10.
+func (o SysLogRotate) IlxRotations() (int64, error) { return integer(o.node, "ilx-rotations") }
 
 // IlxSchedule returns ilx-schedule. ilx-schedule.
 func (o SysLogRotate) IlxSchedule() (string, error) { return text(o.node, "ilx-schedule") }
@@ -5517,8 +8317,15 @@ func (o SysLtcfgClassField) Ref() Ref[SysLtcfgClassField] {
 	return Ref[SysLtcfgClassField]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLtcfgClassField) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysLtcfgClassField.AppService] with its state.
+func (o SysLtcfgClassField) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLtcfgClassField) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Appdata returns appdata. appdata.
 func (o SysLtcfgClassField) Appdata() (string, error) { return text(o.node, "appdata") }
@@ -5602,8 +8409,15 @@ func (o SysLtcfgInstanceField) Ref() Ref[SysLtcfgInstanceField] {
 	return Ref[SysLtcfgInstanceField]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysLtcfgInstanceField) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysLtcfgInstanceField.AppService] with its state.
+func (o SysLtcfgInstanceField) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysLtcfgInstanceField) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // ClassName returns class-name. class-name.
 func (o SysLtcfgInstanceField) ClassName() (string, error) { return text(o.node, "class-name") }
@@ -5636,6 +8450,48 @@ func (SysMACAddress) Kind() string { return KindSysMACAddress }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysMACAddress) Ref() Ref[SysMACAddress] { return Ref[SysMACAddress]{o.NativeKey()} }
 
+// SysManagementDHCPRequestOptions is a word of the method RequestOptions of [SysManagementDHCP]. A device of a later version
+// can give another word.
+type SysManagementDHCPRequestOptions string
+
+// The words that the catalogue has.
+const (
+	SysManagementDHCPRequestOptionsAdd            SysManagementDHCPRequestOptions = "add"
+	SysManagementDHCPRequestOptionsDelete         SysManagementDHCPRequestOptions = "delete"
+	SysManagementDHCPRequestOptionsModify         SysManagementDHCPRequestOptions = "modify"
+	SysManagementDHCPRequestOptionsReplaceAllWith SysManagementDHCPRequestOptions = "replace-all-with"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysManagementDHCPRequestOptions) Known() bool {
+	switch word {
+	case SysManagementDHCPRequestOptionsAdd, SysManagementDHCPRequestOptionsDelete, SysManagementDHCPRequestOptionsModify, SysManagementDHCPRequestOptionsReplaceAllWith:
+		return true
+	}
+	return false
+}
+
+// SysManagementDHCPSendOptions is a word of the method SendOptions of [SysManagementDHCP]. A device of a later version
+// can give another word.
+type SysManagementDHCPSendOptions string
+
+// The words that the catalogue has.
+const (
+	SysManagementDHCPSendOptionsAdd            SysManagementDHCPSendOptions = "add"
+	SysManagementDHCPSendOptionsDelete         SysManagementDHCPSendOptions = "delete"
+	SysManagementDHCPSendOptionsModify         SysManagementDHCPSendOptions = "modify"
+	SysManagementDHCPSendOptionsReplaceAllWith SysManagementDHCPSendOptions = "replace-all-with"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysManagementDHCPSendOptions) Known() bool {
+	switch word {
+	case SysManagementDHCPSendOptionsAdd, SysManagementDHCPSendOptionsDelete, SysManagementDHCPSendOptionsModify, SysManagementDHCPSendOptionsReplaceAllWith:
+		return true
+	}
+	return false
+}
+
 // SysManagementDHCP is an object of the kind sys/management-dhcp.
 //
 // sys/management-dhcp.
@@ -5662,12 +8518,14 @@ func (o SysManagementDHCP) Description() (string, error) { return text(o.node, "
 func (o SysManagementDHCP) Hostname() (string, error) { return text(o.node, "hostname") }
 
 // RequestOptions returns request-options. request-options.
-func (o SysManagementDHCP) RequestOptions() ([]string, error) {
-	return list(o.node, "request-options", asWord[string])
+func (o SysManagementDHCP) RequestOptions() ([]SysManagementDHCPRequestOptions, error) {
+	return list(o.node, "request-options", asWord[SysManagementDHCPRequestOptions])
 }
 
 // SendOptions returns send-options. send-options.
-func (o SysManagementDHCP) SendOptions() (string, error) { return text(o.node, "send-options") }
+func (o SysManagementDHCP) SendOptions() ([]SysManagementDHCPSendOptions, error) {
+	return list(o.node, "send-options", asWord[SysManagementDHCPSendOptions])
+}
 
 // SysManagementIP is an object of the kind sys/management-ip.
 //
@@ -5685,14 +8543,76 @@ func (SysManagementIP) Kind() string { return KindSysManagementIP }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysManagementIP) Ref() Ref[SysManagementIP] { return Ref[SysManagementIP]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysManagementIP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysManagementIP.AppService] with its state.
+func (o SysManagementIP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysManagementIP) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o SysManagementIP) Description() (string, error) { return text(o.node, "description") }
 
 // MTU returns mtu. mtu. Default: 1500.
 func (o SysManagementIP) MTU() (int64, error) { return integer(o.node, "mtu") }
+
+// SysManagementOvsdbFloodingType is a word of the method FloodingType of [SysManagementOvsdb]. A device of a later version
+// can give another word.
+type SysManagementOvsdbFloodingType string
+
+// The words that the catalogue has.
+const (
+	SysManagementOvsdbFloodingTypeMultipoint SysManagementOvsdbFloodingType = "multipoint"
+	SysManagementOvsdbFloodingTypeReplicator SysManagementOvsdbFloodingType = "replicator"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysManagementOvsdbFloodingType) Known() bool {
+	switch word {
+	case SysManagementOvsdbFloodingTypeMultipoint, SysManagementOvsdbFloodingTypeReplicator:
+		return true
+	}
+	return false
+}
+
+// SysManagementOvsdbLogicalRoutingType is a word of the method LogicalRoutingType of [SysManagementOvsdb]. A device of a later version
+// can give another word.
+type SysManagementOvsdbLogicalRoutingType string
+
+// The words that the catalogue has.
+const (
+	SysManagementOvsdbLogicalRoutingTypeNone     SysManagementOvsdbLogicalRoutingType = "none"
+	SysManagementOvsdbLogicalRoutingTypeBackhaul SysManagementOvsdbLogicalRoutingType = "backhaul"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysManagementOvsdbLogicalRoutingType) Known() bool {
+	switch word {
+	case SysManagementOvsdbLogicalRoutingTypeNone, SysManagementOvsdbLogicalRoutingTypeBackhaul:
+		return true
+	}
+	return false
+}
+
+// SysManagementOvsdbTunnelMaintenanceMode is a word of the method TunnelMaintenanceMode of [SysManagementOvsdb]. A device of a later version
+// can give another word.
+type SysManagementOvsdbTunnelMaintenanceMode string
+
+// The words that the catalogue has.
+const (
+	SysManagementOvsdbTunnelMaintenanceModeActive  SysManagementOvsdbTunnelMaintenanceMode = "active"
+	SysManagementOvsdbTunnelMaintenanceModePassive SysManagementOvsdbTunnelMaintenanceMode = "passive"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysManagementOvsdbTunnelMaintenanceMode) Known() bool {
+	switch word {
+	case SysManagementOvsdbTunnelMaintenanceModeActive, SysManagementOvsdbTunnelMaintenanceModePassive:
+		return true
+	}
+	return false
+}
 
 // SysManagementOvsdb is an object of the kind sys/management-ovsdb.
 //
@@ -5712,18 +8632,33 @@ func (o SysManagementOvsdb) Ref() Ref[SysManagementOvsdb] {
 	return Ref[SysManagementOvsdb]{o.NativeKey()}
 }
 
-// CACertFile returns ca-cert-file. ca-cert-file.
-func (o SysManagementOvsdb) CACertFile() (string, error) { return text(o.node, "ca-cert-file") }
+// CACertFileLink returns the link of [SysManagementOvsdb.CACertFile] with its state.
+func (o SysManagementOvsdb) CACertFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "ca-cert-file")
+}
 
-// CertFile returns cert-file. cert-file.
-func (o SysManagementOvsdb) CertFile() (string, error) { return text(o.node, "cert-file") }
+// CACertFile follows the link ca-cert-file. ca-cert-file.
+func (o SysManagementOvsdb) CACertFile() (SysFileSSLCert, error) { return o.CACertFileLink().Get() }
 
-// CertKeyFile returns cert-key-file. cert-key-file.
-func (o SysManagementOvsdb) CertKeyFile() (string, error) { return text(o.node, "cert-key-file") }
+// CertFileLink returns the link of [SysManagementOvsdb.CertFile] with its state.
+func (o SysManagementOvsdb) CertFileLink() Link[SysFileSSLCert] {
+	return linkOf[SysFileSSLCert](o.node, "cert-file")
+}
+
+// CertFile follows the link cert-file. cert-file.
+func (o SysManagementOvsdb) CertFile() (SysFileSSLCert, error) { return o.CertFileLink().Get() }
+
+// CertKeyFileLink returns the link of [SysManagementOvsdb.CertKeyFile] with its state.
+func (o SysManagementOvsdb) CertKeyFileLink() Link[SysFileSSLKey] {
+	return linkOf[SysFileSSLKey](o.node, "cert-key-file")
+}
+
+// CertKeyFile follows the link cert-key-file. cert-key-file.
+func (o SysManagementOvsdb) CertKeyFile() (SysFileSSLKey, error) { return o.CertKeyFileLink().Get() }
 
 // ControllerAddresses returns controller-addresses. controller-addresses.
-func (o SysManagementOvsdb) ControllerAddresses() (string, error) {
-	return text(o.node, "controller-addresses")
+func (o SysManagementOvsdb) ControllerAddresses() ([]string, error) {
+	return list(o.node, "controller-addresses", asWord[string])
 }
 
 // Description returns description. description.
@@ -5736,36 +8671,48 @@ func (o SysManagementOvsdb) Disabled() (bool, error) { return flag(o.node, "disa
 func (o SysManagementOvsdb) Enabled() (bool, error) { return flag(o.node, "enabled") }
 
 // FloodingType returns flooding-type. flooding-type. Default: replicator.
-func (o SysManagementOvsdb) FloodingType() (string, error) { return text(o.node, "flooding-type") }
+func (o SysManagementOvsdb) FloodingType() (SysManagementOvsdbFloodingType, error) {
+	return word[SysManagementOvsdbFloodingType](o.node, "flooding-type")
+}
 
 // LogLevel returns log-level. log-level. Default: info.
 func (o SysManagementOvsdb) LogLevel() (string, error) { return text(o.node, "log-level") }
 
 // LogicalRoutingType returns logical-routing-type. logical-routing-type. Default: none.
-func (o SysManagementOvsdb) LogicalRoutingType() (string, error) {
-	return text(o.node, "logical-routing-type")
+func (o SysManagementOvsdb) LogicalRoutingType() (SysManagementOvsdbLogicalRoutingType, error) {
+	return word[SysManagementOvsdbLogicalRoutingType](o.node, "logical-routing-type")
 }
 
 // Port returns port. port. Default: 6640.
 func (o SysManagementOvsdb) Port() (int64, error) { return integer(o.node, "port") }
 
 // TunnelFloatingAddresses returns tunnel-floating-addresses. tunnel-floating-addresses.
-func (o SysManagementOvsdb) TunnelFloatingAddresses() (string, error) {
-	return text(o.node, "tunnel-floating-addresses")
+func (o SysManagementOvsdb) TunnelFloatingAddresses() ([]string, error) {
+	return list(o.node, "tunnel-floating-addresses", asWord[string])
 }
 
 // TunnelLocalAddress returns tunnel-local-address. tunnel-local-address.
-func (o SysManagementOvsdb) TunnelLocalAddress() (string, error) {
-	return text(o.node, "tunnel-local-address")
+func (o SysManagementOvsdb) TunnelLocalAddress() (model.Address, error) {
+	return address(o.node, "tunnel-local-address")
 }
 
 // TunnelMaintenanceMode returns tunnel-maintenance-mode. tunnel-maintenance-mode. Default: active.
-func (o SysManagementOvsdb) TunnelMaintenanceMode() (string, error) {
-	return text(o.node, "tunnel-maintenance-mode")
+func (o SysManagementOvsdb) TunnelMaintenanceMode() (SysManagementOvsdbTunnelMaintenanceMode, error) {
+	return word[SysManagementOvsdbTunnelMaintenanceMode](o.node, "tunnel-maintenance-mode")
 }
 
-// BfdDisabled returns bfd-disabled. bfd-disabled.
+// BfdDisabled returns bfd-disabled. bfd-disabled. Default: true.
 func (o SysManagementOvsdb) BfdDisabled() (bool, error) { return flag(o.node, "bfd-disabled") }
+
+// BfdRouteDomainLink returns the link of [SysManagementOvsdb.BfdRouteDomain] with its state.
+func (o SysManagementOvsdb) BfdRouteDomainLink() Link[NetRouteDomain] {
+	return linkOf[NetRouteDomain](o.node, "bfd-route-domain")
+}
+
+// BfdRouteDomain follows the link bfd-route-domain. bfd-route-domain.
+func (o SysManagementOvsdb) BfdRouteDomain() (NetRouteDomain, error) {
+	return o.BfdRouteDomainLink().Get()
+}
 
 // SysManagementProxyConfig is an object of the kind sys/management-proxy-config.
 //
@@ -5792,13 +8739,35 @@ func (o SysManagementProxyConfig) Description() (string, error) { return text(o.
 func (o SysManagementProxyConfig) Password() (string, error) { return text(o.node, "password") }
 
 // ProxyIPAddr returns proxy-ip-addr. proxy-ip-addr.
-func (o SysManagementProxyConfig) ProxyIPAddr() (string, error) { return text(o.node, "proxy-ip-addr") }
+func (o SysManagementProxyConfig) ProxyIPAddr() (model.Address, error) {
+	return address(o.node, "proxy-ip-addr")
+}
 
 // ProxyPort returns proxy-port. proxy-port. Default: 3128.
 func (o SysManagementProxyConfig) ProxyPort() (int64, error) { return integer(o.node, "proxy-port") }
 
 // Username returns username. username.
 func (o SysManagementProxyConfig) Username() (string, error) { return text(o.node, "username") }
+
+// SysManagementRouteType is a word of the method Type of [SysManagementRoute]. A device of a later version
+// can give another word.
+type SysManagementRouteType string
+
+// The words that the catalogue has.
+const (
+	SysManagementRouteTypeInterface SysManagementRouteType = "interface"
+	SysManagementRouteTypeBlackhole SysManagementRouteType = "blackhole"
+	SysManagementRouteTypeGateway   SysManagementRouteType = "gateway"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysManagementRouteType) Known() bool {
+	switch word {
+	case SysManagementRouteTypeInterface, SysManagementRouteTypeBlackhole, SysManagementRouteTypeGateway:
+		return true
+	}
+	return false
+}
 
 // SysManagementRoute is an object of the kind sys/management-route.
 //
@@ -5818,23 +8787,32 @@ func (o SysManagementRoute) Ref() Ref[SysManagementRoute] {
 	return Ref[SysManagementRoute]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysManagementRoute) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysManagementRoute.AppService] with its state.
+func (o SysManagementRoute) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysManagementRoute) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysManagementRoute) Description() (string, error) { return text(o.node, "description") }
 
 // Gateway returns gateway. gateway.
-func (o SysManagementRoute) Gateway() (string, error) { return text(o.node, "gateway") }
+func (o SysManagementRoute) Gateway() (model.Address, error) { return address(o.node, "gateway") }
 
 // MTU returns mtu. mtu. Default: 1500.
 func (o SysManagementRoute) MTU() (int64, error) { return integer(o.node, "mtu") }
 
 // Network returns network. network.
-func (o SysManagementRoute) Network() (string, error) { return text(o.node, "network") }
+func (o SysManagementRoute) Network() (model.Network, error) { return network(o.node, "network") }
 
 // Type returns type. type. Default: gateway.
-func (o SysManagementRoute) Type() (string, error) { return text(o.node, "type") }
+func (o SysManagementRoute) Type() (SysManagementRouteType, error) {
+	return word[SysManagementRouteType](o.node, "type")
+}
 
 // SysMcpState is an object of the kind sys/mcp-state.
 //
@@ -5945,13 +8923,279 @@ func (o SysNTP) Description() (string, error) { return text(o.node, "description
 func (o SysNTP) Include() (string, error) { return text(o.node, "include") }
 
 // Servers returns servers. servers.
-func (o SysNTP) Servers() (string, error) { return text(o.node, "servers") }
+func (o SysNTP) Servers() ([]string, error) { return list(o.node, "servers", asWord[string]) }
 
 // Timezone returns timezone. timezone.
 func (o SysNTP) Timezone() (string, error) { return text(o.node, "timezone") }
 
 // Restrict returns restrict. restrict.
 func (o SysNTP) Restrict() (string, error) { return text(o.node, "restrict") }
+
+// SysNTPRestrictDefaultEntry is a word of the method DefaultEntry of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictDefaultEntry string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictDefaultEntryEnabled  SysNTPRestrictDefaultEntry = "enabled"
+	SysNTPRestrictDefaultEntryDisabled SysNTPRestrictDefaultEntry = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictDefaultEntry) Known() bool {
+	switch word {
+	case SysNTPRestrictDefaultEntryEnabled, SysNTPRestrictDefaultEntryDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictIgnore is a word of the method Ignore of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictIgnore string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictIgnoreEnabled  SysNTPRestrictIgnore = "enabled"
+	SysNTPRestrictIgnoreDisabled SysNTPRestrictIgnore = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictIgnore) Known() bool {
+	switch word {
+	case SysNTPRestrictIgnoreEnabled, SysNTPRestrictIgnoreDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictKod is a word of the method Kod of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictKod string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictKodEnabled  SysNTPRestrictKod = "enabled"
+	SysNTPRestrictKodDisabled SysNTPRestrictKod = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictKod) Known() bool {
+	switch word {
+	case SysNTPRestrictKodEnabled, SysNTPRestrictKodDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictLimited is a word of the method Limited of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictLimited string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictLimitedEnabled  SysNTPRestrictLimited = "enabled"
+	SysNTPRestrictLimitedDisabled SysNTPRestrictLimited = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictLimited) Known() bool {
+	switch word {
+	case SysNTPRestrictLimitedEnabled, SysNTPRestrictLimitedDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictLowPriorityTrap is a word of the method LowPriorityTrap of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictLowPriorityTrap string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictLowPriorityTrapEnabled  SysNTPRestrictLowPriorityTrap = "enabled"
+	SysNTPRestrictLowPriorityTrapDisabled SysNTPRestrictLowPriorityTrap = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictLowPriorityTrap) Known() bool {
+	switch word {
+	case SysNTPRestrictLowPriorityTrapEnabled, SysNTPRestrictLowPriorityTrapDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictNoModify is a word of the method NoModify of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictNoModify string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictNoModifyEnabled  SysNTPRestrictNoModify = "enabled"
+	SysNTPRestrictNoModifyDisabled SysNTPRestrictNoModify = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictNoModify) Known() bool {
+	switch word {
+	case SysNTPRestrictNoModifyEnabled, SysNTPRestrictNoModifyDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictNoPeer is a word of the method NoPeer of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictNoPeer string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictNoPeerEnabled  SysNTPRestrictNoPeer = "enabled"
+	SysNTPRestrictNoPeerDisabled SysNTPRestrictNoPeer = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictNoPeer) Known() bool {
+	switch word {
+	case SysNTPRestrictNoPeerEnabled, SysNTPRestrictNoPeerDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictNoQuery is a word of the method NoQuery of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictNoQuery string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictNoQueryEnabled  SysNTPRestrictNoQuery = "enabled"
+	SysNTPRestrictNoQueryDisabled SysNTPRestrictNoQuery = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictNoQuery) Known() bool {
+	switch word {
+	case SysNTPRestrictNoQueryEnabled, SysNTPRestrictNoQueryDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictNoServePackets is a word of the method NoServePackets of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictNoServePackets string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictNoServePacketsEnabled  SysNTPRestrictNoServePackets = "enabled"
+	SysNTPRestrictNoServePacketsDisabled SysNTPRestrictNoServePackets = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictNoServePackets) Known() bool {
+	switch word {
+	case SysNTPRestrictNoServePacketsEnabled, SysNTPRestrictNoServePacketsDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictNoTrap is a word of the method NoTrap of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictNoTrap string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictNoTrapEnabled  SysNTPRestrictNoTrap = "enabled"
+	SysNTPRestrictNoTrapDisabled SysNTPRestrictNoTrap = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictNoTrap) Known() bool {
+	switch word {
+	case SysNTPRestrictNoTrapEnabled, SysNTPRestrictNoTrapDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictNoTrust is a word of the method NoTrust of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictNoTrust string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictNoTrustEnabled  SysNTPRestrictNoTrust = "enabled"
+	SysNTPRestrictNoTrustDisabled SysNTPRestrictNoTrust = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictNoTrust) Known() bool {
+	switch word {
+	case SysNTPRestrictNoTrustEnabled, SysNTPRestrictNoTrustDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictNonNTPPort is a word of the method NonNTPPort of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictNonNTPPort string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictNonNTPPortEnabled  SysNTPRestrictNonNTPPort = "enabled"
+	SysNTPRestrictNonNTPPortDisabled SysNTPRestrictNonNTPPort = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictNonNTPPort) Known() bool {
+	switch word {
+	case SysNTPRestrictNonNTPPortEnabled, SysNTPRestrictNonNTPPortDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictNTPPort is a word of the method NTPPort of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictNTPPort string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictNTPPortEnabled  SysNTPRestrictNTPPort = "enabled"
+	SysNTPRestrictNTPPortDisabled SysNTPRestrictNTPPort = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictNTPPort) Known() bool {
+	switch word {
+	case SysNTPRestrictNTPPortEnabled, SysNTPRestrictNTPPortDisabled:
+		return true
+	}
+	return false
+}
+
+// SysNTPRestrictVersion is a word of the method Version of [SysNTPRestrict]. A device of a later version
+// can give another word.
+type SysNTPRestrictVersion string
+
+// The words that the catalogue has.
+const (
+	SysNTPRestrictVersionEnabled  SysNTPRestrictVersion = "enabled"
+	SysNTPRestrictVersionDisabled SysNTPRestrictVersion = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysNTPRestrictVersion) Known() bool {
+	switch word {
+	case SysNTPRestrictVersionEnabled, SysNTPRestrictVersionDisabled:
+		return true
+	}
+	return false
+}
 
 // SysNTPRestrict is an object of the kind sys/ntp/restrict.
 //
@@ -5970,55 +9214,83 @@ func (SysNTPRestrict) Kind() string { return KindSysNTPRestrict }
 func (o SysNTPRestrict) Ref() Ref[SysNTPRestrict] { return Ref[SysNTPRestrict]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o SysNTPRestrict) Address() (string, error) { return text(o.node, "address") }
+func (o SysNTPRestrict) Address() (model.Address, error) { return address(o.node, "address") }
 
 // DefaultEntry returns default-entry. default-entry.
-func (o SysNTPRestrict) DefaultEntry() (string, error) { return text(o.node, "default-entry") }
+func (o SysNTPRestrict) DefaultEntry() (SysNTPRestrictDefaultEntry, error) {
+	return word[SysNTPRestrictDefaultEntry](o.node, "default-entry")
+}
 
 // Description returns description. description.
 func (o SysNTPRestrict) Description() (string, error) { return text(o.node, "description") }
 
 // Ignore returns ignore. ignore.
-func (o SysNTPRestrict) Ignore() (string, error) { return text(o.node, "ignore") }
+func (o SysNTPRestrict) Ignore() (SysNTPRestrictIgnore, error) {
+	return word[SysNTPRestrictIgnore](o.node, "ignore")
+}
 
 // Kod returns kod. kod.
-func (o SysNTPRestrict) Kod() (string, error) { return text(o.node, "kod") }
+func (o SysNTPRestrict) Kod() (SysNTPRestrictKod, error) {
+	return word[SysNTPRestrictKod](o.node, "kod")
+}
 
 // Limited returns limited. limited.
-func (o SysNTPRestrict) Limited() (string, error) { return text(o.node, "limited") }
+func (o SysNTPRestrict) Limited() (SysNTPRestrictLimited, error) {
+	return word[SysNTPRestrictLimited](o.node, "limited")
+}
 
 // LowPriorityTrap returns low-priority-trap. low-priority-trap.
-func (o SysNTPRestrict) LowPriorityTrap() (string, error) { return text(o.node, "low-priority-trap") }
+func (o SysNTPRestrict) LowPriorityTrap() (SysNTPRestrictLowPriorityTrap, error) {
+	return word[SysNTPRestrictLowPriorityTrap](o.node, "low-priority-trap")
+}
 
 // Mask returns mask. mask.
-func (o SysNTPRestrict) Mask() (string, error) { return text(o.node, "mask") }
+func (o SysNTPRestrict) Mask() (model.Address, error) { return address(o.node, "mask") }
 
 // NoModify returns no-modify. no-modify.
-func (o SysNTPRestrict) NoModify() (string, error) { return text(o.node, "no-modify") }
+func (o SysNTPRestrict) NoModify() (SysNTPRestrictNoModify, error) {
+	return word[SysNTPRestrictNoModify](o.node, "no-modify")
+}
 
 // NoPeer returns no-peer. no-peer.
-func (o SysNTPRestrict) NoPeer() (string, error) { return text(o.node, "no-peer") }
+func (o SysNTPRestrict) NoPeer() (SysNTPRestrictNoPeer, error) {
+	return word[SysNTPRestrictNoPeer](o.node, "no-peer")
+}
 
 // NoQuery returns no-query. no-query.
-func (o SysNTPRestrict) NoQuery() (string, error) { return text(o.node, "no-query") }
+func (o SysNTPRestrict) NoQuery() (SysNTPRestrictNoQuery, error) {
+	return word[SysNTPRestrictNoQuery](o.node, "no-query")
+}
 
 // NoServePackets returns no-serve-packets. no-serve-packets.
-func (o SysNTPRestrict) NoServePackets() (string, error) { return text(o.node, "no-serve-packets") }
+func (o SysNTPRestrict) NoServePackets() (SysNTPRestrictNoServePackets, error) {
+	return word[SysNTPRestrictNoServePackets](o.node, "no-serve-packets")
+}
 
 // NoTrap returns no-trap. no-trap.
-func (o SysNTPRestrict) NoTrap() (string, error) { return text(o.node, "no-trap") }
+func (o SysNTPRestrict) NoTrap() (SysNTPRestrictNoTrap, error) {
+	return word[SysNTPRestrictNoTrap](o.node, "no-trap")
+}
 
 // NoTrust returns no-trust. no-trust.
-func (o SysNTPRestrict) NoTrust() (string, error) { return text(o.node, "no-trust") }
+func (o SysNTPRestrict) NoTrust() (SysNTPRestrictNoTrust, error) {
+	return word[SysNTPRestrictNoTrust](o.node, "no-trust")
+}
 
 // NonNTPPort returns non-ntp-port. non-ntp-port.
-func (o SysNTPRestrict) NonNTPPort() (string, error) { return text(o.node, "non-ntp-port") }
+func (o SysNTPRestrict) NonNTPPort() (SysNTPRestrictNonNTPPort, error) {
+	return word[SysNTPRestrictNonNTPPort](o.node, "non-ntp-port")
+}
 
 // NTPPort returns ntp-port. ntp-port.
-func (o SysNTPRestrict) NTPPort() (string, error) { return text(o.node, "ntp-port") }
+func (o SysNTPRestrict) NTPPort() (SysNTPRestrictNTPPort, error) {
+	return word[SysNTPRestrictNTPPort](o.node, "ntp-port")
+}
 
 // Version returns version. version.
-func (o SysNTPRestrict) Version() (string, error) { return text(o.node, "version") }
+func (o SysNTPRestrict) Version() (SysNTPRestrictVersion, error) {
+	return word[SysNTPRestrictVersion](o.node, "version")
+}
 
 // SysOutboundSMTP is an object of the kind sys/outbound-smtp.
 //
@@ -6192,6 +9464,26 @@ func (o SysPerformanceThroughput) Ref() Ref[SysPerformanceThroughput] {
 	return Ref[SysPerformanceThroughput]{o.NativeKey()}
 }
 
+// SysPfmanConsumerState is a word of the method State of [SysPfmanConsumer]. A device of a later version
+// can give another word.
+type SysPfmanConsumerState string
+
+// The words that the catalogue has.
+const (
+	SysPfmanConsumerStateUp    SysPfmanConsumerState = "up"
+	SysPfmanConsumerStateDown  SysPfmanConsumerState = "down"
+	SysPfmanConsumerStateReset SysPfmanConsumerState = "reset"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysPfmanConsumerState) Known() bool {
+	switch word {
+	case SysPfmanConsumerStateUp, SysPfmanConsumerStateDown, SysPfmanConsumerStateReset:
+		return true
+	}
+	return false
+}
+
 // SysPfmanConsumer is an object of the kind sys/pfman/consumer.
 //
 // sys/pfman/consumer.
@@ -6208,8 +9500,15 @@ func (SysPfmanConsumer) Kind() string { return KindSysPfmanConsumer }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysPfmanConsumer) Ref() Ref[SysPfmanConsumer] { return Ref[SysPfmanConsumer]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysPfmanConsumer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysPfmanConsumer.AppService] with its state.
+func (o SysPfmanConsumer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysPfmanConsumer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysPfmanConsumer) Description() (string, error) { return text(o.node, "description") }
@@ -6219,6 +9518,31 @@ func (o SysPfmanConsumer) PciDevice() (string, error) { return text(o.node, "pci
 
 // Status returns status. status. Default: down.
 func (o SysPfmanConsumer) Status() (string, error) { return text(o.node, "status") }
+
+// State returns state. state.
+func (o SysPfmanConsumer) State() (SysPfmanConsumerState, error) {
+	return word[SysPfmanConsumerState](o.node, "state")
+}
+
+// SysPfmanDeviceState is a word of the method State of [SysPfmanDevice]. A device of a later version
+// can give another word.
+type SysPfmanDeviceState string
+
+// The words that the catalogue has.
+const (
+	SysPfmanDeviceStateUp    SysPfmanDeviceState = "up"
+	SysPfmanDeviceStateDown  SysPfmanDeviceState = "down"
+	SysPfmanDeviceStateReset SysPfmanDeviceState = "reset"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysPfmanDeviceState) Known() bool {
+	switch word {
+	case SysPfmanDeviceStateUp, SysPfmanDeviceStateDown, SysPfmanDeviceStateReset:
+		return true
+	}
+	return false
+}
 
 // SysPfmanDevice is an object of the kind sys/pfman/device.
 //
@@ -6236,14 +9560,24 @@ func (SysPfmanDevice) Kind() string { return KindSysPfmanDevice }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysPfmanDevice) Ref() Ref[SysPfmanDevice] { return Ref[SysPfmanDevice]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysPfmanDevice) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysPfmanDevice.AppService] with its state.
+func (o SysPfmanDevice) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysPfmanDevice) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Description returns description. description.
 func (o SysPfmanDevice) Description() (string, error) { return text(o.node, "description") }
 
 // Status returns status. status. Default: down.
 func (o SysPfmanDevice) Status() (string, error) { return text(o.node, "status") }
+
+// State returns state. state.
+func (o SysPfmanDevice) State() (SysPfmanDeviceState, error) {
+	return word[SysPfmanDeviceState](o.node, "state")
+}
 
 // SysPPTPCallInfo is an object of the kind sys/pptp-call-info.
 //
@@ -6295,6 +9629,28 @@ func (SysProcInfo) Kind() string { return KindSysProcInfo }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysProcInfo) Ref() Ref[SysProcInfo] { return Ref[SysProcInfo]{o.NativeKey()} }
 
+// SysProvisionLevel is a word of the method Level of [SysProvision]. A device of a later version
+// can give another word.
+type SysProvisionLevel string
+
+// The words that the catalogue has.
+const (
+	SysProvisionLevelCustom    SysProvisionLevel = "custom"
+	SysProvisionLevelDedicated SysProvisionLevel = "dedicated"
+	SysProvisionLevelMinimum   SysProvisionLevel = "minimum"
+	SysProvisionLevelNominal   SysProvisionLevel = "nominal"
+	SysProvisionLevelNone      SysProvisionLevel = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysProvisionLevel) Known() bool {
+	switch word {
+	case SysProvisionLevelCustom, SysProvisionLevelDedicated, SysProvisionLevelMinimum, SysProvisionLevelNominal, SysProvisionLevelNone:
+		return true
+	}
+	return false
+}
+
 // SysProvision is an object of the kind sys/provision.
 //
 // sys/provision.
@@ -6321,7 +9677,9 @@ func (o SysProvision) Description() (string, error) { return text(o.node, "descr
 func (o SysProvision) DiskRatio() (int64, error) { return integer(o.node, "disk-ratio") }
 
 // Level returns level. level. Default: none.
-func (o SysProvision) Level() (string, error) { return text(o.node, "level") }
+func (o SysProvision) Level() (SysProvisionLevel, error) {
+	return word[SysProvisionLevel](o.node, "level")
+}
 
 // MemoryRatio returns memory-ratio. memory-ratio. Default: 0.
 func (o SysProvision) MemoryRatio() (int64, error) { return integer(o.node, "memory-ratio") }
@@ -6430,6 +9788,31 @@ func (o SysRestrictedModule) Modules() (string, error) { return text(o.node, "mo
 // Undefined returns undefined. undefined.
 func (o SysRestrictedModule) Undefined() (string, error) { return text(o.node, "undefined") }
 
+// SysScriptdLogLevel is a word of the method LogLevel of [SysScriptd]. A device of a later version
+// can give another word.
+type SysScriptdLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysScriptdLogLevelAlert  SysScriptdLogLevel = "alert"
+	SysScriptdLogLevelCrit   SysScriptdLogLevel = "crit"
+	SysScriptdLogLevelDebug  SysScriptdLogLevel = "debug"
+	SysScriptdLogLevelEmerg  SysScriptdLogLevel = "emerg"
+	SysScriptdLogLevelErr    SysScriptdLogLevel = "err"
+	SysScriptdLogLevelInfo   SysScriptdLogLevel = "info"
+	SysScriptdLogLevelNotice SysScriptdLogLevel = "notice"
+	SysScriptdLogLevelWarn   SysScriptdLogLevel = "warn"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysScriptdLogLevel) Known() bool {
+	switch word {
+	case SysScriptdLogLevelAlert, SysScriptdLogLevelCrit, SysScriptdLogLevelDebug, SysScriptdLogLevelEmerg, SysScriptdLogLevelErr, SysScriptdLogLevelInfo, SysScriptdLogLevelNotice, SysScriptdLogLevelWarn:
+		return true
+	}
+	return false
+}
+
 // SysScriptd is an object of the kind sys/scriptd.
 //
 // sys/scriptd.
@@ -6447,7 +9830,9 @@ func (SysScriptd) Kind() string { return KindSysScriptd }
 func (o SysScriptd) Ref() Ref[SysScriptd] { return Ref[SysScriptd]{o.NativeKey()} }
 
 // LogLevel returns log-level. log-level. Default: notice.
-func (o SysScriptd) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o SysScriptd) LogLevel() (SysScriptdLogLevel, error) {
+	return word[SysScriptdLogLevel](o.node, "log-level")
+}
 
 // MaxScriptRunTime returns max-script-run-time. max-script-run-time. Default: 300.
 func (o SysScriptd) MaxScriptRunTime() (int64, error) { return integer(o.node, "max-script-run-time") }
@@ -6471,8 +9856,13 @@ func (o SysService) Ref() Ref[SysService] { return Ref[SysService]{o.NativeKey()
 // Add returns add. add.
 func (o SysService) Add() (bool, error) { return flag(o.node, "add") }
 
-// AppService returns app-service. app-service.
-func (o SysService) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysService.AppService] with its state.
+func (o SysService) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysService) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // Disable returns disable. disable.
 func (o SysService) Disable() (bool, error) { return flag(o.node, "disable") }
@@ -6510,11 +9900,25 @@ func (o SysSflowDataSourceHTTP) Ref() Ref[SysSflowDataSourceHTTP] {
 	return Ref[SysSflowDataSourceHTTP]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysSflowDataSourceHTTP) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysSflowDataSourceHTTP.AppService] with its state.
+func (o SysSflowDataSourceHTTP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysSflowDataSourceHTTP) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o SysSflowDataSourceHTTP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [SysSflowDataSourceHTTP.TmPartition] with its state.
+func (o SysSflowDataSourceHTTP) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysSflowDataSourceHTTP) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SysSflowDataSourceInterface is an object of the kind sys/sflow/data-source/interface.
 //
@@ -6534,12 +9938,24 @@ func (o SysSflowDataSourceInterface) Ref() Ref[SysSflowDataSourceInterface] {
 	return Ref[SysSflowDataSourceInterface]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysSflowDataSourceInterface) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysSflowDataSourceInterface.AppService] with its state.
+func (o SysSflowDataSourceInterface) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysSflowDataSourceInterface) TmPartition() (string, error) {
-	return text(o.node, "tm-partition")
+// AppService follows the link app-service. app-service.
+func (o SysSflowDataSourceInterface) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [SysSflowDataSourceInterface.TmPartition] with its state.
+func (o SysSflowDataSourceInterface) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysSflowDataSourceInterface) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
 }
 
 // SysSflowDataSourceSystem is an object of the kind sys/sflow/data-source/system.
@@ -6578,11 +9994,25 @@ func (o SysSflowDataSourceVLAN) Ref() Ref[SysSflowDataSourceVLAN] {
 	return Ref[SysSflowDataSourceVLAN]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysSflowDataSourceVLAN) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysSflowDataSourceVLAN.AppService] with its state.
+func (o SysSflowDataSourceVLAN) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysSflowDataSourceVLAN) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// AppService follows the link app-service. app-service.
+func (o SysSflowDataSourceVLAN) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// TmPartitionLink returns the link of [SysSflowDataSourceVLAN.TmPartition] with its state.
+func (o SysSflowDataSourceVLAN) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysSflowDataSourceVLAN) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // SysSflowGlobalSettingsHTTP is an object of the kind sys/sflow/global-settings/http.
 //
@@ -6719,10 +10149,17 @@ func (SysSflowReceiver) Kind() string { return KindSysSflowReceiver }
 func (o SysSflowReceiver) Ref() Ref[SysSflowReceiver] { return Ref[SysSflowReceiver]{o.NativeKey()} }
 
 // Address returns address. address.
-func (o SysSflowReceiver) Address() (string, error) { return text(o.node, "address") }
+func (o SysSflowReceiver) Address() (model.Address, error) { return address(o.node, "address") }
 
-// AppService returns app-service. app-service.
-func (o SysSflowReceiver) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysSflowReceiver.AppService] with its state.
+func (o SysSflowReceiver) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysSflowReceiver) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysSflowReceiver) Description() (string, error) { return text(o.node, "description") }
@@ -6732,14 +10169,39 @@ func (o SysSflowReceiver) MaxDatagramSize() (int64, error) {
 	return integer(o.node, "max-datagram-size")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysSflowReceiver) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysSflowReceiver.TmPartition] with its state.
+func (o SysSflowReceiver) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysSflowReceiver) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Port returns port. port. Default: 6343.
 func (o SysSflowReceiver) Port() (int64, error) { return integer(o.node, "port") }
 
 // State returns state. state. Default: disabled.
-func (o SysSflowReceiver) State() (string, error) { return text(o.node, "state") }
+func (o SysSflowReceiver) State() (bool, error) { return flag(o.node, "state") }
+
+// SysSMTPServerEncryptedConnection is a word of the method EncryptedConnection of [SysSMTPServer]. A device of a later version
+// can give another word.
+type SysSMTPServerEncryptedConnection string
+
+// The words that the catalogue has.
+const (
+	SysSMTPServerEncryptedConnectionNone SysSMTPServerEncryptedConnection = "none"
+	SysSMTPServerEncryptedConnectionTLS  SysSMTPServerEncryptedConnection = "tls"
+	SysSMTPServerEncryptedConnectionSSL  SysSMTPServerEncryptedConnection = "ssl"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSMTPServerEncryptedConnection) Known() bool {
+	switch word {
+	case SysSMTPServerEncryptedConnectionNone, SysSMTPServerEncryptedConnectionTLS, SysSMTPServerEncryptedConnectionSSL:
+		return true
+	}
+	return false
+}
 
 // SysSMTPServer is an object of the kind sys/smtp-server.
 //
@@ -6757,8 +10219,13 @@ func (SysSMTPServer) Kind() string { return KindSysSMTPServer }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysSMTPServer) Ref() Ref[SysSMTPServer] { return Ref[SysSMTPServer]{o.NativeKey()} }
 
-// AppService returns app-service. app-service.
-func (o SysSMTPServer) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysSMTPServer.AppService] with its state.
+func (o SysSMTPServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysSMTPServer) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
 
 // AuthenticationDisabled returns authentication-disabled. authentication-disabled. Default: false.
 func (o SysSMTPServer) AuthenticationDisabled() (bool, error) {
@@ -6771,8 +10238,8 @@ func (o SysSMTPServer) AuthenticationEnabled() (bool, error) {
 }
 
 // EncryptedConnection returns encrypted-connection. encrypted-connection. Default: none.
-func (o SysSMTPServer) EncryptedConnection() (string, error) {
-	return text(o.node, "encrypted-connection")
+func (o SysSMTPServer) EncryptedConnection() (SysSMTPServerEncryptedConnection, error) {
+	return word[SysSMTPServerEncryptedConnection](o.node, "encrypted-connection")
 }
 
 // FromAddress returns from-address. from-address.
@@ -6781,8 +10248,13 @@ func (o SysSMTPServer) FromAddress() (string, error) { return text(o.node, "from
 // LocalHostName returns local-host-name. local-host-name.
 func (o SysSMTPServer) LocalHostName() (string, error) { return text(o.node, "local-host-name") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysSMTPServer) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysSMTPServer.TmPartition] with its state.
+func (o SysSMTPServer) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysSMTPServer) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // Password returns password. password.
 func (o SysSMTPServer) Password() (string, error) { return text(o.node, "password") }
@@ -6800,6 +10272,26 @@ func (o SysSMTPServer) SMTPServerPort() (int64, error) { return integer(o.node, 
 
 // Username returns username. username.
 func (o SysSMTPServer) Username() (string, error) { return text(o.node, "username") }
+
+// SysSNMPSnmpv1 is a word of the method Snmpv1 of [SysSNMP]. A device of a later version
+// can give another word.
+type SysSNMPSnmpv1 string
+
+// The words that the catalogue has.
+const (
+	SysSNMPSnmpv1Enabled  SysSNMPSnmpv1 = "enabled"
+	SysSNMPSnmpv1Disabled SysSNMPSnmpv1 = "disabled"
+	SysSNMPSnmpv1Enable   SysSNMPSnmpv1 = "enable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPSnmpv1) Known() bool {
+	switch word {
+	case SysSNMPSnmpv1Enabled, SysSNMPSnmpv1Disabled, SysSNMPSnmpv1Enable:
+		return true
+	}
+	return false
+}
 
 // SysSNMP is an object of the kind sys/snmp.
 //
@@ -6823,7 +10315,7 @@ func (o SysSNMP) AgentAddresses() ([]string, error) {
 }
 
 // AgentTrap returns agent-trap. agent-trap.
-func (o SysSNMP) AgentTrap() (string, error) { return text(o.node, "agent-trap") }
+func (o SysSNMP) AgentTrap() (bool, error) { return flag(o.node, "agent-trap") }
 
 // AllowedAddresses returns allowed-addresses. allowed-addresses.
 func (o SysSNMP) AllowedAddresses() ([]ValueOrText[model.Network], error) {
@@ -6831,10 +10323,10 @@ func (o SysSNMP) AllowedAddresses() ([]ValueOrText[model.Network], error) {
 }
 
 // AuthTrap returns auth-trap. auth-trap.
-func (o SysSNMP) AuthTrap() (string, error) { return text(o.node, "auth-trap") }
+func (o SysSNMP) AuthTrap() (bool, error) { return flag(o.node, "auth-trap") }
 
 // BigipTraps returns bigip-traps. bigip-traps.
-func (o SysSNMP) BigipTraps() (string, error) { return text(o.node, "bigip-traps") }
+func (o SysSNMP) BigipTraps() (bool, error) { return flag(o.node, "bigip-traps") }
 
 // Description returns description. description.
 func (o SysSNMP) Description() (string, error) { return text(o.node, "description") }
@@ -6842,8 +10334,10 @@ func (o SysSNMP) Description() (string, error) { return text(o.node, "descriptio
 // Include returns include. include.
 func (o SysSNMP) Include() (string, error) { return text(o.node, "include") }
 
-// L2forwardVLAN returns l2forward-vlan. l2forward-vlan.
-func (o SysSNMP) L2forwardVLAN() (string, error) { return text(o.node, "l2forward-vlan") }
+// L2forwardVLAN follows the links l2forward-vlan. l2forward-vlan.
+func (o SysSNMP) L2forwardVLAN() Links[NetVLAN] {
+	return linksOf[NetVLAN](o.node, "l2forward-vlan", "")
+}
 
 // LoadMax1 returns load-max1. load-max1.
 func (o SysSNMP) LoadMax1() (int64, error) { return integer(o.node, "load-max1") }
@@ -6855,7 +10349,7 @@ func (o SysSNMP) LoadMax15() (int64, error) { return integer(o.node, "load-max15
 func (o SysSNMP) LoadMax5() (int64, error) { return integer(o.node, "load-max5") }
 
 // Snmpv1 returns snmpv1. snmpv1.
-func (o SysSNMP) Snmpv1() (string, error) { return text(o.node, "snmpv1") }
+func (o SysSNMP) Snmpv1() (SysSNMPSnmpv1, error) { return word[SysSNMPSnmpv1](o.node, "snmpv1") }
 
 // Snmpv2c returns snmpv2c. snmpv2c.
 func (o SysSNMP) Snmpv2c() (string, error) { return text(o.node, "snmpv2c") }
@@ -6873,7 +10367,7 @@ func (o SysSNMP) SysServices() (int64, error) { return integer(o.node, "sys-serv
 func (o SysSNMP) TrapCommunity() (string, error) { return text(o.node, "trap-community") }
 
 // TrapSource returns trap-source. trap-source.
-func (o SysSNMP) TrapSource() (string, error) { return text(o.node, "trap-source") }
+func (o SysSNMP) TrapSource() (model.Address, error) { return address(o.node, "trap-source") }
 
 // Communities returns communities. communities.
 func (o SysSNMP) Communities() (string, error) { return text(o.node, "communities") }
@@ -6883,6 +10377,28 @@ func (o SysSNMP) Traps() (string, error) { return text(o.node, "traps") }
 
 // Users returns users. users.
 func (o SysSNMP) Users() (string, error) { return text(o.node, "users") }
+
+// Snmpv2 returns snmpv2. snmpv2.
+func (o SysSNMP) Snmpv2() (bool, error) { return flag(o.node, "snmpv2") }
+
+// SysSNMPCommunitiesAccess is a word of the method AccessValue of [SysSNMPCommunities]. A device of a later version
+// can give another word.
+type SysSNMPCommunitiesAccess string
+
+// The words that the catalogue has.
+const (
+	SysSNMPCommunitiesAccessRo SysSNMPCommunitiesAccess = "ro"
+	SysSNMPCommunitiesAccessRw SysSNMPCommunitiesAccess = "rw"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPCommunitiesAccess) Known() bool {
+	switch word {
+	case SysSNMPCommunitiesAccessRo, SysSNMPCommunitiesAccessRw:
+		return true
+	}
+	return false
+}
 
 // SysSNMPCommunities is an object of the kind sys/snmp/communities.
 //
@@ -6903,7 +10419,9 @@ func (o SysSNMPCommunities) Ref() Ref[SysSNMPCommunities] {
 }
 
 // AccessValue returns access. access.
-func (o SysSNMPCommunities) AccessValue() (string, error) { return text(o.node, "access") }
+func (o SysSNMPCommunities) AccessValue() (SysSNMPCommunitiesAccess, error) {
+	return word[SysSNMPCommunitiesAccess](o.node, "access")
+}
 
 // CommunityName returns community-name. community-name.
 func (o SysSNMPCommunities) CommunityName() (string, error) { return text(o.node, "community-name") }
@@ -6912,13 +10430,93 @@ func (o SysSNMPCommunities) CommunityName() (string, error) { return text(o.node
 func (o SysSNMPCommunities) Description() (string, error) { return text(o.node, "description") }
 
 // Ipv6 returns ipv6. ipv6.
-func (o SysSNMPCommunities) Ipv6() (string, error) { return text(o.node, "ipv6") }
+func (o SysSNMPCommunities) Ipv6() (bool, error) { return flag(o.node, "ipv6") }
 
 // OIDSubset returns oid-subset. oid-subset.
 func (o SysSNMPCommunities) OIDSubset() (string, error) { return text(o.node, "oid-subset") }
 
 // Source returns source. source.
 func (o SysSNMPCommunities) Source() (string, error) { return text(o.node, "source") }
+
+// SysSNMPTrapsAuthProtocol is a word of the method AuthProtocol of [SysSNMPTraps]. A device of a later version
+// can give another word.
+type SysSNMPTrapsAuthProtocol string
+
+// The words that the catalogue has.
+const (
+	SysSNMPTrapsAuthProtocolMd5  SysSNMPTrapsAuthProtocol = "md5"
+	SysSNMPTrapsAuthProtocolSha  SysSNMPTrapsAuthProtocol = "sha"
+	SysSNMPTrapsAuthProtocolNone SysSNMPTrapsAuthProtocol = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPTrapsAuthProtocol) Known() bool {
+	switch word {
+	case SysSNMPTrapsAuthProtocolMd5, SysSNMPTrapsAuthProtocolSha, SysSNMPTrapsAuthProtocolNone:
+		return true
+	}
+	return false
+}
+
+// SysSNMPTrapsPrivacyProtocol is a word of the method PrivacyProtocol of [SysSNMPTraps]. A device of a later version
+// can give another word.
+type SysSNMPTrapsPrivacyProtocol string
+
+// The words that the catalogue has.
+const (
+	SysSNMPTrapsPrivacyProtocolAes  SysSNMPTrapsPrivacyProtocol = "aes"
+	SysSNMPTrapsPrivacyProtocolDes  SysSNMPTrapsPrivacyProtocol = "des"
+	SysSNMPTrapsPrivacyProtocolNone SysSNMPTrapsPrivacyProtocol = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPTrapsPrivacyProtocol) Known() bool {
+	switch word {
+	case SysSNMPTrapsPrivacyProtocolAes, SysSNMPTrapsPrivacyProtocolDes, SysSNMPTrapsPrivacyProtocolNone:
+		return true
+	}
+	return false
+}
+
+// SysSNMPTrapsSecurityLevel is a word of the method SecurityLevel of [SysSNMPTraps]. A device of a later version
+// can give another word.
+type SysSNMPTrapsSecurityLevel string
+
+// The words that the catalogue has.
+const (
+	SysSNMPTrapsSecurityLevelAuthNoPrivacy   SysSNMPTrapsSecurityLevel = "auth-no-privacy"
+	SysSNMPTrapsSecurityLevelAuthPrivacy     SysSNMPTrapsSecurityLevel = "auth-privacy"
+	SysSNMPTrapsSecurityLevelNoAuthNoPrivacy SysSNMPTrapsSecurityLevel = "no-auth-no-privacy"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPTrapsSecurityLevel) Known() bool {
+	switch word {
+	case SysSNMPTrapsSecurityLevelAuthNoPrivacy, SysSNMPTrapsSecurityLevelAuthPrivacy, SysSNMPTrapsSecurityLevelNoAuthNoPrivacy:
+		return true
+	}
+	return false
+}
+
+// SysSNMPTrapsVersion is a word of the method Version of [SysSNMPTraps]. A device of a later version
+// can give another word.
+type SysSNMPTrapsVersion string
+
+// The words that the catalogue has.
+const (
+	SysSNMPTrapsVersionN1  SysSNMPTrapsVersion = "1"
+	SysSNMPTrapsVersionN2c SysSNMPTrapsVersion = "2c"
+	SysSNMPTrapsVersionN3  SysSNMPTrapsVersion = "3"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPTrapsVersion) Known() bool {
+	switch word {
+	case SysSNMPTrapsVersionN1, SysSNMPTrapsVersionN2c, SysSNMPTrapsVersionN3:
+		return true
+	}
+	return false
+}
 
 // SysSNMPTraps is an object of the kind sys/snmp/traps.
 //
@@ -6945,7 +10543,9 @@ func (o SysSNMPTraps) AuthPasswordEncrypted() (string, error) {
 }
 
 // AuthProtocol returns auth-protocol. auth-protocol.
-func (o SysSNMPTraps) AuthProtocol() (string, error) { return text(o.node, "auth-protocol") }
+func (o SysSNMPTraps) AuthProtocol() (SysSNMPTrapsAuthProtocol, error) {
+	return word[SysSNMPTrapsAuthProtocol](o.node, "auth-protocol")
+}
 
 // Community returns community. community.
 func (o SysSNMPTraps) Community() (string, error) { return text(o.node, "community") }
@@ -6974,16 +10574,101 @@ func (o SysSNMPTraps) PrivacyPasswordEncrypted() (string, error) {
 }
 
 // PrivacyProtocol returns privacy-protocol. privacy-protocol.
-func (o SysSNMPTraps) PrivacyProtocol() (string, error) { return text(o.node, "privacy-protocol") }
+func (o SysSNMPTraps) PrivacyProtocol() (SysSNMPTrapsPrivacyProtocol, error) {
+	return word[SysSNMPTrapsPrivacyProtocol](o.node, "privacy-protocol")
+}
 
 // SecurityLevel returns security-level. security-level.
-func (o SysSNMPTraps) SecurityLevel() (string, error) { return text(o.node, "security-level") }
+func (o SysSNMPTraps) SecurityLevel() (SysSNMPTrapsSecurityLevel, error) {
+	return word[SysSNMPTrapsSecurityLevel](o.node, "security-level")
+}
 
 // SecurityName returns security-name. security-name.
 func (o SysSNMPTraps) SecurityName() (string, error) { return text(o.node, "security-name") }
 
 // Version returns version. version.
-func (o SysSNMPTraps) Version() (string, error) { return text(o.node, "version") }
+func (o SysSNMPTraps) Version() (SysSNMPTrapsVersion, error) {
+	return word[SysSNMPTrapsVersion](o.node, "version")
+}
+
+// SysSNMPUsersAccess is a word of the method AccessValue of [SysSNMPUsers]. A device of a later version
+// can give another word.
+type SysSNMPUsersAccess string
+
+// The words that the catalogue has.
+const (
+	SysSNMPUsersAccessRo SysSNMPUsersAccess = "ro"
+	SysSNMPUsersAccessRw SysSNMPUsersAccess = "rw"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPUsersAccess) Known() bool {
+	switch word {
+	case SysSNMPUsersAccessRo, SysSNMPUsersAccessRw:
+		return true
+	}
+	return false
+}
+
+// SysSNMPUsersAuthProtocol is a word of the method AuthProtocol of [SysSNMPUsers]. A device of a later version
+// can give another word.
+type SysSNMPUsersAuthProtocol string
+
+// The words that the catalogue has.
+const (
+	SysSNMPUsersAuthProtocolMd5  SysSNMPUsersAuthProtocol = "md5"
+	SysSNMPUsersAuthProtocolSha  SysSNMPUsersAuthProtocol = "sha"
+	SysSNMPUsersAuthProtocolNone SysSNMPUsersAuthProtocol = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPUsersAuthProtocol) Known() bool {
+	switch word {
+	case SysSNMPUsersAuthProtocolMd5, SysSNMPUsersAuthProtocolSha, SysSNMPUsersAuthProtocolNone:
+		return true
+	}
+	return false
+}
+
+// SysSNMPUsersPrivacyProtocol is a word of the method PrivacyProtocol of [SysSNMPUsers]. A device of a later version
+// can give another word.
+type SysSNMPUsersPrivacyProtocol string
+
+// The words that the catalogue has.
+const (
+	SysSNMPUsersPrivacyProtocolAes  SysSNMPUsersPrivacyProtocol = "aes"
+	SysSNMPUsersPrivacyProtocolDes  SysSNMPUsersPrivacyProtocol = "des"
+	SysSNMPUsersPrivacyProtocolNone SysSNMPUsersPrivacyProtocol = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPUsersPrivacyProtocol) Known() bool {
+	switch word {
+	case SysSNMPUsersPrivacyProtocolAes, SysSNMPUsersPrivacyProtocolDes, SysSNMPUsersPrivacyProtocolNone:
+		return true
+	}
+	return false
+}
+
+// SysSNMPUsersSecurityLevel is a word of the method SecurityLevel of [SysSNMPUsers]. A device of a later version
+// can give another word.
+type SysSNMPUsersSecurityLevel string
+
+// The words that the catalogue has.
+const (
+	SysSNMPUsersSecurityLevelAuthNoPrivacy   SysSNMPUsersSecurityLevel = "auth-no-privacy"
+	SysSNMPUsersSecurityLevelAuthPrivacy     SysSNMPUsersSecurityLevel = "auth-privacy"
+	SysSNMPUsersSecurityLevelNoAuthNoPrivacy SysSNMPUsersSecurityLevel = "no-auth-no-privacy"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSNMPUsersSecurityLevel) Known() bool {
+	switch word {
+	case SysSNMPUsersSecurityLevelAuthNoPrivacy, SysSNMPUsersSecurityLevelAuthPrivacy, SysSNMPUsersSecurityLevelNoAuthNoPrivacy:
+		return true
+	}
+	return false
+}
 
 // SysSNMPUsers is an object of the kind sys/snmp/users.
 //
@@ -7002,7 +10687,9 @@ func (SysSNMPUsers) Kind() string { return KindSysSNMPUsers }
 func (o SysSNMPUsers) Ref() Ref[SysSNMPUsers] { return Ref[SysSNMPUsers]{o.NativeKey()} }
 
 // AccessValue returns access. access.
-func (o SysSNMPUsers) AccessValue() (string, error) { return text(o.node, "access") }
+func (o SysSNMPUsers) AccessValue() (SysSNMPUsersAccess, error) {
+	return word[SysSNMPUsersAccess](o.node, "access")
+}
 
 // AuthPassword returns auth-password. auth-password.
 func (o SysSNMPUsers) AuthPassword() (string, error) { return text(o.node, "auth-password") }
@@ -7013,7 +10700,9 @@ func (o SysSNMPUsers) AuthPasswordEncrypted() (string, error) {
 }
 
 // AuthProtocol returns auth-protocol. auth-protocol.
-func (o SysSNMPUsers) AuthProtocol() (string, error) { return text(o.node, "auth-protocol") }
+func (o SysSNMPUsers) AuthProtocol() (SysSNMPUsersAuthProtocol, error) {
+	return word[SysSNMPUsersAuthProtocol](o.node, "auth-protocol")
+}
 
 // Description returns description. description.
 func (o SysSNMPUsers) Description() (string, error) { return text(o.node, "description") }
@@ -7030,10 +10719,14 @@ func (o SysSNMPUsers) PrivacyPasswordEncrypted() (string, error) {
 }
 
 // PrivacyProtocol returns privacy-protocol. privacy-protocol.
-func (o SysSNMPUsers) PrivacyProtocol() (string, error) { return text(o.node, "privacy-protocol") }
+func (o SysSNMPUsers) PrivacyProtocol() (SysSNMPUsersPrivacyProtocol, error) {
+	return word[SysSNMPUsersPrivacyProtocol](o.node, "privacy-protocol")
+}
 
 // SecurityLevel returns security-level. security-level.
-func (o SysSNMPUsers) SecurityLevel() (string, error) { return text(o.node, "security-level") }
+func (o SysSNMPUsers) SecurityLevel() (SysSNMPUsersSecurityLevel, error) {
+	return word[SysSNMPUsersSecurityLevel](o.node, "security-level")
+}
 
 // Username returns username. username.
 func (o SysSNMPUsers) Username() (string, error) { return text(o.node, "username") }
@@ -7056,9 +10749,14 @@ func (o SysSoftwareBlockDeviceHotfix) Ref() Ref[SysSoftwareBlockDeviceHotfix] {
 	return Ref[SysSoftwareBlockDeviceHotfix]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysSoftwareBlockDeviceHotfix) AppService() (string, error) {
-	return text(o.node, "app-service")
+// AppServiceLink returns the link of [SysSoftwareBlockDeviceHotfix.AppService] with its state.
+func (o SysSoftwareBlockDeviceHotfix) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysSoftwareBlockDeviceHotfix) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
 }
 
 // Build returns build. build.
@@ -7113,8 +10811,15 @@ func (o SysSoftwareBlockDeviceImage) Ref() Ref[SysSoftwareBlockDeviceImage] {
 	return Ref[SysSoftwareBlockDeviceImage]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysSoftwareBlockDeviceImage) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysSoftwareBlockDeviceImage.AppService] with its state.
+func (o SysSoftwareBlockDeviceImage) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysSoftwareBlockDeviceImage) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Build returns build. build.
 func (o SysSoftwareBlockDeviceImage) Build() (string, error) { return text(o.node, "build") }
@@ -7306,6 +11011,44 @@ func (SysSoftwareStatus) Kind() string { return KindSysSoftwareStatus }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysSoftwareStatus) Ref() Ref[SysSoftwareStatus] { return Ref[SysSoftwareStatus]{o.NativeKey()} }
 
+// SysSoftwareUpdateAutoCheck is a word of the method AutoCheck of [SysSoftwareUpdate]. A device of a later version
+// can give another word.
+type SysSoftwareUpdateAutoCheck string
+
+// The words that the catalogue has.
+const (
+	SysSoftwareUpdateAutoCheckDisabled SysSoftwareUpdateAutoCheck = "disabled"
+	SysSoftwareUpdateAutoCheckEnabled  SysSoftwareUpdateAutoCheck = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSoftwareUpdateAutoCheck) Known() bool {
+	switch word {
+	case SysSoftwareUpdateAutoCheckDisabled, SysSoftwareUpdateAutoCheckEnabled:
+		return true
+	}
+	return false
+}
+
+// SysSoftwareUpdateAutoPhonehome is a word of the method AutoPhonehome of [SysSoftwareUpdate]. A device of a later version
+// can give another word.
+type SysSoftwareUpdateAutoPhonehome string
+
+// The words that the catalogue has.
+const (
+	SysSoftwareUpdateAutoPhonehomeDisabled SysSoftwareUpdateAutoPhonehome = "disabled"
+	SysSoftwareUpdateAutoPhonehomeEnabled  SysSoftwareUpdateAutoPhonehome = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSoftwareUpdateAutoPhonehome) Known() bool {
+	switch word {
+	case SysSoftwareUpdateAutoPhonehomeDisabled, SysSoftwareUpdateAutoPhonehomeEnabled:
+		return true
+	}
+	return false
+}
+
 // SysSoftwareUpdate is an object of the kind sys/software/update.
 //
 // sys/software/update.
@@ -7323,10 +11066,14 @@ func (SysSoftwareUpdate) Kind() string { return KindSysSoftwareUpdate }
 func (o SysSoftwareUpdate) Ref() Ref[SysSoftwareUpdate] { return Ref[SysSoftwareUpdate]{o.NativeKey()} }
 
 // AutoCheck returns auto-check. auto-check. Default: enabled.
-func (o SysSoftwareUpdate) AutoCheck() (string, error) { return text(o.node, "auto-check") }
+func (o SysSoftwareUpdate) AutoCheck() (SysSoftwareUpdateAutoCheck, error) {
+	return word[SysSoftwareUpdateAutoCheck](o.node, "auto-check")
+}
 
 // AutoPhonehome returns auto-phonehome. auto-phonehome. Default: enabled.
-func (o SysSoftwareUpdate) AutoPhonehome() (string, error) { return text(o.node, "auto-phonehome") }
+func (o SysSoftwareUpdate) AutoPhonehome() (SysSoftwareUpdateAutoPhonehome, error) {
+	return word[SysSoftwareUpdateAutoPhonehome](o.node, "auto-phonehome")
+}
 
 // CheckStatus returns check-status. check-status. Default: none.
 func (o SysSoftwareUpdate) CheckStatus() (string, error) { return text(o.node, "check-status") }
@@ -7355,8 +11102,15 @@ func (o SysSoftwareUpdateStatus) Ref() Ref[SysSoftwareUpdateStatus] {
 	return Ref[SysSoftwareUpdateStatus]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysSoftwareUpdateStatus) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysSoftwareUpdateStatus.AppService] with its state.
+func (o SysSoftwareUpdateStatus) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysSoftwareUpdateStatus) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Available returns available. available.
 func (o SysSoftwareUpdateStatus) Available() (string, error) { return text(o.node, "available") }
@@ -7399,6 +11153,25 @@ func (o SysSoftwareUpdateStatus) URLSupplement() (string, error) {
 	return text(o.node, "url-supplement")
 }
 
+// SysSoftwareVolumeStatus is a word of the method Status of [SysSoftwareVolume]. A device of a later version
+// can give another word.
+type SysSoftwareVolumeStatus string
+
+// The words that the catalogue has.
+const (
+	SysSoftwareVolumeStatusComplete   SysSoftwareVolumeStatus = "complete"
+	SysSoftwareVolumeStatusInstalling SysSoftwareVolumeStatus = "installing"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSoftwareVolumeStatus) Known() bool {
+	switch word {
+	case SysSoftwareVolumeStatusComplete, SysSoftwareVolumeStatusInstalling:
+		return true
+	}
+	return false
+}
+
 // SysSoftwareVolume is an object of the kind sys/software/volume.
 //
 // sys/software/volume.
@@ -7431,10 +11204,38 @@ func (o SysSoftwareVolume) Edition() (string, error) { return text(o.node, "edit
 func (o SysSoftwareVolume) Product() (string, error) { return text(o.node, "product") }
 
 // Status returns status. status.
-func (o SysSoftwareVolume) Status() (string, error) { return text(o.node, "status") }
+func (o SysSoftwareVolume) Status() (SysSoftwareVolumeStatus, error) {
+	return word[SysSoftwareVolumeStatus](o.node, "status")
+}
 
 // Version returns version. version.
 func (o SysSoftwareVolume) Version() (string, error) { return text(o.node, "version") }
+
+// SysSshdLogLevel is a word of the method LogLevel of [SysSshd]. A device of a later version
+// can give another word.
+type SysSshdLogLevel string
+
+// The words that the catalogue has.
+const (
+	SysSshdLogLevelDebug       SysSshdLogLevel = "debug"
+	SysSshdLogLevelDebug1      SysSshdLogLevel = "debug1"
+	SysSshdLogLevelDebug2      SysSshdLogLevel = "debug2"
+	SysSshdLogLevelDebug3      SysSshdLogLevel = "debug3"
+	SysSshdLogLevelErrorObject SysSshdLogLevel = "error"
+	SysSshdLogLevelFatal       SysSshdLogLevel = "fatal"
+	SysSshdLogLevelInfo        SysSshdLogLevel = "info"
+	SysSshdLogLevelQuiet       SysSshdLogLevel = "quiet"
+	SysSshdLogLevelVerbose     SysSshdLogLevel = "verbose"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSshdLogLevel) Known() bool {
+	switch word {
+	case SysSshdLogLevelDebug, SysSshdLogLevelDebug1, SysSshdLogLevelDebug2, SysSshdLogLevelDebug3, SysSshdLogLevelErrorObject, SysSshdLogLevelFatal, SysSshdLogLevelInfo, SysSshdLogLevelQuiet, SysSshdLogLevelVerbose:
+		return true
+	}
+	return false
+}
 
 // SysSshd is an object of the kind sys/sshd.
 //
@@ -7458,7 +11259,7 @@ func (o SysSshd) Allow() ([]ValueOrText[model.Network], error) {
 }
 
 // Banner returns banner. banner.
-func (o SysSshd) Banner() (string, error) { return text(o.node, "banner") }
+func (o SysSshd) Banner() (bool, error) { return flag(o.node, "banner") }
 
 // BannerText returns banner-text. banner-text.
 func (o SysSshd) BannerText() (string, error) { return text(o.node, "banner-text") }
@@ -7476,10 +11277,12 @@ func (o SysSshd) InactivityTimeout() (int64, error) { return integer(o.node, "in
 func (o SysSshd) Include() (string, error) { return text(o.node, "include") }
 
 // LogLevel returns log-level. log-level.
-func (o SysSshd) LogLevel() (string, error) { return text(o.node, "log-level") }
+func (o SysSshd) LogLevel() (SysSshdLogLevel, error) {
+	return word[SysSshdLogLevel](o.node, "log-level")
+}
 
 // Login returns login. login.
-func (o SysSshd) Login() (string, error) { return text(o.node, "login") }
+func (o SysSshd) Login() (bool, error) { return flag(o.node, "login") }
 
 // Port returns port. port.
 func (o SysSshd) Port() (int64, error) { return integer(o.node, "port") }
@@ -7501,21 +11304,23 @@ func (SysStateMirroring) Kind() string { return KindSysStateMirroring }
 func (o SysStateMirroring) Ref() Ref[SysStateMirroring] { return Ref[SysStateMirroring]{o.NativeKey()} }
 
 // Addr returns addr. addr.
-func (o SysStateMirroring) Addr() (string, error) { return text(o.node, "addr") }
+func (o SysStateMirroring) Addr() (model.Address, error) { return address(o.node, "addr") }
 
 // PeerAddr returns peer-addr. peer-addr.
-func (o SysStateMirroring) PeerAddr() (string, error) { return text(o.node, "peer-addr") }
+func (o SysStateMirroring) PeerAddr() (model.Address, error) { return address(o.node, "peer-addr") }
 
 // SecondaryAddr returns secondary-addr. secondary-addr.
-func (o SysStateMirroring) SecondaryAddr() (string, error) { return text(o.node, "secondary-addr") }
+func (o SysStateMirroring) SecondaryAddr() (model.Address, error) {
+	return address(o.node, "secondary-addr")
+}
 
 // SecondaryPeerAddr returns secondary-peer-addr. secondary-peer-addr.
-func (o SysStateMirroring) SecondaryPeerAddr() (string, error) {
-	return text(o.node, "secondary-peer-addr")
+func (o SysStateMirroring) SecondaryPeerAddr() (model.Address, error) {
+	return address(o.node, "secondary-peer-addr")
 }
 
 // State returns state. state.
-func (o SysStateMirroring) State() (string, error) { return text(o.node, "state") }
+func (o SysStateMirroring) State() (bool, error) { return flag(o.node, "state") }
 
 // SysSyncSysFiles is an object of the kind sys/sync-sys-files.
 //
@@ -7536,6 +11341,406 @@ func (o SysSyncSysFiles) Ref() Ref[SysSyncSysFiles] { return Ref[SysSyncSysFiles
 // From returns from. from.
 func (o SysSyncSysFiles) From() (string, error) { return text(o.node, "from") }
 
+// SysSyslogAuthPrivFrom is a word of the method AuthPrivFrom of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogAuthPrivFrom string
+
+// The words that the catalogue has.
+const (
+	SysSyslogAuthPrivFromAlert   SysSyslogAuthPrivFrom = "alert"
+	SysSyslogAuthPrivFromCrit    SysSyslogAuthPrivFrom = "crit"
+	SysSyslogAuthPrivFromDebug   SysSyslogAuthPrivFrom = "debug"
+	SysSyslogAuthPrivFromEmerg   SysSyslogAuthPrivFrom = "emerg"
+	SysSyslogAuthPrivFromErr     SysSyslogAuthPrivFrom = "err"
+	SysSyslogAuthPrivFromInfo    SysSyslogAuthPrivFrom = "info"
+	SysSyslogAuthPrivFromNotice  SysSyslogAuthPrivFrom = "notice"
+	SysSyslogAuthPrivFromWarning SysSyslogAuthPrivFrom = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogAuthPrivFrom) Known() bool {
+	switch word {
+	case SysSyslogAuthPrivFromAlert, SysSyslogAuthPrivFromCrit, SysSyslogAuthPrivFromDebug, SysSyslogAuthPrivFromEmerg, SysSyslogAuthPrivFromErr, SysSyslogAuthPrivFromInfo, SysSyslogAuthPrivFromNotice, SysSyslogAuthPrivFromWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogAuthPrivTo is a word of the method AuthPrivTo of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogAuthPrivTo string
+
+// The words that the catalogue has.
+const (
+	SysSyslogAuthPrivToAlert   SysSyslogAuthPrivTo = "alert"
+	SysSyslogAuthPrivToCrit    SysSyslogAuthPrivTo = "crit"
+	SysSyslogAuthPrivToDebug   SysSyslogAuthPrivTo = "debug"
+	SysSyslogAuthPrivToEmerg   SysSyslogAuthPrivTo = "emerg"
+	SysSyslogAuthPrivToErr     SysSyslogAuthPrivTo = "err"
+	SysSyslogAuthPrivToInfo    SysSyslogAuthPrivTo = "info"
+	SysSyslogAuthPrivToNotice  SysSyslogAuthPrivTo = "notice"
+	SysSyslogAuthPrivToWarning SysSyslogAuthPrivTo = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogAuthPrivTo) Known() bool {
+	switch word {
+	case SysSyslogAuthPrivToAlert, SysSyslogAuthPrivToCrit, SysSyslogAuthPrivToDebug, SysSyslogAuthPrivToEmerg, SysSyslogAuthPrivToErr, SysSyslogAuthPrivToInfo, SysSyslogAuthPrivToNotice, SysSyslogAuthPrivToWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogCronFrom is a word of the method CronFrom of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogCronFrom string
+
+// The words that the catalogue has.
+const (
+	SysSyslogCronFromAlert   SysSyslogCronFrom = "alert"
+	SysSyslogCronFromCrit    SysSyslogCronFrom = "crit"
+	SysSyslogCronFromDebug   SysSyslogCronFrom = "debug"
+	SysSyslogCronFromEmerg   SysSyslogCronFrom = "emerg"
+	SysSyslogCronFromErr     SysSyslogCronFrom = "err"
+	SysSyslogCronFromInfo    SysSyslogCronFrom = "info"
+	SysSyslogCronFromNotice  SysSyslogCronFrom = "notice"
+	SysSyslogCronFromWarning SysSyslogCronFrom = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogCronFrom) Known() bool {
+	switch word {
+	case SysSyslogCronFromAlert, SysSyslogCronFromCrit, SysSyslogCronFromDebug, SysSyslogCronFromEmerg, SysSyslogCronFromErr, SysSyslogCronFromInfo, SysSyslogCronFromNotice, SysSyslogCronFromWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogCronTo is a word of the method CronTo of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogCronTo string
+
+// The words that the catalogue has.
+const (
+	SysSyslogCronToAlert   SysSyslogCronTo = "alert"
+	SysSyslogCronToCrit    SysSyslogCronTo = "crit"
+	SysSyslogCronToDebug   SysSyslogCronTo = "debug"
+	SysSyslogCronToEmerg   SysSyslogCronTo = "emerg"
+	SysSyslogCronToErr     SysSyslogCronTo = "err"
+	SysSyslogCronToInfo    SysSyslogCronTo = "info"
+	SysSyslogCronToNotice  SysSyslogCronTo = "notice"
+	SysSyslogCronToWarning SysSyslogCronTo = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogCronTo) Known() bool {
+	switch word {
+	case SysSyslogCronToAlert, SysSyslogCronToCrit, SysSyslogCronToDebug, SysSyslogCronToEmerg, SysSyslogCronToErr, SysSyslogCronToInfo, SysSyslogCronToNotice, SysSyslogCronToWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogDaemonFrom is a word of the method DaemonFrom of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogDaemonFrom string
+
+// The words that the catalogue has.
+const (
+	SysSyslogDaemonFromAlert   SysSyslogDaemonFrom = "alert"
+	SysSyslogDaemonFromCrit    SysSyslogDaemonFrom = "crit"
+	SysSyslogDaemonFromDebug   SysSyslogDaemonFrom = "debug"
+	SysSyslogDaemonFromEmerg   SysSyslogDaemonFrom = "emerg"
+	SysSyslogDaemonFromErr     SysSyslogDaemonFrom = "err"
+	SysSyslogDaemonFromInfo    SysSyslogDaemonFrom = "info"
+	SysSyslogDaemonFromNotice  SysSyslogDaemonFrom = "notice"
+	SysSyslogDaemonFromWarning SysSyslogDaemonFrom = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogDaemonFrom) Known() bool {
+	switch word {
+	case SysSyslogDaemonFromAlert, SysSyslogDaemonFromCrit, SysSyslogDaemonFromDebug, SysSyslogDaemonFromEmerg, SysSyslogDaemonFromErr, SysSyslogDaemonFromInfo, SysSyslogDaemonFromNotice, SysSyslogDaemonFromWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogDaemonTo is a word of the method DaemonTo of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogDaemonTo string
+
+// The words that the catalogue has.
+const (
+	SysSyslogDaemonToAlert   SysSyslogDaemonTo = "alert"
+	SysSyslogDaemonToCrit    SysSyslogDaemonTo = "crit"
+	SysSyslogDaemonToDebug   SysSyslogDaemonTo = "debug"
+	SysSyslogDaemonToEmerg   SysSyslogDaemonTo = "emerg"
+	SysSyslogDaemonToErr     SysSyslogDaemonTo = "err"
+	SysSyslogDaemonToInfo    SysSyslogDaemonTo = "info"
+	SysSyslogDaemonToNotice  SysSyslogDaemonTo = "notice"
+	SysSyslogDaemonToWarning SysSyslogDaemonTo = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogDaemonTo) Known() bool {
+	switch word {
+	case SysSyslogDaemonToAlert, SysSyslogDaemonToCrit, SysSyslogDaemonToDebug, SysSyslogDaemonToEmerg, SysSyslogDaemonToErr, SysSyslogDaemonToInfo, SysSyslogDaemonToNotice, SysSyslogDaemonToWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogKernFrom is a word of the method KernFrom of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogKernFrom string
+
+// The words that the catalogue has.
+const (
+	SysSyslogKernFromAlert   SysSyslogKernFrom = "alert"
+	SysSyslogKernFromCrit    SysSyslogKernFrom = "crit"
+	SysSyslogKernFromDebug   SysSyslogKernFrom = "debug"
+	SysSyslogKernFromEmerg   SysSyslogKernFrom = "emerg"
+	SysSyslogKernFromErr     SysSyslogKernFrom = "err"
+	SysSyslogKernFromInfo    SysSyslogKernFrom = "info"
+	SysSyslogKernFromNotice  SysSyslogKernFrom = "notice"
+	SysSyslogKernFromWarning SysSyslogKernFrom = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogKernFrom) Known() bool {
+	switch word {
+	case SysSyslogKernFromAlert, SysSyslogKernFromCrit, SysSyslogKernFromDebug, SysSyslogKernFromEmerg, SysSyslogKernFromErr, SysSyslogKernFromInfo, SysSyslogKernFromNotice, SysSyslogKernFromWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogKernTo is a word of the method KernTo of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogKernTo string
+
+// The words that the catalogue has.
+const (
+	SysSyslogKernToAlert   SysSyslogKernTo = "alert"
+	SysSyslogKernToCrit    SysSyslogKernTo = "crit"
+	SysSyslogKernToDebug   SysSyslogKernTo = "debug"
+	SysSyslogKernToEmerg   SysSyslogKernTo = "emerg"
+	SysSyslogKernToErr     SysSyslogKernTo = "err"
+	SysSyslogKernToInfo    SysSyslogKernTo = "info"
+	SysSyslogKernToNotice  SysSyslogKernTo = "notice"
+	SysSyslogKernToWarning SysSyslogKernTo = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogKernTo) Known() bool {
+	switch word {
+	case SysSyslogKernToAlert, SysSyslogKernToCrit, SysSyslogKernToDebug, SysSyslogKernToEmerg, SysSyslogKernToErr, SysSyslogKernToInfo, SysSyslogKernToNotice, SysSyslogKernToWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogLocal6From is a word of the method Local6From of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogLocal6From string
+
+// The words that the catalogue has.
+const (
+	SysSyslogLocal6FromAlert   SysSyslogLocal6From = "alert"
+	SysSyslogLocal6FromCrit    SysSyslogLocal6From = "crit"
+	SysSyslogLocal6FromDebug   SysSyslogLocal6From = "debug"
+	SysSyslogLocal6FromEmerg   SysSyslogLocal6From = "emerg"
+	SysSyslogLocal6FromErr     SysSyslogLocal6From = "err"
+	SysSyslogLocal6FromInfo    SysSyslogLocal6From = "info"
+	SysSyslogLocal6FromNotice  SysSyslogLocal6From = "notice"
+	SysSyslogLocal6FromWarning SysSyslogLocal6From = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogLocal6From) Known() bool {
+	switch word {
+	case SysSyslogLocal6FromAlert, SysSyslogLocal6FromCrit, SysSyslogLocal6FromDebug, SysSyslogLocal6FromEmerg, SysSyslogLocal6FromErr, SysSyslogLocal6FromInfo, SysSyslogLocal6FromNotice, SysSyslogLocal6FromWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogLocal6To is a word of the method Local6To of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogLocal6To string
+
+// The words that the catalogue has.
+const (
+	SysSyslogLocal6ToAlert   SysSyslogLocal6To = "alert"
+	SysSyslogLocal6ToCrit    SysSyslogLocal6To = "crit"
+	SysSyslogLocal6ToDebug   SysSyslogLocal6To = "debug"
+	SysSyslogLocal6ToEmerg   SysSyslogLocal6To = "emerg"
+	SysSyslogLocal6ToErr     SysSyslogLocal6To = "err"
+	SysSyslogLocal6ToInfo    SysSyslogLocal6To = "info"
+	SysSyslogLocal6ToNotice  SysSyslogLocal6To = "notice"
+	SysSyslogLocal6ToWarning SysSyslogLocal6To = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogLocal6To) Known() bool {
+	switch word {
+	case SysSyslogLocal6ToAlert, SysSyslogLocal6ToCrit, SysSyslogLocal6ToDebug, SysSyslogLocal6ToEmerg, SysSyslogLocal6ToErr, SysSyslogLocal6ToInfo, SysSyslogLocal6ToNotice, SysSyslogLocal6ToWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogMailFrom is a word of the method MailFrom of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogMailFrom string
+
+// The words that the catalogue has.
+const (
+	SysSyslogMailFromAlert   SysSyslogMailFrom = "alert"
+	SysSyslogMailFromCrit    SysSyslogMailFrom = "crit"
+	SysSyslogMailFromDebug   SysSyslogMailFrom = "debug"
+	SysSyslogMailFromEmerg   SysSyslogMailFrom = "emerg"
+	SysSyslogMailFromErr     SysSyslogMailFrom = "err"
+	SysSyslogMailFromInfo    SysSyslogMailFrom = "info"
+	SysSyslogMailFromNotice  SysSyslogMailFrom = "notice"
+	SysSyslogMailFromWarning SysSyslogMailFrom = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogMailFrom) Known() bool {
+	switch word {
+	case SysSyslogMailFromAlert, SysSyslogMailFromCrit, SysSyslogMailFromDebug, SysSyslogMailFromEmerg, SysSyslogMailFromErr, SysSyslogMailFromInfo, SysSyslogMailFromNotice, SysSyslogMailFromWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogMailTo is a word of the method MailTo of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogMailTo string
+
+// The words that the catalogue has.
+const (
+	SysSyslogMailToAlert   SysSyslogMailTo = "alert"
+	SysSyslogMailToCrit    SysSyslogMailTo = "crit"
+	SysSyslogMailToDebug   SysSyslogMailTo = "debug"
+	SysSyslogMailToEmerg   SysSyslogMailTo = "emerg"
+	SysSyslogMailToErr     SysSyslogMailTo = "err"
+	SysSyslogMailToInfo    SysSyslogMailTo = "info"
+	SysSyslogMailToNotice  SysSyslogMailTo = "notice"
+	SysSyslogMailToWarning SysSyslogMailTo = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogMailTo) Known() bool {
+	switch word {
+	case SysSyslogMailToAlert, SysSyslogMailToCrit, SysSyslogMailToDebug, SysSyslogMailToEmerg, SysSyslogMailToErr, SysSyslogMailToInfo, SysSyslogMailToNotice, SysSyslogMailToWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogMessagesFrom is a word of the method MessagesFrom of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogMessagesFrom string
+
+// The words that the catalogue has.
+const (
+	SysSyslogMessagesFromAlert   SysSyslogMessagesFrom = "alert"
+	SysSyslogMessagesFromCrit    SysSyslogMessagesFrom = "crit"
+	SysSyslogMessagesFromDebug   SysSyslogMessagesFrom = "debug"
+	SysSyslogMessagesFromEmerg   SysSyslogMessagesFrom = "emerg"
+	SysSyslogMessagesFromErr     SysSyslogMessagesFrom = "err"
+	SysSyslogMessagesFromInfo    SysSyslogMessagesFrom = "info"
+	SysSyslogMessagesFromNotice  SysSyslogMessagesFrom = "notice"
+	SysSyslogMessagesFromWarning SysSyslogMessagesFrom = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogMessagesFrom) Known() bool {
+	switch word {
+	case SysSyslogMessagesFromAlert, SysSyslogMessagesFromCrit, SysSyslogMessagesFromDebug, SysSyslogMessagesFromEmerg, SysSyslogMessagesFromErr, SysSyslogMessagesFromInfo, SysSyslogMessagesFromNotice, SysSyslogMessagesFromWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogMessagesTo is a word of the method MessagesTo of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogMessagesTo string
+
+// The words that the catalogue has.
+const (
+	SysSyslogMessagesToAlert   SysSyslogMessagesTo = "alert"
+	SysSyslogMessagesToCrit    SysSyslogMessagesTo = "crit"
+	SysSyslogMessagesToDebug   SysSyslogMessagesTo = "debug"
+	SysSyslogMessagesToEmerg   SysSyslogMessagesTo = "emerg"
+	SysSyslogMessagesToErr     SysSyslogMessagesTo = "err"
+	SysSyslogMessagesToInfo    SysSyslogMessagesTo = "info"
+	SysSyslogMessagesToNotice  SysSyslogMessagesTo = "notice"
+	SysSyslogMessagesToWarning SysSyslogMessagesTo = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogMessagesTo) Known() bool {
+	switch word {
+	case SysSyslogMessagesToAlert, SysSyslogMessagesToCrit, SysSyslogMessagesToDebug, SysSyslogMessagesToEmerg, SysSyslogMessagesToErr, SysSyslogMessagesToInfo, SysSyslogMessagesToNotice, SysSyslogMessagesToWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogUserLogFrom is a word of the method UserLogFrom of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogUserLogFrom string
+
+// The words that the catalogue has.
+const (
+	SysSyslogUserLogFromAlert   SysSyslogUserLogFrom = "alert"
+	SysSyslogUserLogFromCrit    SysSyslogUserLogFrom = "crit"
+	SysSyslogUserLogFromDebug   SysSyslogUserLogFrom = "debug"
+	SysSyslogUserLogFromEmerg   SysSyslogUserLogFrom = "emerg"
+	SysSyslogUserLogFromErr     SysSyslogUserLogFrom = "err"
+	SysSyslogUserLogFromInfo    SysSyslogUserLogFrom = "info"
+	SysSyslogUserLogFromNotice  SysSyslogUserLogFrom = "notice"
+	SysSyslogUserLogFromWarning SysSyslogUserLogFrom = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogUserLogFrom) Known() bool {
+	switch word {
+	case SysSyslogUserLogFromAlert, SysSyslogUserLogFromCrit, SysSyslogUserLogFromDebug, SysSyslogUserLogFromEmerg, SysSyslogUserLogFromErr, SysSyslogUserLogFromInfo, SysSyslogUserLogFromNotice, SysSyslogUserLogFromWarning:
+		return true
+	}
+	return false
+}
+
+// SysSyslogUserLogTo is a word of the method UserLogTo of [SysSyslog]. A device of a later version
+// can give another word.
+type SysSyslogUserLogTo string
+
+// The words that the catalogue has.
+const (
+	SysSyslogUserLogToAlert   SysSyslogUserLogTo = "alert"
+	SysSyslogUserLogToCrit    SysSyslogUserLogTo = "crit"
+	SysSyslogUserLogToDebug   SysSyslogUserLogTo = "debug"
+	SysSyslogUserLogToEmerg   SysSyslogUserLogTo = "emerg"
+	SysSyslogUserLogToErr     SysSyslogUserLogTo = "err"
+	SysSyslogUserLogToInfo    SysSyslogUserLogTo = "info"
+	SysSyslogUserLogToNotice  SysSyslogUserLogTo = "notice"
+	SysSyslogUserLogToWarning SysSyslogUserLogTo = "warning"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysSyslogUserLogTo) Known() bool {
+	switch word {
+	case SysSyslogUserLogToAlert, SysSyslogUserLogToCrit, SysSyslogUserLogToDebug, SysSyslogUserLogToEmerg, SysSyslogUserLogToErr, SysSyslogUserLogToInfo, SysSyslogUserLogToNotice, SysSyslogUserLogToWarning:
+		return true
+	}
+	return false
+}
+
 // SysSyslog is an object of the kind sys/syslog.
 //
 // sys/syslog.
@@ -7553,33 +11758,43 @@ func (SysSyslog) Kind() string { return KindSysSyslog }
 func (o SysSyslog) Ref() Ref[SysSyslog] { return Ref[SysSyslog]{o.NativeKey()} }
 
 // AuthPrivFrom returns auth-priv-from. auth-priv-from.
-func (o SysSyslog) AuthPrivFrom() (string, error) { return text(o.node, "auth-priv-from") }
+func (o SysSyslog) AuthPrivFrom() (SysSyslogAuthPrivFrom, error) {
+	return word[SysSyslogAuthPrivFrom](o.node, "auth-priv-from")
+}
 
 // AuthPrivTo returns auth-priv-to. auth-priv-to.
-func (o SysSyslog) AuthPrivTo() (string, error) { return text(o.node, "auth-priv-to") }
+func (o SysSyslog) AuthPrivTo() (SysSyslogAuthPrivTo, error) {
+	return word[SysSyslogAuthPrivTo](o.node, "auth-priv-to")
+}
 
 // ClusteredHostSlot returns clustered-host-slot. clustered-host-slot.
 func (o SysSyslog) ClusteredHostSlot() (string, error) { return text(o.node, "clustered-host-slot") }
 
 // ClusteredMessageSlot returns clustered-message-slot. clustered-message-slot.
-func (o SysSyslog) ClusteredMessageSlot() (string, error) {
-	return text(o.node, "clustered-message-slot")
+func (o SysSyslog) ClusteredMessageSlot() (bool, error) {
+	return flag(o.node, "clustered-message-slot")
 }
 
 // ConsoleLog returns console-log. console-log.
-func (o SysSyslog) ConsoleLog() (string, error) { return text(o.node, "console-log") }
+func (o SysSyslog) ConsoleLog() (bool, error) { return flag(o.node, "console-log") }
 
 // CronFrom returns cron-from. cron-from.
-func (o SysSyslog) CronFrom() (string, error) { return text(o.node, "cron-from") }
+func (o SysSyslog) CronFrom() (SysSyslogCronFrom, error) {
+	return word[SysSyslogCronFrom](o.node, "cron-from")
+}
 
 // CronTo returns cron-to. cron-to.
-func (o SysSyslog) CronTo() (string, error) { return text(o.node, "cron-to") }
+func (o SysSyslog) CronTo() (SysSyslogCronTo, error) { return word[SysSyslogCronTo](o.node, "cron-to") }
 
 // DaemonFrom returns daemon-from. daemon-from.
-func (o SysSyslog) DaemonFrom() (string, error) { return text(o.node, "daemon-from") }
+func (o SysSyslog) DaemonFrom() (SysSyslogDaemonFrom, error) {
+	return word[SysSyslogDaemonFrom](o.node, "daemon-from")
+}
 
 // DaemonTo returns daemon-to. daemon-to.
-func (o SysSyslog) DaemonTo() (string, error) { return text(o.node, "daemon-to") }
+func (o SysSyslog) DaemonTo() (SysSyslogDaemonTo, error) {
+	return word[SysSyslogDaemonTo](o.node, "daemon-to")
+}
 
 // Description returns description. description.
 func (o SysSyslog) Description() (string, error) { return text(o.node, "description") }
@@ -7588,37 +11803,56 @@ func (o SysSyslog) Description() (string, error) { return text(o.node, "descript
 func (o SysSyslog) Include() (string, error) { return text(o.node, "include") }
 
 // IsoDate returns iso-date. iso-date.
-func (o SysSyslog) IsoDate() (string, error) { return text(o.node, "iso-date") }
+func (o SysSyslog) IsoDate() (bool, error) { return flag(o.node, "iso-date") }
 
 // KernFrom returns kern-from. kern-from.
-func (o SysSyslog) KernFrom() (string, error) { return text(o.node, "kern-from") }
+func (o SysSyslog) KernFrom() (SysSyslogKernFrom, error) {
+	return word[SysSyslogKernFrom](o.node, "kern-from")
+}
 
 // KernTo returns kern-to. kern-to.
-func (o SysSyslog) KernTo() (string, error) { return text(o.node, "kern-to") }
+func (o SysSyslog) KernTo() (SysSyslogKernTo, error) { return word[SysSyslogKernTo](o.node, "kern-to") }
 
 // Local6From returns local6-from. local6-from.
-func (o SysSyslog) Local6From() (string, error) { return text(o.node, "local6-from") }
+func (o SysSyslog) Local6From() (SysSyslogLocal6From, error) {
+	return word[SysSyslogLocal6From](o.node, "local6-from")
+}
 
 // Local6To returns local6-to. local6-to.
-func (o SysSyslog) Local6To() (string, error) { return text(o.node, "local6-to") }
+func (o SysSyslog) Local6To() (SysSyslogLocal6To, error) {
+	return word[SysSyslogLocal6To](o.node, "local6-to")
+}
 
 // MailFrom returns mail-from. mail-from.
-func (o SysSyslog) MailFrom() (string, error) { return text(o.node, "mail-from") }
+func (o SysSyslog) MailFrom() (SysSyslogMailFrom, error) {
+	return word[SysSyslogMailFrom](o.node, "mail-from")
+}
 
 // MailTo returns mail-to. mail-to.
-func (o SysSyslog) MailTo() (string, error) { return text(o.node, "mail-to") }
+func (o SysSyslog) MailTo() (SysSyslogMailTo, error) { return word[SysSyslogMailTo](o.node, "mail-to") }
 
 // MessagesFrom returns messages-from. messages-from.
-func (o SysSyslog) MessagesFrom() (string, error) { return text(o.node, "messages-from") }
+func (o SysSyslog) MessagesFrom() (SysSyslogMessagesFrom, error) {
+	return word[SysSyslogMessagesFrom](o.node, "messages-from")
+}
 
 // MessagesTo returns messages-to. messages-to.
-func (o SysSyslog) MessagesTo() (string, error) { return text(o.node, "messages-to") }
+func (o SysSyslog) MessagesTo() (SysSyslogMessagesTo, error) {
+	return word[SysSyslogMessagesTo](o.node, "messages-to")
+}
 
 // UserLogFrom returns user-log-from. user-log-from.
-func (o SysSyslog) UserLogFrom() (string, error) { return text(o.node, "user-log-from") }
+func (o SysSyslog) UserLogFrom() (SysSyslogUserLogFrom, error) {
+	return word[SysSyslogUserLogFrom](o.node, "user-log-from")
+}
 
 // UserLogTo returns user-log-to. user-log-to.
-func (o SysSyslog) UserLogTo() (string, error) { return text(o.node, "user-log-to") }
+func (o SysSyslog) UserLogTo() (SysSyslogUserLogTo, error) {
+	return word[SysSyslogUserLogTo](o.node, "user-log-to")
+}
+
+// ClusteredHostName returns clustered-host-name. clustered-host-name.
+func (o SysSyslog) ClusteredHostName() (bool, error) { return flag(o.node, "clustered-host-name") }
 
 // SysTMMInfo is an object of the kind sys/tmm-info.
 //
@@ -7686,11 +11920,36 @@ func (o SysTurboflexFeatures) Ref() Ref[SysTurboflexFeatures] {
 	return Ref[SysTurboflexFeatures]{o.NativeKey()}
 }
 
+// SysTurboflexProfileConfigType is a word of the method Type of [SysTurboflexProfileConfig]. A device of a later version
+// can give another word.
+type SysTurboflexProfileConfigType string
+
+// The words that the catalogue has.
+const (
+	SysTurboflexProfileConfigTypeTurboflexAdc             SysTurboflexProfileConfigType = "turboflex-adc"
+	SysTurboflexProfileConfigTypeTurboflexHighspeedLayer4 SysTurboflexProfileConfigType = "turboflex-highspeed-layer4"
+	SysTurboflexProfileConfigTypeTurboflexSecurity        SysTurboflexProfileConfigType = "turboflex-security"
+	SysTurboflexProfileConfigTypeTurboflexBase            SysTurboflexProfileConfigType = "turboflex-base"
+	SysTurboflexProfileConfigTypeTurboflexLowLatency      SysTurboflexProfileConfigType = "turboflex-low-latency"
+	SysTurboflexProfileConfigTypeTurboflexDNS             SysTurboflexProfileConfigType = "turboflex-dns"
+	SysTurboflexProfileConfigTypeTurboflexPrivateCloud    SysTurboflexProfileConfigType = "turboflex-private-cloud"
+	SysTurboflexProfileConfigTypeTurbofelxAsymSecurity    SysTurboflexProfileConfigType = "turbofelx-asym-security"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysTurboflexProfileConfigType) Known() bool {
+	switch word {
+	case SysTurboflexProfileConfigTypeTurboflexAdc, SysTurboflexProfileConfigTypeTurboflexHighspeedLayer4, SysTurboflexProfileConfigTypeTurboflexSecurity, SysTurboflexProfileConfigTypeTurboflexBase, SysTurboflexProfileConfigTypeTurboflexLowLatency, SysTurboflexProfileConfigTypeTurboflexDNS, SysTurboflexProfileConfigTypeTurboflexPrivateCloud, SysTurboflexProfileConfigTypeTurbofelxAsymSecurity:
+		return true
+	}
+	return false
+}
+
 // SysTurboflexProfileConfig is an object of the kind sys/turboflex/profile-config.
 //
 // sys/turboflex/profile-config.
 //
-// Kind sys/turboflex/profile-config. Access: refer.
+// Kind sys/turboflex/profile-config. Access: read.
 type SysTurboflexProfileConfig struct{ node }
 
 // KindSysTurboflexProfileConfig is the kind of [SysTurboflexProfileConfig], for a load.
@@ -7702,6 +11961,11 @@ func (SysTurboflexProfileConfig) Kind() string { return KindSysTurboflexProfileC
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SysTurboflexProfileConfig) Ref() Ref[SysTurboflexProfileConfig] {
 	return Ref[SysTurboflexProfileConfig]{o.NativeKey()}
+}
+
+// Type returns type. type. Default: turboflex-adc.
+func (o SysTurboflexProfileConfig) Type() (SysTurboflexProfileConfigType, error) {
+	return word[SysTurboflexProfileConfigType](o.node, "type")
 }
 
 // SysTurboflexProfileAll is an object of the kind sys/turboflex/profile/all.
@@ -7792,8 +12056,15 @@ func (o SysURLDBDownloadResult) Ref() Ref[SysURLDBDownloadResult] {
 	return Ref[SysURLDBDownloadResult]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysURLDBDownloadResult) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysURLDBDownloadResult.AppService] with its state.
+func (o SysURLDBDownloadResult) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysURLDBDownloadResult) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // DBVersion returns db-version. db-version.
 func (o SysURLDBDownloadResult) DBVersion() (int64, error) { return integer(o.node, "db-version") }
@@ -7801,8 +12072,15 @@ func (o SysURLDBDownloadResult) DBVersion() (int64, error) { return integer(o.no
 // Description returns description. description.
 func (o SysURLDBDownloadResult) Description() (string, error) { return text(o.node, "description") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysURLDBDownloadResult) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysURLDBDownloadResult.TmPartition] with its state.
+func (o SysURLDBDownloadResult) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysURLDBDownloadResult) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // RetCode returns ret-code. ret-code.
 func (o SysURLDBDownloadResult) RetCode() (int64, error) { return integer(o.node, "ret-code") }
@@ -7825,29 +12103,63 @@ func (o SysURLDBDownloadSchedule) Ref() Ref[SysURLDBDownloadSchedule] {
 	return Ref[SysURLDBDownloadSchedule]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysURLDBDownloadSchedule) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysURLDBDownloadSchedule.AppService] with its state.
+func (o SysURLDBDownloadSchedule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysURLDBDownloadSchedule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // Description returns description. description.
 func (o SysURLDBDownloadSchedule) Description() (string, error) { return text(o.node, "description") }
 
 // DownloadNow returns download-now. download-now. Default: false.
-func (o SysURLDBDownloadSchedule) DownloadNow() (string, error) { return text(o.node, "download-now") }
+func (o SysURLDBDownloadSchedule) DownloadNow() (bool, error) { return flag(o.node, "download-now") }
 
 // EndTime returns end-time. end-time. Default: 10800.
 func (o SysURLDBDownloadSchedule) EndTime() (string, error) { return text(o.node, "end-time") }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysURLDBDownloadSchedule) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysURLDBDownloadSchedule.TmPartition] with its state.
+func (o SysURLDBDownloadSchedule) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysURLDBDownloadSchedule) TmPartition() (AuthPartition, error) {
+	return o.TmPartitionLink().Get()
+}
 
 // StartTime returns start-time. start-time. Default: 3600.
 func (o SysURLDBDownloadSchedule) StartTime() (string, error) { return text(o.node, "start-time") }
 
 // Status returns status. status. Default: true.
-func (o SysURLDBDownloadSchedule) Status() (string, error) { return text(o.node, "status") }
+func (o SysURLDBDownloadSchedule) Status() (bool, error) { return flag(o.node, "status") }
 
 // UseProxy returns use-proxy. use-proxy. Default: false.
-func (o SysURLDBDownloadSchedule) UseProxy() (string, error) { return text(o.node, "use-proxy") }
+func (o SysURLDBDownloadSchedule) UseProxy() (bool, error) { return flag(o.node, "use-proxy") }
+
+// SysURLDBURLCategoryDefaultAction is a word of the method DefaultAction of [SysURLDBURLCategory]. A device of a later version
+// can give another word.
+type SysURLDBURLCategoryDefaultAction string
+
+// The words that the catalogue has.
+const (
+	SysURLDBURLCategoryDefaultActionAllow   SysURLDBURLCategoryDefaultAction = "allow"
+	SysURLDBURLCategoryDefaultActionBlock   SysURLDBURLCategoryDefaultAction = "block"
+	SysURLDBURLCategoryDefaultActionConfirm SysURLDBURLCategoryDefaultAction = "confirm"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SysURLDBURLCategoryDefaultAction) Known() bool {
+	switch word {
+	case SysURLDBURLCategoryDefaultActionAllow, SysURLDBURLCategoryDefaultActionBlock, SysURLDBURLCategoryDefaultActionConfirm:
+		return true
+	}
+	return false
+}
 
 // SysURLDBURLCategory is an object of the kind sys/url-db/url-category.
 //
@@ -7867,8 +12179,15 @@ func (o SysURLDBURLCategory) Ref() Ref[SysURLDBURLCategory] {
 	return Ref[SysURLDBURLCategory]{o.NativeKey()}
 }
 
-// AppService returns app-service. app-service.
-func (o SysURLDBURLCategory) AppService() (string, error) { return text(o.node, "app-service") }
+// AppServiceLink returns the link of [SysURLDBURLCategory.AppService] with its state.
+func (o SysURLDBURLCategory) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SysURLDBURLCategory) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
 
 // CatID returns cat-id. cat-id.
 func (o SysURLDBURLCategory) CatID() (int64, error) { return integer(o.node, "cat-id") }
@@ -7877,7 +12196,9 @@ func (o SysURLDBURLCategory) CatID() (int64, error) { return integer(o.node, "ca
 func (o SysURLDBURLCategory) CatNumber() (int64, error) { return integer(o.node, "cat-number") }
 
 // DefaultAction returns default-action. default-action. Default: block.
-func (o SysURLDBURLCategory) DefaultAction() (string, error) { return text(o.node, "default-action") }
+func (o SysURLDBURLCategory) DefaultAction() (SysURLDBURLCategoryDefaultAction, error) {
+	return word[SysURLDBURLCategoryDefaultAction](o.node, "default-action")
+}
 
 // Description returns description. description.
 func (o SysURLDBURLCategory) Description() (string, error) { return text(o.node, "description") }
@@ -7909,8 +12230,13 @@ func (o SysURLDBURLCategory) ParentCatNumber() (int64, error) {
 	return integer(o.node, "parent-cat-number")
 }
 
-// TmPartition returns tm-partition. tm-partition.
-func (o SysURLDBURLCategory) TmPartition() (string, error) { return text(o.node, "tm-partition") }
+// TmPartitionLink returns the link of [SysURLDBURLCategory.TmPartition] with its state.
+func (o SysURLDBURLCategory) TmPartitionLink() Link[AuthPartition] {
+	return linkOf[AuthPartition](o.node, "tm-partition")
+}
+
+// TmPartition follows the link tm-partition. tm-partition.
+func (o SysURLDBURLCategory) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
 // SeverityLevel returns severity-level. severity-level.
 func (o SysURLDBURLCategory) SeverityLevel() (int64, error) { return integer(o.node, "severity-level") }

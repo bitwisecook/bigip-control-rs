@@ -8,13 +8,18 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
 
 /**
  * apm/policy/agent/ip-geolocation-lookup.
  *
- * <p>Kind <code>apm/policy/agent/ip-geolocation-lookup</code>. Access: refer.
+ * <p>Kind <code>apm/policy/agent/ip-geolocation-lookup</code>. Access: read.
  */
 public final class PolicyAgentIpGeolocationLookup extends TypedObject
         implements Named<PolicyAgentIpGeolocationLookup> {
@@ -22,7 +27,7 @@ public final class PolicyAgentIpGeolocationLookup extends TypedObject
     public static final String KIND = "apm/policy/agent/ip-geolocation-lookup";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +38,91 @@ public final class PolicyAgentIpGeolocationLookup extends TypedObject
      */
     public PolicyAgentIpGeolocationLookup(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * input. Default: <code>client</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Input>> input() {
+        return readOpenWord("input", Input.values());
+    }
+
+    /**
+     * reset-on-failure. Default: <code>enable</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ResetOnFailure>> resetOnFailure() {
+        return readOpenWord("reset-on-failure", ResetOnFailure.values());
+    }
+
+    /** The words of <code>input</code>. */
+    public enum Input implements Word {
+        /** <code>client</code>. */
+        CLIENT("client"),
+        /** <code>server</code>. */
+        SERVER("server"),
+        ;
+
+        private final String text;
+
+        Input(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>reset-on-failure</code>. */
+    public enum ResetOnFailure implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        ;
+
+        private final String text;
+
+        ResetOnFailure(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

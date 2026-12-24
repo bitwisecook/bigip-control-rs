@@ -8,9 +8,14 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -54,8 +59,8 @@ public final class PacketFilterTrusted extends TypedObject implements Named<Pack
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipAddresses() {
-        return readText("ip-addresses");
+    public Optional<List<ValueOrText<Address>>> ipAddresses() {
+        return readList("ip-addresses", text -> ValueOrText.parse(text, Address::parse));
     }
 
     /**
@@ -65,18 +70,41 @@ public final class PacketFilterTrusted extends TypedObject implements Named<Pack
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> macAddresses() {
-        return readText("mac-addresses");
+    public Optional<List<MacAddresses>> macAddresses() {
+        return readList("mac-addresses", text -> word(text, MacAddresses.values()));
     }
 
     /**
      * vlans.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of each link, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vlans() {
-        return readText("vlans");
+    public Links<Vlan> vlans() {
+        return readLinks("vlans", null, Vlan.class);
+    }
+
+    /** The words of <code>mac-addresses</code>. */
+    public enum MacAddresses implements Word {
+        /** <code>add</code>. */
+        ADD("add"),
+        /** <code>delete</code>. */
+        DELETE("delete"),
+        /** <code>replace-all-with</code>. */
+        REPLACE_ALL_WITH("replace-all-with"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MacAddresses(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

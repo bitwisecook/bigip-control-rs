@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,19 +46,32 @@ public final class DnsDnssecKey extends TypedObject implements Named<DnsDnssecKe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> algorithm() {
-        return readText("algorithm");
+    public Optional<Algorithm> algorithm() {
+        return readWord("algorithm", Algorithm.values());
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -73,12 +88,25 @@ public final class DnsDnssecKey extends TypedObject implements Named<DnsDnssecKe
     /**
      * certificate-file.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> certificateFile() {
-        return readText("certificate-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> certificateFile() {
+        return certificateFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #certificateFile}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> certificateFileLink() {
+        return readLink(
+                "certificate-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
@@ -121,19 +149,30 @@ public final class DnsDnssecKey extends TypedObject implements Named<DnsDnssecKe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> expirationPeriod() {
-        return readText("expiration-period");
+    public OptionalLong expirationPeriod() {
+        return readInteger("expiration-period");
     }
 
     /**
      * key-file.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> keyFile() {
-        return readText("key-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> keyFile() {
+        return keyFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #keyFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> keyFileLink() {
+        return readLink("key-file", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**
@@ -143,8 +182,8 @@ public final class DnsDnssecKey extends TypedObject implements Named<DnsDnssecKe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> keyType() {
-        return readText("key-type");
+    public Optional<KeyType> keyType() {
+        return readWord("key-type", KeyType.values());
     }
 
     /**
@@ -154,8 +193,8 @@ public final class DnsDnssecKey extends TypedObject implements Named<DnsDnssecKe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rolloverPeriod() {
-        return readText("rollover-period");
+    public OptionalLong rolloverPeriod() {
+        return readInteger("rollover-period");
     }
 
     /**
@@ -165,8 +204,8 @@ public final class DnsDnssecKey extends TypedObject implements Named<DnsDnssecKe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signaturePubPeriod() {
-        return readText("signature-pub-period");
+    public OptionalLong signaturePubPeriod() {
+        return readInteger("signature-pub-period");
     }
 
     /**
@@ -176,8 +215,8 @@ public final class DnsDnssecKey extends TypedObject implements Named<DnsDnssecKe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> signatureValidPeriod() {
-        return readText("signature-valid-period");
+    public OptionalLong signatureValidPeriod() {
+        return readInteger("signature-valid-period");
     }
 
     /**
@@ -198,8 +237,8 @@ public final class DnsDnssecKey extends TypedObject implements Named<DnsDnssecKe
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useFips() {
-        return readText("use-fips");
+    public Optional<UseFips> useFips() {
+        return readWord("use-fips", UseFips.values());
     }
 
     /**
@@ -211,5 +250,76 @@ public final class DnsDnssecKey extends TypedObject implements Named<DnsDnssecKe
      */
     public Optional<String> tmGeneration() {
         return readText("tm-generation");
+    }
+
+    /** The words of <code>algorithm</code>. */
+    public enum Algorithm implements Word {
+        /** <code>rsasha1</code>. */
+        RSASHA1("rsasha1"),
+        /** <code>rsasha256</code>. */
+        RSASHA256("rsasha256"),
+        /** <code>rsasha512</code>. */
+        RSASHA512("rsasha512"),
+        /** <code>ecdsap256sha256</code>. */
+        ECDSAP256SHA256("ecdsap256sha256"),
+        /** <code>ecdsap384sha384</code>. */
+        ECDSAP384SHA384("ecdsap384sha384"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Algorithm(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>key-type</code>. */
+    public enum KeyType implements Word {
+        /** <code>ksk</code>. */
+        KSK("ksk"),
+        /** <code>zsk</code>. */
+        ZSK("zsk"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        KeyType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>use-fips</code>. */
+    public enum UseFips implements Word {
+        /** <code>external</code>. */
+        EXTERNAL("external"),
+        /** <code>internal</code>. */
+        INTERNAL("internal"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        UseFips(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

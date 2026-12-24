@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -89,7 +90,7 @@ public final class PolicyPolicyItemEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyPolicyItemEdit setItemType(String value) {
+    public PolicyPolicyItemEdit setItemType(PolicyPolicyItem.ItemType value) {
         change("item-type", value);
         return this;
     }
@@ -101,6 +102,28 @@ public final class PolicyPolicyItemEdit extends Edit {
      */
     public PolicyPolicyItemEdit clearItemType() {
         clearField("item-type");
+        return this;
+    }
+
+    /**
+     * Sets: Item type. Default: <code>action</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit setItemType(ValueOrText<PolicyPolicyItem.ItemType> value) {
+        change("item-type", value);
+        return this;
+    }
+
+    /**
+     * Sets: Item type. Default: <code>action</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PolicyPolicyItemEdit setItemType(String value) {
+        change("item-type", value);
         return this;
     }
 
@@ -219,7 +242,8 @@ public final class PolicyPolicyItemEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyPolicyItemEdit setAppService(String value) {
+    public PolicyPolicyItemEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -240,8 +264,8 @@ public final class PolicyPolicyItemEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyPolicyItemEdit setLoop(String value) {
-        change("loop", value);
+    public PolicyPolicyItemEdit setLoop(boolean value) {
+        change("loop", value ? "true" : "false");
         return this;
     }
 
@@ -282,7 +306,8 @@ public final class PolicyPolicyItemEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyPolicyItemEdit setTmPartition(String value) {
+    public PolicyPolicyItemEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

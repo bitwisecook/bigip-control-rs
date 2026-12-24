@@ -11,8 +11,11 @@
 package io.github.bitwisecook.bigip.kotlin.model.analytics
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.analytics.AfmSweeperReport
 import io.github.bitwisecook.bigip.model.analytics.AfmSweeperScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ApmApiProtectionScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityAnomaliesReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityAnomaliesScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.ApplicationSecurityIncidentsReport
@@ -29,15 +32,23 @@ import io.github.bitwisecook.bigip.model.analytics.AsmLearningSuggestionsReport
 import io.github.bitwisecook.bigip.model.analytics.AsmMemoryReport
 import io.github.bitwisecook.bigip.model.analytics.AsmMemoryScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.AsmPolicyChangesReport
+import io.github.bitwisecook.bigip.model.analytics.AsmViolationReport
+import io.github.bitwisecook.bigip.model.analytics.AsmViolationScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.BotDefenseEventReport
+import io.github.bitwisecook.bigip.model.analytics.CpuPerVipReport
 import io.github.bitwisecook.bigip.model.analytics.CpuReport
 import io.github.bitwisecook.bigip.model.analytics.CpuScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficReport
+import io.github.bitwisecook.bigip.model.analytics.DeviceTrafficScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DiskInfoReport
 import io.github.bitwisecook.bigip.model.analytics.DiskInfoScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DnsCacheResolverReport
 import io.github.bitwisecook.bigip.model.analytics.DnsDosReport
 import io.github.bitwisecook.bigip.model.analytics.DnsProfileReport
 import io.github.bitwisecook.bigip.model.analytics.DnsProtocolReport
+import io.github.bitwisecook.bigip.model.analytics.DnsProtocolScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DnsReport
+import io.github.bitwisecook.bigip.model.analytics.DnsRpzReport
 import io.github.bitwisecook.bigip.model.analytics.DnsScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.DosL3Report
 import io.github.bitwisecook.bigip.model.analytics.DosL3ScheduledReport
@@ -45,6 +56,8 @@ import io.github.bitwisecook.bigip.model.analytics.DosL7Report
 import io.github.bitwisecook.bigip.model.analytics.DosVisAttacksReport
 import io.github.bitwisecook.bigip.model.analytics.DosVisCommonReport
 import io.github.bitwisecook.bigip.model.analytics.DosVisVipsReport
+import io.github.bitwisecook.bigip.model.analytics.FwNatReport
+import io.github.bitwisecook.bigip.model.analytics.FwNatScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.GlobalSettings
 import io.github.bitwisecook.bigip.model.analytics.GtmWideipReport
 import io.github.bitwisecook.bigip.model.analytics.GuiWidget
@@ -56,6 +69,7 @@ import io.github.bitwisecook.bigip.model.analytics.IpLayerReport
 import io.github.bitwisecook.bigip.model.analytics.IpLayerScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.LsnPoolReport
 import io.github.bitwisecook.bigip.model.analytics.LsnPoolScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.MemoryPerProcessReport
 import io.github.bitwisecook.bigip.model.analytics.MemoryReport
 import io.github.bitwisecook.bigip.model.analytics.MemoryScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.NetworkReport
@@ -68,6 +82,7 @@ import io.github.bitwisecook.bigip.model.analytics.PoolTrafficScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.PredefinedReport
 import io.github.bitwisecook.bigip.model.analytics.ProcCpuReport
 import io.github.bitwisecook.bigip.model.analytics.ProcCpuScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.ProtocolInspectionReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityHttpReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityHttpScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.ProtocolSecurityReport
@@ -79,6 +94,8 @@ import io.github.bitwisecook.bigip.model.analytics.SipReport
 import io.github.bitwisecook.bigip.model.analytics.SipScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorReport
 import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualReport
+import io.github.bitwisecook.bigip.model.analytics.SslOrchestratorServiceVirtualScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.SwgBlockedReport
 import io.github.bitwisecook.bigip.model.analytics.SwgBlockedScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.SwgReport
@@ -93,6 +110,7 @@ import io.github.bitwisecook.bigip.model.analytics.TrafficClassificationReport
 import io.github.bitwisecook.bigip.model.analytics.TrafficClassificationScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.UdpReport
 import io.github.bitwisecook.bigip.model.analytics.UdpScheduledReport
+import io.github.bitwisecook.bigip.model.analytics.UriType
 import io.github.bitwisecook.bigip.model.analytics.VcmpReport
 import io.github.bitwisecook.bigip.model.analytics.VcmpScheduledReport
 import io.github.bitwisecook.bigip.model.analytics.VirtualReport
@@ -119,7 +137,7 @@ val AfmSweeperReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AfmSweeperReport.emailAddresses: String?
+val AfmSweeperReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -127,7 +145,7 @@ val AfmSweeperReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AfmSweeperReport.format: String?
+val AfmSweeperReport.format: AfmSweeperReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -135,7 +153,7 @@ val AfmSweeperReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AfmSweeperReport.measures: String?
+val AfmSweeperReport.measures: List<ValueOrText<AfmSweeperReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -147,19 +165,28 @@ val AfmSweeperReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AfmSweeperReport.smtpConfigOverride: String?
+val AfmSweeperReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AfmSweeperReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val AfmSweeperReport.viewBy: String?
+val AfmSweeperReport.viewBy: AfmSweeperReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val AfmSweeperScheduledReport.appService: String?
+val AfmSweeperScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AfmSweeperScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val AfmSweeperScheduledReport.emailAddresses: String?
+val AfmSweeperScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -167,11 +194,11 @@ val AfmSweeperScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val AfmSweeperScheduledReport.frequency: String?
+val AfmSweeperScheduledReport.frequency: AfmSweeperScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val AfmSweeperScheduledReport.includeTotal: String?
+val AfmSweeperScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -199,15 +226,81 @@ val AfmSweeperScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val AfmSweeperScheduledReport.tmPartition: String?
+val AfmSweeperScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AfmSweeperScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val AfmSweeperScheduledReport.predefinedReportName: String?
+val AfmSweeperScheduledReport.predefinedReportName: PredefinedReport?
+    get() = predefinedReportName().orElse(null)
+
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val AfmSweeperScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
+/** smtp-config. */
+val AfmSweeperScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
+    get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val AfmSweeperScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val AfmSweeperScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AfmSweeperScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** app-service. */
+val ApmApiProtectionScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ApmApiProtectionScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** device-group. */
+val ApmApiProtectionScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ApmApiProtectionScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** email-addresses. */
+val ApmApiProtectionScheduledReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** first-time. */
+val ApmApiProtectionScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
+
+/** frequency. */
+val ApmApiProtectionScheduledReport.frequency: String?
+    get() = frequency().orElse(null)
+
+/** include-total. Default: `disabled`. */
+val ApmApiProtectionScheduledReport.includeTotal: String?
+    get() = includeTotal().orElse(null)
+
+/** predefined-report-name. */
+val ApmApiProtectionScheduledReport.predefinedReportName: String?
     get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val AfmSweeperScheduledReport.smtpConfig: String?
+val ApmApiProtectionScheduledReport.smtpConfig: String?
     get() = smtpConfig().orElse(null)
 
 /** device. */
@@ -231,7 +324,7 @@ val ApplicationSecurityAnomaliesReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityAnomaliesReport.emailAddresses: String?
+val ApplicationSecurityAnomaliesReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -239,7 +332,7 @@ val ApplicationSecurityAnomaliesReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityAnomaliesReport.format: String?
+val ApplicationSecurityAnomaliesReport.format: ApplicationSecurityAnomaliesReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -247,7 +340,8 @@ val ApplicationSecurityAnomaliesReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityAnomaliesReport.measures: String?
+val ApplicationSecurityAnomaliesReport.measures:
+    List<ValueOrText<ApplicationSecurityAnomaliesReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -259,19 +353,31 @@ val ApplicationSecurityAnomaliesReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityAnomaliesReport.smtpConfigOverride: String?
+val ApplicationSecurityAnomaliesReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ApplicationSecurityAnomaliesReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val ApplicationSecurityAnomaliesReport.viewBy: String?
+val ApplicationSecurityAnomaliesReport.viewBy: ApplicationSecurityAnomaliesReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val ApplicationSecurityAnomaliesScheduledReport.appService: String?
+val ApplicationSecurityAnomaliesScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ApplicationSecurityAnomaliesScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val ApplicationSecurityAnomaliesScheduledReport.emailAddresses: String?
+val ApplicationSecurityAnomaliesScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -279,11 +385,12 @@ val ApplicationSecurityAnomaliesScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val ApplicationSecurityAnomaliesScheduledReport.frequency: String?
+val ApplicationSecurityAnomaliesScheduledReport.frequency:
+    ApplicationSecurityAnomaliesScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ApplicationSecurityAnomaliesScheduledReport.includeTotal: String?
+val ApplicationSecurityAnomaliesScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -311,16 +418,42 @@ val ApplicationSecurityAnomaliesScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val ApplicationSecurityAnomaliesScheduledReport.tmPartition: String?
+val ApplicationSecurityAnomaliesScheduledReport.tmPartition:
+    io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ApplicationSecurityAnomaliesScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val ApplicationSecurityAnomaliesScheduledReport.predefinedReportName: String?
+val ApplicationSecurityAnomaliesScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val ApplicationSecurityAnomaliesScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val ApplicationSecurityAnomaliesScheduledReport.smtpConfig: String?
+val ApplicationSecurityAnomaliesScheduledReport.smtpConfig:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val ApplicationSecurityAnomaliesScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val ApplicationSecurityAnomaliesScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ApplicationSecurityAnomaliesScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val ApplicationSecurityIncidentsReport.device: String?
@@ -343,7 +476,7 @@ val ApplicationSecurityIncidentsReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityIncidentsReport.emailAddresses: String?
+val ApplicationSecurityIncidentsReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -351,7 +484,7 @@ val ApplicationSecurityIncidentsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityIncidentsReport.format: String?
+val ApplicationSecurityIncidentsReport.format: ApplicationSecurityIncidentsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -359,7 +492,8 @@ val ApplicationSecurityIncidentsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityIncidentsReport.measures: String?
+val ApplicationSecurityIncidentsReport.measures:
+    List<ValueOrText<ApplicationSecurityIncidentsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -371,11 +505,17 @@ val ApplicationSecurityIncidentsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityIncidentsReport.smtpConfigOverride: String?
+val ApplicationSecurityIncidentsReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ApplicationSecurityIncidentsReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val ApplicationSecurityIncidentsReport.viewBy: String?
+val ApplicationSecurityIncidentsReport.viewBy: ApplicationSecurityIncidentsReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -399,7 +539,7 @@ val ApplicationSecurityNetworkReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityNetworkReport.emailAddresses: String?
+val ApplicationSecurityNetworkReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -407,7 +547,7 @@ val ApplicationSecurityNetworkReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityNetworkReport.format: String?
+val ApplicationSecurityNetworkReport.format: ApplicationSecurityNetworkReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -415,7 +555,8 @@ val ApplicationSecurityNetworkReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityNetworkReport.measures: String?
+val ApplicationSecurityNetworkReport.measures:
+    List<ValueOrText<ApplicationSecurityNetworkReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -427,19 +568,31 @@ val ApplicationSecurityNetworkReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityNetworkReport.smtpConfigOverride: String?
+val ApplicationSecurityNetworkReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ApplicationSecurityNetworkReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val ApplicationSecurityNetworkReport.viewBy: String?
+val ApplicationSecurityNetworkReport.viewBy: ApplicationSecurityNetworkReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val ApplicationSecurityNetworkScheduledReport.appService: String?
+val ApplicationSecurityNetworkScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ApplicationSecurityNetworkScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val ApplicationSecurityNetworkScheduledReport.emailAddresses: String?
+val ApplicationSecurityNetworkScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -447,11 +600,12 @@ val ApplicationSecurityNetworkScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val ApplicationSecurityNetworkScheduledReport.frequency: String?
+val ApplicationSecurityNetworkScheduledReport.frequency:
+    ApplicationSecurityNetworkScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ApplicationSecurityNetworkScheduledReport.includeTotal: String?
+val ApplicationSecurityNetworkScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -479,16 +633,42 @@ val ApplicationSecurityNetworkScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val ApplicationSecurityNetworkScheduledReport.tmPartition: String?
+val ApplicationSecurityNetworkScheduledReport.tmPartition:
+    io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ApplicationSecurityNetworkScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val ApplicationSecurityNetworkScheduledReport.predefinedReportName: String?
+val ApplicationSecurityNetworkScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val ApplicationSecurityNetworkScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val ApplicationSecurityNetworkScheduledReport.smtpConfig: String?
+val ApplicationSecurityNetworkScheduledReport.smtpConfig:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val ApplicationSecurityNetworkScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val ApplicationSecurityNetworkScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ApplicationSecurityNetworkScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val ApplicationSecurityReport.device: String?
@@ -511,7 +691,7 @@ val ApplicationSecurityReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ApplicationSecurityReport.emailAddresses: String?
+val ApplicationSecurityReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -519,7 +699,7 @@ val ApplicationSecurityReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ApplicationSecurityReport.format: String?
+val ApplicationSecurityReport.format: ApplicationSecurityReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -527,7 +707,7 @@ val ApplicationSecurityReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ApplicationSecurityReport.measures: String?
+val ApplicationSecurityReport.measures: List<ValueOrText<ApplicationSecurityReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -539,19 +719,30 @@ val ApplicationSecurityReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ApplicationSecurityReport.smtpConfigOverride: String?
+val ApplicationSecurityReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ApplicationSecurityReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val ApplicationSecurityReport.viewBy: String?
+val ApplicationSecurityReport.viewBy: ApplicationSecurityReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val ApplicationSecurityScheduledReport.appService: String?
+val ApplicationSecurityScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ApplicationSecurityScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val ApplicationSecurityScheduledReport.emailAddresses: String?
+val ApplicationSecurityScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -559,11 +750,11 @@ val ApplicationSecurityScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val ApplicationSecurityScheduledReport.frequency: String?
+val ApplicationSecurityScheduledReport.frequency: ApplicationSecurityScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ApplicationSecurityScheduledReport.includeTotal: String?
+val ApplicationSecurityScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -591,16 +782,41 @@ val ApplicationSecurityScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val ApplicationSecurityScheduledReport.tmPartition: String?
+val ApplicationSecurityScheduledReport.tmPartition:
+    io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ApplicationSecurityScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val ApplicationSecurityScheduledReport.predefinedReportName: String?
+val ApplicationSecurityScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val ApplicationSecurityScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val ApplicationSecurityScheduledReport.smtpConfig: String?
+val ApplicationSecurityScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val ApplicationSecurityScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val ApplicationSecurityScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ApplicationSecurityScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val AsmBypassReport.device: String?
@@ -623,7 +839,7 @@ val AsmBypassReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmBypassReport.emailAddresses: String?
+val AsmBypassReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -631,7 +847,7 @@ val AsmBypassReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmBypassReport.format: String?
+val AsmBypassReport.format: AsmBypassReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -639,7 +855,7 @@ val AsmBypassReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmBypassReport.measures: String?
+val AsmBypassReport.measures: List<ValueOrText<AsmBypassReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -651,19 +867,28 @@ val AsmBypassReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmBypassReport.smtpConfigOverride: String?
+val AsmBypassReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmBypassReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val AsmBypassReport.viewBy: String?
+val AsmBypassReport.viewBy: AsmBypassReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val AsmBypassScheduledReport.appService: String?
+val AsmBypassScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AsmBypassScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val AsmBypassScheduledReport.emailAddresses: String?
+val AsmBypassScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -671,11 +896,11 @@ val AsmBypassScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val AsmBypassScheduledReport.frequency: String?
+val AsmBypassScheduledReport.frequency: AsmBypassScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val AsmBypassScheduledReport.includeTotal: String?
+val AsmBypassScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -703,16 +928,38 @@ val AsmBypassScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val AsmBypassScheduledReport.tmPartition: String?
+val AsmBypassScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AsmBypassScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val AsmBypassScheduledReport.predefinedReportName: String?
+val AsmBypassScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val AsmBypassScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val AsmBypassScheduledReport.smtpConfig: String?
+val AsmBypassScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val AsmBypassScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val AsmBypassScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AsmBypassScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val AsmCpuReport.device: String?
@@ -735,7 +982,7 @@ val AsmCpuReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmCpuReport.emailAddresses: String?
+val AsmCpuReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -743,7 +990,7 @@ val AsmCpuReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmCpuReport.format: String?
+val AsmCpuReport.format: AsmCpuReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -751,7 +998,7 @@ val AsmCpuReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmCpuReport.measures: String?
+val AsmCpuReport.measures: List<ValueOrText<AsmCpuReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -763,19 +1010,28 @@ val AsmCpuReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmCpuReport.smtpConfigOverride: String?
+val AsmCpuReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmCpuReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val AsmCpuReport.viewBy: String?
+val AsmCpuReport.viewBy: AsmCpuReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val AsmCpuScheduledReport.appService: String?
+val AsmCpuScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AsmCpuScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val AsmCpuScheduledReport.emailAddresses: String?
+val AsmCpuScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -783,11 +1039,11 @@ val AsmCpuScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val AsmCpuScheduledReport.frequency: String?
+val AsmCpuScheduledReport.frequency: AsmCpuScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val AsmCpuScheduledReport.includeTotal: String?
+val AsmCpuScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -815,16 +1071,36 @@ val AsmCpuScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val AsmCpuScheduledReport.tmPartition: String?
+val AsmCpuScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AsmCpuScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val AsmCpuScheduledReport.predefinedReportName: String?
+val AsmCpuScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val AsmCpuScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val AsmCpuScheduledReport.smtpConfig: String?
+val AsmCpuScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val AsmCpuScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val AsmCpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AsmCpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val AsmEnforcedEntitiesReport.device: String?
@@ -847,7 +1123,7 @@ val AsmEnforcedEntitiesReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmEnforcedEntitiesReport.emailAddresses: String?
+val AsmEnforcedEntitiesReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -855,7 +1131,7 @@ val AsmEnforcedEntitiesReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmEnforcedEntitiesReport.format: String?
+val AsmEnforcedEntitiesReport.format: AsmEnforcedEntitiesReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -863,7 +1139,7 @@ val AsmEnforcedEntitiesReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmEnforcedEntitiesReport.measures: String?
+val AsmEnforcedEntitiesReport.measures: List<ValueOrText<AsmEnforcedEntitiesReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -875,8 +1151,13 @@ val AsmEnforcedEntitiesReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmEnforcedEntitiesReport.smtpConfigOverride: String?
+val AsmEnforcedEntitiesReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmEnforcedEntitiesReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmEnforcedEntitiesReport.viewBy: String?
@@ -903,7 +1184,7 @@ val AsmLearningSuggestionsReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmLearningSuggestionsReport.emailAddresses: String?
+val AsmLearningSuggestionsReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -911,7 +1192,7 @@ val AsmLearningSuggestionsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmLearningSuggestionsReport.format: String?
+val AsmLearningSuggestionsReport.format: AsmLearningSuggestionsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -919,7 +1200,7 @@ val AsmLearningSuggestionsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmLearningSuggestionsReport.measures: String?
+val AsmLearningSuggestionsReport.measures: List<ValueOrText<AsmLearningSuggestionsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -931,8 +1212,14 @@ val AsmLearningSuggestionsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmLearningSuggestionsReport.smtpConfigOverride: String?
+val AsmLearningSuggestionsReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmLearningSuggestionsReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmLearningSuggestionsReport.viewBy: String?
@@ -959,7 +1246,7 @@ val AsmMemoryReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmMemoryReport.emailAddresses: String?
+val AsmMemoryReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -967,7 +1254,7 @@ val AsmMemoryReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmMemoryReport.format: String?
+val AsmMemoryReport.format: AsmMemoryReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -975,7 +1262,7 @@ val AsmMemoryReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmMemoryReport.measures: String?
+val AsmMemoryReport.measures: List<ValueOrText<AsmMemoryReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -987,19 +1274,28 @@ val AsmMemoryReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmMemoryReport.smtpConfigOverride: String?
+val AsmMemoryReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmMemoryReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val AsmMemoryReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val AsmMemoryScheduledReport.appService: String?
+val AsmMemoryScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AsmMemoryScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val AsmMemoryScheduledReport.emailAddresses: String?
+val AsmMemoryScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -1007,11 +1303,11 @@ val AsmMemoryScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val AsmMemoryScheduledReport.frequency: String?
+val AsmMemoryScheduledReport.frequency: AsmMemoryScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val AsmMemoryScheduledReport.includeTotal: String?
+val AsmMemoryScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -1039,16 +1335,38 @@ val AsmMemoryScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val AsmMemoryScheduledReport.tmPartition: String?
+val AsmMemoryScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val AsmMemoryScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val AsmMemoryScheduledReport.predefinedReportName: String?
+val AsmMemoryScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val AsmMemoryScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val AsmMemoryScheduledReport.smtpConfig: String?
+val AsmMemoryScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val AsmMemoryScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val AsmMemoryScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AsmMemoryScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val AsmPolicyChangesReport.device: String?
@@ -1071,7 +1389,7 @@ val AsmPolicyChangesReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val AsmPolicyChangesReport.emailAddresses: String?
+val AsmPolicyChangesReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1079,7 +1397,7 @@ val AsmPolicyChangesReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val AsmPolicyChangesReport.format: String?
+val AsmPolicyChangesReport.format: AsmPolicyChangesReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1087,7 +1405,7 @@ val AsmPolicyChangesReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val AsmPolicyChangesReport.measures: String?
+val AsmPolicyChangesReport.measures: List<ValueOrText<AsmPolicyChangesReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1099,11 +1417,198 @@ val AsmPolicyChangesReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val AsmPolicyChangesReport.smtpConfigOverride: String?
+val AsmPolicyChangesReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
+    get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmPolicyChangesReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
+/** view-by. */
+val AsmPolicyChangesReport.viewBy: AsmPolicyChangesReport.ViewBy?
+    get() = viewBy().orElse(null)
+
+/** device. */
+val AsmViolationReport.device: String?
+    get() = device().orElse(null)
+
+/** device-group. */
+val AsmViolationReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
+
+/** device-list. */
+val AsmViolationReport.deviceList: String?
+    get() = deviceList().orElse(null)
+
+/** displayed-measure. */
+val AsmViolationReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
+
+/** email-addresses. */
+val AsmViolationReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val AsmViolationReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val AsmViolationReport.format: AsmViolationReport.Format?
+    get() = format().orElse(null)
+
+/** limit. Default: `0`. */
+val AsmViolationReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val AsmViolationReport.measures: List<ValueOrText<AsmViolationReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val AsmViolationReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val AsmViolationReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
+    get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val AsmViolationReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
+/** view-by. */
+val AsmViolationReport.viewBy: AsmViolationReport.ViewBy?
+    get() = viewBy().orElse(null)
+
+/** app-service. */
+val AsmViolationScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AsmViolationScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** device-group. */
+val AsmViolationScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val AsmViolationScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** first-time. */
+val AsmViolationScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
+
+/** frequency. */
+val AsmViolationScheduledReport.frequency: AsmViolationScheduledReport.Frequency?
+    get() = frequency().orElse(null)
+
+/** include-total. Default: `disabled`. */
+val AsmViolationScheduledReport.includeTotal: Boolean?
+    get() = includeTotal().orElse(null)
+
+/** predefined-report-name. */
+val AsmViolationScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
+
+/** smtp-config. */
+val AsmViolationScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
+    get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val AsmViolationScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device. */
+val BotDefenseEventReport.device: String?
+    get() = device().orElse(null)
+
+/** device-group. */
+val BotDefenseEventReport.deviceGroup: String?
+    get() = deviceGroup().orElse(null)
+
+/** device-list. */
+val BotDefenseEventReport.deviceList: String?
+    get() = deviceList().orElse(null)
+
+/** displayed-measure. */
+val BotDefenseEventReport.displayedMeasure: String?
+    get() = displayedMeasure().orElse(null)
+
+/** email-addresses. */
+val BotDefenseEventReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val BotDefenseEventReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val BotDefenseEventReport.format: BotDefenseEventReport.Format?
+    get() = format().orElse(null)
+
+/** limit. Default: `0`. */
+val BotDefenseEventReport.limit: Long?
+    get() = limit().orNull()
+
+/** measures. */
+val BotDefenseEventReport.measures: List<ValueOrText<BotDefenseEventReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val BotDefenseEventReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val BotDefenseEventReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
+    get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val BotDefenseEventReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
+/** view-by. */
+val BotDefenseEventReport.viewBy: BotDefenseEventReport.ViewBy?
+    get() = viewBy().orElse(null)
+
+/** email-addresses. */
+val CpuPerVipReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val CpuPerVipReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val CpuPerVipReport.format: CpuPerVipReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val CpuPerVipReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val CpuPerVipReport.measures: List<ValueOrText<CpuPerVipReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val CpuPerVipReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val CpuPerVipReport.smtpConfigOverride: String?
     get() = smtpConfigOverride().orElse(null)
 
 /** view-by. */
-val AsmPolicyChangesReport.viewBy: String?
+val CpuPerVipReport.viewBy: CpuPerVipReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -1127,7 +1632,7 @@ val CpuReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val CpuReport.emailAddresses: String?
+val CpuReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1135,7 +1640,7 @@ val CpuReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val CpuReport.format: String?
+val CpuReport.format: CpuReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1143,7 +1648,7 @@ val CpuReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val CpuReport.measures: String?
+val CpuReport.measures: List<ValueOrText<CpuReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1155,19 +1660,28 @@ val CpuReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val CpuReport.smtpConfigOverride: String?
+val CpuReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val CpuReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val CpuReport.viewBy: String?
+val CpuReport.viewBy: CpuReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val CpuScheduledReport.appService: String?
+val CpuScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val CpuScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val CpuScheduledReport.emailAddresses: String?
+val CpuScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -1175,11 +1689,11 @@ val CpuScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val CpuScheduledReport.frequency: String?
+val CpuScheduledReport.frequency: CpuScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val CpuScheduledReport.includeTotal: String?
+val CpuScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -1207,16 +1721,102 @@ val CpuScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val CpuScheduledReport.tmPartition: String?
+val CpuScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val CpuScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val CpuScheduledReport.predefinedReportName: String?
+val CpuScheduledReport.predefinedReportName: PredefinedReport?
+    get() = predefinedReportName().orElse(null)
+
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val CpuScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
+/** smtp-config. */
+val CpuScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
+    get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val CpuScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val CpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val CpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** email-addresses. */
+val DeviceTrafficReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val DeviceTrafficReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val DeviceTrafficReport.format: DeviceTrafficReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val DeviceTrafficReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val DeviceTrafficReport.measures: List<ValueOrText<DeviceTrafficReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val DeviceTrafficReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val DeviceTrafficReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val DeviceTrafficReport.viewBy: DeviceTrafficReport.ViewBy?
+    get() = viewBy().orElse(null)
+
+/** device-group. */
+val DeviceTrafficScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DeviceTrafficScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** first-time. */
+val DeviceTrafficScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
+
+/** frequency. */
+val DeviceTrafficScheduledReport.frequency: DeviceTrafficScheduledReport.Frequency?
+    get() = frequency().orElse(null)
+
+/** include-total. */
+val DeviceTrafficScheduledReport.includeTotal: Boolean?
+    get() = includeTotal().orElse(null)
+
+/** predefined-report-name. */
+val DeviceTrafficScheduledReport.predefinedReportName: String?
     get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val CpuScheduledReport.smtpConfig: String?
+val DeviceTrafficScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val DeviceTrafficScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
 
 /** device. */
 val DiskInfoReport.device: String?
@@ -1239,7 +1839,7 @@ val DiskInfoReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DiskInfoReport.emailAddresses: String?
+val DiskInfoReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1247,7 +1847,7 @@ val DiskInfoReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DiskInfoReport.format: String?
+val DiskInfoReport.format: DiskInfoReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1255,7 +1855,7 @@ val DiskInfoReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DiskInfoReport.measures: String?
+val DiskInfoReport.measures: List<ValueOrText<DiskInfoReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1267,19 +1867,28 @@ val DiskInfoReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DiskInfoReport.smtpConfigOverride: String?
+val DiskInfoReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DiskInfoReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DiskInfoReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val DiskInfoScheduledReport.appService: String?
+val DiskInfoScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DiskInfoScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val DiskInfoScheduledReport.emailAddresses: String?
+val DiskInfoScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -1287,11 +1896,11 @@ val DiskInfoScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val DiskInfoScheduledReport.frequency: String?
+val DiskInfoScheduledReport.frequency: DiskInfoScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val DiskInfoScheduledReport.includeTotal: String?
+val DiskInfoScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -1319,16 +1928,36 @@ val DiskInfoScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val DiskInfoScheduledReport.tmPartition: String?
+val DiskInfoScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DiskInfoScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val DiskInfoScheduledReport.predefinedReportName: String?
+val DiskInfoScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val DiskInfoScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val DiskInfoScheduledReport.smtpConfig: String?
+val DiskInfoScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val DiskInfoScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val DiskInfoScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DiskInfoScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val DnsCacheResolverReport.device: String?
@@ -1351,7 +1980,7 @@ val DnsCacheResolverReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsCacheResolverReport.emailAddresses: String?
+val DnsCacheResolverReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1359,7 +1988,7 @@ val DnsCacheResolverReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsCacheResolverReport.format: String?
+val DnsCacheResolverReport.format: DnsCacheResolverReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1367,7 +1996,7 @@ val DnsCacheResolverReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DnsCacheResolverReport.measures: String?
+val DnsCacheResolverReport.measures: List<ValueOrText<DnsCacheResolverReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1379,8 +2008,13 @@ val DnsCacheResolverReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsCacheResolverReport.smtpConfigOverride: String?
+val DnsCacheResolverReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsCacheResolverReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DnsCacheResolverReport.viewBy: String?
@@ -1407,7 +2041,7 @@ val DnsDosReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsDosReport.emailAddresses: String?
+val DnsDosReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1435,8 +2069,12 @@ val DnsDosReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsDosReport.smtpConfigOverride: String?
+val DnsDosReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsDosReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DnsDosReport.viewBy: String?
@@ -1463,7 +2101,7 @@ val DnsProfileReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsProfileReport.emailAddresses: String?
+val DnsProfileReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1471,7 +2109,7 @@ val DnsProfileReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsProfileReport.format: String?
+val DnsProfileReport.format: DnsProfileReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1479,7 +2117,7 @@ val DnsProfileReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DnsProfileReport.measures: String?
+val DnsProfileReport.measures: List<ValueOrText<DnsProfileReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1491,11 +2129,15 @@ val DnsProfileReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsProfileReport.smtpConfigOverride: String?
+val DnsProfileReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsProfileReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val DnsProfileReport.viewBy: String?
+val DnsProfileReport.viewBy: DnsProfileReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -1519,7 +2161,7 @@ val DnsProtocolReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsProtocolReport.emailAddresses: String?
+val DnsProtocolReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1547,11 +2189,82 @@ val DnsProtocolReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsProtocolReport.smtpConfigOverride: String?
+val DnsProtocolReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsProtocolReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DnsProtocolReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
+/** device-group. */
+val DnsProtocolScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DnsProtocolScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** first-time. */
+val DnsProtocolScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
+
+/** frequency. */
+val DnsProtocolScheduledReport.frequency: DnsProtocolScheduledReport.Frequency?
+    get() = frequency().orElse(null)
+
+/** include-total. */
+val DnsProtocolScheduledReport.includeTotal: Boolean?
+    get() = includeTotal().orElse(null)
+
+/** predefined-report-name. */
+val DnsProtocolScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
+
+/** smtp-config. */
+val DnsProtocolScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
+    get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val DnsProtocolScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** email-addresses. */
+val DnsRpzReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val DnsRpzReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val DnsRpzReport.format: DnsRpzReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val DnsRpzReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val DnsRpzReport.measures: List<ValueOrText<DnsRpzReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val DnsRpzReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val DnsRpzReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val DnsRpzReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -1575,7 +2288,7 @@ val DnsReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DnsReport.emailAddresses: String?
+val DnsReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1583,7 +2296,7 @@ val DnsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DnsReport.format: String?
+val DnsReport.format: DnsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1591,7 +2304,7 @@ val DnsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DnsReport.measures: String?
+val DnsReport.measures: List<ValueOrText<DnsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1603,19 +2316,28 @@ val DnsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DnsReport.smtpConfigOverride: String?
+val DnsReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DnsReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val DnsReport.viewBy: String?
+val DnsReport.viewBy: DnsReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val DnsScheduledReport.appService: String?
+val DnsScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DnsScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val DnsScheduledReport.emailAddresses: String?
+val DnsScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -1623,11 +2345,11 @@ val DnsScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val DnsScheduledReport.frequency: String?
+val DnsScheduledReport.frequency: DnsScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val DnsScheduledReport.includeTotal: String?
+val DnsScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -1655,16 +2377,36 @@ val DnsScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val DnsScheduledReport.tmPartition: String?
+val DnsScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DnsScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val DnsScheduledReport.predefinedReportName: String?
+val DnsScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val DnsScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val DnsScheduledReport.smtpConfig: String?
+val DnsScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val DnsScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val DnsScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DnsScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val DosL3Report.device: String?
@@ -1687,7 +2429,7 @@ val DosL3Report.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosL3Report.emailAddresses: String?
+val DosL3Report.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1695,7 +2437,7 @@ val DosL3Report.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosL3Report.format: String?
+val DosL3Report.format: DosL3Report.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1703,7 +2445,7 @@ val DosL3Report.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosL3Report.measures: String?
+val DosL3Report.measures: List<ValueOrText<DosL3Report.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1715,19 +2457,28 @@ val DosL3Report.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosL3Report.smtpConfigOverride: String?
+val DosL3Report.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosL3Report.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val DosL3Report.viewBy: String?
+val DosL3Report.viewBy: DosL3Report.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val DosL3ScheduledReport.appService: String?
+val DosL3ScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val DosL3ScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val DosL3ScheduledReport.emailAddresses: String?
+val DosL3ScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -1735,11 +2486,11 @@ val DosL3ScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val DosL3ScheduledReport.frequency: String?
+val DosL3ScheduledReport.frequency: DosL3ScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val DosL3ScheduledReport.includeTotal: String?
+val DosL3ScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -1767,16 +2518,36 @@ val DosL3ScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val DosL3ScheduledReport.tmPartition: String?
+val DosL3ScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val DosL3ScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val DosL3ScheduledReport.predefinedReportName: String?
+val DosL3ScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val DosL3ScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val DosL3ScheduledReport.smtpConfig: String?
+val DosL3ScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val DosL3ScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val DosL3ScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val DosL3ScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val DosL7Report.device: String?
@@ -1799,7 +2570,7 @@ val DosL7Report.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosL7Report.emailAddresses: String?
+val DosL7Report.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1807,7 +2578,7 @@ val DosL7Report.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosL7Report.format: String?
+val DosL7Report.format: DosL7Report.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1815,7 +2586,7 @@ val DosL7Report.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosL7Report.measures: String?
+val DosL7Report.measures: List<ValueOrText<DosL7Report.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1827,11 +2598,15 @@ val DosL7Report.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosL7Report.smtpConfigOverride: String?
+val DosL7Report.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosL7Report.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val DosL7Report.viewBy: String?
+val DosL7Report.viewBy: DosL7Report.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -1855,7 +2630,7 @@ val DosVisAttacksReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosVisAttacksReport.emailAddresses: String?
+val DosVisAttacksReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1863,7 +2638,7 @@ val DosVisAttacksReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosVisAttacksReport.format: String?
+val DosVisAttacksReport.format: DosVisAttacksReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1871,7 +2646,7 @@ val DosVisAttacksReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosVisAttacksReport.measures: String?
+val DosVisAttacksReport.measures: List<ValueOrText<DosVisAttacksReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1883,11 +2658,16 @@ val DosVisAttacksReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosVisAttacksReport.smtpConfigOverride: String?
+val DosVisAttacksReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosVisAttacksReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val DosVisAttacksReport.viewBy: String?
+val DosVisAttacksReport.viewBy: DosVisAttacksReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -1911,7 +2691,7 @@ val DosVisCommonReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosVisCommonReport.emailAddresses: String?
+val DosVisCommonReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1919,7 +2699,7 @@ val DosVisCommonReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosVisCommonReport.format: String?
+val DosVisCommonReport.format: DosVisCommonReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1927,7 +2707,7 @@ val DosVisCommonReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosVisCommonReport.measures: String?
+val DosVisCommonReport.measures: List<ValueOrText<DosVisCommonReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1939,11 +2719,16 @@ val DosVisCommonReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosVisCommonReport.smtpConfigOverride: String?
+val DosVisCommonReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosVisCommonReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val DosVisCommonReport.viewBy: String?
+val DosVisCommonReport.viewBy: DosVisCommonReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -1967,7 +2752,7 @@ val DosVisVipsReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val DosVisVipsReport.emailAddresses: String?
+val DosVisVipsReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -1975,7 +2760,7 @@ val DosVisVipsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val DosVisVipsReport.format: String?
+val DosVisVipsReport.format: DosVisVipsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -1983,7 +2768,7 @@ val DosVisVipsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val DosVisVipsReport.measures: String?
+val DosVisVipsReport.measures: List<ValueOrText<DosVisVipsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -1995,12 +2780,80 @@ val DosVisVipsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val DosVisVipsReport.smtpConfigOverride: String?
+val DosVisVipsReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val DosVisVipsReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val DosVisVipsReport.viewBy: String?
     get() = viewBy().orElse(null)
+
+/** email-addresses. */
+val FwNatReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val FwNatReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val FwNatReport.format: FwNatReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val FwNatReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val FwNatReport.measures: List<ValueOrText<FwNatReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val FwNatReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val FwNatReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val FwNatReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
+/** device-group. */
+val FwNatScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val FwNatScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** first-time. */
+val FwNatScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
+
+/** frequency. */
+val FwNatScheduledReport.frequency: FwNatScheduledReport.Frequency?
+    get() = frequency().orElse(null)
+
+/** include-total. */
+val FwNatScheduledReport.includeTotal: Boolean?
+    get() = includeTotal().orElse(null)
+
+/** predefined-report-name. */
+val FwNatScheduledReport.predefinedReportName: String?
+    get() = predefinedReportName().orElse(null)
+
+/** smtp-config. */
+val FwNatScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
+    get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val FwNatScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
 
 /** avrd-debug-mode. Default: `disabled`. */
 val GlobalSettings.avrdDebugMode: String?
@@ -2031,8 +2884,12 @@ val GlobalSettings.tmName: String?
     get() = tmName().orElse(null)
 
 /** tm-partition. */
-val GlobalSettings.tmPartition: String?
+val GlobalSettings.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val GlobalSettings.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** use-ecm. Default: `disabled`. */
 val GlobalSettings.useEcm: String?
@@ -2046,23 +2903,31 @@ val GlobalSettings.useHsl: String?
 val GlobalSettings.useOffbox: String?
     get() = useOffbox().orElse(null)
 
-/** enable-bigiq-configuration. */
+/** enable-bigiq-configuration. Default: `disabled`. */
 val GlobalSettings.enableBigiqConfiguration: String?
     get() = enableBigiqConfiguration().orElse(null)
 
-/** offbox-protocol. */
+/** offbox-protocol. Default: `none`. */
 val GlobalSettings.offboxProtocol: String?
     get() = offboxProtocol().orElse(null)
 
-/** offbox-tcp-port. */
+/** offbox-tcp-addresses. */
+val GlobalSettings.offboxTcpAddresses: List<String>?
+    get() = offboxTcpAddresses().orElse(null)
+
+/** offbox-tcp-port. Default: `0`. */
 val GlobalSettings.offboxTcpPort: Long?
     get() = offboxTcpPort().orNull()
 
-/** tenant-id. */
+/** source-id. */
+val GlobalSettings.sourceId: String?
+    get() = sourceId().orElse(null)
+
+/** tenant-id. Default: `default`. */
 val GlobalSettings.tenantId: String?
     get() = tenantId().orElse(null)
 
-/** trigger-configuration-update. */
+/** trigger-configuration-update. Default: `disabled`. */
 val GlobalSettings.triggerConfigurationUpdate: String?
     get() = triggerConfigurationUpdate().orElse(null)
 
@@ -2087,7 +2952,7 @@ val GtmWideipReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val GtmWideipReport.emailAddresses: String?
+val GtmWideipReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -2095,7 +2960,7 @@ val GtmWideipReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val GtmWideipReport.format: String?
+val GtmWideipReport.format: GtmWideipReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2103,7 +2968,7 @@ val GtmWideipReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val GtmWideipReport.measures: String?
+val GtmWideipReport.measures: List<ValueOrText<GtmWideipReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2115,16 +2980,24 @@ val GtmWideipReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val GtmWideipReport.smtpConfigOverride: String?
+val GtmWideipReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val GtmWideipReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val GtmWideipReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val GuiWidget.appService: String?
+val GuiWidget.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val GuiWidget.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** cent-report-destination-id. */
 val GuiWidget.centReportDestinationId: String?
@@ -2199,7 +3072,7 @@ val HttpReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val HttpReport.emailAddresses: String?
+val HttpReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -2207,7 +3080,7 @@ val HttpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val HttpReport.format: String?
+val HttpReport.format: HttpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2215,7 +3088,7 @@ val HttpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val HttpReport.measures: String?
+val HttpReport.measures: List<ValueOrText<HttpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2227,19 +3100,28 @@ val HttpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val HttpReport.smtpConfigOverride: String?
+val HttpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val HttpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val HttpReport.viewBy: String?
+val HttpReport.viewBy: HttpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val HttpScheduledReport.appService: String?
+val HttpScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val HttpScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val HttpScheduledReport.emailAddresses: String?
+val HttpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -2247,11 +3129,11 @@ val HttpScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val HttpScheduledReport.frequency: String?
+val HttpScheduledReport.frequency: HttpScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val HttpScheduledReport.includeTotal: String?
+val HttpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -2279,16 +3161,36 @@ val HttpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val HttpScheduledReport.tmPartition: String?
+val HttpScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val HttpScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val HttpScheduledReport.predefinedReportName: String?
+val HttpScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val HttpScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val HttpScheduledReport.smtpConfig: String?
+val HttpScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val HttpScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val HttpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val HttpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val IpIntelligenceReport.device: String?
@@ -2311,7 +3213,7 @@ val IpIntelligenceReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val IpIntelligenceReport.emailAddresses: String?
+val IpIntelligenceReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -2319,7 +3221,7 @@ val IpIntelligenceReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val IpIntelligenceReport.format: String?
+val IpIntelligenceReport.format: IpIntelligenceReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2327,7 +3229,7 @@ val IpIntelligenceReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val IpIntelligenceReport.measures: String?
+val IpIntelligenceReport.measures: List<ValueOrText<IpIntelligenceReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2339,19 +3241,30 @@ val IpIntelligenceReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val IpIntelligenceReport.smtpConfigOverride: String?
+val IpIntelligenceReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val IpIntelligenceReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val IpIntelligenceReport.viewBy: String?
+val IpIntelligenceReport.viewBy: IpIntelligenceReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val IpIntelligenceScheduledReport.appService: String?
+val IpIntelligenceScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val IpIntelligenceScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val IpIntelligenceScheduledReport.emailAddresses: String?
+val IpIntelligenceScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -2359,11 +3272,11 @@ val IpIntelligenceScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val IpIntelligenceScheduledReport.frequency: String?
+val IpIntelligenceScheduledReport.frequency: IpIntelligenceScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val IpIntelligenceScheduledReport.includeTotal: String?
+val IpIntelligenceScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -2391,16 +3304,39 @@ val IpIntelligenceScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val IpIntelligenceScheduledReport.tmPartition: String?
+val IpIntelligenceScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val IpIntelligenceScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val IpIntelligenceScheduledReport.predefinedReportName: String?
+val IpIntelligenceScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val IpIntelligenceScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val IpIntelligenceScheduledReport.smtpConfig: String?
+val IpIntelligenceScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val IpIntelligenceScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val IpIntelligenceScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val IpIntelligenceScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val IpLayerReport.device: String?
@@ -2423,7 +3359,7 @@ val IpLayerReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val IpLayerReport.emailAddresses: String?
+val IpLayerReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -2431,7 +3367,7 @@ val IpLayerReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val IpLayerReport.format: String?
+val IpLayerReport.format: IpLayerReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2439,7 +3375,7 @@ val IpLayerReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val IpLayerReport.measures: String?
+val IpLayerReport.measures: List<ValueOrText<IpLayerReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2451,19 +3387,28 @@ val IpLayerReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val IpLayerReport.smtpConfigOverride: String?
+val IpLayerReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val IpLayerReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val IpLayerReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val IpLayerScheduledReport.appService: String?
+val IpLayerScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val IpLayerScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val IpLayerScheduledReport.emailAddresses: String?
+val IpLayerScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -2471,11 +3416,11 @@ val IpLayerScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val IpLayerScheduledReport.frequency: String?
+val IpLayerScheduledReport.frequency: IpLayerScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val IpLayerScheduledReport.includeTotal: String?
+val IpLayerScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -2503,16 +3448,36 @@ val IpLayerScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val IpLayerScheduledReport.tmPartition: String?
+val IpLayerScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val IpLayerScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val IpLayerScheduledReport.predefinedReportName: String?
+val IpLayerScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val IpLayerScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val IpLayerScheduledReport.smtpConfig: String?
+val IpLayerScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val IpLayerScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val IpLayerScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val IpLayerScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val LsnPoolReport.device: String?
@@ -2535,7 +3500,7 @@ val LsnPoolReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val LsnPoolReport.emailAddresses: String?
+val LsnPoolReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -2543,7 +3508,7 @@ val LsnPoolReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val LsnPoolReport.format: String?
+val LsnPoolReport.format: LsnPoolReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2551,7 +3516,7 @@ val LsnPoolReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val LsnPoolReport.measures: String?
+val LsnPoolReport.measures: List<ValueOrText<LsnPoolReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2563,19 +3528,28 @@ val LsnPoolReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val LsnPoolReport.smtpConfigOverride: String?
+val LsnPoolReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val LsnPoolReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val LsnPoolReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val LsnPoolScheduledReport.appService: String?
+val LsnPoolScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val LsnPoolScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val LsnPoolScheduledReport.emailAddresses: String?
+val LsnPoolScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -2583,11 +3557,11 @@ val LsnPoolScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val LsnPoolScheduledReport.frequency: String?
+val LsnPoolScheduledReport.frequency: LsnPoolScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val LsnPoolScheduledReport.includeTotal: String?
+val LsnPoolScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -2615,16 +3589,68 @@ val LsnPoolScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val LsnPoolScheduledReport.tmPartition: String?
+val LsnPoolScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val LsnPoolScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val LsnPoolScheduledReport.predefinedReportName: String?
+val LsnPoolScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val LsnPoolScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val LsnPoolScheduledReport.smtpConfig: String?
+val LsnPoolScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val LsnPoolScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val LsnPoolScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val LsnPoolScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** email-addresses. */
+val MemoryPerProcessReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val MemoryPerProcessReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val MemoryPerProcessReport.format: MemoryPerProcessReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val MemoryPerProcessReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val MemoryPerProcessReport.measures: List<ValueOrText<MemoryPerProcessReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val MemoryPerProcessReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val MemoryPerProcessReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val MemoryPerProcessReport.viewBy: MemoryPerProcessReport.ViewBy?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val MemoryReport.device: String?
@@ -2647,7 +3673,7 @@ val MemoryReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val MemoryReport.emailAddresses: String?
+val MemoryReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -2655,7 +3681,7 @@ val MemoryReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val MemoryReport.format: String?
+val MemoryReport.format: MemoryReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2663,7 +3689,7 @@ val MemoryReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val MemoryReport.measures: String?
+val MemoryReport.measures: List<String>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2675,19 +3701,28 @@ val MemoryReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val MemoryReport.smtpConfigOverride: String?
+val MemoryReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val MemoryReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val MemoryReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val MemoryScheduledReport.appService: String?
+val MemoryScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val MemoryScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val MemoryScheduledReport.emailAddresses: String?
+val MemoryScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -2695,11 +3730,11 @@ val MemoryScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val MemoryScheduledReport.frequency: String?
+val MemoryScheduledReport.frequency: MemoryScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val MemoryScheduledReport.includeTotal: String?
+val MemoryScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -2727,16 +3762,36 @@ val MemoryScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val MemoryScheduledReport.tmPartition: String?
+val MemoryScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val MemoryScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val MemoryScheduledReport.predefinedReportName: String?
+val MemoryScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val MemoryScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val MemoryScheduledReport.smtpConfig: String?
+val MemoryScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val MemoryScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val MemoryScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val MemoryScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val NetworkReport.device: String?
@@ -2759,7 +3814,7 @@ val NetworkReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val NetworkReport.emailAddresses: String?
+val NetworkReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -2767,7 +3822,7 @@ val NetworkReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val NetworkReport.format: String?
+val NetworkReport.format: NetworkReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2775,7 +3830,7 @@ val NetworkReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val NetworkReport.measures: String?
+val NetworkReport.measures: List<ValueOrText<NetworkReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2787,19 +3842,28 @@ val NetworkReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val NetworkReport.smtpConfigOverride: String?
+val NetworkReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val NetworkReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val NetworkReport.viewBy: String?
+val NetworkReport.viewBy: NetworkReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val NetworkScheduledReport.appService: String?
+val NetworkScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val NetworkScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val NetworkScheduledReport.emailAddresses: String?
+val NetworkScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -2807,11 +3871,11 @@ val NetworkScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val NetworkScheduledReport.frequency: String?
+val NetworkScheduledReport.frequency: NetworkScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val NetworkScheduledReport.includeTotal: String?
+val NetworkScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -2839,16 +3903,36 @@ val NetworkScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val NetworkScheduledReport.tmPartition: String?
+val NetworkScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val NetworkScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val NetworkScheduledReport.predefinedReportName: String?
+val NetworkScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val NetworkScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val NetworkScheduledReport.smtpConfig: String?
+val NetworkScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val NetworkScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val NetworkScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val NetworkScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** drilldown. */
 val NetworkStaleRules.drilldown: String?
@@ -2891,7 +3975,7 @@ val PemReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val PemReport.emailAddresses: String?
+val PemReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -2899,7 +3983,7 @@ val PemReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val PemReport.format: String?
+val PemReport.format: PemReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -2907,7 +3991,7 @@ val PemReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val PemReport.measures: String?
+val PemReport.measures: List<ValueOrText<PemReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -2919,19 +4003,28 @@ val PemReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val PemReport.smtpConfigOverride: String?
+val PemReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val PemReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val PemReport.viewBy: String?
+val PemReport.viewBy: PemReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val PemScheduledReport.appService: String?
+val PemScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PemScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val PemScheduledReport.emailAddresses: String?
+val PemScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -2939,11 +4032,11 @@ val PemScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val PemScheduledReport.frequency: String?
+val PemScheduledReport.frequency: PemScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val PemScheduledReport.includeTotal: String?
+val PemScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -2971,16 +4064,36 @@ val PemScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val PemScheduledReport.tmPartition: String?
+val PemScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val PemScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val PemScheduledReport.predefinedReportName: String?
+val PemScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val PemScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val PemScheduledReport.smtpConfig: String?
+val PemScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val PemScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val PemScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val PemScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val PoolTrafficReport.device: String?
@@ -3003,7 +4116,7 @@ val PoolTrafficReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val PoolTrafficReport.emailAddresses: String?
+val PoolTrafficReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -3011,7 +4124,7 @@ val PoolTrafficReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val PoolTrafficReport.format: String?
+val PoolTrafficReport.format: PoolTrafficReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3019,7 +4132,7 @@ val PoolTrafficReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val PoolTrafficReport.measures: String?
+val PoolTrafficReport.measures: List<ValueOrText<PoolTrafficReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3031,19 +4144,29 @@ val PoolTrafficReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val PoolTrafficReport.smtpConfigOverride: String?
+val PoolTrafficReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val PoolTrafficReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val PoolTrafficReport.viewBy: String?
+val PoolTrafficReport.viewBy: PoolTrafficReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val PoolTrafficScheduledReport.appService: String?
+val PoolTrafficScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PoolTrafficScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val PoolTrafficScheduledReport.emailAddresses: String?
+val PoolTrafficScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -3051,11 +4174,11 @@ val PoolTrafficScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val PoolTrafficScheduledReport.frequency: String?
+val PoolTrafficScheduledReport.frequency: PoolTrafficScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val PoolTrafficScheduledReport.includeTotal: String?
+val PoolTrafficScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -3083,24 +4206,51 @@ val PoolTrafficScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val PoolTrafficScheduledReport.tmPartition: String?
+val PoolTrafficScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val PoolTrafficScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val PoolTrafficScheduledReport.predefinedReportName: String?
+val PoolTrafficScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val PoolTrafficScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val PoolTrafficScheduledReport.smtpConfig: String?
+val PoolTrafficScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val PoolTrafficScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val PoolTrafficScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val PoolTrafficScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** absolute-time-range. */
 val PredefinedReport.absoluteTimeRange: String?
     get() = absoluteTimeRange().orElse(null)
 
 /** app-service. */
-val PredefinedReport.appService: String?
+val PredefinedReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PredefinedReport.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** description. */
 val PredefinedReport.description: String?
@@ -3147,8 +4297,12 @@ val PredefinedReport.orderBy: String?
     get() = orderBy().orElse(null)
 
 /** tm-partition. */
-val PredefinedReport.tmPartition: String?
+val PredefinedReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
+
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val PredefinedReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
 
 /** relative-time-range. Default: `0`. */
 val PredefinedReport.relativeTimeRange: Long?
@@ -3183,7 +4337,7 @@ val ProcCpuReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ProcCpuReport.emailAddresses: String?
+val ProcCpuReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -3191,7 +4345,7 @@ val ProcCpuReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ProcCpuReport.format: String?
+val ProcCpuReport.format: ProcCpuReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3199,7 +4353,7 @@ val ProcCpuReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ProcCpuReport.measures: String?
+val ProcCpuReport.measures: List<ValueOrText<ProcCpuReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3211,19 +4365,28 @@ val ProcCpuReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ProcCpuReport.smtpConfigOverride: String?
+val ProcCpuReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ProcCpuReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val ProcCpuReport.viewBy: String?
+val ProcCpuReport.viewBy: ProcCpuReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val ProcCpuScheduledReport.appService: String?
+val ProcCpuScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProcCpuScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val ProcCpuScheduledReport.emailAddresses: String?
+val ProcCpuScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -3231,11 +4394,11 @@ val ProcCpuScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val ProcCpuScheduledReport.frequency: String?
+val ProcCpuScheduledReport.frequency: ProcCpuScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ProcCpuScheduledReport.includeTotal: String?
+val ProcCpuScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -3263,16 +4426,68 @@ val ProcCpuScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val ProcCpuScheduledReport.tmPartition: String?
+val ProcCpuScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ProcCpuScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val ProcCpuScheduledReport.predefinedReportName: String?
+val ProcCpuScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val ProcCpuScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val ProcCpuScheduledReport.smtpConfig: String?
+val ProcCpuScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val ProcCpuScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val ProcCpuScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ProcCpuScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** email-addresses. */
+val ProtocolInspectionReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val ProtocolInspectionReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val ProtocolInspectionReport.format: ProtocolInspectionReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val ProtocolInspectionReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val ProtocolInspectionReport.measures: List<ValueOrText<ProtocolInspectionReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val ProtocolInspectionReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val ProtocolInspectionReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val ProtocolInspectionReport.viewBy: ProtocolInspectionReport.ViewBy?
+    get() = viewBy().orElse(null)
 
 /** device. */
 val ProtocolSecurityHttpReport.device: String?
@@ -3295,7 +4510,7 @@ val ProtocolSecurityHttpReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ProtocolSecurityHttpReport.emailAddresses: String?
+val ProtocolSecurityHttpReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -3303,7 +4518,7 @@ val ProtocolSecurityHttpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ProtocolSecurityHttpReport.format: String?
+val ProtocolSecurityHttpReport.format: ProtocolSecurityHttpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3311,7 +4526,7 @@ val ProtocolSecurityHttpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ProtocolSecurityHttpReport.measures: String?
+val ProtocolSecurityHttpReport.measures: List<ValueOrText<ProtocolSecurityHttpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3323,19 +4538,30 @@ val ProtocolSecurityHttpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ProtocolSecurityHttpReport.smtpConfigOverride: String?
+val ProtocolSecurityHttpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ProtocolSecurityHttpReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val ProtocolSecurityHttpReport.viewBy: String?
+val ProtocolSecurityHttpReport.viewBy: ProtocolSecurityHttpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val ProtocolSecurityHttpScheduledReport.appService: String?
+val ProtocolSecurityHttpScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProtocolSecurityHttpScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val ProtocolSecurityHttpScheduledReport.emailAddresses: String?
+val ProtocolSecurityHttpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -3343,11 +4569,11 @@ val ProtocolSecurityHttpScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val ProtocolSecurityHttpScheduledReport.frequency: String?
+val ProtocolSecurityHttpScheduledReport.frequency: ProtocolSecurityHttpScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ProtocolSecurityHttpScheduledReport.includeTotal: String?
+val ProtocolSecurityHttpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -3375,16 +4601,42 @@ val ProtocolSecurityHttpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val ProtocolSecurityHttpScheduledReport.tmPartition: String?
+val ProtocolSecurityHttpScheduledReport.tmPartition:
+    io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ProtocolSecurityHttpScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val ProtocolSecurityHttpScheduledReport.predefinedReportName: String?
+val ProtocolSecurityHttpScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val ProtocolSecurityHttpScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val ProtocolSecurityHttpScheduledReport.smtpConfig: String?
+val ProtocolSecurityHttpScheduledReport.smtpConfig:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val ProtocolSecurityHttpScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val ProtocolSecurityHttpScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ProtocolSecurityHttpScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val ProtocolSecurityReport.device: String?
@@ -3407,7 +4659,7 @@ val ProtocolSecurityReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val ProtocolSecurityReport.emailAddresses: String?
+val ProtocolSecurityReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -3415,7 +4667,7 @@ val ProtocolSecurityReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val ProtocolSecurityReport.format: String?
+val ProtocolSecurityReport.format: ProtocolSecurityReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3423,7 +4675,7 @@ val ProtocolSecurityReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val ProtocolSecurityReport.measures: String?
+val ProtocolSecurityReport.measures: List<ValueOrText<ProtocolSecurityReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3435,19 +4687,30 @@ val ProtocolSecurityReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val ProtocolSecurityReport.smtpConfigOverride: String?
+val ProtocolSecurityReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val ProtocolSecurityReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val ProtocolSecurityReport.viewBy: String?
+val ProtocolSecurityReport.viewBy: ProtocolSecurityReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val ProtocolSecurityScheduledReport.appService: String?
+val ProtocolSecurityScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProtocolSecurityScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val ProtocolSecurityScheduledReport.emailAddresses: String?
+val ProtocolSecurityScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -3455,11 +4718,11 @@ val ProtocolSecurityScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val ProtocolSecurityScheduledReport.frequency: String?
+val ProtocolSecurityScheduledReport.frequency: ProtocolSecurityScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val ProtocolSecurityScheduledReport.includeTotal: String?
+val ProtocolSecurityScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -3487,16 +4750,39 @@ val ProtocolSecurityScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val ProtocolSecurityScheduledReport.tmPartition: String?
+val ProtocolSecurityScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val ProtocolSecurityScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val ProtocolSecurityScheduledReport.predefinedReportName: String?
+val ProtocolSecurityScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val ProtocolSecurityScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val ProtocolSecurityScheduledReport.smtpConfig: String?
+val ProtocolSecurityScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val ProtocolSecurityScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val ProtocolSecurityScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val ProtocolSecurityScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val Report.device: String?
@@ -3519,7 +4805,7 @@ val Report.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val Report.emailAddresses: String?
+val Report.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -3527,7 +4813,7 @@ val Report.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val Report.format: String?
+val Report.format: Report.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3535,7 +4821,7 @@ val Report.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val Report.measures: String?
+val Report.measures: List<ValueOrText<Report.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3547,11 +4833,15 @@ val Report.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val Report.smtpConfigOverride: String?
+val Report.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val Report.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val Report.viewBy: String?
+val Report.viewBy: Report.ViewBy?
     get() = viewBy().orElse(null)
 
 /** device. */
@@ -3575,7 +4865,7 @@ val SipDosReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SipDosReport.emailAddresses: String?
+val SipDosReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -3583,7 +4873,7 @@ val SipDosReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SipDosReport.format: String?
+val SipDosReport.format: SipDosReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3591,7 +4881,7 @@ val SipDosReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SipDosReport.measures: String?
+val SipDosReport.measures: List<ValueOrText<SipDosReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3603,19 +4893,28 @@ val SipDosReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SipDosReport.smtpConfigOverride: String?
+val SipDosReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SipDosReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val SipDosReport.viewBy: String?
+val SipDosReport.viewBy: SipDosReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val SipDosScheduledReport.appService: String?
+val SipDosScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SipDosScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val SipDosScheduledReport.emailAddresses: String?
+val SipDosScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -3623,11 +4922,11 @@ val SipDosScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val SipDosScheduledReport.frequency: String?
+val SipDosScheduledReport.frequency: SipDosScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SipDosScheduledReport.includeTotal: String?
+val SipDosScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -3655,16 +4954,36 @@ val SipDosScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val SipDosScheduledReport.tmPartition: String?
+val SipDosScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val SipDosScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val SipDosScheduledReport.predefinedReportName: String?
+val SipDosScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val SipDosScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val SipDosScheduledReport.smtpConfig: String?
+val SipDosScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val SipDosScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val SipDosScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SipDosScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val SipReport.device: String?
@@ -3687,7 +5006,7 @@ val SipReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SipReport.emailAddresses: String?
+val SipReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -3695,7 +5014,7 @@ val SipReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SipReport.format: String?
+val SipReport.format: SipReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3703,7 +5022,7 @@ val SipReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SipReport.measures: String?
+val SipReport.measures: List<ValueOrText<SipReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3715,19 +5034,28 @@ val SipReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SipReport.smtpConfigOverride: String?
+val SipReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SipReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val SipReport.viewBy: String?
+val SipReport.viewBy: SipReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val SipScheduledReport.appService: String?
+val SipScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SipScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val SipScheduledReport.emailAddresses: String?
+val SipScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -3735,11 +5063,11 @@ val SipScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val SipScheduledReport.frequency: String?
+val SipScheduledReport.frequency: SipScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SipScheduledReport.includeTotal: String?
+val SipScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -3767,16 +5095,106 @@ val SipScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val SipScheduledReport.tmPartition: String?
+val SipScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val SipScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val SipScheduledReport.predefinedReportName: String?
+val SipScheduledReport.predefinedReportName: PredefinedReport?
+    get() = predefinedReportName().orElse(null)
+
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val SipScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
+/** smtp-config. */
+val SipScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
+    get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val SipScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val SipScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SipScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** email-addresses. */
+val SslOrchestratorServiceVirtualReport.emailAddresses: List<String>?
+    get() = emailAddresses().orElse(null)
+
+/** file. */
+val SslOrchestratorServiceVirtualReport.file: String?
+    get() = file().orElse(null)
+
+/** format. */
+val SslOrchestratorServiceVirtualReport.format: SslOrchestratorServiceVirtualReport.Format?
+    get() = format().orElse(null)
+
+/** limit. */
+val SslOrchestratorServiceVirtualReport.limit: String?
+    get() = limit().orElse(null)
+
+/** measures. */
+val SslOrchestratorServiceVirtualReport.measures:
+    List<ValueOrText<SslOrchestratorServiceVirtualReport.Measures>>?
+    get() = measures().orElse(null)
+
+/** range. */
+val SslOrchestratorServiceVirtualReport.range: String?
+    get() = range().orElse(null)
+
+/** smtp-config-override. */
+val SslOrchestratorServiceVirtualReport.smtpConfigOverride: String?
+    get() = smtpConfigOverride().orElse(null)
+
+/** view-by. */
+val SslOrchestratorServiceVirtualReport.viewBy: String?
+    get() = viewBy().orElse(null)
+
+/** device-group. */
+val SslOrchestratorServiceVirtualScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SslOrchestratorServiceVirtualScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** first-time. */
+val SslOrchestratorServiceVirtualScheduledReport.firstTime: String?
+    get() = firstTime().orElse(null)
+
+/** frequency. */
+val SslOrchestratorServiceVirtualScheduledReport.frequency:
+    SslOrchestratorServiceVirtualScheduledReport.Frequency?
+    get() = frequency().orElse(null)
+
+/** include-total. */
+val SslOrchestratorServiceVirtualScheduledReport.includeTotal: Boolean?
+    get() = includeTotal().orElse(null)
+
+/** predefined-report-name. */
+val SslOrchestratorServiceVirtualScheduledReport.predefinedReportName: String?
     get() = predefinedReportName().orElse(null)
 
 /** smtp-config. */
-val SipScheduledReport.smtpConfig: String?
+val SslOrchestratorServiceVirtualScheduledReport.smtpConfig:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val SslOrchestratorServiceVirtualScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
 
 /** device. */
 val SslOrchestratorReport.device: String?
@@ -3799,7 +5217,7 @@ val SslOrchestratorReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SslOrchestratorReport.emailAddresses: String?
+val SslOrchestratorReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -3807,7 +5225,7 @@ val SslOrchestratorReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SslOrchestratorReport.format: String?
+val SslOrchestratorReport.format: SslOrchestratorReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3815,7 +5233,7 @@ val SslOrchestratorReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SslOrchestratorReport.measures: String?
+val SslOrchestratorReport.measures: List<ValueOrText<SslOrchestratorReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3827,19 +5245,30 @@ val SslOrchestratorReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SslOrchestratorReport.smtpConfigOverride: String?
+val SslOrchestratorReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SslOrchestratorReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val SslOrchestratorReport.viewBy: String?
+val SslOrchestratorReport.viewBy: SslOrchestratorReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val SslOrchestratorScheduledReport.appService: String?
+val SslOrchestratorScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SslOrchestratorScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val SslOrchestratorScheduledReport.emailAddresses: String?
+val SslOrchestratorScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -3847,11 +5276,11 @@ val SslOrchestratorScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val SslOrchestratorScheduledReport.frequency: String?
+val SslOrchestratorScheduledReport.frequency: SslOrchestratorScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SslOrchestratorScheduledReport.includeTotal: String?
+val SslOrchestratorScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -3879,16 +5308,39 @@ val SslOrchestratorScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val SslOrchestratorScheduledReport.tmPartition: String?
+val SslOrchestratorScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val SslOrchestratorScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val SslOrchestratorScheduledReport.predefinedReportName: String?
+val SslOrchestratorScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val SslOrchestratorScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val SslOrchestratorScheduledReport.smtpConfig: String?
+val SslOrchestratorScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val SslOrchestratorScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val SslOrchestratorScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SslOrchestratorScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val SwgBlockedReport.device: String?
@@ -3911,7 +5363,7 @@ val SwgBlockedReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SwgBlockedReport.emailAddresses: String?
+val SwgBlockedReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -3919,7 +5371,7 @@ val SwgBlockedReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SwgBlockedReport.format: String?
+val SwgBlockedReport.format: SwgBlockedReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -3927,7 +5379,7 @@ val SwgBlockedReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SwgBlockedReport.measures: String?
+val SwgBlockedReport.measures: List<ValueOrText<SwgBlockedReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -3939,19 +5391,28 @@ val SwgBlockedReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SwgBlockedReport.smtpConfigOverride: String?
+val SwgBlockedReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SwgBlockedReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val SwgBlockedReport.viewBy: String?
+val SwgBlockedReport.viewBy: SwgBlockedReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val SwgBlockedScheduledReport.appService: String?
+val SwgBlockedScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SwgBlockedScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val SwgBlockedScheduledReport.emailAddresses: String?
+val SwgBlockedScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -3959,11 +5420,11 @@ val SwgBlockedScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val SwgBlockedScheduledReport.frequency: String?
+val SwgBlockedScheduledReport.frequency: SwgBlockedScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SwgBlockedScheduledReport.includeTotal: String?
+val SwgBlockedScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -3991,16 +5452,39 @@ val SwgBlockedScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val SwgBlockedScheduledReport.tmPartition: String?
+val SwgBlockedScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val SwgBlockedScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val SwgBlockedScheduledReport.predefinedReportName: String?
+val SwgBlockedScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val SwgBlockedScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val SwgBlockedScheduledReport.smtpConfig: String?
+val SwgBlockedScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val SwgBlockedScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val SwgBlockedScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SwgBlockedScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val SwgReport.device: String?
@@ -4023,7 +5507,7 @@ val SwgReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SwgReport.emailAddresses: String?
+val SwgReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -4031,7 +5515,7 @@ val SwgReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SwgReport.format: String?
+val SwgReport.format: SwgReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4039,7 +5523,7 @@ val SwgReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SwgReport.measures: String?
+val SwgReport.measures: List<ValueOrText<SwgReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4051,19 +5535,28 @@ val SwgReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SwgReport.smtpConfigOverride: String?
+val SwgReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SwgReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val SwgReport.viewBy: String?
+val SwgReport.viewBy: SwgReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val SwgScheduledReport.appService: String?
+val SwgScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val SwgScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val SwgScheduledReport.emailAddresses: String?
+val SwgScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -4071,11 +5564,11 @@ val SwgScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val SwgScheduledReport.frequency: String?
+val SwgScheduledReport.frequency: SwgScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val SwgScheduledReport.includeTotal: String?
+val SwgScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -4103,16 +5596,36 @@ val SwgScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val SwgScheduledReport.tmPartition: String?
+val SwgScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val SwgScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val SwgScheduledReport.predefinedReportName: String?
+val SwgScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val SwgScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val SwgScheduledReport.smtpConfig: String?
+val SwgScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val SwgScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val SwgScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val SwgScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val SystemMonitorReport.device: String?
@@ -4135,7 +5648,7 @@ val SystemMonitorReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val SystemMonitorReport.emailAddresses: String?
+val SystemMonitorReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -4143,7 +5656,7 @@ val SystemMonitorReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val SystemMonitorReport.format: String?
+val SystemMonitorReport.format: SystemMonitorReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4151,7 +5664,7 @@ val SystemMonitorReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val SystemMonitorReport.measures: String?
+val SystemMonitorReport.measures: List<ValueOrText<SystemMonitorReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4163,8 +5676,13 @@ val SystemMonitorReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val SystemMonitorReport.smtpConfigOverride: String?
+val SystemMonitorReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val SystemMonitorReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val SystemMonitorReport.viewBy: String?
@@ -4191,7 +5709,7 @@ val TcpAnalyticsReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val TcpAnalyticsReport.emailAddresses: String?
+val TcpAnalyticsReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -4199,7 +5717,7 @@ val TcpAnalyticsReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TcpAnalyticsReport.format: String?
+val TcpAnalyticsReport.format: TcpAnalyticsReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4207,7 +5725,7 @@ val TcpAnalyticsReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val TcpAnalyticsReport.measures: String?
+val TcpAnalyticsReport.measures: List<ValueOrText<TcpAnalyticsReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4219,19 +5737,30 @@ val TcpAnalyticsReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TcpAnalyticsReport.smtpConfigOverride: String?
+val TcpAnalyticsReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val TcpAnalyticsReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val TcpAnalyticsReport.viewBy: String?
+val TcpAnalyticsReport.viewBy: TcpAnalyticsReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val TcpAnalyticsScheduledReport.appService: String?
+val TcpAnalyticsScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val TcpAnalyticsScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val TcpAnalyticsScheduledReport.emailAddresses: String?
+val TcpAnalyticsScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -4239,11 +5768,11 @@ val TcpAnalyticsScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val TcpAnalyticsScheduledReport.frequency: String?
+val TcpAnalyticsScheduledReport.frequency: TcpAnalyticsScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val TcpAnalyticsScheduledReport.includeTotal: String?
+val TcpAnalyticsScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -4271,16 +5800,39 @@ val TcpAnalyticsScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val TcpAnalyticsScheduledReport.tmPartition: String?
+val TcpAnalyticsScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val TcpAnalyticsScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val TcpAnalyticsScheduledReport.predefinedReportName: String?
+val TcpAnalyticsScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val TcpAnalyticsScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val TcpAnalyticsScheduledReport.smtpConfig: String?
+val TcpAnalyticsScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val TcpAnalyticsScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val TcpAnalyticsScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val TcpAnalyticsScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val TcpReport.device: String?
@@ -4303,7 +5855,7 @@ val TcpReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val TcpReport.emailAddresses: String?
+val TcpReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -4311,7 +5863,7 @@ val TcpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TcpReport.format: String?
+val TcpReport.format: TcpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4319,7 +5871,7 @@ val TcpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val TcpReport.measures: String?
+val TcpReport.measures: List<ValueOrText<TcpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4331,19 +5883,28 @@ val TcpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TcpReport.smtpConfigOverride: String?
+val TcpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val TcpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val TcpReport.viewBy: String?
+val TcpReport.viewBy: TcpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val TcpScheduledReport.appService: String?
+val TcpScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val TcpScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val TcpScheduledReport.emailAddresses: String?
+val TcpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -4351,11 +5912,11 @@ val TcpScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val TcpScheduledReport.frequency: String?
+val TcpScheduledReport.frequency: TcpScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val TcpScheduledReport.includeTotal: String?
+val TcpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -4383,16 +5944,36 @@ val TcpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val TcpScheduledReport.tmPartition: String?
+val TcpScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val TcpScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val TcpScheduledReport.predefinedReportName: String?
+val TcpScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val TcpScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val TcpScheduledReport.smtpConfig: String?
+val TcpScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val TcpScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val TcpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val TcpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val TmmDnsZoneReport.device: String?
@@ -4415,7 +5996,7 @@ val TmmDnsZoneReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val TmmDnsZoneReport.emailAddresses: String?
+val TmmDnsZoneReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -4423,7 +6004,7 @@ val TmmDnsZoneReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TmmDnsZoneReport.format: String?
+val TmmDnsZoneReport.format: TmmDnsZoneReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4431,7 +6012,7 @@ val TmmDnsZoneReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val TmmDnsZoneReport.measures: String?
+val TmmDnsZoneReport.measures: List<ValueOrText<TmmDnsZoneReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4443,8 +6024,12 @@ val TmmDnsZoneReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TmmDnsZoneReport.smtpConfigOverride: String?
+val TmmDnsZoneReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val TmmDnsZoneReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val TmmDnsZoneReport.viewBy: String?
@@ -4471,7 +6056,7 @@ val TrafficClassificationReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val TrafficClassificationReport.emailAddresses: String?
+val TrafficClassificationReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -4479,7 +6064,7 @@ val TrafficClassificationReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val TrafficClassificationReport.format: String?
+val TrafficClassificationReport.format: TrafficClassificationReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4487,7 +6072,7 @@ val TrafficClassificationReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val TrafficClassificationReport.measures: String?
+val TrafficClassificationReport.measures: List<ValueOrText<TrafficClassificationReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4499,19 +6084,31 @@ val TrafficClassificationReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val TrafficClassificationReport.smtpConfigOverride: String?
+val TrafficClassificationReport.smtpConfigOverride:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val TrafficClassificationReport.smtpConfigOverrideLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val TrafficClassificationReport.viewBy: String?
+val TrafficClassificationReport.viewBy: TrafficClassificationReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val TrafficClassificationScheduledReport.appService: String?
+val TrafficClassificationScheduledReport.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val TrafficClassificationScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val TrafficClassificationScheduledReport.emailAddresses: String?
+val TrafficClassificationScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -4519,11 +6116,11 @@ val TrafficClassificationScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val TrafficClassificationScheduledReport.frequency: String?
+val TrafficClassificationScheduledReport.frequency: TrafficClassificationScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val TrafficClassificationScheduledReport.includeTotal: String?
+val TrafficClassificationScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -4551,16 +6148,42 @@ val TrafficClassificationScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val TrafficClassificationScheduledReport.tmPartition: String?
+val TrafficClassificationScheduledReport.tmPartition:
+    io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val TrafficClassificationScheduledReport.tmPartitionLink:
+    Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val TrafficClassificationScheduledReport.predefinedReportName: String?
+val TrafficClassificationScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val TrafficClassificationScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val TrafficClassificationScheduledReport.smtpConfig: String?
+val TrafficClassificationScheduledReport.smtpConfig:
+    io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val TrafficClassificationScheduledReport.smtpConfigLink:
+    Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val TrafficClassificationScheduledReport.deviceGroup:
+    io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val TrafficClassificationScheduledReport.deviceGroupLink:
+    Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val UdpReport.device: String?
@@ -4583,7 +6206,7 @@ val UdpReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val UdpReport.emailAddresses: String?
+val UdpReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -4591,7 +6214,7 @@ val UdpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val UdpReport.format: String?
+val UdpReport.format: UdpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4599,7 +6222,7 @@ val UdpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val UdpReport.measures: String?
+val UdpReport.measures: List<ValueOrText<UdpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4611,19 +6234,28 @@ val UdpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val UdpReport.smtpConfigOverride: String?
+val UdpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val UdpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val UdpReport.viewBy: String?
+val UdpReport.viewBy: UdpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val UdpScheduledReport.appService: String?
+val UdpScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val UdpScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val UdpScheduledReport.emailAddresses: String?
+val UdpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -4631,11 +6263,11 @@ val UdpScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val UdpScheduledReport.frequency: String?
+val UdpScheduledReport.frequency: UdpScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val UdpScheduledReport.includeTotal: String?
+val UdpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -4663,16 +6295,48 @@ val UdpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val UdpScheduledReport.tmPartition: String?
+val UdpScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val UdpScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val UdpScheduledReport.predefinedReportName: String?
+val UdpScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val UdpScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val UdpScheduledReport.smtpConfig: String?
+val UdpScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val UdpScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val UdpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val UdpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
+
+/** app-service. */
+val UriType.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val UriType.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** file-extensions. */
+val UriType.fileExtensions: List<String>?
+    get() = fileExtensions().orElse(null)
 
 /** device. */
 val VcmpReport.device: String?
@@ -4695,7 +6359,7 @@ val VcmpReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val VcmpReport.emailAddresses: String?
+val VcmpReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -4703,7 +6367,7 @@ val VcmpReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val VcmpReport.format: String?
+val VcmpReport.format: VcmpReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4711,7 +6375,7 @@ val VcmpReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val VcmpReport.measures: String?
+val VcmpReport.measures: List<ValueOrText<VcmpReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4723,19 +6387,28 @@ val VcmpReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val VcmpReport.smtpConfigOverride: String?
+val VcmpReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
 
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val VcmpReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
+
 /** view-by. */
-val VcmpReport.viewBy: String?
+val VcmpReport.viewBy: VcmpReport.ViewBy?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val VcmpScheduledReport.appService: String?
+val VcmpScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val VcmpScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val VcmpScheduledReport.emailAddresses: String?
+val VcmpScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -4743,11 +6416,11 @@ val VcmpScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val VcmpScheduledReport.frequency: String?
+val VcmpScheduledReport.frequency: VcmpScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val VcmpScheduledReport.includeTotal: String?
+val VcmpScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -4775,16 +6448,36 @@ val VcmpScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val VcmpScheduledReport.tmPartition: String?
+val VcmpScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val VcmpScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val VcmpScheduledReport.predefinedReportName: String?
+val VcmpScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val VcmpScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val VcmpScheduledReport.smtpConfig: String?
+val VcmpScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val VcmpScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val VcmpScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val VcmpScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)
 
 /** device. */
 val VirtualReport.device: String?
@@ -4807,7 +6500,7 @@ val VirtualReport.drilldown: String?
     get() = drilldown().orElse(null)
 
 /** email-addresses. */
-val VirtualReport.emailAddresses: String?
+val VirtualReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** file. */
@@ -4815,7 +6508,7 @@ val VirtualReport.file: String?
     get() = file().orElse(null)
 
 /** format. Default: `csv-aggregated`. */
-val VirtualReport.format: String?
+val VirtualReport.format: VirtualReport.Format?
     get() = format().orElse(null)
 
 /** limit. */
@@ -4823,7 +6516,7 @@ val VirtualReport.limit: Long?
     get() = limit().orNull()
 
 /** measures. */
-val VirtualReport.measures: String?
+val VirtualReport.measures: List<ValueOrText<VirtualReport.Measures>>?
     get() = measures().orElse(null)
 
 /** order-by. */
@@ -4835,19 +6528,28 @@ val VirtualReport.range: String?
     get() = range().orElse(null)
 
 /** smtp-config-override. */
-val VirtualReport.smtpConfigOverride: String?
+val VirtualReport.smtpConfigOverride: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfigOverride().orElse(null)
+
+/** The link of [smtpConfigOverride], with the name of its target. It does not follow the link. */
+val VirtualReport.smtpConfigOverrideLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigOverrideLink().orElse(null)
 
 /** view-by. */
 val VirtualReport.viewBy: String?
     get() = viewBy().orElse(null)
 
 /** app-service. */
-val VirtualScheduledReport.appService: String?
+val VirtualScheduledReport.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val VirtualScheduledReport.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
 /** email-addresses. */
-val VirtualScheduledReport.emailAddresses: String?
+val VirtualScheduledReport.emailAddresses: List<String>?
     get() = emailAddresses().orElse(null)
 
 /** first-time. */
@@ -4855,11 +6557,11 @@ val VirtualScheduledReport.firstTime: String?
     get() = firstTime().orElse(null)
 
 /** frequency. */
-val VirtualScheduledReport.frequency: String?
+val VirtualScheduledReport.frequency: VirtualScheduledReport.Frequency?
     get() = frequency().orElse(null)
 
 /** include-total. Default: `disabled`. */
-val VirtualScheduledReport.includeTotal: String?
+val VirtualScheduledReport.includeTotal: Boolean?
     get() = includeTotal().orElse(null)
 
 /** last-failure-time. Default: `0`. */
@@ -4887,13 +6589,33 @@ val VirtualScheduledReport.nextTime: String?
     get() = nextTime().orElse(null)
 
 /** tm-partition. */
-val VirtualScheduledReport.tmPartition: String?
+val VirtualScheduledReport.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
     get() = tmPartition().orElse(null)
 
+/** The link of [tmPartition], with the name of its target. It does not follow the link. */
+val VirtualScheduledReport.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
+    get() = tmPartitionLink().orElse(null)
+
 /** predefined-report-name. */
-val VirtualScheduledReport.predefinedReportName: String?
+val VirtualScheduledReport.predefinedReportName: PredefinedReport?
     get() = predefinedReportName().orElse(null)
 
+/** The link of [predefinedReportName], with the name of its target. It does not follow the link. */
+val VirtualScheduledReport.predefinedReportNameLink: Link<PredefinedReport>?
+    get() = predefinedReportNameLink().orElse(null)
+
 /** smtp-config. */
-val VirtualScheduledReport.smtpConfig: String?
+val VirtualScheduledReport.smtpConfig: io.github.bitwisecook.bigip.model.sys.SmtpServer?
     get() = smtpConfig().orElse(null)
+
+/** The link of [smtpConfig], with the name of its target. It does not follow the link. */
+val VirtualScheduledReport.smtpConfigLink: Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>?
+    get() = smtpConfigLink().orElse(null)
+
+/** device-group. */
+val VirtualScheduledReport.deviceGroup: io.github.bitwisecook.bigip.model.cm.DeviceGroup?
+    get() = deviceGroup().orElse(null)
+
+/** The link of [deviceGroup], with the name of its target. It does not follow the link. */
+val VirtualScheduledReport.deviceGroupLink: Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>?
+    get() = deviceGroupLink().orElse(null)

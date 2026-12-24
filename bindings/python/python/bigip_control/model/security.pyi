@@ -9,7 +9,11 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
+from bigip_control.model import cm as _cm
+from bigip_control.model import ltm as _ltm
 from bigip_control.model import net as _net
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -19,6 +23,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -28,6 +33,19 @@ class Security(Object):
     Kind ``security``. Access: refer.
     """
 
+class AnalyticsSettingsLinks(ObjectLinks):
+    """The state of each link of a ``security/analytics/settings``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
+    @property
+    def smtp_config(self) -> Link[_sys.SmtpServer]:
+        """smtp-config."""
+
 class AnalyticsSettings(Object):
     """security/analytics/settings.
 
@@ -35,44 +53,54 @@ class AnalyticsSettings(Object):
     """
 
     @property
+    def links(self) -> AnalyticsSettingsLinks:
+        """Each link of the object with its state."""
+    @property
     def collect_all_dos_statistic(self) -> str | None:
         """collect-all-dos-statistic. Default: ``disabled``."""
     @property
-    def collected_stats_external_logging(self) -> str | None:
+    def collected_stats_external_logging(self) -> bool | None:
         """collected-stats-external-logging."""
     @property
-    def collected_stats_internal_logging(self) -> str | None:
+    def collected_stats_internal_logging(self) -> bool | None:
         """collected-stats-internal-logging. Default: ``enabled``."""
     @property
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def publisher(self) -> str | None:
+    def publisher(self) -> _sys.LogConfigPublisher | None:
         """publisher."""
     @property
-    def smtp_config(self) -> str | None:
+    def smtp_config(self) -> _sys.SmtpServer | None:
         """smtp-config."""
     @property
     def dns_collect_stats(self) -> str | None:
-        """dns-collect-stats."""
+        """dns-collect-stats. Default: ``enabled``."""
     @property
     def dosl3_collect_stats(self) -> str | None:
-        """dosl3-collect-stats."""
+        """dosl3-collect-stats. Default: ``enabled``."""
     @property
     def fw_acl_collect_stats(self) -> str | None:
-        """fw-acl-collect-stats."""
+        """fw-acl-collect-stats. Default: ``enabled``."""
     @property
     def fw_drops_collect_stats(self) -> str | None:
-        """fw-drops-collect-stats."""
+        """fw-drops-collect-stats. Default: ``enabled``."""
     @property
     def ip_reputation_collect_stats(self) -> str | None:
-        """ip-reputation-collect-stats."""
+        """ip-reputation-collect-stats. Default: ``enabled``."""
     @property
     def sip_collect_stats(self) -> str | None:
-        """sip-collect-stats."""
+        """sip-collect-stats. Default: ``enabled``."""
+
+class AntiFraudEngineUpdateLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/engine-update``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AntiFraudEngineUpdate(Object):
     """security/anti-fraud/engine-update.
@@ -80,6 +108,9 @@ class AntiFraudEngineUpdate(Object):
     Kind ``security/anti-fraud/engine-update``. Access: read.
     """
 
+    @property
+    def links(self) -> AntiFraudEngineUpdateLinks:
+        """Each link of the object with its state."""
     @property
     def current_version_create_datetime(self) -> str | None:
         """current-version-create-datetime."""
@@ -102,7 +133,7 @@ class AntiFraudEngineUpdate(Object):
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def progress_status(self) -> str | None:
@@ -114,6 +145,40 @@ class AntiFraudEngineUpdate(Object):
     def readme(self) -> str | None:
         """readme."""
 
+class AntiFraudProfileTriggerIrule(Word):
+    """The words of ``AntiFraudProfile.trigger_irule``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class AntiFraudProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/profile``."""
+
+    @property
+    def alert_pool(self) -> Link[_ltm.Pool]:
+        """alert-pool."""
+    @property
+    def alert_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """alert-publisher."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def cloud_service_pool(self) -> Link[_ltm.Pool]:
+        """cloud-service-pool."""
+    @property
+    def defaults_from(self) -> Link[AntiFraudProfile]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def risk_engine_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """risk-engine-publisher."""
+    @property
+    def local_syslog_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """local-syslog-publisher."""
+
 class AntiFraudProfile(Object):
     """security/anti-fraud/profile.
 
@@ -121,7 +186,10 @@ class AntiFraudProfile(Object):
     """
 
     @property
-    def alert_client_side_caching(self) -> str | None:
+    def links(self) -> AntiFraudProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def alert_client_side_caching(self) -> bool | None:
         """alert-client-side-caching. Default: ``enabled``."""
     @property
     def alert_identifier(self) -> str | None:
@@ -130,16 +198,16 @@ class AntiFraudProfile(Object):
     def alert_path(self) -> str | None:
         """alert-path. Default: ``/rstats/``."""
     @property
-    def alert_pool(self) -> str | None:
+    def alert_pool(self) -> _ltm.Pool | None:
         """alert-pool."""
     @property
-    def alert_publisher(self) -> str | None:
+    def alert_publisher(self) -> _sys.LogConfigPublisher | None:
         """alert-publisher."""
     @property
     def alert_token_header(self) -> str | None:
         """alert-token-header. Default: ``Alert-Token``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def before_load_function(self) -> str | None:
@@ -154,19 +222,19 @@ class AntiFraudProfile(Object):
     def check_path_info(self) -> str | None:
         """check-path-info. Default: ``disabled``."""
     @property
-    def cloud_service_pool(self) -> str | None:
+    def cloud_service_pool(self) -> _ltm.Pool | None:
         """cloud-service-pool."""
     @property
     def config_location(self) -> str | None:
         """config-location. Default: ``/UGZKSAIVUD/``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> AntiFraudProfile | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def encryption_staging_mode(self) -> str | None:
+    def encryption_staging_mode(self) -> bool | None:
         """encryption-staging-mode. Default: ``disabled``."""
     @property
     def gui_type_bitmask(self) -> int | None:
@@ -178,23 +246,44 @@ class AntiFraudProfile(Object):
     def javascript_location(self) -> str | None:
         """javascript-location. Default: ``/NJIUYTGHN/``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def risk_engine_publisher(self) -> str | None:
+    def risk_engine_publisher(self) -> _sys.LogConfigPublisher | None:
         """risk-engine-publisher."""
     @property
     def suggested_username_header(self) -> str | None:
         """suggested-username-header. Default: ``Ajax-Username``."""
     @property
-    def trigger_irule(self) -> str | None:
+    def trigger_irule(self) -> AntiFraudProfileTriggerIrule | None:
         """trigger-irule. Default: ``disabled``."""
     @property
-    def whitelist_custom_alerts(self) -> str | None:
+    def whitelist_custom_alerts(self) -> tuple[str, ...] | None:
         """whitelist-custom-alerts."""
     @property
     def users(self) -> str | None:
         """users."""
+    @property
+    def dummy_alert_html_maximum_length(self) -> int | None:
+        """dummy-alert-html-maximum-length."""
+    @property
+    def geolocation(self) -> bool | None:
+        """geolocation."""
+    @property
+    def javascript_grace_threshold(self) -> int | None:
+        """javascript-grace-threshold."""
+    @property
+    def javascript_removal_location(self) -> str | None:
+        """javascript-removal-location."""
+    @property
+    def local_syslog_publisher(self) -> _sys.LogConfigPublisher | None:
+        """local-syslog-publisher."""
+    @property
+    def referrer_info_header(self) -> str | None:
+        """referrer-info-header."""
+    @property
+    def risk_engine_path(self) -> str | None:
+        """risk-engine-path."""
 
 class AntiFraudProfileRule(Object):
     """security/anti-fraud/profile/rules.
@@ -234,12 +323,22 @@ class AntiFraudProfileUserMode(Object):
     def first_login_time(self) -> str | None:
         """first-login-time."""
 
+class AntiFraudSignaturesUpdateLinks(ObjectLinks):
+    """The state of each link of a ``security/anti-fraud/signatures-update``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class AntiFraudSignaturesUpdate(Object):
     """security/anti-fraud/signatures-update.
 
     Kind ``security/anti-fraud/signatures-update``. Access: read.
     """
 
+    @property
+    def links(self) -> AntiFraudSignaturesUpdateLinks:
+        """Each link of the object with its state."""
     @property
     def current_version_create_datetime(self) -> str | None:
         """current-version-create-datetime."""
@@ -262,7 +361,7 @@ class AntiFraudSignaturesUpdate(Object):
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def progress_status(self) -> str | None:
@@ -274,7 +373,7 @@ class AntiFraudSignaturesUpdate(Object):
     def readme(self) -> str | None:
         """readme."""
     @property
-    def update_automatically(self) -> str | None:
+    def update_automatically(self) -> bool | None:
         """update-automatically. Default: ``disabled``."""
 
 class BlacklistPublisherAllBlacklistPublisher(Object):
@@ -283,6 +382,16 @@ class BlacklistPublisherAllBlacklistPublisher(Object):
     Kind ``security/blacklist-publisher/all-blacklist-publisher``. Access: refer.
     """
 
+class BlacklistPublisherBlacklistPublisherStatsLinks(ObjectLinks):
+    """The state of each link of a ``security/blacklist-publisher/blacklist-publisher-stats``."""
+
+    @property
+    def category_name(self) -> Link[BlacklistPublisherCategory]:
+        """category-name."""
+    @property
+    def profile_name(self) -> Link[BlacklistPublisherProfile]:
+        """profile-name."""
+
 class BlacklistPublisherBlacklistPublisherStats(Object):
     """security/blacklist-publisher/blacklist-publisher-stats.
 
@@ -290,10 +399,13 @@ class BlacklistPublisherBlacklistPublisherStats(Object):
     """
 
     @property
-    def category_name(self) -> str | None:
+    def links(self) -> BlacklistPublisherBlacklistPublisherStatsLinks:
+        """Each link of the object with its state."""
+    @property
+    def category_name(self) -> BlacklistPublisherCategory | None:
         """category-name."""
     @property
-    def profile_name(self) -> str | None:
+    def profile_name(self) -> BlacklistPublisherProfile | None:
         """profile-name."""
 
 class BlacklistPublisherByAddr(Object):
@@ -312,6 +424,12 @@ class BlacklistPublisherCategoryLinks(ObjectLinks):
     """The state of each link of a ``security/blacklist-publisher/category``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
     def profile_names(self) -> tuple[Link[BlacklistPublisherProfile], ...]:
         """profile-names."""
 
@@ -325,14 +443,37 @@ class BlacklistPublisherCategory(Object):
     def links(self) -> BlacklistPublisherCategoryLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def profile_names(self) -> Links[BlacklistPublisherProfile]:
         """profile-names."""
+
+class BlacklistPublisherProfileBgpFlowspecAdvertisementAction(Word):
+    """The words of ``BlacklistPublisherProfile.bgp_flowspec_advertisement_action``."""
+
+    DROP = "drop"
+    RATE_LIMIT = "rate-limit"
+    QOS = "qos"
+
+class BlacklistPublisherProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/blacklist-publisher/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+    @property
+    def traffic_group(self) -> Link[_cm.TrafficGroup]:
+        """traffic-group. Default: ``none``."""
 
 class BlacklistPublisherProfile(Object):
     """security/blacklist-publisher/profile.
@@ -341,23 +482,40 @@ class BlacklistPublisherProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> BlacklistPublisherProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def route_advertisement_nexthop(self) -> str | None:
+    def route_advertisement_nexthop(self) -> addresses.Address | None:
         """route-advertisement-nexthop."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> _net.RouteDomain | None:
         """route-domain."""
     @property
-    def traffic_group(self) -> str | None:
+    def traffic_group(self) -> _cm.TrafficGroup | None:
         """traffic-group. Default: ``none``."""
+    @property
+    def bgp_flowspec_advertisement_action(
+        self,
+    ) -> BlacklistPublisherProfileBgpFlowspecAdvertisementAction | None:
+        """bgp-flowspec-advertisement-action."""
+    @property
+    def bgp_flowspec_dscp_value(self) -> int | None:
+        """bgp-flowspec-dscp-value."""
+    @property
+    def bgp_flowspec_rate_limit(self) -> int | None:
+        """bgp-flowspec-rate-limit."""
+    @property
+    def route_advertisement_nexthop_v6(self) -> addresses.Address | None:
+        """route-advertisement-nexthop-v6."""
 
 class BotDefenseAnomalyLinks(ObjectLinks):
     """The state of each link of a ``security/bot-defense/anomaly``."""
@@ -408,6 +566,16 @@ class BotDefenseAnomalyCategory(Object):
     def tm_class(self) -> BotDefenseClass | None:
         """tm-class."""
 
+class BotDefenseAsmProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/asm-profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class BotDefenseAsmProfile(Object):
     """security/bot-defense/asm-profile.
 
@@ -415,28 +583,31 @@ class BotDefenseAsmProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> BotDefenseAsmProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def flags(self) -> int | None:
         """flags. Default: ``0``."""
     @property
-    def inject_javascript(self) -> str | None:
+    def inject_javascript(self) -> bool | None:
         """inject-javascript. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def send_brute_force_challenge(self) -> str | None:
+    def send_brute_force_challenge(self) -> bool | None:
         """send-brute-force-challenge. Default: ``disabled``."""
     @property
-    def send_javascript_challenge(self) -> str | None:
+    def send_javascript_challenge(self) -> bool | None:
         """send-javascript-challenge. Default: ``disabled``."""
     @property
-    def send_javascript_efoxy(self) -> str | None:
+    def send_javascript_efoxy(self) -> bool | None:
         """send-javascript-efoxy. Default: ``disabled``."""
     @property
-    def send_javascript_fingerprint(self) -> str | None:
+    def send_javascript_fingerprint(self) -> bool | None:
         """send-javascript-fingerprint. Default: ``disabled``."""
     @property
     def clientside_in_use(self) -> str | None:
@@ -517,6 +688,54 @@ class BotDefenseMicroServiceClass(Object):
     Kind ``security/bot-defense/micro-service/classes``. Access: refer.
     """
 
+class BotDefenseProfileBrowserMitigationAction(Word):
+    """The words of ``BotDefenseProfile.browser_mitigation_action``."""
+
+    BLOCK = "block"
+    HONEYPOT_PAGE = "honeypot-page"
+    REDIRECT_TO_POOL = "redirect-to-pool"
+    TCP_RESET = "tcp-reset"
+
+class BotDefenseProfileCrossDomainRequests(Word):
+    """The words of ``BotDefenseProfile.cross_domain_requests``."""
+
+    ALLOW_ALL = "allow-all"
+    VALIDATE_BULK = "validate-bulk"
+    VALIDATE_UPON_REQUEST = "validate-upon-request"
+
+class BotDefenseProfileDeviceidMode(Word):
+    """The words of ``BotDefenseProfile.deviceid_mode``."""
+
+    GENERATE_AFTER_ACCESS = "generate-after-access"
+    GENERATE_BEFORE_ACCESS = "generate-before-access"
+    NONE = "none"
+
+class BotDefenseProfileEnforcementMode(Word):
+    """The words of ``BotDefenseProfile.enforcement_mode``."""
+
+    BLOCKING = "blocking"
+    TRANSPARENT = "transparent"
+
+class BotDefenseProfileTemplate(Word):
+    """The words of ``BotDefenseProfile.template``."""
+
+    BALANCED = "balanced"
+    RELAXED = "relaxed"
+    STRICT = "strict"
+
+class BotDefenseProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[BotDefenseProfile]:
+        """defaults-from."""
+    @property
+    def redirect_to_pool_name(self) -> Link[_ltm.Pool]:
+        """redirect-to-pool-name."""
+
 class BotDefenseProfile(Object):
     """security/bot-defense/profile.
 
@@ -524,7 +743,10 @@ class BotDefenseProfile(Object):
     """
 
     @property
-    def allow_browser_access(self) -> str | None:
+    def links(self) -> BotDefenseProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_browser_access(self) -> bool | None:
         """allow-browser-access."""
     @property
     def anomaly_category_overrides(
@@ -535,25 +757,36 @@ class BotDefenseProfile(Object):
     def anomaly_overrides(self) -> Mapping[str, BotDefenseProfileAnomalyOverride]:
         """anomaly-overrides."""
     @property
-    def api_access_strict_mitigation(self) -> str | None:
+    def api_access_strict_mitigation(self) -> bool | None:
         """api-access-strict-mitigation."""
     @property
-    def browser_mitigation_action(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def browser_mitigation_action(
+        self,
+    ) -> BotDefenseProfileBrowserMitigationAction | None:
         """browser-mitigation-action."""
     @property
     def class_overrides(self) -> Mapping[str, BotDefenseProfileClassOverride]:
         """class-overrides."""
     @property
-    def cross_domain_requests(self) -> str | None:
+    def cross_domain_requests(self) -> BotDefenseProfileCrossDomainRequests | None:
         """cross-domain-requests."""
     @property
-    def deviceid_mode(self) -> str | None:
+    def defaults_from(self) -> BotDefenseProfile | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def deviceid_mode(self) -> BotDefenseProfileDeviceidMode | None:
         """deviceid-mode."""
     @property
-    def dos_attack_strict_mitigation(self) -> str | None:
+    def dos_attack_strict_mitigation(self) -> bool | None:
         """dos-attack-strict-mitigation."""
     @property
-    def enforcement_mode(self) -> str | None:
+    def enforcement_mode(self) -> BotDefenseProfileEnforcementMode | None:
         """enforcement-mode."""
     @property
     def enforcement_readiness_period(self) -> int | None:
@@ -568,8 +801,11 @@ class BotDefenseProfile(Object):
     def micro_services(self) -> Mapping[str, BotDefenseProfileMicroService]:
         """micro-services."""
     @property
-    def perform_challenge_in_transparent(self) -> str | None:
+    def perform_challenge_in_transparent(self) -> bool | None:
         """perform-challenge-in-transparent."""
+    @property
+    def redirect_to_pool_name(self) -> _ltm.Pool | None:
+        """redirect-to-pool-name."""
     @property
     def signature_category_overrides(
         self,
@@ -579,10 +815,10 @@ class BotDefenseProfile(Object):
     def signature_overrides(self) -> Mapping[str, BotDefenseProfileSignatureOverride]:
         """signature-overrides."""
     @property
-    def signature_staging_upon_update(self) -> str | None:
+    def signature_staging_upon_update(self) -> bool | None:
         """signature-staging-upon-update."""
     @property
-    def single_page_application(self) -> str | None:
+    def single_page_application(self) -> bool | None:
         """single-page-application."""
     @property
     def site_domains(self) -> Mapping[str, BotDefenseProfileSiteDomain]:
@@ -591,17 +827,56 @@ class BotDefenseProfile(Object):
     def staged_signatures(self) -> Mapping[str, BotDefenseProfileStagedSignature]:
         """staged-signatures."""
     @property
-    def template(self) -> str | None:
+    def template(self) -> BotDefenseProfileTemplate | None:
         """template."""
     @property
     def whitelist(self) -> Mapping[str, BotDefenseProfileWhitelist]:
         """whitelist."""
 
+class BotDefenseProfileAnomalyCategoryOverrideAction(Word):
+    """The words of ``BotDefenseProfileAnomalyCategoryOverride.action``."""
+
+    ALARM = "alarm"
+    BLOCK = "block"
+    CAPTCHA = "captcha"
+    NONE = "none"
+    TCP_RESET = "tcp-reset"
+    REDIRECT_TO_POOL = "redirect-to-pool"
+    HONEYPOT_PAGE = "honeypot-page"
+
+class BotDefenseProfileAnomalyCategoryOverrideLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/profile/anomaly-category-overrides``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class BotDefenseProfileAnomalyCategoryOverride(Object):
     """security/bot-defense/profile/anomaly-category-overrides.
 
-    Kind ``security/bot-defense/profile/anomaly-category-overrides``. Access: refer.
+    Kind ``security/bot-defense/profile/anomaly-category-overrides``. Access: read.
     """
+
+    @property
+    def links(self) -> BotDefenseProfileAnomalyCategoryOverrideLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> BotDefenseProfileAnomalyCategoryOverrideAction | None:
+        """action."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class BotDefenseProfileAnomalyOverrideAction(Word):
+    """The words of ``BotDefenseProfileAnomalyOverride.action``."""
+
+    ALARM = "alarm"
+    BLOCK = "block"
+    CAPTCHA = "captcha"
+    NONE = "none"
+    TCP_RESET = "tcp-reset"
+    REDIRECT_TO_POOL = "redirect-to-pool"
+    HONEYPOT_PAGE = "honeypot-page"
 
 class BotDefenseProfileAnomalyOverride(Object):
     """security/bot-defense/profile/anomaly-overrides.
@@ -610,7 +885,7 @@ class BotDefenseProfileAnomalyOverride(Object):
     """
 
     @property
-    def action(self) -> str | None:
+    def action(self) -> BotDefenseProfileAnomalyOverrideAction | None:
         """action."""
 
 class BotDefenseProfileClassOverride(Object):
@@ -625,11 +900,92 @@ class BotDefenseProfileExternalDomain(Object):
     Kind ``security/bot-defense/profile/external-domains``. Access: refer.
     """
 
+class BotDefenseProfileMicroServiceAction(Word):
+    """The words of ``BotDefenseProfileMicroService.action``."""
+
+    ALARM = "alarm"
+    BLOCK = "block"
+    CAPTCHA = "captcha"
+    NONE = "none"
+    TCP_RESET = "tcp-reset"
+    REDIRECT_TO_POOL = "redirect-to-pool"
+    HONEYPOT_PAGE = "honeypot-page"
+
+class BotDefenseProfileMicroServiceBrowserMitigationAction(Word):
+    """The words of ``BotDefenseProfileMicroService.browser_mitigation_action``."""
+
+    BLOCK = "block"
+    HONEYPOT_PAGE = "honeypot-page"
+    NONE = "none"
+    REDIRECT_TO_POOL = "redirect-to-pool"
+    TCP_RESET = "tcp-reset"
+
+class BotDefenseProfileMicroServiceEnforcementMode(Word):
+    """The words of ``BotDefenseProfileMicroService.enforcement_mode``."""
+
+    BLOCKING = "blocking"
+    PROFILE_DEFAULT = "profile-default"
+    TRANSPARENT = "transparent"
+
+class BotDefenseProfileMicroServiceLinks(ObjectLinks):
+    """The state of each link of a ``security/bot-defense/profile/micro-services``."""
+
+    @property
+    def type(self) -> Link[BotDefenseMicroService]:
+        """type."""
+
 class BotDefenseProfileMicroService(Object):
     """security/bot-defense/profile/micro-services.
 
-    Kind ``security/bot-defense/profile/micro-services``. Access: refer.
+    Kind ``security/bot-defense/profile/micro-services``. Access: read.
     """
+
+    @property
+    def links(self) -> BotDefenseProfileMicroServiceLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> BotDefenseProfileMicroServiceAction | None:
+        """action."""
+    @property
+    def allow_browser_access(self) -> bool | None:
+        """allow-browser-access."""
+    @property
+    def browser_mitigation_action(
+        self,
+    ) -> BotDefenseProfileMicroServiceBrowserMitigationAction | None:
+        """browser-mitigation-action."""
+    @property
+    def class_overrides(
+        self,
+    ) -> Mapping[str, BotDefenseProfileMicroServiceClassOverride]:
+        """class-overrides."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def detection_threshold(self) -> int | None:
+        """detection-threshold."""
+    @property
+    def detection_time(self) -> int | None:
+        """detection-time."""
+    @property
+    def enforcement_mode(self) -> BotDefenseProfileMicroServiceEnforcementMode | None:
+        """enforcement-mode."""
+    @property
+    def hostname(self) -> str | None:
+        """hostname."""
+    @property
+    def match_order(self) -> int | None:
+        """match-order."""
+    @property
+    def mitigation_time(self) -> int | None:
+        """mitigation-time."""
+    @property
+    def type(self) -> BotDefenseMicroService | None:
+        """type."""
+    @property
+    def urls(self) -> Mapping[str, BotDefenseProfileMicroServiceUrl]:
+        """urls."""
 
 class BotDefenseProfileMicroServiceClassOverride(Object):
     """security/bot-defense/profile/micro-services/class-overrides.
@@ -640,20 +996,61 @@ class BotDefenseProfileMicroServiceClassOverride(Object):
 class BotDefenseProfileMicroServiceUrl(Object):
     """security/bot-defense/profile/micro-services/urls.
 
-    Kind ``security/bot-defense/profile/micro-services/urls``. Access: refer.
+    Kind ``security/bot-defense/profile/micro-services/urls``. Access: read.
     """
+
+    @property
+    def match_order(self) -> int | None:
+        """match-order."""
+    @property
+    def url(self) -> str | None:
+        """url."""
+
+class BotDefenseProfileSignatureCategoryOverrideAction(Word):
+    """The words of ``BotDefenseProfileSignatureCategoryOverride.action``."""
+
+    ALARM = "alarm"
+    BLOCK = "block"
+    CAPTCHA = "captcha"
+    NONE = "none"
+    TCP_RESET = "tcp-reset"
+    REDIRECT_TO_POOL = "redirect-to-pool"
+    HONEYPOT_PAGE = "honeypot-page"
 
 class BotDefenseProfileSignatureCategoryOverride(Object):
     """security/bot-defense/profile/signature-category-overrides.
 
-    Kind ``security/bot-defense/profile/signature-category-overrides``. Access: refer.
+    Kind ``security/bot-defense/profile/signature-category-overrides``. Access: read.
     """
+
+    @property
+    def action(self) -> BotDefenseProfileSignatureCategoryOverrideAction | None:
+        """action."""
+
+class BotDefenseProfileSignatureOverrideAction(Word):
+    """The words of ``BotDefenseProfileSignatureOverride.action``."""
+
+    ALARM = "alarm"
+    BLOCK = "block"
+    CAPTCHA = "captcha"
+    NONE = "none"
+    RATE_LIMIT = "rate-limit"
+    TCP_RESET = "tcp-reset"
+    REDIRECT_TO_POOL = "redirect-to-pool"
+    HONEYPOT_PAGE = "honeypot-page"
 
 class BotDefenseProfileSignatureOverride(Object):
     """security/bot-defense/profile/signature-overrides.
 
-    Kind ``security/bot-defense/profile/signature-overrides``. Access: refer.
+    Kind ``security/bot-defense/profile/signature-overrides``. Access: read.
     """
+
+    @property
+    def action(self) -> BotDefenseProfileSignatureOverrideAction | None:
+        """action."""
+    @property
+    def rate_limit_tps(self) -> int | None:
+        """rate-limit-tps."""
 
 class BotDefenseProfileSiteDomain(Object):
     """security/bot-defense/profile/site-domains.
@@ -664,8 +1061,12 @@ class BotDefenseProfileSiteDomain(Object):
 class BotDefenseProfileStagedSignature(Object):
     """security/bot-defense/profile/staged-signatures.
 
-    Kind ``security/bot-defense/profile/staged-signatures``. Access: refer.
+    Kind ``security/bot-defense/profile/staged-signatures``. Access: read.
     """
+
+    @property
+    def since(self) -> str | None:
+        """since."""
 
 class BotDefenseProfileWhitelist(Object):
     """security/bot-defense/profile/whitelist.
@@ -674,24 +1075,38 @@ class BotDefenseProfileWhitelist(Object):
     """
 
     @property
-    def disable_mitigation(self) -> str | None:
+    def disable_mitigation(self) -> bool | None:
         """disable-mitigation."""
     @property
-    def disable_verification(self) -> str | None:
+    def disable_verification(self) -> bool | None:
         """disable-verification."""
+    @property
+    def geolocation(self) -> str | None:
+        """geolocation."""
     @property
     def match_order(self) -> int | None:
         """match-order."""
     @property
-    def source_address(self) -> str | None:
+    def source_address(self) -> addresses.Network | None:
         """source-address."""
     @property
     def url(self) -> str | None:
         """url."""
 
+class BotDefenseSignatureRisk(Word):
+    """The words of ``BotDefenseSignature.risk``."""
+
+    HIGH = "high"
+    LOW = "low"
+    MEDIUM = "medium"
+    NA = "na"
+
 class BotDefenseSignatureLinks(ObjectLinks):
     """The state of each link of a ``security/bot-defense/signature``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def category(self) -> Link[BotDefenseSignatureCategory]:
         """category."""
@@ -706,11 +1121,23 @@ class BotDefenseSignature(Object):
     def links(self) -> BotDefenseSignatureLinks:
         """Each link of the object with its state."""
     @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
     def category(self) -> BotDefenseSignatureCategory | None:
         """category."""
     @property
-    def risk(self) -> str | None:
-        """risk."""
+    def domains(self) -> tuple[str, ...] | None:
+        """domains."""
+    @property
+    def risk(self) -> BotDefenseSignatureRisk | None:
+        """risk. Default: ``medium``."""
+    @property
+    def rule(self) -> str | None:
+        """rule."""
+    @property
+    def signature_references(self) -> str | None:
+        """signature-references."""
     @property
     def user_defined(self) -> str | None:
         """user-defined."""
@@ -718,6 +1145,12 @@ class BotDefenseSignature(Object):
 class BotDefenseSignatureCategoryLinks(ObjectLinks):
     """The state of each link of a ``security/bot-defense/signature-category``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def class_(self) -> Link[BotDefenseClass]:
+        """class."""
     @property
     def tm_class(self) -> Link[BotDefenseClass]:
         """tm-class."""
@@ -731,6 +1164,12 @@ class BotDefenseSignatureCategory(Object):
     @property
     def links(self) -> BotDefenseSignatureCategoryLinks:
         """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def class_(self) -> BotDefenseClass | None:
+        """class."""
     @property
     def tm_class(self) -> BotDefenseClass | None:
         """tm-class."""
@@ -754,12 +1193,34 @@ class BotDefenseTemplate(Object):
     def dos_attack_strict_mitigation(self) -> str | None:
         """dos-attack-strict-mitigation."""
 
+class CloudServicesApplicationLinks(ObjectLinks):
+    """The state of each link of a ``security/cloud-services/application``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class CloudServicesApplication(Object):
     """security/cloud-services/application.
 
     Kind ``security/cloud-services/application``. Access: read.
     """
 
+    @property
+    def links(self) -> CloudServicesApplicationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def application_id(self) -> str | None:
+        """application-id."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def endpoints(self) -> tuple[str, ...] | None:
+        """endpoints."""
     @property
     def parameters(self) -> Mapping[str, CloudServicesApplicationParameter]:
         """parameters."""
@@ -798,17 +1259,108 @@ class CloudServicesCmd(Object):
     Kind ``security/cloud-services/cmd``. Access: refer.
     """
 
+class CloudServicesConnectorLinks(ObjectLinks):
+    """The state of each link of a ``security/cloud-services/connector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class CloudServicesConnector(Object):
     """security/cloud-services/connector.
 
-    Kind ``security/cloud-services/connector``. Access: refer.
+    Kind ``security/cloud-services/connector``. Access: read.
     """
+
+    @property
+    def links(self) -> CloudServicesConnectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def activation_note(self) -> str | None:
+        """activation-note."""
+    @property
+    def activation_time(self) -> str | None:
+        """activation-time."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def clientside_key(self) -> str | None:
+        """clientside-key."""
+    @property
+    def clientside_url(self) -> str | None:
+        """clientside-url."""
+    @property
+    def control_key(self) -> str | None:
+        """control-key."""
+    @property
+    def control_url(self) -> str | None:
+        """control-url."""
+    @property
+    def deployment_id(self) -> str | None:
+        """deployment-id."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def expiration_time(self) -> str | None:
+        """expiration-time."""
+    @property
+    def params(self) -> str | None:
+        """params."""
+
+class CloudServicesEndpointLinks(ObjectLinks):
+    """The state of each link of a ``security/cloud-services/endpoint``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def ssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
+        """ssl-profile."""
 
 class CloudServicesEndpoint(Object):
     """security/cloud-services/endpoint.
 
-    Kind ``security/cloud-services/endpoint``. Access: refer.
+    Kind ``security/cloud-services/endpoint``. Access: read.
     """
+
+    @property
+    def links(self) -> CloudServicesEndpointLinks:
+        """Each link of the object with its state."""
+    @property
+    def api(self) -> Mapping[str, CloudServicesEndpointApi]:
+        """api."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def cache_size(self) -> int | None:
+        """cache-size. Default: ``0``."""
+    @property
+    def compression(self) -> bool | None:
+        """compression. Default: ``disabled``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def dns_resolver(self) -> _net.DnsResolver | None:
+        """dns-resolver."""
+    @property
+    def hostname(self) -> str | None:
+        """hostname."""
+    @property
+    def max_connections(self) -> int | None:
+        """max-connections. Default: ``0``."""
+    @property
+    def service_class(self) -> str | None:
+        """service-class."""
+    @property
+    def ssl_profile(self) -> _ltm.ProfileServerSsl | None:
+        """ssl-profile."""
 
 class CloudServicesEndpointStats(Object):
     """security/cloud-services/endpoint-stats.
@@ -822,12 +1374,25 @@ class CloudServicesEndpointApi(Object):
     Kind ``security/cloud-services/endpoint/api``. Access: refer.
     """
 
+class DatasyncBackgroundTasksLinks(ObjectLinks):
+    """The state of each link of a ``security/datasync/background-tasks``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class DatasyncBackgroundTasks(Object):
     """security/datasync/background-tasks.
 
     Kind ``security/datasync/background-tasks``. Access: read.
     """
 
+    @property
+    def links(self) -> DatasyncBackgroundTasksLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
     @property
     def daily_start_time(self) -> str | None:
         """daily-start-time."""
@@ -838,6 +1403,16 @@ class DatasyncBackgroundTasks(Object):
     def daily_start_time_must_be_before(self) -> str | None:
         """daily-start-time-must-be-before."""
 
+class DatasyncDeviceStatsLinks(ObjectLinks):
+    """The state of each link of a ``security/datasync/device-stats``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class DatasyncDeviceStats(Object):
     """security/datasync/device-stats.
 
@@ -845,16 +1420,19 @@ class DatasyncDeviceStats(Object):
     """
 
     @property
+    def links(self) -> DatasyncDeviceStatsLinks:
+        """Each link of the object with its state."""
+    @property
     def activation_epoch(self) -> int | None:
         """activation-epoch."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def device(self) -> str | None:
         """device."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def profile_chksum(self) -> int | None:
@@ -869,6 +1447,24 @@ class DatasyncDeviceStats(Object):
     def table(self) -> str | None:
         """table. Default: ``error``."""
 
+class DatasyncGlobalProfileRsaExp(Word):
+    """The words of ``DatasyncGlobalProfile.rsa_exp``."""
+
+    NONE = "none"
+    RSA_3 = "rsa-3"
+    RSA_F4 = "rsa-f4"
+    DEFAULT = "default"
+
+class DatasyncGlobalProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/datasync/global-profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class DatasyncGlobalProfile(Object):
     """security/datasync/global-profile.
 
@@ -876,19 +1472,22 @@ class DatasyncGlobalProfile(Object):
     """
 
     @property
-    def activation_epoch(self) -> str | None:
+    def links(self) -> DatasyncGlobalProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def activation_epoch(self) -> int | str | None:
         """activation-epoch. Default: ``2147483647``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def create_timestamp(self) -> int | None:
         """create-timestamp. Default: ``0``."""
     @property
-    def deactivation_epoch(self) -> str | None:
+    def deactivation_epoch(self) -> int | str | None:
         """deactivation-epoch. Default: ``2147483647``."""
     @property
-    def grace_time(self) -> str | None:
+    def grace_time(self) -> int | str | None:
         """grace-time. Default: ``2147483647``."""
     @property
     def hash_alg(self) -> str | None:
@@ -900,10 +1499,10 @@ class DatasyncGlobalProfile(Object):
     def master_key(self) -> str | None:
         """master-key. Default: ``auto``."""
     @property
-    def max_rows(self) -> str | None:
+    def max_rows(self) -> int | str | None:
         """max-rows. Default: ``2147483647``."""
     @property
-    def min_rows(self) -> str | None:
+    def min_rows(self) -> int | str | None:
         """min-rows. Default: ``2147483647``."""
     @property
     def mode_of_op(self) -> str | None:
@@ -912,19 +1511,19 @@ class DatasyncGlobalProfile(Object):
     def params(self) -> str | None:
         """params."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def regen_interval(self) -> str | None:
+    def regen_interval(self) -> int | str | None:
         """regen-interval. Default: ``2147483647``."""
     @property
-    def regen_time_offset(self) -> str | None:
+    def regen_time_offset(self) -> int | str | None:
         """regen-time-offset. Default: ``2147483647``."""
     @property
-    def rsa_bits(self) -> str | None:
+    def rsa_bits(self) -> int | str | None:
         """rsa-bits. Default: ``2147483647``."""
     @property
-    def rsa_exp(self) -> str | None:
+    def rsa_exp(self) -> DatasyncGlobalProfileRsaExp | None:
         """rsa-exp. Default: ``default``."""
     @property
     def scramble_alg(self) -> str | None:
@@ -933,6 +1532,28 @@ class DatasyncGlobalProfile(Object):
     def table(self) -> str | None:
         """table. Default: ``error``."""
 
+class DatasyncLocalProfileDsArea(Word):
+    """The words of ``DatasyncLocalProfile.ds_area``."""
+
+    NONE = "none"
+    ASM = "asm"
+    FPS = "fps"
+
+class DatasyncLocalProfileOfflineUntilGen(Word):
+    """The words of ``DatasyncLocalProfile.offline_until_gen``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class DatasyncLocalProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/datasync/local-profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class DatasyncLocalProfile(Object):
     """security/datasync/local-profile.
 
@@ -940,13 +1561,16 @@ class DatasyncLocalProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DatasyncLocalProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def buf_size(self) -> int | None:
         """buf-size."""
     @property
-    def ds_area(self) -> str | None:
+    def ds_area(self) -> DatasyncLocalProfileDsArea | None:
         """ds-area. Default: ``none``."""
     @property
     def gen_pause_sec(self) -> int | None:
@@ -958,7 +1582,7 @@ class DatasyncLocalProfile(Object):
     def keep_conf_files(self) -> int | None:
         """keep-conf-files."""
     @property
-    def max_gen_rows(self) -> str | None:
+    def max_gen_rows(self) -> int | str | None:
         """max-gen-rows."""
     @property
     def min_cpu_percent(self) -> int | None:
@@ -967,14 +1591,24 @@ class DatasyncLocalProfile(Object):
     def min_mem_mb(self) -> int | None:
         """min-mem-mb."""
     @property
-    def offline_until_gen(self) -> str | None:
+    def offline_until_gen(self) -> DatasyncLocalProfileOfflineUntilGen | None:
         """offline-until-gen."""
     @property
     def rows_bulk(self) -> int | None:
         """rows-bulk."""
     @property
     def max_iowait_percent(self) -> int | None:
-        """max-iowait-percent."""
+        """max-iowait-percent. Default: ``0``."""
+
+class DatasyncUpdateFileLinks(ObjectLinks):
+    """The state of each link of a ``security/datasync/update-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class DatasyncUpdateFile(Object):
     """security/datasync/update-file.
@@ -983,7 +1617,10 @@ class DatasyncUpdateFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DatasyncUpdateFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1010,7 +1647,7 @@ class DatasyncUpdateFile(Object):
     def original_create_time(self) -> str | None:
         """original-create-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1040,8 +1677,31 @@ class DebugMatcher(Object):
 class DebugRegister(Object):
     """security/debug/register.
 
-    Kind ``security/debug/register``. Access: refer.
+    Kind ``security/debug/register``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def match_ip_version(self) -> bool | None:
+        """match-ip-version."""
+    @property
+    def protocol(self) -> str | None:
+        """protocol."""
+
+class DeviceIdAttributeCollect(Word):
+    """The words of ``DeviceIdAttribute.collect``."""
+
+    ENABLED = "enabled"
+    DISABLED = "disabled"
+
+class DeviceIdAttributeLinks(ObjectLinks):
+    """The state of each link of a ``security/device-id/attribute``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class DeviceIdAttribute(Object):
     """security/device-id/attribute.
@@ -1050,11 +1710,24 @@ class DeviceIdAttribute(Object):
     """
 
     @property
-    def collect(self) -> str | None:
+    def links(self) -> DeviceIdAttributeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def collect(self) -> tuple[DeviceIdAttributeCollect, ...] | None:
         """collect."""
     @property
     def id(self) -> int | None:
-        """id."""
+        """id. Default: ``0``."""
+
+class DeviceDeviceContextLinks(ObjectLinks):
+    """The state of each link of a ``security/device/device-context``."""
+
+    @property
+    def nat_policy(self) -> Link[NatPolicy]:
+        """nat-policy."""
 
 class DeviceDeviceContext(Object):
     """security/device/device-context.
@@ -1063,17 +1736,27 @@ class DeviceDeviceContext(Object):
     """
 
     @property
+    def links(self) -> DeviceDeviceContextLinks:
+        """Each link of the object with its state."""
+    @property
     def description(self) -> str | None:
         """description."""
     @property
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def nat_policy(self) -> str | None:
+    def nat_policy(self) -> NatPolicy | None:
         """nat-policy."""
     @property
     def nat_rules(self) -> str | None:
         """nat-rules."""
+
+class DeviceDeviceContextNatRulesLinks(ObjectLinks):
+    """The state of each link of a ``security/device/device-context/nat-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class DeviceDeviceContextNatRules(Object):
     """security/device/device-context/nat-rules.
@@ -1082,8 +1765,21 @@ class DeviceDeviceContextNatRules(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DeviceDeviceContextNatRulesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
+
+class DnsProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/dns/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class DnsProfile(Object):
     """security/dns/profile.
@@ -1092,19 +1788,22 @@ class DnsProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DnsProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def header_opcode_exclusion(self) -> str | None:
         """header-opcode-exclusion."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def query_type_filter(self) -> str | None:
         """query-type-filter."""
     @property
-    def query_type_inclusion(self) -> str | None:
+    def query_type_inclusion(self) -> bool | None:
         """query-type-inclusion. Default: ``no``."""
 
 class DosAutoThresholdsHeavyUrls(Object):
@@ -1149,17 +1848,97 @@ class DosAutoThresholdsTpsBased(Object):
     Kind ``security/dos/auto-thresholds/tps-based``. Access: refer.
     """
 
+class DosAutodosFileObjectLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/autodos-file-object``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """ca-file."""
+
 class DosAutodosFileObject(Object):
     """security/dos/autodos-file-object.
 
-    Kind ``security/dos/autodos-file-object``. Access: refer.
+    Kind ``security/dos/autodos-file-object``. Access: read.
     """
+
+    @property
+    def links(self) -> DosAutodosFileObjectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def ca_file(self) -> _sys.FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+    @property
+    def source_path(self) -> str | None:
+        """source-path."""
+
+class DosBehavioralSignatureStatus(Word):
+    """The words of ``DosBehavioralSignature.status``."""
+
+    APPROVED = "approved"
+    NEW = "new"
+    REVOKED = "revoked"
+
+class DosBehavioralSignatureLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/behavioral-signature``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class DosBehavioralSignature(Object):
     """security/dos/behavioral-signature.
 
-    Kind ``security/dos/behavioral-signature``. Access: refer.
+    Kind ``security/dos/behavioral-signature``. Access: read.
     """
+
+    @property
+    def links(self) -> DosBehavioralSignatureLinks:
+        """Each link of the object with its state."""
+    @property
+    def alias(self) -> str | None:
+        """alias."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def origin_vs(self) -> str | None:
+        """origin-vs."""
+    @property
+    def shared(self) -> str | None:
+        """shared. Default: ``enabled``."""
+    @property
+    def status(self) -> DosBehavioralSignatureStatus | None:
+        """status. Default: ``new``."""
+
+class DosBotSignatureRisk(Word):
+    """The words of ``DosBotSignature.risk``."""
+
+    MEDIUM = "medium"
+    HIGH = "high"
+    LOW = "low"
+    NA = "na"
+
+class DosBotSignatureLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/bot-signature``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def category(self) -> Link[DosBotSignatureCategory]:
+        """category."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class DosBotSignature(Object):
     """security/dos/bot-signature.
@@ -1168,19 +1947,22 @@ class DosBotSignature(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DosBotSignatureLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def category(self) -> str | None:
+    def category(self) -> DosBotSignatureCategory | None:
         """category."""
     @property
-    def domains(self) -> str | None:
+    def domains(self) -> tuple[str, ...] | None:
         """domains."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def risk(self) -> str | None:
+    def risk(self) -> DosBotSignatureRisk | None:
         """risk. Default: ``medium``."""
     @property
     def rule(self) -> str | None:
@@ -1192,6 +1974,22 @@ class DosBotSignature(Object):
     def user_defined(self) -> str | None:
         """user-defined. Default: ``true``."""
 
+class DosBotSignatureCategoryType(Word):
+    """The words of ``DosBotSignatureCategory.type``."""
+
+    BENIGN = "benign"
+    MALICIOUS = "malicious"
+
+class DosBotSignatureCategoryLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/bot-signature-category``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class DosBotSignatureCategory(Object):
     """security/dos/bot-signature-category.
 
@@ -1199,17 +1997,47 @@ class DosBotSignatureCategory(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DosBotSignatureCategoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> DosBotSignatureCategoryType | None:
         """type. Default: ``malicious``."""
     @property
     def user_defined(self) -> str | None:
         """user-defined. Default: ``true``."""
+
+class DosDeviceConfigThresholdSensitivity(Word):
+    """The words of ``DosDeviceConfig.threshold_sensitivity``."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+class DosDeviceConfigSynCookieDsrFlowResetBy(Word):
+    """The words of ``DosDeviceConfig.syn_cookie_dsr_flow_reset_by``."""
+
+    BIGIP = "bigip"
+    CLIENT = "client"
+    NONE = "none"
+
+class DosDeviceConfigLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/device-config``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ip_uncommon_protolist(self) -> Link[DosIpUncommonProtolist]:
+        """ip-uncommon-protolist."""
 
 class DosDeviceConfig(Object):
     """security/dos/device-config.
@@ -1218,17 +2046,40 @@ class DosDeviceConfig(Object):
     """
 
     @property
+    def links(self) -> DosDeviceConfigLinks:
+        """Each link of the object with its state."""
+    @property
     def auto_threshold_sensitivity(self) -> int | None:
         """auto-threshold-sensitivity. Default: ``50``."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def threshold_sensitivity(self) -> str | None:
+    def threshold_sensitivity(self) -> DosDeviceConfigThresholdSensitivity | None:
         """threshold-sensitivity. Default: ``medium``."""
+    @property
+    def dns_dos_mitigation_percentage(self) -> int | None:
+        """dns-dos-mitigation-percentage."""
+    @property
+    def ip_uncommon_protolist(self) -> DosIpUncommonProtolist | None:
+        """ip-uncommon-protolist."""
+    @property
+    def network_dos_mitigation_percentage(self) -> int | None:
+        """network-dos-mitigation-percentage."""
+    @property
+    def sip_dos_mitigation_percentage(self) -> int | None:
+        """sip-dos-mitigation-percentage."""
+    @property
+    def syn_cookie_dsr_flow_reset_by(
+        self,
+    ) -> DosDeviceConfigSynCookieDsrFlowResetBy | None:
+        """syn-cookie-dsr-flow-reset-by."""
+    @property
+    def syn_cookie_whitelist(self) -> bool | None:
+        """syn-cookie-whitelist."""
 
 class DosDnsNxdomainStat(Object):
     """security/dos/dns-nxdomain-stat.
@@ -1236,17 +2087,165 @@ class DosDnsNxdomainStat(Object):
     Kind ``security/dos/dns-nxdomain-stat``. Access: refer.
     """
 
+class DosDosSignatureApprovalState(Word):
+    """The words of ``DosDosSignature.approval_state``."""
+
+    UNAPPROVED = "unapproved"
+    MANUALLY_APPROVED = "manually-approved"
+
+class DosDosSignatureFamily(Word):
+    """The words of ``DosDosSignature.family``."""
+
+    DNS = "dns"
+    NETWORK = "network"
+    HTTP = "http"
+    TLS = "tls"
+
+class DosDosSignatureOrigin(Word):
+    """The words of ``DosDosSignature.origin``."""
+
+    DYNAMIC_BDOS = "dynamic-bdos"
+    USER_DEFINED = "user-defined"
+
+class DosDosSignatureShareabilityState(Word):
+    """The words of ``DosDosSignature.shareability_state``."""
+
+    NOT_SHAREABLE = "not-shareable"
+    FULLY_SHAREABLE = "fully-shareable"
+
+class DosDosSignatureState(Word):
+    """The words of ``DosDosSignature.state``."""
+
+    DISABLED = "disabled"
+    LEARN_ONLY = "learn-only"
+    DETECT_ONLY = "detect-only"
+    MITIGATE = "mitigate"
+
+class DosDosSignatureThresholdMode(Word):
+    """The words of ``DosDosSignature.threshold_mode``."""
+
+    MANUAL = "manual"
+    MANUAL_MULTIPLIER_MITIGATION = "manual-multiplier-mitigation"
+    STRESS_BASED_MITIGATION = "stress-based-mitigation"
+    FULLY_AUTOMATIC = "fully-automatic"
+
+class DosDosSignatureType(Word):
+    """The words of ``DosDosSignature.type``."""
+
+    DYNAMIC = "dynamic"
+    PERSISTENT = "persistent"
+
+class DosDosSignatureLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/dos-signature``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def parent_profile(self) -> Link[DosDeviceConfig | DosProfile]:
+        """parent-profile."""
+
 class DosDosSignature(Object):
     """security/dos/dos-signature.
 
-    Kind ``security/dos/dos-signature``. Access: refer.
+    Kind ``security/dos/dos-signature``. Access: read.
     """
+
+    @property
+    def links(self) -> DosDosSignatureLinks:
+        """Each link of the object with its state."""
+    @property
+    def alias(self) -> str | None:
+        """alias."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def approval_state(self) -> DosDosSignatureApprovalState | None:
+        """approval-state. Default: ``unapproved``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def family(self) -> DosDosSignatureFamily | None:
+        """family."""
+    @property
+    def hardware_offload(self) -> bool | None:
+        """hardware-offload. Default: ``enabled``."""
+    @property
+    def manual_detection_threshold(self) -> int | str | None:
+        """manual-detection-threshold. Default: ``infinite``."""
+    @property
+    def manual_mitigation_threshold(self) -> int | str | None:
+        """manual-mitigation-threshold. Default: ``infinite``."""
+    @property
+    def multiplier_mitigation_percentage(self) -> int | str | None:
+        """multiplier-mitigation-percentage. Default: ``inherited-default``."""
+    @property
+    def origin(self) -> DosDosSignatureOrigin | None:
+        """origin. Default: ``user-defined``."""
+    @property
+    def parent_context(self) -> str | None:
+        """parent-context."""
+    @property
+    def parent_context_type(self) -> str | None:
+        """parent-context-type. Default: ``unspecified``."""
+    @property
+    def parent_profile(self) -> DosDeviceConfig | DosProfile | None:
+        """parent-profile."""
+    @property
+    def predicates(self) -> tuple[str, ...] | None:
+        """predicates."""
+    @property
+    def shareability_state(self) -> DosDosSignatureShareabilityState | None:
+        """shareability-state. Default: ``not-shareable``."""
+    @property
+    def state(self) -> DosDosSignatureState | None:
+        """state. Default: ``disabled``."""
+    @property
+    def tags(self) -> tuple[str, ...] | None:
+        """tags."""
+    @property
+    def threshold_mode(self) -> DosDosSignatureThresholdMode | None:
+        """threshold-mode. Default: ``manual``."""
+    @property
+    def type(self) -> DosDosSignatureType | None:
+        """type. Default: ``persistent``."""
+
+class DosDynamicSignaturesLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/dynamic-signatures``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class DosDynamicSignatures(Object):
     """security/dos/dynamic-signatures.
 
-    Kind ``security/dos/dynamic-signatures``. Access: refer.
+    Kind ``security/dos/dynamic-signatures``. Access: read.
     """
+
+    @property
+    def links(self) -> DosDynamicSignaturesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def context_name(self) -> str | None:
+        """context-name."""
+    @property
+    def detection_threshold(self) -> int | None:
+        """detection-threshold. Default: ``0``."""
+    @property
+    def enforce(self) -> bool | None:
+        """enforce. Default: ``disabled``."""
+    @property
+    def mitigation_threshold(self) -> int | None:
+        """mitigation-threshold. Default: ``0``."""
+    @property
+    def status(self) -> bool | None:
+        """status. Default: ``enabled``."""
 
 class DosIpUncommonProtolist(Object):
     """security/dos/ip-uncommon-protolist.
@@ -1271,11 +2270,50 @@ class DosIpv6ExtHdr(Object):
     def frame_types(self) -> tuple[str, ...] | None:
         """frame-types."""
 
+class DosL4bdosFileObjectLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/l4bdos-file-object``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """ca-file."""
+    @property
+    def context_name(self) -> Link[_ltm.Virtual]:
+        """context-name."""
+
 class DosL4bdosFileObject(Object):
     """security/dos/l4bdos-file-object.
 
-    Kind ``security/dos/l4bdos-file-object``. Access: refer.
+    Kind ``security/dos/l4bdos-file-object``. Access: read.
     """
+
+    @property
+    def links(self) -> DosL4bdosFileObjectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def ca_file(self) -> _sys.FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+    @property
+    def context_name(self) -> _ltm.Virtual | None:
+        """context-name."""
+    @property
+    def source_path(self) -> str | None:
+        """source-path."""
+
+class DosNetworkWhitelistLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/network-whitelist``."""
+
+    @property
+    def address_list(self) -> Link[_net.AddressList | FirewallAddressList]:
+        """address-list."""
 
 class DosNetworkWhitelist(Object):
     """security/dos/network-whitelist.
@@ -1284,11 +2322,37 @@ class DosNetworkWhitelist(Object):
     """
 
     @property
-    def address_list(self) -> str | None:
+    def links(self) -> DosNetworkWhitelistLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_list(self) -> _net.AddressList | FirewallAddressList | None:
         """address-list."""
     @property
     def description(self) -> str | None:
         """description."""
+
+class DosProfileThresholdSensitivity(Word):
+    """The words of ``DosProfile.threshold_sensitivity``."""
+
+    MEDIUM = "medium"
+    HIGH = "high"
+    LOW = "low"
+
+class DosProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def http_whitelist(self) -> Link[_net.AddressList | FirewallAddressList]:
+        """http-whitelist."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def whitelist(self) -> Link[_net.AddressList | FirewallAddressList]:
+        """whitelist."""
 
 class DosProfile(Object):
     """security/dos/profile.
@@ -1297,22 +2361,25 @@ class DosProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DosProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def http_whitelist(self) -> str | None:
+    def http_whitelist(self) -> _net.AddressList | FirewallAddressList | None:
         """http-whitelist."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def threshold_sensitivity(self) -> str | None:
+    def threshold_sensitivity(self) -> DosProfileThresholdSensitivity | None:
         """threshold-sensitivity. Default: ``medium``."""
     @property
-    def whitelist(self) -> str | None:
+    def whitelist(self) -> _net.AddressList | FirewallAddressList | None:
         """whitelist."""
     @property
     def application(self) -> str | None:
@@ -1333,11 +2400,24 @@ class DosProfile(Object):
     def creation_user(self) -> str | None:
         """creation-user."""
     @property
+    def custom_signatures(self) -> Mapping[str, DosProfileCustomSignature]:
+        """custom-signatures."""
+    @property
     def last_modified_time(self) -> str | None:
         """last-modified-time."""
     @property
     def modify_user(self) -> str | None:
         """modify-user."""
+
+class DosProfileApplicationLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/application``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def fastl4_acceleration_profile(self) -> Link[_ltm.ProfileFastl4]:
+        """fastl4-acceleration-profile."""
 
 class DosProfileApplication(Object):
     """security/dos/profile/application.
@@ -1346,23 +2426,76 @@ class DosProfileApplication(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DosProfileApplicationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def single_page_application(self) -> str | None:
+    def single_page_application(self) -> bool | None:
         """single-page-application. Default: ``disabled``."""
     @property
-    def trigger_irule(self) -> str | None:
+    def trigger_irule(self) -> bool | None:
         """trigger-irule."""
     @property
     def url_patterns(self) -> str | None:
         """url-patterns."""
+    @property
+    def fastl4_acceleration_profile(self) -> _ltm.ProfileFastl4 | None:
+        """fastl4-acceleration-profile."""
+    @property
+    def rtbh_duration_sec(self) -> int | None:
+        """rtbh-duration-sec."""
+    @property
+    def rtbh_enable(self) -> bool | None:
+        """rtbh-enable."""
+    @property
+    def scrubbing_duration_sec(self) -> int | None:
+        """scrubbing-duration-sec."""
+    @property
+    def scrubbing_enable(self) -> bool | None:
+        """scrubbing-enable."""
+
+class DosProfileCustomSignatureState(Word):
+    """The words of ``DosProfileCustomSignature.state``."""
+
+    DETECT_ONLY = "detect-only"
+    DISABLED = "disabled"
+    LEARN_ONLY = "learn-only"
+    MITIGATE = "mitigate"
+
+class DosProfileCustomSignatureThresholdMode(Word):
+    """The words of ``DosProfileCustomSignature.threshold_mode``."""
+
+    FULLY_AUTOMATIC = "fully-automatic"
+    MANUAL = "manual"
+    STRESS_BASED_MITIGATION = "stress-based-mitigation"
 
 class DosProfileCustomSignature(Object):
     """security/dos/profile/custom-signatures.
 
-    Kind ``security/dos/profile/custom-signatures``. Access: refer.
+    Kind ``security/dos/profile/custom-signatures``. Access: read.
     """
+
+    @property
+    def manual_detection_threshold(self) -> int | None:
+        """manual-detection-threshold."""
+    @property
+    def manual_mitigation_threshold(self) -> int | None:
+        """manual-mitigation-threshold."""
+    @property
+    def state(self) -> DosProfileCustomSignatureState | None:
+        """state."""
+    @property
+    def threshold_mode(self) -> DosProfileCustomSignatureThresholdMode | None:
+        """threshold-mode."""
+
+class DosProfileDosNetworkLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/dos-network``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class DosProfileDosNetwork(Object):
     """security/dos/profile/dos-network.
@@ -1371,11 +2504,27 @@ class DosProfileDosNetwork(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DosProfileDosNetworkLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def behavioral_analysis(self) -> str | None:
         """behavioral-analysis. Default: ``disabled``."""
+    @property
+    def multiplier_mitigation_percentage(self) -> int | None:
+        """multiplier-mitigation-percentage."""
+
+class DosProfileProtocolDnsLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/protocol-dns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def dns_security(self) -> Link[DnsProfile]:
+        """dns-security."""
 
 class DosProfileProtocolDns(Object):
     """security/dos/profile/protocol-dns.
@@ -1384,7 +2533,10 @@ class DosProfileProtocolDns(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DosProfileProtocolDnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def prot_err_atck_rate_incr(self) -> int | None:
@@ -1398,6 +2550,22 @@ class DosProfileProtocolDns(Object):
     @property
     def prot_err_attack_detection(self) -> str | None:
         """prot-err-attack-detection. Default: ``disabled``."""
+    @property
+    def dns_security(self) -> DnsProfile | None:
+        """dns-security."""
+    @property
+    def multiplier_mitigation_percentage(self) -> int | None:
+        """multiplier-mitigation-percentage."""
+    @property
+    def use_from_dns_profile(self) -> bool | None:
+        """use-from-dns-profile."""
+
+class DosProfileProtocolSipLinks(ObjectLinks):
+    """The state of each link of a ``security/dos/profile/protocol-sip``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class DosProfileProtocolSip(Object):
     """security/dos/profile/protocol-sip.
@@ -1406,7 +2574,10 @@ class DosProfileProtocolSip(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> DosProfileProtocolSipLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def prot_err_atck_rate_increase(self) -> int | None:
@@ -1420,6 +2591,9 @@ class DosProfileProtocolSip(Object):
     @property
     def prot_err_attack_detection(self) -> str | None:
         """prot-err-attack-detection. Default: ``disabled``."""
+    @property
+    def multiplier_mitigation_percentage(self) -> int | None:
+        """multiplier-mitigation-percentage."""
 
 class DosSpvaStats(Object):
     """security/dos/spva-stats.
@@ -1433,6 +2607,12 @@ class DosStressStats(Object):
     Kind ``security/dos/stress-stats``. Access: refer.
     """
 
+class DosUdpPortlistListType(Word):
+    """The words of ``DosUdpPortlist.list_type``."""
+
+    EXCLUDE_LISTED_PORTS = "exclude-listed-ports"
+    INCLUDE_LISTED_PORTS = "include-listed-ports"
+
 class DosUdpPortlist(Object):
     """security/dos/udp-portlist.
 
@@ -1443,7 +2623,7 @@ class DosUdpPortlist(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def list_type(self) -> str | None:
+    def list_type(self) -> DosUdpPortlistListType | None:
         """list-type."""
 
 class DosVirtual(Object):
@@ -1452,6 +2632,16 @@ class DosVirtual(Object):
     Kind ``security/dos/virtual``. Access: refer.
     """
 
+class FirewallAddressListLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/address-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class FirewallAddressList(Object):
     """security/firewall/address-list.
 
@@ -1459,14 +2649,24 @@ class FirewallAddressList(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallAddressListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class FirewallConfigChangeLogLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/config-change-log``."""
+
+    @property
+    def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """log-publisher."""
 
 class FirewallConfigChangeLog(Object):
     """security/firewall/config-change-log.
@@ -1475,17 +2675,24 @@ class FirewallConfigChangeLog(Object):
     """
 
     @property
+    def links(self) -> FirewallConfigChangeLogLinks:
+        """Each link of the object with its state."""
+    @property
     def log_changes(self) -> str | None:
         """log-changes. Default: ``automatic``."""
     @property
-    def log_publisher(self) -> str | None:
+    def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
 
 class FirewallConfigEntityId(Object):
     """security/firewall/config-entity-id.
 
-    Kind ``security/firewall/config-entity-id``. Access: refer.
+    Kind ``security/firewall/config-entity-id``. Access: read.
     """
+
+    @property
+    def entity_id(self) -> int | None:
+        """entity-id."""
 
 class FirewallContainerStat(Object):
     """security/firewall/container-stat.
@@ -1505,6 +2712,13 @@ class FirewallCurrentState(Object):
     Kind ``security/firewall/current-state``. Access: refer.
     """
 
+class FirewallFqdnEntityLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/fqdn-entity``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class FirewallFqdnEntity(Object):
     """security/firewall/fqdn-entity.
 
@@ -1512,10 +2726,13 @@ class FirewallFqdnEntity(Object):
     """
 
     @property
+    def links(self) -> FirewallFqdnEntityLinks:
+        """Each link of the object with its state."""
+    @property
     def id(self) -> int | None:
         """id."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class FirewallFqdnInfo(Object):
@@ -1528,6 +2745,16 @@ class FirewallFqdnInfo(Object):
     def fqdn(self) -> str | None:
         """fqdn."""
 
+class FirewallGlobalFqdnPolicyLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/global-fqdn-policy``."""
+
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class FirewallGlobalFqdnPolicy(Object):
     """security/firewall/global-fqdn-policy.
 
@@ -1535,10 +2762,13 @@ class FirewallGlobalFqdnPolicy(Object):
     """
 
     @property
+    def links(self) -> FirewallGlobalFqdnPolicyLinks:
+        """Each link of the object with its state."""
+    @property
     def description(self) -> str | None:
         """description."""
     @property
-    def dns_resolver(self) -> str | None:
+    def dns_resolver(self) -> _net.DnsResolver | None:
         """dns-resolver."""
     @property
     def tm_name(self) -> str | None:
@@ -1546,6 +2776,22 @@ class FirewallGlobalFqdnPolicy(Object):
     @property
     def refresh_interval(self) -> int | None:
         """refresh-interval. Default: ``60``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class FirewallGlobalRulesLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/global-rules``."""
+
+    @property
+    def enforced_policy(self) -> Link[FirewallPolicy]:
+        """enforced-policy."""
+    @property
+    def service_policy(self) -> Link[_net.ServicePolicy]:
+        """service-policy."""
+    @property
+    def staged_policy(self) -> Link[FirewallPolicy]:
+        """staged-policy."""
 
 class FirewallGlobalRules(Object):
     """security/firewall/global-rules.
@@ -1554,19 +2800,22 @@ class FirewallGlobalRules(Object):
     """
 
     @property
+    def links(self) -> FirewallGlobalRulesLinks:
+        """Each link of the object with its state."""
+    @property
     def description(self) -> str | None:
         """description."""
     @property
-    def enforced_policy(self) -> str | None:
+    def enforced_policy(self) -> FirewallPolicy | None:
         """enforced-policy."""
     @property
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def service_policy(self) -> str | None:
+    def service_policy(self) -> _net.ServicePolicy | None:
         """service-policy."""
     @property
-    def staged_policy(self) -> str | None:
+    def staged_policy(self) -> FirewallPolicy | None:
         """staged-policy."""
     @property
     def active(self) -> str | None:
@@ -1578,6 +2827,13 @@ class FirewallGlobalRules(Object):
     def staged_policy_rules(self) -> str | None:
         """staged-policy-rules."""
 
+class FirewallGlobalRulesActiveLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/global-rules/active``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class FirewallGlobalRulesActive(Object):
     """security/firewall/global-rules/active.
 
@@ -1585,7 +2841,17 @@ class FirewallGlobalRulesActive(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallGlobalRulesActiveLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class FirewallGlobalRulesEnforcedPolicyRulesLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/global-rules/enforced-policy-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
 
 class FirewallGlobalRulesEnforcedPolicyRules(Object):
@@ -1595,7 +2861,17 @@ class FirewallGlobalRulesEnforcedPolicyRules(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallGlobalRulesEnforcedPolicyRulesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class FirewallGlobalRulesStagedPolicyRulesLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/global-rules/staged-policy-rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
 
 class FirewallGlobalRulesStagedPolicyRules(Object):
@@ -1605,7 +2881,10 @@ class FirewallGlobalRulesStagedPolicyRules(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallGlobalRulesStagedPolicyRulesLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
 
 class FirewallIpiCategoryInfo(Object):
@@ -1630,6 +2909,32 @@ class FirewallManagementIpRules(Object):
     def rules(self) -> str | None:
         """rules."""
 
+class FirewallManagementIpRulesRulesStatus(Word):
+    """The words of ``FirewallManagementIpRulesRules.status``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    SCHEDULED = "scheduled"
+
+class FirewallManagementIpRulesRulesUuid(Word):
+    """The words of ``FirewallManagementIpRulesRules.uuid``."""
+
+    NONE = "none"
+    AUTO_GENERATE = "auto-generate"
+
+class FirewallManagementIpRulesRulesLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/management-ip-rules/rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def rule_list(self) -> Link[FirewallRuleList]:
+        """rule-list."""
+    @property
+    def schedule(self) -> Link[FirewallSchedule]:
+        """schedule."""
+
 class FirewallManagementIpRulesRules(Object):
     """security/firewall/management-ip-rules/rules.
 
@@ -1637,10 +2942,13 @@ class FirewallManagementIpRulesRules(Object):
     """
 
     @property
+    def links(self) -> FirewallManagementIpRulesRulesLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def container_name(self) -> str | None:
@@ -1652,7 +2960,7 @@ class FirewallManagementIpRulesRules(Object):
     def ip_protocol(self) -> str | None:
         """ip-protocol."""
     @property
-    def log(self) -> str | None:
+    def log(self) -> bool | None:
         """log. Default: ``no``."""
     @property
     def place_after(self) -> str | None:
@@ -1661,14 +2969,17 @@ class FirewallManagementIpRulesRules(Object):
     def place_before(self) -> str | None:
         """place-before."""
     @property
-    def rule_list(self) -> str | None:
+    def rule_list(self) -> FirewallRuleList | None:
         """rule-list."""
     @property
-    def schedule(self) -> str | None:
+    def schedule(self) -> FirewallSchedule | None:
         """schedule."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> FirewallManagementIpRulesRulesStatus | None:
         """status. Default: ``enabled``."""
+    @property
+    def uuid(self) -> FirewallManagementIpRulesRulesUuid | None:
+        """uuid."""
 
 class FirewallMatchingRule(Object):
     """security/firewall/matching-rule.
@@ -1715,6 +3026,19 @@ class FirewallOnDemandRuleDeploy(Object):
     def mode(self) -> str | None:
         """mode. Default: ``disabled``."""
 
+class FirewallPolicyLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def copy_from(self) -> Link[FirewallPolicy]:
+        """copy-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class FirewallPolicy(Object):
     """security/firewall/policy.
 
@@ -1722,19 +3046,22 @@ class FirewallPolicy(Object):
     """
 
     @property
+    def links(self) -> FirewallPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
     def rules(self) -> Mapping[str, FirewallPolicyRule]:
         """Rules."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def copy_from(self) -> str | None:
+    def copy_from(self) -> FirewallPolicy | None:
         """copy-from."""
     @property
-    def description(self) -> str | None:
-        """description."""
-    @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     def _edit(self) -> FirewallPolicyEdit: ...
 
@@ -1744,32 +3071,52 @@ class FirewallPolicyEdit(Edit):
     """
 
     @property
+    def description(self) -> str | None:
+        """Description."""
+    @description.setter
+    def description(self, value: str) -> None: ...
+    def clear_description(self) -> None: ...
+    @property
     def rules(self) -> PartsEdit[FirewallPolicyRuleEdit]:
         """Rules."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def copy_from(self) -> str | None:
         """copy-from."""
     @copy_from.setter
-    def copy_from(self, value: str) -> None: ...
+    def copy_from(self, value: FirewallPolicy | Key[FirewallPolicy] | str) -> None: ...
     def clear_copy_from(self) -> None: ...
-    @property
-    def description(self) -> str | None:
-        """description."""
-    @description.setter
-    def description(self, value: str) -> None: ...
-    def clear_description(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
+
+class FirewallPolicyRuleAction(Word):
+    """The words of ``FirewallPolicyRule.action``."""
+
+    NONE = "none"
+    ACCEPT = "accept"
+    ACCEPT_DECISIVELY = "accept-decisively"
+    DROP = "drop"
+    REJECT = "reject"
+
+class FirewallPolicyRuleStatus(Word):
+    """The words of ``FirewallPolicyRule.status``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    SCHEDULED = "scheduled"
 
 class FirewallPolicyRuleLinks(ObjectLinks):
     """The state of each link of a ``security/firewall/policy/rules``."""
@@ -1777,6 +3124,24 @@ class FirewallPolicyRuleLinks(ObjectLinks):
     @property
     def source_address_lists(self) -> tuple[Link[FirewallAddressList], ...]:
         """Source address lists."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def irule(self) -> Link[_ltm.Rule]:
+        """irule."""
+    @property
+    def rule_list(self) -> Link[FirewallRuleList]:
+        """rule-list."""
+    @property
+    def schedule(self) -> Link[FirewallSchedule]:
+        """schedule."""
+    @property
+    def service_policy(self) -> Link[_net.ServicePolicy]:
+        """service-policy."""
+    @property
+    def virtual_server(self) -> Link[_ltm.Virtual]:
+        """virtual-server."""
 
 class FirewallPolicyRule(Object):
     """security/firewall/policy/rules.
@@ -1788,28 +3153,28 @@ class FirewallPolicyRule(Object):
     def links(self) -> FirewallPolicyRuleLinks:
         """Each link of the object with its state."""
     @property
+    def description(self) -> str | None:
+        """Description."""
+    @property
     def source_address_lists(self) -> Links[FirewallAddressList]:
         """Source address lists."""
     @property
-    def action(self) -> str | None:
+    def action(self) -> FirewallPolicyRuleAction | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
-    @property
-    def description(self) -> str | None:
-        """description."""
     @property
     def ip_protocol(self) -> str | None:
         """ip-protocol."""
     @property
-    def irule(self) -> str | None:
+    def irule(self) -> _ltm.Rule | None:
         """irule."""
     @property
     def irule_sample_rate(self) -> int | None:
         """irule-sample-rate. Default: ``1``."""
     @property
-    def log(self) -> str | None:
+    def log(self) -> bool | None:
         """log. Default: ``no``."""
     @property
     def place_after(self) -> str | None:
@@ -1818,19 +3183,19 @@ class FirewallPolicyRule(Object):
     def place_before(self) -> str | None:
         """place-before."""
     @property
-    def rule_list(self) -> str | None:
+    def rule_list(self) -> FirewallRuleList | None:
         """rule-list."""
     @property
-    def schedule(self) -> str | None:
+    def schedule(self) -> FirewallSchedule | None:
         """schedule."""
     @property
-    def service_policy(self) -> str | None:
+    def service_policy(self) -> _net.ServicePolicy | None:
         """service-policy."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> FirewallPolicyRuleStatus | None:
         """status. Default: ``enabled``."""
     @property
-    def virtual_server(self) -> str | None:
+    def virtual_server(self) -> _ltm.Virtual | None:
         """virtual-server."""
     def _edit(self) -> FirewallPolicyRuleEdit: ...
 
@@ -1840,6 +3205,12 @@ class FirewallPolicyRuleEdit(Edit):
     """
 
     @property
+    def description(self) -> str | None:
+        """Description."""
+    @description.setter
+    def description(self, value: str) -> None: ...
+    def clear_description(self) -> None: ...
+    @property
     def source_address_lists(self) -> list[str] | None:
         """Source address lists."""
     @source_address_lists.setter
@@ -1848,23 +3219,19 @@ class FirewallPolicyRuleEdit(Edit):
     ) -> None: ...
     def clear_source_address_lists(self) -> None: ...
     @property
-    def action(self) -> str | None:
+    def action(self) -> FirewallPolicyRuleAction | None:
         """action. Default: ``none``."""
     @action.setter
-    def action(self, value: str) -> None: ...
+    def action(self, value: FirewallPolicyRuleAction | str) -> None: ...
     def clear_action(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
-    @property
-    def description(self) -> str | None:
-        """description."""
-    @description.setter
-    def description(self, value: str) -> None: ...
-    def clear_description(self) -> None: ...
     @property
     def ip_protocol(self) -> str | None:
         """ip-protocol."""
@@ -1875,7 +3242,7 @@ class FirewallPolicyRuleEdit(Edit):
     def irule(self) -> str | None:
         """irule."""
     @irule.setter
-    def irule(self, value: str) -> None: ...
+    def irule(self, value: _ltm.Rule | Key[_ltm.Rule] | str) -> None: ...
     def clear_irule(self) -> None: ...
     @property
     def irule_sample_rate(self) -> int | None:
@@ -1884,10 +3251,10 @@ class FirewallPolicyRuleEdit(Edit):
     def irule_sample_rate(self, value: int) -> None: ...
     def clear_irule_sample_rate(self) -> None: ...
     @property
-    def log(self) -> str | None:
+    def log(self) -> bool | None:
         """log. Default: ``no``."""
     @log.setter
-    def log(self, value: str) -> None: ...
+    def log(self, value: bool) -> None: ...
     def clear_log(self) -> None: ...
     @property
     def place_after(self) -> str | None:
@@ -1905,32 +3272,51 @@ class FirewallPolicyRuleEdit(Edit):
     def rule_list(self) -> str | None:
         """rule-list."""
     @rule_list.setter
-    def rule_list(self, value: str) -> None: ...
+    def rule_list(
+        self, value: FirewallRuleList | Key[FirewallRuleList] | str
+    ) -> None: ...
     def clear_rule_list(self) -> None: ...
     @property
     def schedule(self) -> str | None:
         """schedule."""
     @schedule.setter
-    def schedule(self, value: str) -> None: ...
+    def schedule(
+        self, value: FirewallSchedule | Key[FirewallSchedule] | str
+    ) -> None: ...
     def clear_schedule(self) -> None: ...
     @property
     def service_policy(self) -> str | None:
         """service-policy."""
     @service_policy.setter
-    def service_policy(self, value: str) -> None: ...
+    def service_policy(
+        self, value: _net.ServicePolicy | Key[_net.ServicePolicy] | str
+    ) -> None: ...
     def clear_service_policy(self) -> None: ...
     @property
-    def status(self) -> str | None:
+    def status(self) -> FirewallPolicyRuleStatus | None:
         """status. Default: ``enabled``."""
     @status.setter
-    def status(self, value: str) -> None: ...
+    def status(
+        self,
+        value: FirewallPolicyRuleStatus | Literal["disabled", "enabled", "scheduled"],
+    ) -> None: ...
     def clear_status(self) -> None: ...
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
     @virtual_server.setter
-    def virtual_server(self, value: str) -> None: ...
+    def virtual_server(self, value: _ltm.Virtual | Key[_ltm.Virtual] | str) -> None: ...
     def clear_virtual_server(self) -> None: ...
+
+class FirewallPortListLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/port-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class FirewallPortList(Object):
     """security/firewall/port-list.
@@ -1939,13 +3325,26 @@ class FirewallPortList(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallPortListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class FirewallPortMisusePolicyLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/port-misuse-policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class FirewallPortMisusePolicy(Object):
@@ -1955,19 +3354,32 @@ class FirewallPortMisusePolicy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallPortMisusePolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def drop_on_l7_mismatch(self) -> str | None:
+    def drop_on_l7_mismatch(self) -> bool | None:
         """drop-on-l7-mismatch. Default: ``yes``."""
     @property
-    def log_on_l7_mismatch(self) -> str | None:
+    def log_on_l7_mismatch(self) -> bool | None:
         """log-on-l7-mismatch. Default: ``no``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class FirewallRuleListLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class FirewallRuleList(Object):
@@ -1977,17 +3389,77 @@ class FirewallRuleList(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallRuleListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def rules(self) -> str | None:
         """rules."""
+
+class FirewallRuleListRuleAction(Word):
+    """The words of ``FirewallRuleListRule.action``."""
+
+    NONE = "none"
+    ACCEPT = "accept"
+    ACCEPT_DECISIVELY = "accept-decisively"
+    DROP = "drop"
+    REJECT = "reject"
+
+class FirewallRuleListRuleIpProtocol(Word):
+    """The words of ``FirewallRuleListRule.ip_protocol``."""
+
+    ANY = "any"
+    IGMP = "igmp"
+    OSPF = "ospf"
+    PIM = "pim"
+    TCP = "tcp"
+    UDP = "udp"
+
+class FirewallRuleListRuleStatus(Word):
+    """The words of ``FirewallRuleListRule.status``."""
+
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+    SCHEDULED = "scheduled"
+
+class FirewallRuleListRuleUuid(Word):
+    """The words of ``FirewallRuleListRule.uuid``."""
+
+    NONE = "none"
+    AUTO_GENERATE = "auto-generate"
+
+class FirewallRuleListRuleLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/rule-list/rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def irule(self) -> Link[_ltm.Rule]:
+        """irule."""
+    @property
+    def schedule(self) -> Link[FirewallSchedule]:
+        """schedule."""
+    @property
+    def service_policy(self) -> Link[_net.ServicePolicy]:
+        """service-policy."""
+    @property
+    def virtual_server(self) -> Link[_ltm.Virtual]:
+        """virtual-server."""
+    @property
+    def ips_profile(self) -> Link[ProtocolInspectionProfile]:
+        """ips-profile."""
+    @property
+    def rule_list(self) -> Link[FirewallRuleList]:
+        """rule-list."""
 
 class FirewallRuleListRule(Object):
     """security/firewall/rule-list/rules.
@@ -1996,25 +3468,28 @@ class FirewallRuleListRule(Object):
     """
 
     @property
-    def action(self) -> str | None:
+    def links(self) -> FirewallRuleListRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> FirewallRuleListRuleAction | None:
         """action. Default: ``none``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ip_protocol(self) -> str | None:
+    def ip_protocol(self) -> FirewallRuleListRuleIpProtocol | None:
         """ip-protocol."""
     @property
-    def irule(self) -> str | None:
+    def irule(self) -> _ltm.Rule | None:
         """irule."""
     @property
     def irule_sample_rate(self) -> int | None:
         """irule-sample-rate. Default: ``1``."""
     @property
-    def log(self) -> str | None:
+    def log(self) -> bool | None:
         """log. Default: ``no``."""
     @property
     def place_after(self) -> str | None:
@@ -2023,23 +3498,56 @@ class FirewallRuleListRule(Object):
     def place_before(self) -> str | None:
         """place-before."""
     @property
-    def schedule(self) -> str | None:
+    def schedule(self) -> FirewallSchedule | None:
         """schedule."""
     @property
-    def service_policy(self) -> str | None:
+    def service_policy(self) -> _net.ServicePolicy | None:
         """service-policy."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> FirewallRuleListRuleStatus | None:
         """status. Default: ``enabled``."""
     @property
-    def virtual_server(self) -> str | None:
+    def virtual_server(self) -> _ltm.Virtual | None:
         """virtual-server."""
+    @property
+    def classification_policy(self) -> str | None:
+        """classification-policy."""
+    @property
+    def ips_profile(self) -> ProtocolInspectionProfile | None:
+        """ips-profile."""
+    @property
+    def rule_list(self) -> FirewallRuleList | None:
+        """rule-list."""
+    @property
+    def uuid(self) -> FirewallRuleListRuleUuid | None:
+        """uuid."""
 
 class FirewallRuleStat(Object):
     """security/firewall/rule-stat.
 
     Kind ``security/firewall/rule-stat``. Access: refer.
     """
+
+class FirewallScheduleDaysOfWeek(Word):
+    """The words of ``FirewallSchedule.days_of_week``."""
+
+    MONDAY = "monday"
+    TUESDAY = "tuesday"
+    WEDNESDAY = "wednesday"
+    THURSDAY = "thursday"
+    FRIDAY = "friday"
+    SATURDAY = "saturday"
+    SUNDAY = "sunday"
+
+class FirewallScheduleLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/schedule``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class FirewallSchedule(Object):
     """security/firewall/schedule.
@@ -2048,7 +3556,10 @@ class FirewallSchedule(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallScheduleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def daily_hour_end(self) -> str | None:
@@ -2063,13 +3574,23 @@ class FirewallSchedule(Object):
     def date_valid_start(self) -> str | None:
         """date-valid-start. Default: ``0``."""
     @property
-    def days_of_week(self) -> str | None:
+    def days_of_week(self) -> tuple[FirewallScheduleDaysOfWeek, ...] | None:
         """days-of-week. Default: ``127``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class FirewallUserDomainLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/user-domain``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class FirewallUserDomain(Object):
@@ -2079,7 +3600,10 @@ class FirewallUserDomain(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallUserDomainLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -2088,7 +3612,20 @@ class FirewallUserDomain(Object):
     def domain(self) -> str | None:
         """domain."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+    @property
+    def ifmap_service(self) -> tuple[str, ...] | None:
+        """ifmap-service."""
+
+class FirewallUserGroupEntityLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/user-group-entity``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class FirewallUserGroupEntity(Object):
@@ -2098,13 +3635,26 @@ class FirewallUserGroupEntity(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallUserGroupEntityLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def id(self) -> int | None:
         """id."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class FirewallUserListLinks(ObjectLinks):
+    """The state of each link of a ``security/firewall/user-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class FirewallUserList(Object):
@@ -2114,20 +3664,27 @@ class FirewallUserList(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> FirewallUserListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class FirewallUuidDefaultAutogenerate(Object):
     """security/firewall/uuid-default-autogenerate.
 
-    Kind ``security/firewall/uuid-default-autogenerate``. Access: refer.
+    Kind ``security/firewall/uuid-default-autogenerate``. Access: read.
     """
+
+    @property
+    def mode(self) -> str | None:
+        """mode."""
 
 class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo(Object):
     """security/flowspec-route-injector/flowspec-advertised-route-info.
@@ -2135,23 +3692,103 @@ class FlowspecRouteInjectorFlowspecAdvertisedRouteInfo(Object):
     Kind ``security/flowspec-route-injector/flowspec-advertised-route-info``. Access: refer.
     """
 
+class FlowspecRouteInjectorProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/flowspec-route-injector/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+    @property
+    def security_log_profile(self) -> Link[_sys.LogConfigPublisher]:
+        """security-log-profile."""
+
 class FlowspecRouteInjectorProfile(Object):
     """security/flowspec-route-injector/profile.
 
-    Kind ``security/flowspec-route-injector/profile``. Access: refer.
+    Kind ``security/flowspec-route-injector/profile``. Access: read.
     """
+
+    @property
+    def links(self) -> FlowspecRouteInjectorProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def max_flowspec_routes_limit(self) -> int | None:
+        """max-flowspec-routes-limit."""
+    @property
+    def neighbor(self) -> Mapping[str, FlowspecRouteInjectorProfileNeighbor]:
+        """neighbor."""
+    @property
+    def route_domain(self) -> _net.RouteDomain | None:
+        """route-domain."""
+    @property
+    def rules(self) -> Mapping[str, FlowspecRouteInjectorProfileRule]:
+        """rules."""
+    @property
+    def security_log_profile(self) -> _sys.LogConfigPublisher | None:
+        """security-log-profile."""
 
 class FlowspecRouteInjectorProfileNeighbor(Object):
     """security/flowspec-route-injector/profile/neighbor.
 
-    Kind ``security/flowspec-route-injector/profile/neighbor``. Access: refer.
+    Kind ``security/flowspec-route-injector/profile/neighbor``. Access: read.
     """
+
+    @property
+    def adj_out(self) -> bool | None:
+        """adj-out."""
+    @property
+    def bgp_multiple_instance(self) -> bool | None:
+        """bgp-multiple-instance."""
+    @property
+    def extended_asn_cap(self) -> bool | None:
+        """extended-asn-cap."""
+    @property
+    def graceful_restart(self) -> bool | None:
+        """graceful-restart."""
+    @property
+    def graceful_restart_time(self) -> int | None:
+        """graceful-restart-time."""
+    @property
+    def hold_time(self) -> int | None:
+        """hold-time."""
+    @property
+    def local_address(self) -> addresses.Address | None:
+        """local-address."""
+    @property
+    def local_as(self) -> int | None:
+        """local-as."""
+    @property
+    def remote_as(self) -> int | None:
+        """remote-as."""
+    @property
+    def router_id(self) -> addresses.Address | None:
+        """router-id."""
 
 class FlowspecRouteInjectorProfileRule(Object):
     """security/flowspec-route-injector/profile/rules.
 
-    Kind ``security/flowspec-route-injector/profile/rules``. Access: refer.
+    Kind ``security/flowspec-route-injector/profile/rules``. Access: read.
     """
+
+    @property
+    def remove_config_upon_expiry(self) -> bool | None:
+        """remove-config-upon-expiry."""
+
+class HttpFileTypeLinks(ObjectLinks):
+    """The state of each link of a ``security/http/file-type``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class HttpFileType(Object):
     """security/http/file-type.
@@ -2160,7 +3797,17 @@ class HttpFileType(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HttpFileTypeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class HttpMandatoryHeaderLinks(ObjectLinks):
+    """The state of each link of a ``security/http/mandatory-header``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
 
 class HttpMandatoryHeader(Object):
@@ -2170,8 +3817,24 @@ class HttpMandatoryHeader(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HttpMandatoryHeaderLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
+
+class HttpProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/http/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[HttpProfile]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class HttpProfile(Object):
     """security/http/profile.
@@ -2180,7 +3843,10 @@ class HttpProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> HttpProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def case_insensitive(self) -> bool | None:
@@ -2189,13 +3855,30 @@ class HttpProfile(Object):
     def case_sensitive(self) -> bool | None:
         """case-sensitive. Default: ``true``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> HttpProfile | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class IpIntelligenceBlacklistCategoryBlMatchDirection(Word):
+    """The words of ``IpIntelligenceBlacklistCategory.bl_match_direction``."""
+
+    DESTINATION = "destination"
+    SOURCE = "source"
+    SOURCE_AND_DESTINATION = "source-and-destination"
+
+class IpIntelligenceBlacklistCategoryLinks(ObjectLinks):
+    """The state of each link of a ``security/ip-intelligence/blacklist-category``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class IpIntelligenceBlacklistCategory(Object):
@@ -2205,16 +3888,21 @@ class IpIntelligenceBlacklistCategory(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IpIntelligenceBlacklistCategoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def bl_match_direction(self) -> str | None:
+    def bl_match_direction(
+        self,
+    ) -> IpIntelligenceBlacklistCategoryBlMatchDirection | None:
         """bl-match-direction. Default: ``source``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class IpIntelligenceCategory(Object):
@@ -2230,6 +3918,16 @@ class IpIntelligenceCategory(Object):
     def tm_name(self) -> str | None:
         """tm-name."""
 
+class IpIntelligenceFeedListLinks(ObjectLinks):
+    """The state of each link of a ``security/ip-intelligence/feed-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class IpIntelligenceFeedList(Object):
     """security/ip-intelligence/feed-list.
 
@@ -2237,13 +3935,16 @@ class IpIntelligenceFeedList(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> IpIntelligenceFeedListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class IpIntelligenceFqdnEntity(Object):
@@ -2252,6 +3953,19 @@ class IpIntelligenceFqdnEntity(Object):
     Kind ``security/ip-intelligence/fqdn-entity``. Access: refer.
     """
 
+class IpIntelligenceGlobalPolicyLinks(ObjectLinks):
+    """The state of each link of a ``security/ip-intelligence/global-policy``."""
+
+    @property
+    def ip_intelligence_policy(self) -> Link[IpIntelligencePolicy]:
+        """ip-intelligence-policy."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class IpIntelligenceGlobalPolicy(Object):
     """security/ip-intelligence/global-policy.
 
@@ -2259,17 +3973,33 @@ class IpIntelligenceGlobalPolicy(Object):
     """
 
     @property
+    def links(self) -> IpIntelligenceGlobalPolicyLinks:
+        """Each link of the object with its state."""
+    @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ip_intelligence_policy(self) -> str | None:
+    def ip_intelligence_policy(self) -> IpIntelligencePolicy | None:
         """ip-intelligence-policy."""
     @property
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class IpIntelligenceInfoLinks(ObjectLinks):
+    """The state of each link of a ``security/ip-intelligence/info``."""
+
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+    @property
+    def virtual_server(self) -> Link[_ltm.Virtual]:
+        """virtual-server."""
 
 class IpIntelligenceInfo(Object):
     """security/ip-intelligence/info.
@@ -2278,18 +4008,40 @@ class IpIntelligenceInfo(Object):
     """
 
     @property
+    def links(self) -> IpIntelligenceInfoLinks:
+        """Each link of the object with its state."""
+    @property
     def address(self) -> str | None:
         """address."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> _net.RouteDomain | None:
         """route-domain."""
     @property
-    def virtual_server(self) -> str | None:
+    def virtual_server(self) -> _ltm.Virtual | None:
         """virtual-server."""
+
+class IpIntelligencePolicyDefaultAction(Word):
+    """The words of ``IpIntelligencePolicy.default_action``."""
+
+    ACCEPT = "accept"
+    DROP = "drop"
+
+class IpIntelligencePolicyDefaultLogBlacklistHitOnly(Word):
+    """The words of ``IpIntelligencePolicy.default_log_blacklist_hit_only``."""
+
+    NO = "no"
+    YES = "yes"
+    LIMITED = "limited"
 
 class IpIntelligencePolicyLinks(ObjectLinks):
     """The state of each link of a ``security/ip-intelligence/policy``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def feed_lists(self) -> tuple[Link[IpIntelligenceFeedList], ...]:
         """feed-lists."""
@@ -2304,22 +4056,24 @@ class IpIntelligencePolicy(Object):
     def links(self) -> IpIntelligencePolicyLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def default_action(self) -> str | None:
+    def default_action(self) -> IpIntelligencePolicyDefaultAction | None:
         """default-action. Default: ``drop``."""
     @property
-    def default_log_blacklist_hit_only(self) -> str | None:
+    def default_log_blacklist_hit_only(
+        self,
+    ) -> IpIntelligencePolicyDefaultLogBlacklistHitOnly | None:
         """default-log-blacklist-hit-only. Default: ``no``."""
     @property
-    def default_log_blacklist_whitelist_hit(self) -> str | None:
+    def default_log_blacklist_whitelist_hit(self) -> bool | None:
         """default-log-blacklist-whitelist-hit. Default: ``no``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def feed_lists(self) -> Links[IpIntelligenceFeedList]:
@@ -2367,6 +4121,13 @@ class LogNatStartOutbStorageField(Object):
     Kind ``security/log/nat-start-outb-storage-field``. Access: refer.
     """
 
+class LogNetworkStorageFieldLinks(ObjectLinks):
+    """The state of each link of a ``security/log/network-storage-field``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class LogNetworkStorageField(Object):
     """security/log/network-storage-field.
 
@@ -2374,8 +4135,30 @@ class LogNetworkStorageField(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogNetworkStorageFieldLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
+
+class LogProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def dos_network_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """dos-network-publisher."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def protocol_dns_dos_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """protocol-dns-dos-publisher."""
+    @property
+    def protocol_sip_dos_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """protocol-sip-dos-publisher."""
 
 class LogProfile(Object):
     """security/log/profile.
@@ -2384,25 +4167,28 @@ class LogProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def built_in(self) -> str | None:
+    def built_in(self) -> bool | None:
         """built-in. Default: ``disabled``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def dos_network_publisher(self) -> str | None:
+    def dos_network_publisher(self) -> _sys.LogConfigPublisher | None:
         """dos-network-publisher."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def protocol_dns_dos_publisher(self) -> str | None:
+    def protocol_dns_dos_publisher(self) -> _sys.LogConfigPublisher | None:
         """protocol-dns-dos-publisher."""
     @property
-    def protocol_sip_dos_publisher(self) -> str | None:
+    def protocol_sip_dos_publisher(self) -> _sys.LogConfigPublisher | None:
         """protocol-sip-dos-publisher."""
     @property
     def application(self) -> str | None:
@@ -2417,20 +4203,125 @@ class LogProfile(Object):
     def protocol_sip(self) -> str | None:
         """protocol-sip."""
     @property
+    def antifraud(self) -> Mapping[str, LogProfileAntifraud]:
+        """antifraud."""
+    @property
     def hidden(self) -> str | None:
         """hidden."""
+
+class LogProfileAntifraudLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/antifraud``."""
+
+    @property
+    def encode_fields(self) -> tuple[Link[LogAntifraudStorageField], ...]:
+        """encode-fields."""
+    @property
+    def remote_publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """remote-publisher."""
 
 class LogProfileAntifraud(Object):
     """security/log/profile/antifraud.
 
-    Kind ``security/log/profile/antifraud``. Access: refer.
+    Kind ``security/log/profile/antifraud``. Access: read.
     """
+
+    @property
+    def links(self) -> LogProfileAntifraudLinks:
+        """Each link of the object with its state."""
+    @property
+    def encode_fields(self) -> Links[LogAntifraudStorageField]:
+        """encode-fields."""
+    @property
+    def events(self) -> Mapping[str, LogProfileAntifraudEvent]:
+        """events."""
+    @property
+    def rate_limit_template(self) -> str | None:
+        """rate-limit-template."""
+    @property
+    def remote_publisher(self) -> _sys.LogConfigPublisher | None:
+        """remote-publisher."""
 
 class LogProfileAntifraudEvent(Object):
     """security/log/profile/antifraud/events.
 
     Kind ``security/log/profile/antifraud/events``. Access: refer.
     """
+
+class LogProfileApplicationFacility(Word):
+    """The words of ``LogProfileApplication.facility``."""
+
+    LOCAL0 = "local0"
+    LOCAL1 = "local1"
+    LOCAL2 = "local2"
+    LOCAL3 = "local3"
+    LOCAL4 = "local4"
+    LOCAL5 = "local5"
+    LOCAL6 = "local6"
+    LOCAL7 = "local7"
+
+class LogProfileApplicationLogicOperation(Word):
+    """The words of ``LogProfileApplication.logic_operation``."""
+
+    AND = "and"
+    OR = "or"
+
+class LogProfileApplicationMaximumEntryLength(Word):
+    """The words of ``LogProfileApplication.maximum_entry_length``."""
+
+    N1K = "1k"
+    N2K = "2k"
+    N10K = "10k"
+    N64K = "64k"
+
+class LogProfileApplicationProtocol(Word):
+    """The words of ``LogProfileApplication.protocol``."""
+
+    UDP = "udp"
+    TCP = "tcp"
+    TCP_RFC3195 = "tcp-rfc3195"
+
+class LogProfileApplicationRemoteStorage(Word):
+    """The words of ``LogProfileApplication.remote_storage``."""
+
+    NONE = "none"
+    REMOTE = "remote"
+    SPLUNK = "splunk"
+    ARCSIGHT = "arcsight"
+    BIGIQ = "bigiq"
+    GRPC = "grpc"
+    SPLUNK_EXTENDED = "splunk-extended"
+
+class LogProfileApplicationResponseLogging(Word):
+    """The words of ``LogProfileApplication.response_logging``."""
+
+    NONE = "none"
+    ILLEGAL = "illegal"
+    ALL = "all"
+
+class LogProfileApplicationFilterGuiConfigLevel(Word):
+    """The words of ``LogProfileApplication.filter_gui_config_level``."""
+
+    ADVANCED = "advanced"
+    BASIC = "basic"
+
+class LogProfileApplicationGuiConfigLevel(Word):
+    """The words of ``LogProfileApplication.gui_config_level``."""
+
+    ADVANCED = "advanced"
+    BASIC = "basic"
+
+class LogProfileApplicationLoggerType(Word):
+    """The words of ``LogProfileApplication.logger_type``."""
+
+    LOCAL = "local"
+    REMOTE = "remote"
+
+class LogProfileApplicationLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/application``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class LogProfileApplication(Object):
     """security/log/profile/application.
@@ -2439,59 +4330,74 @@ class LogProfileApplication(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogProfileApplicationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def facility(self) -> str | None:
+    def facility(self) -> LogProfileApplicationFacility | None:
         """facility. Default: ``local0``."""
     @property
-    def guarantee_logging(self) -> str | None:
+    def guarantee_logging(self) -> bool | None:
         """guarantee-logging. Default: ``disabled``."""
     @property
-    def guarantee_response_logging(self) -> str | None:
+    def guarantee_response_logging(self) -> bool | None:
         """guarantee-response-logging. Default: ``disabled``."""
     @property
-    def local_storage(self) -> str | None:
+    def local_storage(self) -> bool | None:
         """local-storage. Default: ``enabled``."""
     @property
-    def logic_operation(self) -> str | None:
+    def logic_operation(self) -> LogProfileApplicationLogicOperation | None:
         """logic-operation. Default: ``or``."""
     @property
-    def maximum_entry_length(self) -> str | None:
+    def maximum_entry_length(self) -> LogProfileApplicationMaximumEntryLength | None:
         """maximum-entry-length. Default: ``2k``."""
     @property
-    def maximum_header_size(self) -> str | None:
+    def maximum_header_size(self) -> int | str | None:
         """maximum-header-size. Default: ``0``."""
     @property
-    def maximum_query_size(self) -> str | None:
+    def maximum_query_size(self) -> int | str | None:
         """maximum-query-size. Default: ``0``."""
     @property
-    def maximum_request_size(self) -> str | None:
+    def maximum_request_size(self) -> int | str | None:
         """maximum-request-size. Default: ``0``."""
     @property
-    def protocol(self) -> str | None:
+    def protocol(self) -> LogProfileApplicationProtocol | None:
         """protocol. Default: ``tcp``."""
     @property
-    def remote_storage(self) -> str | None:
+    def remote_storage(self) -> LogProfileApplicationRemoteStorage | None:
         """remote-storage. Default: ``none``."""
     @property
-    def report_anomalies(self) -> str | None:
+    def report_anomalies(self) -> bool | None:
         """report-anomalies. Default: ``disabled``."""
     @property
-    def response_logging(self) -> str | None:
+    def response_logging(self) -> LogProfileApplicationResponseLogging | None:
         """response-logging. Default: ``none``."""
     @property
-    def filter_gui_config_level(self) -> str | None:
+    def filter_gui_config_level(
+        self,
+    ) -> LogProfileApplicationFilterGuiConfigLevel | None:
         """filter-gui-config-level."""
     @property
-    def gui_config_level(self) -> str | None:
+    def gui_config_level(self) -> LogProfileApplicationGuiConfigLevel | None:
         """gui-config-level."""
     @property
-    def logger_type(self) -> str | None:
+    def logger_type(self) -> LogProfileApplicationLoggerType | None:
         """logger-type."""
     @property
-    def report_challenge_failure_messages(self) -> str | None:
+    def report_challenge_failure_messages(self) -> bool | None:
         """report-challenge-failure-messages."""
+
+class LogProfileNetworkLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/network``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
+        """publisher."""
 
 class LogProfileNetwork(Object):
     """security/log/profile/network.
@@ -2500,10 +4406,23 @@ class LogProfileNetwork(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogProfileNetworkLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def publisher(self) -> str | None:
+    def publisher(self) -> _sys.LogConfigPublisher | None:
+        """publisher."""
+
+class LogProfileProtocolDnsLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/protocol-dns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
         """publisher."""
 
 class LogProfileProtocolDns(Object):
@@ -2513,10 +4432,23 @@ class LogProfileProtocolDns(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogProfileProtocolDnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def publisher(self) -> str | None:
+    def publisher(self) -> _sys.LogConfigPublisher | None:
+        """publisher."""
+
+class LogProfileProtocolSipLinks(ObjectLinks):
+    """The state of each link of a ``security/log/profile/protocol-sip``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def publisher(self) -> Link[_sys.LogConfigPublisher]:
         """publisher."""
 
 class LogProfileProtocolSip(Object):
@@ -2526,11 +4458,21 @@ class LogProfileProtocolSip(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogProfileProtocolSipLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def publisher(self) -> str | None:
+    def publisher(self) -> _sys.LogConfigPublisher | None:
         """publisher."""
+
+class LogProtocolDnsStorageFieldLinks(ObjectLinks):
+    """The state of each link of a ``security/log/protocol-dns-storage-field``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class LogProtocolDnsStorageField(Object):
     """security/log/protocol-dns-storage-field.
@@ -2539,7 +4481,17 @@ class LogProtocolDnsStorageField(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogProtocolDnsStorageFieldLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class LogProtocolSipStorageFieldLinks(ObjectLinks):
+    """The state of each link of a ``security/log/protocol-sip-storage-field``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
 
 class LogProtocolSipStorageField(Object):
@@ -2549,7 +4501,17 @@ class LogProtocolSipStorageField(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogProtocolSipStorageFieldLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class LogRemoteFormatLinks(ObjectLinks):
+    """The state of each link of a ``security/log/remote-format``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
 
 class LogRemoteFormat(Object):
@@ -2559,11 +4521,21 @@ class LogRemoteFormat(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogRemoteFormatLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def format(self) -> str | None:
         """format."""
+
+class LogStorageFieldLinks(ObjectLinks):
+    """The state of each link of a ``security/log/storage-field``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class LogStorageField(Object):
     """security/log/storage-field.
@@ -2572,13 +4544,16 @@ class LogStorageField(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogStorageFieldLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def format(self) -> str | None:
         """format. Default: ``s``."""
     @property
-    def hidden(self) -> str | None:
+    def hidden(self) -> bool | None:
         """hidden. Default: ``false``."""
     @property
     def id(self) -> int | None:
@@ -2596,6 +4571,22 @@ class MaliciousSourcesIpAddresses(Object):
     Kind ``security/malicious-sources/ip-addresses``. Access: refer.
     """
 
+class NatDestinationTranslationType(Word):
+    """The words of ``NatDestinationTranslation.type``."""
+
+    STATIC_NAT = "static-nat"
+    STATIC_PAT = "static-pat"
+
+class NatDestinationTranslationLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/destination-translation``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class NatDestinationTranslation(Object):
     """security/nat/destination-translation.
 
@@ -2603,16 +4594,19 @@ class NatDestinationTranslation(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> NatDestinationTranslationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> NatDestinationTranslationType | None:
         """type."""
 
 class NatPbaDebug(Object):
@@ -2621,6 +4615,16 @@ class NatPbaDebug(Object):
     Kind ``security/nat/pba-debug``. Access: refer.
     """
 
+class NatPolicyLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class NatPolicy(Object):
     """security/nat/policy.
 
@@ -2628,17 +4632,30 @@ class NatPolicy(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> NatPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def rules(self) -> str | None:
         """rules."""
+
+class NatPolicyRuleLinks(ObjectLinks):
+    """The state of each link of a ``security/nat/policy/rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def log_profile(self) -> Link[LogProfile]:
+        """log-profile."""
 
 class NatPolicyRule(Object):
     """security/nat/policy/rules.
@@ -2647,7 +4664,10 @@ class NatPolicyRule(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> NatPolicyRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -2656,7 +4676,7 @@ class NatPolicyRule(Object):
     def ip_protocol(self) -> str | None:
         """ip-protocol."""
     @property
-    def log_profile(self) -> str | None:
+    def log_profile(self) -> LogProfile | None:
         """log-profile."""
     @property
     def place_after(self) -> str | None:
@@ -2665,15 +4685,50 @@ class NatPolicyRule(Object):
     def place_before(self) -> str | None:
         """place-before."""
     @property
-    def status(self) -> str | None:
+    def status(self) -> bool | None:
         """status. Default: ``enabled``."""
+
+class NatSourceTranslationInboundMode(Word):
+    """The words of ``NatSourceTranslation.inbound_mode``."""
+
+    ENDPOINT_INDEPENDENT_FILTERING = "endpoint-independent-filtering"
+    EXPLICIT = "explicit"
+    NONE = "none"
+
+class NatSourceTranslationPatMode(Word):
+    """The words of ``NatSourceTranslation.pat_mode``."""
+
+    DETERMINISTIC = "deterministic"
+    NAPT = "napt"
+    PBA = "pba"
+
+class NatSourceTranslationType(Word):
+    """The words of ``NatSourceTranslation.type``."""
+
+    DYNAMIC_PAT = "dynamic-pat"
+    STATIC_NAT = "static-nat"
+    STATIC_PAT = "static-pat"
 
 class NatSourceTranslationLinks(ObjectLinks):
     """The state of each link of a ``security/nat/source-translation``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
     def egress_interfaces(self) -> tuple[Link[_net.TunnelsTunnel], ...]:
         """egress-interfaces."""
+    @property
+    def exclude_address_lists(
+        self,
+    ) -> tuple[Link[_net.AddressList | FirewallAddressList], ...]:
+        """exclude-address-lists."""
+    @property
+    def nat_stats_profile(self) -> Link[_ltm.ProfileNatStats]:
+        """nat-stats-profile."""
 
 class NatSourceTranslation(Object):
     """security/nat/source-translation.
@@ -2685,7 +4740,7 @@ class NatSourceTranslation(Object):
     def links(self) -> NatSourceTranslationLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def client_connection_limit(self) -> int | None:
@@ -2700,47 +4755,102 @@ class NatSourceTranslation(Object):
     def egress_interfaces_enabled(self) -> bool | None:
         """egress-interfaces-enabled. Default: ``false``."""
     @property
-    def hairpin_mode(self) -> str | None:
+    def hairpin_mode(self) -> bool | None:
         """hairpin-mode. Default: ``disabled``."""
     @property
-    def icmp_echo(self) -> str | None:
+    def icmp_echo(self) -> bool | None:
         """icmp-echo. Default: ``disabled``."""
     @property
-    def inbound_mode(self) -> str | None:
+    def inbound_mode(self) -> NatSourceTranslationInboundMode | None:
         """inbound-mode. Default: ``none``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pat_mode(self) -> str | None:
+    def pat_mode(self) -> NatSourceTranslationPatMode | None:
         """pat-mode. Default: ``napt``."""
     @property
-    def route_advertisement(self) -> str | None:
+    def route_advertisement(self) -> bool | None:
         """route-advertisement. Default: ``disabled``."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> NatSourceTranslationType | None:
         """type."""
     @property
     def egress_interfaces(self) -> Links[_net.TunnelsTunnel]:
         """egress-interfaces."""
+    @property
+    def eif_timeout(self) -> int | None:
+        """eif-timeout."""
+    @property
+    def exclude_address_lists(self) -> Links[_net.AddressList | FirewallAddressList]:
+        """exclude-address-lists."""
+    @property
+    def exclude_addresses(self) -> tuple[addresses.Network | str, ...] | None:
+        """exclude-addresses."""
+    @property
+    def nat_stats_profile(self) -> _ltm.ProfileNatStats | None:
+        """nat-stats-profile."""
+    @property
+    def proxy_arp(self) -> bool | None:
+        """proxy-arp."""
+
+class PacketFilterDefaultRulesLinks(ObjectLinks):
+    """The state of each link of a ``security/packet-filter/default-rules``."""
+
+    @property
+    def policy(self) -> Link[PacketFilterPolicy]:
+        """policy."""
 
 class PacketFilterDefaultRules(Object):
     """security/packet-filter/default-rules.
 
-    Kind ``security/packet-filter/default-rules``. Access: refer.
+    Kind ``security/packet-filter/default-rules``. Access: read.
     """
+
+    @property
+    def links(self) -> PacketFilterDefaultRulesLinks:
+        """Each link of the object with its state."""
+    @property
+    def policy(self) -> PacketFilterPolicy | None:
+        """policy."""
 
 class PacketFilterPolicy(Object):
     """security/packet-filter/policy.
 
-    Kind ``security/packet-filter/policy``. Access: refer.
+    Kind ``security/packet-filter/policy``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def rules(self) -> Mapping[str, PacketFilterPolicyRule]:
+        """rules."""
+
+class PacketFilterPolicyRuleAction(Word):
+    """The words of ``PacketFilterPolicyRule.action``."""
+
+    ACCEPT = "accept"
+    DROP = "drop"
 
 class PacketFilterPolicyRule(Object):
     """security/packet-filter/policy/rules.
 
-    Kind ``security/packet-filter/policy/rules``. Access: refer.
+    Kind ``security/packet-filter/policy/rules``. Access: read.
     """
+
+    @property
+    def action(self) -> PacketFilterPolicyRuleAction | None:
+        """action."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+    @property
+    def status(self) -> bool | None:
+        """status."""
 
 class PacketFilterRuleStat(Object):
     """security/packet-filter/rule-stat.
@@ -2826,11 +4936,64 @@ class ProtectedServersNetflowTmcStat(Object):
     Kind ``security/protected-servers/netflow-tmc-stat``. Access: refer.
     """
 
+class ProtectedServersTrafficMatchingCriteriaLinks(ObjectLinks):
+    """The state of each link of a ``security/protected-servers/traffic-matching-criteria``."""
+
+    @property
+    def destination_address_list(self) -> Link[_net.AddressList | FirewallAddressList]:
+        """destination-address-list."""
+    @property
+    def destination_port_list(self) -> Link[_net.PortList | FirewallPortList]:
+        """destination-port-list."""
+    @property
+    def route_domain(self) -> Link[_net.RouteDomain]:
+        """route-domain."""
+    @property
+    def source_address_list(self) -> Link[_net.AddressList | FirewallAddressList]:
+        """source-address-list."""
+    @property
+    def source_port_list(self) -> Link[_net.PortList | FirewallPortList]:
+        """source-port-list."""
+
 class ProtectedServersTrafficMatchingCriteria(Object):
     """security/protected-servers/traffic-matching-criteria.
 
-    Kind ``security/protected-servers/traffic-matching-criteria``. Access: refer.
+    Kind ``security/protected-servers/traffic-matching-criteria``. Access: read.
     """
+
+    @property
+    def links(self) -> ProtectedServersTrafficMatchingCriteriaLinks:
+        """Each link of the object with its state."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def destination_address_inline(self) -> addresses.Address | None:
+        """destination-address-inline."""
+    @property
+    def destination_address_list(self) -> _net.AddressList | FirewallAddressList | None:
+        """destination-address-list."""
+    @property
+    def destination_port_inline(self) -> int | None:
+        """destination-port-inline."""
+    @property
+    def destination_port_list(self) -> _net.PortList | FirewallPortList | None:
+        """destination-port-list."""
+    @property
+    def route_domain(self) -> _net.RouteDomain | str | None:
+        """route-domain."""
+    @property
+    def source_address_inline(self) -> addresses.Address | None:
+        """source-address-inline."""
+    @property
+    def source_address_list(self) -> _net.AddressList | FirewallAddressList | None:
+        """source-address-list."""
+    @property
+    def source_port_inline(self) -> int | None:
+        """source-port-inline."""
+    @property
+    def source_port_list(self) -> _net.PortList | FirewallPortList | None:
+        """source-port-list."""
 
 class ProtectedZone(Object):
     """security/protected-zone.
@@ -2841,44 +5004,157 @@ class ProtectedZone(Object):
 class ProtocolInspectionAutoUpdateSettings(Object):
     """security/protocol-inspection/auto-update/settings.
 
-    Kind ``security/protocol-inspection/auto-update/settings``. Access: refer.
+    Kind ``security/protocol-inspection/auto-update/settings``. Access: read.
     """
+
+    @property
+    def auto_update_interval(self) -> str | None:
+        """auto-update-interval."""
+    @property
+    def enabled(self) -> str | None:
+        """enabled."""
 
 class ProtocolInspectionAutoUpdateStatus(Object):
     """security/protocol-inspection/auto-update/status.
 
-    Kind ``security/protocol-inspection/auto-update/status``. Access: refer.
+    Kind ``security/protocol-inspection/auto-update/status``. Access: read.
     """
+
+    @property
+    def last_updated_time(self) -> str | None:
+        """last-updated-time. The device sets it."""
+    @property
+    def message(self) -> str | None:
+        """message. The device sets it."""
+    @property
+    def progress_status(self) -> str | None:
+        """progress-status. The device sets it."""
+
+class ProtocolInspectionCommonConfigLinks(ObjectLinks):
+    """The state of each link of a ``security/protocol-inspection/common-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class ProtocolInspectionCommonConfig(Object):
     """security/protocol-inspection/common-config.
 
-    Kind ``security/protocol-inspection/common-config``. Access: refer.
+    Kind ``security/protocol-inspection/common-config``. Access: read.
     """
+
+    @property
+    def links(self) -> ProtocolInspectionCommonConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def compliance(self) -> tuple[str, ...] | None:
+        """compliance."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def service(self) -> tuple[str, ...] | None:
+        """service."""
 
 class ProtocolInspectionCommonConfigComplianceMeta(Object):
     """security/protocol-inspection/common-config-compliance-meta.
 
-    Kind ``security/protocol-inspection/common-config-compliance-meta``. Access: refer.
+    Kind ``security/protocol-inspection/common-config-compliance-meta``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> int | None:
+        """id."""
 
 class ProtocolInspectionCommonConfigServiceMeta(Object):
     """security/protocol-inspection/common-config-service-meta.
 
-    Kind ``security/protocol-inspection/common-config-service-meta``. Access: refer.
+    Kind ``security/protocol-inspection/common-config-service-meta``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def service(self) -> str | None:
+        """service."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ProtocolInspectionCompliance(Object):
     """security/protocol-inspection/compliance.
 
-    Kind ``security/protocol-inspection/compliance``. Access: refer.
+    Kind ``security/protocol-inspection/compliance``. Access: read.
     """
+
+    @property
+    def accuracy(self) -> str | None:
+        """accuracy."""
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def deprecated(self) -> str | None:
+        """deprecated."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def direction(self) -> str | None:
+        """direction."""
+    @property
+    def documentation(self) -> str | None:
+        """documentation."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def log(self) -> str | None:
+        """log."""
+    @property
+    def performance_impact(self) -> str | None:
+        """performance-impact."""
+    @property
+    def protocol(self) -> str | None:
+        """protocol."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
+    @property
+    def service(self) -> str | None:
+        """service."""
+    @property
+    def subscription(self) -> str | None:
+        """subscription."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+    @property
+    def value_type(self) -> str | None:
+        """value-type."""
 
 class ProtocolInspectionComplianceEnums(Object):
     """security/protocol-inspection/compliance-enums.
 
-    Kind ``security/protocol-inspection/compliance-enums``. Access: refer.
+    Kind ``security/protocol-inspection/compliance-enums``. Access: read.
     """
+
+    @property
+    def insp_id(self) -> int | None:
+        """insp-id."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ProtocolInspectionComplianceMap(Object):
     """security/protocol-inspection/compliance-map.
@@ -2904,11 +5180,115 @@ class ProtocolInspectionLearningSuggestions(Object):
     Kind ``security/protocol-inspection/learning-suggestions``. Access: refer.
     """
 
+class ProtocolInspectionProfileAutoAddNewInspections(Word):
+    """The words of ``ProtocolInspectionProfile.auto_add_new_inspections``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ProtocolInspectionProfileAutoPublishSuggestion(Word):
+    """The words of ``ProtocolInspectionProfile.auto_publish_suggestion``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ProtocolInspectionProfileAvrStatCollect(Word):
+    """The words of ``ProtocolInspectionProfile.avr_stat_collect``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ProtocolInspectionProfileCommonConfigMergeType(Word):
+    """The words of ``ProtocolInspectionProfile.common_config_merge_type``."""
+
+    MERGE = "merge"
+    REPLACE = "replace"
+
+class ProtocolInspectionProfileComplianceEnable(Word):
+    """The words of ``ProtocolInspectionProfile.compliance_enable``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ProtocolInspectionProfileSignatureEnable(Word):
+    """The words of ``ProtocolInspectionProfile.signature_enable``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ProtocolInspectionProfileSystemEnable(Word):
+    """The words of ``ProtocolInspectionProfile.system_enable``."""
+
+    ON = "on"
+    OFF = "off"
+
+class ProtocolInspectionProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/protocol-inspection/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def common_config(self) -> Link[ProtocolInspectionCommonConfig]:
+        """common-config."""
+    @property
+    def defaults_from(self) -> Link[ProtocolInspectionProfile]:
+        """defaults-from."""
+
 class ProtocolInspectionProfile(Object):
     """security/protocol-inspection/profile.
 
-    Kind ``security/protocol-inspection/profile``. Access: refer.
+    Kind ``security/protocol-inspection/profile``. Access: read.
     """
+
+    @property
+    def links(self) -> ProtocolInspectionProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auto_add_new_inspections(
+        self,
+    ) -> ProtocolInspectionProfileAutoAddNewInspections | None:
+        """auto-add-new-inspections."""
+    @property
+    def auto_publish_suggestion(
+        self,
+    ) -> ProtocolInspectionProfileAutoPublishSuggestion | None:
+        """auto-publish-suggestion."""
+    @property
+    def avr_stat_collect(self) -> ProtocolInspectionProfileAvrStatCollect | None:
+        """avr-stat-collect."""
+    @property
+    def common_config(self) -> ProtocolInspectionCommonConfig | None:
+        """common-config."""
+    @property
+    def common_config_merge_type(
+        self,
+    ) -> ProtocolInspectionProfileCommonConfigMergeType | None:
+        """common-config-merge-type."""
+    @property
+    def compliance_enable(self) -> ProtocolInspectionProfileComplianceEnable | None:
+        """compliance-enable."""
+    @property
+    def defaults_from(self) -> ProtocolInspectionProfile | None:
+        """defaults-from."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def signature_enable(self) -> ProtocolInspectionProfileSignatureEnable | None:
+        """signature-enable."""
+    @property
+    def staging_confidence(self) -> int | None:
+        """staging-confidence."""
+    @property
+    def staging_period(self) -> int | None:
+        """staging-period."""
+    @property
+    def system_enable(self) -> ProtocolInspectionProfileSystemEnable | None:
+        """system-enable."""
 
 class ProtocolInspectionProfileStatus(Object):
     """security/protocol-inspection/profile-status.
@@ -2919,14 +5299,28 @@ class ProtocolInspectionProfileStatus(Object):
 class ProtocolInspectionService(Object):
     """security/protocol-inspection/service.
 
-    Kind ``security/protocol-inspection/service``. Access: refer.
+    Kind ``security/protocol-inspection/service``. Access: read.
     """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def ports(self) -> str | None:
+        """ports."""
 
 class ProtocolInspectionServiceConfigEnums(Object):
     """security/protocol-inspection/service-config-enums.
 
-    Kind ``security/protocol-inspection/service-config-enums``. Access: refer.
+    Kind ``security/protocol-inspection/service-config-enums``. Access: read.
     """
+
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ProtocolInspectionServiceConfigMap(Object):
     """security/protocol-inspection/service-config-map.
@@ -2940,11 +5334,131 @@ class ProtocolInspectionServiceConfigObjects(Object):
     Kind ``security/protocol-inspection/service-config-objects``. Access: refer.
     """
 
+class ProtocolInspectionSignatureAccuracy(Word):
+    """The words of ``ProtocolInspectionSignature.accuracy``."""
+
+    HIGH = "high"
+    LOW = "low"
+    MEDIUM = "medium"
+
+class ProtocolInspectionSignatureAction(Word):
+    """The words of ``ProtocolInspectionSignature.action``."""
+
+    ACCEPT = "accept"
+    DROP = "drop"
+    REJECT = "reject"
+
+class ProtocolInspectionSignatureDirection(Word):
+    """The words of ``ProtocolInspectionSignature.direction``."""
+
+    ANY = "any"
+    TO_CLIENT = "to-client"
+    TO_SERVER = "to-server"
+
+class ProtocolInspectionSignaturePerformanceImpact(Word):
+    """The words of ``ProtocolInspectionSignature.performance_impact``."""
+
+    HIGH = "high"
+    LOW = "low"
+    MEDIUM = "medium"
+
+class ProtocolInspectionSignatureProtocol(Word):
+    """The words of ``ProtocolInspectionSignature.protocol``."""
+
+    ANY = "any"
+    TCP = "tcp"
+    UDP = "udp"
+
+class ProtocolInspectionSignatureRisk(Word):
+    """The words of ``ProtocolInspectionSignature.risk``."""
+
+    CRITICAL = "critical"
+    HIGH = "high"
+    LOW = "low"
+    MEDIUM = "medium"
+
+class ProtocolInspectionSignatureLinks(ObjectLinks):
+    """The state of each link of a ``security/protocol-inspection/signature``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def service(self) -> Link[ProtocolInspectionService]:
+        """service."""
+
 class ProtocolInspectionSignature(Object):
     """security/protocol-inspection/signature.
 
-    Kind ``security/protocol-inspection/signature``. Access: refer.
+    Kind ``security/protocol-inspection/signature``. Access: read.
     """
+
+    @property
+    def links(self) -> ProtocolInspectionSignatureLinks:
+        """Each link of the object with its state."""
+    @property
+    def accuracy(self) -> ProtocolInspectionSignatureAccuracy | None:
+        """accuracy."""
+    @property
+    def action(self) -> ProtocolInspectionSignatureAction | None:
+        """action."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def attack_type(self) -> str | None:
+        """attack-type."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def direction(self) -> ProtocolInspectionSignatureDirection | None:
+        """direction."""
+    @property
+    def documentation(self) -> str | None:
+        """documentation."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def last_updated(self) -> str | None:
+        """last-updated."""
+    @property
+    def log(self) -> bool | None:
+        """log."""
+    @property
+    def performance_impact(self) -> ProtocolInspectionSignaturePerformanceImpact | None:
+        """performance-impact."""
+    @property
+    def protocol(self) -> ProtocolInspectionSignatureProtocol | None:
+        """protocol."""
+    @property
+    def reference_links(self) -> str | None:
+        """reference-links."""
+    @property
+    def references(self) -> str | None:
+        """references."""
+    @property
+    def revision(self) -> int | None:
+        """revision."""
+    @property
+    def risk(self) -> ProtocolInspectionSignatureRisk | None:
+        """risk."""
+    @property
+    def service(self) -> ProtocolInspectionService | None:
+        """service."""
+    @property
+    def sig(self) -> str | None:
+        """sig."""
+    @property
+    def subscription(self) -> int | None:
+        """subscription."""
+    @property
+    def systems(self) -> str | None:
+        """systems."""
+    @property
+    def user_defined(self) -> bool | None:
+        """user-defined."""
 
 class ProtocolInspectionStaging(Object):
     """security/protocol-inspection/staging.
@@ -2955,8 +5469,42 @@ class ProtocolInspectionStaging(Object):
 class ProtocolInspectionSystem(Object):
     """security/protocol-inspection/system.
 
-    Kind ``security/protocol-inspection/system``. Access: refer.
+    Kind ``security/protocol-inspection/system``. Access: read.
     """
+
+    @property
+    def accuracy(self) -> str | None:
+        """accuracy."""
+    @property
+    def action(self) -> str | None:
+        """action."""
+    @property
+    def deprecated(self) -> str | None:
+        """deprecated."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def documentation(self) -> str | None:
+        """documentation."""
+    @property
+    def id(self) -> int | None:
+        """id."""
+    @property
+    def log(self) -> str | None:
+        """log."""
+    @property
+    def performance_impact(self) -> str | None:
+        """performance-impact."""
+    @property
+    def risk(self) -> str | None:
+        """risk."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+    @property
+    def value_type(self) -> str | None:
+        """value-type."""
 
 class ProtocolInspectionUpdates(Object):
     """security/protocol-inspection/updates.
@@ -2982,11 +5530,39 @@ class ScrubberDwblScrubberStat(Object):
     Kind ``security/scrubber/dwbl-scrubber-stat``. Access: refer.
     """
 
+class ScrubberProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/scrubber/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class ScrubberProfile(Object):
     """security/scrubber/profile.
 
-    Kind ``security/scrubber/profile``. Access: refer.
+    Kind ``security/scrubber/profile``. Access: read.
     """
+
+    @property
+    def links(self) -> ScrubberProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def advertisement_ttl(self) -> int | None:
+        """advertisement-ttl."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def limit(self) -> str | None:
+        """limit."""
+    @property
+    def scrubber_netflow_protected_server(
+        self,
+    ) -> Mapping[str, ScrubberProfileScrubberNetflowProtectedServer]:
+        """scrubber-netflow-protected-server."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class ScrubberProfileScrubberCategory(Object):
     """security/scrubber/profile/scrubber-categories.
@@ -2994,11 +5570,75 @@ class ScrubberProfileScrubberCategory(Object):
     Kind ``security/scrubber/profile/scrubber-categories``. Access: refer.
     """
 
+class ScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod(Word):
+    """The words of ``ScrubberProfileScrubberNetflowProtectedServer.advertisement_method``."""
+
+    BGP_FLOWSPEC_METHOD = "bgp-flowspec-method"
+    BGP_METHOD = "bgp-method"
+    NONE_METHOD = "none-method"
+    SILVERLINE_METHOD = "silverline-method"
+
+class ScrubberProfileScrubberNetflowProtectedServerBgpFlowspecAdvertisementAction(Word):
+    """The words of ``ScrubberProfileScrubberNetflowProtectedServer.bgp_flowspec_advertisement_action``."""
+
+    DROP = "drop"
+    REDIRECT = "redirect"
+    RATE_LIMIT = "rate-limit"
+    QOS = "qos"
+
+class ScrubberProfileScrubberNetflowProtectedServerLinks(ObjectLinks):
+    """The state of each link of a ``security/scrubber/profile/scrubber-netflow-protected-server``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def blacklist_category(self) -> Link[IpIntelligenceBlacklistCategory]:
+        """blacklist-category."""
+
 class ScrubberProfileScrubberNetflowProtectedServer(Object):
     """security/scrubber/profile/scrubber-netflow-protected-server.
 
-    Kind ``security/scrubber/profile/scrubber-netflow-protected-server``. Access: refer.
+    Kind ``security/scrubber/profile/scrubber-netflow-protected-server``. Access: read.
     """
+
+    @property
+    def links(self) -> ScrubberProfileScrubberNetflowProtectedServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def advertisement_method(
+        self,
+    ) -> ScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod | None:
+        """advertisement-method."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def bgp_flowspec_advertisement_action(
+        self,
+    ) -> (
+        ScrubberProfileScrubberNetflowProtectedServerBgpFlowspecAdvertisementAction
+        | None
+    ):
+        """bgp-flowspec-advertisement-action."""
+    @property
+    def bgp_flowspec_dscp_value(self) -> int | None:
+        """bgp-flowspec-dscp-value."""
+    @property
+    def bgp_flowspec_rate_limit(self) -> int | None:
+        """bgp-flowspec-rate-limit."""
+    @property
+    def blacklist_category(self) -> IpIntelligenceBlacklistCategory | None:
+        """blacklist-category."""
+    @property
+    def next_hop(self) -> addresses.Address | None:
+        """next-hop."""
+    @property
+    def next_hop_v6(self) -> addresses.Address | None:
+        """next-hop-v6."""
+    @property
+    def route_domain_name(self) -> str | None:
+        """route-domain-name."""
 
 class ScrubberProfileScrubberRtDomain(Object):
     """security/scrubber/profile/scrubber-rt-domain.
@@ -3024,23 +5664,90 @@ class ScrubberUnredirect(Object):
     Kind ``security/scrubber/unredirect``. Access: refer.
     """
 
+class SharedObjectsAddressListLinks(ObjectLinks):
+    """The state of each link of a ``security/shared-objects/address-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class SharedObjectsAddressList(Object):
     """security/shared-objects/address-list.
 
-    Kind ``security/shared-objects/address-list``. Access: refer.
+    Kind ``security/shared-objects/address-list``. Access: read.
     """
+
+    @property
+    def links(self) -> SharedObjectsAddressListLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> tuple[str, ...] | None:
+        """address-lists."""
+    @property
+    def addresses(self) -> tuple[str, ...] | None:
+        """addresses."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def fqdns(self) -> tuple[str, ...] | None:
+        """fqdns."""
+    @property
+    def geo(self) -> tuple[str, ...] | None:
+        """geo."""
+
+class SharedObjectsPortListLinks(ObjectLinks):
+    """The state of each link of a ``security/shared-objects/port-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class SharedObjectsPortList(Object):
     """security/shared-objects/port-list.
 
-    Kind ``security/shared-objects/port-list``. Access: refer.
+    Kind ``security/shared-objects/port-list``. Access: read.
     """
+
+    @property
+    def links(self) -> SharedObjectsPortListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def port_lists(self) -> tuple[str, ...] | None:
+        """port-lists."""
 
 class SshCiphers(Object):
     """security/ssh/ciphers.
 
     Kind ``security/ssh/ciphers``. Access: refer.
     """
+
+class SshProfileLangEnvTolerance(Word):
+    """The words of ``SshProfile.lang_env_tolerance``."""
+
+    ANY = "any"
+    COMMON = "common"
+    DEFAULT_VALUE = "default-value"
+    NONE = "none"
+
+class SshProfileLinks(ObjectLinks):
+    """The state of each link of a ``security/ssh/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SshProfile(Object):
     """security/ssh/profile.
@@ -3049,13 +5756,16 @@ class SshProfile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SshProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def timeout(self) -> int | None:
@@ -3066,6 +5776,16 @@ class SshProfile(Object):
     @property
     def rules(self) -> str | None:
         """rules."""
+    @property
+    def lang_env_tolerance(self) -> SshProfileLangEnvTolerance | None:
+        """lang-env-tolerance."""
+
+class SshProfileAuthInfoLinks(ObjectLinks):
+    """The state of each link of a ``security/ssh/profile/auth-info``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class SshProfileAuthInfo(Object):
     """security/ssh/profile/auth-info.
@@ -3074,7 +5794,17 @@ class SshProfileAuthInfo(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SshProfileAuthInfoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class SshProfileRuleLinks(ObjectLinks):
+    """The state of each link of a ``security/ssh/profile/rules``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
         """app-service."""
 
 class SshProfileRule(Object):
@@ -3084,19 +5814,22 @@ class SshProfileRule(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SshProfileRuleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def identity_groups(self) -> str | None:
+    def identity_groups(self) -> tuple[str, ...] | None:
         """identity-groups."""
     @property
-    def identity_users(self) -> str | None:
+    def identity_users(self) -> tuple[str, ...] | None:
         """identity-users."""
     @property
-    def log(self) -> str | None:
+    def log(self) -> bool | None:
         """log. Default: ``no``."""
 
 class SshSshpluginStats(Object):
@@ -3115,33 +5848,61 @@ class SshSshpluginStats(Object):
     def vs_name(self) -> str | None:
         """vs-name."""
 
+class ZoneLinks(ObjectLinks):
+    """The state of each link of a ``security/zone``."""
+
+    @property
+    def vlans(
+        self,
+    ) -> tuple[Link[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup], ...]:
+        """vlans."""
+
 class Zone(Object):
     """security/zone.
 
-    Kind ``security/zone``. Access: refer.
+    Kind ``security/zone``. Access: read.
     """
+
+    @property
+    def links(self) -> ZoneLinks:
+        """Each link of the object with its state."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def vlans(self) -> Links[_net.TunnelsTunnel | _net.Vlan | _net.VlanGroup]:
+        """vlans."""
 
 __all__ = [
     "AnalyticsSettings",
+    "AnalyticsSettingsLinks",
     "AntiFraudEngineUpdate",
+    "AntiFraudEngineUpdateLinks",
     "AntiFraudProfile",
+    "AntiFraudProfileLinks",
     "AntiFraudProfileRule",
+    "AntiFraudProfileTriggerIrule",
     "AntiFraudProfileUrl",
     "AntiFraudProfileUser",
     "AntiFraudProfileUserMode",
     "AntiFraudSignaturesUpdate",
+    "AntiFraudSignaturesUpdateLinks",
     "BlacklistPublisherAllBlacklistPublisher",
     "BlacklistPublisherBlacklistPublisherStats",
+    "BlacklistPublisherBlacklistPublisherStatsLinks",
     "BlacklistPublisherByAddr",
     "BlacklistPublisherByCategory",
     "BlacklistPublisherCategory",
     "BlacklistPublisherCategoryLinks",
     "BlacklistPublisherProfile",
+    "BlacklistPublisherProfileBgpFlowspecAdvertisementAction",
+    "BlacklistPublisherProfileLinks",
     "BotDefenseAnomaly",
     "BotDefenseAnomalyCategory",
     "BotDefenseAnomalyCategoryLinks",
     "BotDefenseAnomalyLinks",
     "BotDefenseAsmProfile",
+    "BotDefenseAsmProfileLinks",
     "BotDefenseClass",
     "BotDefenseClassTemplate",
     "BotDefenseMicroService",
@@ -3149,43 +5910,75 @@ __all__ = [
     "BotDefenseMicroServiceLinks",
     "BotDefenseProfile",
     "BotDefenseProfileAnomalyCategoryOverride",
+    "BotDefenseProfileAnomalyCategoryOverrideAction",
+    "BotDefenseProfileAnomalyCategoryOverrideLinks",
     "BotDefenseProfileAnomalyOverride",
+    "BotDefenseProfileAnomalyOverrideAction",
+    "BotDefenseProfileBrowserMitigationAction",
     "BotDefenseProfileClassOverride",
+    "BotDefenseProfileCrossDomainRequests",
+    "BotDefenseProfileDeviceidMode",
+    "BotDefenseProfileEnforcementMode",
     "BotDefenseProfileExternalDomain",
+    "BotDefenseProfileLinks",
     "BotDefenseProfileMicroService",
+    "BotDefenseProfileMicroServiceAction",
+    "BotDefenseProfileMicroServiceBrowserMitigationAction",
     "BotDefenseProfileMicroServiceClassOverride",
+    "BotDefenseProfileMicroServiceEnforcementMode",
+    "BotDefenseProfileMicroServiceLinks",
     "BotDefenseProfileMicroServiceUrl",
     "BotDefenseProfileSignatureCategoryOverride",
+    "BotDefenseProfileSignatureCategoryOverrideAction",
     "BotDefenseProfileSignatureOverride",
+    "BotDefenseProfileSignatureOverrideAction",
     "BotDefenseProfileSiteDomain",
     "BotDefenseProfileStagedSignature",
+    "BotDefenseProfileTemplate",
     "BotDefenseProfileWhitelist",
     "BotDefenseSignature",
     "BotDefenseSignatureCategory",
     "BotDefenseSignatureCategoryLinks",
     "BotDefenseSignatureLinks",
+    "BotDefenseSignatureRisk",
     "BotDefenseTemplate",
     "CloudServicesApplication",
+    "CloudServicesApplicationLinks",
     "CloudServicesApplicationParameter",
     "CloudServicesApplicationStats",
     "CloudServicesAsmCloudServices",
     "CloudServicesCmd",
     "CloudServicesConnector",
+    "CloudServicesConnectorLinks",
     "CloudServicesEndpoint",
     "CloudServicesEndpointApi",
+    "CloudServicesEndpointLinks",
     "CloudServicesEndpointStats",
     "DatasyncBackgroundTasks",
+    "DatasyncBackgroundTasksLinks",
     "DatasyncDeviceStats",
+    "DatasyncDeviceStatsLinks",
     "DatasyncGlobalProfile",
+    "DatasyncGlobalProfileLinks",
+    "DatasyncGlobalProfileRsaExp",
     "DatasyncLocalProfile",
+    "DatasyncLocalProfileDsArea",
+    "DatasyncLocalProfileLinks",
+    "DatasyncLocalProfileOfflineUntilGen",
     "DatasyncUpdateFile",
+    "DatasyncUpdateFileLinks",
     "DebugDropRedirectStats",
     "DebugMatcher",
     "DebugRegister",
     "DeviceDeviceContext",
+    "DeviceDeviceContextLinks",
     "DeviceDeviceContextNatRules",
+    "DeviceDeviceContextNatRulesLinks",
     "DeviceIdAttribute",
+    "DeviceIdAttributeCollect",
+    "DeviceIdAttributeLinks",
     "DnsProfile",
+    "DnsProfileLinks",
     "DosAutoThresholdsHeavyUrls",
     "DosAutoThresholdsStressBased",
     "DosAutoThresholdsTopDeviceIds",
@@ -3194,75 +5987,143 @@ __all__ = [
     "DosAutoThresholdsTopUrls",
     "DosAutoThresholdsTpsBased",
     "DosAutodosFileObject",
+    "DosAutodosFileObjectLinks",
     "DosBehavioralSignature",
+    "DosBehavioralSignatureLinks",
+    "DosBehavioralSignatureStatus",
     "DosBotSignature",
     "DosBotSignatureCategory",
+    "DosBotSignatureCategoryLinks",
+    "DosBotSignatureCategoryType",
+    "DosBotSignatureLinks",
+    "DosBotSignatureRisk",
     "DosDeviceConfig",
+    "DosDeviceConfigLinks",
+    "DosDeviceConfigSynCookieDsrFlowResetBy",
+    "DosDeviceConfigThresholdSensitivity",
     "DosDnsNxdomainStat",
     "DosDosSignature",
+    "DosDosSignatureApprovalState",
+    "DosDosSignatureFamily",
+    "DosDosSignatureLinks",
+    "DosDosSignatureOrigin",
+    "DosDosSignatureShareabilityState",
+    "DosDosSignatureState",
+    "DosDosSignatureThresholdMode",
+    "DosDosSignatureType",
     "DosDynamicSignatures",
+    "DosDynamicSignaturesLinks",
     "DosIpUncommonProtolist",
     "DosIpv6ExtHdr",
     "DosL4bdosFileObject",
+    "DosL4bdosFileObjectLinks",
     "DosNetworkWhitelist",
+    "DosNetworkWhitelistLinks",
     "DosProfile",
     "DosProfileApplication",
+    "DosProfileApplicationLinks",
     "DosProfileCustomSignature",
+    "DosProfileCustomSignatureState",
+    "DosProfileCustomSignatureThresholdMode",
     "DosProfileDosNetwork",
+    "DosProfileDosNetworkLinks",
+    "DosProfileLinks",
     "DosProfileProtocolDns",
+    "DosProfileProtocolDnsLinks",
     "DosProfileProtocolSip",
+    "DosProfileProtocolSipLinks",
+    "DosProfileThresholdSensitivity",
     "DosSpvaStats",
     "DosStressStats",
     "DosUdpPortlist",
+    "DosUdpPortlistListType",
     "DosVirtual",
     "FirewallAddressList",
+    "FirewallAddressListLinks",
     "FirewallConfigChangeLog",
+    "FirewallConfigChangeLogLinks",
     "FirewallConfigEntityId",
     "FirewallContainerStat",
     "FirewallContextStat",
     "FirewallCurrentState",
     "FirewallFqdnEntity",
+    "FirewallFqdnEntityLinks",
     "FirewallFqdnInfo",
     "FirewallGlobalFqdnPolicy",
+    "FirewallGlobalFqdnPolicyLinks",
     "FirewallGlobalRules",
     "FirewallGlobalRulesActive",
+    "FirewallGlobalRulesActiveLinks",
     "FirewallGlobalRulesEnforcedPolicyRules",
+    "FirewallGlobalRulesEnforcedPolicyRulesLinks",
+    "FirewallGlobalRulesLinks",
     "FirewallGlobalRulesStagedPolicyRules",
+    "FirewallGlobalRulesStagedPolicyRulesLinks",
     "FirewallIpiCategoryInfo",
     "FirewallManagementIpRules",
     "FirewallManagementIpRulesRules",
+    "FirewallManagementIpRulesRulesLinks",
+    "FirewallManagementIpRulesRulesStatus",
+    "FirewallManagementIpRulesRulesUuid",
     "FirewallMatchingRule",
     "FirewallOnDemandCompilation",
     "FirewallOnDemandRuleDeploy",
     "FirewallPolicy",
     "FirewallPolicyEdit",
+    "FirewallPolicyLinks",
     "FirewallPolicyRule",
+    "FirewallPolicyRuleAction",
     "FirewallPolicyRuleEdit",
     "FirewallPolicyRuleLinks",
+    "FirewallPolicyRuleStatus",
     "FirewallPortList",
+    "FirewallPortListLinks",
     "FirewallPortMisusePolicy",
+    "FirewallPortMisusePolicyLinks",
     "FirewallRuleList",
+    "FirewallRuleListLinks",
     "FirewallRuleListRule",
+    "FirewallRuleListRuleAction",
+    "FirewallRuleListRuleIpProtocol",
+    "FirewallRuleListRuleLinks",
+    "FirewallRuleListRuleStatus",
+    "FirewallRuleListRuleUuid",
     "FirewallRuleStat",
     "FirewallSchedule",
+    "FirewallScheduleDaysOfWeek",
+    "FirewallScheduleLinks",
     "FirewallUserDomain",
+    "FirewallUserDomainLinks",
     "FirewallUserGroupEntity",
+    "FirewallUserGroupEntityLinks",
     "FirewallUserList",
+    "FirewallUserListLinks",
     "FirewallUuidDefaultAutogenerate",
     "FlowspecRouteInjectorFlowspecAdvertisedRouteInfo",
     "FlowspecRouteInjectorProfile",
+    "FlowspecRouteInjectorProfileLinks",
     "FlowspecRouteInjectorProfileNeighbor",
     "FlowspecRouteInjectorProfileRule",
     "HttpFileType",
+    "HttpFileTypeLinks",
     "HttpMandatoryHeader",
+    "HttpMandatoryHeaderLinks",
     "HttpProfile",
+    "HttpProfileLinks",
     "IpIntelligenceBlacklistCategory",
+    "IpIntelligenceBlacklistCategoryBlMatchDirection",
+    "IpIntelligenceBlacklistCategoryLinks",
     "IpIntelligenceCategory",
     "IpIntelligenceFeedList",
+    "IpIntelligenceFeedListLinks",
     "IpIntelligenceFqdnEntity",
     "IpIntelligenceGlobalPolicy",
+    "IpIntelligenceGlobalPolicyLinks",
     "IpIntelligenceInfo",
+    "IpIntelligenceInfoLinks",
     "IpIntelligencePolicy",
+    "IpIntelligencePolicyDefaultAction",
+    "IpIntelligencePolicyDefaultLogBlacklistHitOnly",
     "IpIntelligencePolicyLinks",
     "LogAntifraudStorageField",
     "LogNatEndInboundStorageField",
@@ -3272,28 +6133,57 @@ __all__ = [
     "LogNatStartInbStorageField",
     "LogNatStartOutbStorageField",
     "LogNetworkStorageField",
+    "LogNetworkStorageFieldLinks",
     "LogProfile",
     "LogProfileAntifraud",
     "LogProfileAntifraudEvent",
+    "LogProfileAntifraudLinks",
     "LogProfileApplication",
+    "LogProfileApplicationFacility",
+    "LogProfileApplicationFilterGuiConfigLevel",
+    "LogProfileApplicationGuiConfigLevel",
+    "LogProfileApplicationLinks",
+    "LogProfileApplicationLoggerType",
+    "LogProfileApplicationLogicOperation",
+    "LogProfileApplicationMaximumEntryLength",
+    "LogProfileApplicationProtocol",
+    "LogProfileApplicationRemoteStorage",
+    "LogProfileApplicationResponseLogging",
+    "LogProfileLinks",
     "LogProfileNetwork",
+    "LogProfileNetworkLinks",
     "LogProfileProtocolDns",
+    "LogProfileProtocolDnsLinks",
     "LogProfileProtocolSip",
+    "LogProfileProtocolSipLinks",
     "LogProtocolDnsStorageField",
+    "LogProtocolDnsStorageFieldLinks",
     "LogProtocolSipStorageField",
+    "LogProtocolSipStorageFieldLinks",
     "LogRemoteFormat",
+    "LogRemoteFormatLinks",
     "LogStorageField",
+    "LogStorageFieldLinks",
     "MaliciousSourcesDeviceIds",
     "MaliciousSourcesIpAddresses",
     "NatDestinationTranslation",
+    "NatDestinationTranslationLinks",
+    "NatDestinationTranslationType",
     "NatPbaDebug",
     "NatPolicy",
+    "NatPolicyLinks",
     "NatPolicyRule",
+    "NatPolicyRuleLinks",
     "NatSourceTranslation",
+    "NatSourceTranslationInboundMode",
     "NatSourceTranslationLinks",
+    "NatSourceTranslationPatMode",
+    "NatSourceTranslationType",
     "PacketFilterDefaultRules",
+    "PacketFilterDefaultRulesLinks",
     "PacketFilterPolicy",
     "PacketFilterPolicyRule",
+    "PacketFilterPolicyRuleAction",
     "PacketFilterRuleStat",
     "PresentationTmuiAttacks",
     "PresentationTmuiAutoDiscoveredProtectedObject",
@@ -3309,11 +6199,13 @@ __all__ = [
     "ProtectedServersNetflowProtectedServer",
     "ProtectedServersNetflowTmcStat",
     "ProtectedServersTrafficMatchingCriteria",
+    "ProtectedServersTrafficMatchingCriteriaLinks",
     "ProtectedZone",
     "ProtocolInspectionAutoUpdateSettings",
     "ProtocolInspectionAutoUpdateStatus",
     "ProtocolInspectionCommonConfig",
     "ProtocolInspectionCommonConfigComplianceMeta",
+    "ProtocolInspectionCommonConfigLinks",
     "ProtocolInspectionCommonConfigServiceMeta",
     "ProtocolInspectionCompliance",
     "ProtocolInspectionComplianceEnums",
@@ -3322,12 +6214,27 @@ __all__ = [
     "ProtocolInspectionLearningStats",
     "ProtocolInspectionLearningSuggestions",
     "ProtocolInspectionProfile",
+    "ProtocolInspectionProfileAutoAddNewInspections",
+    "ProtocolInspectionProfileAutoPublishSuggestion",
+    "ProtocolInspectionProfileAvrStatCollect",
+    "ProtocolInspectionProfileCommonConfigMergeType",
+    "ProtocolInspectionProfileComplianceEnable",
+    "ProtocolInspectionProfileLinks",
+    "ProtocolInspectionProfileSignatureEnable",
     "ProtocolInspectionProfileStatus",
+    "ProtocolInspectionProfileSystemEnable",
     "ProtocolInspectionService",
     "ProtocolInspectionServiceConfigEnums",
     "ProtocolInspectionServiceConfigMap",
     "ProtocolInspectionServiceConfigObjects",
     "ProtocolInspectionSignature",
+    "ProtocolInspectionSignatureAccuracy",
+    "ProtocolInspectionSignatureAction",
+    "ProtocolInspectionSignatureDirection",
+    "ProtocolInspectionSignatureLinks",
+    "ProtocolInspectionSignaturePerformanceImpact",
+    "ProtocolInspectionSignatureProtocol",
+    "ProtocolInspectionSignatureRisk",
     "ProtocolInspectionStaging",
     "ProtocolInspectionSystem",
     "ProtocolInspectionUpdates",
@@ -3335,19 +6242,30 @@ __all__ = [
     "ScrubberDwblScrubberCategoryStats",
     "ScrubberDwblScrubberStat",
     "ScrubberProfile",
+    "ScrubberProfileLinks",
     "ScrubberProfileScrubberCategory",
     "ScrubberProfileScrubberNetflowProtectedServer",
+    "ScrubberProfileScrubberNetflowProtectedServerAdvertisementMethod",
+    "ScrubberProfileScrubberNetflowProtectedServerBgpFlowspecAdvertisementAction",
+    "ScrubberProfileScrubberNetflowProtectedServerLinks",
     "ScrubberProfileScrubberRtDomain",
     "ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix",
     "ScrubberProfileScrubberVirtualServer",
     "ScrubberUnredirect",
     "Security",
     "SharedObjectsAddressList",
+    "SharedObjectsAddressListLinks",
     "SharedObjectsPortList",
+    "SharedObjectsPortListLinks",
     "SshCiphers",
     "SshProfile",
     "SshProfileAuthInfo",
+    "SshProfileAuthInfoLinks",
+    "SshProfileLangEnvTolerance",
+    "SshProfileLinks",
     "SshProfileRule",
+    "SshProfileRuleLinks",
     "SshSshpluginStats",
     "Zone",
+    "ZoneLinks",
 ]

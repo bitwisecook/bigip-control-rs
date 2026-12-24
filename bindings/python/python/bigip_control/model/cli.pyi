@@ -9,6 +9,7 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import auth as _auth
 from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
@@ -19,6 +20,7 @@ from bigip_control.model._kinds import (
     Object,
     ObjectLinks,
     PartsEdit,
+    Variable,
     Word,
 )
 
@@ -28,6 +30,13 @@ class Cli(Object):
     Kind ``cli``. Access: refer.
     """
 
+class AdminPartitionsLinks(ObjectLinks):
+    """The state of each link of a ``cli/admin-partitions``."""
+
+    @property
+    def update_partition(self) -> Link[_auth.Partition]:
+        """update-partition."""
+
 class AdminPartitions(Object):
     """cli/admin-partitions.
 
@@ -35,8 +44,21 @@ class AdminPartitions(Object):
     """
 
     @property
-    def update_partition(self) -> str | None:
+    def links(self) -> AdminPartitionsLinks:
+        """Each link of the object with its state."""
+    @property
+    def update_partition(self) -> _auth.Partition | None:
         """update-partition."""
+
+class AliasPrivateLinks(ObjectLinks):
+    """The state of each link of a ``cli/alias/private``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class AliasPrivate(Object):
     """cli/alias/private.
@@ -45,17 +67,36 @@ class AliasPrivate(Object):
     """
 
     @property
+    def links(self) -> AliasPrivateLinks:
+        """Each link of the object with its state."""
+    @property
     def tm_command(self) -> str | None:
         """tm-command."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def user(self) -> str | None:
         """user."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def command(self) -> str | None:
+        """command."""
+
+class AliasSharedLinks(ObjectLinks):
+    """The state of each link of a ``cli/alias/shared``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class AliasShared(Object):
     """cli/alias/shared.
@@ -64,14 +105,29 @@ class AliasShared(Object):
     """
 
     @property
+    def links(self) -> AliasSharedLinks:
+        """Each link of the object with its state."""
+    @property
     def tm_command(self) -> str | None:
         """tm-command."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def command(self) -> str | None:
+        """command."""
+
+class GlobalSettingsService(Word):
+    """The words of ``GlobalSettings.service``."""
+
+    NUMBER = "number"
+    NAME = "name"
 
 class GlobalSettings(Object):
     """cli/global-settings.
@@ -80,19 +136,19 @@ class GlobalSettings(Object):
     """
 
     @property
-    def audit(self) -> str | None:
+    def audit(self) -> bool | None:
         """audit."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def idle_timeout(self) -> str | None:
+    def idle_timeout(self) -> int | str | None:
         """idle-timeout. Default: ``0``."""
     @property
     def scf_backup_number(self) -> int | None:
         """scf-backup-number."""
     @property
-    def service(self) -> str | None:
+    def service(self) -> GlobalSettingsService | None:
         """service."""
 
 class History(Object):
@@ -101,6 +157,59 @@ class History(Object):
     Kind ``cli/history``. Access: refer.
     """
 
+class PreferenceEditor(Word):
+    """The words of ``Preference.editor``."""
+
+    NANO = "nano"
+    VI = "vi"
+
+class PreferenceKeymap(Word):
+    """The words of ``Preference.keymap``."""
+
+    DEFAULT = "default"
+    EMACS = "emacs"
+    VI = "vi"
+
+class PreferenceStatUnits(Word):
+    """The words of ``Preference.stat_units``."""
+
+    DEFAULT = "default"
+    EXA = "exa"
+    GIG = "gig"
+    KIL = "kil"
+    MEG = "meg"
+    PETA = "peta"
+    RAW = "raw"
+    TERA = "tera"
+    YOTTA = "yotta"
+    ZETTA = "zetta"
+
+class PreferenceSuppressWarnings(Word):
+    """The words of ``Preference.suppress_warnings``."""
+
+    ALL = "all"
+    CONFIG_VERSION = "config-version"
+
+class PreferenceWarn(Word):
+    """The words of ``Preference.warn``."""
+
+    BELL = "bell"
+    DISABLED = "disabled"
+    VISUAL_BELL = "visual-bell"
+
+class PreferenceLinks(ObjectLinks):
+    """The state of each link of a ``cli/preference``."""
+
+    @property
+    def alias_path(self) -> tuple[Link[_sys.Folder], ...]:
+        """alias-path."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class Preference(Object):
     """cli/preference.
 
@@ -108,20 +217,23 @@ class Preference(Object):
     """
 
     @property
-    def alias_path(self) -> str | None:
+    def links(self) -> PreferenceLinks:
+        """Each link of the object with its state."""
+    @property
+    def alias_path(self) -> Links[_sys.Folder]:
         """alias-path."""
     @property
-    def confirm_edit(self) -> str | None:
+    def confirm_edit(self) -> bool | None:
         """confirm-edit. Default: ``enabled``."""
     @property
     def display_threshold(self) -> int | None:
         """display-threshold. Default: ``100``."""
     @property
-    def editor(self) -> str | None:
+    def editor(self) -> PreferenceEditor | None:
         """editor. Default: ``vi``."""
     @property
-    def history_date_time(self) -> str | None:
-        """history-date-time."""
+    def history_date_time(self) -> bool | None:
+        """history-date-time. Default: ``disabled``."""
     @property
     def history_file_size(self) -> int | None:
         """history-file-size. Default: ``10000``."""
@@ -129,54 +241,78 @@ class Preference(Object):
     def history_size(self) -> int | None:
         """history-size. Default: ``500``."""
     @property
-    def keymap(self) -> str | None:
+    def keymap(self) -> PreferenceKeymap | None:
         """keymap. Default: ``default``."""
     @property
-    def list_all_properties(self) -> str | None:
+    def list_all_properties(self) -> bool | None:
         """list-all-properties. Default: ``disabled``."""
     @property
-    def pager(self) -> str | None:
+    def pager(self) -> bool | None:
         """pager. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def prompt(self) -> tuple[str, ...] | None:
         """prompt."""
     @property
-    def show_aliases(self) -> str | None:
+    def show_aliases(self) -> bool | None:
         """show-aliases. Default: ``enabled``."""
     @property
     def show_imported_versions(self) -> str | None:
         """show-imported-versions. Default: ``disabled``."""
     @property
-    def stat_units(self) -> str | None:
+    def stat_units(self) -> PreferenceStatUnits | None:
         """stat-units. Default: ``default``."""
     @property
-    def suppress_warnings(self) -> str | None:
+    def suppress_warnings(self) -> tuple[PreferenceSuppressWarnings, ...] | None:
         """suppress-warnings. Default: ``none``."""
     @property
     def table_indent_width(self) -> int | None:
         """table-indent-width. Default: ``2``."""
     @property
-    def tcl_syntax_highlighting(self) -> str | None:
+    def tcl_syntax_highlighting(self) -> bool | None:
         """tcl-syntax-highlighting. Default: ``disabled``."""
     @property
     def user(self) -> str | None:
         """user."""
     @property
-    def video(self) -> str | None:
+    def video(self) -> bool | None:
         """video. Default: ``enabled``."""
     @property
-    def warn(self) -> str | None:
+    def warn(self) -> PreferenceWarn | None:
         """warn. Default: ``bell``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class ScriptTotalSigningStatus(Word):
+    """The words of ``Script.total_signing_status``."""
+
+    CHECKSUM = "checksum"
+    INIT = "init"
+    NOT_ALL_SIGNED = "not-all-signed"
+    ONE_CERT_SIGNED = "one-cert-signed"
+
+class ScriptVerificationStatus(Word):
+    """The words of ``Script.verification_status``."""
+
+    CHECKSUM_VERIFIED = "checksum-verified"
+    NONE = "none"
+    SIGNATURE_VERIFIED = "signature-verified"
 
 class ScriptLinks(ObjectLinks):
     """The state of each link of a ``cli/script``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """Application service."""
+    @property
     def signing_key(self) -> Link[_sys.FileSslKey]:
-        """signing-key."""
+        """Key that signed the script. The device sets it."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class Script(Object):
     """tmsh script.
@@ -197,16 +333,25 @@ class Script(Object):
     def ignore_verification(self) -> bool | None:
         """Signature is not checked. Default: ``false``."""
     @property
-    def total_signing_status(self) -> str | None:
+    def total_signing_status(self) -> ScriptTotalSigningStatus | None:
         """Signing status. Default: ``init``. The device sets it."""
     @property
-    def verification_status(self) -> str | None:
+    def verification_status(self) -> ScriptVerificationStatus | None:
         """Result of the signature check. Default: ``none``. The device sets it."""
     @property
-    def app_service(self) -> str | None:
-        """app-service."""
+    def app_service(self) -> _sys.ApplicationService | None:
+        """Application service."""
     @property
-    def tm_partition(self) -> str | None:
+    def script_checksum(self) -> str | None:
+        """Checksum of the script."""
+    @property
+    def script_signature(self) -> str | None:
+        """Signature of the script."""
+    @property
+    def signing_key(self) -> _sys.FileSslKey | None:
+        """Key that signed the script. The device sets it."""
+    @property
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def proc(self) -> str | None:
@@ -215,17 +360,8 @@ class Script(Object):
     def public_cert(self) -> str | None:
         """public-cert."""
     @property
-    def script_checksum(self) -> str | None:
-        """script-checksum."""
-    @property
-    def script_signature(self) -> str | None:
-        """script-signature."""
-    @property
     def signing_action(self) -> str | None:
         """signing-action. Default: ``none``."""
-    @property
-    def signing_key(self) -> _sys.FileSslKey | None:
-        """signing-key."""
     def _edit(self) -> ScriptEdit: ...
 
 class ScriptEdit(Edit):
@@ -253,15 +389,31 @@ class ScriptEdit(Edit):
     def clear_ignore_verification(self) -> None: ...
     @property
     def app_service(self) -> str | None:
-        """app-service."""
+        """Application service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
+    @property
+    def script_checksum(self) -> str | None:
+        """Checksum of the script."""
+    @script_checksum.setter
+    def script_checksum(self, value: str) -> None: ...
+    def clear_script_checksum(self) -> None: ...
+    @property
+    def script_signature(self) -> str | None:
+        """Signature of the script."""
+    @script_signature.setter
+    def script_signature(self, value: str) -> None: ...
+    def clear_script_signature(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def proc(self) -> str | None:
@@ -276,31 +428,11 @@ class ScriptEdit(Edit):
     def public_cert(self, value: str) -> None: ...
     def clear_public_cert(self) -> None: ...
     @property
-    def script_checksum(self) -> str | None:
-        """script-checksum."""
-    @script_checksum.setter
-    def script_checksum(self, value: str) -> None: ...
-    def clear_script_checksum(self) -> None: ...
-    @property
-    def script_signature(self) -> str | None:
-        """script-signature."""
-    @script_signature.setter
-    def script_signature(self, value: str) -> None: ...
-    def clear_script_signature(self) -> None: ...
-    @property
     def signing_action(self) -> str | None:
         """signing-action. Default: ``none``."""
     @signing_action.setter
     def signing_action(self, value: str) -> None: ...
     def clear_signing_action(self) -> None: ...
-    @property
-    def signing_key(self) -> str | None:
-        """signing-key."""
-    @signing_key.setter
-    def signing_key(
-        self, value: _sys.FileSslKey | Key[_sys.FileSslKey] | str
-    ) -> None: ...
-    def clear_signing_key(self) -> None: ...
 
 class TransactionObject(Object):
     """cli/transaction.
@@ -329,15 +461,27 @@ class Version(Object):
 
 __all__ = [
     "AdminPartitions",
+    "AdminPartitionsLinks",
     "AliasPrivate",
+    "AliasPrivateLinks",
     "AliasShared",
+    "AliasSharedLinks",
     "Cli",
     "GlobalSettings",
+    "GlobalSettingsService",
     "History",
     "Preference",
+    "PreferenceEditor",
+    "PreferenceKeymap",
+    "PreferenceLinks",
+    "PreferenceStatUnits",
+    "PreferenceSuppressWarnings",
+    "PreferenceWarn",
     "Script",
     "ScriptEdit",
     "ScriptLinks",
+    "ScriptTotalSigningStatus",
+    "ScriptVerificationStatus",
     "TransactionObject",
     "Version",
 ]

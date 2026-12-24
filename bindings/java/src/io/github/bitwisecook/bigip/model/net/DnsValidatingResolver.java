@@ -8,13 +8,20 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * net/dns-validating-resolver.
  *
- * <p>Kind <code>net/dns-validating-resolver</code>. Access: refer.
+ * <p>Kind <code>net/dns-validating-resolver</code>. Access: read.
  */
 public final class DnsValidatingResolver extends TypedObject
         implements Named<DnsValidatingResolver> {
@@ -22,7 +29,7 @@ public final class DnsValidatingResolver extends TypedObject
     public static final String KIND = "net/dns-validating-resolver";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +40,407 @@ public final class DnsValidatingResolver extends TypedObject
      */
     public DnsValidatingResolver(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * answer-default-zones. Default: <code>no</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<AnswerDefaultZones>> answerDefaultZones() {
+        return readOpenWord("answer-default-zones", AnswerDefaultZones.values());
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * cache-size. Default: <code>5767168</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong cacheSize() {
+        return readInteger("cache-size");
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * forward-zones.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> forwardZones() {
+        return readList("forward-zones", text -> text);
+    }
+
+    /**
+     * nameserver-min-rtt. Default: <code>50</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong nameserverMinRtt() {
+        return readInteger("nameserver-min-rtt");
+    }
+
+    /**
+     * nameserver-ttl. Default: <code>900</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong nameserverTtl() {
+        return readInteger("nameserver-ttl");
+    }
+
+    /**
+     * outbound-msg-retry. Default: <code>5</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong outboundMsgRetry() {
+        return readInteger("outbound-msg-retry");
+    }
+
+    /**
+     * prefetch. Default: <code>no</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Prefetch>> prefetch() {
+        return readOpenWord("prefetch", Prefetch.values());
+    }
+
+    /**
+     * prefetch-key. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<PrefetchKey>> prefetchKey() {
+        return readOpenWord("prefetch-key", PrefetchKey.values());
+    }
+
+    /**
+     * qname-minimisation. Default: <code>no</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<QnameMinimisation>> qnameMinimisation() {
+        return readOpenWord("qname-minimisation", QnameMinimisation.values());
+    }
+
+    /**
+     * randomize-query-name-case. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<RandomizeQueryNameCase>> randomizeQueryNameCase() {
+        return readOpenWord("randomize-query-name-case", RandomizeQueryNameCase.values());
+    }
+
+    /**
+     * route-domain.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RouteDomain> routeDomain() {
+        return routeDomainLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #routeDomain}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RouteDomain>> routeDomainLink() {
+        return readLink("route-domain", RouteDomain.class);
+    }
+
+    /**
+     * trust-anchors.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> trustAnchors() {
+        return readList("trust-anchors", text -> text);
+    }
+
+    /**
+     * use-ipv4. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<UseIpv4>> useIpv4() {
+        return readOpenWord("use-ipv4", UseIpv4.values());
+    }
+
+    /**
+     * use-ipv6. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<UseIpv6>> useIpv6() {
+        return readOpenWord("use-ipv6", UseIpv6.values());
+    }
+
+    /**
+     * use-tcp. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<UseTcp>> useTcp() {
+        return readOpenWord("use-tcp", UseTcp.values());
+    }
+
+    /**
+     * use-udp. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<UseUdp>> useUdp() {
+        return readOpenWord("use-udp", UseUdp.values());
+    }
+
+    /** The words of <code>answer-default-zones</code>. */
+    public enum AnswerDefaultZones implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        AnswerDefaultZones(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>prefetch</code>. */
+    public enum Prefetch implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        Prefetch(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>prefetch-key</code>. */
+    public enum PrefetchKey implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        PrefetchKey(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>qname-minimisation</code>. */
+    public enum QnameMinimisation implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        QnameMinimisation(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>randomize-query-name-case</code>. */
+    public enum RandomizeQueryNameCase implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        RandomizeQueryNameCase(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>use-ipv4</code>. */
+    public enum UseIpv4 implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        UseIpv4(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>use-ipv6</code>. */
+    public enum UseIpv6 implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        UseIpv6(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>use-tcp</code>. */
+    public enum UseTcp implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        UseTcp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>use-udp</code>. */
+    public enum UseUdp implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>yes</code>. */
+        YES("yes"),
+        ;
+
+        private final String text;
+
+        UseUdp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

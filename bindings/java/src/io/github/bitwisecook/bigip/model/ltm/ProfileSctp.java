@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
@@ -41,12 +42,25 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -56,8 +70,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> clientSideMultihoming() {
-        return readText("client-side-multihoming");
+    public Optional<Boolean> clientSideMultihoming() {
+        return readFlag("client-side-multihoming");
     }
 
     /**
@@ -74,12 +88,23 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileSctp> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileSctp>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileSctp.class);
     }
 
     /**
@@ -155,8 +180,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ipTos() {
-        return readText("ip-tos");
+    public OptionalLong ipTos() {
+        return readInteger("ip-tos");
     }
 
     /**
@@ -166,8 +191,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> linkQos() {
-        return readText("link-qos");
+    public OptionalLong linkQos() {
+        return readInteger("link-qos");
     }
 
     /**
@@ -217,12 +242,23 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -265,8 +301,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> receiveOrdered() {
-        return readText("receive-ordered");
+    public Optional<Boolean> receiveOrdered() {
+        return readFlag("receive-ordered");
     }
 
     /**
@@ -287,8 +323,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> resetOnTimeout() {
-        return readText("reset-on-timeout");
+    public Optional<Boolean> resetOnTimeout() {
+        return readFlag("reset-on-timeout");
     }
 
     /**
@@ -331,8 +367,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sendPartial() {
-        return readText("send-partial");
+    public Optional<Boolean> sendPartial() {
+        return readFlag("send-partial");
     }
 
     /**
@@ -342,8 +378,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> serverSideMultihoming() {
-        return readText("server-side-multihoming");
+    public Optional<Boolean> serverSideMultihoming() {
+        return readFlag("server-side-multihoming");
     }
 
     /**
@@ -353,8 +389,8 @@ public final class ProfileSctp extends TypedObject implements Named<ProfileSctp>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpShutdown() {
-        return readText("tcp-shutdown");
+    public Optional<Boolean> tcpShutdown() {
+        return readFlag("tcp-shutdown");
     }
 
     /**

@@ -11,6 +11,9 @@
 package io.github.bitwisecook.bigip.kotlin.model.apiprotection
 
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.Link
+import io.github.bitwisecook.bigip.model.LinkOrWord
+import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotection
 import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionBlackWhiteList
 import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionPath
@@ -18,18 +21,78 @@ import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionRateL
 import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionRateLimitingKey
 import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionResponse
 import io.github.bitwisecook.bigip.model.apiprotection.ProfileApiprotectionServer
+import io.github.bitwisecook.bigip.model.apiprotection.RateLimitingConfig
+import io.github.bitwisecook.bigip.model.apiprotection.RateLimitingConfigKey
+import io.github.bitwisecook.bigip.model.apiprotection.RateLimitingKey
+import io.github.bitwisecook.bigip.model.apiprotection.Response
+import io.github.bitwisecook.bigip.model.apiprotection.ResponseHeader
+import io.github.bitwisecook.bigip.model.apiprotection.Server
+
+/** access-profile. */
+val ProfileApiprotection.accessProfile: io.github.bitwisecook.bigip.model.apm.ProfileAccess?
+    get() = accessProfile().orElse(null)
+
+/** The link of [accessProfile], with the name of its target. It does not follow the link. */
+val ProfileApiprotection.accessProfileLink:
+    Link<io.github.bitwisecook.bigip.model.apm.ProfileAccess>?
+    get() = accessProfileLink().orElse(null)
+
+/** app-service. */
+val ProfileApiprotection.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProfileApiprotection.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** base-path. */
+val ProfileApiprotection.basePath: String?
+    get() = basePath().orElse(null)
 
 /** black-white-lists. */
 val ProfileApiprotection.blackWhiteLists: Map<String, ProfileApiprotectionBlackWhiteList>
     get() = blackWhiteLists()
 
 /** create-security-policy. */
-val ProfileApiprotection.createSecurityPolicy: String?
+val ProfileApiprotection.createSecurityPolicy: Boolean?
     get() = createSecurityPolicy().orElse(null)
 
+/** default-response. */
+val ProfileApiprotection.defaultResponse: Response?
+    get() = defaultResponse().orElse(null)
+
+/** The link of [defaultResponse], with the name of its target. It does not follow the link. */
+val ProfileApiprotection.defaultResponseLink: Link<Response>?
+    get() = defaultResponseLink().orElse(null)
+
+/** default-server. */
+val ProfileApiprotection.defaultServer: Server?
+    get() = defaultServer().orElse(null)
+
+/** The link of [defaultServer], with the name of its target. It does not follow the link. */
+val ProfileApiprotection.defaultServerLink: Link<Server>?
+    get() = defaultServerLink().orElse(null)
+
+/** defaults-from. */
+val ProfileApiprotection.defaultsFrom: LinkOrWord<ProfileApiprotection>?
+    get() = defaultsFrom().orElse(null)
+
+/** description. */
+val ProfileApiprotection.description: String?
+    get() = description().orElse(null)
+
 /** dns-mode. */
-val ProfileApiprotection.dnsMode: String?
+val ProfileApiprotection.dnsMode: ProfileApiprotection.DnsMode?
     get() = dnsMode().orElse(null)
+
+/** dns-resolver. */
+val ProfileApiprotection.dnsResolver: io.github.bitwisecook.bigip.model.net.DnsResolver?
+    get() = dnsResolver().orElse(null)
+
+/** The link of [dnsResolver], with the name of its target. It does not follow the link. */
+val ProfileApiprotection.dnsResolverLink: Link<io.github.bitwisecook.bigip.model.net.DnsResolver>?
+    get() = dnsResolverLink().orElse(null)
 
 /** last-generated-path-id. */
 val ProfileApiprotection.lastGeneratedPathId: Long?
@@ -39,9 +102,22 @@ val ProfileApiprotection.lastGeneratedPathId: Long?
 val ProfileApiprotection.maxConcurrentSubsessions: Long?
     get() = maxConcurrentSubsessions().orNull()
 
+/** openapi-version. */
+val ProfileApiprotection.openapiVersion: String?
+    get() = openapiVersion().orElse(null)
+
 /** paths. */
 val ProfileApiprotection.paths: Map<String, ProfileApiprotectionPath>
     get() = paths()
+
+/** per-request-policy. */
+val ProfileApiprotection.perRequestPolicy: io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy?
+    get() = perRequestPolicy().orElse(null)
+
+/** The link of [perRequestPolicy], with the name of its target. It does not follow the link. */
+val ProfileApiprotection.perRequestPolicyLink:
+    Link<io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy>?
+    get() = perRequestPolicyLink().orElse(null)
 
 /** rate-limiting-configs. */
 val ProfileApiprotection.rateLimitingConfigs: Map<String, ProfileApiprotectionRateLimitingConfig>
@@ -64,5 +140,175 @@ val ProfileApiprotection.servers: Map<String, ProfileApiprotectionServer>
     get() = servers()
 
 /** use-pool. */
-val ProfileApiprotection.usePool: String?
+val ProfileApiprotection.usePool: Boolean?
     get() = usePool().orElse(null)
+
+/** type. */
+val ProfileApiprotectionBlackWhiteList.type: ValueOrText<ProfileApiprotectionBlackWhiteList.Type>?
+    get() = type().orElse(null)
+
+/** active. */
+val ProfileApiprotectionPath.active: Boolean?
+    get() = active().orElse(null)
+
+/** app-service. */
+val ProfileApiprotectionPath.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProfileApiprotectionPath.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val ProfileApiprotectionPath.description: String?
+    get() = description().orElse(null)
+
+/** method. */
+val ProfileApiprotectionPath.method: String?
+    get() = method().orElse(null)
+
+/** path-id. */
+val ProfileApiprotectionPath.pathId: Long?
+    get() = pathId().orNull()
+
+/** server. */
+val ProfileApiprotectionPath.server: Server?
+    get() = server().orElse(null)
+
+/** The link of [server], with the name of its target. It does not follow the link. */
+val ProfileApiprotectionPath.serverLink: Link<Server>?
+    get() = serverLink().orElse(null)
+
+/** uri. */
+val ProfileApiprotectionPath.uri: String?
+    get() = uri().orElse(null)
+
+/** app-service. */
+val RateLimitingConfig.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val RateLimitingConfig.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val RateLimitingConfig.description: String?
+    get() = description().orElse(null)
+
+/** enable-quota. Default: `true`. */
+val RateLimitingConfig.enableQuota: Boolean?
+    get() = enableQuota().orElse(null)
+
+/** enable-spike-limit. Default: `true`. */
+val RateLimitingConfig.enableSpikeLimit: Boolean?
+    get() = enableSpikeLimit().orElse(null)
+
+/** keys. */
+val RateLimitingConfig.keys: Map<String, RateLimitingConfigKey>
+    get() = keys()
+
+/** max-quota-requests. */
+val RateLimitingConfig.maxQuotaRequests: String?
+    get() = maxQuotaRequests().orElse(null)
+
+/** max-spike-requests. */
+val RateLimitingConfig.maxSpikeRequests: String?
+    get() = maxSpikeRequests().orElse(null)
+
+/** quota-interval. Default: `1`. */
+val RateLimitingConfig.quotaInterval: Long?
+    get() = quotaInterval().orNull()
+
+/** spike-interval. Default: `10`. */
+val RateLimitingConfig.spikeInterval: Long?
+    get() = spikeInterval().orNull()
+
+/** app-service. */
+val RateLimitingKey.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val RateLimitingKey.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val RateLimitingKey.description: String?
+    get() = description().orElse(null)
+
+/** key-name. */
+val RateLimitingKey.keyName: String?
+    get() = keyName().orElse(null)
+
+/** key-value. */
+val RateLimitingKey.keyValue: String?
+    get() = keyValue().orElse(null)
+
+/** app-service. */
+val Response.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Response.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** body. */
+val Response.body: String?
+    get() = body().orElse(null)
+
+/** description. */
+val Response.description: String?
+    get() = description().orElse(null)
+
+/** headers. */
+val Response.headers: Map<String, ResponseHeader>
+    get() = headers()
+
+/** status-code. */
+val Response.statusCode: String?
+    get() = statusCode().orElse(null)
+
+/** status-string. */
+val Response.statusString: String?
+    get() = statusString().orElse(null)
+
+/** app-service. */
+val ResponseHeader.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ResponseHeader.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** header-name. */
+val ResponseHeader.headerName: String?
+    get() = headerName().orElse(null)
+
+/** header-value. */
+val ResponseHeader.headerValue: String?
+    get() = headerValue().orElse(null)
+
+/** app-service. */
+val Server.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val Server.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val Server.description: String?
+    get() = description().orElse(null)
+
+/** serverssl-profile. */
+val Server.serversslProfile: io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl?
+    get() = serversslProfile().orElse(null)
+
+/** The link of [serversslProfile], with the name of its target. It does not follow the link. */
+val Server.serversslProfileLink: Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>?
+    get() = serversslProfileLink().orElse(null)
+
+/** url. */
+val Server.url: String?
+    get() = url().orElse(null)
