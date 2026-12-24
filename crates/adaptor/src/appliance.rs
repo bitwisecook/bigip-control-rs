@@ -1572,6 +1572,10 @@ fn planned(
     let mut warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     warnings.extend(kept.warnings);
     warnings.extend(protected_inputs(&plan.operations, baselines));
+    warnings.extend(crate::codec::ssl::unchecked_names(
+        &plan.operations,
+        baselines,
+    ));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
 }
