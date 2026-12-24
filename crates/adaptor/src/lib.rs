@@ -72,6 +72,7 @@ pub mod access;
 pub mod appliance;
 pub mod audit;
 pub mod baseline;
+pub mod cache;
 pub mod codec;
 pub mod content;
 pub mod copy;
@@ -98,6 +99,7 @@ pub(crate) const EXISTS_ID: &str = "01020066";
 pub(crate) const MISSING_ID: &str = "01020036";
 
 pub use appliance::{Appliance, Capability, Facts, Writes};
+pub use cache::{CacheOptions, CacheStatus, Cached, Changes};
 pub use codec::dns::corrected_default;
 pub use codec::listener::has_no_fixed_default;
 pub use preview::{CreationClaims, NewEntry, Preview, UnitPreview, stored_digest};
@@ -344,6 +346,21 @@ pub trait Source: Send + Sync {
     /// # Errors
     /// The problem of the driver.
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem>;
+
+    /// The key of each object of a kind, without its settings. `None` if the
+    /// source has no such read: a read of the whole kind then gives them.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn names(&self, _call: &Call, _kind: &Kind) -> Result<Option<Vec<ObjectRef>>, Problem> {
+        Ok(None)
+    }
+
+    /// True if a second [`Self::read`] cannot show a change during the first,
+    /// for a call that accepts kept answers.
+    fn settled(&self) -> bool {
+        false
+    }
 }
 
 /// A source of the customer that gives canonical observations, such as a
@@ -840,6 +857,8 @@ fn sealed(state: &FieldState) -> FieldState {
     match text.as_str() {
         "" | "none" => FieldState::Unset,
         t if t.bytes().all(|byte| byte == b'*') => FieldState::Unread(UnreadReason::NotVisible),
+        // A cache keeps only this form of a secret.
+        t if is_sealed(t) => FieldState::Opaque(t.into()),
         t if t.starts_with("$M$") => {
             use sha2::Digest as _;
             let digest = hex::encode(sha2::Sha256::digest(t.as_bytes()));
@@ -847,6 +866,13 @@ fn sealed(state: &FieldState) -> FieldState {
         }
         _ => FieldState::Opaque(CLEAR.into()),
     }
+}
+
+/// True for the exact text that [`sealed`] gives for an encrypted value.
+fn is_sealed(text: &str) -> bool {
+    text.strip_prefix(ENCRYPTED)
+        .and_then(|rest| rest.strip_prefix(' '))
+        .is_some_and(|digest| digest.len() == 12 && digest.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
 /// The start of what a secret field shows that the device encrypted.
@@ -1139,15 +1165,18 @@ impl std::fmt::Debug for Bound {
 pub fn load(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
     match bound {
         Bound::Codec(source) => {
-            let view = read_codec(call, authority, source.as_ref(), read)?;
+            // Its own record of the oldest answer: a program can use a call again.
+            let own = call.accepts_kept().map(|limit| call.accept_kept(limit));
+            let call = own.as_ref().unwrap_or(call);
+            let mut view = read_codec(call, authority, source.as_ref(), read)?;
             // The copies that traffic uses in the place of a named object.
             let copies = copy::successor::to_read(view.observations(), &read.names);
-            if copies.is_empty() {
-                return Ok(view);
+            if !copies.is_empty() {
+                let mut read = read.clone();
+                read.names.extend(copies);
+                view = read_codec(call, authority, source.as_ref(), &read)?;
             }
-            let mut read = read.clone();
-            read.names.extend(copies);
-            read_codec(call, authority, source.as_ref(), &read)
+            Ok(view)
         }
         Bound::Observations(source) => {
             if !kinds(read)?.is_empty() {
@@ -1361,29 +1390,55 @@ fn key_of(native: &Native) -> Option<ObjectRef> {
 /// The limit of reads for a device that changes during each read.
 const ATTEMPTS: usize = 4;
 
-/// Reads through a codec. A source with revisions is read until two reads in
-/// a row agree, because the configuration can change during a read.
-pub(crate) fn read_codec(
+/// The keys of a kind in a batch, sorted.
+pub(crate) fn names_in(batch: &Batch, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+    if let Some(problem) = batch.joined.unread.kinds.values().next() {
+        return Err(problem.clone().operation("adaptor.names"));
+    }
+    let kinds = BTreeSet::from([kind.clone()]);
+    let keys: BTreeSet<ObjectRef> = batch
+        .inputs
+        .iter()
+        .filter(|native| in_kinds(&kinds, &native.input.kind))
+        .filter_map(key_of)
+        .collect();
+    Ok(keys.into_iter().collect())
+}
+
+/// The key of each object of a kind, through a codec.
+pub(crate) fn names(
     call: &Call,
-    authority: &str,
     source: &dyn Source,
-    read: &Read,
-) -> Result<View, Problem> {
-    type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
+    kind: &Kind,
+) -> Result<Vec<ObjectRef>, Problem> {
+    let kinds = kinds(&Read::kind(kind.as_str()))?;
+    if let Some(mut names) = source.names(call, kind)? {
+        names.sort();
+        return Ok(names);
+    }
     let plan = ReadPlan {
-        names: read.names.iter().map(source_key).collect(),
-        kinds: kinds(read)?,
-        last: false,
+        kinds,
+        ..ReadPlan::default()
     };
+    names_in(&source.read(call, &plan)?, kind)
+}
+
+/// Reads until two reads in a row agree, if the source has revisions.
+pub(crate) fn read_settled(
+    call: &Call,
+    source: &dyn Source,
+    plan: &ReadPlan,
+) -> Result<Batch, Problem> {
+    type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
     let revisions = |batch: &Batch| -> Revisions {
         let each = batch.inputs.iter();
         each.map(|n| (n.input.kind.clone(), n.input.name.clone(), n.revision))
             .collect()
     };
-    let mut batch = source.read(call, &plan)?;
+    let mut batch = source.read(call, plan)?;
     let mut attempts = 1;
     while batch.inputs.iter().any(|native| native.revision.is_some()) {
-        let again = source.read(call, &plan)?;
+        let again = source.read(call, plan)?;
         attempts += 1;
         if revisions(&again) == revisions(&batch) {
             break;
@@ -1397,7 +1452,36 @@ pub(crate) fn read_codec(
         }
         batch = again;
     }
-    view_of(call, authority, source, read, &plan, batch)
+    Ok(batch)
+}
+
+/// Reads through a codec. A source with revisions is read until two reads in
+/// a row agree, because the configuration can change during a read.
+pub(crate) fn read_codec(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+) -> Result<View, Problem> {
+    let plan = ReadPlan {
+        names: read.names.iter().map(source_key).collect(),
+        kinds: kinds(read)?,
+        last: false,
+    };
+    let start = bigip_call::clock::Moment::now();
+    let batch = if call.accepts_kept().is_some() && source.settled() {
+        source.read(call, &plan)?
+    } else {
+        read_settled(call, source, &plan)?
+    };
+    let live = batch.reach == Reach::Kinds;
+    let view = view_of(call, authority, source, read, &plan, batch)?;
+    if !live {
+        return Ok(view);
+    }
+    let oldest = call.oldest_answer();
+    let read_at = oldest.map_or(start, |oldest| oldest.earlier(start)).wall;
+    Ok(view.with_read_at(std::time::SystemTime::UNIX_EPOCH + read_at))
 }
 
 /// As [`read_codec`], with one read and no second one to see that the

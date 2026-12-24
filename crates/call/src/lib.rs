@@ -20,8 +20,8 @@ pub use report::Report;
 pub use retry::{Breaker, RetryPolicy, Retrying, Try};
 
 use std::fmt;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 /// Checks the standard hyphenated spelling of a UUID.
@@ -42,6 +42,14 @@ pub struct Call {
     cancelled: Arc<AtomicBool>,
     forbid_irreversible: bool,
     retry: Arc<RetryPolicy>,
+    kept: Option<Kept>,
+}
+
+/// The kept answers that a call accepts.
+#[derive(Clone, Debug)]
+struct Kept {
+    limit: Duration,
+    oldest: Arc<Mutex<Option<clock::Moment>>>,
 }
 
 impl Call {
@@ -100,6 +108,43 @@ impl Call {
     #[must_use]
     pub fn forbids_irreversible(&self) -> bool {
         self.forbid_irreversible
+    }
+
+    /// The call, which accepts an answer that a cache read less than this time
+    /// ago. With zero, the device answers now, and a cache keeps the answer.
+    /// Every other call goes past each cache. It has its own
+    /// [`Self::oldest_answer`], and shares the cancellation.
+    #[must_use]
+    pub fn accept_kept(&self, limit: Duration) -> Self {
+        Self {
+            kept: Some(Kept {
+                limit,
+                oldest: Arc::default(),
+            }),
+            ..self.clone()
+        }
+    }
+
+    /// The limit of [`Self::accept_kept`], or `None` for a call that goes past
+    /// each cache.
+    #[must_use]
+    pub fn accepts_kept(&self) -> Option<Duration> {
+        self.kept.as_ref().map(|kept| kept.limit)
+    }
+
+    /// Records when the read of an answer started. A cache calls it.
+    pub fn answered_from(&self, read: clock::Moment) {
+        if let Some(kept) = &self.kept {
+            let mut oldest = kept.oldest.lock().unwrap_or_else(PoisonError::into_inner);
+            *oldest = Some(oldest.map_or(read, |oldest| oldest.earlier(read)));
+        }
+    }
+
+    /// The start of the oldest read that a cache gave to this call.
+    #[must_use]
+    pub fn oldest_answer(&self) -> Option<clock::Moment> {
+        let kept = self.kept.as_ref()?;
+        *kept.oldest.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// The time that is left, if the call has a deadline.

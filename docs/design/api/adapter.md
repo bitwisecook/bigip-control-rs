@@ -308,6 +308,20 @@ An alternative route is eligible only if all these conditions are true:
 
 If a write was possibly delivered, never retry it on another route. An alternative observation is separate evidence with its own source.
 
+## Caches
+
+A `Cached` takes a `Source` and is one. It can thus stand in front of the ordered drivers, behind them, or in front of another cache. It is for a program that can use data that is some minutes old, such as a query. The program decides that with each call.
+
+- Only a call with `Call::accept_kept` gets a kept answer. Every other call goes past each cache. A baseline, a qualification, a readback and a recovery use such a call, so an old answer never protects a write.
+- The time in `accept_kept` limits the age. A cache gives the time that is permitted to the source behind it, so two caches never add their ages. `View::read_at` is the start of the oldest read that the view uses.
+- All caches of a device share one `Changes`. `Changes::watch` goes around the writes of the device. Each write empties every cache, also after a refusal. While a write runs or is in doubt, the caches give and keep nothing.
+- `Changes::peer` makes the record of a device that can get the changes, such as a peer with automatic ConfigSync.
+- A write that does not go through `Transactions`, such as a file or a ConfigSync push, uses `Changes::begin` and `Changes::end`.
+- A cache keeps configuration only. It does not keep statistics, state of the running device, a partial answer or `sys/crypto/key`. It seals each secret field first. If a text that the catalogue does not describe can contain a secret, it does not keep the answer.
+- `Source::names` reads the names of a kind without its settings. REST has such a read. For another driver, the names come from a read of the whole kind.
+
+The cache does not see a change by another program. The public functions that open a device do not have caches yet.
+
 ## Native capabilities and ownership
 
 A program can discover each capability independently. Profiling, connection samples and the inspection of native endpoints are optional extensions of a driver. An ordinary reader does not have to define their methods.

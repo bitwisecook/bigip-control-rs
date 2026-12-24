@@ -697,7 +697,25 @@ impl Appliance {
         )
     }
 
-    /// Loads a read into an immutable view.
+    /// The key of each object of a kind, sorted. A cache answers only a call
+    /// with [`Call::accept_kept`].
+    ///
+    /// # Errors
+    /// The problem of the driver. `unsupported` for a source of the customer,
+    /// which observes keys only.
+    pub fn names(&self, call: &Call, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => crate::names(call, source.as_ref(), kind),
+            Bound::Observations(_) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.load.observations",
+                "a source of the customer observes keys, not whole kinds",
+            )),
+        }
+    }
+
+    /// Loads a read into an immutable view. A cache answers only a call with
+    /// [`Call::accept_kept`].
     ///
     /// # Errors
     /// As [`crate::load`].

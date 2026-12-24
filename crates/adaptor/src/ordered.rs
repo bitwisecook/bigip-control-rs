@@ -240,6 +240,10 @@ fn ends_the_read(problem: &Problem) -> bool {
 }
 
 impl Source for Ordered {
+    fn settled(&self) -> bool {
+        self.drivers.iter().all(|driver| driver.source.settled())
+    }
+
     fn read_statistics(
         &self,
         call: &Call,
@@ -443,6 +447,19 @@ impl Source for Ordered {
             (None, Some(problem)) => Err(problem),
             (None, None) => unreachable!("a device has at least one driver"),
         }
+    }
+
+    fn names(&self, call: &Call, kind: &Kind) -> Result<Option<Vec<ObjectRef>>, Problem> {
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.names(call, kind) {
+                Ok(Some(names)) => return Ok(Some(names)),
+                Ok(None) => {}
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        failure.map_or(Ok(None), Err)
     }
 
     /// The batch of the first driver that answers. The fields that it does

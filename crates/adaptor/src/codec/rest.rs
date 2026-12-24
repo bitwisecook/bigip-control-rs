@@ -653,6 +653,23 @@ impl<E: HttpExchange> Source for RestCodec<E> {
         crate::codec::firewall::activations(self, call, &mut batch);
         Ok(batch)
     }
+
+    fn names(&self, call: &Call, kind: &Kind) -> Result<Option<Vec<ObjectRef>>, Problem> {
+        if kind.as_str().ends_with(" *") || !crate::cache::is_plain(kind) {
+            return Ok(None);
+        }
+        let Contents::Items(items) = self
+            .pages(call, kind, "%24select=fullPath")
+            .map_err(|problem| problem.operation("adaptor.names"))?
+        else {
+            return Ok(None);
+        };
+        // Some services leave the full path out of their items.
+        Ok(items
+            .iter()
+            .map(|item| Some(ObjectRef::new(kind.clone(), item["fullPath"].as_str()?)))
+            .collect())
+    }
 }
 
 /// The size of a page of a collection.
@@ -962,10 +979,18 @@ impl<E: HttpExchange> RestCodec<E> {
     ///
     /// A kind without names, such as `sys dns`, answers with its one object.
     fn contents(&self, call: &Call, kind: &Kind) -> Result<Contents, Problem> {
+        let contents = self.pages(call, kind, "expandSubcollections=true")?;
+        if let Contents::Items(items) = &contents {
+            check_names(kind, items)?;
+        }
+        Ok(contents)
+    }
+
+    fn pages(&self, call: &Call, kind: &Kind, option: &str) -> Result<Contents, Problem> {
         let mut items: Vec<Json> = vec![];
         loop {
             let path = format!(
-                "/mgmt/tm/{}?expandSubcollections=true&%24top={PAGE}&%24skip={}",
+                "/mgmt/tm/{}?{option}&%24top={PAGE}&%24skip={}",
                 kind.path(),
                 items.len()
             );
@@ -993,7 +1018,6 @@ impl<E: HttpExchange> RestCodec<E> {
                 _ => return Err(unreadable(format!("{kind}: the pages do not add up"))),
             }
         }
-        check_names(kind, &items)?;
         Ok(Contents::Items(items))
     }
 }
