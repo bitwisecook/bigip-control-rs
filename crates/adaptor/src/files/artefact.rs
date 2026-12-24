@@ -62,6 +62,9 @@ pub enum Artefact {
 /// take longer than the limit of one exchange.
 pub(super) const LIMIT: Duration = Duration::from_hours(1);
 
+/// The limit of one exchange while the device makes an artefact.
+const EXCHANGE: Duration = Duration::from_mins(10);
+
 /// What an artefact operation does, before it runs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Plan {
@@ -281,7 +284,7 @@ pub fn make(
     resolver: Option<&dyn SecretResolver>,
     permit: impl Into<Permit>,
 ) -> Result<ArtefactRef, Problem> {
-    let call = &call.or_within(LIMIT);
+    let call = &call.or_within(LIMIT).long_exchange(EXCHANGE);
     let permit = permit.into();
     let mut exports = false;
     let mut forbidden = false;
@@ -324,7 +327,7 @@ pub fn make(
     });
     let (mut made, ()) = made.map_err(|mut problem| {
         if forbidden && problem.delivery == Delivery::Answered {
-            problem.message.push_str("; the db variable security.configexport is false, with which BIG-IP can refuse a UCS or an SCF without a passphrase, and the SDK does not change it");
+            problem.message.push_str("; the db variable security.configexport of the device is false, and the SDK does not change it");
         }
         problem
     })?;
@@ -343,7 +346,7 @@ pub(super) fn make_with<T>(
     permit: Permit,
     save: impl FnOnce(&Plan) -> Result<(T, Vec<String>), Problem>,
 ) -> Result<(ArtefactRef, T), Problem> {
-    let call = &call.or_within(LIMIT);
+    let call = &call.or_within(LIMIT).long_exchange(EXCHANGE);
     let plan = artefact.plan()?;
     if !access.grants.utility(plan.utility) {
         let mut problem = Problem::new(
@@ -478,8 +481,8 @@ fn is_known(line: &str) -> bool {
             && line.ends_with(": socket ignored"))
 }
 
-/// Whether the device can refuse to save an archive without a passphrase: its
-/// db variable `security.configexport` is `false`.
+/// Whether the db variable `security.configexport` is `false`. The SDK then
+/// exports no archive without a passphrase.
 fn forbids_export<C: TmshCarrier>(call: &Call, driver: &TmshDriver<C>) -> Result<bool, Problem> {
     // A version without the variable does not have the rule.
     let value = export::tmsh_value(call, driver, export::EXPORT)?;
@@ -491,7 +494,7 @@ fn export_forbidden() -> Problem {
         Problem::new(
             Class::Denied,
             "bigip.artefact.passphrase",
-            "the db variable security.configexport is false, so the device permits no export of a UCS or an SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export to send the save, which the device can refuse",
+            "the db variable security.configexport is false, so the SDK exports no UCS or SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export",
         )
         .delivered(Delivery::NotSent),
     )
