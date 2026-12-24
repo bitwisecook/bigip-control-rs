@@ -2472,7 +2472,17 @@ fn switch_back(
                 }
                 Err(error) => {
                     record.participants[position].revert = None;
+                    // A step without a way back stays, and its undo sent
+                    // nothing. When no device switched, the others go back.
+                    let one_way = switched == 0
+                        && matches!(
+                            error.problem().code.as_str(),
+                            "bigip.qualify.irreversible" | "bigip.revert.irreversible"
+                        );
                     errors[position] = Some(error);
+                    if one_way {
+                        continue;
+                    }
                     Some(position)
                 }
             }
