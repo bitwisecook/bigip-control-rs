@@ -14,7 +14,7 @@ use bigip_control::blocking::{
 };
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::{Connection, HttpExchange, HttpReply, HttpRequest};
-use bigip_control::{Call, Error, ObjectRef, Problem};
+use bigip_control::{Call, Class, Error, ObjectRef, Problem};
 use bigip_object::Value;
 use bigip_transport_fixture::{Device, Point};
 use serde_json::json;
@@ -37,6 +37,8 @@ enum Event {
     Outside,
     /// The first commit of the undo on `b` fails at this point.
     Commit(Point),
+    /// As `Commit`, and then `b` does not answer.
+    Lost(Point),
 }
 
 struct Lab {
@@ -44,6 +46,8 @@ struct Lab {
     /// The device of each write of the access policy after the prepare.
     writes: Mutex<Vec<&'static str>>,
     prepared: AtomicBool,
+    /// `b` does not answer.
+    dead: AtomicBool,
     event: Mutex<Event>,
 }
 
@@ -77,6 +81,14 @@ impl HttpExchange for Line {
             lab.writes.lock().unwrap().push(NAMES[*index]);
         }
         if NAMES[*index] == "b" {
+            if lab.dead.load(SeqCst) {
+                let text = "no answer";
+                return Err(Problem::new(
+                    Class::Unavailable,
+                    "bigip.transport.not-sent",
+                    text,
+                ));
+            }
             let mut event = lab.event.lock().unwrap();
             if is("POST", DRAFT) {
                 device.fault("POST", DRAFT, false);
@@ -89,11 +101,12 @@ impl HttpExchange for Line {
                     state.generation += 1;
                 }
             }
-            if let Event::Commit(point) = *event
+            if let Event::Commit(point) | Event::Lost(point) = *event
                 && is("PATCH", COMMIT)
                 && lab.writes.lock().unwrap().contains(&"b")
             {
                 device.fault_at("PATCH", COMMIT, point);
+                lab.dead.store(matches!(*event, Event::Lost(_)), SeqCst);
                 *event = Event::Nothing;
             }
         }
@@ -129,6 +142,7 @@ fn lab(event: Event) -> Result<(Arc<Lab>, Estate), Error> {
         devices: NAMES.map(|_| device()),
         writes: Mutex::default(),
         prepared: AtomicBool::new(false),
+        dead: AtomicBool::new(false),
         event: Mutex::new(event),
     });
     let drivers = [0, 1, 2].map(|index| {
@@ -244,6 +258,12 @@ fn keeps(name: &str) -> String {
     format!("{name} keeps the changes from before its switch: {item}")
 }
 
+/// What the status says when a change of this device has no result.
+fn unknown(name: &str) -> String {
+    let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+    format!("the result on {name} is not known: {item}")
+}
+
 /// The message of the first failure, as the journal keeps it.
 fn noted(estate: &Estate, id: &str) -> Result<Option<String>, Error> {
     Ok(estate.status(id)?.first_failure.map(|failure| failure.2))
@@ -337,7 +357,8 @@ fn recovery_goes_on_from_an_abort_whose_undo_is_in_doubt() -> Result<(), Error> 
         assert!(matches!(error, Error::InDoubt(_)), "{error:?}");
         let kept = [keeps("a"), keeps("b")].join("; ");
         let message = &error.problem().message;
-        assert!(message.ends_with(&kept), "{message}");
+        let doubt = [keeps("a"), unknown("b")].join("; ");
+        assert!(message.ends_with(&doubt), "{message}");
         assert!(!estate.status(&id)?.state.is_final());
 
         let settled = estate.recover(&Call::new())?;
@@ -389,6 +410,75 @@ fn a_step_without_a_way_back_stops_the_stage_before_any_prepare() -> Result<(), 
     assert_eq!(refused.problem().code, "bigip.qualify.irreversible");
     assert_eq!(lab.captions(), ["Start"; 3], "no device changed");
     edit(true)?.stop()?;
+    Ok(())
+}
+
+#[test]
+fn a_person_closes_a_stage_whose_undo_has_no_result() -> Result<(), Error> {
+    for (point, caption) in [(Point::AfterApply, "Start"), (Point::AfterSend, "Begin")] {
+        let (lab, estate) = lab(Event::Lost(point))?;
+        let call = Call::new();
+        let prepared = prepare(&estate, ReleasePolicy::Revert)?;
+        lab.prepared.store(true, SeqCst);
+        let id = prepared.id().to_owned();
+        prepared.stop().unwrap_err();
+        assert!(!estate.recover(&call)?[0].state.is_final());
+
+        let nobody = estate.close(&call, &id, " ", "b is gone").unwrap_err();
+        assert_eq!(nobody.problem().class, Class::Invalid);
+        let status = estate.close(&call, &id, "dana", "b is gone")?;
+        assert_eq!(
+            (status.state, status.decided),
+            (EstateState::Partial, false)
+        );
+        let closed = status.closed.as_ref().unwrap();
+        assert_eq!((&*closed.actor, &*closed.reason), ("dana", "b is gone"));
+        let note = [keeps("a"), unknown("b")].join("; ");
+        assert_eq!(noted(&estate, &id)?, Some(note));
+        assert_eq!(estate.close(&call, &id, "lee", "again")?, status);
+        assert_eq!(estate.recover(&call)?, []);
+
+        // The device comes back. Its run settles and sends no change.
+        lab.dead.store(false, SeqCst);
+        let settled = estate.adaptor().recover(&call)?;
+        assert!(
+            settled.iter().all(|run| run.state != "in-doubt"),
+            "{settled:?}"
+        );
+        assert_eq!(lab.captions(), ["Begin", caption, "Start"], "{point:?}");
+        assert_eq!(*lab.writes.lock().unwrap(), ["c", "b"]);
+        assert_eq!(estate.status(&id)?, status);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_prepare_without_a_result_does_not_go_on_after_a_person_closed_its_stage() -> Result<(), Error>
+{
+    for (point, caption) in [(Point::AfterApply, "Begin"), (Point::AfterSend, "Start")] {
+        let (lab, estate) = lab(Event::Lost(point))?;
+        let call = Call::new();
+        lab.prepared.store(true, SeqCst);
+        let error = prepare(&estate, ReleasePolicy::Hold).err().unwrap();
+        let recovered = estate.recover(&call)?;
+        assert!(!recovered[0].state.is_final(), "{error:?}");
+        let status = estate.close(&call, &recovered[0].id, "dana", "b is gone")?;
+        let message = status.first_failure.unwrap().2;
+        let note = [keeps("a"), unknown("b"), keeps("c")].join("; ");
+        assert!(message.ends_with(&note), "{message}");
+
+        lab.dead.store(false, SeqCst);
+        let settled = estate.adaptor().recover(&call)?;
+        assert!(
+            settled.iter().all(|run| run.state != "in-doubt"),
+            "{settled:?}"
+        );
+        assert_eq!(lab.captions(), ["Begin", caption, "Begin"], "{point:?}");
+        let device = lab.devices[1].state();
+        assert_eq!(device.waf.by_id.len(), 1, "no copy of the WAF policy");
+        let locks = device.data_groups.keys();
+        assert_eq!(locks.filter(|name| name.contains("bigip_lock_")).count(), 0);
+    }
     Ok(())
 }
 

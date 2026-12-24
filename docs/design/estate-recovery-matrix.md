@@ -32,6 +32,22 @@ A person ends it:
 
 `a_person_ends_a_stage_whose_revert_stopped_for_another_writer` in [traffic.rs](../../crates/control/tests/traffic.rs) covers this. LAB-92 showed the state on a pair.
 
+### A stage without a decision whose device does not answer
+
+An abort before the decision stays in doubt while a device has a change without a known result: a change in place of its prepare, or the undo of one. If that device never answers again, no recovery finishes the stage. A person ends it with the same call, `close(id, actor, reason)`, after `recover()`:
+
+- The stage becomes `partial`, with `decided` false. The journal keeps the actor and the reason.
+- It sends no change and no undo. As for a decided stage, it only stops the runs that are not in doubt, which removes their locks and copies.
+- The message of `first_failure` names each device whose result is not known and each device that keeps a change in place, with the objects:
+
+```text
+lab1 keeps the changes from before its switch: apm policy policy-item /P/portal_ent; the result on lab2 is not known: apm policy policy-item /P/portal_ent
+```
+
+- The run in doubt still holds its own device, because a late change can arrive there. When the device answers again, the `recover()` of the adaptor settles the run. The run then gives up its locks and copies, and sends no more changes, also when its plan has more steps. The status of the stage does not change.
+
+`close` does not know whether a later `recover()` could finish the stage, so call `recover()` first. The tests are `a_person_closes_a_stage_whose_undo_has_no_result` and `a_prepare_without_a_result_does_not_go_on_after_a_person_closed_its_stage` in [estate_in_place.rs](../../crates/control/tests/estate_in_place.rs).
+
 ## A stage that ended with devices not switched back
 
 A stage of separate devices ends as `partial` when one device refuses and the policy leaves the others, or when a switch back fails. The stage is final: it holds no device, and `recover()` does nothing more with it. The error of `commit()` names the devices, for example:
