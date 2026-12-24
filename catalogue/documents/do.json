@@ -1,0 +1,6373 @@
+{
+ "document": "do",
+ "version": "1.47.0",
+ "source": "https://github.com/F5Networks/f5-declarative-onboarding/tree/5ca2c8de90f6391d4850019b7eb665269404ff22/src/schema/latest",
+ "sha256": "d151f62fd6f6c0bc923ba9aba27fd76afae4a27c06bb5e95f126716a337e20e7",
+ "license": "Apache-2.0",
+ "root": {
+  "type": "choice",
+  "of": [
+   {
+    "type": "block",
+    "class": "Device"
+   },
+   {
+    "type": "block",
+    "class": "DO"
+   }
+  ]
+ },
+ "coerces": true,
+ "names": {
+  "partition": "Common",
+  "path": true,
+  "pointer": true
+ },
+ "classes": {
+  "Analytics": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "Analytics"
+     ],
+     "constant": "Analytics",
+     "closed": true
+    },
+    "debugEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "interval": {
+     "type": "integer",
+     "minimum": 20,
+     "maximum": 300,
+     "default": 300,
+     "unit": "seconds"
+    },
+    "sourceId": {
+     "type": "text"
+    },
+    "tenantId": {
+     "type": "text"
+    },
+    "offboxProtocol": {
+     "type": "word",
+     "words": [
+      "https",
+      "tcp"
+     ],
+     "closed": true
+    },
+    "offboxTcpAddresses": {
+     "type": "list",
+     "of": {
+      "type": "address"
+     }
+    },
+    "offboxTcpPort": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535
+    },
+    "offboxEnabled": {
+     "type": "flag",
+     "default": false
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "Authentication": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "Authentication"
+     ],
+     "constant": "Authentication",
+     "closed": true
+    },
+    "enabledSourceType": {
+     "type": "word",
+     "words": [
+      "radius",
+      "local",
+      "tacacs",
+      "ldap",
+      "activeDirectory"
+     ],
+     "closed": true,
+     "default": "local"
+    },
+    "remoteUsersDefaults": {
+     "type": "block",
+     "properties": {
+      "role": {
+       "type": "word",
+       "words": [
+        "acceleration-policy-editor",
+        "admin",
+        "application-editor",
+        "auditor",
+        "certificate-manager",
+        "firewall-manager",
+        "fraud-protection-manager",
+        "guest",
+        "irule-manager",
+        "manager",
+        "no-access",
+        "operator",
+        "resource-admin",
+        "user-manager",
+        "web-application-security-administrator",
+        "web-application-security-editor"
+       ],
+       "closed": true,
+       "default": "no-access"
+      },
+      "partitionAccess": {
+       "type": "word",
+       "words": [
+        "Common",
+        "all"
+       ],
+       "closed": true,
+       "default": "all"
+      },
+      "terminalAccess": {
+       "type": "word",
+       "words": [
+        "tmsh",
+        "disabled"
+       ],
+       "closed": true,
+       "default": "disabled"
+      }
+     },
+     "required": [
+      "partitionAccess",
+      "role",
+      "terminalAccess"
+     ],
+     "closed": true
+    },
+    "fallback": {
+     "type": "flag",
+     "default": false
+    },
+    "radius": {
+     "type": "block",
+     "properties": {
+      "serviceType": {
+       "type": "word",
+       "words": [
+        "administrative",
+        "authenticate-only",
+        "call-check",
+        "callback-administrative",
+        "callback-framed",
+        "callback-login",
+        "callback-nas-prompt",
+        "default",
+        "framed",
+        "login",
+        "nas-prompt",
+        "outbound"
+       ],
+       "closed": true,
+       "default": "default"
+      },
+      "servers": {
+       "type": "block",
+       "properties": {
+        "primary": {
+         "type": "block",
+         "class": "RadiusServer"
+        },
+        "secondary": {
+         "type": "block",
+         "class": "RadiusServer"
+        }
+       },
+       "required": [
+        "primary"
+       ],
+       "closed": true
+      }
+     },
+     "required": [
+      "servers"
+     ]
+    },
+    "tacacs": {
+     "type": "block",
+     "properties": {
+      "accounting": {
+       "type": "word",
+       "words": [
+        "send-to-all-servers",
+        "send-to-first-server"
+       ],
+       "closed": true,
+       "default": "send-to-first-server"
+      },
+      "authentication": {
+       "type": "word",
+       "words": [
+        "use-all-servers",
+        "use-first-server"
+       ],
+       "closed": true,
+       "default": "use-first-server"
+      },
+      "debug": {
+       "type": "flag",
+       "default": false
+      },
+      "encryption": {
+       "type": "flag",
+       "default": true
+      },
+      "protocol": {
+       "type": "word",
+       "words": [
+        "lcp",
+        "ip",
+        "ipx",
+        "atalk",
+        "vines",
+        "lat",
+        "xremote",
+        "tn3270",
+        "telnet",
+        "rlogin",
+        "pad",
+        "vpdn",
+        "ftp",
+        "http",
+        "deccp",
+        "osicp",
+        "unknown"
+       ],
+       "closed": true
+      },
+      "secret": {
+       "type": "text",
+       "secret": true
+      },
+      "servers": {
+       "type": "list",
+       "of": {
+        "type": "text"
+       }
+      },
+      "service": {
+       "type": "word",
+       "words": [
+        "slip",
+        "ppp",
+        "arap",
+        "shell",
+        "tty-daemon",
+        "connection",
+        "system",
+        "firewall"
+       ],
+       "closed": true
+      }
+     },
+     "required": [
+      "secret",
+      "servers",
+      "service"
+     ]
+    },
+    "ldap": {
+     "type": "block",
+     "properties": {
+      "bindDn": {
+       "type": "text"
+      },
+      "bindPassword": {
+       "type": "text",
+       "secret": true
+      },
+      "bindTimeout": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 4294967295,
+       "default": 30,
+       "unit": "seconds"
+      },
+      "checkBindPassword": {
+       "type": "flag",
+       "default": false
+      },
+      "checkRemoteRole": {
+       "type": "flag",
+       "default": false
+      },
+      "filter": {
+       "type": "text"
+      },
+      "groupDn": {
+       "type": "text"
+      },
+      "groupMemberAttribute": {
+       "type": "text"
+      },
+      "idleTimeout": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 4294967295,
+       "default": 3600,
+       "unit": "seconds"
+      },
+      "ignoreAuthInfoUnavailable": {
+       "type": "flag",
+       "default": false
+      },
+      "ignoreUnknownUser": {
+       "type": "flag",
+       "default": false
+      },
+      "loginAttribute": {
+       "type": "text"
+      },
+      "port": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 65535,
+       "default": 389
+      },
+      "referrals": {
+       "type": "flag",
+       "default": true
+      },
+      "searchScope": {
+       "type": "word",
+       "words": [
+        "base",
+        "one",
+        "sub"
+       ],
+       "closed": true,
+       "default": "sub"
+      },
+      "searchBaseDn": {
+       "type": "text"
+      },
+      "searchTimeout": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 4294967295,
+       "default": 30,
+       "unit": "seconds"
+      },
+      "servers": {
+       "type": "list",
+       "of": {
+        "type": "text"
+       }
+      },
+      "ssl": {
+       "type": "word",
+       "words": [
+        "enabled",
+        "disabled",
+        "start-tls"
+       ],
+       "closed": true,
+       "default": "disabled"
+      },
+      "sslCaCert": {
+       "type": "block",
+       "properties": {
+        "certificate": {
+         "type": "block",
+         "class": "CertificateSource"
+        },
+        "privateKey": {
+         "type": "block",
+         "class": "PrivateKeySource"
+        }
+       },
+       "required": [
+        "certificate"
+       ]
+      },
+      "sslCheckPeer": {
+       "type": "flag",
+       "default": false
+      },
+      "sslCiphers": {
+       "type": "list",
+       "of": {
+        "type": "word",
+        "words": [
+         "ECDHE-RSA-AES128-GCM-SHA256",
+         "ECDHE-RSA-AES128-CBC-SHA",
+         "ECDHE-RSA-AES128-SHA256",
+         "ECDHE-RSA-AES256-GCM-SHA384",
+         "ECDHE-RSA-AES256-CBC-SHA",
+         "ECDHE-RSA-AES256-SHA384",
+         "ECDHE-RSA-CHACHA20-POLY1305-SHA256",
+         "ECDH-RSA-AES128-GCM-SHA256",
+         "ECDH-RSA-AES128-SHA256",
+         "ECDH-RSA-AES128-SHA",
+         "ECDH-RSA-AES256-GCM-SHA384",
+         "ECDH-RSA-AES256-SHA384",
+         "ECDH-RSA-AES256-SHA",
+         "AES128-GCM-SHA256",
+         "AES128-SHA",
+         "AES128-SHA256",
+         "AES256-GCM-SHA384",
+         "AES256-SHA",
+         "AES256-SHA256",
+         "CAMELLIA128-SHA",
+         "CAMELLIA256-SHA",
+         "ECDHE-ECDSA-AES128-GCM-SHA256",
+         "ECDHE-ECDSA-AES128-SHA",
+         "ECDHE-ECDSA-AES128-SHA256",
+         "ECDHE-ECDSA-AES256-GCM-SHA384",
+         "ECDHE-ECDSA-AES256-SHA",
+         "ECDHE-ECDSA-AES256-SHA384",
+         "ECDHE-ECDSA-CHACHA20-POLY1305-SHA256",
+         "ECDH-ECDSA-AES128-GCM-SHA256",
+         "ECDH-ECDSA-AES128-SHA",
+         "ECDH-ECDSA-AES128-SHA256",
+         "ECDH-ECDSA-AES256-GCM-SHA384",
+         "ECDH-ECDSA-AES256-SHA",
+         "ECDH-ECDSA-AES256-SHA384",
+         "DHE-RSA-AES128-GCM-SHA256",
+         "DHE-RSA-AES128-SHA",
+         "DHE-RSA-AES128-SHA256",
+         "DHE-RSA-AES256-GCM-SHA384",
+         "DHE-RSA-AES256-SHA",
+         "DHE-RSA-AES256-SHA256",
+         "DHE-RSA-CAMELLIA128-SHA",
+         "DHE-RSA-CAMELLIA256-SHA",
+         "DHE-DSS-AES128-GCM-SHA256",
+         "DHE-DSS-AES128-SHA",
+         "DHE-DSS-AES128-SHA256",
+         "DHE-DSS-AES256-GCM-SHA384",
+         "DHE-DSS-AES256-SHA",
+         "DHE-DSS-AES256-SHA256",
+         "DHE-DSS-CAMELLIA128-SHA",
+         "DHE-DSS-CAMELLIA256-SHA",
+         "ADH-AES128-GCM-SHA256",
+         "ADH-AES128-SHA",
+         "ADH-AES256-GCM-SHA384",
+         "ADH-AES256-SHA",
+         "ECDHE-RSA-DES-CBC3-SHA",
+         "ECDH-RSA-DES-CBC3-SHA",
+         "DES-CBC3-SHA",
+         "ECDHE-ECDSA-DES-CBC3-SHA",
+         "ECDH-ECDSA-DES-CBC3-SHA",
+         "DHE-RSA-DES-CBC3-SHA",
+         "ADH-DES-CBC3-SHA",
+         "DHE-RSA-DES-CBC-SHA",
+         "DES-CBC-SHA",
+         "ADH-DES-CBC-SHA",
+         "RC4-SHA",
+         "RC4-MD5",
+         "ADH-RC4-MD5",
+         "EXP1024-DES-CBC-SHA",
+         "EXP1024-RC4-SHA",
+         "EXP-RC4-MD5",
+         "EXP-DES-CBC-SHA",
+         "TLS13-AES128-GCM-SHA256",
+         "TLS13-AES256-GCM-SHA384",
+         "TLS13-CHACHA20-POLY1305-SHA256",
+         "NULL-SHA",
+         "NULL-MD5"
+        ],
+        "closed": true
+       }
+      },
+      "userTemplate": {
+       "type": "text"
+      },
+      "version": {
+       "type": "integer",
+       "minimum": 2,
+       "maximum": 3,
+       "default": 3
+      }
+     },
+     "required": [
+      "servers"
+     ],
+     "closed": true
+    }
+   },
+   "required": [
+    "class",
+    "enabledSourceType"
+   ],
+   "closed": true,
+   "variants": {
+    "by": "enabledSourceType",
+    "of": {
+     "radius": {
+      "type": "block",
+      "properties": {},
+      "required": [
+       "radius"
+      ]
+     },
+     "local": {
+      "type": "block",
+      "properties": {}
+     },
+     "tacacs": {
+      "type": "block",
+      "properties": {},
+      "required": [
+       "tacacs"
+      ]
+     },
+     "ldap": {
+      "type": "block",
+      "properties": {},
+      "required": [
+       "ldap"
+      ]
+     },
+     "activeDirectory": {
+      "type": "block",
+      "properties": {},
+      "required": [
+       "ldap"
+      ]
+     }
+    }
+   },
+   "single": true
+  },
+  "CertificateSource": {
+   "type": "block",
+   "properties": {
+    "base64": {
+     "type": "base64"
+    },
+    "url": {
+     "type": "url"
+    }
+   },
+   "closed": true
+  },
+  "ConfigSync": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "ConfigSync"
+     ],
+     "constant": "ConfigSync",
+     "closed": true
+    },
+    "configsyncIp": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "word",
+       "words": [
+        "none"
+       ],
+       "closed": true
+      },
+      {
+       "type": "address"
+      }
+     ]
+    }
+   },
+   "required": [
+    "class",
+    "configsyncIp"
+   ],
+   "closed": true,
+   "single": true
+  },
+  "DNS": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "DNS"
+     ],
+     "constant": "DNS",
+     "closed": true
+    },
+    "nameServers": {
+     "type": "list",
+     "of": {
+      "type": "address"
+     }
+    },
+    "search": {
+     "type": "list",
+     "of": {
+      "type": "hostname"
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "DNS_Resolver": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "DNS_Resolver"
+     ],
+     "constant": "DNS_Resolver",
+     "closed": true
+    },
+    "answerDefaultZones": {
+     "type": "flag",
+     "default": false
+    },
+    "cacheSize": {
+     "type": "integer",
+     "minimum": 10,
+     "maximum": 9437184,
+     "default": 5767168,
+     "unit": "bytes"
+    },
+    "forwardZones": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "hostname"
+       },
+       "nameservers": {
+        "type": "list",
+        "of": {
+         "type": "text"
+        }
+       }
+      },
+      "required": [
+       "name"
+      ],
+      "closed": true
+     }
+    },
+    "randomizeQueryNameCase": {
+     "type": "flag",
+     "default": true
+    },
+    "routeDomain": {
+     "type": "text",
+     "default": "0",
+     "link": {
+      "classes": [
+       "RouteDomain"
+      ],
+      "kinds": [
+       "net/route-domain"
+      ],
+      "source": "description"
+     }
+    },
+    "useIpv4": {
+     "type": "flag",
+     "default": true
+    },
+    "useIpv6": {
+     "type": "flag",
+     "default": true
+    },
+    "useTcp": {
+     "type": "flag",
+     "default": true
+    },
+    "useUdp": {
+     "type": "flag",
+     "default": true
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "DO": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "DO"
+     ],
+     "constant": "DO",
+     "closed": true
+    },
+    "$schema": {
+     "type": "url"
+    },
+    "targetHost": {
+     "type": "host",
+     "default": "localhost"
+    },
+    "targetPort": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535,
+     "default": 0
+    },
+    "targetUsername": {
+     "type": "text"
+    },
+    "targetPassphrase": {
+     "type": "text",
+     "secret": true
+    },
+    "targetSshKey": {
+     "type": "block",
+     "properties": {
+      "path": {
+       "type": "text"
+      }
+     },
+     "required": [
+      "path"
+     ],
+     "closed": true
+    },
+    "targetTokens": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "map",
+       "of": {
+        "type": "text",
+        "secret": true
+       }
+      },
+      {
+       "type": "text"
+      }
+     ]
+    },
+    "targetTimeout": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 900,
+     "default": 900,
+     "unit": "seconds"
+    },
+    "bigIqSettings": {
+     "type": "block",
+     "properties": {
+      "snapshotWorkingConfig": {
+       "type": "flag",
+       "default": false
+      },
+      "accessModuleProperties": {
+       "type": "map",
+       "of": {
+        "type": "any"
+       }
+      },
+      "failImportOnConflict": {
+       "type": "flag",
+       "default": false
+      },
+      "conflictPolicy": {
+       "type": "word",
+       "words": [
+        "NONE",
+        "USE_BIGIP",
+        "USE_BIGIQ",
+        "KEEP_VERSION"
+       ],
+       "closed": true
+      },
+      "deviceConflictPolicy": {
+       "type": "word",
+       "words": [
+        "NONE",
+        "USE_BIGIP",
+        "USE_BIGIQ",
+        "KEEP_VERSION"
+       ],
+       "closed": true
+      },
+      "versionedConflictPolicy": {
+       "type": "word",
+       "words": [
+        "NONE",
+        "USE_BIGIP",
+        "USE_BIGIQ",
+        "KEEP_VERSION"
+       ],
+       "closed": true
+      },
+      "clusterName": {
+       "type": "text"
+      },
+      "useBigiqSync": {
+       "type": "flag"
+      },
+      "deployWhenDscChangesPending": {
+       "type": "flag"
+      },
+      "statsConfig": {
+       "type": "block",
+       "properties": {
+        "enabled": {
+         "type": "flag",
+         "default": false
+        },
+        "zone": {
+         "type": "text",
+         "default": "default"
+        }
+       },
+       "required": [
+        "enabled"
+       ]
+      }
+     }
+    },
+    "declaration": {
+     "type": "block",
+     "class": "Device"
+    }
+   },
+   "required": [
+    "class",
+    "declaration"
+   ],
+   "closed": true
+  },
+  "DagGlobals": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "DagGlobals"
+     ],
+     "constant": "DagGlobals",
+     "closed": true
+    },
+    "icmpHash": {
+     "type": "word",
+     "words": [
+      "icmp",
+      "ipicmp"
+     ],
+     "closed": true,
+     "default": "icmp"
+    },
+    "ipv6PrefixLength": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 128,
+     "default": 128
+    },
+    "roundRobinMode": {
+     "type": "word",
+     "words": [
+      "global",
+      "local"
+     ],
+     "closed": true,
+     "default": "global"
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "DbVariables": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "DbVariables"
+     ],
+     "constant": "DbVariables",
+     "closed": true
+    }
+   },
+   "others": {
+    "type": "any"
+   },
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "Device": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "Device"
+     ],
+     "constant": "Device",
+     "closed": true
+    },
+    "schemaVersion": {
+     "type": "word",
+     "words": [
+      "1.47.0",
+      "1.46.0",
+      "1.45.0",
+      "1.44.0",
+      "1.43.0",
+      "1.42.0",
+      "1.41.0",
+      "1.40.0",
+      "1.39.0",
+      "1.38.0",
+      "1.37.0",
+      "1.36.0",
+      "1.35.0",
+      "1.34.0",
+      "1.33.0",
+      "1.32.0",
+      "1.31.0",
+      "1.30.0",
+      "1.29.0",
+      "1.28.0",
+      "1.27.0",
+      "1.26.0",
+      "1.25.0",
+      "1.24.0",
+      "1.23.0",
+      "1.22.0",
+      "1.21.0",
+      "1.20.0",
+      "1.19.0",
+      "1.18.0",
+      "1.17.0",
+      "1.16.0",
+      "1.15.0",
+      "1.14.0",
+      "1.13.0",
+      "1.12.0",
+      "1.11.1",
+      "1.11.0",
+      "1.10.0",
+      "1.9.0",
+      "1.8.0",
+      "1.7.0",
+      "1.6.1",
+      "1.6.0",
+      "1.5.1",
+      "1.5.0",
+      "1.4.1",
+      "1.4.0",
+      "1.3.0",
+      "1.2.0",
+      "1.1.0",
+      "1.0.0"
+     ],
+     "closed": true
+    },
+    "$schema": {
+     "type": "url"
+    },
+    "async": {
+     "type": "flag",
+     "default": false
+    },
+    "webhook": {
+     "type": "url"
+    },
+    "label": {
+     "type": "text"
+    },
+    "Credentials": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "username": {
+        "type": "text"
+       },
+       "password": {
+        "type": "text",
+        "secret": true
+       },
+       "tokens": {
+        "type": "map",
+        "of": {
+         "type": "text",
+         "max_length": 8192,
+         "secret": true
+        }
+       }
+      },
+      "closed": true
+     }
+    },
+    "controls": {
+     "type": "block",
+     "properties": {
+      "dryRun": {
+       "type": "flag",
+       "default": false
+      },
+      "trace": {
+       "type": "flag",
+       "default": false
+      },
+      "traceResponse": {
+       "type": "flag",
+       "default": false
+      },
+      "userAgent": {
+       "type": "text"
+      }
+     }
+    },
+    "result": {
+     "type": "block",
+     "properties": {
+      "code": {
+       "type": "word",
+       "words": [
+        "OK",
+        "ERROR"
+       ],
+       "closed": true
+      },
+      "message": {
+       "type": "text"
+      }
+     },
+     "required": [
+      "code"
+     ],
+     "read_only": true
+    },
+    "Common": {
+     "type": "block",
+     "class": "Tenant"
+    }
+   },
+   "required": [
+    "class",
+    "schemaVersion"
+   ],
+   "closed": true
+  },
+  "DeviceCertificate": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "DeviceCertificate"
+     ],
+     "constant": "DeviceCertificate",
+     "closed": true
+    },
+    "updateTrustCerts": {
+     "type": "flag",
+     "default": false
+    },
+    "skipDeviceCertificates": {
+     "type": "flag",
+     "default": false
+    },
+    "certificate": {
+     "type": "block",
+     "class": "CertificateSource"
+    },
+    "privateKey": {
+     "type": "block",
+     "class": "PrivateKeySource"
+    }
+   },
+   "required": [
+    "certificate",
+    "class"
+   ]
+  },
+  "DeviceDOS": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "DeviceDOS"
+     ],
+     "constant": "DeviceDOS",
+     "closed": true
+    },
+    "dynamicSignatures": {
+     "type": "block",
+     "properties": {
+      "dns": {
+       "type": "block",
+       "properties": {
+        "detection": {
+         "type": "word",
+         "words": [
+          "enabled",
+          "disabled"
+         ],
+         "closed": true,
+         "default": "disabled"
+        },
+        "mitigation": {
+         "type": "word",
+         "words": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "manual-multiplier"
+         ],
+         "closed": true,
+         "default": "none"
+        }
+       }
+      },
+      "network": {
+       "type": "block",
+       "properties": {
+        "detection": {
+         "type": "word",
+         "words": [
+          "enabled",
+          "disabled"
+         ],
+         "closed": true,
+         "default": "disabled"
+        },
+        "mitigation": {
+         "type": "word",
+         "words": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "manual-multiplier"
+         ],
+         "closed": true,
+         "default": "none"
+        },
+        "scrubberAdvertisementPeriod": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 4294967295,
+         "default": 300,
+         "unit": "seconds"
+        },
+        "scrubberCategory": {
+         "type": "word",
+         "words": [
+          "additional",
+          "botnets",
+          "mobile_threats",
+          "spam_sources",
+          "windows_exploits",
+          "appiq_badactors",
+          "cloud_provider_networks",
+          "phishing",
+          "tor_proxy",
+          "application_denial_of_service",
+          "denial_of_service",
+          "proxy",
+          "web_attacks",
+          "attacked_ips",
+          "infected_sources",
+          "scanners",
+          "whitelist",
+          "none"
+         ],
+         "closed": true
+        },
+        "scrubberEnable": {
+         "type": "word",
+         "words": [
+          "yes",
+          "no"
+         ],
+         "closed": true,
+         "default": "no"
+        }
+       }
+      }
+     },
+     "closed": true
+    },
+    "networkDosMitigationPercentage": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 4294967295,
+     "default": 500
+    },
+    "sipDosMitigationPercentage": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 4294967295,
+     "default": 500
+    },
+    "synCookieDsrFlowResetBy": {
+     "type": "word",
+     "words": [
+      "none",
+      "bigip",
+      "client"
+     ],
+     "closed": true,
+     "default": "none"
+    },
+    "synCookieWhitelist": {
+     "type": "word",
+     "words": [
+      "enabled",
+      "disabled"
+     ],
+     "closed": true,
+     "default": "disabled"
+    },
+    "tscookieVlans": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    },
+    "autoThresholdSensitivity": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100,
+     "default": 50
+    },
+    "customSignatures": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    },
+    "logPublisher": {
+     "type": "text",
+     "link": {
+      "kinds": [
+       "sys/log-config/publisher"
+      ],
+      "source": "description"
+     }
+    },
+    "dnsDosMitigationPercentage": {
+     "type": "integer",
+     "default": 500
+    },
+    "thresholdSensitivity": {
+     "type": "word",
+     "words": [
+      "high",
+      "low",
+      "medium"
+     ],
+     "closed": true,
+     "default": "medium"
+    },
+    "dnsSecurity": {
+     "type": "text"
+    },
+    "dosDeviceVector": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "word",
+        "words": [
+         "hop-cnt-leq-one",
+         "host-unreachable",
+         "icmpv4-flood",
+         "icmpv6-flood",
+         "igmp-flood",
+         "ipv6-ext-hdr-frames",
+         "routing-header-type-0",
+         "tcp-rst-flood",
+         "dns-oversize",
+         "ext-hdr-too-large",
+         "icmp-frag",
+         "ip-opt-frames",
+         "ipv6-atomic-frag",
+         "l4-ext-hdrs-go-end",
+         "no-l4",
+         "opt-present-with-illegal-len",
+         "tcp-bad-urg",
+         "tcp-opt-overruns-tcp-hdr",
+         "tcp-syn-oversize",
+         "tidcmp",
+         "too-many-ext-hdrs",
+         "ttl-leq-one",
+         "unk-ipopt-type",
+         "sip-ack-method",
+         "sip-bye-method",
+         "sip-cancel-method",
+         "sip-invite-method",
+         "sip-message-method",
+         "sip-notify-method",
+         "sip-options-method",
+         "sip-other-method",
+         "sip-prack-method",
+         "sip-publish-method",
+         "sip-register-method",
+         "sip-subscribe-method",
+         "bad-icmp-frame",
+         "bad-igmp-frame",
+         "bad-ipv6-hop-cnt",
+         "bad-ipv6-ver",
+         "bad-sctp-chksum",
+         "bad-tcp-flags-all-clr",
+         "bad-tcp-flags-all-set",
+         "bad-ttl-val",
+         "bad-udp-hdr",
+         "bad-ver",
+         "dns-malformed",
+         "dup-ext-hdr",
+         "ether-mac-sa-eq-da",
+         "fin-only-set",
+         "hdr-len-gt-l2-len",
+         "hdr-len-too-short",
+         "ip-bad-src",
+         "ip-len-gt-l2-len",
+         "ip-short-frag",
+         "ipv6-bad-src",
+         "ipv6-len-gt-l2-len",
+         "ipv6-short-frag",
+         "l2-len-ggt-ip-len",
+         "payload-len-ls-l2-len",
+         "sip-malformed",
+         "syn-and-fin-set",
+         "tcp-hdr-len-gt-l2-len",
+         "tcp-hdr-len-too-short",
+         "dns-axfr-query",
+         "dns-cname-query",
+         "dns-ixfr-query",
+         "dns-ns-query",
+         "dns-other-query",
+         "dns-soa-query",
+         "bad-ext-hdr-order",
+         "bad-ip-opt",
+         "icmp-frame-too-large",
+         "ip-uncommon-proto",
+         "ip-unk-prot",
+         "dns-a-query",
+         "dns-aaaa-query",
+         "dns-mx-query",
+         "dns-ptr-query",
+         "dns-srv-query",
+         "bad-icmp-chksum",
+         "bad-tcp-chksum",
+         "bad-udp-chksum",
+         "ip-err-chksum",
+         "ip-other-frag",
+         "ip-overlap-frag",
+         "ipv6-other-frag",
+         "sip-uri-limit",
+         "arp-flood",
+         "ether-brdcst-pkt",
+         "ether-multicst-pkt",
+         "dns-any-query",
+         "dns-nxdomain-query",
+         "dns-qdcount-limit",
+         "dns-response-flood",
+         "dns-txt-query",
+         "flood",
+         "igmp-frag-flood",
+         "ip-frag-flood",
+         "ipv4-mapped-ipv6",
+         "ipv6-frag-flood",
+         "ipv6-overlap-frag",
+         "land-attack",
+         "no-listener-match",
+         "non-tcp-connection",
+         "sweep",
+         "tcp-ack-flood",
+         "tcp-half-open",
+         "tcp-psh-flood",
+         "tcp-syn-flood",
+         "tcp-synack-flood",
+         "tcp-window-size",
+         "udp-flood",
+         "unk-tcp-opt-type"
+        ],
+        "closed": true
+       },
+       "allowAdvertisement": {
+        "type": "text",
+        "default": "disabled"
+       },
+       "allowUpstreamScrubbing": {
+        "type": "text",
+        "default": "disabled"
+       },
+       "attackedDst": {
+        "type": "text",
+        "default": "disabled"
+       },
+       "autoBlacklisting": {
+        "type": "text",
+        "default": "disabled"
+       },
+       "autoScrubbing": {
+        "type": "text",
+        "default": "disabled"
+       },
+       "autoThreshold": {
+        "type": "text",
+        "default": "disabled"
+       },
+       "badActor": {
+        "type": "text",
+        "default": "disabled"
+       },
+       "blacklistDetectionSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295,
+        "default": 60,
+        "unit": "seconds"
+       },
+       "blacklistDuration": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295,
+        "default": 14400,
+        "unit": "seconds"
+       },
+       "ceiling": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+         },
+         {
+          "type": "word",
+          "words": [
+           "infinite"
+          ],
+          "closed": true
+         }
+        ],
+        "default": 200000
+       },
+       "defaultInternalRateLimit": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+         },
+         {
+          "type": "word",
+          "words": [
+           "infinite"
+          ],
+          "closed": true
+         }
+        ],
+        "default": 100000
+       },
+       "detectionThresholdPercent": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+         },
+         {
+          "type": "word",
+          "words": [
+           "infinite"
+          ],
+          "closed": true
+         }
+        ],
+        "default": 500
+       },
+       "detectionThresholdPps": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+         },
+         {
+          "type": "word",
+          "words": [
+           "infinite"
+          ],
+          "closed": true
+         }
+        ],
+        "default": 10000
+       },
+       "enforce": {
+        "type": "text",
+        "default": "enabled"
+       },
+       "floor": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295,
+        "default": 5000
+       },
+       "multiplierMitigationPercentage": {
+        "type": "text",
+        "default": "inherited-default"
+       },
+       "perDstIpDetectionPps": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+         },
+         {
+          "type": "word",
+          "words": [
+           "infinite"
+          ],
+          "closed": true
+         }
+        ],
+        "default": "infinite"
+       },
+       "perDstIpLimitPps": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+         },
+         {
+          "type": "word",
+          "words": [
+           "infinite"
+          ],
+          "closed": true
+         }
+        ],
+        "default": "infinite"
+       },
+       "perSourceIpDetectionPps": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+         },
+         {
+          "type": "word",
+          "words": [
+           "infinite"
+          ],
+          "closed": true
+         }
+        ],
+        "default": 1000
+       },
+       "perSourceIpLimitPps": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+         },
+         {
+          "type": "word",
+          "words": [
+           "infinite"
+          ],
+          "closed": true
+         }
+        ],
+        "default": 10000
+       },
+       "scrubbingDetectionSeconds": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295,
+        "default": 10,
+        "unit": "seconds"
+       },
+       "scrubbingDuration": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4294967295,
+        "default": 900,
+        "unit": "seconds"
+       },
+       "simulateAutoThreshold": {
+        "type": "text",
+        "default": "disabled"
+       },
+       "state": {
+        "type": "text",
+        "default": "mitigate"
+       },
+       "suspicious": {
+        "type": "text",
+        "default": "false"
+       },
+       "thresholdMode": {
+        "type": "text",
+        "default": "manual"
+       },
+       "tscookie": {
+        "type": "text",
+        "default": "disabled"
+       },
+       "blacklistCategory": {
+        "type": "word",
+        "words": [
+         "none"
+        ],
+        "closed": true,
+        "default": "none"
+       },
+       "packetTypes": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "list",
+          "of": {
+           "type": "word",
+           "words": [
+            "atomic-frag",
+            "bad-packet",
+            "dns-a-query",
+            "dns-aaaa-query",
+            "dns-any-query",
+            "dns-axfr-query",
+            "dns-cname-query",
+            "dns-ixfr-query",
+            "dns-mx-query",
+            "dns-ns-query",
+            "dns-other-query",
+            "dns-oversize",
+            "dns-ptr-query",
+            "dns-response-flood",
+            "dns-soa-query",
+            "dns-srv-query",
+            "dns-txt-query",
+            "exthdr",
+            "host-unrch",
+            "igmp",
+            "ip-overlap-frag",
+            "ipfrag",
+            "ipv4-all",
+            "ipv4-any-other",
+            "ipv4-icmp",
+            "ipv6-all",
+            "ipv6-any-other",
+            "ipv6-icmp",
+            "no-l4",
+            "rthdr0",
+            "sip-ack-method",
+            "sip-bye-method",
+            "sip-cancel-method",
+            "sip-invite-method",
+            "sip-malformed",
+            "sip-message-method",
+            "sip-notify-method",
+            "sip-options-method",
+            "sip-other-method",
+            "sip-prack-method",
+            "sip-publish-method",
+            "sip-register-method",
+            "sip-subscribe-method",
+            "sip-uri-limit",
+            "suspicious",
+            "tcp-bad-ack",
+            "tcp-psh-flood",
+            "tcp-rst",
+            "tcp-syn-only",
+            "tcp-synack",
+            "tcp-winsize",
+            "tidcmp",
+            "udp"
+           ],
+           "closed": true
+          }
+         },
+         {
+          "type": "word",
+          "words": [
+           "none"
+          ],
+          "closed": true
+         }
+        ],
+        "default": "none"
+       },
+       "scrubbingCategory": {
+        "type": "word",
+        "words": [
+         "none"
+        ],
+        "closed": true,
+        "default": "none"
+       },
+       "validDomains": {
+        "type": "word",
+        "words": [
+         "none"
+        ],
+        "closed": true,
+        "default": "none"
+       }
+      }
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "DeviceGroup": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "DeviceGroup"
+     ],
+     "constant": "DeviceGroup",
+     "closed": true
+    },
+    "type": {
+     "type": "word",
+     "words": [
+      "sync-failover",
+      "sync-only"
+     ],
+     "closed": true
+    },
+    "owner": {
+     "type": "host"
+    },
+    "members": {
+     "type": "list",
+     "of": {
+      "type": "host"
+     }
+    },
+    "autoSync": {
+     "type": "flag",
+     "default": false
+    },
+    "saveOnAutoSync": {
+     "type": "flag",
+     "default": false
+    },
+    "networkFailover": {
+     "type": "flag",
+     "default": false
+    },
+    "asmSync": {
+     "type": "flag",
+     "default": false
+    },
+    "fullLoadOnSync": {
+     "type": "flag",
+     "default": false
+    }
+   },
+   "required": [
+    "class",
+    "owner",
+    "type"
+   ],
+   "closed": true
+  },
+  "DeviceTrust": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "DeviceTrust"
+     ],
+     "constant": "DeviceTrust",
+     "closed": true
+    },
+    "localUsername": {
+     "type": "text"
+    },
+    "localPassword": {
+     "type": "text",
+     "secret": true
+    },
+    "remoteHost": {
+     "type": "host"
+    },
+    "remoteUsername": {
+     "type": "text"
+    },
+    "remotePassword": {
+     "type": "text",
+     "secret": true
+    }
+   },
+   "required": [
+    "class",
+    "localPassword",
+    "localUsername",
+    "remoteHost",
+    "remotePassword",
+    "remoteUsername"
+   ],
+   "single": true
+  },
+  "Disk": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "Disk"
+     ],
+     "constant": "Disk",
+     "closed": true
+    },
+    "applicationData": {
+     "type": "integer",
+     "minimum": 0,
+     "unit": "kilobytes"
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "FailoverMulticast": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "FailoverMulticast"
+     ],
+     "constant": "FailoverMulticast",
+     "closed": true
+    },
+    "interface": {
+     "type": "text",
+     "default": "none"
+    },
+    "address": {
+     "type": "text",
+     "default": "any6"
+    },
+    "port": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535,
+     "default": 0
+    }
+   },
+   "required": [
+    "address",
+    "class",
+    "interface",
+    "port"
+   ],
+   "single": true
+  },
+  "FailoverUnicast": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "FailoverUnicast"
+     ],
+     "constant": "FailoverUnicast",
+     "closed": true
+    },
+    "address": {
+     "type": "address"
+    },
+    "port": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535
+    },
+    "addressPorts": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "address": {
+        "type": "address"
+       },
+       "port": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535,
+        "default": 1026
+       }
+      },
+      "required": [
+       "address"
+      ]
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "FirewallAddressList": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "FirewallAddressList"
+     ],
+     "constant": "FirewallAddressList",
+     "closed": true
+    },
+    "label": {
+     "type": "text"
+    },
+    "remark": {
+     "type": "text"
+    },
+    "addresses": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    },
+    "fqdns": {
+     "type": "list",
+     "of": {
+      "type": "hostname"
+     }
+    },
+    "geo": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "FirewallPolicy": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "FirewallPolicy"
+     ],
+     "constant": "FirewallPolicy",
+     "closed": true
+    },
+    "label": {
+     "type": "text"
+    },
+    "remark": {
+     "type": "text"
+    },
+    "rules": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "text"
+       },
+       "label": {
+        "type": "text"
+       },
+       "remark": {
+        "type": "text"
+       },
+       "action": {
+        "type": "word",
+        "words": [
+         "accept",
+         "drop",
+         "accept-decisively",
+         "reject"
+        ],
+        "closed": true
+       },
+       "protocol": {
+        "type": "word",
+        "words": [
+         "any",
+         "tcp",
+         "udp"
+        ],
+        "closed": true,
+        "default": "any"
+       },
+       "source": {
+        "type": "block",
+        "properties": {
+         "addressLists": {
+          "type": "list",
+          "of": {
+           "type": "text",
+           "link": {
+            "classes": [
+             "FirewallAddressList",
+             "NetAddressList"
+            ],
+            "kinds": [
+             "security/firewall/address-list",
+             "net/address-list"
+            ]
+           }
+          }
+         },
+         "portLists": {
+          "type": "list",
+          "of": {
+           "type": "text",
+           "link": {
+            "classes": [
+             "FirewallPortList",
+             "NetPortList"
+            ],
+            "kinds": [
+             "security/firewall/port-list",
+             "net/port-list"
+            ]
+           }
+          }
+         },
+         "vlans": {
+          "type": "list",
+          "of": {
+           "type": "text",
+           "link": {
+            "classes": [
+             "VLAN"
+            ],
+            "kinds": [
+             "net/vlan"
+            ]
+           }
+          }
+         }
+        }
+       },
+       "destination": {
+        "type": "block",
+        "class": "FirewallRuleEnd"
+       },
+       "loggingEnabled": {
+        "type": "flag",
+        "default": false
+       }
+      },
+      "required": [
+       "action",
+       "name"
+      ],
+      "closed": true
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "FirewallPortList": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "FirewallPortList"
+     ],
+     "constant": "FirewallPortList",
+     "closed": true
+    },
+    "label": {
+     "type": "text"
+    },
+    "remark": {
+     "type": "text"
+    },
+    "ports": {
+     "type": "list",
+     "of": {
+      "type": "choice",
+      "of": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "text"
+       }
+      ]
+     }
+    }
+   },
+   "required": [
+    "class",
+    "ports"
+   ],
+   "closed": true
+  },
+  "FirewallRuleEnd": {
+   "type": "block",
+   "properties": {
+    "addressLists": {
+     "type": "list",
+     "of": {
+      "type": "text",
+      "link": {
+       "classes": [
+        "FirewallAddressList",
+        "NetAddressList"
+       ],
+       "kinds": [
+        "security/firewall/address-list",
+        "net/address-list"
+       ]
+      }
+     }
+    },
+    "portLists": {
+     "type": "list",
+     "of": {
+      "type": "text",
+      "link": {
+       "classes": [
+        "FirewallPortList",
+        "NetPortList"
+       ],
+       "kinds": [
+        "security/firewall/port-list",
+        "net/port-list"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "GSLBDataCenter": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "GSLBDataCenter"
+     ],
+     "constant": "GSLBDataCenter",
+     "closed": true
+    },
+    "remark": {
+     "type": "text"
+    },
+    "enabled": {
+     "type": "flag",
+     "default": true
+    },
+    "location": {
+     "type": "text"
+    },
+    "contact": {
+     "type": "text"
+    },
+    "proberPreferred": {
+     "type": "word",
+     "words": [
+      "inside-datacenter",
+      "outside-datacenter",
+      "pool"
+     ],
+     "closed": true,
+     "default": "inside-datacenter"
+    },
+    "proberFallback": {
+     "type": "word",
+     "words": [
+      "any-available",
+      "inside-datacenter",
+      "none",
+      "outside-datacenter",
+      "pool"
+     ],
+     "closed": true,
+     "default": "any-available"
+    },
+    "proberPool": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "GSLBProberPool"
+      ],
+      "kinds": [
+       "gtm/prober-pool"
+      ],
+      "source": "description"
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "GSLBGlobals": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "GSLBGlobals"
+     ],
+     "constant": "GSLBGlobals",
+     "closed": true
+    },
+    "general": {
+     "type": "block",
+     "properties": {
+      "synchronizationEnabled": {
+       "type": "flag",
+       "default": false
+      },
+      "synchronizationGroupName": {
+       "type": "text",
+       "default": "default"
+      },
+      "synchronizationTimeTolerance": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 600,
+       "default": 10,
+       "unit": "seconds"
+      },
+      "synchronizationTimeout": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 4294967295,
+       "default": 180,
+       "unit": "seconds"
+      },
+      "synchronizeZoneFiles": {
+       "type": "flag",
+       "default": false
+      }
+     },
+     "closed": true
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "GSLBMonitor": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "GSLBMonitor"
+     ],
+     "constant": "GSLBMonitor",
+     "closed": true
+    },
+    "label": {
+     "type": "text"
+    },
+    "remark": {
+     "type": "text"
+    },
+    "monitorType": {
+     "type": "word",
+     "words": [
+      "http",
+      "https",
+      "gateway-icmp",
+      "tcp",
+      "udp"
+     ],
+     "closed": true
+    },
+    "target": {
+     "type": "text",
+     "default": "*:*"
+    },
+    "interval": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86399,
+     "default": 30,
+     "unit": "seconds"
+    },
+    "timeout": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400,
+     "default": 120,
+     "unit": "seconds"
+    },
+    "probeTimeout": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 86400,
+     "default": 5,
+     "unit": "seconds"
+    },
+    "ignoreDownResponseEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "transparent": {
+     "type": "flag",
+     "default": false
+    }
+   },
+   "required": [
+    "class",
+    "monitorType"
+   ],
+   "variants": {
+    "by": "monitorType",
+    "of": {
+     "http": {
+      "type": "block",
+      "properties": {
+       "reverseEnabled": {
+        "type": "flag",
+        "default": false
+       },
+       "send": {
+        "type": "text",
+        "default": "HEAD / HTTP/1.0\\r\\n\\r\\n"
+       },
+       "receive": {
+        "type": "text",
+        "default": "HTTP/1."
+       }
+      }
+     },
+     "https": {
+      "type": "block",
+      "properties": {
+       "ciphers": {
+        "type": "text",
+        "default": "DEFAULT"
+       },
+       "clientCertificate": {
+        "type": "text",
+        "link": {
+         "kinds": [
+          "sys/file/ssl-cert"
+         ],
+         "source": "description"
+        }
+       },
+       "reverseEnabled": {
+        "type": "flag",
+        "default": false
+       },
+       "send": {
+        "type": "text",
+        "default": "HEAD / HTTP/1.0\\r\\n\\r\\n"
+       },
+       "receive": {
+        "type": "text",
+        "default": "HTTP/1."
+       }
+      }
+     },
+     "gateway-icmp": {
+      "type": "block",
+      "properties": {
+       "probeInterval": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 1
+       },
+       "probeAttempts": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 3
+       }
+      }
+     },
+     "tcp": {
+      "type": "block",
+      "properties": {
+       "reverseEnabled": {
+        "type": "flag",
+        "default": false
+       },
+       "send": {
+        "type": "text",
+        "default": ""
+       },
+       "receive": {
+        "type": "text",
+        "default": ""
+       }
+      }
+     },
+     "udp": {
+      "type": "block",
+      "properties": {
+       "debugEnabled": {
+        "type": "flag",
+        "default": false
+       },
+       "probeAttempts": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 3
+       },
+       "probeInterval": {
+        "type": "integer",
+        "minimum": 0,
+        "default": 1
+       },
+       "reverseEnabled": {
+        "type": "flag",
+        "default": false
+       },
+       "send": {
+        "type": "text",
+        "default": "default send string"
+       },
+       "receive": {
+        "type": "text",
+        "default": ""
+       }
+      }
+     }
+    }
+   }
+  },
+  "GSLBProberPool": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "GSLBProberPool"
+     ],
+     "constant": "GSLBProberPool",
+     "closed": true
+    },
+    "label": {
+     "type": "text"
+    },
+    "remark": {
+     "type": "text"
+    },
+    "enabled": {
+     "type": "flag",
+     "default": true
+    },
+    "lbMode": {
+     "type": "word",
+     "words": [
+      "global-availability",
+      "round-robin"
+     ],
+     "closed": true,
+     "default": "global-availability"
+    },
+    "members": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "server": {
+        "type": "text",
+        "link": {
+         "classes": [
+          "GSLBServer"
+         ],
+         "kinds": [
+          "gtm/server"
+         ]
+        }
+       },
+       "label": {
+        "type": "text"
+       },
+       "remark": {
+        "type": "text"
+       },
+       "enabled": {
+        "type": "flag",
+        "default": true
+       }
+      },
+      "required": [
+       "server"
+      ],
+      "closed": true
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "GSLBServer": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "GSLBServer"
+     ],
+     "constant": "GSLBServer",
+     "closed": true
+    },
+    "label": {
+     "type": "text"
+    },
+    "remark": {
+     "type": "text"
+    },
+    "enabled": {
+     "type": "flag",
+     "default": true
+    },
+    "serverType": {
+     "type": "word",
+     "words": [
+      "bigip",
+      "generic-host"
+     ],
+     "closed": true,
+     "default": "bigip"
+    },
+    "proberPreferred": {
+     "type": "word",
+     "words": [
+      "inherit",
+      "inside-datacenter",
+      "outside-datacenter",
+      "pool"
+     ],
+     "closed": true,
+     "default": "inherit"
+    },
+    "proberFallback": {
+     "type": "word",
+     "words": [
+      "inherit",
+      "any-available",
+      "inside-datacenter",
+      "none",
+      "outside-datacenter",
+      "pool"
+     ],
+     "closed": true,
+     "default": "inherit"
+    },
+    "proberPool": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "GSLBProberPool"
+      ],
+      "kinds": [
+       "gtm/prober-pool"
+      ]
+     }
+    },
+    "dataCenter": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "GSLBDataCenter"
+      ],
+      "kinds": [
+       "gtm/datacenter"
+      ]
+     }
+    },
+    "devices": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "label": {
+        "type": "text"
+       },
+       "remark": {
+        "type": "text"
+       },
+       "address": {
+        "type": "address",
+        "prefix": "optional",
+        "route_domain": true
+       },
+       "addressTranslation": {
+        "type": "address",
+        "prefix": "optional",
+        "route_domain": true
+       }
+      },
+      "required": [
+       "address"
+      ],
+      "closed": true
+     }
+    },
+    "virtualServers": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "label": {
+        "type": "text"
+       },
+       "remark": {
+        "type": "text"
+       },
+       "enabled": {
+        "type": "flag",
+        "default": true
+       },
+       "port": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535,
+        "default": 0
+       },
+       "address": {
+        "type": "address",
+        "prefix": "optional",
+        "route_domain": true
+       },
+       "addressTranslation": {
+        "type": "address",
+        "prefix": "optional",
+        "route_domain": true
+       },
+       "addressTranslationPort": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535,
+        "default": 0
+       },
+       "monitors": {
+        "type": "list",
+        "of": {
+         "type": "text",
+         "link": {
+          "classes": [
+           "GSLBMonitor"
+          ],
+          "kinds": [
+           "gtm/monitor/*"
+          ],
+          "source": "description"
+         }
+        }
+       },
+       "name": {
+        "type": "text"
+       }
+      },
+      "required": [
+       "address"
+      ],
+      "closed": true
+     }
+    },
+    "virtualServerDiscoveryMode": {
+     "type": "word",
+     "words": [
+      "disabled",
+      "enabled",
+      "enabled-no-delete"
+     ],
+     "closed": true,
+     "default": "disabled"
+    },
+    "exposeRouteDomainsEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "bpsLimit": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0,
+     "unit": "bits per second"
+    },
+    "bpsLimitEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "ppsLimit": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0,
+     "unit": "packets per second"
+    },
+    "ppsLimitEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "connectionsLimit": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    },
+    "connectionsLimitEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "cpuUsageLimit": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0,
+     "unit": "percent"
+    },
+    "cpuUsageLimitEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "memoryLimit": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0,
+     "unit": "kilobytes"
+    },
+    "memoryLimitEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "serviceCheckProbeEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "pathProbeEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "snmpProbeEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "monitors": {
+     "type": "list",
+     "of": {
+      "type": "text",
+      "link": {
+       "classes": [
+        "GSLBMonitor"
+       ],
+       "kinds": [
+        "gtm/monitor/*"
+       ]
+      }
+     }
+    }
+   },
+   "required": [
+    "class",
+    "dataCenter",
+    "devices"
+   ],
+   "closed": true
+  },
+  "HTTPD": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "HTTPD"
+     ],
+     "constant": "HTTPD",
+     "closed": true
+    },
+    "allow": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "list",
+       "of": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "word",
+          "words": [
+           "all"
+          ],
+          "closed": true
+         },
+         {
+          "type": "address",
+          "prefix": "optional"
+         }
+        ]
+       }
+      },
+      {
+       "type": "word",
+       "words": [
+        "all",
+        "none"
+       ],
+       "closed": true
+      }
+     ],
+     "default": "all"
+    },
+    "authPamIdleTimeout": {
+     "type": "integer",
+     "minimum": 120,
+     "maximum": 2147483647,
+     "default": 1200,
+     "unit": "seconds"
+    },
+    "maxClients": {
+     "type": "integer",
+     "minimum": 10,
+     "maximum": 256,
+     "default": 10
+    },
+    "sslCiphersuite": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    },
+    "sslProtocol": {
+     "type": "text",
+     "default": "all -SSLv2 -SSLv3 -TLSv1"
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "License": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "License"
+     ],
+     "constant": "License",
+     "closed": true
+    },
+    "licenseType": {
+     "type": "word",
+     "words": [
+      "regKey",
+      "licensePool"
+     ],
+     "closed": true
+    },
+    "overwrite": {
+     "type": "flag",
+     "default": false
+    }
+   },
+   "required": [
+    "class",
+    "licenseType"
+   ],
+   "variants": {
+    "by": "licenseType",
+    "of": {
+     "regKey": {
+      "type": "block",
+      "properties": {
+       "regKey": {
+        "type": "text",
+        "secret": true
+       },
+       "addOnKeys": {
+        "type": "list",
+        "of": {
+         "type": "text",
+         "secret": true
+        }
+       },
+       "revokeCurrent": {
+        "type": "flag",
+        "default": false
+       }
+      }
+     },
+     "licensePool": {
+      "type": "block",
+      "properties": {
+       "licensePool": {
+        "type": "text"
+       },
+       "skuKeyword1": {
+        "type": "text"
+       },
+       "skuKeyword2": {
+        "type": "text"
+       },
+       "unitOfMeasure": {
+        "type": "word",
+        "words": [
+         "yearly",
+         "monthly",
+         "daily",
+         "hourly"
+        ],
+        "closed": true,
+        "default": "monthly"
+       },
+       "hypervisor": {
+        "type": "word",
+        "words": [
+         "aws",
+         "azure",
+         "gce",
+         "vmware",
+         "hyperv",
+         "kvm",
+         "xen",
+         "alibaba"
+        ]
+       },
+       "bigIpUsername": {
+        "type": "text"
+       },
+       "bigIpPassword": {
+        "type": "text",
+        "secret": true
+       },
+       "chargebackTag": {
+        "type": "text"
+       },
+       "revokeFrom": {
+        "type": "choice",
+        "of": [
+         {
+          "type": "block",
+          "properties": {
+           "licensePool": {
+            "type": "text"
+           },
+           "bigIqHost": {
+            "type": "host"
+           },
+           "bigIqUsername": {
+            "type": "text"
+           },
+           "bigIqPassword": {
+            "type": "text",
+            "secret": true
+           },
+           "bigIqPasswordUri": {
+            "type": "url"
+           },
+           "bigIqAuthProvider": {
+            "type": "text"
+           },
+           "reachable": {
+            "type": "flag",
+            "default": true
+           }
+          }
+         },
+         {
+          "type": "text"
+         }
+        ]
+       },
+       "tenant": {
+        "type": "text"
+       },
+       "bigIqHost": {
+        "type": "host"
+       },
+       "bigIqUsername": {
+        "type": "text"
+       },
+       "bigIqPassword": {
+        "type": "text",
+        "secret": true
+       },
+       "bigIqPasswordUri": {
+        "type": "url"
+       },
+       "bigIqAuthProvider": {
+        "type": "text"
+       },
+       "reachable": {
+        "type": "flag",
+        "default": true
+       }
+      }
+     }
+    }
+   },
+   "single": true
+  },
+  "MAC_Masquerade": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "MAC_Masquerade"
+     ],
+     "constant": "MAC_Masquerade",
+     "closed": true
+    },
+    "source": {
+     "type": "block",
+     "properties": {
+      "interface": {
+       "type": "text"
+      }
+     },
+     "required": [
+      "interface"
+     ],
+     "closed": true
+    },
+    "trafficGroup": {
+     "type": "word",
+     "words": [
+      "traffic-group-local-only",
+      "traffic-group-1"
+     ],
+     "closed": true,
+     "default": "traffic-group-1",
+     "link": {
+      "classes": [
+       "TrafficGroup"
+      ],
+      "kinds": [
+       "cm/traffic-group"
+      ],
+      "source": "description"
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "ManagementIp": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "ManagementIp"
+     ],
+     "constant": "ManagementIp",
+     "closed": true
+    },
+    "address": {
+     "type": "address",
+     "prefix": "required"
+    },
+    "remark": {
+     "type": "text",
+     "default": "configured-statically by DO"
+    }
+   },
+   "required": [
+    "address",
+    "class"
+   ],
+   "closed": true
+  },
+  "ManagementIpFirewall": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "ManagementIpFirewall"
+     ],
+     "constant": "ManagementIpFirewall",
+     "closed": true
+    },
+    "label": {
+     "type": "text"
+    },
+    "remark": {
+     "type": "text"
+    },
+    "rules": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "text"
+       },
+       "label": {
+        "type": "text"
+       },
+       "remark": {
+        "type": "text"
+       },
+       "action": {
+        "type": "word",
+        "words": [
+         "accept",
+         "drop",
+         "accept-decisively",
+         "reject"
+        ],
+        "closed": true
+       },
+       "protocol": {
+        "type": "word",
+        "words": [
+         "any",
+         "tcp",
+         "udp"
+        ],
+        "closed": true,
+        "default": "any"
+       },
+       "source": {
+        "type": "block",
+        "class": "FirewallRuleEnd"
+       },
+       "destination": {
+        "type": "block",
+        "class": "FirewallRuleEnd"
+       },
+       "loggingEnabled": {
+        "type": "flag",
+        "default": false
+       }
+      },
+      "required": [
+       "action",
+       "name"
+      ],
+      "closed": true
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "ManagementRoute": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "ManagementRoute"
+     ],
+     "constant": "ManagementRoute",
+     "closed": true
+    },
+    "remark": {
+     "type": "text"
+    },
+    "gw": {
+     "type": "address"
+    },
+    "network": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "word",
+       "words": [
+        "default",
+        "default-inet6"
+       ],
+       "closed": true
+      },
+      {
+       "type": "address",
+       "prefix": "optional",
+       "route_domain": true
+      }
+     ],
+     "default": "default"
+    },
+    "mtu": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535,
+     "default": 0
+    },
+    "type": {
+     "type": "word",
+     "words": [
+      "interface",
+      "blackhole"
+     ],
+     "closed": true
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "MirrorIp": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "MirrorIp"
+     ],
+     "constant": "MirrorIp",
+     "closed": true
+    },
+    "primaryIp": {
+     "type": "text",
+     "default": "any6"
+    },
+    "secondaryIp": {
+     "type": "text",
+     "default": "any6"
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "NTP": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "NTP"
+     ],
+     "constant": "NTP",
+     "closed": true
+    },
+    "servers": {
+     "type": "list",
+     "of": {
+      "type": "host"
+     }
+    },
+    "timezone": {
+     "type": "text",
+     "default": "UTC"
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "NetAddressList": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "NetAddressList"
+     ],
+     "constant": "NetAddressList",
+     "closed": true
+    },
+    "remark": {
+     "type": "text"
+    },
+    "addresses": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    }
+   },
+   "required": [
+    "addresses",
+    "class"
+   ],
+   "closed": true
+  },
+  "NetPortList": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "NetPortList"
+     ],
+     "constant": "NetPortList",
+     "closed": true
+    },
+    "remark": {
+     "type": "text"
+    },
+    "ports": {
+     "type": "list",
+     "of": {
+      "type": "choice",
+      "of": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "text"
+       }
+      ]
+     }
+    }
+   },
+   "required": [
+    "class",
+    "ports"
+   ],
+   "closed": true
+  },
+  "PartitionAccess": {
+   "type": "block",
+   "properties": {
+    "role": {
+     "type": "word",
+     "words": [
+      "admin",
+      "auditor",
+      "guest",
+      "manager",
+      "operator",
+      "user-manager",
+      "application-editor",
+      "certificate-manager",
+      "irule-manager",
+      "no-access",
+      "resource-admin"
+     ],
+     "closed": true
+    }
+   },
+   "required": [
+    "role"
+   ],
+   "closed": true
+  },
+  "PasswordPolicy": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "PasswordPolicy"
+     ],
+     "constant": "PasswordPolicy",
+     "closed": true
+    },
+    "expirationWarningDays": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 255,
+     "default": 7,
+     "unit": "days"
+    },
+    "minLength": {
+     "type": "integer",
+     "minimum": 6,
+     "maximum": 255,
+     "default": 6
+    },
+    "minDurationDays": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 255,
+     "default": 0,
+     "unit": "days"
+    },
+    "maxDurationDays": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 99999,
+     "default": 99999,
+     "unit": "days"
+    },
+    "lockoutDurationSeconds": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 999999,
+     "default": 0,
+     "unit": "seconds"
+    },
+    "maxLoginFailures": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535,
+     "default": 0
+    },
+    "passwordMemory": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 127,
+     "default": 0
+    },
+    "policyEnforcementEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "requiredUppercase": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 127,
+     "default": 0
+    },
+    "requiredLowercase": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 127,
+     "default": 0
+    },
+    "requiredNumeric": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 127,
+     "default": 0
+    },
+    "requiredSpecial": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 127,
+     "default": 0
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "PrivateKeySource": {
+   "type": "block",
+   "properties": {
+    "base64": {
+     "type": "base64",
+     "secret": true
+    },
+    "url": {
+     "type": "url"
+    }
+   },
+   "closed": true
+  },
+  "Provision": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "Provision"
+     ],
+     "constant": "Provision",
+     "closed": true
+    }
+   },
+   "others": {
+    "type": "word",
+    "words": [
+     "dedicated",
+     "nominal",
+     "minimum",
+     "none"
+    ],
+    "closed": true
+   },
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "RadiusServer": {
+   "type": "block",
+   "properties": {
+    "server": {
+     "type": "host"
+    },
+    "port": {
+     "type": "integer",
+     "default": 1812
+    },
+    "secret": {
+     "type": "text",
+     "secret": true
+    }
+   },
+   "required": [
+    "secret",
+    "server"
+   ]
+  },
+  "RemoteAuthRole": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "RemoteAuthRole"
+     ],
+     "constant": "RemoteAuthRole",
+     "closed": true
+    },
+    "attribute": {
+     "type": "text"
+    },
+    "console": {
+     "type": "word",
+     "words": [
+      "disabled",
+      "tmsh"
+     ],
+     "default": "disabled"
+    },
+    "remoteAccess": {
+     "type": "flag",
+     "default": false
+    },
+    "lineOrder": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 4294967295
+    },
+    "role": {
+     "type": "word",
+     "words": [
+      "admin",
+      "application-editor",
+      "auditor",
+      "certificate-manager",
+      "firewall-manager",
+      "fraud-protection-manager",
+      "guest",
+      "irule-manager",
+      "manager",
+      "no-access",
+      "operator",
+      "resource-admin",
+      "user-manager",
+      "web-application-security-administrator",
+      "web-application-security-editor"
+     ],
+     "default": "no-access"
+    },
+    "userPartition": {
+     "type": "text",
+     "min_length": 1,
+     "default": "Common"
+    }
+   },
+   "required": [
+    "attribute",
+    "class",
+    "lineOrder",
+    "userPartition"
+   ],
+   "closed": true
+  },
+  "Route": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "Route"
+     ],
+     "constant": "Route",
+     "closed": true
+    },
+    "gw": {
+     "type": "address",
+     "prefix": "optional",
+     "route_domain": true
+    },
+    "network": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "word",
+       "words": [
+        "default",
+        "default-inet6"
+       ],
+       "closed": true
+      },
+      {
+       "type": "address",
+       "prefix": "optional",
+       "route_domain": true
+      }
+     ],
+     "default": "default"
+    },
+    "mtu": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9198
+    },
+    "target": {
+     "type": "text",
+     "min_length": 0,
+     "link": {
+      "classes": [
+       "VLAN",
+       "Tunnel"
+      ],
+      "kinds": [
+       "net/vlan",
+       "net/tunnels/tunnel"
+      ]
+     }
+    },
+    "localOnly": {
+     "type": "flag",
+     "default": false
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "RouteDomain": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "RouteDomain"
+     ],
+     "constant": "RouteDomain",
+     "closed": true
+    },
+    "id": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65534
+    },
+    "parent": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "RouteDomain"
+      ],
+      "kinds": [
+       "net/route-domain"
+      ]
+     }
+    },
+    "bandWidthControllerPolicy": {
+     "type": "text",
+     "link": {
+      "kinds": [
+       "net/bwc/policy"
+      ],
+      "source": "description"
+     }
+    },
+    "connectionLimit": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 4294967295,
+     "default": 0
+    },
+    "flowEvictionPolicy": {
+     "type": "text",
+     "link": {
+      "kinds": [
+       "ltm/eviction-policy"
+      ],
+      "source": "description"
+     }
+    },
+    "ipIntelligencePolicy": {
+     "type": "text",
+     "link": {
+      "kinds": [
+       "security/ip-intelligence/policy"
+      ],
+      "source": "description"
+     }
+    },
+    "enforcedFirewallPolicy": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "FirewallPolicy"
+      ],
+      "kinds": [
+       "security/firewall/policy"
+      ],
+      "source": "description"
+     }
+    },
+    "stagedFirewallPolicy": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "FirewallPolicy"
+      ],
+      "kinds": [
+       "security/firewall/policy"
+      ],
+      "source": "description"
+     }
+    },
+    "securityNatPolicy": {
+     "type": "text",
+     "link": {
+      "kinds": [
+       "security/nat/policy"
+      ],
+      "source": "description"
+     }
+    },
+    "servicePolicy": {
+     "type": "text",
+     "link": {
+      "kinds": [
+       "net/service-policy"
+      ],
+      "source": "description"
+     }
+    },
+    "strict": {
+     "type": "flag",
+     "default": true
+    },
+    "routingProtocols": {
+     "type": "list",
+     "of": {
+      "type": "word",
+      "words": [
+       "BFD",
+       "BGP",
+       "IS-IS",
+       "OSPFv2",
+       "OSPFv3",
+       "PIM",
+       "RIP",
+       "RIPng"
+      ],
+      "closed": true
+     }
+    },
+    "vlans": {
+     "type": "list",
+     "of": {
+      "type": "text",
+      "link": {
+       "classes": [
+        "VLAN"
+       ],
+       "kinds": [
+        "net/vlan"
+       ]
+      }
+     }
+    }
+   },
+   "required": [
+    "class",
+    "id"
+   ],
+   "closed": true
+  },
+  "RouteMap": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "RouteMap"
+     ],
+     "constant": "RouteMap",
+     "closed": true
+    },
+    "entries": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "integer"
+       },
+       "action": {
+        "type": "word",
+        "words": [
+         "permit",
+         "deny"
+        ],
+        "closed": true
+       },
+       "match": {
+        "type": "block",
+        "properties": {
+         "asPath": {
+          "type": "text",
+          "link": {
+           "classes": [
+            "RoutingAsPath"
+           ]
+          }
+         },
+         "ipv4": {
+          "type": "block",
+          "class": "RouteMapFamilyMatch"
+         },
+         "ipv6": {
+          "type": "block",
+          "class": "RouteMapFamilyMatch"
+         }
+        },
+        "closed": true
+       }
+      },
+      "required": [
+       "action",
+       "name"
+      ],
+      "closed": true
+     }
+    },
+    "routeDomain": {
+     "type": "text",
+     "default": "0",
+     "link": {
+      "classes": [
+       "RouteDomain"
+      ],
+      "kinds": [
+       "net/route-domain"
+      ]
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "RouteMapFamilyMatch": {
+   "type": "block",
+   "properties": {
+    "address": {
+     "type": "block",
+     "class": "RouteMapPrefixMatch"
+    },
+    "nextHop": {
+     "type": "block",
+     "class": "RouteMapPrefixMatch"
+    }
+   },
+   "closed": true
+  },
+  "RouteMapPrefixMatch": {
+   "type": "block",
+   "properties": {
+    "prefixList": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "RoutingPrefixList"
+      ]
+     }
+    }
+   }
+  },
+  "RoutingAccessList": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "RoutingAccessList"
+     ],
+     "constant": "RoutingAccessList",
+     "closed": true
+    },
+    "label": {
+     "type": "text"
+    },
+    "remark": {
+     "type": "text"
+    },
+    "entries": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "integer"
+       },
+       "action": {
+        "type": "word",
+        "words": [
+         "permit",
+         "deny"
+        ],
+        "closed": true
+       },
+       "destination": {
+        "type": "address",
+        "prefix": "optional",
+        "default": "::"
+       },
+       "exactMatchEnabled": {
+        "type": "flag",
+        "default": false
+       },
+       "source": {
+        "type": "address",
+        "prefix": "optional",
+        "default": "::"
+       }
+      },
+      "required": [
+       "action",
+       "name"
+      ],
+      "closed": true
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "RoutingAsPath": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "RoutingAsPath"
+     ],
+     "constant": "RoutingAsPath",
+     "closed": true
+    },
+    "entries": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "integer"
+       },
+       "regex": {
+        "type": "text"
+       }
+      },
+      "required": [
+       "name",
+       "regex"
+      ],
+      "closed": true
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "RoutingBGP": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "RoutingBGP"
+     ],
+     "constant": "RoutingBGP",
+     "closed": true
+    },
+    "localAS": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 4294967295
+    },
+    "addressFamilies": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "internetProtocol": {
+        "type": "word",
+        "words": [
+         "ipv4",
+         "ipv6",
+         "all"
+        ],
+        "closed": true
+       },
+       "redistributionList": {
+        "type": "list",
+        "of": {
+         "type": "block",
+         "properties": {
+          "routingProtocol": {
+           "type": "word",
+           "words": [
+            "connected",
+            "isis",
+            "kernel",
+            "ospf",
+            "rip",
+            "static"
+           ],
+           "closed": true
+          },
+          "routeMap": {
+           "type": "text",
+           "link": {
+            "classes": [
+             "RouteMap"
+            ]
+           }
+          }
+         },
+         "required": [
+          "routingProtocol"
+         ],
+         "closed": true
+        }
+       }
+      },
+      "required": [
+       "internetProtocol"
+      ],
+      "closed": true
+     }
+    },
+    "gracefulRestart": {
+     "type": "block",
+     "properties": {
+      "gracefulResetEnabled": {
+       "type": "flag",
+       "default": false
+      },
+      "restartTime": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3600,
+       "default": 0,
+       "unit": "seconds"
+      },
+      "stalePathTime": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3600,
+       "default": 0,
+       "unit": "seconds"
+      }
+     },
+     "closed": true
+    },
+    "holdTime": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535,
+     "default": 90
+    },
+    "keepAlive": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535,
+     "default": 30
+    },
+    "neighbors": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "address": {
+        "type": "address",
+        "prefix": "optional",
+        "route_domain": true
+       },
+       "addressFamilies": {
+        "type": "list",
+        "of": {
+         "type": "block",
+         "properties": {
+          "internetProtocol": {
+           "type": "word",
+           "words": [
+            "ipv4",
+            "ipv6",
+            "all"
+           ],
+           "closed": true
+          },
+          "asOverrideEnabled": {
+           "type": "flag",
+           "default": false
+          }
+         },
+         "required": [
+          "internetProtocol"
+         ],
+         "closed": true
+        }
+       },
+       "ebgpMultihop": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 255,
+        "default": 1
+       },
+       "peerGroup": {
+        "type": "text",
+        "link": {
+         "within": "RoutingBGP.peerGroups[].name"
+        }
+       }
+      },
+      "required": [
+       "address",
+       "peerGroup"
+      ],
+      "closed": true
+     }
+    },
+    "peerGroups": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "text"
+       },
+       "addressFamilies": {
+        "type": "list",
+        "of": {
+         "type": "block",
+         "properties": {
+          "internetProtocol": {
+           "type": "word",
+           "words": [
+            "ipv4",
+            "ipv6"
+           ],
+           "closed": true
+          },
+          "softReconfigurationInboundEnabled": {
+           "type": "flag",
+           "default": false
+          },
+          "routeMap": {
+           "type": "block",
+           "properties": {
+            "in": {
+             "type": "text",
+             "link": {
+              "classes": [
+               "RouteMap"
+              ]
+             }
+            },
+            "out": {
+             "type": "text",
+             "link": {
+              "classes": [
+               "RouteMap"
+              ]
+             }
+            }
+           },
+           "closed": true
+          }
+         },
+         "required": [
+          "internetProtocol"
+         ],
+         "closed": true
+        }
+       },
+       "remoteAS": {
+        "type": "integer",
+        "default": 0
+       }
+      },
+      "required": [
+       "name"
+      ],
+      "closed": true
+     }
+    },
+    "routeDomain": {
+     "type": "text",
+     "default": "0",
+     "link": {
+      "classes": [
+       "RouteDomain"
+      ],
+      "kinds": [
+       "net/route-domain"
+      ]
+     }
+    },
+    "routerId": {
+     "type": "text",
+     "default": "any6"
+    }
+   },
+   "required": [
+    "class",
+    "localAS"
+   ],
+   "closed": true
+  },
+  "RoutingPrefixList": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "RoutingPrefixList"
+     ],
+     "constant": "RoutingPrefixList",
+     "closed": true
+    },
+    "entries": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "integer"
+       },
+       "action": {
+        "type": "word",
+        "words": [
+         "permit",
+         "deny"
+        ],
+        "closed": true
+       },
+       "prefix": {
+        "type": "address",
+        "prefix": "required",
+        "default": "::/0"
+       },
+       "prefixLengthRange": {
+        "type": "text",
+        "default": "0"
+       }
+      },
+      "required": [
+       "action",
+       "name"
+      ],
+      "closed": true
+     }
+    },
+    "routeDomain": {
+     "type": "text",
+     "default": "0",
+     "link": {
+      "classes": [
+       "RouteDomain"
+      ],
+      "kinds": [
+       "net/route-domain"
+      ]
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "SSHD": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SSHD"
+     ],
+     "constant": "SSHD",
+     "closed": true
+    },
+    "allow": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "list",
+       "of": {
+        "type": "text"
+       }
+      },
+      {
+       "type": "word",
+       "words": [
+        "all",
+        "none"
+       ],
+       "closed": true
+      }
+     ]
+    },
+    "banner": {
+     "type": "text"
+    },
+    "ciphers": {
+     "type": "list",
+     "of": {
+      "type": "word",
+      "words": [
+       "3des-cbc",
+       "aes128-ctr",
+       "aes192-ctr",
+       "aes256-ctr",
+       "aes128-cbc",
+       "aes192-cbc",
+       "aes256-cbc",
+       "aes128-gcm@openssh.com",
+       "aes256-gcm@openssh.com",
+       "arcfour",
+       "arcfour128",
+       "arcfour256",
+       "blowfish-cbc",
+       "cast128-cbc",
+       "chacha20-poly1305@openssh.com"
+      ],
+      "closed": true
+     }
+    },
+    "inactivityTimeout": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0,
+     "unit": "seconds"
+    },
+    "loginGraceTime": {
+     "type": "integer",
+     "unit": "seconds"
+    },
+    "MACS": {
+     "type": "list",
+     "of": {
+      "type": "word",
+      "words": [
+       "hmac-sha1",
+       "hmac-ripemd160",
+       "hmac-md5",
+       "hmac-md5-96",
+       "hmac-sha1-96",
+       "hmac-sha2-256",
+       "hmac-sha2-512",
+       "hmac-md5-etm@openssh.com",
+       "hmac-md5-96-etm@openssh.com",
+       "hmac-ripemd160-etm@openssh.com",
+       "hmac-sha1-etm@openssh.com",
+       "hmac-sha1-96-etm@openssh.com",
+       "hmac-sha2-256-etm@openssh.com",
+       "hmac-sha2-512-etm@openssh.com",
+       "umac-64@openssh.com",
+       "umac-128@openssh.com",
+       "umac-64-etm@openssh.com",
+       "umac-128-etm@openssh.com"
+      ],
+      "closed": true
+     }
+    },
+    "kexAlgorithms": {
+     "type": "list",
+     "of": {
+      "type": "word",
+      "words": [
+       "diffie-hellman-group1-sha1",
+       "diffie-hellman-group14-sha1",
+       "diffie-hellman-group14-sha256",
+       "diffie-hellman-group16-sha512",
+       "diffie-hellman-group18-sha512",
+       "diffie-hellman-group-exchange-sha1",
+       "diffie-hellman-group-exchange-sha256",
+       "ecdh-sha2-nistp256",
+       "ecdh-sha2-nistp384",
+       "ecdh-sha2-nistp521",
+       "curve25519-sha256",
+       "curve25519-sha256@libssh.org",
+       "gss-gex-sha1-",
+       "gss-group1-sha1-",
+       "gss-group14-sha1-"
+      ],
+      "closed": true
+     }
+    },
+    "maxAuthTries": {
+     "type": "integer"
+    },
+    "maxStartups": {
+     "type": "text"
+    },
+    "protocol": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "SecurityAnalytics": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SecurityAnalytics"
+     ],
+     "constant": "SecurityAnalytics",
+     "closed": true
+    },
+    "aclRules": {
+     "type": "block",
+     "properties": {
+      "collectClientIpEnabled": {
+       "type": "flag",
+       "default": true
+      },
+      "collectClientPortEnabled": {
+       "type": "flag",
+       "default": false
+      },
+      "collectDestinationIpEnabled": {
+       "type": "flag",
+       "default": true
+      },
+      "collectDestinationPortEnabled": {
+       "type": "flag",
+       "default": true
+      },
+      "collectServerSideStatsEnabled": {
+       "type": "flag",
+       "default": false
+      }
+     }
+    },
+    "collectAllDosStatsEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "collectedStatsExternalLoggingEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "collectedStatsInternalLoggingEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "dns": {
+     "type": "block",
+     "properties": {
+      "collectClientIpEnabled": {
+       "type": "flag",
+       "default": true
+      },
+      "collectDestinationIpEnabled": {
+       "type": "flag",
+       "default": true
+      }
+     }
+    },
+    "collectDnsStatsEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "dosL2L4": {
+     "type": "block",
+     "properties": {
+      "collectClientIpEnabled": {
+       "type": "flag",
+       "default": true
+      },
+      "collectDestinationGeoEnabled": {
+       "type": "flag",
+       "default": true
+      }
+     }
+    },
+    "collectDosL3StatsEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "collectFirewallAclStatsEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "collectFirewallDropsStatsEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "collectIpReputationStatsEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "l3L4Errors": {
+     "type": "block",
+     "properties": {
+      "collectClientIpEnabled": {
+       "type": "flag",
+       "default": true
+      },
+      "collectDestinationIpEnabled": {
+       "type": "flag",
+       "default": true
+      }
+     }
+    },
+    "publisher": {
+     "type": "text",
+     "link": {
+      "kinds": [
+       "sys/log-config/publisher"
+      ],
+      "words": [
+       "none"
+      ],
+      "source": "description"
+     }
+    },
+    "collectSipStatsEnabled": {
+     "type": "flag",
+     "default": true
+    },
+    "smtpConfig": {
+     "type": "text",
+     "link": {
+      "kinds": [
+       "sys/smtp-server"
+      ],
+      "source": "description",
+      "words": [
+       "none"
+      ]
+     }
+    },
+    "collectStaleRulesEnabled": {
+     "type": "flag",
+     "default": false
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "SecurityWaf": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SecurityWaf"
+     ],
+     "constant": "SecurityWaf",
+     "closed": true
+    },
+    "antiVirusProtection": {
+     "type": "block",
+     "properties": {
+      "guaranteeEnforcementEnabled": {
+       "type": "flag",
+       "default": true
+      },
+      "hostname": {
+       "type": "hostname"
+      },
+      "port": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 65535,
+       "default": 1344
+      }
+     },
+     "required": [
+      "hostname"
+     ],
+     "closed": true
+    },
+    "advancedSettings": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "word",
+        "words": [
+         "ecard_regexp_decimal",
+         "ecard_regexp_email",
+         "ecard_regexp_phone",
+         "icap_uri",
+         "virus_header_name",
+         "WhiteHatIP1",
+         "WhiteHatIP2",
+         "WhiteHatIP3",
+         "WhiteHatIP4",
+         "allow_all_cookies_at_entry_point",
+         "bypass_upon_asm_down",
+         "bypass_upon_load",
+         "cookie_expiration_time_out",
+         "cookie_httponly_attr",
+         "cookie_max_age",
+         "cookie_renewal_time_stamp",
+         "cookie_secure_attr",
+         "ecard_max_http_req_uri_len",
+         "ignore_cookies_msg_key",
+         "LogSignatures",
+         "long_request_buffer_size",
+         "long_request_mem_percentage",
+         "MaxFtpSessions",
+         "MaximumCryptographicOperations",
+         "MaxSmtpSessions",
+         "MaxViolationEntries",
+         "max_filtered_html_length",
+         "max_json_policy_size",
+         "max_login_request_body_buffer_size",
+         "max_raw_request_len",
+         "max_slow_transactions",
+         "policy_history_max_total_size",
+         "policy_history_min_retained_versions",
+         "ProtocolIndication",
+         "PRXRateLimit",
+         "reporting_search_timeout",
+         "request_buffer_size",
+         "ResponseBufferSize",
+         "restart_upon_config_update_error",
+         "RWLightThreads",
+         "RWThreads",
+         "sa_login_expiration_timeout",
+         "send_content_events",
+         "single_page_application",
+         "slow_transaction_timeout",
+         "total_umu_max_size",
+         "total_xml_memory"
+        ],
+        "closed": true
+       }
+      },
+      "required": [
+       "name",
+       "value"
+      ],
+      "closed": true,
+      "variants": {
+       "by": "name",
+       "of": {
+        "ecard_regexp_decimal": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "text",
+           "min_length": 1
+          }
+         }
+        },
+        "ecard_regexp_email": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "text",
+           "min_length": 1
+          }
+         }
+        },
+        "ecard_regexp_phone": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "text",
+           "min_length": 1
+          }
+         }
+        },
+        "icap_uri": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "text",
+           "min_length": 1
+          }
+         }
+        },
+        "virus_header_name": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "text",
+           "min_length": 1
+          }
+         }
+        },
+        "WhiteHatIP1": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "text",
+           "min_length": 1
+          }
+         }
+        },
+        "WhiteHatIP2": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "text",
+           "min_length": 1
+          }
+         }
+        },
+        "WhiteHatIP3": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "text",
+           "min_length": 1
+          }
+         }
+        },
+        "WhiteHatIP4": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "text",
+           "min_length": 1
+          }
+         }
+        },
+        "allow_all_cookies_at_entry_point": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "bypass_upon_asm_down": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "bypass_upon_load": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "cookie_expiration_time_out": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "cookie_httponly_attr": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "cookie_max_age": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "cookie_renewal_time_stamp": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "cookie_secure_attr": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "ecard_max_http_req_uri_len": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "ignore_cookies_msg_key": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "LogSignatures": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "long_request_buffer_size": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "long_request_mem_percentage": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "MaxFtpSessions": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "MaximumCryptographicOperations": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "MaxSmtpSessions": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "MaxViolationEntries": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "max_filtered_html_length": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "max_json_policy_size": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "max_login_request_body_buffer_size": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "max_raw_request_len": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "max_slow_transactions": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "policy_history_max_total_size": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "policy_history_min_retained_versions": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "ProtocolIndication": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "PRXRateLimit": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "reporting_search_timeout": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "request_buffer_size": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "ResponseBufferSize": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "restart_upon_config_update_error": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "RWLightThreads": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "RWThreads": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "sa_login_expiration_timeout": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "send_content_events": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "single_page_application": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "slow_transaction_timeout": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "total_umu_max_size": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        },
+        "total_xml_memory": {
+         "type": "block",
+         "properties": {
+          "value": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "SelfIp": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SelfIp"
+     ],
+     "constant": "SelfIp",
+     "closed": true
+    },
+    "address": {
+     "type": "address",
+     "prefix": "optional",
+     "route_domain": true
+    },
+    "trafficGroup": {
+     "type": "word",
+     "words": [
+      "traffic-group-local-only",
+      "traffic-group-1"
+     ],
+     "closed": true,
+     "default": "traffic-group-local-only",
+     "link": {
+      "classes": [
+       "TrafficGroup"
+      ],
+      "kinds": [
+       "cm/traffic-group"
+      ],
+      "source": "description"
+     }
+    },
+    "vlan": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "VLAN",
+       "Tunnel"
+      ],
+      "kinds": [
+       "net/vlan",
+       "net/tunnels/tunnel"
+      ]
+     }
+    },
+    "allowService": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "list",
+       "of": {
+        "type": "text"
+       }
+      },
+      {
+       "type": "word",
+       "words": [
+        "all",
+        "none",
+        "default"
+       ],
+       "closed": true
+      }
+     ],
+     "default": "none"
+    },
+    "enforcedFirewallPolicy": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "FirewallPolicy"
+      ],
+      "kinds": [
+       "security/firewall/policy"
+      ]
+     }
+    },
+    "stagedFirewallPolicy": {
+     "type": "text",
+     "link": {
+      "classes": [
+       "FirewallPolicy"
+      ],
+      "kinds": [
+       "security/firewall/policy"
+      ]
+     }
+    }
+   },
+   "required": [
+    "address",
+    "class",
+    "vlan"
+   ],
+   "closed": true
+  },
+  "SnmpAgent": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SnmpAgent"
+     ],
+     "constant": "SnmpAgent",
+     "closed": true
+    },
+    "contact": {
+     "type": "text"
+    },
+    "location": {
+     "type": "text"
+    },
+    "allowList": {
+     "type": "list",
+     "of": {
+      "type": "address",
+      "prefix": "optional",
+      "route_domain": true
+     }
+    },
+    "snmpV1": {
+     "type": "flag",
+     "default": true
+    },
+    "snmpV2c": {
+     "type": "flag",
+     "default": true
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "SnmpCommunity": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SnmpCommunity"
+     ],
+     "constant": "SnmpCommunity",
+     "closed": true
+    },
+    "ipv6": {
+     "type": "flag",
+     "default": false
+    },
+    "source": {
+     "type": "text"
+    },
+    "oid": {
+     "type": "text"
+    },
+    "access": {
+     "type": "word",
+     "words": [
+      "ro",
+      "rw"
+     ],
+     "closed": true,
+     "default": "ro"
+    },
+    "name": {
+     "type": "text",
+     "secret": true
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "secret_name": true
+  },
+  "SnmpTrapDestination": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SnmpTrapDestination"
+     ],
+     "constant": "SnmpTrapDestination",
+     "closed": true
+    },
+    "version": {
+     "type": "word",
+     "words": [
+      "1",
+      "2c",
+      "3"
+     ],
+     "closed": true,
+     "default": "2c"
+    },
+    "destination": {
+     "type": "host"
+    },
+    "port": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535,
+     "default": 162
+    },
+    "network": {
+     "type": "word",
+     "words": [
+      "management",
+      "other"
+     ],
+     "closed": true,
+     "default": "management"
+    }
+   },
+   "required": [
+    "class",
+    "destination",
+    "network",
+    "port",
+    "version"
+   ],
+   "variants": {
+    "by": "version",
+    "of": {
+     "1": {
+      "type": "block",
+      "properties": {
+       "community": {
+        "type": "text",
+        "secret": true
+       }
+      },
+      "required": [
+       "community"
+      ]
+     },
+     "2c": {
+      "type": "block",
+      "properties": {
+       "community": {
+        "type": "text",
+        "secret": true
+       }
+      },
+      "required": [
+       "community"
+      ]
+     },
+     "3": {
+      "type": "block",
+      "properties": {
+       "securityName": {
+        "type": "text",
+        "link": {
+         "classes": [
+          "SnmpUser"
+         ],
+         "source": "description"
+        }
+       },
+       "authentication": {
+        "type": "block",
+        "properties": {
+         "protocol": {
+          "type": "word",
+          "words": [
+           "sha",
+           "md5",
+           "sha256"
+          ],
+          "closed": true
+         },
+         "password": {
+          "type": "text",
+          "secret": true
+         }
+        },
+        "required": [
+         "password",
+         "protocol"
+        ],
+        "closed": true
+       },
+       "privacy": {
+        "type": "block",
+        "properties": {
+         "protocol": {
+          "type": "word",
+          "words": [
+           "aes",
+           "des",
+           "aes256"
+          ],
+          "closed": true
+         },
+         "password": {
+          "type": "text",
+          "secret": true
+         }
+        }
+       },
+       "engineId": {
+        "type": "text"
+       }
+      },
+      "required": [
+       "authentication",
+       "securityName"
+      ]
+     }
+    }
+   }
+  },
+  "SnmpTrapEvents": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SnmpTrapEvents"
+     ],
+     "constant": "SnmpTrapEvents",
+     "closed": true
+    },
+    "agentStartStop": {
+     "type": "flag",
+     "default": true
+    },
+    "authentication": {
+     "type": "flag",
+     "default": false
+    },
+    "device": {
+     "type": "flag",
+     "default": true
+    }
+   },
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "SnmpUser": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SnmpUser"
+     ],
+     "constant": "SnmpUser",
+     "closed": true
+    },
+    "authentication": {
+     "type": "block",
+     "properties": {
+      "protocol": {
+       "type": "word",
+       "words": [
+        "sha",
+        "sha256",
+        "sha512",
+        "md5"
+       ],
+       "closed": true,
+       "default": "sha"
+      },
+      "password": {
+       "type": "text",
+       "secret": true
+      }
+     },
+     "required": [
+      "password",
+      "protocol"
+     ],
+     "closed": true
+    },
+    "privacy": {
+     "type": "block",
+     "properties": {
+      "protocol": {
+       "type": "word",
+       "words": [
+        "aes",
+        "aes192",
+        "aes192c",
+        "aes256",
+        "aes256c",
+        "des"
+       ],
+       "closed": true,
+       "default": "aes"
+      },
+      "password": {
+       "type": "text",
+       "secret": true
+      }
+     },
+     "required": [
+      "password",
+      "protocol"
+     ]
+    },
+    "oid": {
+     "type": "text",
+     "default": ".1"
+    },
+    "access": {
+     "type": "word",
+     "words": [
+      "ro",
+      "rw"
+     ],
+     "closed": true,
+     "default": "ro"
+    },
+    "name": {
+     "type": "text"
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "SyslogRemoteServer": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "SyslogRemoteServer"
+     ],
+     "constant": "SyslogRemoteServer",
+     "closed": true
+    },
+    "host": {
+     "type": "host"
+    },
+    "localIp": {
+     "type": "address"
+    },
+    "remotePort": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535,
+     "default": 514
+    }
+   },
+   "required": [
+    "class",
+    "host"
+   ],
+   "closed": true
+  },
+  "System": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "System"
+     ],
+     "constant": "System",
+     "closed": true
+    },
+    "hostname": {
+     "type": "hostname",
+     "default": "bigip1"
+    },
+    "consoleInactivityTimeout": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 0,
+     "unit": "seconds"
+    },
+    "cliInactivityTimeout": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 128849018820,
+     "default": 0,
+     "unit": "seconds"
+    },
+    "autoPhonehome": {
+     "type": "flag",
+     "default": true
+    },
+    "autoCheck": {
+     "type": "flag",
+     "default": true
+    },
+    "tmshAuditLog": {
+     "type": "flag",
+     "default": true
+    },
+    "guiAuditLog": {
+     "type": "flag",
+     "default": false
+    },
+    "mcpAuditLog": {
+     "type": "word",
+     "words": [
+      "disable",
+      "enable",
+      "verbose",
+      "all"
+     ],
+     "closed": true,
+     "default": "enable"
+    },
+    "preserveOrigDhcpRoutes": {
+     "type": "flag",
+     "default": false
+    },
+    "mgmtDhcpEnabled": {
+     "type": "flag"
+    },
+    "guiSecurityBanner": {
+     "type": "flag",
+     "default": true
+    },
+    "guiSecurityBannerText": {
+     "type": "text",
+     "default": "Welcome to the BIG-IP Configuration Utility.\n\nLog in with your username and password using the fields on the left."
+    },
+    "usernamePrompt": {
+     "type": "text",
+     "default": "Username"
+    },
+    "passwordPrompt": {
+     "type": "text",
+     "default": "Password"
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "Tenant": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "Tenant"
+     ],
+     "constant": "Tenant",
+     "closed": true
+    },
+    "hostname": {
+     "type": "hostname"
+    }
+   },
+   "required": [
+    "class"
+   ],
+   "others": {
+    "type": "block",
+    "by": "class",
+    "classes": {
+     "Analytics": "Analytics",
+     "Authentication": "Authentication",
+     "ConfigSync": "ConfigSync",
+     "DNS": "DNS",
+     "DNS_Resolver": "DNS_Resolver",
+     "DagGlobals": "DagGlobals",
+     "DbVariables": "DbVariables",
+     "DeviceCertificate": "DeviceCertificate",
+     "DeviceDOS": "DeviceDOS",
+     "DeviceGroup": "DeviceGroup",
+     "DeviceTrust": "DeviceTrust",
+     "Disk": "Disk",
+     "FailoverMulticast": "FailoverMulticast",
+     "FailoverUnicast": "FailoverUnicast",
+     "FirewallAddressList": "FirewallAddressList",
+     "FirewallPolicy": "FirewallPolicy",
+     "FirewallPortList": "FirewallPortList",
+     "GSLBDataCenter": "GSLBDataCenter",
+     "GSLBGlobals": "GSLBGlobals",
+     "GSLBMonitor": "GSLBMonitor",
+     "GSLBProberPool": "GSLBProberPool",
+     "GSLBServer": "GSLBServer",
+     "HTTPD": "HTTPD",
+     "License": "License",
+     "MAC_Masquerade": "MAC_Masquerade",
+     "ManagementIp": "ManagementIp",
+     "ManagementIpFirewall": "ManagementIpFirewall",
+     "ManagementRoute": "ManagementRoute",
+     "MirrorIp": "MirrorIp",
+     "NTP": "NTP",
+     "NetAddressList": "NetAddressList",
+     "NetPortList": "NetPortList",
+     "PasswordPolicy": "PasswordPolicy",
+     "Provision": "Provision",
+     "RemoteAuthRole": "RemoteAuthRole",
+     "Route": "Route",
+     "RouteDomain": "RouteDomain",
+     "RouteMap": "RouteMap",
+     "RoutingAccessList": "RoutingAccessList",
+     "RoutingAsPath": "RoutingAsPath",
+     "RoutingBGP": "RoutingBGP",
+     "RoutingPrefixList": "RoutingPrefixList",
+     "SSHD": "SSHD",
+     "SecurityAnalytics": "SecurityAnalytics",
+     "SecurityWaf": "SecurityWaf",
+     "SelfIp": "SelfIp",
+     "SnmpAgent": "SnmpAgent",
+     "SnmpCommunity": "SnmpCommunity",
+     "SnmpTrapDestination": "SnmpTrapDestination",
+     "SnmpTrapEvents": "SnmpTrapEvents",
+     "SnmpUser": "SnmpUser",
+     "SyslogRemoteServer": "SyslogRemoteServer",
+     "System": "System",
+     "TrafficControl": "TrafficControl",
+     "TrafficGroup": "TrafficGroup",
+     "Trunk": "Trunk",
+     "Tunnel": "Tunnel",
+     "User": "User",
+     "VLAN": "VLAN"
+    }
+   }
+  },
+  "TrafficControl": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "TrafficControl"
+     ],
+     "constant": "TrafficControl",
+     "closed": true
+    },
+    "acceptIpOptions": {
+     "type": "flag",
+     "default": false
+    },
+    "acceptIpSourceRoute": {
+     "type": "flag",
+     "default": false
+    },
+    "allowIpSourceRoute": {
+     "type": "flag",
+     "default": false
+    },
+    "continueMatching": {
+     "type": "flag",
+     "default": false
+    },
+    "maxIcmpRate": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 2147483647,
+     "default": 100
+    },
+    "maxPortFindLinear": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 61439,
+     "default": 16
+    },
+    "maxPortFindRandom": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 1024,
+     "default": 16
+    },
+    "maxRejectRate": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000,
+     "default": 250
+    },
+    "maxRejectRateTimeout": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 300,
+     "default": 30,
+     "unit": "seconds"
+    },
+    "minPathMtu": {
+     "type": "integer",
+     "minimum": 68,
+     "maximum": 1500,
+     "default": 296
+    },
+    "pathMtuDiscovery": {
+     "type": "flag",
+     "default": true
+    },
+    "portFindThresholdWarning": {
+     "type": "flag",
+     "default": true
+    },
+    "portFindThresholdTrigger": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 12,
+     "default": 8
+    },
+    "portFindThresholdTimeout": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 300,
+     "default": 30,
+     "unit": "seconds"
+    },
+    "rejectUnmatched": {
+     "type": "flag",
+     "default": true
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ],
+   "single": true
+  },
+  "TrafficGroup": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "TrafficGroup"
+     ],
+     "constant": "TrafficGroup",
+     "closed": true
+    },
+    "autoFailbackEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "autoFailbackTime": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 300,
+     "default": 60
+    },
+    "failoverMethod": {
+     "type": "word",
+     "words": [
+      "ha-order"
+     ],
+     "closed": true,
+     "default": "ha-order"
+    },
+    "haLoadFactor": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000,
+     "default": 1
+    },
+    "haOrder": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "Trunk": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "Trunk"
+     ],
+     "constant": "Trunk",
+     "closed": true
+    },
+    "distributionHash": {
+     "type": "word",
+     "words": [
+      "dst-mac",
+      "src-dst-ipport",
+      "src-dst-mac"
+     ],
+     "closed": true,
+     "default": "dst-mac"
+    },
+    "interfaces": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    },
+    "lacpEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "lacpMode": {
+     "type": "word",
+     "words": [
+      "active",
+      "passive"
+     ],
+     "closed": true,
+     "default": "active"
+    },
+    "lacpTimeout": {
+     "type": "word",
+     "words": [
+      "long",
+      "short"
+     ],
+     "closed": true,
+     "default": "long"
+    },
+    "linkSelectPolicy": {
+     "type": "word",
+     "words": [
+      "auto",
+      "maximum-bandwidth"
+     ],
+     "closed": true,
+     "default": "auto"
+    },
+    "qinqEthertype": {
+     "type": "text",
+     "default": "0x8100"
+    },
+    "spanningTreeEnabled": {
+     "type": "flag",
+     "default": true
+    }
+   },
+   "closed": true,
+   "required": [
+    "class"
+   ]
+  },
+  "Tunnel": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "Tunnel"
+     ],
+     "constant": "Tunnel",
+     "closed": true
+    },
+    "remark": {
+     "type": "text"
+    },
+    "tunnelType": {
+     "type": "word",
+     "words": [
+      "geneve",
+      "gre",
+      "tcp-forward",
+      "vxlan"
+     ],
+     "closed": true
+    },
+    "mtu": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 65535,
+     "default": 0
+    },
+    "usePmtu": {
+     "type": "flag",
+     "default": true
+    },
+    "typeOfService": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 255
+      },
+      {
+       "type": "word",
+       "words": [
+        "preserve"
+       ],
+       "closed": true
+      }
+     ],
+     "default": "preserve"
+    },
+    "autoLastHop": {
+     "type": "word",
+     "words": [
+      "default",
+      "enabled",
+      "disabled"
+     ],
+     "closed": true,
+     "default": "default"
+    },
+    "key": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 0
+    },
+    "localAddress": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "word",
+       "words": [
+        "any",
+        "any6"
+       ],
+       "closed": true
+      },
+      {
+       "type": "address",
+       "prefix": "optional",
+       "route_domain": true
+      }
+     ],
+     "default": "any6"
+    },
+    "remoteAddress": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "word",
+       "words": [
+        "any",
+        "any6"
+       ],
+       "closed": true
+      },
+      {
+       "type": "address",
+       "prefix": "optional",
+       "route_domain": true
+      }
+     ],
+     "default": "any6"
+    },
+    "secondaryAddress": {
+     "type": "choice",
+     "of": [
+      {
+       "type": "word",
+       "words": [
+        "any",
+        "any6"
+       ],
+       "closed": true
+      },
+      {
+       "type": "address",
+       "prefix": "optional",
+       "route_domain": true
+      }
+     ],
+     "default": "any6"
+    },
+    "mode": {
+     "type": "word",
+     "words": [
+      "bidirectional",
+      "inbound",
+      "outbound"
+     ],
+     "closed": true,
+     "default": "bidirectional"
+    },
+    "transparent": {
+     "type": "flag",
+     "default": false
+    },
+    "trafficGroup": {
+     "type": "word",
+     "words": [
+      "none"
+     ],
+     "closed": true,
+     "default": "none",
+     "link": {
+      "classes": [
+       "TrafficGroup"
+      ],
+      "kinds": [
+       "cm/traffic-group"
+      ],
+      "words": [
+       "none"
+      ],
+      "source": "description"
+     }
+    }
+   },
+   "required": [
+    "class",
+    "tunnelType"
+   ],
+   "variants": {
+    "by": "tunnelType",
+    "of": {
+     "geneve": {
+      "type": "block",
+      "properties": {}
+     },
+     "gre": {
+      "type": "block",
+      "properties": {}
+     },
+     "tcp-forward": {
+      "type": "block",
+      "properties": {}
+     },
+     "vxlan": {
+      "type": "block",
+      "properties": {
+       "defaultsFrom": {
+        "type": "text",
+        "default": "vxlan"
+       },
+       "port": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535,
+        "default": 4789
+       },
+       "floodingType": {
+        "type": "word",
+        "words": [
+         "none",
+         "multicast",
+         "multipoint",
+         "replicator"
+        ],
+        "closed": true,
+        "default": "multicast"
+       },
+       "encapsulationType": {
+        "type": "word",
+        "words": [
+         "vxlan",
+         "vxlan-gpe"
+        ],
+        "closed": true,
+        "default": "vxlan"
+       }
+      }
+     }
+    }
+   }
+  },
+  "User": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "User"
+     ],
+     "constant": "User",
+     "closed": true
+    },
+    "userType": {
+     "type": "word",
+     "words": [
+      "root",
+      "regular"
+     ],
+     "closed": true
+    },
+    "keys": {
+     "type": "list",
+     "of": {
+      "type": "text"
+     }
+    },
+    "forceInitialPasswordChange": {
+     "type": "flag",
+     "default": true
+    }
+   },
+   "required": [
+    "class",
+    "userType"
+   ],
+   "closed": true,
+   "variants": {
+    "by": "userType",
+    "of": {
+     "root": {
+      "type": "block",
+      "properties": {
+       "newPassword": {
+        "type": "text",
+        "secret": true
+       },
+       "oldPassword": {
+        "type": "text",
+        "secret": true
+       },
+       "disableRootLogin": {
+        "type": "flag",
+        "default": false
+       }
+      }
+     },
+     "regular": {
+      "type": "block",
+      "properties": {
+       "password": {
+        "type": "text",
+        "secret": true
+       },
+       "partitionAccess": {
+        "type": "block",
+        "properties": {
+         "Common": {
+          "type": "block",
+          "class": "PartitionAccess"
+         },
+         "all-partitions": {
+          "type": "block",
+          "class": "PartitionAccess"
+         }
+        },
+        "closed": true
+       },
+       "shell": {
+        "type": "word",
+        "words": [
+         "bash",
+         "tmsh",
+         "none"
+        ],
+        "closed": true,
+        "default": "tmsh"
+       }
+      }
+     }
+    }
+   }
+  },
+  "VLAN": {
+   "type": "block",
+   "properties": {
+    "class": {
+     "type": "word",
+     "words": [
+      "VLAN"
+     ],
+     "constant": "VLAN",
+     "closed": true
+    },
+    "mtu": {
+     "type": "integer",
+     "minimum": 576,
+     "maximum": 9198,
+     "default": 1500
+    },
+    "tag": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 4094
+    },
+    "interfaces": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "properties": {
+       "name": {
+        "type": "text"
+       },
+       "tagged": {
+        "type": "flag"
+       }
+      },
+      "required": [
+       "name"
+      ],
+      "closed": true
+     }
+    },
+    "autoLastHop": {
+     "type": "word",
+     "words": [
+      "default",
+      "enabled",
+      "disabled"
+     ],
+     "closed": true,
+     "default": "default"
+    },
+    "cmpHash": {
+     "type": "word",
+     "words": [
+      "default",
+      "dst-ip",
+      "src-ip"
+     ],
+     "closed": true,
+     "default": "default"
+    },
+    "failsafeEnabled": {
+     "type": "flag",
+     "default": false
+    },
+    "failsafeAction": {
+     "type": "word",
+     "words": [
+      "failover",
+      "failover-restart-tm",
+      "reboot",
+      "restart-all"
+     ],
+     "closed": true,
+     "default": "failover-restart-tm"
+    },
+    "failsafeTimeout": {
+     "type": "integer",
+     "minimum": 10,
+     "maximum": 3600,
+     "default": 90,
+     "unit": "seconds"
+    }
+   },
+   "required": [
+    "class",
+    "interfaces"
+   ],
+   "closed": true
+  }
+ }
+}
