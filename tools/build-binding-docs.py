@@ -136,7 +136,7 @@ EXAMPLE_FILES = {
             "bindings/tcl/examples/estate/estate.tcl", "bindings/tcl/examples/estate/plan.tcl",
             "bindings/tcl/examples/orchestrator/rollout.tcl", "bindings/tcl/examples/adaptor/monitor_policy.tcl",
             "bindings/tcl/examples/estate.svg", "bindings/tcl/examples/canary.svg"),
-    "go": ("bindings/go/examples/connect/connect.go", "bindings/go/examples/adaptor/object/main.go",
+    "go": ("bindings/go/examples/connect/connect.go", "bindings/go/examples/adaptor/certificate-path/main.go", "bindings/go/examples/adaptor/object/main.go",
         "bindings/go/examples/driver/inspect-rest/main.go", "bindings/go/examples/adaptor/archive/main.go", "bindings/go/examples/driver/rest-target/main.go", "fixtures/archive-objects.scf",
         "bindings/go/examples/profile/timing/main.go", "fixtures/profiler/rule-timing.json",
         "bindings/go/examples/profile/sample-timing/main.go",

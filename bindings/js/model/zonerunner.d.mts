@@ -41,12 +41,11 @@ export interface OptionsFields {
 }
 
 /** The changes to one `zonerunner/options` in a transaction. */
-export class OptionsEdit
-  extends $kinds.KindEdit<
-    "zonerunner/options",
-    OptionsFields,
-    keyof OptionsFields
-  > {
+export class OptionsEdit extends $kinds.KindEdit<
+  "zonerunner/options",
+  OptionsFields,
+  keyof OptionsFields
+> {
   static readonly KIND: "zonerunner/options";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -79,12 +78,11 @@ export interface RecordFields {
 }
 
 /** The changes to one `zonerunner/record` in a transaction. */
-export class RecordEdit
-  extends $kinds.KindEdit<
-    "zonerunner/record",
-    RecordFields,
-    keyof RecordFields
-  > {
+export class RecordEdit extends $kinds.KindEdit<
+  "zonerunner/record",
+  RecordFields,
+  keyof RecordFields
+> {
   static readonly KIND: "zonerunner/record";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -115,12 +113,11 @@ export interface ViewObjectFields {
 }
 
 /** The changes to one `zonerunner/view` in a transaction. */
-export class ViewObjectEdit
-  extends $kinds.KindEdit<
-    "zonerunner/view",
-    ViewObjectFields,
-    keyof ViewObjectFields
-  > {
+export class ViewObjectEdit extends $kinds.KindEdit<
+  "zonerunner/view",
+  ViewObjectFields,
+  keyof ViewObjectFields
+> {
   static readonly KIND: "zonerunner/view";
   /** Creates the object with these fields. No I/O. */
   static add(

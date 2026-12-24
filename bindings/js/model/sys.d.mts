@@ -82,12 +82,11 @@ export interface AppServiceFields {
 }
 
 /** The changes to one `sys/app-service` in a transaction. */
-export class AppServiceEdit
-  extends $kinds.KindEdit<
-    "sys/app-service",
-    AppServiceFields,
-    keyof AppServiceFields
-  > {
+export class AppServiceEdit extends $kinds.KindEdit<
+  "sys/app-service",
+  AppServiceFields,
+  keyof AppServiceFields
+> {
   static readonly KIND: "sys/app-service";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -1964,12 +1963,11 @@ export interface FileSslCertFields {
 }
 
 /** The changes to one `sys/file/ssl-cert` in a transaction. */
-export class FileSslCertEdit
-  extends $kinds.KindEdit<
-    "sys/file/ssl-cert",
-    FileSslCertFields,
-    keyof FileSslCertFields
-  > {
+export class FileSslCertEdit extends $kinds.KindEdit<
+  "sys/file/ssl-cert",
+  FileSslCertFields,
+  keyof FileSslCertFields
+> {
   static readonly KIND: "sys/file/ssl-cert";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -2015,12 +2013,11 @@ export class FileSslCertBundleCertificates
 }
 
 /** The changes to one `sys/file/ssl-cert/bundle-certificates` in a transaction. */
-export class FileSslCertBundleCertificatesEdit
-  extends $kinds.KindEdit<
-    "sys/file/ssl-cert/bundle-certificates",
-    Record<string, never>,
-    never
-  > {
+export class FileSslCertBundleCertificatesEdit extends $kinds.KindEdit<
+  "sys/file/ssl-cert/bundle-certificates",
+  Record<string, never>,
+  never
+> {
   static readonly KIND: "sys/file/ssl-cert/bundle-certificates";
 }
 
@@ -3076,10 +3073,9 @@ export class LogConfigDestinationManagementPort
  *
  * Kind `sys/log-config/destination/remote-high-speed-log`. Access: read.
  */
-export class LogConfigDestinationRemoteHighSpeedLog
-  extends $kinds.KindObject<
-    "sys/log-config/destination/remote-high-speed-log"
-  > {
+export class LogConfigDestinationRemoteHighSpeedLog extends $kinds.KindObject<
+  "sys/log-config/destination/remote-high-speed-log"
+> {
   static readonly KIND: "sys/log-config/destination/remote-high-speed-log";
   static readonly ACCESS: "read";
   /** app-service. */

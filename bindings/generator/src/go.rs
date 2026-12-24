@@ -310,26 +310,31 @@ impl<'i> Source<'i> {
         }
     }
 
+    /// The methods that edit, add and remove the parts of a field.
+    fn part_editors(&mut self, class: &str, field: &Field) {
+        let Some(part) = part(self.interface, field).filter(|p| p.access == Access::Manage) else {
+            return;
+        };
+        let id = &*field.id;
+        let name = field.name(GO);
+        let _ = write!(
+            self.out,
+            "\n// {name} returns the edit of the part of {id} with a name.\n\
+             func (e {class}Edit) {name}(name string) {part}Edit {{ \
+             return {part}Edit{{e.part(\"{id}\", \"{of}\", name)}} }}\n\n\
+             // Remove{name} removes the part of {id} with a name, and leaves the others.\n\
+             func (e {class}Edit) Remove{name}(name string) {class}Edit {{\n\
+             \te.remove(\"{of}\", name)\n\treturn e\n}}\n",
+            of = part.id,
+            part = part.class(GO),
+        );
+    }
+
     fn setter(&mut self, class: &str, kind: &Kind, field: &Field) {
         let (name, id) = (field.name(GO), &*field.id);
         let shape = field.shape();
         if matches!(shape, Shape::Parts | Shape::Attachments) {
-            let Some(part) = part(self.interface, field).filter(|p| p.access == Access::Manage)
-            else {
-                return;
-            };
-            let _ = write!(
-                self.out,
-                "\n// {name} returns the edit of the part of {id} with a name.\n\
-                 func (e {class}Edit) {name}(name string) {part}Edit {{ \
-                 return {part}Edit{{e.part(\"{id}\", \"{of}\", name)}} }}\n\n\
-                 // Remove{name} removes the part of {id} with a name, and leaves the others.\n\
-                 func (e {class}Edit) Remove{name}(name string) {class}Edit {{\n\
-                 \te.remove(\"{of}\", name)\n\treturn e\n}}\n",
-                of = part.id,
-                part = part.class(GO),
-            );
-            return;
+            return self.part_editors(class, field);
         }
         let clear = field.clear_name(GO);
         let set = format!("Set{}", clear.strip_prefix("Clear").unwrap_or(&clear));

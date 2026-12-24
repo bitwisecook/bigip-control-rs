@@ -513,12 +513,11 @@ export interface CipherGroupFields {
 }
 
 /** The changes to one `ltm/cipher/group` in a transaction. */
-export class CipherGroupEdit
-  extends $kinds.KindEdit<
-    "ltm/cipher/group",
-    CipherGroupFields,
-    keyof CipherGroupFields
-  > {
+export class CipherGroupEdit extends $kinds.KindEdit<
+  "ltm/cipher/group",
+  CipherGroupFields,
+  keyof CipherGroupFields
+> {
   static readonly KIND: "ltm/cipher/group";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -563,12 +562,11 @@ export interface CipherRuleFields {
 }
 
 /** The changes to one `ltm/cipher/rule` in a transaction. */
-export class CipherRuleEdit
-  extends $kinds.KindEdit<
-    "ltm/cipher/rule",
-    CipherRuleFields,
-    keyof CipherRuleFields
-  > {
+export class CipherRuleEdit extends $kinds.KindEdit<
+  "ltm/cipher/rule",
+  CipherRuleFields,
+  keyof CipherRuleFields
+> {
   static readonly KIND: "ltm/cipher/rule";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -1012,12 +1010,11 @@ export interface DataGroupExternalFields {
 }
 
 /** The changes to one `ltm/data-group/external` in a transaction. */
-export class DataGroupExternalEdit
-  extends $kinds.KindEdit<
-    "ltm/data-group/external",
-    DataGroupExternalFields,
-    keyof DataGroupExternalFields
-  > {
+export class DataGroupExternalEdit extends $kinds.KindEdit<
+  "ltm/data-group/external",
+  DataGroupExternalFields,
+  keyof DataGroupExternalFields
+> {
   static readonly KIND: "ltm/data-group/external";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -2270,10 +2267,9 @@ export class MessageRoutingSipTransportConfig
  *
  * Kind `ltm/message-routing/sip/transport-config/profiles`. Access: refer.
  */
-export class MessageRoutingSipTransportConfigProfiles
-  extends $kinds.KindObject<
-    "ltm/message-routing/sip/transport-config/profiles"
-  > {
+export class MessageRoutingSipTransportConfigProfiles extends $kinds.KindObject<
+  "ltm/message-routing/sip/transport-config/profiles"
+> {
   static readonly KIND: "ltm/message-routing/sip/transport-config/profiles";
   static readonly ACCESS: "refer";
 }
@@ -5447,12 +5443,11 @@ export interface PoolParts {
 }
 
 /** The changes to one `ltm/pool` in a transaction. */
-export class PoolEdit
-  extends $kinds.KindEdit<
-    "ltm/pool",
-    PoolFields & PoolParts,
-    keyof PoolFields
-  > {
+export class PoolEdit extends $kinds.KindEdit<
+  "ltm/pool",
+  PoolFields & PoolParts,
+  keyof PoolFields
+> {
   static readonly KIND: "ltm/pool";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -5557,12 +5552,11 @@ export interface PoolMembersFields {
 }
 
 /** The changes to one `ltm/pool/members` in a transaction. */
-export class PoolMembersEdit
-  extends $kinds.KindEdit<
-    "ltm/pool/members",
-    PoolMembersFields,
-    keyof PoolMembersFields
-  > {
+export class PoolMembersEdit extends $kinds.KindEdit<
+  "ltm/pool/members",
+  PoolMembersFields,
+  keyof PoolMembersFields
+> {
   static readonly KIND: "ltm/pool/members";
 }
 
@@ -6128,12 +6122,11 @@ export interface ProfileClientSslParts {
 }
 
 /** The changes to one `ltm/profile/client-ssl` in a transaction. */
-export class ProfileClientSslEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/client-ssl",
-    ProfileClientSslFields & ProfileClientSslParts,
-    keyof ProfileClientSslFields
-  > {
+export class ProfileClientSslEdit extends $kinds.KindEdit<
+  "ltm/profile/client-ssl",
+  ProfileClientSslFields & ProfileClientSslParts,
+  keyof ProfileClientSslFields
+> {
   static readonly KIND: "ltm/profile/client-ssl";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -6196,12 +6189,11 @@ export interface ProfileClientSslCertKeyChainFields {
 }
 
 /** The changes to one `ltm/profile/client-ssl/cert-key-chain` in a transaction. */
-export class ProfileClientSslCertKeyChainEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/client-ssl/cert-key-chain",
-    ProfileClientSslCertKeyChainFields,
-    keyof ProfileClientSslCertKeyChainFields
-  > {
+export class ProfileClientSslCertKeyChainEdit extends $kinds.KindEdit<
+  "ltm/profile/client-ssl/cert-key-chain",
+  ProfileClientSslCertKeyChainFields,
+  keyof ProfileClientSslCertKeyChainFields
+> {
   static readonly KIND: "ltm/profile/client-ssl/cert-key-chain";
 }
 
@@ -6708,12 +6700,11 @@ export interface ProfileFastl4Fields {
 }
 
 /** The changes to one `ltm/profile/fastl4` in a transaction. */
-export class ProfileFastl4Edit
-  extends $kinds.KindEdit<
-    "ltm/profile/fastl4",
-    ProfileFastl4Fields,
-    keyof ProfileFastl4Fields
-  > {
+export class ProfileFastl4Edit extends $kinds.KindEdit<
+  "ltm/profile/fastl4",
+  ProfileFastl4Fields,
+  keyof ProfileFastl4Fields
+> {
   static readonly KIND: "ltm/profile/fastl4";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -6969,12 +6960,11 @@ export interface ProfileHttpFields {
 }
 
 /** The changes to one `ltm/profile/http` in a transaction. */
-export class ProfileHttpEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/http",
-    ProfileHttpFields,
-    keyof ProfileHttpFields
-  > {
+export class ProfileHttpEdit extends $kinds.KindEdit<
+  "ltm/profile/http",
+  ProfileHttpFields,
+  keyof ProfileHttpFields
+> {
   static readonly KIND: "ltm/profile/http";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -7088,12 +7078,11 @@ export interface ProfileHttpCompressionFields {
 }
 
 /** The changes to one `ltm/profile/http-compression` in a transaction. */
-export class ProfileHttpCompressionEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/http-compression",
-    ProfileHttpCompressionFields,
-    keyof ProfileHttpCompressionFields
-  > {
+export class ProfileHttpCompressionEdit extends $kinds.KindEdit<
+  "ltm/profile/http-compression",
+  ProfileHttpCompressionFields,
+  keyof ProfileHttpCompressionFields
+> {
   static readonly KIND: "ltm/profile/http-compression";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -7195,12 +7184,11 @@ export interface ProfileHttp2Fields {
 }
 
 /** The changes to one `ltm/profile/http2` in a transaction. */
-export class ProfileHttp2Edit
-  extends $kinds.KindEdit<
-    "ltm/profile/http2",
-    ProfileHttp2Fields,
-    keyof ProfileHttp2Fields
-  > {
+export class ProfileHttp2Edit extends $kinds.KindEdit<
+  "ltm/profile/http2",
+  ProfileHttp2Fields,
+  keyof ProfileHttp2Fields
+> {
   static readonly KIND: "ltm/profile/http2";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -7675,12 +7663,11 @@ export interface ProfileOneConnectFields {
 }
 
 /** The changes to one `ltm/profile/one-connect` in a transaction. */
-export class ProfileOneConnectEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/one-connect",
-    ProfileOneConnectFields,
-    keyof ProfileOneConnectFields
-  > {
+export class ProfileOneConnectEdit extends $kinds.KindEdit<
+  "ltm/profile/one-connect",
+  ProfileOneConnectFields,
+  keyof ProfileOneConnectFields
+> {
   static readonly KIND: "ltm/profile/one-connect";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -8381,12 +8368,11 @@ export interface ProfileServerSslFields {
 }
 
 /** The changes to one `ltm/profile/server-ssl` in a transaction. */
-export class ProfileServerSslEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/server-ssl",
-    ProfileServerSslFields,
-    keyof ProfileServerSslFields
-  > {
+export class ProfileServerSslEdit extends $kinds.KindEdit<
+  "ltm/profile/server-ssl",
+  ProfileServerSslFields,
+  keyof ProfileServerSslFields
+> {
   static readonly KIND: "ltm/profile/server-ssl";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -8716,12 +8702,11 @@ export interface ProfileStreamFields {
 }
 
 /** The changes to one `ltm/profile/stream` in a transaction. */
-export class ProfileStreamEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/stream",
-    ProfileStreamFields,
-    keyof ProfileStreamFields
-  > {
+export class ProfileStreamEdit extends $kinds.KindEdit<
+  "ltm/profile/stream",
+  ProfileStreamFields,
+  keyof ProfileStreamFields
+> {
   static readonly KIND: "ltm/profile/stream";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -9078,12 +9063,11 @@ export interface ProfileTcpFields {
 }
 
 /** The changes to one `ltm/profile/tcp` in a transaction. */
-export class ProfileTcpEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/tcp",
-    ProfileTcpFields,
-    keyof ProfileTcpFields
-  > {
+export class ProfileTcpEdit extends $kinds.KindEdit<
+  "ltm/profile/tcp",
+  ProfileTcpFields,
+  keyof ProfileTcpFields
+> {
   static readonly KIND: "ltm/profile/tcp";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -9291,12 +9275,11 @@ export interface ProfileUdpFields {
 }
 
 /** The changes to one `ltm/profile/udp` in a transaction. */
-export class ProfileUdpEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/udp",
-    ProfileUdpFields,
-    keyof ProfileUdpFields
-  > {
+export class ProfileUdpEdit extends $kinds.KindEdit<
+  "ltm/profile/udp",
+  ProfileUdpFields,
+  keyof ProfileUdpFields
+> {
   static readonly KIND: "ltm/profile/udp";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -9400,12 +9383,11 @@ export interface ProfileWebAccelerationFields {
 }
 
 /** The changes to one `ltm/profile/web-acceleration` in a transaction. */
-export class ProfileWebAccelerationEdit
-  extends $kinds.KindEdit<
-    "ltm/profile/web-acceleration",
-    ProfileWebAccelerationFields,
-    keyof ProfileWebAccelerationFields
-  > {
+export class ProfileWebAccelerationEdit extends $kinds.KindEdit<
+  "ltm/profile/web-acceleration",
+  ProfileWebAccelerationFields,
+  keyof ProfileWebAccelerationFields
+> {
   static readonly KIND: "ltm/profile/web-acceleration";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -10219,12 +10201,11 @@ export interface VirtualParts {
 }
 
 /** The changes to one `ltm/virtual` in a transaction. */
-export class VirtualEdit
-  extends $kinds.KindEdit<
-    "ltm/virtual",
-    VirtualFields & VirtualParts,
-    keyof VirtualFields
-  > {
+export class VirtualEdit extends $kinds.KindEdit<
+  "ltm/virtual",
+  VirtualFields & VirtualParts,
+  keyof VirtualFields
+> {
   static readonly KIND: "ltm/virtual";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -10412,12 +10393,11 @@ export class VirtualPolicies extends $kinds.KindObject<"ltm/virtual/policies"> {
 }
 
 /** The changes to one `ltm/virtual/policies` in a transaction. */
-export class VirtualPoliciesEdit
-  extends $kinds.KindEdit<
-    "ltm/virtual/policies",
-    Record<string, never>,
-    never
-  > {
+export class VirtualPoliciesEdit extends $kinds.KindEdit<
+  "ltm/virtual/policies",
+  Record<string, never>,
+  never
+> {
   static readonly KIND: "ltm/virtual/policies";
 }
 
@@ -10448,12 +10428,11 @@ export interface VirtualProfilesFields {
 }
 
 /** The changes to one `ltm/virtual/profiles` in a transaction. */
-export class VirtualProfilesEdit
-  extends $kinds.KindEdit<
-    "ltm/virtual/profiles",
-    VirtualProfilesFields,
-    keyof VirtualProfilesFields
-  > {
+export class VirtualProfilesEdit extends $kinds.KindEdit<
+  "ltm/virtual/profiles",
+  VirtualProfilesFields,
+  keyof VirtualProfilesFields
+> {
   static readonly KIND: "ltm/virtual/profiles";
 }
 

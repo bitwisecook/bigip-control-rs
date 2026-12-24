@@ -2409,10 +2409,9 @@ export class ProtocolSecurityHttpReport
  *
  * Kind `analytics/protocol-security-http/scheduled-report`. Access: read.
  */
-export class ProtocolSecurityHttpScheduledReport
-  extends $kinds.KindObject<
-    "analytics/protocol-security-http/scheduled-report"
-  > {
+export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject<
+  "analytics/protocol-security-http/scheduled-report"
+> {
   static readonly KIND: "analytics/protocol-security-http/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -2721,10 +2720,9 @@ export class SipScheduledReport
  *
  * Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: refer.
  */
-export class SslOrchestratorServiceVirtualReport
-  extends $kinds.KindObject<
-    "analytics/ssl-orchestrator-service-virtual/report"
-  > {
+export class SslOrchestratorServiceVirtualReport extends $kinds.KindObject<
+  "analytics/ssl-orchestrator-service-virtual/report"
+> {
   static readonly KIND: "analytics/ssl-orchestrator-service-virtual/report";
   static readonly ACCESS: "refer";
 }
@@ -3253,10 +3251,9 @@ export class TrafficClassificationReport
  *
  * Kind `analytics/traffic-classification/scheduled-report`. Access: read.
  */
-export class TrafficClassificationScheduledReport
-  extends $kinds.KindObject<
-    "analytics/traffic-classification/scheduled-report"
-  > {
+export class TrafficClassificationScheduledReport extends $kinds.KindObject<
+  "analytics/traffic-classification/scheduled-report"
+> {
   static readonly KIND: "analytics/traffic-classification/scheduled-report";
   static readonly ACCESS: "read";
   /** app-service. */

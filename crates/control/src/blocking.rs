@@ -2196,8 +2196,9 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Pro
     })
 }
 
-/// The modules whose objects are all in a partition.
-const PARTITIONED: [&str; 6] = ["apm", "asm", "gtm", "ltm", "pem", "security"];
+/// The modules whose objects are all in a partition. Of the WAF kinds, only
+/// the policy is: a signature and a signature set have a bare name.
+const PARTITIONED: [&str; 5] = ["apm", "gtm", "ltm", "pem", "security"];
 
 /// The key of an object of a kind that the program does not know. The only
 /// object of its kind has an empty name. No I/O.
@@ -2217,7 +2218,8 @@ pub fn object_key(kind: &str, name: &str) -> Result<ObjectRef, Error> {
     }
     let path = kind.path();
     let module = path.split('/').next().unwrap_or_default();
-    let short = !name.is_empty() && !name.starts_with('/') && PARTITIONED.contains(&module);
+    let partitioned = PARTITIONED.contains(&module) || path == "asm/policy";
+    let short = partitioned && !name.is_empty() && !name.starts_with('/');
     if bigip_adaptor::schema().get(&kind).is_none() || short {
         let text = format!("{path} {name} is not a key of a catalogued kind");
         return Err(Problem::new(Class::Invalid, "bigip.key.invalid", text).into());

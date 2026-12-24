@@ -2380,12 +2380,11 @@ export interface TunnelsTunnelFields {
 }
 
 /** The changes to one `net/tunnels/tunnel` in a transaction. */
-export class TunnelsTunnelEdit
-  extends $kinds.KindEdit<
-    "net/tunnels/tunnel",
-    TunnelsTunnelFields,
-    keyof TunnelsTunnelFields
-  > {
+export class TunnelsTunnelEdit extends $kinds.KindEdit<
+  "net/tunnels/tunnel",
+  TunnelsTunnelFields,
+  keyof TunnelsTunnelFields
+> {
   static readonly KIND: "net/tunnels/tunnel";
   /** Creates the object with these fields. No I/O. */
   static add(

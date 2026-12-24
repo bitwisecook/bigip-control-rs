@@ -75,7 +75,7 @@ def requirements():
         version = subprocess.run(["go", "version"], capture_output=True, text=True, check=False)
         release = re.match(r"go version go(\d+)\.(\d+)", version.stdout)
         if not release or tuple(map(int, release.groups())) < (1, 22):
-            result["go"].append("Go 1.22+ toolchain")
+            result["go"].append("Go 1.26+ toolchain")
     if platform.system() not in ("Linux", "Darwin"):
         for name in result.keys() - {"cargo", "python", "wasm"}:
             result[name].append("Linux or macOS bridge host")
@@ -320,7 +320,7 @@ def go_package(package, scratch, env):
     consumer.mkdir()
     shutil.copy(BINDING / "go/examples/main.go", consumer)
     shutil.copytree(BINDING / "go/examples/transport/driver", consumer / "driver")
-    (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
+    (consumer / "go.mod").write_text(f"module smoke\ngo 1.26\nrequire {GO_MODULE} {version}\n")
     go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off", GOWORK="off",
                   GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"),
                   BIGIP_ARCHIVE_FIXTURES=str(ROOT.parent / "bigip-archive-rs" / "fixtures"))

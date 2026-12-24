@@ -232,10 +232,9 @@ export class AntiFraudSignaturesUpdate
  *
  * Kind `security/blacklist-publisher/all-blacklist-publisher`. Access: refer.
  */
-export class BlacklistPublisherAllBlacklistPublisher
-  extends $kinds.KindObject<
-    "security/blacklist-publisher/all-blacklist-publisher"
-  > {
+export class BlacklistPublisherAllBlacklistPublisher extends $kinds.KindObject<
+  "security/blacklist-publisher/all-blacklist-publisher"
+> {
   static readonly KIND: "security/blacklist-publisher/all-blacklist-publisher";
   static readonly ACCESS: "refer";
 }
@@ -501,10 +500,9 @@ export class BotDefenseProfileMicroServicesClassOverrides
  *
  * Kind `security/bot-defense/profile/micro-services/urls`. Access: refer.
  */
-export class BotDefenseProfileMicroServicesUrls
-  extends $kinds.KindObject<
-    "security/bot-defense/profile/micro-services/urls"
-  > {
+export class BotDefenseProfileMicroServicesUrls extends $kinds.KindObject<
+  "security/bot-defense/profile/micro-services/urls"
+> {
   static readonly KIND: "security/bot-defense/profile/micro-services/urls";
   static readonly ACCESS: "refer";
 }
@@ -528,10 +526,9 @@ export class BotDefenseProfileSignatureCategoryOverrides
  *
  * Kind `security/bot-defense/profile/signature-overrides`. Access: refer.
  */
-export class BotDefenseProfileSignatureOverrides
-  extends $kinds.KindObject<
-    "security/bot-defense/profile/signature-overrides"
-  > {
+export class BotDefenseProfileSignatureOverrides extends $kinds.KindObject<
+  "security/bot-defense/profile/signature-overrides"
+> {
   static readonly KIND: "security/bot-defense/profile/signature-overrides";
   static readonly ACCESS: "refer";
 }
@@ -1531,10 +1528,9 @@ export class FirewallGlobalRulesActive
  *
  * Kind `security/firewall/global-rules/enforced-policy-rules`. Access: read.
  */
-export class FirewallGlobalRulesEnforcedPolicyRules
-  extends $kinds.KindObject<
-    "security/firewall/global-rules/enforced-policy-rules"
-  > {
+export class FirewallGlobalRulesEnforcedPolicyRules extends $kinds.KindObject<
+  "security/firewall/global-rules/enforced-policy-rules"
+> {
   static readonly KIND: "security/firewall/global-rules/enforced-policy-rules";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1546,10 +1542,9 @@ export class FirewallGlobalRulesEnforcedPolicyRules
  *
  * Kind `security/firewall/global-rules/staged-policy-rules`. Access: read.
  */
-export class FirewallGlobalRulesStagedPolicyRules
-  extends $kinds.KindObject<
-    "security/firewall/global-rules/staged-policy-rules"
-  > {
+export class FirewallGlobalRulesStagedPolicyRules extends $kinds.KindObject<
+  "security/firewall/global-rules/staged-policy-rules"
+> {
   static readonly KIND: "security/firewall/global-rules/staged-policy-rules";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -1706,12 +1701,11 @@ export interface FirewallPolicyParts {
 }
 
 /** The changes to one `security/firewall/policy` in a transaction. */
-export class FirewallPolicyEdit
-  extends $kinds.KindEdit<
-    "security/firewall/policy",
-    FirewallPolicyFields & FirewallPolicyParts,
-    keyof FirewallPolicyFields
-  > {
+export class FirewallPolicyEdit extends $kinds.KindEdit<
+  "security/firewall/policy",
+  FirewallPolicyFields & FirewallPolicyParts,
+  keyof FirewallPolicyFields
+> {
   static readonly KIND: "security/firewall/policy";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -1804,12 +1798,11 @@ export interface FirewallPolicyRulesFields {
 }
 
 /** The changes to one `security/firewall/policy/rules` in a transaction. */
-export class FirewallPolicyRulesEdit
-  extends $kinds.KindEdit<
-    "security/firewall/policy/rules",
-    FirewallPolicyRulesFields,
-    keyof FirewallPolicyRulesFields
-  > {
+export class FirewallPolicyRulesEdit extends $kinds.KindEdit<
+  "security/firewall/policy/rules",
+  FirewallPolicyRulesFields,
+  keyof FirewallPolicyRulesFields
+> {
   static readonly KIND: "security/firewall/policy/rules";
 }
 
@@ -2039,10 +2032,9 @@ export class FlowspecRouteInjectorProfile
  *
  * Kind `security/flowspec-route-injector/profile/neighbor`. Access: refer.
  */
-export class FlowspecRouteInjectorProfileNeighbor
-  extends $kinds.KindObject<
-    "security/flowspec-route-injector/profile/neighbor"
-  > {
+export class FlowspecRouteInjectorProfileNeighbor extends $kinds.KindObject<
+  "security/flowspec-route-injector/profile/neighbor"
+> {
   static readonly KIND: "security/flowspec-route-injector/profile/neighbor";
   static readonly ACCESS: "refer";
 }
@@ -2823,10 +2815,9 @@ export class ProtectedServersAutoDiscoveryProtectedServer
  *
  * Kind `security/protected-servers/netflow-protected-server`. Access: refer.
  */
-export class ProtectedServersNetflowProtectedServer
-  extends $kinds.KindObject<
-    "security/protected-servers/netflow-protected-server"
-  > {
+export class ProtectedServersNetflowProtectedServer extends $kinds.KindObject<
+  "security/protected-servers/netflow-protected-server"
+> {
   static readonly KIND: "security/protected-servers/netflow-protected-server";
   static readonly ACCESS: "refer";
 }
@@ -2847,10 +2838,9 @@ export class ProtectedServersNetflowTmcStat
  *
  * Kind `security/protected-servers/traffic-matching-criteria`. Access: refer.
  */
-export class ProtectedServersTrafficMatchingCriteria
-  extends $kinds.KindObject<
-    "security/protected-servers/traffic-matching-criteria"
-  > {
+export class ProtectedServersTrafficMatchingCriteria extends $kinds.KindObject<
+  "security/protected-servers/traffic-matching-criteria"
+> {
   static readonly KIND: "security/protected-servers/traffic-matching-criteria";
   static readonly ACCESS: "refer";
 }
@@ -2871,10 +2861,9 @@ export class ProtectedZone
  *
  * Kind `security/protocol-inspection/auto-update/settings`. Access: refer.
  */
-export class ProtocolInspectionAutoUpdateSettings
-  extends $kinds.KindObject<
-    "security/protocol-inspection/auto-update/settings"
-  > {
+export class ProtocolInspectionAutoUpdateSettings extends $kinds.KindObject<
+  "security/protocol-inspection/auto-update/settings"
+> {
   static readonly KIND: "security/protocol-inspection/auto-update/settings";
   static readonly ACCESS: "refer";
 }
@@ -2989,10 +2978,9 @@ export class ProtocolInspectionLearningStats
  *
  * Kind `security/protocol-inspection/learning-suggestions`. Access: refer.
  */
-export class ProtocolInspectionLearningSuggestions
-  extends $kinds.KindObject<
-    "security/protocol-inspection/learning-suggestions"
-  > {
+export class ProtocolInspectionLearningSuggestions extends $kinds.KindObject<
+  "security/protocol-inspection/learning-suggestions"
+> {
   static readonly KIND: "security/protocol-inspection/learning-suggestions";
   static readonly ACCESS: "refer";
 }
@@ -3035,10 +3023,9 @@ export class ProtocolInspectionService
  *
  * Kind `security/protocol-inspection/service-config-enums`. Access: refer.
  */
-export class ProtocolInspectionServiceConfigEnums
-  extends $kinds.KindObject<
-    "security/protocol-inspection/service-config-enums"
-  > {
+export class ProtocolInspectionServiceConfigEnums extends $kinds.KindObject<
+  "security/protocol-inspection/service-config-enums"
+> {
   static readonly KIND: "security/protocol-inspection/service-config-enums";
   static readonly ACCESS: "refer";
 }
@@ -3059,10 +3046,9 @@ export class ProtocolInspectionServiceConfigMap
  *
  * Kind `security/protocol-inspection/service-config-objects`. Access: refer.
  */
-export class ProtocolInspectionServiceConfigObjects
-  extends $kinds.KindObject<
-    "security/protocol-inspection/service-config-objects"
-  > {
+export class ProtocolInspectionServiceConfigObjects extends $kinds.KindObject<
+  "security/protocol-inspection/service-config-objects"
+> {
   static readonly KIND: "security/protocol-inspection/service-config-objects";
   static readonly ACCESS: "refer";
 }
@@ -3210,10 +3196,9 @@ export class ScrubberProfileScrubberRtDomainScrubberRdNetworkPrefix
  *
  * Kind `security/scrubber/profile/scrubber-virtual-server`. Access: refer.
  */
-export class ScrubberProfileScrubberVirtualServer
-  extends $kinds.KindObject<
-    "security/scrubber/profile/scrubber-virtual-server"
-  > {
+export class ScrubberProfileScrubberVirtualServer extends $kinds.KindObject<
+  "security/scrubber/profile/scrubber-virtual-server"
+> {
   static readonly KIND: "security/scrubber/profile/scrubber-virtual-server";
   static readonly ACCESS: "refer";
 }

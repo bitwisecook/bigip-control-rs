@@ -958,12 +958,11 @@ export interface PolicyParts {
 }
 
 /** The changes to one `asm/policy` in a transaction. */
-export class PolicyEdit
-  extends $kinds.KindEdit<
-    "asm/policy",
-    PolicyFields & PolicyParts,
-    keyof PolicyFields
-  > {
+export class PolicyEdit extends $kinds.KindEdit<
+  "asm/policy",
+  PolicyFields & PolicyParts,
+  keyof PolicyFields
+> {
   static readonly KIND: "asm/policy";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -1093,12 +1092,11 @@ export interface PolicyCookieFields {
 }
 
 /** The changes to one `asm/policy/cookie` in a transaction. */
-export class PolicyCookieEdit
-  extends $kinds.KindEdit<
-    "asm/policy/cookie",
-    PolicyCookieFields,
-    keyof PolicyCookieFields
-  > {
+export class PolicyCookieEdit extends $kinds.KindEdit<
+  "asm/policy/cookie",
+  PolicyCookieFields,
+  keyof PolicyCookieFields
+> {
   static readonly KIND: "asm/policy/cookie";
 }
 
@@ -1171,12 +1169,11 @@ export interface PolicyFiletypeFields {
 }
 
 /** The changes to one `asm/policy/filetype` in a transaction. */
-export class PolicyFiletypeEdit
-  extends $kinds.KindEdit<
-    "asm/policy/filetype",
-    PolicyFiletypeFields,
-    keyof PolicyFiletypeFields
-  > {
+export class PolicyFiletypeEdit extends $kinds.KindEdit<
+  "asm/policy/filetype",
+  PolicyFiletypeFields,
+  keyof PolicyFiletypeFields
+> {
   static readonly KIND: "asm/policy/filetype";
 }
 
@@ -1245,12 +1242,11 @@ export interface PolicyHeaderFields {
 }
 
 /** The changes to one `asm/policy/header` in a transaction. */
-export class PolicyHeaderEdit
-  extends $kinds.KindEdit<
-    "asm/policy/header",
-    PolicyHeaderFields,
-    keyof PolicyHeaderFields
-  > {
+export class PolicyHeaderEdit extends $kinds.KindEdit<
+  "asm/policy/header",
+  PolicyHeaderFields,
+  keyof PolicyHeaderFields
+> {
   static readonly KIND: "asm/policy/header";
 }
 
@@ -1279,12 +1275,11 @@ export interface PolicyHostNameFields {
 }
 
 /** The changes to one `asm/policy/host-name` in a transaction. */
-export class PolicyHostNameEdit
-  extends $kinds.KindEdit<
-    "asm/policy/host-name",
-    PolicyHostNameFields,
-    keyof PolicyHostNameFields
-  > {
+export class PolicyHostNameEdit extends $kinds.KindEdit<
+  "asm/policy/host-name",
+  PolicyHostNameFields,
+  keyof PolicyHostNameFields
+> {
   static readonly KIND: "asm/policy/host-name";
 }
 
@@ -1313,12 +1308,11 @@ export interface PolicyMethodFields {
 }
 
 /** The changes to one `asm/policy/method` in a transaction. */
-export class PolicyMethodEdit
-  extends $kinds.KindEdit<
-    "asm/policy/method",
-    PolicyMethodFields,
-    keyof PolicyMethodFields
-  > {
+export class PolicyMethodEdit extends $kinds.KindEdit<
+  "asm/policy/method",
+  PolicyMethodFields,
+  keyof PolicyMethodFields
+> {
   static readonly KIND: "asm/policy/method";
 }
 
@@ -1387,12 +1381,11 @@ export interface PolicyParameterFields {
 }
 
 /** The changes to one `asm/policy/parameter` in a transaction. */
-export class PolicyParameterEdit
-  extends $kinds.KindEdit<
-    "asm/policy/parameter",
-    PolicyParameterFields,
-    keyof PolicyParameterFields
-  > {
+export class PolicyParameterEdit extends $kinds.KindEdit<
+  "asm/policy/parameter",
+  PolicyParameterFields,
+  keyof PolicyParameterFields
+> {
   static readonly KIND: "asm/policy/parameter";
 }
 
@@ -1432,12 +1425,11 @@ export interface PolicySignatureSetFields {
 }
 
 /** The changes to one `asm/policy/signature-set` in a transaction. */
-export class PolicySignatureSetEdit
-  extends $kinds.KindEdit<
-    "asm/policy/signature-set",
-    PolicySignatureSetFields,
-    keyof PolicySignatureSetFields
-  > {
+export class PolicySignatureSetEdit extends $kinds.KindEdit<
+  "asm/policy/signature-set",
+  PolicySignatureSetFields,
+  keyof PolicySignatureSetFields
+> {
   static readonly KIND: "asm/policy/signature-set";
 }
 
@@ -1494,12 +1486,11 @@ export interface PolicyUrlFields {
 }
 
 /** The changes to one `asm/policy/url` in a transaction. */
-export class PolicyUrlEdit
-  extends $kinds.KindEdit<
-    "asm/policy/url",
-    PolicyUrlFields,
-    keyof PolicyUrlFields
-  > {
+export class PolicyUrlEdit extends $kinds.KindEdit<
+  "asm/policy/url",
+  PolicyUrlFields,
+  keyof PolicyUrlFields
+> {
   static readonly KIND: "asm/policy/url";
 }
 
@@ -1709,10 +1700,9 @@ export class TasksApplyServerTechnologies
  *
  * Kind `asm/tasks/associate-idl-files-to-graphql-profile`. Access: refer.
  */
-export class TasksAssociateIdlFilesToGraphqlProfile
-  extends $kinds.KindObject<
-    "asm/tasks/associate-idl-files-to-graphql-profile"
-  > {
+export class TasksAssociateIdlFilesToGraphqlProfile extends $kinds.KindObject<
+  "asm/tasks/associate-idl-files-to-graphql-profile"
+> {
   static readonly KIND: "asm/tasks/associate-idl-files-to-graphql-profile";
   static readonly ACCESS: "refer";
 }

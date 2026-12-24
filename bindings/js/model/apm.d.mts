@@ -1259,10 +1259,9 @@ export class EphemeralAuthRadiusAuthClient
  *
  * Kind `apm/ephemeral-auth/radius-auth/client/host-groups`. Access: refer.
  */
-export class EphemeralAuthRadiusAuthClientHostGroups
-  extends $kinds.KindObject<
-    "apm/ephemeral-auth/radius-auth/client/host-groups"
-  > {
+export class EphemeralAuthRadiusAuthClientHostGroups extends $kinds.KindObject<
+  "apm/ephemeral-auth/radius-auth/client/host-groups"
+> {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/client/host-groups";
   static readonly ACCESS: "refer";
 }
@@ -1651,10 +1650,9 @@ export class OauthOauthClientAppIdTokenClaims
  *
  * Kind `apm/oauth/oauth-client-app/jwt-access-token-claims`. Access: refer.
  */
-export class OauthOauthClientAppJwtAccessTokenClaims
-  extends $kinds.KindObject<
-    "apm/oauth/oauth-client-app/jwt-access-token-claims"
-  > {
+export class OauthOauthClientAppJwtAccessTokenClaims extends $kinds.KindObject<
+  "apm/oauth/oauth-client-app/jwt-access-token-claims"
+> {
   static readonly KIND: "apm/oauth/oauth-client-app/jwt-access-token-claims";
   static readonly ACCESS: "refer";
 }
@@ -1853,12 +1851,11 @@ export interface PolicyAccessPolicyFields {
 }
 
 /** The changes to one `apm/policy/access-policy` in a transaction. */
-export class PolicyAccessPolicyEdit
-  extends $kinds.KindEdit<
-    "apm/policy/access-policy",
-    PolicyAccessPolicyFields,
-    keyof PolicyAccessPolicyFields
-  > {
+export class PolicyAccessPolicyEdit extends $kinds.KindEdit<
+  "apm/policy/access-policy",
+  PolicyAccessPolicyFields,
+  keyof PolicyAccessPolicyFields
+> {
   static readonly KIND: "apm/policy/access-policy";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -2831,10 +2828,9 @@ export class PolicyAgentEndpointWindowsCheckProcess
  *
  * Kind `apm/policy/agent/endpoint-windows-check-registry`. Access: read.
  */
-export class PolicyAgentEndpointWindowsCheckRegistry
-  extends $kinds.KindObject<
-    "apm/policy/agent/endpoint-windows-check-registry"
-  > {
+export class PolicyAgentEndpointWindowsCheckRegistry extends $kinds.KindObject<
+  "apm/policy/agent/endpoint-windows-check-registry"
+> {
   static readonly KIND: "apm/policy/agent/endpoint-windows-check-registry";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -3751,12 +3747,11 @@ export interface PolicyPolicyItemFields {
 }
 
 /** The changes to one `apm/policy/policy-item` in a transaction. */
-export class PolicyPolicyItemEdit
-  extends $kinds.KindEdit<
-    "apm/policy/policy-item",
-    PolicyPolicyItemFields,
-    keyof PolicyPolicyItemFields
-  > {
+export class PolicyPolicyItemEdit extends $kinds.KindEdit<
+  "apm/policy/policy-item",
+  PolicyPolicyItemFields,
+  keyof PolicyPolicyItemFields
+> {
   static readonly KIND: "apm/policy/policy-item";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -4105,12 +4100,11 @@ export interface ProfileAccessFields {
 }
 
 /** The changes to one `apm/profile/access` in a transaction. */
-export class ProfileAccessEdit
-  extends $kinds.KindEdit<
-    "apm/profile/access",
-    ProfileAccessFields,
-    keyof ProfileAccessFields
-  > {
+export class ProfileAccessEdit extends $kinds.KindEdit<
+  "apm/profile/access",
+  ProfileAccessFields,
+  keyof ProfileAccessFields
+> {
   static readonly KIND: "apm/profile/access";
   /** Creates the object with these fields. No I/O. */
   static add(
@@ -4891,10 +4885,9 @@ export class ResourceNetworkAccess
  *
  * Kind `apm/resource/network-access/address-space-exclude`. Access: refer.
  */
-export class ResourceNetworkAccessAddressSpaceExclude
-  extends $kinds.KindObject<
-    "apm/resource/network-access/address-space-exclude"
-  > {
+export class ResourceNetworkAccessAddressSpaceExclude extends $kinds.KindObject<
+  "apm/resource/network-access/address-space-exclude"
+> {
   static readonly KIND: "apm/resource/network-access/address-space-exclude";
   static readonly ACCESS: "refer";
 }
@@ -4904,10 +4897,9 @@ export class ResourceNetworkAccessAddressSpaceExclude
  *
  * Kind `apm/resource/network-access/address-space-include`. Access: refer.
  */
-export class ResourceNetworkAccessAddressSpaceInclude
-  extends $kinds.KindObject<
-    "apm/resource/network-access/address-space-include"
-  > {
+export class ResourceNetworkAccessAddressSpaceInclude extends $kinds.KindObject<
+  "apm/resource/network-access/address-space-include"
+> {
   static readonly KIND: "apm/resource/network-access/address-space-include";
   static readonly ACCESS: "refer";
 }
@@ -5049,10 +5041,9 @@ export class ResourceRemoteDesktopCitrix
  *
  * Kind `apm/resource/remote-desktop/citrix-client-bundle`. Access: read.
  */
-export class ResourceRemoteDesktopCitrixClientBundle
-  extends $kinds.KindObject<
-    "apm/resource/remote-desktop/citrix-client-bundle"
-  > {
+export class ResourceRemoteDesktopCitrixClientBundle extends $kinds.KindObject<
+  "apm/resource/remote-desktop/citrix-client-bundle"
+> {
   static readonly KIND: "apm/resource/remote-desktop/citrix-client-bundle";
   static readonly ACCESS: "read";
   /** app-service. */

@@ -694,12 +694,11 @@ export interface SfcMetadataFormatFields {
 }
 
 /** The changes to one `pem/sfc/metadata-format` in a transaction. */
-export class SfcMetadataFormatEdit
-  extends $kinds.KindEdit<
-    "pem/sfc/metadata-format",
-    SfcMetadataFormatFields,
-    keyof SfcMetadataFormatFields
-  > {
+export class SfcMetadataFormatEdit extends $kinds.KindEdit<
+  "pem/sfc/metadata-format",
+  SfcMetadataFormatFields,
+  keyof SfcMetadataFormatFields
+> {
   static readonly KIND: "pem/sfc/metadata-format";
   /** Creates the object with these fields. No I/O. */
   static add(

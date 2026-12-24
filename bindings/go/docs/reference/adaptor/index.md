@@ -3,6 +3,7 @@
 [Go manual](../../index.md)
 
 - [Front door: adaptor, device, view and transaction](native.md)
+- [Objects: types for each kind](objects.md)
 - [iControl REST driver](rest.md)
 - [RestDriver.Inspect](rest.md#inspect-a-catalogued-route)
 - [tmsh over SSH](ssh.md)
