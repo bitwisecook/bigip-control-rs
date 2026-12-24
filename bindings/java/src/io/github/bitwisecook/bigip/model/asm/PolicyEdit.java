@@ -338,6 +338,257 @@ public final class PolicyEdit extends Edit {
     }
 
     /**
+     * Sets: Allowed response status codes. One code on each line. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearAllowedResponseCodes</code>
+     */
+    public void setAllowedResponseCodes(String value) {
+        change("allowed-response-codes", value, "clearAllowedResponseCodes");
+    }
+
+    /** Clears <code>allowed-response-codes</code>: the field takes its default. */
+    public void clearAllowedResponseCodes() {
+        clearField("allowed-response-codes");
+    }
+
+    /**
+     * Sets: Custom XFF headers. One header on each line. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearCustomXffHeaders</code>
+     */
+    public void setCustomXffHeaders(String value) {
+        change("custom-xff-headers", value, "clearCustomXffHeaders");
+    }
+
+    /** Clears <code>custom-xff-headers</code>: the field takes its default. */
+    public void clearCustomXffHeaders() {
+        clearField("custom-xff-headers");
+    }
+
+    /**
+     * Sets: Dynamic session ID in the URL.
+     *
+     * @param value the value
+     */
+    public void setUseDynamicSessionIdInUrl(boolean value) {
+        change("use-dynamic-session-id-in-url", Value.of(value));
+    }
+
+    /** Clears <code>use-dynamic-session-id-in-url</code>: the field takes its default. */
+    public void clearUseDynamicSessionIdInUrl() {
+        clearField("use-dynamic-session-id-in-url");
+    }
+
+    /**
+     * Sets: Regular expression of a dynamic session ID. BIG-IP keeps it only while
+     * use-dynamic-session-id-in-url is true.
+     *
+     * @param value the value. Null is refused: call <code>clearDynamicSessionIdInUrl</code>
+     */
+    public void setDynamicSessionIdInUrl(String value) {
+        change("dynamic-session-id-in-url", value, "clearDynamicSessionIdInUrl");
+    }
+
+    /** Clears <code>dynamic-session-id-in-url</code>: the field takes its default. */
+    public void clearDynamicSessionIdInUrl() {
+        clearField("dynamic-session-id-in-url");
+    }
+
+    /**
+     * Sets: Description of the dynamic session ID. BIG-IP keeps it only while
+     * use-dynamic-session-id-in-url is true.
+     *
+     * @param value the value. Null is refused: call <code>clearDynamicSessionIdDescription</code>
+     */
+    public void setDynamicSessionIdDescription(String value) {
+        change("dynamic-session-id-description", value, "clearDynamicSessionIdDescription");
+    }
+
+    /** Clears <code>dynamic-session-id-description</code>: the field takes its default. */
+    public void clearDynamicSessionIdDescription() {
+        clearField("dynamic-session-id-description");
+    }
+
+    /**
+     * Sets: Automatic apply: frequency.
+     *
+     * @param value the value. Null is refused: call <code>clearAutoApplyFrequency</code>
+     */
+    public void setAutoApplyFrequency(String value) {
+        change("auto-apply-frequency", value, "clearAutoApplyFrequency");
+    }
+
+    /** Clears <code>auto-apply-frequency</code>: the field takes its default. */
+    public void clearAutoApplyFrequency() {
+        clearField("auto-apply-frequency");
+    }
+
+    /**
+     * Sets: Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnAllDays(boolean value) {
+        change("auto-apply-on-all-days", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-all-days</code>: the field takes its default. */
+    public void clearAutoApplyOnAllDays() {
+        clearField("auto-apply-on-all-days");
+    }
+
+    /**
+     * Sets: Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnMondays(boolean value) {
+        change("auto-apply-on-mondays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-mondays</code>: the field takes its default. */
+    public void clearAutoApplyOnMondays() {
+        clearField("auto-apply-on-mondays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnTuesdays(boolean value) {
+        change("auto-apply-on-tuesdays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-tuesdays</code>: the field takes its default. */
+    public void clearAutoApplyOnTuesdays() {
+        clearField("auto-apply-on-tuesdays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnWednesdays(boolean value) {
+        change("auto-apply-on-wednesdays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-wednesdays</code>: the field takes its default. */
+    public void clearAutoApplyOnWednesdays() {
+        clearField("auto-apply-on-wednesdays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnThursdays(boolean value) {
+        change("auto-apply-on-thursdays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-thursdays</code>: the field takes its default. */
+    public void clearAutoApplyOnThursdays() {
+        clearField("auto-apply-on-thursdays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnFridays(boolean value) {
+        change("auto-apply-on-fridays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-fridays</code>: the field takes its default. */
+    public void clearAutoApplyOnFridays() {
+        clearField("auto-apply-on-fridays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnSaturdays(boolean value) {
+        change("auto-apply-on-saturdays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-saturdays</code>: the field takes its default. */
+    public void clearAutoApplyOnSaturdays() {
+        clearField("auto-apply-on-saturdays");
+    }
+
+    /**
+     * Sets: Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-on-all-days is false.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyOnSundays(boolean value) {
+        change("auto-apply-on-sundays", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-on-sundays</code>: the field takes its default. */
+    public void clearAutoApplyOnSundays() {
+        clearField("auto-apply-on-sundays");
+    }
+
+    /**
+     * Sets: Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled.
+     *
+     * @param value the value
+     */
+    public void setAutoApplyAtAllTimes(boolean value) {
+        change("auto-apply-at-all-times", Value.of(value));
+    }
+
+    /** Clears <code>auto-apply-at-all-times</code>: the field takes its default. */
+    public void clearAutoApplyAtAllTimes() {
+        clearField("auto-apply-at-all-times");
+    }
+
+    /**
+     * Sets: Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency
+     * is scheduled and auto-apply-at-all-times is false.
+     *
+     * @param value the value. Null is refused: call <code>clearAutoApplyStartTime</code>
+     */
+    public void setAutoApplyStartTime(String value) {
+        change("auto-apply-start-time", value, "clearAutoApplyStartTime");
+    }
+
+    /** Clears <code>auto-apply-start-time</code>: the field takes its default. */
+    public void clearAutoApplyStartTime() {
+        clearField("auto-apply-start-time");
+    }
+
+    /**
+     * Sets: Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is
+     * scheduled and auto-apply-at-all-times is false.
+     *
+     * @param value the value. Null is refused: call <code>clearAutoApplyEndTime</code>
+     */
+    public void setAutoApplyEndTime(String value) {
+        change("auto-apply-end-time", value, "clearAutoApplyEndTime");
+    }
+
+    /** Clears <code>auto-apply-end-time</code>: the field takes its default. */
+    public void clearAutoApplyEndTime() {
+        clearField("auto-apply-end-time");
+    }
+
+    /**
      * Sets: Minimum accuracy of signatures that are added automatically.
      *
      * @param value the value. Null is refused: call <code>
@@ -512,6 +763,86 @@ public final class PolicyEdit extends Edit {
     }
 
     /**
+     * Sets: Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells
+     * what the list does.
+     *
+     * @param value the value. Null is refused: call <code>clearDataGuardEnforcementUrls</code>
+     */
+    public void setDataGuardEnforcementUrls(String value) {
+        change("data-guard-enforcement-urls", value, "clearDataGuardEnforcementUrls");
+    }
+
+    /** Clears <code>data-guard-enforcement-urls</code>: the field takes its default. */
+    public void clearDataGuardEnforcementUrls() {
+        clearField("data-guard-enforcement-urls");
+    }
+
+    /**
+     * Sets: Data guard: custom patterns to protect. One regular expression on each line. BIG-IP
+     * keeps it only while data-guard-custom-patterns is true.
+     *
+     * @param value the value. Null is refused: call <code>clearDataGuardCustomPatternList</code>
+     */
+    public void setDataGuardCustomPatternList(String value) {
+        change("data-guard-custom-pattern-list", value, "clearDataGuardCustomPatternList");
+    }
+
+    /** Clears <code>data-guard-custom-pattern-list</code>: the field takes its default. */
+    public void clearDataGuardCustomPatternList() {
+        clearField("data-guard-custom-pattern-list");
+    }
+
+    /**
+     * Sets: Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while
+     * data-guard-custom-patterns is true.
+     *
+     * @param value the value
+     */
+    public void setDataGuardFirstCustomCharactersToExpose(long value) {
+        change("data-guard-first-custom-characters-to-expose", Value.of(value));
+    }
+
+    /**
+     * Clears <code>data-guard-first-custom-characters-to-expose</code>: the field takes its
+     * default.
+     */
+    public void clearDataGuardFirstCustomCharactersToExpose() {
+        clearField("data-guard-first-custom-characters-to-expose");
+    }
+
+    /**
+     * Sets: Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while
+     * data-guard-custom-patterns is true.
+     *
+     * @param value the value
+     */
+    public void setDataGuardLastCustomCharactersToExpose(long value) {
+        change("data-guard-last-custom-characters-to-expose", Value.of(value));
+    }
+
+    /**
+     * Clears <code>data-guard-last-custom-characters-to-expose</code>: the field takes its default.
+     */
+    public void clearDataGuardLastCustomCharactersToExpose() {
+        clearField("data-guard-last-custom-characters-to-expose");
+    }
+
+    /**
+     * Sets: Data guard: patterns that it does not protect. One regular expression on each line.
+     * BIG-IP keeps it only while data-guard-exception-patterns is true.
+     *
+     * @param value the value. Null is refused: call <code>clearDataGuardExceptionPatternList</code>
+     */
+    public void setDataGuardExceptionPatternList(String value) {
+        change("data-guard-exception-pattern-list", value, "clearDataGuardExceptionPatternList");
+    }
+
+    /** Clears <code>data-guard-exception-pattern-list</code>: the field takes its default. */
+    public void clearDataGuardExceptionPatternList() {
+        clearField("data-guard-exception-pattern-list");
+    }
+
+    /**
      * Sets: CSRF protection.
      *
      * @param value the value
@@ -551,6 +882,170 @@ public final class PolicyEdit extends Edit {
     /** Clears <code>csrf-ssl-only</code>: the field takes its default. */
     public void clearCsrfSslOnly() {
         clearField("csrf-ssl-only");
+    }
+
+    /**
+     * Sets: Login enforcement: URLs that need a login. One URL on each line.
+     *
+     * @param value the value. Null is refused: call <code>clearLoginEnforcementAuthenticatedUrls
+     *     </code>
+     */
+    public void setLoginEnforcementAuthenticatedUrls(String value) {
+        change(
+                "login-enforcement-authenticated-urls",
+                value,
+                "clearLoginEnforcementAuthenticatedUrls");
+    }
+
+    /** Clears <code>login-enforcement-authenticated-urls</code>: the field takes its default. */
+    public void clearLoginEnforcementAuthenticatedUrls() {
+        clearField("login-enforcement-authenticated-urls");
+    }
+
+    /**
+     * Sets: Login enforcement: expiration time, in seconds.
+     *
+     * @param value the value
+     */
+    public void setLoginEnforcementExpirationTime(long value) {
+        change("login-enforcement-expiration-time", Value.of(value));
+    }
+
+    /** Clears <code>login-enforcement-expiration-time</code>: the field takes its default. */
+    public void clearLoginEnforcementExpirationTime() {
+        clearField("login-enforcement-expiration-time");
+    }
+
+    /**
+     * Sets: Data Guard: file formats. The name of one format on each line. The order has no
+     * meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearDataGuardFileContentFormats</code>
+     */
+    public void setDataGuardFileContentFormats(String value) {
+        change("data-guard-file-content-formats", value, "clearDataGuardFileContentFormats");
+    }
+
+    /** Clears <code>data-guard-file-content-formats</code>: the field takes its default. */
+    public void clearDataGuardFileContentFormats() {
+        clearField("data-guard-file-content-formats");
+    }
+
+    /**
+     * Sets: Logout pages. One page on each line: the URL, then the text that the request has and
+     * the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20.
+     * The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearLogoutUrls</code>
+     */
+    public void setLogoutUrls(String value) {
+        change("logout-urls", value, "clearLogoutUrls");
+    }
+
+    /** Clears <code>logout-urls</code>: the field takes its default. */
+    public void clearLogoutUrls() {
+        clearField("logout-urls");
+    }
+
+    /**
+     * Sets: IP address intelligence. Default: <code>false</code>.
+     *
+     * @param value the value
+     */
+    public void setIpIntelligence(boolean value) {
+        change("ip-intelligence", Value.of(value));
+    }
+
+    /** Clears <code>ip-intelligence</code>: the field takes its default. */
+    public void clearIpIntelligence() {
+        clearField("ip-intelligence");
+    }
+
+    /**
+     * Sets: IP address intelligence: categories. One category on each line: its name, then alarm
+     * and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no
+     * line. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearIpIntelligenceCategories</code>
+     */
+    public void setIpIntelligenceCategories(String value) {
+        change("ip-intelligence-categories", value, "clearIpIntelligenceCategories");
+    }
+
+    /** Clears <code>ip-intelligence-categories</code>: the field takes its default. */
+    public void clearIpIntelligenceCategories() {
+        clearField("ip-intelligence-categories");
+    }
+
+    /**
+     * Sets: Redirection protection. Default: <code>false</code>.
+     *
+     * @param value the value
+     */
+    public void setRedirectionProtection(boolean value) {
+        change("redirection-protection", Value.of(value));
+    }
+
+    /** Clears <code>redirection-protection</code>: the field takes its default. */
+    public void clearRedirectionProtection() {
+        clearField("redirection-protection");
+    }
+
+    /**
+     * Sets: Deception response pages by attack type.
+     *
+     * @param value the value
+     */
+    public void setDeceptionByAttackType(boolean value) {
+        change("deception-by-attack-type", Value.of(value));
+    }
+
+    /** Clears <code>deception-by-attack-type</code>: the field takes its default. */
+    public void clearDeceptionByAttackType() {
+        clearField("deception-by-attack-type");
+    }
+
+    /**
+     * Sets: Custom deception response pages.
+     *
+     * @param value the value
+     */
+    public void setDeceptionCustomResponses(boolean value) {
+        change("deception-custom-responses", Value.of(value));
+    }
+
+    /** Clears <code>deception-custom-responses</code>: the field takes its default. */
+    public void clearDeceptionCustomResponses() {
+        clearField("deception-custom-responses");
+    }
+
+    /**
+     * Sets: Server technology of the deception response pages.
+     *
+     * @param value the value. Null is refused: call <code>clearDeceptionServerTechnology</code>
+     */
+    public void setDeceptionServerTechnology(String value) {
+        change("deception-server-technology", value, "clearDeceptionServerTechnology");
+    }
+
+    /** Clears <code>deception-server-technology</code>: the field takes its default. */
+    public void clearDeceptionServerTechnology() {
+        clearField("deception-server-technology");
+    }
+
+    /**
+     * Sets: Status codes of the deception response pages. One code on each line. The order has no
+     * meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearDeceptionStatusCodes</code>
+     */
+    public void setDeceptionStatusCodes(String value) {
+        change("deception-status-codes", value, "clearDeceptionStatusCodes");
+    }
+
+    /** Clears <code>deception-status-codes</code>: the field takes its default. */
+    public void clearDeceptionStatusCodes() {
+        clearField("deception-status-codes");
     }
 
     /**
@@ -623,5 +1118,185 @@ public final class PolicyEdit extends Edit {
      */
     public PartsEdit<PolicyHostNameEdit> hostNames() {
         return parts("host-names", PolicyHostNameEdit::new);
+    }
+
+    /**
+     * Disallowed geolocations. Each country that is not here is allowed.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyDisallowedGeolocationEdit> disallowedGeolocations() {
+        return parts("disallowed-geolocations", PolicyDisallowedGeolocationEdit::new);
+    }
+
+    /**
+     * Server technologies.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyServerTechnologyEdit> serverTechnologies() {
+        return parts("server-technologies", PolicyServerTechnologyEdit::new);
+    }
+
+    /**
+     * XML profiles.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyXmlProfileEdit> xmlProfiles() {
+        return parts("xml-profiles", PolicyXmlProfileEdit::new);
+    }
+
+    /**
+     * WebSocket URLs.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyWebsocketUrlEdit> websocketUrls() {
+        return parts("websocket-urls", PolicyWebsocketUrlEdit::new);
+    }
+
+    /**
+     * Login pages.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyLoginPageEdit> loginPages() {
+        return parts("login-pages", PolicyLoginPageEdit::new);
+    }
+
+    /**
+     * Brute force protection.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyBruteForceEdit> bruteForceProtections() {
+        return parts("brute-force-protections", PolicyBruteForceEdit::new);
+    }
+
+    /**
+     * Navigation parameters.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyNavigationParameterEdit> navigationParameters() {
+        return parts("navigation-parameters", PolicyNavigationParameterEdit::new);
+    }
+
+    /**
+     * Flows.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyFlowEdit> flows() {
+        return parts("flows", PolicyFlowEdit::new);
+    }
+
+    /**
+     * Parameters of a URL.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyUrlParameterEdit> urlParameters() {
+        return parts("url-parameters", PolicyUrlParameterEdit::new);
+    }
+
+    /**
+     * Parameters of a flow.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyFlowParameterEdit> flowParameters() {
+        return parts("flow-parameters", PolicyFlowParameterEdit::new);
+    }
+
+    /**
+     * Access profiles.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyAccessProfileEdit> accessProfiles() {
+        return parts("access-profiles", PolicyAccessProfileEdit::new);
+    }
+
+    /**
+     * IP address exceptions.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyIpExceptionEdit> ipExceptions() {
+        return parts("ip-exceptions", PolicyIpExceptionEdit::new);
+    }
+
+    /**
+     * Redirection domains.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyRedirectionDomainEdit> redirectionDomains() {
+        return parts("redirection-domains", PolicyRedirectionDomainEdit::new);
+    }
+
+    /**
+     * CSRF URLs.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyCsrfUrlEdit> csrfUrls() {
+        return parts("csrf-urls", PolicyCsrfUrlEdit::new);
+    }
+
+    /**
+     * SSRF hosts.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicySsrfHostEdit> ssrfHosts() {
+        return parts("ssrf-hosts", PolicySsrfHostEdit::new);
+    }
+
+    /**
+     * Webhooks.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyWebhookEdit> webhooks() {
+        return parts("webhooks", PolicyWebhookEdit::new);
+    }
+
+    /**
+     * Response pages.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyResponsePageEdit> responsePages() {
+        return parts("response-pages", PolicyResponsePageEdit::new);
+    }
+
+    /**
+     * Deception response pages.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyDeceptionResponsePageEdit> deceptionResponsePages() {
+        return parts("deception-response-pages", PolicyDeceptionResponsePageEdit::new);
+    }
+
+    /**
+     * Microservices.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicyMicroserviceEdit> microservices() {
+        return parts("microservices", PolicyMicroserviceEdit::new);
+    }
+
+    /**
+     * Inheritance of the sections.
+     *
+     * @return the edits of the parts, by name
+     */
+    public PartsEdit<PolicySectionEdit> sections() {
+        return parts("sections", PolicySectionEdit::new);
     }
 }

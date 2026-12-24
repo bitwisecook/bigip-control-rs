@@ -1099,11 +1099,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 .as_ref()
                 .filter(|_| crate::codec::asm::is_waf(kind))
             {
-                // A policy is read with its parts.
-                if kind.as_str() == "asm policy" {
-                    waf.read_all(call, kind, &mut batch)
-                        .map_err(|problem| problem.operation("adaptor.load"))?;
-                }
+                waf.read_all(call, kind, &mut batch)
+                    .map_err(|problem| problem.operation("adaptor.load"))?;
                 continue;
             }
             // tmsh lists a family, such as `ltm monitor`, as nothing: each

@@ -874,10 +874,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 return Ok(());
             }
             _ if crate::codec::asm::is_waf(kind) => {
-                if kind.as_str() == "asm policy" {
-                    self.asm().read_all(call, kind, batch)?;
-                }
-                return Ok(());
+                return self.asm().read_all(call, kind, batch);
             }
             _ => {}
         }

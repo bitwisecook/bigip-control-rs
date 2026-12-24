@@ -66,6 +66,16 @@ public final class PolicyParameter extends TypedObject {
     }
 
     /**
+     * Mandatory. Only an explicit parameter has it. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<Boolean> mandatory() {
+        return readFlag("mandatory");
+    }
+
+    /**
      * Parameter level. Default: <code>global</code>. Only a replacement of the object changes it.
      *
      * @return the value, or empty when it is not set or is null

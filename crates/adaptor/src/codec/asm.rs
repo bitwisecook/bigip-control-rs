@@ -18,8 +18,8 @@
 //!   and the attempt, which the service keeps. A task whose reply was lost
 //!   is found by that mark. The task is never sent again.
 
-use std::collections::BTreeSet;
-use std::sync::{Arc, OnceLock};
+use std::collections::BTreeMap;
+use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
@@ -27,15 +27,17 @@ use bigip_driver_rest::{RestDriver, encode, is_absent, page_items};
 use bigip_object::{
     Activation, Applier, Field, Form, Kind, KindSchema, ObjectRef, Observation, Unapplied, Value,
 };
-use bigip_planner::{Change, Operation};
+use bigip_planner::{Change, Operation, waf};
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value as Json, json};
 
 use crate::port::{
-    ChangeSet, Evidence, Guarantee, Outcome, Proof, Receipt, Recorder, Step, Unit, fence_name,
-    next_check,
+    ChangeSet, Evidence, Expect, Expected, Guarantee, Outcome, Proof, Receipt, Recorder, Step,
+    Unit, fence_name, next_check,
 };
 use crate::{Batch, Native};
+
+mod entities;
 
 /// The route of a WAF bulk task: every request for one policy in one task.
 pub const ROUTE: &str = "route:waf-bulk:1";
@@ -65,9 +67,16 @@ pub fn is_final(task: &Json) -> bool {
     matches!(task["status"].as_str(), Some("COMPLETED" | "FAILURE"))
 }
 
-/// True for the WAF policy and its parts.
+/// True for the WAF policy and its parts, and for the signatures and the
+/// signature sets of the device.
 #[must_use]
 pub fn is_waf(kind: &Kind) -> bool {
+    is_policy(kind) || entities::is_entity(kind)
+}
+
+/// True for the WAF policy and its parts.
+#[must_use]
+pub fn is_policy(kind: &Kind) -> bool {
     kind.as_str() == "asm policy" || kind.as_str().starts_with("asm policy ")
 }
 
@@ -99,6 +108,38 @@ struct PartsField {
     segment: String,
 }
 
+/// The kinds of the parameters that are not on the level of the policy, with the
+/// word that a placeholder has for them. One route has the parameters of each level.
+const LEVELS: [(&str, &str, &str); 2] = [
+    ("asm/policy/url-parameter", "url-parameters", "url"),
+    (FLOW_PARAMETER, "flow-parameters", "flow"),
+];
+const PARAMETERS: &str = "parameters";
+const FLOW: &str = "asm/policy/flow";
+const FLOW_PARAMETER: &str = "asm/policy/flow-parameter";
+
+/// The level of the parameters that a kind has.
+fn level_of(kind: &Kind) -> Option<&'static str> {
+    let path = kind.path();
+    LEVELS
+        .iter()
+        .find(|(known, ..)| *known == path)
+        .map(|(.., level)| *level)
+}
+
+/// Whether an entry of a route is a part of this kind.
+fn is_of(kind: &Kind, item: &Json) -> bool {
+    segment(kind).as_deref() != Some(PARAMETERS)
+        || item["level"].as_str().unwrap_or("global") == level_of(kind).unwrap_or("global")
+}
+
+/// The word of a placeholder for the parts of a kind.
+fn word(kind: &Kind) -> Option<String> {
+    let path = kind.path();
+    let level = LEVELS.iter().find(|(known, ..)| *known == path);
+    level.map_or_else(|| segment(kind), |(_, word, _)| Some((*word).into()))
+}
+
 fn parts_fields(kind: &Kind) -> Vec<PartsField> {
     let Some(known) = crate::schema().get(kind) else {
         return vec![];
@@ -128,22 +169,522 @@ fn settings(kind: &Kind) -> std::collections::BTreeSet<&'static str> {
         .collect()
 }
 
-/// The field that switches the resource of a setting on, such as
-/// `data-guard/enabled` for `data-guard/maskData`. While it is off, the device
-/// keeps no value of the other settings, and it drops a change of one without
-/// an error.
-fn switch_of<'k>(known: &'k KindSchema, field: &Field) -> Option<&'k Field> {
-    let (resource, name) = field.rest.split_once('/')?;
-    let switch = format!("{resource}/enabled");
-    (name != "enabled")
-        .then(|| known.fields.iter().find(|other| *other.rest == *switch))
-        .flatten()
+/// The settings that are a list in the service, by REST name. The model has the
+/// text with one item on each line. True for a list of numbers.
+const LISTS: [(&str, bool); 9] = [
+    ("accessValidation/responseHttpStatusOmits", false),
+    ("data-guard/customPatternsList", false),
+    ("data-guard/enforcementUrls", false),
+    ("data-guard/exceptionPatternsList", false),
+    ("deception-settings/responseStatusCodes", false),
+    ("general/allowedResponseCodes", true),
+    ("general/customXffHeaders", false),
+    ("login-enforcement/authenticatedUrls", false),
+    ("parametersList", false),
+];
+
+/// The settings that are a list of references to an entity of the device, by
+/// REST name, with the collection of the entity.
+const REFERENCES: [(&str, &str); 2] = [
+    (
+        "data-guard/fileContentDetectionFormatReferences",
+        "asm/file-content-detection-formats",
+    ),
+    ("signatureReferences", "asm/signatures"),
+];
+
+/// The headers of a response. The service has CRLF at the end of each line, and
+/// the model has a line feed.
+const HEADERS: [&str; 2] = ["responseHeader", "responseHeaders"];
+
+/// The settings that are a table in the service, by REST name, with the columns
+/// of a line of the model.
+const TABLES: [(&str, &[(&str, Column)]); 17] = [
+    (
+        "dynamicFlows",
+        &[
+            ("prefix", Column::Text),
+            ("regexp", Column::Text),
+            ("suffix", Column::Text),
+        ],
+    ),
+    (
+        "html5CrossOriginRequestsEnforcement/crossDomainAllowedHeader",
+        &[("allowedHeaderName", Column::Text)],
+    ),
+    (
+        "html5CrossOriginRequestsEnforcement/crossDomainAllowedMethod",
+        &[("methodName", Column::Text)],
+    ),
+    (
+        "html5CrossOriginRequestsEnforcement/crossDomainAllowedOrigin",
+        &[
+            ("originProtocol", Column::Text),
+            ("originName", Column::Text),
+            ("originPort", Column::Text),
+            ("includeSubDomains", Column::Flag),
+        ],
+    ),
+    (
+        "html5CrossOriginRequestsEnforcement/crossDomainExposedHeader",
+        &[("exposedHeaderName", Column::Text)],
+    ),
+    (
+        "evasionOverrides",
+        &[
+            ("evasionReference", Column::Device(EVASIONS)),
+            ("enabled", Column::Flag),
+            ("learn", Column::Flag),
+            ("", Column::Limit),
+        ],
+    ),
+    (
+        "httpProtocolOverrides",
+        &[
+            ("httpProtocolReference", Column::Device(HTTP_PROTOCOLS)),
+            ("enabled", Column::Flag),
+            ("learn", Column::Flag),
+            ("", Column::Limit),
+        ],
+    ),
+    (
+        CATEGORIES,
+        &[
+            ("category", Column::Text),
+            ("alarm", Column::Flag),
+            ("block", Column::Flag),
+        ],
+    ),
+    (
+        "keyFiles",
+        &[("fileName", Column::Text), ("contents", Column::Text)],
+    ),
+    (
+        "keywords",
+        &[
+            ("comparison", Column::Text),
+            ("context", Column::Text),
+            ("matchCase", Column::Flag),
+            ("value", Column::Text),
+        ],
+    ),
+    (
+        "login-enforcement/logoutUrls",
+        &[
+            (URL_KEY, Column::Url),
+            ("requestContains", Column::Text),
+            ("requestOmits", Column::Text),
+        ],
+    ),
+    (
+        "metacharOverrides",
+        &[("metachar", Column::Text), ("isAllowed", Column::Flag)],
+    ),
+    (
+        "methodOverrides",
+        &[("method", Column::Text), ("allowed", Column::Flag)],
+    ),
+    (
+        "positionalParameters",
+        &[
+            ("urlSegmentIndex", Column::Number),
+            ("parameterReference", Column::Part("parameters")),
+        ],
+    ),
+    (
+        "systems",
+        &[("systemReference", Column::Device("asm/signature-systems"))],
+    ),
+    (
+        CONTENT_PROFILES,
+        &[
+            ("headerName", Column::Text),
+            ("headerValue", Column::Text),
+            ("type", Column::Text),
+            ("contentProfileReference", Column::Profile),
+            ("decodeValueAsBase64", Column::Text),
+        ],
+    ),
+    (
+        "violationOverrides",
+        &[
+            ("violationReference", Column::Device("asm/violations")),
+            ("alarm", Column::Flag),
+            ("block", Column::Flag),
+            ("learn", Column::Flag),
+        ],
+    ),
+];
+const EVASIONS: &str = "asm/sub-violations/evasions";
+const HTTP_PROTOCOLS: &str = "asm/sub-violations/http-protocols";
+/// The table that the service merges with its own lines.
+const CATEGORIES: &str = "ip-intelligence/ipIntelligenceCategories";
+/// The evasion techniques and the HTTP protocol checks that have a limit, by
+/// description. The service gives the limit its default in a change without it.
+const LIMITS: [(&str, &str); 4] = [
+    ("Check maximum number of cookies", "maxCookies"),
+    ("Check maximum number of headers", "maxHeaders"),
+    ("Check maximum number of parameters", "maxParams"),
+    ("Multiple decoding", "maxDecodingPasses"),
+];
+/// The table whose lines have an order, and whose last line is the default.
+const CONTENT_PROFILES: &str = "urlContentProfiles";
+
+/// What a column of a table has.
+#[derive(Clone, Copy, PartialEq)]
+enum Column {
+    Text,
+    Flag,
+    Number,
+    /// The name of a part in this collection of the policy.
+    Part(&'static str),
+    /// The name of a profile, in the collection for the `type` of the line.
+    Profile,
+    /// A URL of the policy, such as `https:/login`.
+    Url,
+    /// The name of an entity in this collection of the device.
+    Device(&'static str),
+    /// One of `LIMITS` with its value, such as `maxParams=500`.
+    Limit,
 }
 
-/// True when a setting that the reply does not give has no value, because its
-/// resource is off.
+/// The references to a part of the policy by its name, by REST name, with the
+/// collection of the part.
+const NAMED: [(&str, &str); 3] = [
+    ("accessProfileReference", "access-profiles"),
+    ("jsonProfileReference", "json-profiles"),
+    ("plainTextProfileReference", "plain-text-profiles"),
+];
+
+/// The server technologies that a build knows, and the field that names one.
+const TECHNOLOGIES: &str = "asm/server-technologies";
+const TECHNOLOGY_NAME: &str = "serverTechnologyName";
+
+/// The references to an entity of the device by its name, by REST name, with the
+/// collection of the entity.
+const DEVICE: [(&str, &str); 2] = [
+    ("attackTypeReference", "asm/attack-types"),
+    ("deception-settings/serverTechnologyReference", TECHNOLOGIES),
+];
+
+/// The key of a part that belongs to a URL of the policy, such as a login page.
+/// The model has the name of the URL, such as `https:/login`.
+const URL_KEY: &str = "urlReference";
+/// The brute force protection of each login page that has none of its own. The
+/// service makes it, and gives no URL for it.
+const DEFAULT_PROTECTION: &str = "default";
+/// The keys of a flow that are a URL.
+const FLOW_FROM: &str = "fromUrlReference";
+const FLOW_TO: &str = "toUrlReference";
+
+/// The name of the URL that a reference names, such as `https:/login`.
+fn url_name(url: &Json) -> Option<String> {
+    let text = |name: &str| url[name].as_str();
+    Some(format!("{}:{}", text("protocol")?, text("name")?))
+}
+
+/// Puts the REST name in place of the name that a policy document gives a
+/// reference, which has no `Reference`.
+fn long_names(item: &mut Json) {
+    let one = NAMED.iter().chain(&DEVICE).map(|(rest, _)| (*rest, ""));
+    let many = REFERENCES.iter().map(|(rest, _)| (*rest, "s"));
+    for (rest, end) in one.chain(many) {
+        let short = rest.trim_end_matches('s').trim_end_matches("Reference");
+        let short = format!("{short}{end}");
+        if let Some(named) = item.as_object_mut().and_then(|item| item.remove(&short)) {
+            item[rest] = named;
+        }
+    }
+}
+
+/// Puts an entry of the service in the form of the model. A policy document
+/// gives the URL of a login page as `url`. Gives the name of the part, which has
+/// no escapes.
+fn plain_part(kind: &Kind, item: &mut Json) -> Option<String> {
+    let values = std::mem::take(item);
+    *item = json!({});
+    add_values(kind, item, "", &values);
+    // The link to the parameters of a URL, which have a kind of their own.
+    if kind.path() == "asm/policy/url" {
+        item.as_object_mut()
+            .map(|item| item.remove("parameterReference"));
+    }
+    // The kind tells the level.
+    if level_of(kind).is_some() {
+        item.as_object_mut().map(|item| item.remove("level"));
+    }
+    plain_links(kind, item);
+    for (_, rest) in key_fields(kind) {
+        let url = match &**rest {
+            // A policy document gives the URL without `Reference`.
+            URL_KEY => {
+                let url = item.as_object_mut().and_then(|item| item.remove("url"));
+                url.as_ref().or(item.get(URL_KEY)).and_then(url_name)
+            }
+            FLOW_TO => url_name(&item[FLOW_TO]),
+            // A flow from an entry point has no URL.
+            FLOW_FROM => Some(url_name(&item[FLOW_FROM]).unwrap_or_else(|| "-".into())),
+            _ => continue,
+        };
+        let is_default = kind.path() == "asm/policy/brute-force" && url.is_none();
+        let url = url.or_else(|| is_default.then(|| DEFAULT_PROTECTION.into()));
+        item[&**rest] = json!(url);
+    }
+    long_names(item);
+    let name = part_name(kind, item);
+    plain_texts(kind, item);
+    name
+}
+
+fn list_of(field: &Field) -> Option<bool> {
+    let found = LISTS.iter().find(|(rest, _)| *rest == &*field.rest)?;
+    Some(found.1)
+}
+
+fn table_of(field: &Field) -> Option<&'static [(&'static str, Column)]> {
+    let found = TABLES.iter().find(|(rest, _)| *rest == &*field.rest)?;
+    Some(found.1)
+}
+
+/// The lines of a table, or `None` for a table that has something else.
+fn lines(rest: &str, columns: &[(&str, Column)], rows: &[Json]) -> Option<String> {
+    let mut rows: Vec<&Json> = rows.iter().collect();
+    if rest == CONTENT_PROFILES {
+        rows.sort_by_key(|row| {
+            let order = link_or_text(&row["headerOrder"]);
+            order
+                .and_then(|order| order.parse().ok())
+                .unwrap_or(u32::MAX)
+        });
+    }
+    let line = |row: &Json| -> Option<String> {
+        let cells = columns.iter().map(|(name, column)| {
+            let short = name.trim_end_matches("Reference");
+            let value = row.get(*name).or_else(|| row.get(short));
+            match (value, column) {
+                (Some(url), Column::Url) => Some(waf::cell(&url_name(url)?)),
+                (_, Column::Device(EVASIONS | HTTP_PROTOCOLS)) => {
+                    Some(waf::cell(row["description"].as_str()?))
+                }
+                (None, Column::Device(_)) => Some(waf::cell(row["name"].as_str()?)),
+                (_, Column::Limit) => {
+                    let mut limits = LIMITS
+                        .iter()
+                        .filter_map(|(_, name)| Some((name, row.get(*name)?)));
+                    let limit = limits.next().map(|(name, value)| format!("{name}={value}"));
+                    Some(limit.unwrap_or_else(|| waf::cell("")))
+                }
+                (Some(value), _) => Some(waf::cell(&link_or_text(value)?)),
+                (None, Column::Profile) => Some(waf::cell("")),
+                (None, _) => None,
+            }
+        });
+        Some(cells.collect::<Option<Vec<_>>>()?.join(" "))
+    };
+    let all: Option<Vec<String>> = rows.into_iter().map(line).collect();
+    Some(all?.join("\n"))
+}
+
+/// The collection of the profiles of a type of content.
+fn profiles_of(content: &str) -> Option<&'static str> {
+    match content {
+        "gwt" => Some("gwt-profiles"),
+        "graphql" => Some("graphql-profiles"),
+        "json" => Some("json-profiles"),
+        "xml" => Some("xml-profiles"),
+        _ => None,
+    }
+}
+
+/// The placeholder of the link to a part of the policy by its name.
+fn part_link(segment: &str, name: &str) -> Json {
+    json!({"link": format!("{{part:{segment}:{}}}", encode(name))})
+}
+
+/// The placeholder of the link to an entity of the device by its name.
+fn device_link(route: &str, name: &str) -> Json {
+    json!({"link": format!("{LINK}{route}:{}}}", encode(name))})
+}
+
+/// The JSON of the lines of a table.
+fn rows(
+    field: &Field,
+    columns: &[(&str, Column)],
+    key: &ObjectRef,
+    text: &str,
+) -> Result<Json, Problem> {
+    let refuse = |what: String| {
+        Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            format!("{}: {what}", field.name),
+        )
+        .target(key.to_string())
+    };
+    let names = columns
+        .iter()
+        .map(|(name, _)| if name.is_empty() { "limit" } else { name });
+    let names: Vec<_> = names.collect();
+    let mut all = Vec::new();
+    for line in text.lines() {
+        let cells: Vec<String> = line
+            .split(' ')
+            .map(|cell| {
+                if cell == "-" {
+                    String::new()
+                } else {
+                    decode(cell)
+                }
+            })
+            .collect();
+        if cells.len() != columns.len() {
+            let names = names.join(" ");
+            return Err(refuse(format!("a line has {names}, not {line:?}")));
+        }
+        let mut row = json!({});
+        for ((name, column), cell) in columns.iter().zip(&cells) {
+            let not = |what: &str| refuse(format!("{name} is {what}, not {cell:?}"));
+            row[*name] = match column {
+                Column::Text => json!(cell),
+                Column::Flag => json!(cell.parse::<bool>().map_err(|_| not("true or false"))?),
+                Column::Number => json!(cell.parse::<u32>().map_err(|_| not("a number"))?),
+                Column::Part(segment) => part_link(segment, cell),
+                Column::Url => part_link("urls", cell),
+                Column::Device(route) => device_link(route, cell),
+                Column::Limit => {
+                    let of = LIMITS.iter().find(|(check, _)| *check == cells[0]);
+                    let Some((check, name)) = of else {
+                        if cell.is_empty() {
+                            continue;
+                        }
+                        return Err(refuse(format!("{:?} has no limit, so give -", cells[0])));
+                    };
+                    let value = cell
+                        .strip_prefix(name)
+                        .and_then(|cell| cell.strip_prefix('='));
+                    let Some(value) = value.and_then(|value| value.parse::<u32>().ok()) else {
+                        return Err(refuse(format!(
+                            "{check:?} needs its limit, such as {name}=10, not {:?}: without it, BIG-IP sets the default",
+                            waf::cell(cell)
+                        )));
+                    };
+                    row[*name] = json!(value);
+                    continue;
+                }
+                Column::Profile => match (profiles_of(&cells[2]), cell.as_str()) {
+                    (None, "") => continue,
+                    (Some(segment), name) if !name.is_empty() => part_link(segment, name),
+                    (Some(_), _) => return Err(not("the name of a profile")),
+                    (None, _) => return Err(not("- for this type")),
+                },
+            };
+        }
+        all.push(row);
+    }
+    if &*field.rest == CONTENT_PROFILES {
+        let is_default = |row: &Json| row["headerName"] == "*" && row["headerValue"] == "*";
+        // The service answers 401 to a list without it.
+        if all.iter().position(is_default) != all.len().checked_sub(1) || all.is_empty() {
+            return Err(refuse(
+                "the last line, and only that one, is the default for the header * with the value *"
+                    .into(),
+            ));
+        }
+        let last = all.len() - 1;
+        for (at, row) in all.iter_mut().enumerate() {
+            row["headerOrder"] = if at == last {
+                json!("default")
+            } else {
+                json!((at + 1).to_string())
+            };
+        }
+    }
+    Ok(Json::Array(all))
+}
+
+/// Puts the text of the model in place of each text and each list. The WAF
+/// service keeps a backslash as it is, so a text has no escapes. A list
+/// with an item that no line can hold stays as it is, and reads as opaque.
+fn plain_texts(kind: &Kind, reply: &mut Json) {
+    let known = crate::schema().get(kind);
+    let fields = known.into_iter().flat_map(|known| &known.fields);
+    for field in fields.filter(|field| field.form == Form::Text) {
+        let text = match reply.get(&*field.rest) {
+            Some(Json::String(text)) if HEADERS.contains(&&*field.rest) => {
+                Some(text.replace("\r\n", "\n"))
+            }
+            Some(Json::String(text)) => Some(text.clone()),
+            Some(Json::Array(items)) if table_of(field).is_some() => {
+                table_of(field).and_then(|columns| lines(&field.rest, columns, items))
+            }
+            Some(value @ Json::Object(_))
+                if NAMED
+                    .iter()
+                    .chain(&DEVICE)
+                    .any(|(rest, _)| *rest == &*field.rest) =>
+            {
+                link_or_text(value)
+            }
+            Some(Json::Array(items)) => items
+                .iter()
+                .map(|item| link_or_text(item).filter(|t| !t.is_empty() && !t.contains('\n')))
+                .collect::<Option<Vec<_>>>()
+                .map(|items| items.join("\n")),
+            _ => None,
+        };
+        if let Some(text) = text {
+            // The reader of the reply takes the escapes away again.
+            reply[&*field.rest] = json!(bigip_object::escape(&text));
+        }
+    }
+}
+
+/// The JSON of a text or a list.
+fn plain_value(field: &Field, key: &ObjectRef, text: &str) -> Result<Json, Problem> {
+    if let Some(columns) = table_of(field) {
+        return rows(field, columns, key, text);
+    }
+    if let Some((_, segment)) = NAMED.iter().find(|(rest, _)| *rest == &*field.rest) {
+        return Ok(part_link(segment, text));
+    }
+    if let Some((_, route)) = DEVICE.iter().find(|(rest, _)| *rest == &*field.rest) {
+        return Ok(device_link(route, text));
+    }
+    if let Some((_, route)) = REFERENCES.iter().find(|(rest, _)| *rest == &*field.rest) {
+        return Ok(text.lines().map(|name| device_link(route, name)).collect());
+    }
+    if HEADERS.contains(&&*field.rest) {
+        return Ok(json!(text.replace("\r\n", "\n").replace('\n', "\r\n")));
+    }
+    let Some(numbers) = list_of(field) else {
+        return Ok(json!(text));
+    };
+    let refuse = |line: &str| {
+        let what = if numbers { "a number" } else { "a value" };
+        Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            format!("{} needs {what} on each line, not {line:?}", field.name),
+        )
+        .target(key.to_string())
+    };
+    let items = text.lines().map(|line| match line.parse::<u32>() {
+        Ok(number) if numbers => Ok(json!(number)),
+        _ if numbers || line.trim().is_empty() => Err(refuse(line)),
+        _ => Ok(json!(line)),
+    });
+    items.collect::<Result<_, _>>().map(Json::Array)
+}
+
+/// True when a setting that the reply does not give has no value, because a
+/// setting that it depends on has another value.
 fn is_switched_off(known: &KindSchema, field: &Field, reply: &Json) -> bool {
-    switch_of(known, field).is_some_and(|switch| reply[&*switch.rest] == false)
+    let now = |name: &str| {
+        let switch = known.get(name)?;
+        let text = link_or_text(reply.get(&*switch.rest)?)?;
+        Some(switch.form.read(&text))
+    };
+    waf::off(&known.kind, &field.name, now, false).is_some()
 }
 
 /// Refuses a value for a setting whose resource is off after the change. Gives
@@ -158,96 +699,262 @@ fn under_switches<'o>(
 ) -> Result<Vec<&'o Operation>, Problem> {
     let mut out = Vec::new();
     for op in ops {
-        let switch = op.field.as_deref().and_then(|name| {
-            let known = crate::schema().get(&op.target.kind)?;
-            switch_of(known, known.get(name)?)
-        });
-        let Some(switch) = switch else {
+        let kind = &op.target.kind;
+        let known = crate::schema().get(kind);
+        let default = |name: &str| {
+            let field = known?.get(name)?;
+            Some(field.form.read(field.omitted.as_deref()?))
+        };
+        let refuse = |name: &str, switch: &waf::Switch| {
+            let (on, values) = (switch.field, switch.values());
+            Problem::new(
+                Class::Invalid,
+                "bigip.units.field",
+                format!("BIG-IP keeps {name} only while {on} is {values}: set {on} in the same transaction"),
+            )
+            .target(op.target.to_string())
+        };
+        if let (Change::Create(fields), None) = (&op.change, &op.field) {
+            let now = |name: &str| fields.get(name).cloned().or_else(|| default(name));
+            for name in fields.keys() {
+                if let Some(switch) = waf::off(kind, name, now, true) {
+                    return Err(refuse(name, &switch));
+                }
+            }
+            check_access_profile(&op.target, now)?;
+        }
+        let Some(field) = op.field.as_deref() else {
             out.push(*op);
             continue;
         };
-        let planned = ops.iter().find(|other| {
-            other.target == op.target && other.field.as_deref() == Some(&*switch.name)
-        });
-        let on = match planned.map(|other| &other.change) {
-            Some(Change::Set(value)) => *value == Value::Flag(true),
-            _ => {
-                baseline.is_some_and(|o| o.field(&switch.name).value() == Some(&Value::Flag(true)))
+        let object = baseline.and_then(|policy| object_of(policy, &op.target));
+        let now = |name: &str| {
+            let planned = ops
+                .iter()
+                .find(|other| other.target == op.target && other.field.as_deref() == Some(name));
+            match planned.map(|other| &other.change) {
+                Some(Change::Set(value)) => Some(value.clone()),
+                Some(_) => default(name),
+                None => object?.field(name).value().cloned(),
             }
         };
-        match &op.change {
-            _ if on => out.push(*op),
-            Change::Clear => {}
-            _ => {
-                let name = op.field.as_deref().unwrap_or_default();
-                return Err(Problem::new(
-                    Class::Invalid,
-                    "bigip.units.field",
-                    format!(
-                        "BIG-IP keeps no {name} while {switch} is false: set {switch} to true in the same transaction",
-                        switch = switch.name
-                    ),
-                )
-                .target(op.target.to_string()));
+        match (waf::off(kind, field, now, true), &op.change) {
+            (None, _) => {
+                if matches!(field, "location-in" | "location-name" | "key-files") {
+                    check_access_profile(&op.target, now)?;
+                }
+                out.push(*op);
             }
+            (Some(_), Change::Clear) => {}
+            (Some(switch), _) => return Err(refuse(field, &switch)),
         }
     }
     Ok(out)
 }
 
-/// Puts each value of a settings resource in the policy, under the name of
-/// the resource and its own.
-fn add_settings(policy: &mut Json, resource: &str, values: &Json) {
-    for (name, value) in values.as_object().into_iter().flatten() {
-        if !matches!(name.as_str(), "kind" | "selfLink") {
-            policy[format!("{resource}/{name}")] = value.clone();
+/// Refuses a location and the key files of an access profile that the service
+/// refuses (lab reads of 21.1.0.4).
+fn check_access_profile(
+    target: &ObjectRef,
+    now: impl Fn(&str) -> Option<Value>,
+) -> Result<(), Problem> {
+    if target.kind.path().as_str() != "asm/policy/access-profile" {
+        return Ok(());
+    }
+    let refuse = |what: String| {
+        Err(Problem::new(Class::Invalid, "bigip.units.field", what).target(target.to_string()))
+    };
+    let text = |name: &str| match now(name) {
+        Some(Value::Text(text)) => Some(text),
+        _ => None,
+    };
+    match (text("location-in").as_deref(), text("location-name")) {
+        (Some("header"), Some(name)) if *name != *"authorization" => {
+            return refuse(format!(
+                "location-name is authorization while location-in is header, not {name:?}"
+            ));
         }
+        (Some(place), _) if !matches!(place, "header" | "query") => {
+            return refuse(format!("location-in is header or query, not {place:?}"));
+        }
+        _ => {}
+    }
+    for line in text("key-files").as_deref().unwrap_or_default().lines() {
+        // The table refuses a line of another form.
+        let Some((file, contents)) = line.split_once(' ') else {
+            continue;
+        };
+        if let Err(what) = check_keys(&decode(contents)) {
+            return refuse(format!("key-files: {}: {what}", decode(file)));
+        }
+    }
+    Ok(())
+}
+
+/// Refuses a key file with a key that the service does not take. The message
+/// has no part of a key.
+fn check_keys(contents: &str) -> Result<(), &'static str> {
+    let file: Json = serde_json::from_str(contents).map_err(|_| "the content is not JSON")?;
+    let keys = file["keys"].as_array().filter(|keys| !keys.is_empty());
+    for key in keys.ok_or("the content has no list of keys")? {
+        if key["kty"] != "RSA" {
+            return Err("the kty of each key must be RSA");
+        }
+        if key["x5c"].as_array().is_none_or(Vec::is_empty) {
+            return Err("each key needs its certificate chain, x5c");
+        }
+        if key.get("alg").is_some_and(|alg| alg != "RS256") {
+            return Err("the alg of a key must be RS256");
+        }
+    }
+    Ok(())
+}
+
+/// The policy or one of its parts.
+fn object_of<'b>(policy: &'b Observation, key: &ObjectRef) -> Option<&'b Observation> {
+    if policy.key == *key {
+        return Some(policy);
+    }
+    policy.parts.values().find(|part| part.key == *key)
+}
+
+/// Puts each value of a settings resource in the policy, under the name of
+/// the resource and its own. A group of values that the catalogue knows, such as
+/// `autoApply`, gives each of its values.
+fn add_settings(kind: &Kind, policy: &mut Json, resource: &str, values: &Json) {
+    add_values(kind, policy, &format!("{resource}/"), values);
+}
+
+fn add_values(kind: &Kind, all: &mut Json, prefix: &str, values: &Json) {
+    let known = crate::schema().get(kind);
+    for (name, value) in values.as_object().into_iter().flatten() {
+        let path = format!("{prefix}{name}");
+        let group = format!("{path}/");
+        let mut fields = known.into_iter().flat_map(|known| &known.fields);
+        if value.is_object() && fields.any(|field| field.rest.starts_with(&group)) {
+            add_values(kind, all, &group, value);
+        } else if !(prefix.ends_with('/') && matches!(name.as_str(), "kind" | "selfLink")) {
+            all[path] = value.clone();
+        }
+    }
+}
+
+/// Puts a value in a body, by a REST name such as `autoApply/frequency`. The
+/// device keeps the other values of the group (LAB-91).
+fn put(body: &mut Json, name: &str, value: Json) {
+    match name.split_once('/') {
+        Some((group, name)) => put(&mut body[group], name, value),
+        None => body[name] = value,
+    }
+}
+
+/// What the catalogue knows of the route of a part kind: its last word, such as
+/// `urls`, and the key fields with their REST names.
+#[derive(Default)]
+struct Route {
+    segment: Option<String>,
+    keys: Vec<(Box<str>, Box<str>)>,
+}
+
+/// Every entry of a reply asks for it, so it is made one time.
+fn route_of(kind: &Kind) -> &'static Route {
+    static ROUTES: LazyLock<BTreeMap<String, Route>> = LazyLock::new(|| {
+        let policy = crate::schema().get(&Kind::new("asm/policy"));
+        let fields = policy.into_iter().flat_map(|known| &known.fields);
+        let parts = fields.filter_map(|field| match &field.form {
+            Form::Parts(part) => Some(part),
+            _ => None,
+        });
+        parts
+            .cloned()
+            .chain(entities::KINDS.map(Kind::new))
+            .map(|part| (part.path().clone(), read_route(&part)))
+            .collect()
+    });
+    static NONE: Route = Route {
+        segment: None,
+        keys: vec![],
+    };
+    ROUTES.get(&kind.path()).unwrap_or(&NONE)
+}
+
+fn read_route(kind: &Kind) -> Route {
+    let Some(entry) = crate::catalogue().kind(&kind.path()) else {
+        return Route::default();
+    };
+    let route = entry.rest.as_deref();
+    let known = crate::schema().get(kind);
+    let rest = |name: &str| {
+        let field = known.and_then(|known| known.get(name));
+        field.map_or_else(|| name.into(), |field| field.rest.clone())
+    };
+    Route {
+        segment: route.and_then(|route| Some(route.rsplit('/').next()?.to_owned())),
+        keys: entry
+            .unique
+            .into_iter()
+            .map(|name| (name.clone(), rest(&name)))
+            .collect(),
     }
 }
 
 /// The last word of the route of a part kind, such as `urls`.
 fn segment(kind: &Kind) -> Option<String> {
-    let entry = crate::catalogue().kind(&kind.path())?;
-    let route = entry.rest?;
-    route.rsplit('/').next().map(str::to_owned)
+    route_of(kind).segment.clone()
 }
 
 /// The key fields of a part kind, with their REST names.
-fn key_fields(kind: &Kind) -> Vec<(Box<str>, Box<str>)> {
-    let entry = crate::catalogue().kind(&kind.path());
-    let unique = entry.map_or_default(|e| e.unique);
-    let known = crate::schema().get(kind);
-    unique
-        .into_iter()
-        .map(|name| {
-            let rest = known
-                .and_then(|k| k.get(&name))
-                .map_or_else(|| name.clone(), |f| f.rest.clone());
-            (name, rest)
-        })
-        .collect()
+fn key_fields(kind: &Kind) -> &'static [(Box<str>, Box<str>)] {
+    &route_of(kind).keys
+}
+
+/// What is between the key values in the name of a part.
+fn separator(kind: &Kind) -> char {
+    match kind.path().as_str() {
+        "asm/policy/ip-exception" => '/',
+        FLOW | FLOW_PARAMETER | "asm/policy/url-parameter" => ' ',
+        _ => ':',
+    }
 }
 
 /// The name of a part from its key fields: one value, or the values joined
-/// by `:`, such as `http:/login`.
+/// by `:`, such as `http:/login`. Between spaces, each value but the last has the
+/// form of a cell of a table.
 fn part_name(kind: &Kind, item: &Json) -> Option<String> {
     let values: Option<Vec<String>> = key_fields(kind)
         .iter()
         .map(|(_, rest)| link_or_text(&item[&**rest]))
         .collect();
-    let values = values?;
-    (!values.is_empty()).then(|| values.join(":"))
+    let mut values = values?;
+    let separator = separator(kind);
+    if separator == ' '
+        && let Some((_, first)) = values.split_last_mut()
+    {
+        for value in first.iter_mut().filter(|value| *value != "-") {
+            *value = waf::cell(value);
+        }
+    }
+    (!values.is_empty()).then(|| values.join(&separator.to_string()))
 }
 
 /// The key values of a part name, in the order of the key fields.
 fn key_values(kind: &Kind, name: &str) -> Vec<(Box<str>, String)> {
     let fields = key_fields(kind);
     let count = fields.len().max(1);
-    let values: Vec<&str> = name.splitn(count, ':').collect();
+    let separator = separator(kind);
+    let values: Vec<&str> = name.splitn(count, separator).collect();
+    let last = values.len() - 1;
+    let values = values.into_iter().enumerate().map(|(at, value)| {
+        if separator == ' ' && at < last {
+            decode(value)
+        } else {
+            value.to_owned()
+        }
+    });
     fields
-        .into_iter()
+        .iter()
         .zip(values)
-        .map(|((_, rest), value)| (rest, value.to_owned()))
+        .map(|((_, rest), value)| (rest.clone(), value))
         .collect()
 }
 
@@ -258,6 +965,7 @@ fn link_or_text(value: &Json) -> Option<String> {
         Json::Object(fields) => fields
             .get("fullPath")
             .or_else(|| fields.get("name"))
+            .or_else(|| fields.get(TECHNOLOGY_NAME))
             .and_then(Json::as_str)
             .map(str::to_owned),
         Json::Bool(_) | Json::Number(_) => Some(value.to_string()),
@@ -332,6 +1040,25 @@ impl<X: HttpExchange> AsmCodec<X> {
             .map(str::to_owned))
     }
 
+    /// The flows of a policy, which give the parameters of a flow their names.
+    fn flows_of(
+        &self,
+        call: &Call,
+        base: &str,
+        paths: &[String],
+        pages: &[Option<Json>],
+    ) -> Result<Vec<Json>, Problem> {
+        let path = format!("{base}/flows");
+        let page = paths
+            .iter()
+            .position(|of| of.split('?').next() == Some(&path))
+            .and_then(|at| pages.get(at)?.as_ref()?["items"].as_array());
+        match page {
+            Some(flows) if flows.len() >= PAGE => self.driver.collection(call, &path),
+            flows => Ok(flows.cloned().unwrap_or_default()),
+        }
+    }
+
     /// Reads one policy with its parts into the batch, or records it absent.
     ///
     /// # Errors
@@ -342,6 +1069,9 @@ impl<X: HttpExchange> AsmCodec<X> {
         key: &ObjectRef,
         batch: &mut Batch,
     ) -> Result<(), Problem> {
+        if entities::is_entity(&key.kind) {
+            return self.read_entity(call, key, batch);
+        }
         // A part is read with its policy.
         if let Some(owner) = key.parent.as_deref() {
             if !batch.inputs.iter().any(|n| {
@@ -373,10 +1103,12 @@ impl<X: HttpExchange> AsmCodec<X> {
             fields.remove("id");
         }
         for (resource, values) in self.settings_of(call, &key.kind, &base)? {
-            add_settings(&mut reply, resource, &values);
+            add_settings(&key.kind, &mut reply, resource, &values);
         }
         plain_links(&key.kind, &mut reply);
+        plain_texts(&key.kind, &mut reply);
         let mut missing = Vec::new();
+        let flows = self.flows_of(call, &base, &paths[1..], &pages[..])?;
         for (part, page) in parts.iter().zip(pages) {
             let Some(mut page) = page else {
                 missing.push(&part.field);
@@ -389,13 +1121,13 @@ impl<X: HttpExchange> AsmCodec<X> {
                     .collection(call, &format!("{base}/{}", part.segment))?;
             }
             let mut named = Vec::with_capacity(items.len());
-            for mut item in items {
+            for mut item in items.into_iter().filter(|item| is_of(&part.kind, item)) {
+                add_flow(&part.kind, &mut item, &flows);
                 // The identifier of the service is no field of the model.
                 if let Some(fields) = item.as_object_mut() {
                     fields.remove("id");
                 }
-                plain_links(&part.kind, &mut item);
-                let name = part_name(&part.kind, &item).ok_or_else(|| {
+                let name = plain_part(&part.kind, &mut item).ok_or_else(|| {
                     unreadable(format!("a part of {} in {key} has no key", part.field))
                 })?;
                 item["fullPath"] = json!(name);
@@ -496,11 +1228,19 @@ impl<X: HttpExchange> AsmCodec<X> {
         Ok(found)
     }
 
-    /// Reads every policy into the batch.
+    /// Reads every object of a kind into the batch: the policies, the signatures or
+    /// the signature sets. A policy is read with its parts, so a kind of part gives
+    /// nothing.
     ///
     /// # Errors
     /// As [`Self::read_into`].
     pub fn read_all(&self, call: &Call, kind: &Kind, batch: &mut Batch) -> Result<(), Problem> {
+        if entities::is_entity(kind) {
+            return self.read_entities(call, kind, batch);
+        }
+        if kind.as_str() != "asm policy" {
+            return Ok(());
+        }
         let policies = self
             .driver
             .collection(call, &format!("{POLICIES}?%24select=fullPath"))?;
@@ -517,19 +1257,27 @@ impl<X: HttpExchange> AsmCodec<X> {
 ///
 /// # Errors
 /// `unsupported` for a change that the WAF routes do not carry.
-fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
+fn steps(
+    owner: &ObjectRef,
+    baseline: Option<&Observation>,
+    ops: &[&Operation],
+) -> Result<Vec<Step>, Problem> {
     let mut steps: Vec<Step> = Vec::new();
     let mut patches: Vec<(String, Json)> = Vec::new();
-    let add_patch =
-        |patches: &mut Vec<(String, Json)>, path: String, name: &str, value: Json| match patches
-            .iter_mut()
-            .find(|(p, _)| *p == path)
-        {
-            Some((_, body)) => body[name] = value,
-            None => patches.push((path, json!({ name: value }))),
-        };
-    for op in ops {
+    let add_patch = |patches: &mut Vec<(String, Json)>, path: String, name: &str, value: Json| {
+        let at = patches
+            .iter()
+            .position(|(p, _)| *p == path)
+            .unwrap_or_else(|| {
+                patches.push((path, json!({})));
+                patches.len() - 1
+            });
+        put(&mut patches[at].1, name, value);
+    };
+    for op in in_order(ops) {
         let target = &op.target;
+        check_part(op)?;
+        check_categories(op, baseline)?;
         let path = match target.parent.as_deref() {
             None => POLICY.to_owned(),
             Some(parent) if parent == owner => part_path(owner, target)?,
@@ -545,20 +1293,11 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
                 let mut body = json!({});
                 for (name, value) in fields {
                     let rest = rest_name(&target.kind, name);
-                    body[rest] =
+                    let value =
                         waf_change(&target.kind, target, name, &Change::Set(value.clone()))?;
+                    put(&mut body, &rest, value);
                 }
-                // The name of the part gives its key, over the fields.
-                for (rest, value) in
-                    key_values(&target.kind, target.name.as_deref().unwrap_or_default())
-                {
-                    body[&*rest] = match link_target(&target.kind, &rest) {
-                        Some(route) => {
-                            json!({"link": format!("{LINK}{route}:{}}}", encode(&value))})
-                        }
-                        None => json!(value),
-                    };
-                }
+                add_keys(target, &mut body);
                 let collection = path
                     .rsplit_once('/')
                     .map_or(path.clone(), |(c, _)| c.to_owned());
@@ -568,21 +1307,13 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
                 steps.push(rest_step("DELETE", path, Json::Null));
             }
             (change, Some(field)) => {
-                if is_fixed(&target.kind, field) {
-                    return Err(unsupported(
-                        target,
-                        format!(
-                            "BIG-IP takes {field} only when it makes {target}: a later change has no effect, so delete it and make it again"
-                        ),
-                    ));
-                }
                 let value = waf_change(&target.kind, target, field, change)?;
                 let rest = rest_name(&target.kind, field);
                 match rest.split_once('/') {
-                    Some((resource, name)) => {
+                    Some((resource, name)) if target.parent.is_none() => {
                         add_patch(&mut patches, format!("{path}/{resource}"), name, value);
                     }
-                    None => add_patch(&mut patches, path, &rest, value),
+                    _ => add_patch(&mut patches, path, &rest, value),
                 }
             }
             _ => {
@@ -593,39 +1324,263 @@ fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
             }
         }
     }
-    steps.extend(
-        patches
-            .into_iter()
-            .map(|(path, body)| rest_step("PATCH", path, body)),
-    );
+    for (path, mut body) in patches {
+        // The switch to on gives each category its first values, so theirs follow.
+        let (_, name) = CATEGORIES.split_once('/').unwrap_or_default();
+        let categories = (body.get("enabled") == Some(&json!(true)))
+            .then(|| body.as_object_mut()?.remove(name))
+            .flatten();
+        steps.push(rest_step("PATCH", path.clone(), body));
+        if let Some(categories) = categories {
+            steps.push(rest_step("PATCH", path, json!({name: categories})));
+        }
+    }
+    check_links(ops, &steps)?;
     Ok(steps)
 }
 
-/// True for a field that the service takes only in the create. It answers 200 to
-/// a later change, and keeps the old value (lab reads of 21.1.0.4).
-fn is_fixed(kind: &Kind, field: &str) -> bool {
-    static FIXED: OnceLock<BTreeSet<(String, String)>> = OnceLock::new();
-    let fixed = FIXED.get_or_init(|| {
-        let kinds = crate::schema().kinds();
-        let kinds = kinds.map(|known| known.kind.path().clone());
-        kinds
-            .filter(|path| path.starts_with("asm/"))
-            .flat_map(|path| {
-                let entry = crate::catalogue().kind(&path);
-                let fields = entry.into_iter().flat_map(|entry| entry.fields);
-                let fields = fields.filter(|field| field.replace_only);
-                fields.map(move |field| (path.clone(), field.name.to_string()))
-            })
-            .collect()
+/// Refuses a link to a part that the same change makes. The service gives a part
+/// its identifier only when the task runs.
+fn check_links(ops: &[&Operation], steps: &[Step]) -> Result<(), Problem> {
+    let bodies = steps.iter().filter_map(|step| match step {
+        Step::Rest { body, .. } => Some(body.to_string()),
+        _ => None,
     });
-    fixed.contains(&(kind.path().clone(), field.to_owned()))
+    let bodies: String = bodies.collect();
+    let made = ops
+        .iter()
+        .filter(|op| matches!(op.change, Change::Create(_)));
+    for part in made.map(|op| &op.target) {
+        let word = word(&part.kind).unwrap_or_default();
+        let link = part_link(&word, part.name.as_deref().unwrap_or_default());
+        if bodies.contains(&link.to_string()) {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.units.field",
+                format!(
+                    "make {part} first, in its own transaction: another part of this one names it"
+                ),
+            )
+            .target(part.to_string()));
+        }
+    }
+    Ok(())
+}
+
+/// The operations with each delete of a URL after the other deletes. The service
+/// deletes a login page with its URL, and then does not find it.
+fn in_order<'o>(ops: &[&'o Operation]) -> Vec<&'o Operation> {
+    let is_delete = |op: &&Operation| op.field.is_none() && matches!(op.change, Change::Delete);
+    let mut deletes: Vec<&Operation> = ops.iter().copied().filter(is_delete).collect();
+    // The parameters of a flow go before the flow, and the flow before its URLs.
+    deletes.sort_by_key(|op| match op.target.kind.path().as_str() {
+        "asm/policy/url" => 2,
+        FLOW => 1,
+        _ => 0,
+    });
+    let mut deletes = deletes.into_iter();
+    ops.iter()
+        .map(|op| {
+            if is_delete(op) {
+                deletes.next().unwrap_or(op)
+            } else {
+                op
+            }
+        })
+        .collect()
+}
+
+/// Puts the key of a new part in its body, over the fields.
+fn add_keys(target: &ObjectRef, body: &mut Json) {
+    let name = target.name.as_deref().unwrap_or_default();
+    if let Some(level) = level_of(&target.kind) {
+        body["level"] = json!(level);
+    }
+    if target.kind.path() == FLOW_PARAMETER
+        && let Some((flow, name)) = name
+            .match_indices(' ')
+            .nth(2)
+            .map(|(at, _)| (&name[..at], &name[at + 1..]))
+    {
+        body["flowReference"] = part_link("flows", flow);
+        body["name"] = json!(name);
+        return;
+    }
+    for (rest, value) in key_values(&target.kind, name) {
+        body[&*rest] = match (&*rest, link_target(&target.kind, &rest)) {
+            (FLOW_FROM, _) if value == "-" => {
+                body["isEntryPoint"] = json!(true);
+                continue;
+            }
+            (URL_KEY | FLOW_FROM | FLOW_TO, _) => part_link("urls", &value),
+            (_, Some(route)) => device_link(&route, &value),
+            (_, None) => json!(value),
+        };
+    }
+}
+
+/// Refuses a list of categories without a category that the device has. The
+/// service would keep that one as it is.
+fn check_categories(op: &Operation, baseline: Option<&Observation>) -> Result<(), Problem> {
+    let Some(name) = op.field.as_deref() else {
+        return Ok(());
+    };
+    if rest_name(&op.target.kind, name) != CATEGORIES {
+        return Ok(());
+    }
+    let text = |value: &Value| match value {
+        Value::Text(text) => text.to_string(),
+        _ => String::new(),
+    };
+    let after = match &op.change {
+        Change::Set(value) => text(value),
+        _ => String::new(),
+    };
+    let before = baseline.and_then(|policy| policy.field(name).value().map(text));
+    let first = |line: &str| line.split(' ').next().unwrap_or_default().to_owned();
+    let after: Vec<String> = after.lines().map(first).collect();
+    let before = before.unwrap_or_default();
+    match before.lines().map(first).find(|line| !after.contains(line)) {
+        None => Ok(()),
+        Some(line) => Err(Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            format!(
+                "{name} has no line for {line}, which BIG-IP keeps as it is: give each category"
+            ),
+        )
+        .target(op.target.to_string())),
+    }
+}
+
+/// Refuses a create or a delete of a part that the service would not do.
+fn check_part(op: &Operation) -> Result<(), Problem> {
+    let target = &op.target;
+    let name = target.name.as_deref().unwrap_or_default();
+    match (target.kind.path().as_str(), &op.change) {
+        ("asm/policy/brute-force", Change::Create(_) | Change::Delete)
+            if name == DEFAULT_PROTECTION =>
+        {
+            Err(unsupported(
+                target,
+                "the WAF service makes the default protection, so a change can only set its fields"
+                    .into(),
+            ))
+        }
+        ("asm/policy/response-page" | "asm/policy/section", Change::Create(_) | Change::Delete) => {
+            Err(unsupported(
+                target,
+                "the WAF service makes these parts, so a change can only set their fields".into(),
+            ))
+        }
+        // The service answers 200 for another entry, and changes nothing.
+        ("asm/policy/brute-force", change)
+            if name != DEFAULT_PROTECTION && sets(op, change, "for-all-login-pages") =>
+        {
+            Err(unsupported(
+                target,
+                "only the default protection has for-all-login-pages".into(),
+            ))
+        }
+        ("asm/policy/ip-exception", Change::Create(_)) if !is_network(name) => Err(Problem::new(
+            Class::Invalid,
+            "bigip.units.field",
+            format!(
+                "{target} needs an address and a mask in their shortest form, such as 192.0.2.0/255.255.255.0"
+            ),
+        )
+        .target(target.to_string())),
+        // The service takes any text as the code of a country.
+        ("asm/policy/disallowed-geolocation", Change::Create(_)) if !is_country(name) => {
+            Err(Problem::new(
+                Class::Invalid,
+                "bigip.units.field",
+                format!("{target} needs the ISO code of a country, such as NZ"),
+            )
+            .target(target.to_string()))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Whether an operation gives a flag the value true.
+fn sets(op: &Operation, change: &Change, name: &str) -> bool {
+    let value = match change {
+        Change::Create(fields) => fields.get(name),
+        Change::Set(value) if op.field.as_deref() == Some(name) => Some(value),
+        _ => None,
+    };
+    value == Some(&Value::Flag(true))
+}
+
+/// Whether text is an address and a mask of one family, as the service gives them.
+fn is_network(text: &str) -> bool {
+    let read = |text: &str| -> Option<std::net::IpAddr> {
+        let address: std::net::IpAddr = text.parse().ok()?;
+        (address.to_string() == text).then_some(address)
+    };
+    let parts = text.split_once('/');
+    parts
+        .and_then(|(address, mask)| Some((read(address)?, read(mask)?)))
+        .is_some_and(|(address, mask)| address.is_ipv4() == mask.is_ipv4())
+}
+
+/// Whether text has the form of the code of a country: two characters, as in
+/// `NZ` and `A1`, or `N/A` for an address of no known country.
+fn is_country(code: &str) -> bool {
+    match code.as_bytes() {
+        b"N/A" => true,
+        [first, second] => {
+            first.is_ascii_uppercase() && (second.is_ascii_uppercase() || second.is_ascii_digit())
+        }
+        _ => false,
+    }
+}
+
+/// Puts the flow of a parameter in it. The service gives only the end of a flow
+/// with the parameter, so the flow comes from its own route.
+fn add_flow(kind: &Kind, item: &mut Json, flows: &[Json]) {
+    if kind.path() != FLOW_PARAMETER {
+        return;
+    }
+    let flow = item
+        .as_object_mut()
+        .and_then(|item| item.remove("flowReference"));
+    let flow = flow.unwrap_or_default();
+    let link = flow["link"].as_str().unwrap_or_default();
+    let id = link
+        .split('?')
+        .next()
+        .and_then(|link| link.rsplit('/').next());
+    if let Some(flow) = flows.iter().find(|flow| flow["id"].as_str() == id) {
+        for name in [FLOW_FROM, FLOW_TO, "method"] {
+            item[name] = flow[name].clone();
+        }
+    }
 }
 
 /// The JSON of a change of a field. The service checks the type of each value,
 /// so the default of a flag is a flag, not its word.
 fn waf_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Result<Json, Problem> {
-    let value = crate::codec::rest::rest_change(kind, key, name, change)?;
     let known = crate::schema().get(kind).and_then(|k| k.get(name));
+    if let (Some(field), Change::Set(Value::Text(text))) = (known, change)
+        && field.form == Form::Text
+    {
+        return plain_value(field, key, text);
+    }
+    if let (Some(field), Change::Clear) = (known, change)
+        && field.omitted.is_none()
+    {
+        let mut references = NAMED.iter().chain(&DEVICE);
+        if references.any(|(rest, _)| *rest == &*field.rest) {
+            let message = format!("BIG-IP does not clear {name} of {key}: give it another value");
+            return Err(unsupported(key, message));
+        }
+        if list_of(field).is_some() || table_of(field).is_some() {
+            return Ok(json!([]));
+        }
+    }
+    let value = crate::codec::rest::rest_change(kind, key, name, change)?;
     Ok(match (known.map(|field| &field.form), value.as_str()) {
         (Some(Form::Flag), Some("true")) => json!(true),
         (Some(Form::Flag), Some("false")) => json!(false),
@@ -664,8 +1619,9 @@ fn part_path(owner: &ObjectRef, part: &ObjectRef) -> Result<String, Problem> {
     let segment = segment(&part.kind)
         .ok_or_else(|| unsupported(part, format!("{} has no WAF route", part.kind)))?;
     let _ = owner;
+    let word = word(&part.kind).unwrap_or_else(|| segment.clone());
     Ok(format!(
-        "{POLICY}/{segment}/{{part:{segment}:{}}}",
+        "{POLICY}/{segment}/{{part:{word}:{}}}",
         encode(part.name.as_deref().unwrap_or_default())
     ))
 }
@@ -690,7 +1646,8 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     let mut out = Vec::new();
     for owner in owners {
         let baseline = change.baselines.iter().find(|o| &o.key == owner);
-        if !baseline.is_some_and(|o| o.presence == bigip_object::Presence::Present) {
+        let is_entity = entities::is_entity(&owner.kind);
+        if !is_entity && !baseline.is_some_and(|o| o.presence == bigip_object::Presence::Present) {
             return Err(Problem::new(
                 Class::Unsupported,
                 "bigip.waf.create",
@@ -704,7 +1661,12 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             .iter()
             .filter(|op| op.owner() == owner)
             .collect();
-        let steps = steps(owner, &under_switches(baseline, &ops)?)?;
+        let kept = under_switches(baseline, &ops)?;
+        let steps = if is_entity {
+            entities::steps(owner, baseline, &kept)?
+        } else {
+            steps(owner, baseline, &kept)?
+        };
         let digest = digest_of(baseline, &steps);
         let footprint = ops
             .iter()
@@ -716,7 +1678,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         out.push(Unit {
             key: owner.clone(),
             route: ROUTE.into(),
-            guarantee: Guarantee::Atomic,
+            guarantee: entities::guarantee(&owner.kind),
             baseline: None,
             fence: fence_name(owner, &digest),
             guard: vec![],
@@ -800,6 +1762,28 @@ pub fn apply_step() -> Step {
     )
 }
 
+/// The unit with each value of a create in its after-image. The object can be
+/// there because another writer made it.
+fn with_values(unit: &Unit) -> Unit {
+    let mut unit = unit.clone();
+    for op in &unit.operations {
+        if let Change::Create(fields) = &op.change {
+            unit.expect
+                .extend(fields.iter().map(|(name, value)| Expect {
+                    target: op.target.clone(),
+                    field: Some(name.clone()),
+                    expected: Expected::Value(value.clone()),
+                }));
+        }
+    }
+    unit
+}
+
+fn is_exact(outcome: &Outcome) -> bool {
+    matches!(outcome, Outcome::Committed { readback, .. }
+        if readback.drift.is_empty() && readback.clear.is_empty())
+}
+
 fn bare() -> Evidence {
     Evidence {
         revision: None,
@@ -814,6 +1798,9 @@ impl<X: HttpExchange> AsmCodec<X> {
     /// The steps with the identifiers of the policy and its parts in place
     /// of the placeholders.
     fn resolved(&self, call: &Call, unit: &Unit) -> Result<Vec<Step>, Problem> {
+        if entities::is_entity(&unit.key.kind) {
+            return self.resolved_entity(call, unit);
+        }
         let needs_ids = unit.steps.iter().any(|s| s.native().contains(POLICY));
         if !needs_ids {
             return Ok(unit.steps.clone());
@@ -853,16 +1840,43 @@ impl<X: HttpExchange> AsmCodec<X> {
                 path = path.replace(&marker, &id);
             }
             let mut body = body.clone();
-            for value in body
-                .as_object_mut()
-                .into_iter()
-                .flat_map(|b| b.values_mut())
-            {
-                self.fill_link(call, unit, &base, value)?;
-            }
+            self.fill_links(call, unit, &base, &mut body)?;
             steps.push(rest_step(method, path, body));
         }
         Ok(steps)
+    }
+
+    fn resolved_entity(&self, call: &Call, unit: &Unit) -> Result<Vec<Step>, Problem> {
+        let steps = unit.steps.iter().map(|step| match step {
+            Step::Rest { method, path, body } => {
+                let path = self.entity_path(call, &unit.key, path)?;
+                let mut body = body.clone();
+                self.fill_links(call, unit, "", &mut body)?;
+                Ok(rest_step(method, path, body))
+            }
+            step => Ok(step.clone()),
+        });
+        steps.collect()
+    }
+
+    /// Fills each reference of a body.
+    fn fill_links(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        base: &str,
+        body: &mut Json,
+    ) -> Result<(), Problem> {
+        self.fill_link(call, unit, base, body)?;
+        match body {
+            Json::Object(fields) => fields
+                .values_mut()
+                .try_for_each(|value| self.fill_links(call, unit, base, value)),
+            Json::Array(items) => items
+                .iter_mut()
+                .try_for_each(|value| self.fill_links(call, unit, base, value)),
+            _ => Ok(()),
+        }
     }
 
     /// Puts the address of an entity in a reference that has a placeholder.
@@ -879,21 +1893,31 @@ impl<X: HttpExchange> AsmCodec<X> {
         };
         let path = if link == POLICY {
             base.to_owned()
+        } else if let Some((segment, _)) = link
+            .strip_prefix("{part:")
+            .and_then(|rest| rest.split_once(':'))
+        {
+            format!("{base}/{segment}/{}", self.part_id(call, unit, base, link)?)
         } else if let Some((route, name)) = link
             .strip_prefix(LINK)
             .and_then(|rest| rest.strip_suffix('}'))
             .and_then(|rest| rest.split_once(':'))
         {
             let name = decode(name);
+            let field = match route {
+                TECHNOLOGIES => TECHNOLOGY_NAME,
+                EVASIONS | HTTP_PROTOCOLS => "description",
+                _ => "name",
+            };
             let route = format!("/mgmt/tm/{route}");
-            let filter = encode(&format!("name eq '{name}'"));
+            let filter = encode(&format!("{field} eq '{name}'"));
             let reply = self.driver.get(
                 call,
-                &format!("{route}?%24filter={filter}&%24select=id,name"),
+                &format!("{route}?%24filter={filter}&%24select=id,{field}"),
             )?;
             let items = reply["items"].as_array().into_iter().flatten();
             let id = items
-                .filter(|item| item["name"] == *name)
+                .filter(|item| item[field] == *name)
                 .find_map(|item| item["id"].as_str())
                 .ok_or_else(|| {
                     Problem::new(
@@ -923,18 +1947,30 @@ impl<X: HttpExchange> AsmCodec<X> {
         let inner = &marker["{part:".len()..marker.len() - 1];
         let (seg, key) = inner.split_once(':').unwrap_or((inner, ""));
         let wanted = decode(key);
-        let kind = part_kind(&unit.key.kind, seg).ok_or_else(|| {
-            Problem::new(
-                Class::Invalid,
-                "bigip.units.step",
-                format!("no part kind for {seg}"),
-            )
-        })?;
-        let items = self.driver.collection(call, &format!("{base}/{seg}"))?;
-        let found = items.iter().find(|item| {
+        let kind = part_kind(&unit.key.kind, seg);
+        let route = |name: &str| format!("{base}/{name}");
+        let is_level = kind.as_ref().is_some_and(|kind| level_of(kind).is_some());
+        let items = route(if is_level { PARAMETERS } else { seg });
+        let items = self.driver.collection(call, &items)?;
+        let flows = match &kind {
+            Some(kind) if kind.path() == FLOW_PARAMETER => {
+                self.driver.collection(call, &route("flows"))?
+            }
+            _ => vec![],
+        };
+        let mut all = items.iter();
+        let found = all.find(|item| {
+            if !kind.as_ref().is_none_or(|kind| is_of(kind, item)) {
+                return false;
+            }
             let mut item = (*item).clone();
-            plain_links(&kind, &mut item);
-            part_name(&kind, &item).as_deref() == Some(&wanted)
+            if let Some(kind) = &kind {
+                add_flow(kind, &mut item, &flows);
+            }
+            match &kind {
+                Some(kind) => plain_part(kind, &mut item).as_deref() == Some(&wanted),
+                None => item["name"] == *wanted,
+            }
         });
         found
             .and_then(|item| item["id"].as_str())
@@ -1069,7 +2105,8 @@ impl<X: HttpExchange> AsmCodec<X> {
     }
 
     /// The outcome of a bulk task that ended, or `None` while it runs. A
-    /// completed task is read back.
+    /// completed task is read back, and also a failed one without an error: the
+    /// service can have kept its change.
     fn settled(&self, call: &Call, unit: &Unit, attempt: &str, task: &Json) -> Option<Outcome> {
         match task["status"].as_str() {
             Some("COMPLETED") => Some(self.readback(call, unit, attempt)),
@@ -1080,16 +2117,36 @@ impl<X: HttpExchange> AsmCodec<X> {
                     .flatten()
                     .filter_map(Json::as_str)
                     .collect();
+                let undone = entities::is_undone(&unit.key.kind);
+                if !undone || errors.is_empty() {
+                    match crate::port::verify(self, call, &with_values(unit), attempt) {
+                        // The service kept the whole change.
+                        done @ Outcome::Committed { .. } if is_exact(&done) => return Some(done),
+                        // The cause says why nothing shows what the service kept.
+                        doubt @ Outcome::InDoubt { .. } => return Some(doubt),
+                        _ => {}
+                    }
+                }
+                if errors.is_empty() {
+                    let cause = Problem::new(
+                        Class::Unavailable,
+                        "bigip.waf.bulk-unknown",
+                        "the bulk task failed without an error, and the device does not show the change",
+                    );
+                    return Some(Outcome::InDoubt {
+                        receipt: None,
+                        next_check: next_check(),
+                        cause: cause
+                            .target(unit.key.to_string())
+                            .delivered(Delivery::Answered),
+                    });
+                }
                 Some(Outcome::Refused {
                     step: None,
                     problem: Problem::new(
                         Class::Refused,
                         "bigip.waf.bulk-failed",
-                        if errors.is_empty() {
-                            "the bulk task failed, and the service rolled it back".to_owned()
-                        } else {
-                            errors.join("; ")
-                        },
+                        errors.join("; "),
                     )
                     .target(unit.key.to_string())
                     .delivered(Delivery::Answered),
@@ -1304,7 +2361,7 @@ impl<X: HttpExchange> crate::Source for AsmCodec<X> {
             self.read_into(call, key, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
-        for kind in plan.kinds.iter().filter(|k| k.as_str() == "asm policy") {
+        for kind in plan.kinds.iter().filter(|k| is_waf(k)) {
             self.read_all(call, kind, &mut batch)
                 .map_err(|problem| problem.operation("adaptor.load"))?;
         }
@@ -1340,24 +2397,30 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
     reply["fullPath"] = json!(name);
     for resource in settings(&kind) {
         let values = reply.as_object_mut().and_then(|all| all.remove(resource));
-        add_settings(&mut reply, resource, &values.unwrap_or_default());
+        add_settings(&kind, &mut reply, resource, &values.unwrap_or_default());
     }
+    long_names(&mut reply);
     plain_links(&kind, &mut reply);
+    plain_texts(&kind, &mut reply);
     for part in parts_fields(&kind) {
+        // The document has no flows, so a parameter does not name its own.
+        if part.kind.path() == FLOW_PARAMETER {
+            continue;
+        }
         let mut named = Vec::new();
-        for item in policy[&part.segment].as_array().into_iter().flatten() {
+        let items = policy[&part.segment].as_array().into_iter().flatten();
+        for item in items.filter(|item| is_of(&part.kind, item)) {
             let mut item = item.clone();
             // A document names a linked key, such as the signature set of a
-            // signature-set part, by `name`.
+            // signature-set part, by `name`, and a server technology by its own.
             for (_, rest) in key_fields(&part.kind) {
-                if item.get(&*rest).is_none()
-                    && let Some(text) = item["name"].as_str()
+                if item.get(&**rest).is_none()
+                    && let Some(text) = item["name"].as_str().or(item[TECHNOLOGY_NAME].as_str())
                 {
-                    item[&*rest] = json!(text);
+                    item[&**rest] = json!(text);
                 }
             }
-            plain_links(&part.kind, &mut item);
-            let name = part_name(&part.kind, &item)
+            let name = plain_part(&part.kind, &mut item)
                 .ok_or_else(|| unreadable(format!("a part of {} has no key", part.field)))?;
             item["fullPath"] = json!(name);
             named.push(item);
@@ -1392,6 +2455,7 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
             }
         }
     }
+    input.parts.iter_mut().for_each(leave_omitted);
     let key = ObjectRef::new(kind, &name);
     let batch = Batch {
         inputs: vec![Native {
@@ -1410,11 +2474,32 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
     crate::assemble(authority, batch, &crate::Read::key(key))
 }
 
+/// Marks each field that the document does not give for a part, such as
+/// `is-referrer` of a URL. The live policy can have it at its default.
+fn leave_omitted(part: &mut bigip_object::Input) {
+    let Some(known) = crate::schema().get(&part.kind) else {
+        return;
+    };
+    let now = |name: &str| {
+        let text = part.words.get(name)?;
+        Some(known.get(name)?.form.read(text))
+    };
+    let missing = known.fields.iter().filter(|field| {
+        let name = &*field.name;
+        field.omitted.is_none()
+            && !part.words.contains_key(name)
+            && !part.lists.contains_key(name)
+            && waf::off(&part.kind, name, now, false).is_none()
+    });
+    let missing: Vec<_> = missing.map(|field| field.name.as_ref().into()).collect();
+    part.not_given.extend(missing);
+}
+
 /// The part kind of a policy with the route word.
 fn part_kind(policy: &Kind, segment_word: &str) -> Option<Kind> {
     parts_fields(policy)
         .into_iter()
-        .find(|p| p.segment == segment_word)
+        .find(|p| word(&p.kind).as_deref() == Some(segment_word))
         .map(|p| p.kind)
 }
 
