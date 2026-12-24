@@ -205,7 +205,7 @@ facts = { name = "encryptionKey" }
 part = "model"
 record = "field"
 id = "saas/ap-ai/profile#gui-advanced"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -805,7 +805,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "saas/ati/profile#gui-advanced"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -1920,6 +1920,18 @@ facts = { name = "endpoint" }
 [[record]]
 part = "model"
 record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#flow-label"
+facts = { form = "text", keywords = ["account-creation", "add-to-cart", "checkout", "flight-search", "gift-card-validation", "login", "login-MFA", "logout", "money-transfer", "order-submit", "password-reset", "payment-billing", "product-search", "profile-update", "profile-view", "room-search", "token-refresh", "undefined"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#flow-label"
+facts = { name = "flowLabel" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "saas/bd/profile/mobile-protected-endpoints#get"
 facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
@@ -1968,6 +1980,18 @@ facts = { name = "post" }
 [[record]]
 part = "model"
 record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#put"
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/mobile-protected-endpoints#put"
+facts = { name = "put" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "saas/bd/profile/protected-endpoints#any-method"
 facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
 
@@ -2012,6 +2036,18 @@ part = "rest"
 record = "field"
 id = "saas/bd/profile/protected-endpoints#endpoint"
 facts = { name = "endpoint" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#flow-label"
+facts = { form = "text", keywords = ["account-creation", "add-to-cart", "checkout", "flight-search", "gift-card-validation", "login", "login-MFA", "logout", "money-transfer", "order-submit", "password-reset", "payment-billing", "product-search", "profile-update", "profile-view", "room-search", "token-refresh", "undefined"], unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "saas/bd/profile/protected-endpoints#flow-label"
+facts = { name = "flowLabel" }
 
 [[record]]
 part = "model"
@@ -2269,7 +2305,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "saas/csd/profile#gui-advanced"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["enabled", "disabled"], unstated = "unread" }
 
 [[record]]
 part = "rest"

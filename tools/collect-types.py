@@ -6,13 +6,15 @@ reference prove, one pack for each module, in catalogue/types/.
 
 usage: collect-types.py --lab EVERY-KIND.json --catalogue BIGIP.CATALOGUE
            [--shapes VALUE-SHAPES.json ...] [--examples EXAMPLES.json]
+           [--objects OBJECTS.json]
            [--reference FOLDER] [MODULE ...]
 
 EVERY-KIND.json has the properties of each kind with their JSON types, their
 short words and the kinds that their links name. VALUE-SHAPES.json says what the
 texts look like, such as an address. EXAMPLES.json has the example object that
-iControl REST gives for each collection, with its defaults. None is public. BIGIP.CATALOGUE is the
-compiled catalogue without these packs, from the build of bigip-adaptor. FOLDER
+iControl REST gives for each collection, with its defaults. OBJECTS.json has the
+same form, but its objects have values of their own. None is public.
+BIGIP.CATALOGUE is the compiled catalogue without these packs, from the build of bigip-adaptor. FOLDER
 has the JSON pages that tmsh_reference.py reads, and type-links.toml has the
 kinds that an option names. MODULE limits the packs that the tool writes.
 
@@ -40,6 +42,7 @@ import json
 import re
 import tomllib
 from collections import Counter, defaultdict
+from collections.abc import Collection
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -294,8 +297,11 @@ def described(kind: str, path: str, option: Option, links: Links) -> dict:
     return facts
 
 
-def reference_facts(folder: str, links: Links) -> dict[str, dict]:
-    """The facts of each property, by `kind#path`."""
+def reference_facts(
+    folder: str, links: Links, members: Collection[str] = ()
+) -> dict[str, dict]:
+    """The facts of each property, by `kind#path`. A block that has members in the
+    catalogue stays a block, also if a kind has its name."""
     found: dict[str, dict] = {}
     kinds = links.kinds
 
@@ -305,7 +311,7 @@ def reference_facts(folder: str, links: Links) -> dict[str, dict]:
                 continue
             path = f"{above}{name}"
             part = f"{kind}/{name}"
-            if not above and part in kinds:
+            if not above and part in kinds and f"{kind}#{path}" not in members:
                 found[f"{kind}#{path}"] = {"form": "parts", "to": [part]}
                 walk(part, option.members, "")
                 continue
@@ -604,6 +610,9 @@ def main() -> None:
     parser.add_argument("--catalogue", required=True)
     parser.add_argument("--shapes", action="append", default=[])
     parser.add_argument("--examples")
+    parser.add_argument(
+        "--objects", help="examples with values of their own, not defaults"
+    )
     parser.add_argument("--reference")
     parser.add_argument("module", nargs="*")
     arguments = parser.parse_args()
@@ -628,12 +637,18 @@ def main() -> None:
     if arguments.examples:
         examples = json.loads(Path(arguments.examples).read_text())["kinds"]
         defaults = add_examples(lab, examples)
+    if arguments.objects:
+        add_examples(lab, json.loads(Path(arguments.objects).read_text())["kinds"])
     seen, rests, places = lab_facts(lab, kinds, rest_names)
+    names = Names()
+    names.apply(models)
+    members = names.apply(catalogue["model", "member"])
+    seen, rests, places = map(names.apply, (seen, rests, places))
     told: dict[str, dict] = {}
     stated: dict[str, dict] = {}
     if arguments.reference:
-        told = reference_facts(arguments.reference, links)
-        stated = stated_facts(tools / "type-facts.tsv", kinds)
+        told = names.apply(reference_facts(arguments.reference, links, members))
+        stated = names.apply(stated_facts(tools / "type-facts.tsv", kinds))
         for place, facts in stated.items():
             before = told.get(place, {})
             if facts.get("form", before.get("form")) != before.get("form"):
@@ -646,10 +661,6 @@ def main() -> None:
                 continue
             told[place] = {n: v for n, v in merged.items() if v is not False}
 
-    names = Names()
-    names.apply(models)
-    members = names.apply(catalogue["model", "member"])
-    seen, rests, places, told = map(names.apply, (seen, rests, places, told))
     for place, facts in members.items():
         form = {"text": "link", "structure": "links"}.get(facts.get("form", ""))
         if place in seen or place in told or not form:
@@ -707,6 +718,13 @@ def main() -> None:
             elif table_form == "blocks":
                 first, page = {}, {"form": "blocks", "key": "name"}
                 entries.setdefault(f"{place}/name", {"form": "text"})
+        if (
+            place in models
+            and (first.get("form"), page.get("form")) == ("list", "blocks")
+            and not words | shapes
+        ):
+            # An empty list says nothing about its entries.
+            first = {}
         facts = joined(first, page, words, shapes)
         if facts.get("form") == "list" and "keywords" not in facts:
             known = stated.get(place, {}).get("keywords", [])
@@ -772,7 +790,7 @@ def main() -> None:
             not known
             and SECRET.search(rest)
             and new.get("form") == "text"
-            and not new.get("closed")
+            and not (new.get("closed") or ours.get("keywords"))
         ):
             continue
         module = kind.split("/")[0]

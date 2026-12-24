@@ -1,4 +1,11 @@
 property	form	reason
+apm/policy/access-policy#oneshot-macro	closed	The kind is reviewed, and a new property there would permit a write. It waits for a review of the write.
+apm/profile/access#cpc-inspection-enabled	closed	The kind is reviewed, and a new property there would permit a write. It waits for a review of the write.
+apm/profile/access#cpc-log-level	open	The kind is reviewed, and a new property there would permit a write. It waits for a review of the write.
+apm/profile/access#enforce-policy	closed	The kind is reviewed, and a new property there would permit a write. It waits for a review of the write.
+apm/profile/access#samesite-cookie	closed	The kind is reviewed, and a new property there would permit a write. It waits for a review of the write.
+apm/profile/access#samesite-cookie-attr-value	open	The kind is reviewed, and a new property there would permit a write. It waits for a review of the write.
+apm/profile/access#webtop-redirect-on-root-uri	closed	The kind is reviewed, and a new property there would permit a write. It waits for a review of the write.
 cli/script#total-signing-status	open	The kind is reviewed, so its words come from the reviewed pack.
 cli/script#verification-status	open	The kind is reviewed, so its words come from the reviewed pack.
 ltm/data-group/external#ca-file	link	The kind is reviewed, and a new property there would permit a write. It waits for a review of the write.
