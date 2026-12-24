@@ -645,7 +645,7 @@ hosts:
     records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}
 ```
 
-Each record is an entry with its own edit, claim and inverse. The stage changes only the records that it lists, and a record with `null` gets no data. `unlisted: preserve` is the default and the only choice. REST writes the whole table under one fence, with the records of other writers as it read them. A record of an `ip` table needs its prefix length, because the device adds one. No device has qualified these writes.
+Each record is an entry with its own edit, claim and inverse. The stage changes only the records that it lists, and a record with `null` gets no data. `unlisted: preserve` is the default and the only choice. REST writes the whole table under one fence, with the records of other writers as it read them. A record of an `ip` table needs its prefix length and the short form of its address, such as `2001:db8::7/128`, because the device keeps that form. The preview refuses another form and gives the one to use. LAB-124 qualified these writes, but not a write that removes the data of a record.
 
 The concrete compiler has one content codec: the format `irule` for `ltm/rule` and `gtm/rule`. It refuses each other format and kind. It does not yet extract the references of an iRule, so declare them as components.
 
