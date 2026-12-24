@@ -56,11 +56,15 @@ func (run *Run) wait(ctx context.Context,
 func freeStatus(p unsafe.Pointer) { C.bigip_run_status_free((*C.bigip_run_status)(p)) }
 
 func runStatus(status *C.bigip_run_status) RunStatus {
-	return RunStatus{
+	copied := RunStatus{
 		ID:       goText(C.bigip_run_status_id(status)),
 		State:    goText(C.bigip_run_status_state(status)),
 		Attempts: uint32(C.bigip_run_status_attempts(status)),
 	}
+	if cause := C.bigip_run_status_cause(status); cause != nil {
+		copied.Cause = lent(cause)
+	}
+	return copied
 }
 
 func ownedStatus(found unsafe.Pointer) RunStatus {

@@ -10,6 +10,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Call, Class, Delivery, Problem};
+use bigip_driver_rest::is_absent;
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 
@@ -142,7 +143,7 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         let objects = match self.closure(call, copy) {
             Ok(objects) => objects,
-            Err(problem) if problem.class == Class::NotFound => return Ok(()),
+            Err(problem) if is_absent(&problem) => return Ok(()),
             Err(problem) => return Err(problem),
         };
         let rank = |path: &str| {
@@ -164,7 +165,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 .driver
                 .send(call, &request, bigip_call::RetryClass::Idempotent)
             {
-                Err(problem) if problem.class != Class::NotFound => return Err(problem),
+                Err(problem) if !is_absent(&problem) => return Err(problem),
                 _ => {}
             }
         }
@@ -193,7 +194,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let path = format!("{PROFILES}/{}", bigip_driver_rest::rest_name(profile));
         match self.driver.get(call, &path) {
             Ok(_) => Ok(true),
-            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) if is_absent(&problem) => Ok(false),
             Err(problem) => Err(problem),
         }
     }

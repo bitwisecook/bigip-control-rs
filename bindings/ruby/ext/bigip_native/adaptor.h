@@ -208,7 +208,7 @@ void define_transaction_methods(void);
 
 /* run.c */
 VALUE run_value(bigip_run *run, VALUE adaptor);
-VALUE status_value(const bigip_run_status *status);
+VALUE status_value(const bigip_run_status *status, VALUE adaptor);
 VALUE outcome_value(bigip_outcome *outcome, VALUE adaptor);
 void define_run_methods(void);
 

@@ -61,7 +61,7 @@ impl<E: HttpExchange> OnboardingSource for RestCodec<E> {
             Ok(reply) => named_history(&reply),
             // An older or uninitialised service may not expose a last task.
             // Absence of the endpoint proves nothing about prior ownership.
-            Err(problem) if problem.native.status == Some(404) => History::Unknown,
+            Err(problem) if problem.class == Class::NotFound => History::Unknown,
             Err(problem) => return Err(problem),
         };
         let mut observed = self.inspect_onboarding(call)?;
@@ -149,7 +149,7 @@ impl<E: HttpExchange> RestCodec<E> {
             let path = format!("/mgmt/tm/sys/db/{}", encode_object_name(name));
             match self.onboarding_get(call, &path) {
                 Ok(_) => {}
-                Err(problem) if problem.native.status == Some(404) => {
+                Err(problem) if problem.class == Class::NotFound => {
                     unknown.insert(name.to_owned());
                 }
                 Err(problem) => return Err(problem),
@@ -188,7 +188,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 }
                 None => plan::Record::Unknown,
             },
-            Err(problem) if problem.native.status == Some(404) => plan::Record::Unknown,
+            Err(problem) if problem.class == Class::NotFound => plan::Record::Unknown,
             Err(problem) => return Err(problem),
         };
         let mut current = plan::Inventory::default();
@@ -226,7 +226,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let extension = self.extension(call)?;
         let latest = match self.onboarding_get(call, LATEST) {
             Ok(reply) => reply,
-            Err(problem) if problem.native.status == Some(404) => Json::Null,
+            Err(problem) if problem.class == Class::NotFound => Json::Null,
             Err(problem) => return Err(problem),
         };
         let marker = || {

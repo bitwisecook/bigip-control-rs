@@ -5,6 +5,7 @@ mod unproven;
 
 mod settled;
 
+use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::rest::RestCodec;
@@ -109,28 +110,32 @@ impl State {
     }
 }
 
-struct Exchange(Mutex<State>);
+/// The device, and whether its REST service starts and has no paths yet.
+struct Exchange(Mutex<State>, AtomicBool);
 
 fn fixture(lost_reply: bool) -> (Device, Arc<Exchange>) {
     fixture_with(true, lost_reply)
 }
 
 fn fixture_with(exists: bool, lost_reply: bool) -> (Device, Arc<Exchange>) {
-    let exchange = Arc::new(Exchange(Mutex::new(State {
-        build: "0.0.3",
-        exists,
-        lost_reply,
-        deletes: 0,
-        creates: 0,
-        patches: 0,
-        revision: 7,
-        template_revision: 5,
-        input: "previous-input",
-        template_modified: false,
-        template_prerequisite_error: "",
-        patch_fault: WriteFault::None,
-        create_fault: WriteFault::None,
-    })));
+    let exchange = Arc::new(Exchange(
+        Mutex::new(State {
+            build: "0.0.3",
+            exists,
+            lost_reply,
+            deletes: 0,
+            creates: 0,
+            patches: 0,
+            revision: 7,
+            template_revision: 5,
+            input: "previous-input",
+            template_modified: false,
+            template_prerequisite_error: "",
+            patch_fault: WriteFault::None,
+            create_fault: WriteFault::None,
+        }),
+        AtomicBool::new(false),
+    ));
     let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
     let adaptor = Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory()).unwrap();
     (adaptor.device("edge").unwrap(), exchange)
@@ -162,6 +167,11 @@ fn refusal(fault: WriteFault) -> Option<HttpReply> {
 impl HttpExchange for Exchange {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let mut state = self.0.lock().unwrap();
+        if self.1.load(SeqCst) {
+            let path = request.path.trim_start_matches("/mgmt");
+            let message = format!("Public URI path not registered: {path}");
+            return Ok(reply(404, &json!({"code": 404, "message": message})));
+        }
         let response = match (request.method.as_str(), request.path.as_str()) {
             ("GET", SERVICE) if !state.exists => reply(404, &json!({"message": "absent"})),
             ("GET", SERVICE) => reply(200, &state.service()),
@@ -330,6 +340,13 @@ fn absence_cannot_attribute_a_lost_retirement_reply() {
         let receipt = receipts.0.lock().unwrap().last().cloned().unwrap();
         let receipt = Receipt::from_json(&receipt.to_json()).unwrap();
         let reopened = RestCodec::new(Arc::clone(&exchange));
+        // The reply of a service that starts does not show the retirement.
+        exchange.1.store(true, SeqCst);
+        let early = reopened.resolve(&call, unit, "run", "attempt", Some(&receipt));
+        assert!(matches!(early, Outcome::InDoubt { .. }), "{early:?}");
+        let read = device.iapp_service(&call, &name).unwrap_err();
+        assert_eq!(read.problem().class, Class::Unavailable);
+        exchange.1.store(false, SeqCst);
         let recovered = reopened.resolve(&call, unit, "run", "attempt", Some(&receipt));
         for outcome in [submitted, recovered] {
             if lost_reply {

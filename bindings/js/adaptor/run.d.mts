@@ -3,6 +3,7 @@
 
 // A durable run, its status and its outcome, and the options of each async call.
 
+import type { BigipError } from "./errors.mjs";
 import type { Providers } from "./providers.mjs";
 
 /** The status of a run, from the journal. */
@@ -11,6 +12,8 @@ export interface RunStatus {
   /** Such as `admitted`, `prepared`, `committed`, `stopped`, `satisfied` or `in-doubt`. */
   readonly state: string;
   readonly attempts: number;
+  /** Why the run did not commit or is in doubt, or null. */
+  readonly cause: BigipError | null;
 }
 
 /**

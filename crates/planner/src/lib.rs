@@ -18,6 +18,7 @@ pub mod baseline;
 pub mod iapps;
 pub mod iapps_lx;
 pub mod lifecycle;
+pub mod names;
 pub mod order;
 pub mod parents;
 pub mod parts;
@@ -501,6 +502,7 @@ pub fn plan_with(
         }
         planner.edit(edit);
     }
+    names::check(baselines, edits, &mut planner.plan);
     parts::check_places(baselines, &mut planner.plan);
     parts::check_waf_rules(baselines, &mut planner.plan);
     parts::check_web_security(baselines, &mut planner.plan);
@@ -1339,7 +1341,6 @@ fn restorable(
             _ => {}
         }
     }
-    parents::keep_none(baseline, &mut fields);
     Ok(fields)
 }
 

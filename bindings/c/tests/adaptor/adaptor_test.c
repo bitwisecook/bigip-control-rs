@@ -246,6 +246,7 @@ static void a_transaction_commits_and_reverts(void) {
     assert(bigip_run_status_of(found, NULL, &status, NULL) == BIGIP_SUCCEEDED);
     assert(strcmp(bigip_run_status_state(status), "committed") == 0);
     assert(strcmp(bigip_run_status_id(status), bigip_run_id(run)) == 0);
+    assert(bigip_run_status_cause(status) == NULL);
 
     bigip_outcome *reverted = NULL;
     assert(bigip_outcome_revert(outcome, NULL, &reverted, NULL) == BIGIP_SUCCEEDED);
@@ -703,6 +704,7 @@ static void a_prepared_transaction_switches_on_commit_or_stops(void) {
     assert(bigip_transaction_prepare(second, NULL, &prepared, &error) == BIGIP_SUCCEEDED);
     assert(bigip_prepared_stop(prepared, NULL, &status, &error) == BIGIP_SUCCEEDED);
     assert(strcmp(bigip_run_status_state(status), "stopped") == 0);
+    assert(strcmp(bigip_error_class(bigip_run_status_cause(status)), "cancelled") == 0);
     assert(ratio(lab, WEB1) == 7 && bigip_fixture_device_locks(lab) == 0);
     bigip_run_status_free(status);
     bigip_prepared_free(prepared);

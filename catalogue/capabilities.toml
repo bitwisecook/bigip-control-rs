@@ -1460,6 +1460,107 @@ route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 build = "0.0.3"
 
+# The records of an internal data group (LAB-124). No run has a clear of the data.
+[[capability]]
+id = "ltm/data-group/internal#add-part@rest-part"
+operation = "add-part"
+kind = "ltm/data-group/internal"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/data-group/internal#remove-part@rest-part"
+operation = "remove-part"
+kind = "ltm/data-group/internal"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/data-group/internal#set-member-field@rest-part"
+operation = "set-member-field"
+kind = "ltm/data-group/internal"
+driver = "rest"
+route = "route:rest-part:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/data-group/internal#add-part@tmsh-transaction"
+operation = "add-part"
+kind = "ltm/data-group/internal"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/data-group/internal#remove-part@tmsh-transaction"
+operation = "remove-part"
+kind = "ltm/data-group/internal"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "ltm/data-group/internal#set-member-field@tmsh-transaction"
+operation = "set-member-field"
+kind = "ltm/data-group/internal"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# A managed DNS bridge over tmsh (LAB-125). No run changes a field of an entry that exists.
+[[capability]]
+id = "gtm/server#add-part@tmsh-transaction"
+operation = "add-part"
+kind = "gtm/server"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/server#remove-part@tmsh-transaction"
+operation = "remove-part"
+kind = "gtm/server"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/pool/a#add-part@tmsh-transaction"
+operation = "add-part"
+kind = "gtm/pool/a"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/pool/a#remove-part@tmsh-transaction"
+operation = "remove-part"
+kind = "gtm/pool/a"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "gtm/pool/a#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "gtm/pool/a"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
 # The push of the configuration from one device of a pair to its group.
 [[capability]]
 id = "cm/device-group#sync"

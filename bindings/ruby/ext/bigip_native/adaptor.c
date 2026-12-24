@@ -526,7 +526,7 @@ adaptor_recover(VALUE self)
     bigip_run_statuses *statuses = wait_for(&call, self);
     VALUE list = rb_ary_new();
     for (size_t i = 0; i < bigip_run_statuses_count(statuses); ++i) {
-        rb_ary_push(list, status_value(bigip_run_statuses_at(statuses, i)));
+        rb_ary_push(list, status_value(bigip_run_statuses_at(statuses, i), self));
     }
     bigip_run_statuses_free(statuses);
     return rb_obj_freeze(list);

@@ -2114,7 +2114,10 @@ fn an_absent_bridge_stops_the_stage_before_either_authority_writes() {
 fn assert_only_reads(devices: &[&Fixture]) {
     for device in devices {
         let state = device.state();
-        let writes: Vec<_> = state.log.iter().filter(|(m, _)| m != "GET").collect();
+        let reads = |(method, text): &&(String, String)| {
+            method == "GET" || method == "TMSH" && text.starts_with("cd / ; list ")
+        };
+        let writes: Vec<_> = state.log.iter().filter(|entry| !reads(entry)).collect();
         assert_eq!(writes, [] as [&(String, String); 0]);
     }
 }
@@ -2485,8 +2488,6 @@ fn a_table_edits_only_the_records_that_it_lists() {
         assert!(native.contains(text), "{native}");
     }
     assert!(!native.contains("v0"), "{native}");
-    let refused = tx.commit(&Call::new()).unwrap_err();
-    assert_eq!(refused.problem().code, "bigip.qualify.capability");
     assert_only_reads(&[&fixture]);
 
     let same = TABLE.replace(
@@ -2500,6 +2501,48 @@ fn a_table_edits_only_the_records_that_it_lists() {
     assert_eq!(tx.preview().units, []);
 }
 
+/// The document does not state the type of the group, so only the read shows that
+/// the device adds a prefix to an address (LAB-124).
+#[test]
+fn a_record_of_an_address_group_needs_the_form_that_the_device_keeps() {
+    let call = Call::new();
+    let records = "{api.example.net: v2, www.example.net: v1, plain.example.net: null}";
+    for (tmsh, name, form) in [
+        (false, "203.0.113.7", Some("such as 203.0.113.7/32")),
+        (true, "2001:db8::7", Some("such as 2001:db8::7/128")),
+        (true, "2001:0DB8:0::9/128", Some("form 2001:db8::9/128")),
+        (false, "2001:db8::9/128", None),
+        (true, "203.0.113.7/32", None),
+    ] {
+        let (_, fixture) = fixture();
+        let group = ("/P/hosts".to_owned(), ([].into(), 100));
+        fixture.state().data_groups.extend([group]);
+        fixture.state().address_groups.insert("/P/hosts".into());
+        let plan = workload(&TABLE.replace(records, &format!("{{'{name}': v1}}")));
+        let driver: bigip_control::blocking::Driver = if tmsh {
+            TmshDriver::new(Connection::tmsh(fixture.clone())).into()
+        } else {
+            RestDriver::new(Connection::exchange(fixture.clone())).into()
+        };
+        let authority = plan.authority().to_owned();
+        let adaptor =
+            Adaptor::open([(authority.as_str(), driver)], Providers::in_memory()).unwrap();
+        let device = adaptor.device(&authority).unwrap();
+        let mut tx = device.workload(&plan, Some("addresses")).unwrap();
+        tx.load(&call).unwrap();
+        let preview = tx.preview();
+        let blocker = preview
+            .blockers
+            .iter()
+            .find(|blocker| blocker.code == "bigip.preview.path");
+        assert_eq!(blocker.is_some(), form.is_some(), "{name}");
+        if let (Some(blocker), Some(form)) = (blocker, form) {
+            assert!(blocker.message.contains(form), "{blocker}");
+            tx.commit(&call).unwrap_err();
+        }
+    }
+}
+
 #[test]
 fn a_table_refuses_records_that_it_cannot_keep_exactly() {
     for (before, after, expected) in [
@@ -2509,7 +2552,12 @@ fn a_table_refuses_records_that_it_cannot_keep_exactly() {
             "plain.example.net: [a]",
             "one line of text",
         ),
-        ("unlisted: preserve", "type: ip", "needs its prefix length"),
+        ("unlisted: preserve", "type: ip", "needs an IP address"),
+        (
+            "unlisted: preserve",
+            "type: integer",
+            "needs a whole number",
+        ),
         (
             "records: {api.example.net: v2, www.example.net: v1, plain.example.net: null}",
             "",
@@ -3099,6 +3147,61 @@ fn a_pool_edits_only_the_members_that_it_lists_and_shows_the_others() {
     assert!(!preview.units[0].native.contains("app-2"));
     let refused = tx.commit(&Call::new()).unwrap_err();
     assert_eq!(refused.problem().code, "bigip.qualify.capability");
+    assert_only_reads(&[&fixture]);
+}
+
+/// The device writes the port of a member as a number, and reads `0443` as port
+/// 291, so the entry would never be found again (LAB-124).
+#[test]
+fn a_member_needs_the_name_that_the_device_keeps_and_nothing_is_sent() {
+    let call = Call::new();
+    let fixture = Fixture::with_pool("/P/pool", &[("/P/2001:0DB8::1.443", 1)]);
+    fixture.add_listener("/P/listener", "192.0.2.10:443");
+    let rest = RestDriver::new(Connection::exchange(fixture.clone()));
+    let tmsh = TmshDriver::new(Connection::tmsh(fixture.clone()));
+    let adaptor = Adaptor::open(
+        [
+            ("rest", bigip_control::blocking::Driver::from(rest)),
+            ("tmsh", tmsh.into()),
+        ],
+        Providers::in_memory(),
+    )
+    .unwrap();
+    let pool = ObjectRef::new("ltm/pool", "/P/pool");
+    let add = |name: &str| Edit::Add {
+        key: pool.clone().part("ltm/pool/members", name),
+        fields: [("address".into(), "192.0.2.61".into())].into(),
+    };
+    let destination = Edit::Set {
+        key: ObjectRef::new("ltm/virtual", "/P/listener"),
+        path: bigip_control::FieldPath(vec!["destination".into()]),
+        value: "192.0.2.11:0443".into(),
+    };
+    for authority in ["rest", "tmsh"] {
+        let device = adaptor.device(authority).unwrap();
+        for (edit, form) in [
+            (add("/P/web1:https"), "the form /P/web1:443"),
+            (add("/P/web1:0443"), "the form /P/web1:443"),
+            (add("/P/web1:any"), "the form /P/web1:0"),
+            (add("/P/2001:db8::1.443"), "/P/2001:0DB8::1.443"),
+            (destination.clone(), "the form 192.0.2.11:443"),
+        ] {
+            let mut tx = device.transaction(None);
+            tx.push(edit);
+            tx.load(&call).unwrap();
+            let preview = tx.preview();
+            let found = preview
+                .blockers
+                .iter()
+                .any(|b| b.code == "bigip.preview.path" && b.message.contains(form));
+            assert!(found, "{authority} {form}: {:?}", preview.blockers);
+            tx.commit(&call).unwrap_err();
+        }
+        let mut tx = device.transaction(None);
+        tx.push(add("/P/2001:0DB8::2.443"));
+        tx.load(&call).unwrap();
+        assert_eq!(tx.preview().blockers, [], "{authority}");
+    }
     assert_only_reads(&[&fixture]);
 }
 
@@ -3963,7 +4066,6 @@ fn one_commit_that_adds_and_removes_a_dns_member_is_reverted() {
 /// The records of a data group, the DNS entry of a managed bridge and a WAF policy of a
 /// virtual server: each from the document to the revert, over each driver.
 #[test]
-#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with the records of ltm/data-group/internal, gtm/server and gtm/pool/a on route:rest-part:1 and route:tmsh-transaction:1"]
 fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
     let call = Call::new();
     let waf = WAF_BRIDGE
@@ -3990,6 +4092,7 @@ fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
             fixture.add_waf_policy_at("w1", "/P/protection", &serde_json::json!({}));
             fixture.add_ltm_policy("/P/routing", &[("rest", "5", "/P/protection")]);
             fixture.add_listener("/P/listener", "192.0.2.10:443");
+            fixture.add_virtual("/P/listener", &["/Common/tcp", "/Common/http"]);
             let group = ("/P/hosts".to_owned(), (records.clone().into(), 100));
             fixture.state().data_groups.extend([group]);
             let driver: bigip_control::blocking::Driver = if tmsh {

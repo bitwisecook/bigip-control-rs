@@ -9,7 +9,7 @@ use bigip_application::iapps::{ReviewedTemplate, Service, Template};
 use bigip_call::{
     Call, Class, Delivery, Native as NativeProblem, Problem, RetryClass, secret::SecretToken,
 };
-use bigip_driver_rest::rest_name;
+use bigip_driver_rest::{is_absent, rest_name};
 use bigip_object::{Input, ObjectRef, Value};
 use bigip_planner::{Change, iapps as model};
 use bigip_transport::{HttpExchange, HttpRequest};
@@ -71,7 +71,7 @@ impl<E: HttpExchange> RestCodec<E> {
         let path = resource_path(key)?;
         match self.driver.get(call, &path) {
             Ok(reply) => batch.inputs.push(native(key, &reply)?),
-            Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
+            Err(problem) if is_absent(&problem) => batch.absent.push(key.clone()),
             Err(problem) => return Err(safe_error(problem)),
         }
         Ok(())
@@ -210,7 +210,7 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         let observed = match self.driver.get(call, &path).map_err(safe_error) {
             Ok(reply) => Some(reply),
-            Err(problem) if problem.class == Class::NotFound => None,
+            Err(problem) if is_absent(&problem) => None,
             Err(problem) => return uncertain(receipt, problem),
         };
         let present = observed.is_some();

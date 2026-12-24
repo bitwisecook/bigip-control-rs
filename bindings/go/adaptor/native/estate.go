@@ -43,13 +43,15 @@ func (estate *Estate) Close() error {
 	return nil
 }
 
-// CloseStage ends a decided stage that no recovery can finish, such as one
+// CloseStage ends a stage that no recovery can finish, such as one
 // whose revert stopped because another writer changed the device. The state
 // becomes "partial", and other work can change the devices again. It changes no
 // value on a device. Call WorkloadStage.Recover first, read each device and
 // decide on its values. The journal keeps the actor and the reason. It fails
-// with bigip.lock.held while a run or a push of the stage has no known result.
-// A stage that is final stays as it is.
+// with bigip.lock.held while a push of the stage has no known result, or a run
+// of a decided stage. A stage without a decision can end while a device does not
+// answer: FirstFailure then names that device, and each device that keeps a
+// change, with the objects. A stage that is final stays as it is.
 func (estate *Estate) CloseStage(ctx context.Context, id, actor, reason string) (*WorkloadStageStatus, error) {
 	args := &memory{}
 	stage := args.text(id, "stage ID")

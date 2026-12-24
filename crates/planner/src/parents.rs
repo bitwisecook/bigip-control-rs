@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use bigip_call::secret::is_secret_field;
-use bigip_object::{FieldState, Form, Kind, ObjectRef, Observation, Origin, Schema, Value};
+use bigip_object::{FieldState, Form, ObjectRef, Observation, Origin, Schema, Value};
 
 use crate::parts;
 
@@ -15,66 +15,6 @@ const PARENT: &str = "defaults-from";
 /// A child without a description has none, also when its parent has one. The lab
 /// saw that for each kind that it tried.
 const OWN: &str = "description";
-
-/// The fields that take `none` in a create, and then do not have the value of the
-/// parent. A lab run on 21.1.0.4 shows each one, over REST and tmsh. `cert`, `key`
-/// and `cipherlist` of an HTTPS monitor are not here: tmsh warns that they are
-/// deprecated.
-#[must_use]
-pub fn takes_none(kind: &Kind, field: &str) -> bool {
-    none_fields(kind).contains(&field)
-}
-
-fn none_fields(kind: &Kind) -> &'static [&'static str] {
-    match kind.path().as_str() {
-        "ltm/profile/http" => &[
-            "basic-auth-realm",
-            "encrypt-cookies",
-            "fallback-host",
-            "fallback-status-codes",
-            "header-erase",
-            "header-insert",
-            "lws-separator",
-            "response-headers-permitted",
-            "via-host-name",
-            "xff-alternative-names",
-        ],
-        "ltm/profile/server-ssl" => &["cert", "chain", "key"],
-        "ltm/profile/tcp" => &["tcp-options"],
-        "ltm/monitor/http" | "ltm/monitor/https" => &["recv", "recv-disable", "send", "username"],
-        "ltm/monitor/tcp" | "ltm/monitor/udp" => &["recv", "recv-disable", "send"],
-        "ltm/monitor/dns" => &["recv"],
-        "ltm/monitor/ldap" => &["base", "filter", "mandatory-attributes", "username"],
-        "ltm/monitor/radius" => &["nas-ip-address", "username"],
-        "ltm/monitor/sip" => &["filter", "filter-neg", "headers", "request"],
-        "ltm/monitor/mysql" => &[
-            "database",
-            "recv",
-            "recv-column",
-            "recv-row",
-            "send",
-            "username",
-        ],
-        "ltm/monitor/external" => &["args", "run"],
-        "ltm/monitor/ftp" => &["filename", "username"],
-        "ltm/monitor/smtp" => &["domain"],
-        _ => &[],
-    }
-}
-
-/// Puts `none` in a create for each field that has no value, so that the object
-/// does not get the value of its parent.
-pub(crate) fn keep_none(object: &Observation, created: &mut BTreeMap<Box<str>, Value>) {
-    if !has_parent(object) {
-        return;
-    }
-    for name in none_fields(&object.key.kind) {
-        let state = object.fields.get(*name).unwrap_or(&FieldState::Unset);
-        if is_left_out(state) && text(state).is_none() && !created.contains_key(*name) {
-            created.insert((*name).into(), "none".into());
-        }
-    }
-}
 
 /// The parent of a profile or a monitor, if a read gave its full name.
 #[must_use]
@@ -230,33 +170,5 @@ mod tests {
         let with_none = BTreeMap::from([("fallback-host".into(), "none".into())]);
         let left = inherited(&child, &parent, &with_none, None);
         assert!(left.iter().all(|(name, _)| &**name != "fallback-host"));
-    }
-
-    #[test]
-    fn a_create_has_none_for_each_empty_field_that_takes_it() {
-        let set = |text: &str| FieldState::explicit(text);
-        let mut child = profile(
-            "/P/up",
-            &[("send", set("GET /")), ("recv", FieldState::Unset)],
-        );
-        child.key = ObjectRef::new("ltm/monitor/http", "/P/up");
-        let mut alone = BTreeMap::new();
-        keep_none(&child, &mut alone);
-        assert!(alone.is_empty(), "it has no parent");
-
-        child.fields.insert(PARENT.into(), set("/Common/http"));
-        let mut created = BTreeMap::from([("send".into(), "GET /".into())]);
-        keep_none(&child, &mut created);
-        let fields: Vec<_> = created.iter().map(|(n, v)| (&**n, v.to_string())).collect();
-        let none = || "none".to_owned();
-        assert_eq!(
-            fields,
-            [
-                ("recv", none()),
-                ("recv-disable", none()),
-                ("send", "GET /".to_owned()),
-                ("username", none()),
-            ]
-        );
     }
 }
