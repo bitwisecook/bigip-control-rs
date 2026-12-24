@@ -4678,6 +4678,16 @@ export interface DataGroupInternalStringJson {
   storageType?: "internal";
 }
 
+/** The class `Data_Group_Records_IP`. */
+export class DataGroupRecordsIp extends $documents.DocumentObject {
+  get records(): readonly DataGroupRecordsIpRecords[] | null;
+}
+
+/** The JSON of a `DataGroupRecordsIp`. */
+export interface DataGroupRecordsIpJson {
+  records?: readonly DataGroupRecordsIpRecordsJson[];
+}
+
 /** The class `Data_Group_Records_IP_records`. */
 export class DataGroupRecordsIpRecords extends $documents.DocumentObject {
   get key(): string;
@@ -4690,6 +4700,16 @@ export interface DataGroupRecordsIpRecordsJson {
   value?: string;
 }
 
+/** The class `Data_Group_Records_Integer`. */
+export class DataGroupRecordsInteger extends $documents.DocumentObject {
+  get records(): readonly DataGroupRecordsIntegerRecords[] | null;
+}
+
+/** The JSON of a `DataGroupRecordsInteger`. */
+export interface DataGroupRecordsIntegerJson {
+  records?: readonly DataGroupRecordsIntegerRecordsJson[];
+}
+
 /** The class `Data_Group_Records_Integer_records`. */
 export class DataGroupRecordsIntegerRecords extends $documents.DocumentObject {
   get key(): number;
@@ -4700,6 +4720,16 @@ export class DataGroupRecordsIntegerRecords extends $documents.DocumentObject {
 export interface DataGroupRecordsIntegerRecordsJson {
   key: number;
   value?: string;
+}
+
+/** The class `Data_Group_Records_String`. */
+export class DataGroupRecordsString extends $documents.DocumentObject {
+  get records(): readonly DataGroupRecordsStringRecords[] | null;
+}
+
+/** The JSON of a `DataGroupRecordsString`. */
+export interface DataGroupRecordsStringJson {
+  records?: readonly DataGroupRecordsStringRecordsJson[];
 }
 
 /** The class `Data_Group_Records_String_records`. */
@@ -10157,13 +10187,13 @@ export abstract class HttpProfile extends $documents.DocumentObject {
 export type AnyHttpProfile =
   | HttpProfileExplicit
   | HttpProfileReverse
-  | HttpProfileTransparent;
+  | HttpProfileWithTransparent;
 
 /** The JSON of a `HttpProfile`. */
 export type HttpProfileJson =
   | HttpProfileExplicitJson
   | HttpProfileReverseJson
-  | HttpProfileTransparentJson;
+  | HttpProfileWithTransparentJson;
 
 /** A `HTTP_Profile` with the `proxyType` `explicit`. */
 export class HttpProfileExplicit extends HttpProfile {
@@ -10380,7 +10410,7 @@ export interface HttpProfileReverseJson {
 }
 
 /** A `HTTP_Profile` with the `proxyType` `transparent`. */
-export class HttpProfileTransparent extends HttpProfile {
+export class HttpProfileWithTransparent extends HttpProfile {
   /** Default: `"pass-through"`. */
   get excessClientHeaders(): $documents.Word<"pass-through" | "reject">;
   /** Default: `"pass-through"`. */
@@ -10399,8 +10429,8 @@ export class HttpProfileTransparent extends HttpProfile {
   get truncatedRedirects(): boolean;
 }
 
-/** The JSON of a `HttpProfileTransparent`. */
-export interface HttpProfileTransparentJson {
+/** The JSON of a `HttpProfileWithTransparent`. */
+export interface HttpProfileWithTransparentJson {
   /** Default: `false`. */
   allowBlankSpaceAfterHeaderName?: boolean;
   allowedResponseHeaders?: readonly string[];
@@ -10487,6 +10517,42 @@ export interface HttpProfileTransparentJson {
   whiteOutHeader?: string;
   /** Default: `true`. */
   xForwardedFor?: boolean;
+}
+
+/** The class `HTTP_Profile_Transparent`. */
+export class HttpProfileTransparent extends $documents.DocumentObject {
+  /** Default: `"pass-through"`. */
+  get excessClientHeaders(): $documents.Word<"pass-through" | "reject">;
+  /** Default: `"pass-through"`. */
+  get excessServerHeaders(): $documents.Word<"pass-through" | "reject">;
+  /** Default: `32`. From 1 to 1024. */
+  get maxHeaderCount(): number;
+  /** Default: `16384`. From 9 to 262144. */
+  get maxHeaderSize(): number;
+  /** Default: `"pass-through"`. */
+  get oversizeClientHeaders(): $documents.Word<"pass-through" | "reject">;
+  /** Default: `"pass-through"`. */
+  get oversizeServerHeaders(): $documents.Word<"pass-through" | "reject">;
+  /** Default: `true`. */
+  get truncatedRedirects(): boolean;
+}
+
+/** The JSON of a `HttpProfileTransparent`. */
+export interface HttpProfileTransparentJson {
+  /** Default: `"pass-through"`. */
+  excessClientHeaders?: "pass-through" | "reject";
+  /** Default: `"pass-through"`. */
+  excessServerHeaders?: "pass-through" | "reject";
+  /** Default: `32`. From 1 to 1024. */
+  maxHeaderCount?: number;
+  /** Default: `16384`. From 9 to 262144. */
+  maxHeaderSize?: number;
+  /** Default: `"pass-through"`. */
+  oversizeClientHeaders?: "pass-through" | "reject";
+  /** Default: `"pass-through"`. */
+  oversizeServerHeaders?: "pass-through" | "reject";
+  /** Default: `true`. */
+  truncatedRedirects?: boolean;
 }
 
 /** The class `HTTP_Profile_insertHeader`. */
@@ -23337,6 +23403,7 @@ export type RootJson =
 
 /** The root that a JSON gives. The type `any` gives each root. */
 export type RootOf<J> = 0 extends 1 & J ? Root
+  : [J] extends [string] ? Root
   : [J] extends [As3Json] ? As3
   : [J] extends [AdcJson] ? Adc
   : [J] extends [readonly As3PatchItemJson[]] ? readonly As3PatchItem[]
@@ -23352,6 +23419,11 @@ export type RootOf<J> = 0 extends 1 & J ? Root
 export function parse<J extends string | object>(
   document: J,
 ): $documents.Document<RootOf<J>>;
+/** Reads one object of a class that is not in a whole document, such as a reply of the engine. */
+export function parse<T extends $documents.DocumentObject>(
+  document: string | object,
+  kind: $documents.DocumentClass<T>,
+): $documents.Document<T>;
 
 /** Each class that the link can lead to. */
 export type AdaptProfileInternalServiceTarget =

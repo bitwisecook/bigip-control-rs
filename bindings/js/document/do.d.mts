@@ -5557,6 +5557,7 @@ export type RootJson = DeviceJson | DoJson;
 
 /** The root that a JSON gives. The type `any` gives each root. */
 export type RootOf<J> = 0 extends 1 & J ? Root
+  : [J] extends [string] ? Root
   : [J] extends [DeviceJson] ? Device
   : [J] extends [DoJson] ? Do
   : Root;
@@ -5568,6 +5569,11 @@ export type RootOf<J> = 0 extends 1 & J ? Root
 export function parse<J extends string | object>(
   document: J,
 ): $documents.Document<RootOf<J>>;
+/** Reads one object of a class that is not in a whole document, such as a reply of the engine. */
+export function parse<T extends $documents.DocumentObject>(
+  document: string | object,
+  kind: $documents.DocumentClass<T>,
+): $documents.Document<T>;
 
 /** Each class of the device that the link can lead to. */
 export type GslbServerVirtualServersMonitorsDevice =

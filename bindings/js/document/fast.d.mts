@@ -57,6 +57,532 @@ export interface ErrorsArrayJson {
   summary: string;
 }
 
+/** The class `FastApplication`. */
+export class FastApplication extends $documents.DocumentObject {
+  get _links(): LinksDefinition | null;
+  get ipamAddrs():
+    | ReadonlyMap<string, readonly (string | IpamAddress)[]>
+    | null;
+  get lastModified(): Date | null;
+  get name(): string;
+  get setHash(): string | null;
+  get template(): $documents.Word<
+    | "bigip-fast-templates/bluegreen"
+    | "bigip-fast-templates/dns"
+    | "bigip-fast-templates/http"
+    | "bigip-fast-templates/http_wideip"
+    | "bigip-fast-templates/ldap"
+    | "bigip-fast-templates/microsoft_adfs"
+    | "bigip-fast-templates/microsoft_exchange"
+    | "bigip-fast-templates/microsoft_iis"
+    | "bigip-fast-templates/microsoft_iis_wideip"
+    | "bigip-fast-templates/microsoft_sharepoint"
+    | "bigip-fast-templates/smtp"
+    | "bigip-fast-templates/tcp"
+    | "bigip-fast-templates/udp"
+    | "examples/simple_http"
+    | "examples/simple_https"
+    | "examples/simple_tcp"
+    | "examples/simple_udp"
+    | "examples/simple_udp_defaults"
+    | "examples/simple_udp_ipam"
+    | "examples/simple_udp_ipam_multi"
+    | "examples/simple_waf"
+  >;
+  get templateType(): string | null;
+  get tenant(): string;
+  get view():
+    | ReadonlyMap<string, $documents.JsonValue>
+    | BluegreenParameters
+    | DnsParameters
+    | HttpParameters
+    | HttpWideipParameters
+    | LdapParameters
+    | MicrosoftAdfsParameters
+    | MicrosoftExchangeParameters
+    | MicrosoftIisParameters
+    | MicrosoftIisWideipParameters
+    | MicrosoftSharepointParameters
+    | SmtpParameters
+    | TcpParameters
+    | UdpParameters
+    | SimpleHttpParameters
+    | SimpleHttpsParameters
+    | SimpleTcpParameters
+    | SimpleUdpParameters
+    | SimpleUdpDefaultsParameters
+    | SimpleUdpIpamParameters
+    | SimpleUdpIpamMultiParameters
+    | SimpleWafParameters
+    | null;
+}
+
+/** The JSON of a `FastApplication`. */
+export type FastApplicationJson =
+  | FastApplicationBigipFastTemplatesBluegreenJson
+  | FastApplicationBigipFastTemplatesDnsJson
+  | FastApplicationBigipFastTemplatesHttpJson
+  | FastApplicationBigipFastTemplatesHttpWideipJson
+  | FastApplicationBigipFastTemplatesLdapJson
+  | FastApplicationBigipFastTemplatesMicrosoftAdfsJson
+  | FastApplicationBigipFastTemplatesMicrosoftExchangeJson
+  | FastApplicationBigipFastTemplatesMicrosoftIisJson
+  | FastApplicationBigipFastTemplatesMicrosoftIisWideipJson
+  | FastApplicationBigipFastTemplatesMicrosoftSharepointJson
+  | FastApplicationBigipFastTemplatesSmtpJson
+  | FastApplicationBigipFastTemplatesTcpJson
+  | FastApplicationBigipFastTemplatesUdpJson
+  | FastApplicationExamplesSimpleHttpJson
+  | FastApplicationExamplesSimpleHttpsJson
+  | FastApplicationExamplesSimpleTcpJson
+  | FastApplicationExamplesSimpleUdpJson
+  | FastApplicationExamplesSimpleUdpDefaultsJson
+  | FastApplicationExamplesSimpleUdpIpamJson
+  | FastApplicationExamplesSimpleUdpIpamMultiJson
+  | FastApplicationExamplesSimpleWafJson
+  | FastApplicationOtherJson;
+
+/** The JSON of a `FastApplication` with another word. */
+export interface FastApplicationOtherJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: $documents.Word<
+    | "bigip-fast-templates/bluegreen"
+    | "bigip-fast-templates/dns"
+    | "bigip-fast-templates/http"
+    | "bigip-fast-templates/http_wideip"
+    | "bigip-fast-templates/ldap"
+    | "bigip-fast-templates/microsoft_adfs"
+    | "bigip-fast-templates/microsoft_exchange"
+    | "bigip-fast-templates/microsoft_iis"
+    | "bigip-fast-templates/microsoft_iis_wideip"
+    | "bigip-fast-templates/microsoft_sharepoint"
+    | "bigip-fast-templates/smtp"
+    | "bigip-fast-templates/tcp"
+    | "bigip-fast-templates/udp"
+    | "examples/simple_http"
+    | "examples/simple_https"
+    | "examples/simple_tcp"
+    | "examples/simple_udp"
+    | "examples/simple_udp_defaults"
+    | "examples/simple_udp_ipam"
+    | "examples/simple_udp_ipam_multi"
+    | "examples/simple_waf"
+  >;
+  templateType?: string;
+  tenant: string;
+  view?: Readonly<Record<string, $documents.JsonValue>>;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/bluegreen`. */
+export class FastApplicationBigipFastTemplatesBluegreen
+  extends FastApplication {
+  get template(): "bigip-fast-templates/bluegreen";
+  get view(): BluegreenParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesBluegreen`. */
+export interface FastApplicationBigipFastTemplatesBluegreenJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/bluegreen";
+  templateType?: string;
+  tenant: string;
+  view?: BluegreenParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/dns`. */
+export class FastApplicationBigipFastTemplatesDns extends FastApplication {
+  get template(): "bigip-fast-templates/dns";
+  get view(): DnsParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesDns`. */
+export interface FastApplicationBigipFastTemplatesDnsJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/dns";
+  templateType?: string;
+  tenant: string;
+  view?: DnsParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/http`. */
+export class FastApplicationBigipFastTemplatesHttp extends FastApplication {
+  get template(): "bigip-fast-templates/http";
+  get view(): HttpParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesHttp`. */
+export interface FastApplicationBigipFastTemplatesHttpJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/http";
+  templateType?: string;
+  tenant: string;
+  view?: HttpParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/http_wideip`. */
+export class FastApplicationBigipFastTemplatesHttpWideip
+  extends FastApplication {
+  get template(): "bigip-fast-templates/http_wideip";
+  get view(): HttpWideipParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesHttpWideip`. */
+export interface FastApplicationBigipFastTemplatesHttpWideipJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/http_wideip";
+  templateType?: string;
+  tenant: string;
+  view?: HttpWideipParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/ldap`. */
+export class FastApplicationBigipFastTemplatesLdap extends FastApplication {
+  get template(): "bigip-fast-templates/ldap";
+  get view(): LdapParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesLdap`. */
+export interface FastApplicationBigipFastTemplatesLdapJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/ldap";
+  templateType?: string;
+  tenant: string;
+  view?: LdapParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/microsoft_adfs`. */
+export class FastApplicationBigipFastTemplatesMicrosoftAdfs
+  extends FastApplication {
+  get template(): "bigip-fast-templates/microsoft_adfs";
+  get view(): MicrosoftAdfsParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesMicrosoftAdfs`. */
+export interface FastApplicationBigipFastTemplatesMicrosoftAdfsJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/microsoft_adfs";
+  templateType?: string;
+  tenant: string;
+  view?: MicrosoftAdfsParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/microsoft_exchange`. */
+export class FastApplicationBigipFastTemplatesMicrosoftExchange
+  extends FastApplication {
+  get template(): "bigip-fast-templates/microsoft_exchange";
+  get view(): MicrosoftExchangeParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesMicrosoftExchange`. */
+export interface FastApplicationBigipFastTemplatesMicrosoftExchangeJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/microsoft_exchange";
+  templateType?: string;
+  tenant: string;
+  view?: MicrosoftExchangeParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/microsoft_iis`. */
+export class FastApplicationBigipFastTemplatesMicrosoftIis
+  extends FastApplication {
+  get template(): "bigip-fast-templates/microsoft_iis";
+  get view(): MicrosoftIisParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesMicrosoftIis`. */
+export interface FastApplicationBigipFastTemplatesMicrosoftIisJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/microsoft_iis";
+  templateType?: string;
+  tenant: string;
+  view?: MicrosoftIisParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/microsoft_iis_wideip`. */
+export class FastApplicationBigipFastTemplatesMicrosoftIisWideip
+  extends FastApplication {
+  get template(): "bigip-fast-templates/microsoft_iis_wideip";
+  get view(): MicrosoftIisWideipParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesMicrosoftIisWideip`. */
+export interface FastApplicationBigipFastTemplatesMicrosoftIisWideipJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/microsoft_iis_wideip";
+  templateType?: string;
+  tenant: string;
+  view?: MicrosoftIisWideipParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/microsoft_sharepoint`. */
+export class FastApplicationBigipFastTemplatesMicrosoftSharepoint
+  extends FastApplication {
+  get template(): "bigip-fast-templates/microsoft_sharepoint";
+  get view(): MicrosoftSharepointParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesMicrosoftSharepoint`. */
+export interface FastApplicationBigipFastTemplatesMicrosoftSharepointJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/microsoft_sharepoint";
+  templateType?: string;
+  tenant: string;
+  view?: MicrosoftSharepointParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/smtp`. */
+export class FastApplicationBigipFastTemplatesSmtp extends FastApplication {
+  get template(): "bigip-fast-templates/smtp";
+  get view(): SmtpParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesSmtp`. */
+export interface FastApplicationBigipFastTemplatesSmtpJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/smtp";
+  templateType?: string;
+  tenant: string;
+  view?: SmtpParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/tcp`. */
+export class FastApplicationBigipFastTemplatesTcp extends FastApplication {
+  get template(): "bigip-fast-templates/tcp";
+  get view(): TcpParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesTcp`. */
+export interface FastApplicationBigipFastTemplatesTcpJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/tcp";
+  templateType?: string;
+  tenant: string;
+  view?: TcpParametersJson;
+}
+
+/** A `FastApplication` with the `template` `bigip-fast-templates/udp`. */
+export class FastApplicationBigipFastTemplatesUdp extends FastApplication {
+  get template(): "bigip-fast-templates/udp";
+  get view(): UdpParameters | null;
+}
+
+/** The JSON of a `FastApplicationBigipFastTemplatesUdp`. */
+export interface FastApplicationBigipFastTemplatesUdpJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "bigip-fast-templates/udp";
+  templateType?: string;
+  tenant: string;
+  view?: UdpParametersJson;
+}
+
+/** A `FastApplication` with the `template` `examples/simple_http`. */
+export class FastApplicationExamplesSimpleHttp extends FastApplication {
+  get template(): "examples/simple_http";
+  get view(): SimpleHttpParameters | null;
+}
+
+/** The JSON of a `FastApplicationExamplesSimpleHttp`. */
+export interface FastApplicationExamplesSimpleHttpJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "examples/simple_http";
+  templateType?: string;
+  tenant: string;
+  view?: SimpleHttpParametersJson;
+}
+
+/** A `FastApplication` with the `template` `examples/simple_https`. */
+export class FastApplicationExamplesSimpleHttps extends FastApplication {
+  get template(): "examples/simple_https";
+  get view(): SimpleHttpsParameters | null;
+}
+
+/** The JSON of a `FastApplicationExamplesSimpleHttps`. */
+export interface FastApplicationExamplesSimpleHttpsJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "examples/simple_https";
+  templateType?: string;
+  tenant: string;
+  view?: SimpleHttpsParametersJson;
+}
+
+/** A `FastApplication` with the `template` `examples/simple_tcp`. */
+export class FastApplicationExamplesSimpleTcp extends FastApplication {
+  get template(): "examples/simple_tcp";
+  get view(): SimpleTcpParameters | null;
+}
+
+/** The JSON of a `FastApplicationExamplesSimpleTcp`. */
+export interface FastApplicationExamplesSimpleTcpJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "examples/simple_tcp";
+  templateType?: string;
+  tenant: string;
+  view?: SimpleTcpParametersJson;
+}
+
+/** A `FastApplication` with the `template` `examples/simple_udp`. */
+export class FastApplicationExamplesSimpleUdp extends FastApplication {
+  get template(): "examples/simple_udp";
+  get view(): SimpleUdpParameters | null;
+}
+
+/** The JSON of a `FastApplicationExamplesSimpleUdp`. */
+export interface FastApplicationExamplesSimpleUdpJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "examples/simple_udp";
+  templateType?: string;
+  tenant: string;
+  view?: SimpleUdpParametersJson;
+}
+
+/** A `FastApplication` with the `template` `examples/simple_udp_defaults`. */
+export class FastApplicationExamplesSimpleUdpDefaults extends FastApplication {
+  get template(): "examples/simple_udp_defaults";
+  get view(): SimpleUdpDefaultsParameters | null;
+}
+
+/** The JSON of a `FastApplicationExamplesSimpleUdpDefaults`. */
+export interface FastApplicationExamplesSimpleUdpDefaultsJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "examples/simple_udp_defaults";
+  templateType?: string;
+  tenant: string;
+  view?: SimpleUdpDefaultsParametersJson;
+}
+
+/** A `FastApplication` with the `template` `examples/simple_udp_ipam`. */
+export class FastApplicationExamplesSimpleUdpIpam extends FastApplication {
+  get template(): "examples/simple_udp_ipam";
+  get view(): SimpleUdpIpamParameters | null;
+}
+
+/** The JSON of a `FastApplicationExamplesSimpleUdpIpam`. */
+export interface FastApplicationExamplesSimpleUdpIpamJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "examples/simple_udp_ipam";
+  templateType?: string;
+  tenant: string;
+  view?: SimpleUdpIpamParametersJson;
+}
+
+/** A `FastApplication` with the `template` `examples/simple_udp_ipam_multi`. */
+export class FastApplicationExamplesSimpleUdpIpamMulti extends FastApplication {
+  get template(): "examples/simple_udp_ipam_multi";
+  get view(): SimpleUdpIpamMultiParameters | null;
+}
+
+/** The JSON of a `FastApplicationExamplesSimpleUdpIpamMulti`. */
+export interface FastApplicationExamplesSimpleUdpIpamMultiJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "examples/simple_udp_ipam_multi";
+  templateType?: string;
+  tenant: string;
+  view?: SimpleUdpIpamMultiParametersJson;
+}
+
+/** A `FastApplication` with the `template` `examples/simple_waf`. */
+export class FastApplicationExamplesSimpleWaf extends FastApplication {
+  get template(): "examples/simple_waf";
+  get view(): SimpleWafParameters | null;
+}
+
+/** The JSON of a `FastApplicationExamplesSimpleWaf`. */
+export interface FastApplicationExamplesSimpleWafJson {
+  _links?: LinksDefinitionJson;
+  ipamAddrs?: Readonly<Record<string, readonly (string | IpamAddressJson)[]>>;
+  lastModified?: string;
+  name: string;
+  setHash?: string;
+  template: "examples/simple_waf";
+  templateType?: string;
+  tenant: string;
+  view?: SimpleWafParametersJson;
+}
+
 /** The class `FastApplicationDefinition`. */
 export class FastApplicationDefinition extends $documents.DocumentObject {
   /** Default: `true`. */
@@ -479,6 +1005,26 @@ export interface FastApplicationDefinitionExamplesSimpleWafJson {
   parameters: SimpleWafParametersJson;
 }
 
+/** The class `FastApplicationDeleteResponse`. */
+export class FastApplicationDeleteResponse extends $documents.DocumentObject {
+  get _links(): LinksDefinition | null;
+  /** From 202 to 599. */
+  get code(): number;
+  get message(): readonly FastApplicationDeleteResponseMessage[];
+  /** From 1 to 4294967295. */
+  get requestId(): number | null;
+}
+
+/** The JSON of a `FastApplicationDeleteResponse`. */
+export interface FastApplicationDeleteResponseJson {
+  _links?: LinksDefinitionJson;
+  /** From 202 to 599. */
+  code: number;
+  message: readonly FastApplicationDeleteResponseMessageJson[];
+  /** From 1 to 4294967295. */
+  requestId?: number;
+}
+
 /** The class `FastApplicationDeleteResponse_message`. */
 export class FastApplicationDeleteResponseMessage
   extends $documents.DocumentObject {
@@ -488,6 +1034,42 @@ export class FastApplicationDeleteResponseMessage
 /** The JSON of a `FastApplicationDeleteResponseMessage`. */
 export interface FastApplicationDeleteResponseMessageJson {
   id?: string;
+}
+
+/** The class `FastApplicationRenderedResponse`. */
+export class FastApplicationRenderedResponse extends $documents.DocumentObject {
+  get _links(): LinksDefinition | null;
+  /** From 200 to 599. */
+  get code(): number;
+  get message(): readonly Rendered[];
+}
+
+/** The JSON of a `FastApplicationRenderedResponse`. */
+export interface FastApplicationRenderedResponseJson {
+  _links?: LinksDefinitionJson;
+  /** From 200 to 599. */
+  code: number;
+  message: readonly RenderedJson[];
+}
+
+/** The class `FastApplicationResponse`. */
+export class FastApplicationResponse extends $documents.DocumentObject {
+  get _links(): LinksDefinition | null;
+  /** From 202 to 599. */
+  get code(): number;
+  get message(): readonly FastApplicationResponseMessage[];
+  /** From 1 to 4294967295. */
+  get requestId(): number | null;
+}
+
+/** The JSON of a `FastApplicationResponse`. */
+export interface FastApplicationResponseJson {
+  _links?: LinksDefinitionJson;
+  /** From 202 to 599. */
+  code: number;
+  message: readonly FastApplicationResponseMessageJson[];
+  /** From 1 to 4294967295. */
+  requestId?: number;
 }
 
 /** The class `FastApplicationResponse_message`. */
@@ -890,6 +1472,20 @@ export interface FastApplicationResponseMessageExamplesSimpleWafJson {
   id?: string;
   name?: "examples/simple_waf";
   parameters?: SimpleWafParametersJson;
+}
+
+/** The class `FastAs3App`. */
+export class FastAs3App extends $documents.DocumentObject {
+  get _links(): LinksDefinition | null;
+  get class(): string | null;
+  get constants(): FastAs3AppConstants | null;
+}
+
+/** The JSON of a `FastAs3App`. */
+export interface FastAs3AppJson {
+  _links?: LinksDefinitionJson;
+  class?: string;
+  constants?: FastAs3AppConstantsJson;
 }
 
 /** The class `FastAs3App_constants`. */
@@ -1375,6 +1971,32 @@ export interface FastAs3AppConstantsFastExamplesSimpleWafJson {
   view?: SimpleWafParametersJson;
 }
 
+/** The class `FastOffboxTemplatesets`. */
+export class FastOffboxTemplatesets extends $documents.DocumentObject {
+  get methods(): readonly FastOffboxTemplatesetsMethods[];
+}
+
+/** The JSON of a `FastOffboxTemplatesets`. */
+export interface FastOffboxTemplatesetsJson {
+  methods: readonly FastOffboxTemplatesetsMethodsJson[];
+}
+
+/** The class `FastOffboxTemplatesetsResponse`. */
+export class FastOffboxTemplatesetsResponse extends $documents.DocumentObject {
+  get _links(): LinksDefinition | null;
+  /** From 200 to 599. */
+  get code(): number;
+  get methods(): readonly FastOffboxTemplatesetsResponseMethods[];
+}
+
+/** The JSON of a `FastOffboxTemplatesetsResponse`. */
+export interface FastOffboxTemplatesetsResponseJson {
+  _links?: LinksDefinitionJson;
+  /** From 200 to 599. */
+  code: number;
+  methods: readonly FastOffboxTemplatesetsResponseMethodsJson[];
+}
+
 /** The class `FastOffboxTemplatesetsResponse_methods`. */
 export class FastOffboxTemplatesetsResponseMethods
   extends $documents.DocumentObject {
@@ -1394,6 +2016,92 @@ export class FastOffboxTemplatesetsMethods extends $documents.DocumentObject {
 /** The JSON of a `FastOffboxTemplatesetsMethods`. */
 export interface FastOffboxTemplatesetsMethodsJson {
   name?: string;
+}
+
+/** The class `FastResponse200`. */
+export class FastResponse200 extends $documents.DocumentObject {
+  get _links(): LinksDefinition | null;
+  /** From 200 to 200. */
+  get code(): number;
+  get message(): string;
+  /** From 1 to 4294967295. */
+  get requestId(): number | null;
+}
+
+/** The JSON of a `FastResponse200`. */
+export interface FastResponse200Json {
+  _links?: LinksDefinitionJson;
+  /** From 200 to 200. */
+  code: number;
+  message: string;
+  /** From 1 to 4294967295. */
+  requestId?: number;
+}
+
+/** The class `FastResponse400`. */
+export class FastResponse400 extends $documents.DocumentObject {
+  get _links(): LinksDefinition | null;
+  /** From 400 to 400. */
+  get code(): number;
+  get errors(): readonly ErrorsArray[];
+  get message(): string;
+  /** From 1 to 4294967295. */
+  get requestId(): number | null;
+}
+
+/** The JSON of a `FastResponse400`. */
+export interface FastResponse400Json {
+  _links?: LinksDefinitionJson;
+  /** From 400 to 400. */
+  code: number;
+  errors: readonly ErrorsArrayJson[];
+  message: string;
+  /** From 1 to 4294967295. */
+  requestId?: number;
+}
+
+/** The class `FastTemplateSetRequest`. */
+export class FastTemplateSetRequest extends $documents.DocumentObject {
+  get gitHubRepo(): string | null;
+  get gitLabRepo(): string | null;
+  /** Default: `"https://gitlab.com"`. */
+  get gitLabUrl(): string;
+  /** Default: `"master"`. */
+  get gitRef(): string;
+  get gitSubDir(): string | null;
+  /** A secret: `console.log` does not show it. */
+  get gitToken(): string | null;
+  get name(): string | null;
+}
+
+/** The JSON of a `FastTemplateSetRequest`. */
+export interface FastTemplateSetRequestJson {
+  gitHubRepo?: string;
+  gitLabRepo?: string;
+  /** Default: `"https://gitlab.com"`. */
+  gitLabUrl?: string;
+  /** Default: `"master"`. */
+  gitRef?: string;
+  gitSubDir?: string;
+  /** A secret. */
+  gitToken?: string;
+  name?: string;
+}
+
+/** The class `Info`. */
+export class Info extends $documents.DocumentObject {
+  get as3Info(): As3Info | null;
+  get config(): Settings | null;
+  get installedTemplates(): readonly TemplateSet[] | null;
+  get version(): string | null;
+}
+
+/** The JSON of a `Info`. */
+export interface InfoJson {
+  as3Info?: As3InfoJson;
+  config?: SettingsJson;
+  installedTemplates?: readonly TemplateSetJson[];
+  version?: string;
 }
 
 /** The class `IpamAddress`. */
@@ -1578,6 +2286,602 @@ export interface SettingsJson {
   pendingTasksMaxNumber?: number;
   /** Default: `"255.255.255.254"`. */
   tsIpAddress?: string;
+}
+
+/** The class `Task`. */
+export class Task extends $documents.DocumentObject {
+  get _links(): LinksDefinition | null;
+  get application(): string;
+  /** From 200 to 599. */
+  get code(): number;
+  get errors(): readonly Error[] | null;
+  get id(): string;
+  get message(): string;
+  get name(): $documents.Word<
+    | "bigip-fast-templates/bluegreen"
+    | "bigip-fast-templates/dns"
+    | "bigip-fast-templates/http"
+    | "bigip-fast-templates/http_wideip"
+    | "bigip-fast-templates/ldap"
+    | "bigip-fast-templates/microsoft_adfs"
+    | "bigip-fast-templates/microsoft_exchange"
+    | "bigip-fast-templates/microsoft_iis"
+    | "bigip-fast-templates/microsoft_iis_wideip"
+    | "bigip-fast-templates/microsoft_sharepoint"
+    | "bigip-fast-templates/smtp"
+    | "bigip-fast-templates/tcp"
+    | "bigip-fast-templates/udp"
+    | "examples/simple_http"
+    | "examples/simple_https"
+    | "examples/simple_tcp"
+    | "examples/simple_udp"
+    | "examples/simple_udp_defaults"
+    | "examples/simple_udp_ipam"
+    | "examples/simple_udp_ipam_multi"
+    | "examples/simple_waf"
+  >;
+  get parameters():
+    | ReadonlyMap<string, $documents.JsonValue>
+    | BluegreenParameters
+    | DnsParameters
+    | HttpParameters
+    | HttpWideipParameters
+    | LdapParameters
+    | MicrosoftAdfsParameters
+    | MicrosoftExchangeParameters
+    | MicrosoftIisParameters
+    | MicrosoftIisWideipParameters
+    | MicrosoftSharepointParameters
+    | SmtpParameters
+    | TcpParameters
+    | UdpParameters
+    | SimpleHttpParameters
+    | SimpleHttpsParameters
+    | SimpleTcpParameters
+    | SimpleUdpParameters
+    | SimpleUdpDefaultsParameters
+    | SimpleUdpIpamParameters
+    | SimpleUdpIpamMultiParameters
+    | SimpleWafParameters;
+  get tenant(): string;
+  get timestamp(): Date | null;
+}
+
+/** The JSON of a `Task`. */
+export type TaskJson =
+  | TaskBigipFastTemplatesBluegreenJson
+  | TaskBigipFastTemplatesDnsJson
+  | TaskBigipFastTemplatesHttpJson
+  | TaskBigipFastTemplatesHttpWideipJson
+  | TaskBigipFastTemplatesLdapJson
+  | TaskBigipFastTemplatesMicrosoftAdfsJson
+  | TaskBigipFastTemplatesMicrosoftExchangeJson
+  | TaskBigipFastTemplatesMicrosoftIisJson
+  | TaskBigipFastTemplatesMicrosoftIisWideipJson
+  | TaskBigipFastTemplatesMicrosoftSharepointJson
+  | TaskBigipFastTemplatesSmtpJson
+  | TaskBigipFastTemplatesTcpJson
+  | TaskBigipFastTemplatesUdpJson
+  | TaskExamplesSimpleHttpJson
+  | TaskExamplesSimpleHttpsJson
+  | TaskExamplesSimpleTcpJson
+  | TaskExamplesSimpleUdpJson
+  | TaskExamplesSimpleUdpDefaultsJson
+  | TaskExamplesSimpleUdpIpamJson
+  | TaskExamplesSimpleUdpIpamMultiJson
+  | TaskExamplesSimpleWafJson
+  | TaskOtherJson;
+
+/** The JSON of a `Task` with another word. */
+export interface TaskOtherJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: $documents.Word<
+    | "bigip-fast-templates/bluegreen"
+    | "bigip-fast-templates/dns"
+    | "bigip-fast-templates/http"
+    | "bigip-fast-templates/http_wideip"
+    | "bigip-fast-templates/ldap"
+    | "bigip-fast-templates/microsoft_adfs"
+    | "bigip-fast-templates/microsoft_exchange"
+    | "bigip-fast-templates/microsoft_iis"
+    | "bigip-fast-templates/microsoft_iis_wideip"
+    | "bigip-fast-templates/microsoft_sharepoint"
+    | "bigip-fast-templates/smtp"
+    | "bigip-fast-templates/tcp"
+    | "bigip-fast-templates/udp"
+    | "examples/simple_http"
+    | "examples/simple_https"
+    | "examples/simple_tcp"
+    | "examples/simple_udp"
+    | "examples/simple_udp_defaults"
+    | "examples/simple_udp_ipam"
+    | "examples/simple_udp_ipam_multi"
+    | "examples/simple_waf"
+  >;
+  parameters: Readonly<Record<string, $documents.JsonValue>>;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/bluegreen`. */
+export class TaskBigipFastTemplatesBluegreen extends Task {
+  get name(): "bigip-fast-templates/bluegreen";
+  get parameters(): BluegreenParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesBluegreen`. */
+export interface TaskBigipFastTemplatesBluegreenJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/bluegreen";
+  parameters: BluegreenParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/dns`. */
+export class TaskBigipFastTemplatesDns extends Task {
+  get name(): "bigip-fast-templates/dns";
+  get parameters(): DnsParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesDns`. */
+export interface TaskBigipFastTemplatesDnsJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/dns";
+  parameters: DnsParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/http`. */
+export class TaskBigipFastTemplatesHttp extends Task {
+  get name(): "bigip-fast-templates/http";
+  get parameters(): HttpParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesHttp`. */
+export interface TaskBigipFastTemplatesHttpJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/http";
+  parameters: HttpParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/http_wideip`. */
+export class TaskBigipFastTemplatesHttpWideip extends Task {
+  get name(): "bigip-fast-templates/http_wideip";
+  get parameters(): HttpWideipParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesHttpWideip`. */
+export interface TaskBigipFastTemplatesHttpWideipJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/http_wideip";
+  parameters: HttpWideipParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/ldap`. */
+export class TaskBigipFastTemplatesLdap extends Task {
+  get name(): "bigip-fast-templates/ldap";
+  get parameters(): LdapParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesLdap`. */
+export interface TaskBigipFastTemplatesLdapJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/ldap";
+  parameters: LdapParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/microsoft_adfs`. */
+export class TaskBigipFastTemplatesMicrosoftAdfs extends Task {
+  get name(): "bigip-fast-templates/microsoft_adfs";
+  get parameters(): MicrosoftAdfsParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesMicrosoftAdfs`. */
+export interface TaskBigipFastTemplatesMicrosoftAdfsJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/microsoft_adfs";
+  parameters: MicrosoftAdfsParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/microsoft_exchange`. */
+export class TaskBigipFastTemplatesMicrosoftExchange extends Task {
+  get name(): "bigip-fast-templates/microsoft_exchange";
+  get parameters(): MicrosoftExchangeParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesMicrosoftExchange`. */
+export interface TaskBigipFastTemplatesMicrosoftExchangeJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/microsoft_exchange";
+  parameters: MicrosoftExchangeParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/microsoft_iis`. */
+export class TaskBigipFastTemplatesMicrosoftIis extends Task {
+  get name(): "bigip-fast-templates/microsoft_iis";
+  get parameters(): MicrosoftIisParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesMicrosoftIis`. */
+export interface TaskBigipFastTemplatesMicrosoftIisJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/microsoft_iis";
+  parameters: MicrosoftIisParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/microsoft_iis_wideip`. */
+export class TaskBigipFastTemplatesMicrosoftIisWideip extends Task {
+  get name(): "bigip-fast-templates/microsoft_iis_wideip";
+  get parameters(): MicrosoftIisWideipParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesMicrosoftIisWideip`. */
+export interface TaskBigipFastTemplatesMicrosoftIisWideipJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/microsoft_iis_wideip";
+  parameters: MicrosoftIisWideipParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/microsoft_sharepoint`. */
+export class TaskBigipFastTemplatesMicrosoftSharepoint extends Task {
+  get name(): "bigip-fast-templates/microsoft_sharepoint";
+  get parameters(): MicrosoftSharepointParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesMicrosoftSharepoint`. */
+export interface TaskBigipFastTemplatesMicrosoftSharepointJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/microsoft_sharepoint";
+  parameters: MicrosoftSharepointParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/smtp`. */
+export class TaskBigipFastTemplatesSmtp extends Task {
+  get name(): "bigip-fast-templates/smtp";
+  get parameters(): SmtpParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesSmtp`. */
+export interface TaskBigipFastTemplatesSmtpJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/smtp";
+  parameters: SmtpParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/tcp`. */
+export class TaskBigipFastTemplatesTcp extends Task {
+  get name(): "bigip-fast-templates/tcp";
+  get parameters(): TcpParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesTcp`. */
+export interface TaskBigipFastTemplatesTcpJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/tcp";
+  parameters: TcpParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `bigip-fast-templates/udp`. */
+export class TaskBigipFastTemplatesUdp extends Task {
+  get name(): "bigip-fast-templates/udp";
+  get parameters(): UdpParameters;
+}
+
+/** The JSON of a `TaskBigipFastTemplatesUdp`. */
+export interface TaskBigipFastTemplatesUdpJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "bigip-fast-templates/udp";
+  parameters: UdpParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `examples/simple_http`. */
+export class TaskExamplesSimpleHttp extends Task {
+  get name(): "examples/simple_http";
+  get parameters(): SimpleHttpParameters;
+}
+
+/** The JSON of a `TaskExamplesSimpleHttp`. */
+export interface TaskExamplesSimpleHttpJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "examples/simple_http";
+  parameters: SimpleHttpParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `examples/simple_https`. */
+export class TaskExamplesSimpleHttps extends Task {
+  get name(): "examples/simple_https";
+  get parameters(): SimpleHttpsParameters;
+}
+
+/** The JSON of a `TaskExamplesSimpleHttps`. */
+export interface TaskExamplesSimpleHttpsJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "examples/simple_https";
+  parameters: SimpleHttpsParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `examples/simple_tcp`. */
+export class TaskExamplesSimpleTcp extends Task {
+  get name(): "examples/simple_tcp";
+  get parameters(): SimpleTcpParameters;
+}
+
+/** The JSON of a `TaskExamplesSimpleTcp`. */
+export interface TaskExamplesSimpleTcpJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "examples/simple_tcp";
+  parameters: SimpleTcpParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `examples/simple_udp`. */
+export class TaskExamplesSimpleUdp extends Task {
+  get name(): "examples/simple_udp";
+  get parameters(): SimpleUdpParameters;
+}
+
+/** The JSON of a `TaskExamplesSimpleUdp`. */
+export interface TaskExamplesSimpleUdpJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "examples/simple_udp";
+  parameters: SimpleUdpParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `examples/simple_udp_defaults`. */
+export class TaskExamplesSimpleUdpDefaults extends Task {
+  get name(): "examples/simple_udp_defaults";
+  get parameters(): SimpleUdpDefaultsParameters;
+}
+
+/** The JSON of a `TaskExamplesSimpleUdpDefaults`. */
+export interface TaskExamplesSimpleUdpDefaultsJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "examples/simple_udp_defaults";
+  parameters: SimpleUdpDefaultsParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `examples/simple_udp_ipam`. */
+export class TaskExamplesSimpleUdpIpam extends Task {
+  get name(): "examples/simple_udp_ipam";
+  get parameters(): SimpleUdpIpamParameters;
+}
+
+/** The JSON of a `TaskExamplesSimpleUdpIpam`. */
+export interface TaskExamplesSimpleUdpIpamJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "examples/simple_udp_ipam";
+  parameters: SimpleUdpIpamParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `examples/simple_udp_ipam_multi`. */
+export class TaskExamplesSimpleUdpIpamMulti extends Task {
+  get name(): "examples/simple_udp_ipam_multi";
+  get parameters(): SimpleUdpIpamMultiParameters;
+}
+
+/** The JSON of a `TaskExamplesSimpleUdpIpamMulti`. */
+export interface TaskExamplesSimpleUdpIpamMultiJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "examples/simple_udp_ipam_multi";
+  parameters: SimpleUdpIpamMultiParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** A `Task` with the `name` `examples/simple_waf`. */
+export class TaskExamplesSimpleWaf extends Task {
+  get name(): "examples/simple_waf";
+  get parameters(): SimpleWafParameters;
+}
+
+/** The JSON of a `TaskExamplesSimpleWaf`. */
+export interface TaskExamplesSimpleWafJson {
+  _links?: LinksDefinitionJson;
+  application: string;
+  /** From 200 to 599. */
+  code: number;
+  errors?: readonly ErrorJson[];
+  id: string;
+  message: string;
+  name: "examples/simple_waf";
+  parameters: SimpleWafParametersJson;
+  tenant: string;
+  timestamp?: string;
+}
+
+/** The class `Template`. */
+export class Template extends $documents.DocumentObject {
+  /** Default: `"text/plain"`. */
+  get contentType(): string;
+  get defaultParameters(): ReadonlyMap<string, $documents.JsonValue> | null;
+  get definitions(): ReadonlyMap<string, $documents.JsonValue> | null;
+  get description(): string | null;
+  get httpForward(): string | ReadonlyMap<string, $documents.JsonValue> | null;
+  get sourceHash(): string | null;
+  get sourceText(): string | null;
+  get sourceType(): string | null;
+  /** Default: `"as3"`. */
+  get target(): string;
+  get templateText(): string | null;
+  get title(): string | null;
+}
+
+/** The JSON of a `Template`. */
+export interface TemplateJson {
+  /** Default: `"text/plain"`. */
+  contentType?: string;
+  defaultParameters?: Readonly<Record<string, $documents.JsonValue>>;
+  definitions?: Readonly<Record<string, $documents.JsonValue>>;
+  description?: string;
+  httpForward?: string | Readonly<Record<string, $documents.JsonValue>>;
+  sourceHash?: string;
+  sourceText?: string;
+  sourceType?: string;
+  /** Default: `"as3"`. */
+  target?: string;
+  templateText?: string;
+  title?: string;
 }
 
 /** The class `TemplateList`. */
@@ -9391,6 +10695,7 @@ export type RootJson =
 
 /** The root that a JSON gives. The type `any` gives each root. */
 export type RootOf<J> = 0 extends 1 & J ? Root
+  : [J] extends [string] ? Root
   : [J] extends [FastApplicationDefinitionJson] ? FastApplicationDefinition
   : [J] extends [readonly FastApplicationDefinitionJson[]]
     ? readonly FastApplicationDefinition[]
@@ -9403,6 +10708,11 @@ export type RootOf<J> = 0 extends 1 & J ? Root
 export function parse<J extends string | object>(
   document: J,
 ): $documents.Document<RootOf<J>>;
+/** Reads one object of a class that is not in a whole document, such as a reply of the engine. */
+export function parse<T extends $documents.DocumentObject>(
+  document: string | object,
+  kind: $documents.DocumentClass<T>,
+): $documents.Document<T>;
 
 /** Each class of the device that the link can lead to. */
 export type HttpParametersFastl4PersistenceProfileDevice =

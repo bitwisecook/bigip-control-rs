@@ -54,6 +54,16 @@ impl Schema {
         serde_json::from_str(text)
     }
 
+    /// The type of a document that is only one object of a class, such as a
+    /// `Pool` or a reply of the engine.
+    #[must_use]
+    pub fn root_of(&self, class: &str) -> Option<Shape> {
+        let block = serde_json::json!({ "type": "block", "class": class });
+        self.classes
+            .contains_key(class)
+            .then(|| serde_json::from_value(block).ok())?
+    }
+
     /// The path of each value that has no type, such as `Tenant.verifiers.*`.
     /// An entry of a list or a map is `*`, and a variant has its word.
     #[must_use]
@@ -186,14 +196,17 @@ engines! {
 
 #[cfg(feature = "document-types")]
 impl Schema {
-    /// The types of the documents of an engine that extends BIG-IP: `as3`, `do`
-    /// or `fast`.
+    /// The types of the documents of an engine: `as3`, `do`, `fast`, `iapps`,
+    /// `iapps-lx` or `declarative-api`.
     #[must_use]
     pub fn of(engine: &str) -> Option<&'static Self> {
         match engine {
             "as3" => Some(Self::as3()),
             "do" => Some(Self::onboarding()),
             "fast" => Some(Self::fast()),
+            "iapps" => Some(Self::iapps()),
+            "iapps-lx" => Some(Self::iapps_lx()),
+            "declarative-api" => Some(Self::declarative_api()),
             _ => None,
         }
     }

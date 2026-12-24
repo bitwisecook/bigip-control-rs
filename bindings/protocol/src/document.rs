@@ -15,21 +15,38 @@ use crate::Failure;
 #[serde(deny_unknown_fields)]
 struct Input {
     engine: String,
+    /// The class of a document that is only one object, such as `Pool`.
+    #[serde(default)]
+    class: Option<String>,
     document: Value,
 }
 
 /// The class of each block, the target of each link, and what does not follow
 /// the types.
 pub fn read(input: Value) -> Result<Value, Failure> {
-    let Input { engine, document } = serde_json::from_value(input)?;
+    let Input {
+        engine,
+        class,
+        document,
+    } = serde_json::from_value(input)?;
     let schema = Schema::of(&engine)
-        .ok_or_else(|| Failure::invalid("the engine must be as3, do or fast"))?;
-    let findings: Vec<_> = schema.check(&document).iter().map(finding).collect();
+        .ok_or_else(|| Failure::invalid("the engine is not one that has types"))?;
+    let root = match class {
+        Some(class) => schema
+            .root_of(&class)
+            .ok_or_else(|| Failure::invalid("the engine has no such class"))?,
+        None => schema.root.clone(),
+    };
+    let findings: Vec<_> = schema
+        .check_as(&root, &document)
+        .iter()
+        .map(finding)
+        .collect();
     Ok(json!({
         "engine": schema.document,
         "version": schema.version,
-        "blocks": schema.outline(&document),
-        "links": schema.links(&document),
+        "blocks": schema.outline_as(&root, &document),
+        "links": schema.links_as(&root, &document),
         "findings": findings,
     }))
 }
@@ -67,6 +84,15 @@ mod tests {
                 "level": "error", "text": "/Common/internal/tag: expected integer"}])
         );
         assert!(!reply.to_string().contains("fixture-secret"));
+    }
+
+    #[test]
+    fn a_document_can_be_one_object_of_a_class() {
+        let pool = json!({"class": "Pool", "members": [{"servicePort": 80}]});
+        let reply = read(json!({"engine": "as3", "class": "Pool", "document": pool})).unwrap();
+        assert_eq!(reply["blocks"][0], json!({"path": "", "class": "Pool"}));
+        assert_eq!(reply["findings"], json!([]));
+        assert!(read(json!({"engine": "as3", "class": "Pol", "document": pool})).is_err());
     }
 
     #[test]

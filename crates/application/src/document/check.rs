@@ -95,8 +95,14 @@ impl Schema {
     /// the document, and none of them has a value of the document.
     #[must_use]
     pub fn check(&self, document: &Value) -> Vec<Finding> {
+        self.check_as(&self.root, document)
+    }
+
+    /// The same for a document of another type, such as [`Schema::root_of`].
+    #[must_use]
+    pub fn check_as(&self, root: &Shape, document: &Value) -> Vec<Finding> {
         let mut found = Vec::new();
-        self.value(&self.root, document, "", &mut found);
+        self.value(root, document, "", &mut found);
         found
     }
 

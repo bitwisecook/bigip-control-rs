@@ -9,8 +9,11 @@ import { inspect } from "node:util";
 import { Adaptor, Connection, FixtureDevice, InvalidError, NotFoundError, NotLoadedError, RestDriver } from "bigip-control";
 import { DeviceLink, DocumentNode, DocumentObject, UnknownObject } from "bigip-control/document";
 import * as as3 from "bigip-control/document/as3";
+import * as declarativeApi from "bigip-control/document/declarativeApi";
 import * as onboarding from "bigip-control/document/do";
 import * as fast from "bigip-control/document/fast";
+import * as iapps from "bigip-control/document/iapps";
+import * as iappsLx from "bigip-control/document/iappsLx";
 import * as ltm from "bigip-control/model/ltm";
 
 const POOL = "/P/checkout";
@@ -117,6 +120,62 @@ test("FAST selects the parameters with the name of the template", () => {
   assert.deepEqual(document.root.parameters.pool_members[0].serverAddresses, ["198.51.100.1"]);
   const other = fast.parse({ name: "mine/other", parameters: { size: 5 } });
   assert.equal(other.root.parameters.size, 5);
+});
+
+test("parse takes the class of a document that is only one object", () => {
+  const pool = as3.parse('{"class": "Pool", "label": "x"}', as3.Pool);
+  assert.ok(pool.root instanceof as3.Pool);
+  assert.equal(pool.root.label, "x");
+  const monitor = { class: "Monitor", monitorType: "http" };
+  assert.ok(as3.parse(monitor, as3.MonitorHttp).root instanceof as3.MonitorHttp);
+  assert.ok(as3.parse(monitor, as3.Monitor).root instanceof as3.MonitorHttp);
+  assert.throws(() => as3.parse(monitor, as3.MonitorTcp), codeOf(InvalidError, "bigip.document.type"));
+  assert.throws(() => as3.parse(monitor, fast.Template), codeOf(InvalidError, "bigip.call.argument"));
+});
+
+test("a classic iApp has its template, its variables and its tables", () => {
+  const { root } = iapps.parse({
+    name: "shop", template: "/Common/f5.http", trafficGroup: "traffic-group-1", strictUpdates: "enabled",
+    variables: [{ name: "pool__port", value: "hush", encrypted: "no" }],
+    tables: [{ name: "pool__members", columnNames: ["addr", "port"], rows: [{ row: ["192.0.2.1", "80"] }] }],
+  });
+  assert.ok(root instanceof iapps.Service);
+  assert.deepEqual([root.template.path, root.template.kinds], ["/Common/f5.http", ["sys/application/template"]]);
+  assert.equal(root.trafficGroup.path, "/Common/traffic-group-1");
+  assert.equal(root.deviceGroup, "default");
+  assert.equal(root.partition.path, "Common");
+  assert.equal(root.variables[0].value, "hush");
+  assert.deepEqual(root.tables[0].rows[0].row, ["192.0.2.1", "80"]);
+  assert.doesNotMatch(inspect(root, { depth: 9 }), /hush|192/);
+  assert.ok(iapps.parse({ name: "f5.http" }, iapps.Template).root.metadata === null);
+});
+
+test("an input of iApps LX has the type that it names", () => {
+  const { root } = iappsLx.parse({
+    name: "shop", baseReference: { link: "https://localhost/mgmt/shared/iapp/blocks/7ae0a6a2-4d2f-4f6b-8c1e-d2a1c0a90001" },
+    inputProperties: [
+      { id: "port", type: "NUMBER", value: 80 },
+      { id: "pool", type: "REFERENCE", value: { link: "https://localhost/mgmt/tm/ltm/pool/~Common~web" } },
+      { id: "more", type: "PROPERTIES", value: [{ id: "on", type: "BOOLEAN", value: true }] },
+      { id: "free", type: "JSON", value: { a: [1] } },
+    ],
+  });
+  const [port, pool, more, free] = root.inputProperties;
+  assert.ok(port instanceof iappsLx.PropertyNumber);
+  assert.equal(port.value, 80);
+  assert.equal(pool.value.path, "/Common/web");
+  assert.equal(pool.value.address, "https://localhost/mgmt/tm/ltm/pool/~Common~web");
+  assert.equal(more.value[0].value, true);
+  assert.deepEqual(free.value, { a: [1] });
+  assert.equal(root.baseReference.path, "7ae0a6a2-4d2f-4f6b-8c1e-d2a1c0a90001");
+  assert.equal(root.configProcessorTimeoutSeconds, 30);
+});
+
+test("a resource of the Declarative API gives the JSON of its properties", () => {
+  const { root } = declarativeApi.parse({
+    name: "shop", partition: "Shop", resources: [{ kind: "tm:ltm:pool", properties: { name: "web" } }],
+  });
+  assert.deepEqual(root.resources.map(({ kind, properties }) => [kind, properties]), [["tm:ltm:pool", { name: "web" }]]);
 });
 
 test("no error, finding or output of console.log shows a secret", () => {

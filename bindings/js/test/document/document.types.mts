@@ -5,6 +5,7 @@
 
 import * as as3 from "bigip-control/document/as3";
 import * as onboarding from "bigip-control/document/do";
+import * as iapps from "bigip-control/document/iapps";
 import type { DeviceLink } from "bigip-control/document";
 import type { View } from "bigip-control";
 import type * as ltm from "bigip-control/model/ltm";
@@ -58,6 +59,11 @@ export function linked(view: View, service: as3.ServiceHttp, self: onboarding.Se
   // @ts-expect-error a property that the class does not have
   void self.adress;
 }
+
+const shop = { name: "shop", template: "/Common/f5.http" } satisfies iapps.ServiceJson;
+const service: iapps.Service = iapps.parse(shop).root;
+const template: iapps.Template = iapps.parse({ name: "f5.http" }, iapps.Template).root;
+if (service.name !== "shop" || template.name !== "f5.http") throw new Error("the iApp");
 
 const pool = { class: "Pool" } satisfies as3.PoolJson;
 void [
