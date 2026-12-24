@@ -307,34 +307,6 @@ fn a_created_block_has_an_owner_under_its_allocated_uuid() {
 }
 
 #[test]
-fn the_review_of_a_create_in_doubt_names_the_new_block() {
-    use bigip_control::journal::{FileStore, RunState};
-
-    let path = std::env::temp_dir().join(format!("bigip-lx-doubt-{}", std::process::id()));
-    let (_, exchange) = fixture(true);
-    let store = FileStore::open(&path).unwrap();
-    let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
-    let adaptor = Adaptor::open([("edge", rest)], Providers::journal(&path).unwrap()).unwrap();
-    let mut tx = draft(&adaptor.device("edge").unwrap());
-    tx.load(&Call::new()).unwrap();
-    let codec = RestCodec::with_secrets(Arc::clone(&exchange), resolver(json!({"token": INPUT})));
-    let run = settled::settle(&store, codec, &tx, "payments", "create-shop");
-    assert_eq!(run.state, RunState::InDoubt);
-    let run = adaptor.run(&run.id).unwrap();
-    let review = run.review(&Call::new()).unwrap();
-    let [block] = review.present.as_slice() else {
-        panic!("{review:?}")
-    };
-    assert_eq!(block.key.name.as_deref(), Some(format!("/{ID}").as_str()));
-    assert_eq!(block.generation, Some(1));
-    exchange.0.lock().unwrap().created = false;
-    let absent = run.review(&Call::new()).unwrap();
-    assert_eq!(absent.present, []);
-    assert_ne!(absent.digest, review.digest);
-    std::fs::remove_dir_all(path).unwrap();
-}
-
-#[test]
 fn a_creation_warns_only_for_an_input_with_the_name_of_a_secret() {
     for (input, count) in [("token", 1), ("adminPassword", 1), ("hostname", 0)] {
         let (device, exchange) = fixture(false);
@@ -366,4 +338,32 @@ fn a_creation_from_another_template_stops_in_the_preview() {
         assert_eq!(preview.blockers[0].code, code);
         assert_eq!(preview.units.len(), 0);
     }
+}
+
+#[test]
+fn the_review_of_a_create_in_doubt_names_the_new_block() {
+    use bigip_control::journal::{FileStore, RunState};
+
+    let path = std::env::temp_dir().join(format!("bigip-lx-doubt-{}", std::process::id()));
+    let (_, exchange) = fixture(true);
+    let store = FileStore::open(&path).unwrap();
+    let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+    let adaptor = Adaptor::open([("edge", rest)], Providers::journal(&path).unwrap()).unwrap();
+    let mut tx = draft(&adaptor.device("edge").unwrap());
+    tx.load(&Call::new()).unwrap();
+    let codec = RestCodec::with_secrets(Arc::clone(&exchange), resolver(json!({"token": INPUT})));
+    let run = settled::settle(&store, codec, &tx, "payments", "create-shop");
+    assert_eq!(run.state, RunState::InDoubt);
+    let run = adaptor.run(&run.id).unwrap();
+    let review = run.review(&Call::new()).unwrap();
+    let [block] = review.present.as_slice() else {
+        panic!("{review:?}")
+    };
+    assert_eq!(block.key.name.as_deref(), Some(format!("/{ID}").as_str()));
+    assert_eq!(block.generation, Some(1));
+    exchange.0.lock().unwrap().created = false;
+    let absent = run.review(&Call::new()).unwrap();
+    assert_eq!(absent.present, []);
+    assert_ne!(absent.digest, review.digest);
+    std::fs::remove_dir_all(path).unwrap();
 }

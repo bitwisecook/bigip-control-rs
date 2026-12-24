@@ -12,7 +12,7 @@ use bigip_adaptor::{
 };
 use bigip_call::{Call, Problem};
 use bigip_object::catalogue::{Catalogue, Part};
-use bigip_object::{FieldState, Form, Kind, ObjectRef, Origin, Value};
+use bigip_object::{FieldState, Form, Kind, ObjectRef, Origin, UnreadReason, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
@@ -234,7 +234,7 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::codec::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 227);
+    assert_eq!(routes.len(), 235);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
@@ -290,7 +290,7 @@ fn recorded(kind: &str, route: &str) -> Vec<String> {
 #[test]
 fn a_kind_has_only_the_operations_that_a_run_of_the_hosts_showed() {
     let route = bigip_adaptor::codec::rest::OBJECT_ROUTE;
-    for kind in ["net/tunnels/tunnel", "gtm/rule"] {
+    for kind in ["ltm/profile/server-ssl", "net/tunnels/tunnel", "gtm/rule"] {
         assert_eq!(
             recorded(kind, route),
             ["create", "delete", "set-field"],
@@ -308,7 +308,7 @@ fn a_write_without_a_whole_lab_run_has_no_record() {
     let come_and_go = ["create", "delete"];
     let made = ["create", "delete", "set-field"];
     let merge = "route:tmsh-merge:1";
-    let expected: [(&str, &str, &[&str]); 24] = [
+    let expected: [(&str, &str, &[&str]); 23] = [
         ("ltm/cipher/rule", object, &whole),
         ("ltm/cipher/rule", tmsh, &made),
         ("ltm/cipher/group", object, &whole),
@@ -340,7 +340,6 @@ fn a_write_without_a_whole_lab_run_has_no_record() {
                 "set-member-field",
             ],
         ),
-        ("ltm/profile/server-ssl", object, &whole),
         ("ltm/profile/server-ssl", tmsh, &whole),
         ("ltm/node", tmsh, &made),
         ("auth/radius-server", object, &["set-field"]),
@@ -663,8 +662,54 @@ fn an_archive_and_rest_give_the_same_generic_object() {
         from_archive.get(&key).unwrap().field("tag").value(),
         Some(&Value::Integer(4094))
     );
-    assert!(
-        from_archive.same_facts(&from_rest),
-        "{from_archive:#?}\n{from_rest:#?}"
-    );
+    let given = from_archive.observation(&key).unwrap();
+    assert!(given.fields.len() > 10);
+    for (name, state) in &given.fields {
+        let rest = from_rest.observation(&key).unwrap().field(name);
+        assert!(rest.same_value(state), "{name}: {state:?}, {rest:?}");
+    }
+    // No public document gives the default, so the text proves nothing.
+    assert!(matches!(
+        given.field("fwd-mode"),
+        FieldState::Unread(UnreadReason::NotRequested)
+    ));
+}
+
+#[test]
+fn a_type_that_the_lab_proves_adds_to_the_captured_fields() {
+    let (catalogue, schema) = (catalogue(), schema());
+    let has_kind = |kind: &str| {
+        let family = kind.strip_suffix('*');
+        let mut kinds = catalogue.records_of(Part::Model, "kind");
+        kinds.any(|known| family.map_or(*known.id == *kind, |family| known.id.starts_with(family)))
+    };
+    let mut unstated = 0;
+    for record in ["field", "member"] {
+        for field in catalogue.records_of(Part::Model, record) {
+            let targets = field.get("to").unwrap_or_default().split_terminator(',');
+            let missing: Vec<_> = targets.filter(|kind| !has_kind(kind)).collect();
+            if record == "member" || field.get("unstated").is_some() {
+                assert!(missing.is_empty(), "{}: {missing:?}", field.id);
+            }
+            if field.get("unstated").is_none() {
+                continue;
+            }
+            unstated += 1;
+            assert_eq!(field.get("reviewed"), None, "{}", field.id);
+            let (kind, name) = field.id.split_once('#').unwrap();
+            let known = schema.get(&Kind::new(kind)).unwrap();
+            assert!(known.get(name).is_some(), "{}", field.id);
+        }
+    }
+    assert!(unstated > 500, "{unstated}");
+    // A captured field stays beside the types of the lab.
+    let vlan = schema.get(&Kind::new("net/vlan")).unwrap();
+    for name in ["mtu", "tag", "failsafe-timeout", "fwd-mode"] {
+        assert!(vlan.get(name).is_some(), "{name}");
+    }
+    let tunnel = "ltm/profile/http#explicit-proxy/tunnel-name";
+    let mut members = catalogue.records_of(Part::Model, "member");
+    let member = members.find(|member| *member.id == *tunnel).unwrap();
+    assert_eq!(member.get("form"), Some("link"));
+    assert_eq!(member.get("to"), Some("net/tunnels/tunnel"));
 }

@@ -1,0 +1,841 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Written by tools/collect-lab-types.py. Types and links for reading.
+
+[source]
+name = "types-sys"
+origin = "The JSON types and the links in the iControl REST replies of BIG-IP 21.1.0.4 in the lab"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/apl-script#api-anonymous"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/application/apl-script#api-anonymous"
+facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/apl-script#signing-key"
+
+[record.facts]
+form = "link"
+to = ["sys/file/ssl-key"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/template#signing-key"
+
+[record.facts]
+form = "link"
+to = ["sys/file/ssl-key"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/template/actions#html-help"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/application/template/actions#html-help"
+facts = { name = "htmlHelp" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/template/actions#implementation"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/application/template/actions#implementation"
+facts = { name = "implementation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/template/actions#presentation"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/application/template/actions#presentation"
+facts = { name = "presentation" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/ca-bundle-manager#trusted-ca-bundle"
+
+[record.facts]
+form = "link"
+to = ["sys/file/ssl-cert"]
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/cert#fingerprint"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert#fingerprint"
+facts = { name = "fingerprint" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/diags/ihealth#no-ihealth"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/diags/ihealth#no-ihealth"
+facts = { name = "noIhealth" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/config#nodes-dyn-disc"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/ecm/config#nodes-dyn-disc"
+facts = { name = "nodesDynDisc" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/config#nodes-dyn-disc-upd"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/ecm/config#nodes-dyn-disc-upd"
+facts = { name = "nodesDynDiscUpd" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/ecm/config#tenant-id"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/ecm/config#tenant-id"
+facts = { name = "tenantId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#gui-audit"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#gui-audit"
+facts = { name = "guiAudit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#gui-expired-cert-alert"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#gui-expired-cert-alert"
+facts = { name = "guiExpiredCertAlert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#ssh-max-session-limit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#ssh-max-session-limit"
+facts = { name = "sshMaxSessionLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#ssh-max-session-limit-per-user"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#ssh-max-session-limit-per-user"
+facts = { name = "sshMaxSessionLimitPerUser" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#ssh-root-session-limit"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#ssh-root-session-limit"
+facts = { name = "sshRootSessionLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/global-settings#ssh-session-limit"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/global-settings#ssh-session-limit"
+facts = { name = "sshSessionLimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#api-ratelimit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#api-ratelimit"
+facts = { name = "apiRatelimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#api-ratelimit-errcode"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#api-ratelimit-errcode"
+facts = { name = "apiRatelimitErrcode" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#api-requestlimit"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#api-requestlimit"
+facts = { name = "apiRequestlimit" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#max-connections-per-client"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#max-connections-per-client"
+facts = { name = "maxConnectionsPerClient" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#max-workers"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#max-workers"
+facts = { name = "maxWorkers" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#mpm-type"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#mpm-type"
+facts = { name = "mpmType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#request-timeout"
+
+[record.facts]
+form = "integer"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#request-timeout"
+facts = { name = "requestTimeout" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#ssl-ocsp-use-request-nonce"
+
+[record.facts]
+form = "text"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/httpd#ssl-ocsp-use-request-nonce"
+facts = { name = "sslOcspUseRequestNonce" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-ovsdb#bfd-disabled"
+
+[record.facts]
+form = "flag"
+unstated = "unread"
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/management-ovsdb#bfd-disabled"
+facts = { name = "bfdDisabled" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/cert#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/cert#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/certificate-key-curve-name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/certificate-key-curve-name"
+facts = { name = "certificateKeyCurveName" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/certificate-key-size"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/certificate-key-size"
+facts = { name = "certificateKeySize" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/expiration"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/expiration"
+facts = { name = "expiration" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/issuer"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/issuer"
+facts = { name = "issuer" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/public-key-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/cert#api-raw-values/public-key-type"
+facts = { name = "publicKeyType" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/fips/key#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/fips/key#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/crypto/fips/key#api-raw-values/api-anonymous"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/crypto/fips/key#api-raw-values/api-anonymous"
+facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/disk/directory#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/disk/directory#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/disk/directory#api-raw-values/api-anonymous"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/disk/directory#api-raw-values/api-anonymous"
+facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ecm/cloud-provider#property-template"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ecm/cloud-provider#property-template"
+facts = { name = "propertyTemplate" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ecm/cloud-provider#property-template/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ecm/cloud-provider#property-template/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/ecm/cloud-provider#property-template/valid-values"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/ecm/cloud-provider#property-template/valid-values"
+facts = { name = "validValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/failover#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/failover#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/failover#api-raw-values/api-anonymous"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/failover#api-raw-values/api-anonymous"
+facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/log-config/publisher#destinations"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/log-config/publisher#destinations"
+facts = { name = "destinations" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/log-config/publisher#destinations/name"
+facts = { form = "link", to = ["sys/log-config/destination/*"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/log-config/publisher#destinations/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/pptp-call-info#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/pptp-call-info#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/pptp-call-info#api-raw-values/api-anonymous"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/pptp-call-info#api-raw-values/api-anonymous"
+facts = { name = "apiAnonymous" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/service#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/service#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/service#api-raw-values/boot"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/service#api-raw-values/boot"
+facts = { name = "Boot" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/service#api-raw-values/default"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/service#api-raw-values/default"
+facts = { name = "Default" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#disk-monitors"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#disk-monitors"
+facts = { name = "diskMonitors" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#disk-monitors/minspace"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#disk-monitors/minspace"
+facts = { name = "minspace" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#disk-monitors/minspace-type"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#disk-monitors/minspace-type"
+facts = { name = "minspaceType" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#disk-monitors/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#disk-monitors/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#disk-monitors/path"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#disk-monitors/path"
+facts = { name = "path" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#process-monitors"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#process-monitors"
+facts = { name = "processMonitors" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#process-monitors/max-processes"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#process-monitors/max-processes"
+facts = { name = "maxProcesses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#process-monitors/min-processes"
+facts = { form = "integer" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#process-monitors/min-processes"
+facts = { name = "minProcesses" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#process-monitors/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#process-monitors/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/snmp#process-monitors/process"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/snmp#process-monitors/process"
+facts = { name = "process" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/software/volume#media"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/software/volume#media"
+facts = { name = "media" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/software/volume#media/default-boot-location"
+facts = { form = "flag" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/software/volume#media/default-boot-location"
+facts = { name = "defaultBootLocation" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/software/volume#media/media"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/software/volume#media/media"
+facts = { name = "media" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/software/volume#media/name"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/software/volume#media/name"
+facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "sys/software/volume#media/size"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "sys/software/volume#media/size"
+facts = { name = "size" }

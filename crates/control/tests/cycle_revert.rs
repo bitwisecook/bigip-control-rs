@@ -89,19 +89,27 @@ fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
     let mut outcome = tx.commit(&call)?;
     assert!(outcome.is_committed());
     {
-        let state = device.state();
-        let urls = &state.waf.by_id["wpid"].parts["urls"];
-        assert_eq!(urls.len(), 2);
+        let mut state = device.state();
         assert_eq!(state.waf.applies, 1);
+        let urls = state
+            .waf
+            .by_id
+            .get_mut("wpid")
+            .unwrap()
+            .parts
+            .get_mut("urls");
+        let urls = urls.unwrap();
+        assert_eq!(urls.len(), 2);
+        urls[1]["laterSetting"] = json!({"mode": "a b"});
     }
 
-    // The revert deletes the new URL, and a create cannot give back the
-    // record fields that the service gave it. So the revert refuses until
+    // The revert deletes the new URL, and a create cannot give back a
+    // setting that the catalogue does not know. So the revert refuses until
     // the program accepts that, and a call that forbids it refuses anyway.
     let refused = outcome.revert(&call).expect_err("not accepted");
     assert_eq!(refused.problem().code, "bigip.qualify.irreversible");
     assert!(
-        refused.problem().message.contains("urlContentProfiles"),
+        refused.problem().message.contains("laterSetting"),
         "{}",
         refused.problem().message
     );

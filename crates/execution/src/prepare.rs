@@ -171,6 +171,21 @@ pub fn arrange(units: &[Unit]) -> Result<(Vec<Unit>, Option<usize>), Problem> {
     if cycles.is_empty() && groups.len() == 1 {
         return Ok((groups, None));
     }
+    // A WAF task cannot check the locks of a switch.
+    if let Some(unit) = groups
+        .last()
+        .filter(|unit| unit.route == bigip_adaptor::codec::asm::ROUTE)
+    {
+        return Err(Problem::new(
+            Class::Unsupported,
+            "bigip.transaction.switch",
+            format!(
+                "{} cannot commit with another change: give it a transaction of its own",
+                unit.key
+            ),
+        )
+        .operation("execution.admit"));
+    }
     let mut out: Vec<Unit> = cycles.into_iter().cloned().collect();
     out.append(&mut groups);
     let at = out.len() - 1;

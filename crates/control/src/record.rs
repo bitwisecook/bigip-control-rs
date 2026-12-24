@@ -50,7 +50,7 @@ fn delivery_of(text: &str) -> Delivery {
 }
 
 fn problem_json(kind: &str, problem: &Problem, retryable: bool) -> Json {
-    json!({
+    let mut out = json!({
         "kind": kind,
         "class": problem.class.as_str(),
         "code": problem.code,
@@ -75,7 +75,11 @@ fn problem_json(kind: &str, problem: &Problem, retryable: bool) -> Json {
             "code": t.code,
         })).collect::<Vec<_>>(),
         "cause": problem.cause.as_deref().map(|cause| problem_json("error", cause, false)),
-    })
+    });
+    if let Some(name) = &problem.native.os_error {
+        out["native"]["os_error"] = json!(name);
+    }
+    out
 }
 
 /// The record of an error: the fields that every binding gives, as JSON.
@@ -160,6 +164,7 @@ fn problem_of(value: &Json) -> Problem {
             .and_then(|s| u16::try_from(s).ok()),
         message_id: native["message_id"].as_str().map(str::to_owned),
         text: native["text"].as_str().map(str::to_owned),
+        os_error: text(&native["os_error"]),
         attempts: value["attempts"].as_array().map_or_else(Vec::new, |tries| {
             tries
                 .iter()

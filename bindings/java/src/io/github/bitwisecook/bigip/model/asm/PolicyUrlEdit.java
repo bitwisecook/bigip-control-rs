@@ -226,4 +226,435 @@ public final class PolicyUrlEdit extends Edit {
         clearField("clickjacking-protection");
         return this;
     }
+
+    /**
+     * Sets: Refuse an upload of an executable file.
+     *
+     * @param value the value
+     */
+    public void setDisallowFileUploadOfExecutables(boolean value) {
+        change("disallow-file-upload-of-executables", Value.of(value));
+    }
+
+    /** Clears <code>disallow-file-upload-of-executables</code>: the field takes its default. */
+    public void clearDisallowFileUploadOfExecutables() {
+        clearField("disallow-file-upload-of-executables");
+    }
+
+    /**
+     * Sets: Body is mandatory.
+     *
+     * @param value the value
+     */
+    public void setMandatoryBody(boolean value) {
+        change("mandatory-body", Value.of(value));
+    }
+
+    /** Clears <code>mandatory-body</code>: the field takes its default. */
+    public void clearMandatoryBody() {
+        clearField("mandatory-body");
+    }
+
+    /**
+     * Sets: Override the methods of the policy.
+     *
+     * @param value the value
+     */
+    public void setOverrideMethods(boolean value) {
+        change("override-methods", Value.of(value));
+    }
+
+    /** Clears <code>override-methods</code>: the field takes its default. */
+    public void clearOverrideMethods() {
+        clearField("override-methods");
+    }
+
+    /**
+     * Sets: Wildcard matches a slash. Only a wildcard has it.
+     *
+     * @param value the value
+     */
+    public void setWildcardIncludesSlash(boolean value) {
+        change("wildcard-includes-slash", Value.of(value));
+    }
+
+    /** Clears <code>wildcard-includes-slash</code>: the field takes its default. */
+    public void clearWildcardIncludesSlash() {
+        clearField("wildcard-includes-slash");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: enforcement.
+     *
+     * @param value the value. Null is refused: call <code>clearCorsEnforcementMode</code>
+     */
+    public void setCorsEnforcementMode(String value) {
+        change("cors-enforcement-mode", value, "clearCorsEnforcementMode");
+    }
+
+    /** Clears <code>cors-enforcement-mode</code>: the field takes its default. */
+    public void clearCorsEnforcementMode() {
+        clearField("cors-enforcement-mode");
+    }
+
+    /**
+     * Sets: Allow rendering in frames.
+     *
+     * @param value the value. Null is refused: call <code>clearRenderingInFrames</code>
+     */
+    public void setRenderingInFrames(String value) {
+        change("rendering-in-frames", value, "clearRenderingInFrames");
+    }
+
+    /** Clears <code>rendering-in-frames</code>: the field takes its default. */
+    public void clearRenderingInFrames() {
+        clearField("rendering-in-frames");
+    }
+
+    /**
+     * Sets: Allow rendering in frames of this URL.
+     *
+     * @param value the value. Null is refused: call <code>clearRenderingInFramesOnlyFrom</code>
+     */
+    public void setRenderingInFramesOnlyFrom(String value) {
+        change("rendering-in-frames-only-from", value, "clearRenderingInFramesOnlyFrom");
+    }
+
+    /** Clears <code>rendering-in-frames-only-from</code>: the field takes its default. */
+    public void clearRenderingInFramesOnlyFrom() {
+        clearField("rendering-in-frames-only-from");
+    }
+
+    /**
+     * Sets: Overridden methods. One method on each line, with true to allow it, such as DELETE
+     * false. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearMethodOverrides</code>
+     */
+    public void setMethodOverrides(String value) {
+        change("method-overrides", value, "clearMethodOverrides");
+    }
+
+    /** Clears <code>method-overrides</code>: the field takes its default. */
+    public void clearMethodOverrides() {
+        clearField("method-overrides");
+    }
+
+    /**
+     * Sets: Check characters on this URL. Only a wildcard has it.
+     *
+     * @param value the value
+     */
+    public void setMetacharsCheck(boolean value) {
+        change("metachars-check", Value.of(value));
+    }
+
+    /** Clears <code>metachars-check</code>: the field takes its default. */
+    public void clearMetacharsCheck() {
+        clearField("metachars-check");
+    }
+
+    /**
+     * Sets: Overridden characters. One character on each line, with true to allow it, such as 0x3c
+     * true. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearMetacharOverrides</code>
+     */
+    public void setMetacharOverrides(String value) {
+        change("metachar-overrides", value, "clearMetacharOverrides");
+    }
+
+    /** Clears <code>metachar-overrides</code>: the field takes its default. */
+    public void clearMetacharOverrides() {
+        clearField("metachar-overrides");
+    }
+
+    /**
+     * Sets: Header-based content profiles. One profile on each line: the header, its value, the
+     * type, the name of the profile or -, and the decoding of Base64. A space in a value is %20.
+     * The last line is the default, such as &#42; &#42; form-data - disabled.
+     *
+     * @param value the value. Null is refused: call <code>clearContentProfiles</code>
+     */
+    public void setContentProfiles(String value) {
+        change("content-profiles", value, "clearContentProfiles");
+    }
+
+    /** Clears <code>content-profiles</code>: the field takes its default. */
+    public void clearContentProfiles() {
+        clearField("content-profiles");
+    }
+
+    /**
+     * Sets: Positional parameters. One parameter on each line: the number of the segment of the
+     * URL, and the name. Only a wildcard has it. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearPositionalParameters</code>
+     */
+    public void setPositionalParameters(String value) {
+        change("positional-parameters", value, "clearPositionalParameters");
+    }
+
+    /** Clears <code>positional-parameters</code>: the field takes its default. */
+    public void clearPositionalParameters() {
+        clearField("positional-parameters");
+    }
+
+    /**
+     * Sets: Check flows to this URL. Only an explicit URL has it.
+     *
+     * @param value the value
+     */
+    public void setFlowsToThisUrlCheck(boolean value) {
+        change("flows-to-this-url-check", Value.of(value));
+    }
+
+    /** Clears <code>flows-to-this-url-check</code>: the field takes its default. */
+    public void clearFlowsToThisUrlCheck() {
+        clearField("flows-to-this-url-check");
+    }
+
+    /**
+     * Sets: Entry point.
+     *
+     * @param value the value
+     */
+    public void setIsEntryPoint(boolean value) {
+        change("is-entry-point", Value.of(value));
+    }
+
+    /** Clears <code>is-entry-point</code>: the field takes its default. */
+    public void clearIsEntryPoint() {
+        clearField("is-entry-point");
+    }
+
+    /**
+     * Sets: URL is a referrer.
+     *
+     * @param value the value
+     */
+    public void setIsReferrer(boolean value) {
+        change("is-referrer", Value.of(value));
+    }
+
+    /** Clears <code>is-referrer</code>: the field takes its default. */
+    public void clearIsReferrer() {
+        clearField("is-referrer");
+    }
+
+    /**
+     * Sets: URL can change the domain cookie.
+     *
+     * @param value the value
+     */
+    public void setCanChangeDomainCookie(boolean value) {
+        change("can-change-domain-cookie", Value.of(value));
+    }
+
+    /** Clears <code>can-change-domain-cookie</code>: the field takes its default. */
+    public void clearCanChangeDomainCookie() {
+        clearField("can-change-domain-cookie");
+    }
+
+    /**
+     * Sets: Dynamic flows. One flow on each line: the prefix, the regular expression and the
+     * suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearDynamicFlows</code>
+     */
+    public void setDynamicFlows(String value) {
+        change("dynamic-flows", value, "clearDynamicFlows");
+    }
+
+    /** Clears <code>dynamic-flows</code>: the field takes its default. */
+    public void clearDynamicFlows() {
+        clearField("dynamic-flows");
+    }
+
+    /**
+     * Sets: Access profile.
+     *
+     * @param value the value. Null is refused: call <code>clearAccessProfile</code>
+     */
+    public void setAccessProfile(String value) {
+        change("access-profile", value, "clearAccessProfile");
+    }
+
+    /** Clears <code>access-profile</code>: the field takes its default. */
+    public void clearAccessProfile() {
+        clearField("access-profile");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: change of the allowed origins.
+     *
+     * @param value the value. Null is refused: call <code>clearCorsAllowOriginsMode</code>
+     */
+    public void setCorsAllowOriginsMode(String value) {
+        change("cors-allow-origins-mode", value, "clearCorsAllowOriginsMode");
+    }
+
+    /** Clears <code>cors-allow-origins-mode</code>: the field takes its default. */
+    public void clearCorsAllowOriginsMode() {
+        clearField("cors-allow-origins-mode");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol,
+     * the name, the port and true for its subdomains, such as https one.example 8443 true. The
+     * order has no meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearCorsAllowedOrigins</code>
+     */
+    public void setCorsAllowedOrigins(String value) {
+        change("cors-allowed-origins", value, "clearCorsAllowedOrigins");
+    }
+
+    /** Clears <code>cors-allowed-origins</code>: the field takes its default. */
+    public void clearCorsAllowedOrigins() {
+        clearField("cors-allowed-origins");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the allowed methods.
+     *
+     * @param value the value
+     */
+    public void setCorsCheckAllowedMethods(boolean value) {
+        change("cors-check-allowed-methods", Value.of(value));
+    }
+
+    /** Clears <code>cors-check-allowed-methods</code>: the field takes its default. */
+    public void clearCorsCheckAllowedMethods() {
+        clearField("cors-check-allowed-methods");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: allowed methods. One method on each line. The order has no
+     * meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearCorsAllowedMethods</code>
+     */
+    public void setCorsAllowedMethods(String value) {
+        change("cors-allowed-methods", value, "clearCorsAllowedMethods");
+    }
+
+    /** Clears <code>cors-allowed-methods</code>: the field takes its default. */
+    public void clearCorsAllowedMethods() {
+        clearField("cors-allowed-methods");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the allowed headers.
+     *
+     * @param value the value
+     */
+    public void setCorsCheckAllowedHeaders(boolean value) {
+        change("cors-check-allowed-headers", Value.of(value));
+    }
+
+    /** Clears <code>cors-check-allowed-headers</code>: the field takes its default. */
+    public void clearCorsCheckAllowedHeaders() {
+        clearField("cors-check-allowed-headers");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: allowed headers. One header on each line. The order has no
+     * meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearCorsAllowedHeaders</code>
+     */
+    public void setCorsAllowedHeaders(String value) {
+        change("cors-allowed-headers", value, "clearCorsAllowedHeaders");
+    }
+
+    /** Clears <code>cors-allowed-headers</code>: the field takes its default. */
+    public void clearCorsAllowedHeaders() {
+        clearField("cors-allowed-headers");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the exposed headers.
+     *
+     * @param value the value
+     */
+    public void setCorsCheckExposedHeaders(boolean value) {
+        change("cors-check-exposed-headers", Value.of(value));
+    }
+
+    /** Clears <code>cors-check-exposed-headers</code>: the field takes its default. */
+    public void clearCorsCheckExposedHeaders() {
+        clearField("cors-check-exposed-headers");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: exposed headers. One header on each line. The order has no
+     * meaning.
+     *
+     * @param value the value. Null is refused: call <code>clearCorsExposedHeaders</code>
+     */
+    public void setCorsExposedHeaders(String value) {
+        change("cors-exposed-headers", value, "clearCorsExposedHeaders");
+    }
+
+    /** Clears <code>cors-exposed-headers</code>: the field takes its default. */
+    public void clearCorsExposedHeaders() {
+        clearField("cors-exposed-headers");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the credentials.
+     *
+     * @param value the value
+     */
+    public void setCorsCheckCredentials(boolean value) {
+        change("cors-check-credentials", Value.of(value));
+    }
+
+    /** Clears <code>cors-check-credentials</code>: the field takes its default. */
+    public void clearCorsCheckCredentials() {
+        clearField("cors-check-credentials");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: allow credentials.
+     *
+     * @param value the value
+     */
+    public void setCorsAllowCredentials(boolean value) {
+        change("cors-allow-credentials", Value.of(value));
+    }
+
+    /** Clears <code>cors-allow-credentials</code>: the field takes its default. */
+    public void clearCorsAllowCredentials() {
+        clearField("cors-allow-credentials");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: replace the maximum age.
+     *
+     * @param value the value
+     */
+    public void setCorsCheckMaximumAge(boolean value) {
+        change("cors-check-maximum-age", Value.of(value));
+    }
+
+    /** Clears <code>cors-check-maximum-age</code>: the field takes its default. */
+    public void clearCorsCheckMaximumAge() {
+        clearField("cors-check-maximum-age");
+    }
+
+    /**
+     * Sets: HTML5 cross-domain requests: maximum age, in seconds.
+     *
+     * @param value the value
+     */
+    public void setCorsMaximumAge(long value) {
+        change("cors-maximum-age", Value.of(value));
+    }
+
+    /** Clears <code>cors-maximum-age</code>: the field takes its default. */
+    public void clearCorsMaximumAge() {
+        clearField("cors-maximum-age");
+    }
 }

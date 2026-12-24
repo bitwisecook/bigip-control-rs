@@ -387,24 +387,6 @@ func (o ASMOwaspPolicySetting) Ref() Ref[ASMOwaspPolicySetting] {
 	return Ref[ASMOwaspPolicySetting]{o.NativeKey()}
 }
 
-// ASMPoliciesAccessProfile is an object of the kind asm/policies/access-profiles.
-//
-// asm/policies/access-profiles.
-//
-// Kind asm/policies/access-profiles. Access: refer.
-type ASMPoliciesAccessProfile struct{ node }
-
-// KindASMPoliciesAccessProfile is the kind of [ASMPoliciesAccessProfile], for a load.
-const KindASMPoliciesAccessProfile = "asm/policies/access-profiles"
-
-// Kind returns asm/policies/access-profiles.
-func (ASMPoliciesAccessProfile) Kind() string { return KindASMPoliciesAccessProfile }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesAccessProfile) Ref() Ref[ASMPoliciesAccessProfile] {
-	return Ref[ASMPoliciesAccessProfile]{o.NativeKey()}
-}
-
 // ASMPoliciesActionItem is an object of the kind asm/policies/action-items.
 //
 // asm/policies/action-items.
@@ -521,26 +503,6 @@ func (o ASMPoliciesBlockingSettingsWebServicesSecurity) Ref() Ref[ASMPoliciesBlo
 	return Ref[ASMPoliciesBlockingSettingsWebServicesSecurity]{o.NativeKey()}
 }
 
-// ASMPoliciesBruteForceAttackPrevention is an object of the kind asm/policies/brute-force-attack-preventions.
-//
-// asm/policies/brute-force-attack-preventions.
-//
-// Kind asm/policies/brute-force-attack-preventions. Access: refer.
-type ASMPoliciesBruteForceAttackPrevention struct{ node }
-
-// KindASMPoliciesBruteForceAttackPrevention is the kind of [ASMPoliciesBruteForceAttackPrevention], for a load.
-const KindASMPoliciesBruteForceAttackPrevention = "asm/policies/brute-force-attack-preventions"
-
-// Kind returns asm/policies/brute-force-attack-preventions.
-func (ASMPoliciesBruteForceAttackPrevention) Kind() string {
-	return KindASMPoliciesBruteForceAttackPrevention
-}
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesBruteForceAttackPrevention) Ref() Ref[ASMPoliciesBruteForceAttackPrevention] {
-	return Ref[ASMPoliciesBruteForceAttackPrevention]{o.NativeKey()}
-}
-
 // ASMPoliciesCharacterSet is an object of the kind asm/policies/character-sets.
 //
 // asm/policies/character-sets.
@@ -577,42 +539,6 @@ func (o ASMPoliciesContentProfile) Ref() Ref[ASMPoliciesContentProfile] {
 	return Ref[ASMPoliciesContentProfile]{o.NativeKey()}
 }
 
-// ASMPoliciesCSRFURL is an object of the kind asm/policies/csrf-urls.
-//
-// asm/policies/csrf-urls.
-//
-// Kind asm/policies/csrf-urls. Access: refer.
-type ASMPoliciesCSRFURL struct{ node }
-
-// KindASMPoliciesCSRFURL is the kind of [ASMPoliciesCSRFURL], for a load.
-const KindASMPoliciesCSRFURL = "asm/policies/csrf-urls"
-
-// Kind returns asm/policies/csrf-urls.
-func (ASMPoliciesCSRFURL) Kind() string { return KindASMPoliciesCSRFURL }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesCSRFURL) Ref() Ref[ASMPoliciesCSRFURL] {
-	return Ref[ASMPoliciesCSRFURL]{o.NativeKey()}
-}
-
-// ASMPoliciesDeceptionResponsePage is an object of the kind asm/policies/deception-response-pages.
-//
-// asm/policies/deception-response-pages.
-//
-// Kind asm/policies/deception-response-pages. Access: refer.
-type ASMPoliciesDeceptionResponsePage struct{ node }
-
-// KindASMPoliciesDeceptionResponsePage is the kind of [ASMPoliciesDeceptionResponsePage], for a load.
-const KindASMPoliciesDeceptionResponsePage = "asm/policies/deception-response-pages"
-
-// Kind returns asm/policies/deception-response-pages.
-func (ASMPoliciesDeceptionResponsePage) Kind() string { return KindASMPoliciesDeceptionResponsePage }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesDeceptionResponsePage) Ref() Ref[ASMPoliciesDeceptionResponsePage] {
-	return Ref[ASMPoliciesDeceptionResponsePage]{o.NativeKey()}
-}
-
 // ASMPoliciesDisabledActionItem is an object of the kind asm/policies/disabled-action-items.
 //
 // asm/policies/disabled-action-items.
@@ -629,24 +555,6 @@ func (ASMPoliciesDisabledActionItem) Kind() string { return KindASMPoliciesDisab
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMPoliciesDisabledActionItem) Ref() Ref[ASMPoliciesDisabledActionItem] {
 	return Ref[ASMPoliciesDisabledActionItem]{o.NativeKey()}
-}
-
-// ASMPoliciesDisallowedGeolocation is an object of the kind asm/policies/disallowed-geolocations.
-//
-// asm/policies/disallowed-geolocations.
-//
-// Kind asm/policies/disallowed-geolocations. Access: refer.
-type ASMPoliciesDisallowedGeolocation struct{ node }
-
-// KindASMPoliciesDisallowedGeolocation is the kind of [ASMPoliciesDisallowedGeolocation], for a load.
-const KindASMPoliciesDisallowedGeolocation = "asm/policies/disallowed-geolocations"
-
-// Kind returns asm/policies/disallowed-geolocations.
-func (ASMPoliciesDisallowedGeolocation) Kind() string { return KindASMPoliciesDisallowedGeolocation }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesDisallowedGeolocation) Ref() Ref[ASMPoliciesDisallowedGeolocation] {
-	return Ref[ASMPoliciesDisallowedGeolocation]{o.NativeKey()}
 }
 
 // ASMPoliciesExtraction is an object of the kind asm/policies/extractions.
@@ -666,22 +574,6 @@ func (ASMPoliciesExtraction) Kind() string { return KindASMPoliciesExtraction }
 func (o ASMPoliciesExtraction) Ref() Ref[ASMPoliciesExtraction] {
 	return Ref[ASMPoliciesExtraction]{o.NativeKey()}
 }
-
-// ASMPoliciesFlow is an object of the kind asm/policies/flows.
-//
-// asm/policies/flows.
-//
-// Kind asm/policies/flows. Access: refer.
-type ASMPoliciesFlow struct{ node }
-
-// KindASMPoliciesFlow is the kind of [ASMPoliciesFlow], for a load.
-const KindASMPoliciesFlow = "asm/policies/flows"
-
-// Kind returns asm/policies/flows.
-func (ASMPoliciesFlow) Kind() string { return KindASMPoliciesFlow }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesFlow) Ref() Ref[ASMPoliciesFlow] { return Ref[ASMPoliciesFlow]{o.NativeKey()} }
 
 // ASMPoliciesGraphqlProfile is an object of the kind asm/policies/graphql-profiles.
 //
@@ -791,60 +683,6 @@ func (o ASMPoliciesJSONValidationFile) Ref() Ref[ASMPoliciesJSONValidationFile] 
 	return Ref[ASMPoliciesJSONValidationFile]{o.NativeKey()}
 }
 
-// ASMPoliciesLoginPage is an object of the kind asm/policies/login-pages.
-//
-// asm/policies/login-pages.
-//
-// Kind asm/policies/login-pages. Access: refer.
-type ASMPoliciesLoginPage struct{ node }
-
-// KindASMPoliciesLoginPage is the kind of [ASMPoliciesLoginPage], for a load.
-const KindASMPoliciesLoginPage = "asm/policies/login-pages"
-
-// Kind returns asm/policies/login-pages.
-func (ASMPoliciesLoginPage) Kind() string { return KindASMPoliciesLoginPage }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesLoginPage) Ref() Ref[ASMPoliciesLoginPage] {
-	return Ref[ASMPoliciesLoginPage]{o.NativeKey()}
-}
-
-// ASMPoliciesMicroservice is an object of the kind asm/policies/microservices.
-//
-// asm/policies/microservices.
-//
-// Kind asm/policies/microservices. Access: refer.
-type ASMPoliciesMicroservice struct{ node }
-
-// KindASMPoliciesMicroservice is the kind of [ASMPoliciesMicroservice], for a load.
-const KindASMPoliciesMicroservice = "asm/policies/microservices"
-
-// Kind returns asm/policies/microservices.
-func (ASMPoliciesMicroservice) Kind() string { return KindASMPoliciesMicroservice }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesMicroservice) Ref() Ref[ASMPoliciesMicroservice] {
-	return Ref[ASMPoliciesMicroservice]{o.NativeKey()}
-}
-
-// ASMPoliciesNavigationParameter is an object of the kind asm/policies/navigation-parameters.
-//
-// asm/policies/navigation-parameters.
-//
-// Kind asm/policies/navigation-parameters. Access: refer.
-type ASMPoliciesNavigationParameter struct{ node }
-
-// KindASMPoliciesNavigationParameter is the kind of [ASMPoliciesNavigationParameter], for a load.
-const KindASMPoliciesNavigationParameter = "asm/policies/navigation-parameters"
-
-// Kind returns asm/policies/navigation-parameters.
-func (ASMPoliciesNavigationParameter) Kind() string { return KindASMPoliciesNavigationParameter }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesNavigationParameter) Ref() Ref[ASMPoliciesNavigationParameter] {
-	return Ref[ASMPoliciesNavigationParameter]{o.NativeKey()}
-}
-
 // ASMPoliciesOpenAPIFile is an object of the kind asm/policies/open-api-files.
 //
 // asm/policies/open-api-files.
@@ -881,62 +719,6 @@ func (o ASMPoliciesPlainTextProfile) Ref() Ref[ASMPoliciesPlainTextProfile] {
 	return Ref[ASMPoliciesPlainTextProfile]{o.NativeKey()}
 }
 
-// ASMPoliciesRedirectionProtectionDomain is an object of the kind asm/policies/redirection-protection-domains.
-//
-// asm/policies/redirection-protection-domains.
-//
-// Kind asm/policies/redirection-protection-domains. Access: refer.
-type ASMPoliciesRedirectionProtectionDomain struct{ node }
-
-// KindASMPoliciesRedirectionProtectionDomain is the kind of [ASMPoliciesRedirectionProtectionDomain], for a load.
-const KindASMPoliciesRedirectionProtectionDomain = "asm/policies/redirection-protection-domains"
-
-// Kind returns asm/policies/redirection-protection-domains.
-func (ASMPoliciesRedirectionProtectionDomain) Kind() string {
-	return KindASMPoliciesRedirectionProtectionDomain
-}
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesRedirectionProtectionDomain) Ref() Ref[ASMPoliciesRedirectionProtectionDomain] {
-	return Ref[ASMPoliciesRedirectionProtectionDomain]{o.NativeKey()}
-}
-
-// ASMPoliciesResponsePage is an object of the kind asm/policies/response-pages.
-//
-// asm/policies/response-pages.
-//
-// Kind asm/policies/response-pages. Access: refer.
-type ASMPoliciesResponsePage struct{ node }
-
-// KindASMPoliciesResponsePage is the kind of [ASMPoliciesResponsePage], for a load.
-const KindASMPoliciesResponsePage = "asm/policies/response-pages"
-
-// Kind returns asm/policies/response-pages.
-func (ASMPoliciesResponsePage) Kind() string { return KindASMPoliciesResponsePage }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesResponsePage) Ref() Ref[ASMPoliciesResponsePage] {
-	return Ref[ASMPoliciesResponsePage]{o.NativeKey()}
-}
-
-// ASMPoliciesSection is an object of the kind asm/policies/sections.
-//
-// asm/policies/sections.
-//
-// Kind asm/policies/sections. Access: refer.
-type ASMPoliciesSection struct{ node }
-
-// KindASMPoliciesSection is the kind of [ASMPoliciesSection], for a load.
-const KindASMPoliciesSection = "asm/policies/sections"
-
-// Kind returns asm/policies/sections.
-func (ASMPoliciesSection) Kind() string { return KindASMPoliciesSection }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesSection) Ref() Ref[ASMPoliciesSection] {
-	return Ref[ASMPoliciesSection]{o.NativeKey()}
-}
-
 // ASMPoliciesSensitiveParameter is an object of the kind asm/policies/sensitive-parameters.
 //
 // asm/policies/sensitive-parameters.
@@ -953,24 +735,6 @@ func (ASMPoliciesSensitiveParameter) Kind() string { return KindASMPoliciesSensi
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMPoliciesSensitiveParameter) Ref() Ref[ASMPoliciesSensitiveParameter] {
 	return Ref[ASMPoliciesSensitiveParameter]{o.NativeKey()}
-}
-
-// ASMPoliciesServerTechnology is an object of the kind asm/policies/server-technologies.
-//
-// asm/policies/server-technologies.
-//
-// Kind asm/policies/server-technologies. Access: refer.
-type ASMPoliciesServerTechnology struct{ node }
-
-// KindASMPoliciesServerTechnology is the kind of [ASMPoliciesServerTechnology], for a load.
-const KindASMPoliciesServerTechnology = "asm/policies/server-technologies"
-
-// Kind returns asm/policies/server-technologies.
-func (ASMPoliciesServerTechnology) Kind() string { return KindASMPoliciesServerTechnology }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesServerTechnology) Ref() Ref[ASMPoliciesServerTechnology] {
-	return Ref[ASMPoliciesServerTechnology]{o.NativeKey()}
 }
 
 // ASMPoliciesSessionTrackingStatus is an object of the kind asm/policies/session-tracking-statuses.
@@ -1025,24 +789,6 @@ func (ASMPoliciesSignature) Kind() string { return KindASMPoliciesSignature }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMPoliciesSignature) Ref() Ref[ASMPoliciesSignature] {
 	return Ref[ASMPoliciesSignature]{o.NativeKey()}
-}
-
-// ASMPoliciesSSRFHost is an object of the kind asm/policies/ssrf-hosts.
-//
-// asm/policies/ssrf-hosts.
-//
-// Kind asm/policies/ssrf-hosts. Access: refer.
-type ASMPoliciesSSRFHost struct{ node }
-
-// KindASMPoliciesSSRFHost is the kind of [ASMPoliciesSSRFHost], for a load.
-const KindASMPoliciesSSRFHost = "asm/policies/ssrf-hosts"
-
-// Kind returns asm/policies/ssrf-hosts.
-func (ASMPoliciesSSRFHost) Kind() string { return KindASMPoliciesSSRFHost }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesSSRFHost) Ref() Ref[ASMPoliciesSSRFHost] {
-	return Ref[ASMPoliciesSSRFHost]{o.NativeKey()}
 }
 
 // ASMPoliciesSuggestion is an object of the kind asm/policies/suggestions.
@@ -1137,78 +883,6 @@ func (o ASMPoliciesVulnerabilityAssessmentScannerSyncStatus) Ref() Ref[ASMPolici
 	return Ref[ASMPoliciesVulnerabilityAssessmentScannerSyncStatus]{o.NativeKey()}
 }
 
-// ASMPoliciesWebhook is an object of the kind asm/policies/webhooks.
-//
-// asm/policies/webhooks.
-//
-// Kind asm/policies/webhooks. Access: refer.
-type ASMPoliciesWebhook struct{ node }
-
-// KindASMPoliciesWebhook is the kind of [ASMPoliciesWebhook], for a load.
-const KindASMPoliciesWebhook = "asm/policies/webhooks"
-
-// Kind returns asm/policies/webhooks.
-func (ASMPoliciesWebhook) Kind() string { return KindASMPoliciesWebhook }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesWebhook) Ref() Ref[ASMPoliciesWebhook] {
-	return Ref[ASMPoliciesWebhook]{o.NativeKey()}
-}
-
-// ASMPoliciesWebsocketURL is an object of the kind asm/policies/websocket-urls.
-//
-// asm/policies/websocket-urls.
-//
-// Kind asm/policies/websocket-urls. Access: refer.
-type ASMPoliciesWebsocketURL struct{ node }
-
-// KindASMPoliciesWebsocketURL is the kind of [ASMPoliciesWebsocketURL], for a load.
-const KindASMPoliciesWebsocketURL = "asm/policies/websocket-urls"
-
-// Kind returns asm/policies/websocket-urls.
-func (ASMPoliciesWebsocketURL) Kind() string { return KindASMPoliciesWebsocketURL }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesWebsocketURL) Ref() Ref[ASMPoliciesWebsocketURL] {
-	return Ref[ASMPoliciesWebsocketURL]{o.NativeKey()}
-}
-
-// ASMPoliciesWhitelistIP is an object of the kind asm/policies/whitelist-ips.
-//
-// asm/policies/whitelist-ips.
-//
-// Kind asm/policies/whitelist-ips. Access: refer.
-type ASMPoliciesWhitelistIP struct{ node }
-
-// KindASMPoliciesWhitelistIP is the kind of [ASMPoliciesWhitelistIP], for a load.
-const KindASMPoliciesWhitelistIP = "asm/policies/whitelist-ips"
-
-// Kind returns asm/policies/whitelist-ips.
-func (ASMPoliciesWhitelistIP) Kind() string { return KindASMPoliciesWhitelistIP }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesWhitelistIP) Ref() Ref[ASMPoliciesWhitelistIP] {
-	return Ref[ASMPoliciesWhitelistIP]{o.NativeKey()}
-}
-
-// ASMPoliciesXMLProfile is an object of the kind asm/policies/xml-profiles.
-//
-// asm/policies/xml-profiles.
-//
-// Kind asm/policies/xml-profiles. Access: refer.
-type ASMPoliciesXMLProfile struct{ node }
-
-// KindASMPoliciesXMLProfile is the kind of [ASMPoliciesXMLProfile], for a load.
-const KindASMPoliciesXMLProfile = "asm/policies/xml-profiles"
-
-// Kind returns asm/policies/xml-profiles.
-func (ASMPoliciesXMLProfile) Kind() string { return KindASMPoliciesXMLProfile }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o ASMPoliciesXMLProfile) Ref() Ref[ASMPoliciesXMLProfile] {
-	return Ref[ASMPoliciesXMLProfile]{o.NativeKey()}
-}
-
 // ASMPoliciesXMLValidationFile is an object of the kind asm/policies/xml-validation-files.
 //
 // asm/policies/xml-validation-files.
@@ -1280,6 +954,26 @@ const (
 func (word ASMPolicyDatabaseProtectionUserSource) Known() bool {
 	switch word {
 	case ASMPolicyDatabaseProtectionUserSourceAPM, ASMPolicyDatabaseProtectionUserSourceLoginPages:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyAutoApplyFrequency is a word of the method AutoApplyFrequency of [ASMPolicy]. A device of a later version
+// can give another word.
+type ASMPolicyAutoApplyFrequency string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyAutoApplyFrequencyRealTime  ASMPolicyAutoApplyFrequency = "real-time"
+	ASMPolicyAutoApplyFrequencyScheduled ASMPolicyAutoApplyFrequency = "scheduled"
+	ASMPolicyAutoApplyFrequencyNever     ASMPolicyAutoApplyFrequency = "never"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyAutoApplyFrequency) Known() bool {
+	switch word {
+	case ASMPolicyAutoApplyFrequencyRealTime, ASMPolicyAutoApplyFrequencyScheduled, ASMPolicyAutoApplyFrequencyNever:
 		return true
 	}
 	return false
@@ -1413,6 +1107,75 @@ func (o ASMPolicy) FullyAutomaticLearning() (bool, error) {
 // LearningMode returns learning-mode. Learning mode.
 func (o ASMPolicy) LearningMode() (string, error) { return text(o.node, "learning-mode") }
 
+// AllowedResponseCodes returns allowed-response-codes. Allowed response status codes. One code on each line. The order has no meaning.
+func (o ASMPolicy) AllowedResponseCodes() (string, error) {
+	return text(o.node, "allowed-response-codes")
+}
+
+// CustomXFFHeaders returns custom-xff-headers. Custom XFF headers. One header on each line. The order has no meaning.
+func (o ASMPolicy) CustomXFFHeaders() (string, error) { return text(o.node, "custom-xff-headers") }
+
+// UseDynamicSessionIDInURL returns use-dynamic-session-id-in-url. Dynamic session ID in the URL.
+func (o ASMPolicy) UseDynamicSessionIDInURL() (bool, error) {
+	return flag(o.node, "use-dynamic-session-id-in-url")
+}
+
+// DynamicSessionIDInURL returns dynamic-session-id-in-url. Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+func (o ASMPolicy) DynamicSessionIDInURL() (string, error) {
+	return text(o.node, "dynamic-session-id-in-url")
+}
+
+// DynamicSessionIDDescription returns dynamic-session-id-description. Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+func (o ASMPolicy) DynamicSessionIDDescription() (string, error) {
+	return text(o.node, "dynamic-session-id-description")
+}
+
+// AutoApplyFrequency returns auto-apply-frequency. Automatic apply: frequency.
+func (o ASMPolicy) AutoApplyFrequency() (ASMPolicyAutoApplyFrequency, error) {
+	return word[ASMPolicyAutoApplyFrequency](o.node, "auto-apply-frequency")
+}
+
+// AutoApplyOnAllDays returns auto-apply-on-all-days. Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+func (o ASMPolicy) AutoApplyOnAllDays() (bool, error) { return flag(o.node, "auto-apply-on-all-days") }
+
+// AutoApplyOnMondays returns auto-apply-on-mondays. Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (o ASMPolicy) AutoApplyOnMondays() (bool, error) { return flag(o.node, "auto-apply-on-mondays") }
+
+// AutoApplyOnTuesdays returns auto-apply-on-tuesdays. Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (o ASMPolicy) AutoApplyOnTuesdays() (bool, error) { return flag(o.node, "auto-apply-on-tuesdays") }
+
+// AutoApplyOnWednesdays returns auto-apply-on-wednesdays. Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (o ASMPolicy) AutoApplyOnWednesdays() (bool, error) {
+	return flag(o.node, "auto-apply-on-wednesdays")
+}
+
+// AutoApplyOnThursdays returns auto-apply-on-thursdays. Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (o ASMPolicy) AutoApplyOnThursdays() (bool, error) {
+	return flag(o.node, "auto-apply-on-thursdays")
+}
+
+// AutoApplyOnFridays returns auto-apply-on-fridays. Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (o ASMPolicy) AutoApplyOnFridays() (bool, error) { return flag(o.node, "auto-apply-on-fridays") }
+
+// AutoApplyOnSaturdays returns auto-apply-on-saturdays. Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (o ASMPolicy) AutoApplyOnSaturdays() (bool, error) {
+	return flag(o.node, "auto-apply-on-saturdays")
+}
+
+// AutoApplyOnSundays returns auto-apply-on-sundays. Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (o ASMPolicy) AutoApplyOnSundays() (bool, error) { return flag(o.node, "auto-apply-on-sundays") }
+
+// AutoApplyAtAllTimes returns auto-apply-at-all-times. Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+func (o ASMPolicy) AutoApplyAtAllTimes() (bool, error) {
+	return flag(o.node, "auto-apply-at-all-times")
+}
+
+// AutoApplyStartTime returns auto-apply-start-time. Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+func (o ASMPolicy) AutoApplyStartTime() (string, error) { return text(o.node, "auto-apply-start-time") }
+
+// AutoApplyEndTime returns auto-apply-end-time. Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+func (o ASMPolicy) AutoApplyEndTime() (string, error) { return text(o.node, "auto-apply-end-time") }
+
 // MinimumAccuracyForAutoAddedSignatures returns minimum-accuracy-for-auto-added-signatures. Minimum accuracy of signatures that are added automatically.
 func (o ASMPolicy) MinimumAccuracyForAutoAddedSignatures() (string, error) {
 	return text(o.node, "minimum-accuracy-for-auto-added-signatures")
@@ -1467,6 +1230,31 @@ func (o ASMPolicy) DataGuardLastSsnDigitsToExpose() (int64, error) {
 	return integer(o.node, "data-guard-last-ssn-digits-to-expose")
 }
 
+// DataGuardEnforcementURLs returns data-guard-enforcement-urls. Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does.
+func (o ASMPolicy) DataGuardEnforcementURLs() (string, error) {
+	return text(o.node, "data-guard-enforcement-urls")
+}
+
+// DataGuardCustomPatternList returns data-guard-custom-pattern-list. Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true.
+func (o ASMPolicy) DataGuardCustomPatternList() (string, error) {
+	return text(o.node, "data-guard-custom-pattern-list")
+}
+
+// DataGuardFirstCustomCharactersToExpose returns data-guard-first-custom-characters-to-expose. Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+func (o ASMPolicy) DataGuardFirstCustomCharactersToExpose() (int64, error) {
+	return integer(o.node, "data-guard-first-custom-characters-to-expose")
+}
+
+// DataGuardLastCustomCharactersToExpose returns data-guard-last-custom-characters-to-expose. Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+func (o ASMPolicy) DataGuardLastCustomCharactersToExpose() (int64, error) {
+	return integer(o.node, "data-guard-last-custom-characters-to-expose")
+}
+
+// DataGuardExceptionPatternList returns data-guard-exception-pattern-list. Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true.
+func (o ASMPolicy) DataGuardExceptionPatternList() (string, error) {
+	return text(o.node, "data-guard-exception-pattern-list")
+}
+
 // CSRFProtectionEnabled returns csrf-protection-enabled. CSRF protection.
 func (o ASMPolicy) CSRFProtectionEnabled() (bool, error) {
 	return flag(o.node, "csrf-protection-enabled")
@@ -1479,6 +1267,57 @@ func (o ASMPolicy) CSRFExpirationTime() (Number, error) {
 
 // CSRFSSLOnly returns csrf-ssl-only. CSRF protection for HTTPS only.
 func (o ASMPolicy) CSRFSSLOnly() (bool, error) { return flag(o.node, "csrf-ssl-only") }
+
+// LoginEnforcementAuthenticatedURLs returns login-enforcement-authenticated-urls. Login enforcement: URLs that need a login. One URL on each line.
+func (o ASMPolicy) LoginEnforcementAuthenticatedURLs() (string, error) {
+	return text(o.node, "login-enforcement-authenticated-urls")
+}
+
+// LoginEnforcementExpirationTime returns login-enforcement-expiration-time. Login enforcement: expiration time, in seconds.
+func (o ASMPolicy) LoginEnforcementExpirationTime() (Number, error) {
+	return number(o.node, "login-enforcement-expiration-time")
+}
+
+// DataGuardFileContentFormats returns data-guard-file-content-formats. Data Guard: file formats. The name of one format on each line. The order has no meaning.
+func (o ASMPolicy) DataGuardFileContentFormats() (string, error) {
+	return text(o.node, "data-guard-file-content-formats")
+}
+
+// LogoutURLs returns logout-urls. Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning.
+func (o ASMPolicy) LogoutURLs() (string, error) { return text(o.node, "logout-urls") }
+
+// IPIntelligence returns ip-intelligence. IP address intelligence. Default: false.
+func (o ASMPolicy) IPIntelligence() (bool, error) { return flag(o.node, "ip-intelligence") }
+
+// IPIntelligenceCategories returns ip-intelligence-categories. IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning.
+func (o ASMPolicy) IPIntelligenceCategories() (string, error) {
+	return text(o.node, "ip-intelligence-categories")
+}
+
+// RedirectionProtection returns redirection-protection. Redirection protection. Default: false.
+func (o ASMPolicy) RedirectionProtection() (bool, error) {
+	return flag(o.node, "redirection-protection")
+}
+
+// DeceptionByAttackType returns deception-by-attack-type. Deception response pages by attack type.
+func (o ASMPolicy) DeceptionByAttackType() (bool, error) {
+	return flag(o.node, "deception-by-attack-type")
+}
+
+// DeceptionCustomResponses returns deception-custom-responses. Custom deception response pages.
+func (o ASMPolicy) DeceptionCustomResponses() (bool, error) {
+	return flag(o.node, "deception-custom-responses")
+}
+
+// DeceptionServerTechnology returns deception-server-technology. Server technology of the deception response pages.
+func (o ASMPolicy) DeceptionServerTechnology() (string, error) {
+	return text(o.node, "deception-server-technology")
+}
+
+// DeceptionStatusCodes returns deception-status-codes. Status codes of the deception response pages. One code on each line. The order has no meaning.
+func (o ASMPolicy) DeceptionStatusCodes() (string, error) {
+	return text(o.node, "deception-status-codes")
+}
 
 // URLs returns the parts urls. URLs.
 func (o ASMPolicy) URLs() (Parts[ASMPolicyURL], error) { return partsOf[ASMPolicyURL](o.node, "urls") }
@@ -1516,6 +1355,106 @@ func (o ASMPolicy) SignatureSets() (Parts[ASMPolicySignatureSet], error) {
 // HostNames returns the parts host-names. Host names.
 func (o ASMPolicy) HostNames() (Parts[ASMPolicyHostName], error) {
 	return partsOf[ASMPolicyHostName](o.node, "host-names")
+}
+
+// DisallowedGeolocations returns the parts disallowed-geolocations. Disallowed geolocations. Each country that is not here is allowed.
+func (o ASMPolicy) DisallowedGeolocations() (Parts[ASMPolicyDisallowedGeolocation], error) {
+	return partsOf[ASMPolicyDisallowedGeolocation](o.node, "disallowed-geolocations")
+}
+
+// ServerTechnologies returns the parts server-technologies. Server technologies.
+func (o ASMPolicy) ServerTechnologies() (Parts[ASMPolicyServerTechnology], error) {
+	return partsOf[ASMPolicyServerTechnology](o.node, "server-technologies")
+}
+
+// XMLProfiles returns the parts xml-profiles. XML profiles.
+func (o ASMPolicy) XMLProfiles() (Parts[ASMPolicyXMLProfile], error) {
+	return partsOf[ASMPolicyXMLProfile](o.node, "xml-profiles")
+}
+
+// WebsocketURLs returns the parts websocket-urls. WebSocket URLs.
+func (o ASMPolicy) WebsocketURLs() (Parts[ASMPolicyWebsocketURL], error) {
+	return partsOf[ASMPolicyWebsocketURL](o.node, "websocket-urls")
+}
+
+// LoginPages returns the parts login-pages. Login pages.
+func (o ASMPolicy) LoginPages() (Parts[ASMPolicyLoginPage], error) {
+	return partsOf[ASMPolicyLoginPage](o.node, "login-pages")
+}
+
+// BruteForceProtections returns the parts brute-force-protections. Brute force protection.
+func (o ASMPolicy) BruteForceProtections() (Parts[ASMPolicyBruteForce], error) {
+	return partsOf[ASMPolicyBruteForce](o.node, "brute-force-protections")
+}
+
+// NavigationParameters returns the parts navigation-parameters. Navigation parameters.
+func (o ASMPolicy) NavigationParameters() (Parts[ASMPolicyNavigationParameter], error) {
+	return partsOf[ASMPolicyNavigationParameter](o.node, "navigation-parameters")
+}
+
+// Flows returns the parts flows. Flows.
+func (o ASMPolicy) Flows() (Parts[ASMPolicyFlow], error) {
+	return partsOf[ASMPolicyFlow](o.node, "flows")
+}
+
+// URLParameters returns the parts url-parameters. Parameters of a URL.
+func (o ASMPolicy) URLParameters() (Parts[ASMPolicyURLParameter], error) {
+	return partsOf[ASMPolicyURLParameter](o.node, "url-parameters")
+}
+
+// FlowParameters returns the parts flow-parameters. Parameters of a flow.
+func (o ASMPolicy) FlowParameters() (Parts[ASMPolicyFlowParameter], error) {
+	return partsOf[ASMPolicyFlowParameter](o.node, "flow-parameters")
+}
+
+// AccessProfiles returns the parts access-profiles. Access profiles.
+func (o ASMPolicy) AccessProfiles() (Parts[ASMPolicyAccessProfile], error) {
+	return partsOf[ASMPolicyAccessProfile](o.node, "access-profiles")
+}
+
+// IPExceptions returns the parts ip-exceptions. IP address exceptions.
+func (o ASMPolicy) IPExceptions() (Parts[ASMPolicyIPException], error) {
+	return partsOf[ASMPolicyIPException](o.node, "ip-exceptions")
+}
+
+// RedirectionDomains returns the parts redirection-domains. Redirection domains.
+func (o ASMPolicy) RedirectionDomains() (Parts[ASMPolicyRedirectionDomain], error) {
+	return partsOf[ASMPolicyRedirectionDomain](o.node, "redirection-domains")
+}
+
+// CSRFURLs returns the parts csrf-urls. CSRF URLs.
+func (o ASMPolicy) CSRFURLs() (Parts[ASMPolicyCSRFURL], error) {
+	return partsOf[ASMPolicyCSRFURL](o.node, "csrf-urls")
+}
+
+// SSRFHosts returns the parts ssrf-hosts. SSRF hosts.
+func (o ASMPolicy) SSRFHosts() (Parts[ASMPolicySSRFHost], error) {
+	return partsOf[ASMPolicySSRFHost](o.node, "ssrf-hosts")
+}
+
+// Webhooks returns the parts webhooks. Webhooks.
+func (o ASMPolicy) Webhooks() (Parts[ASMPolicyWebhook], error) {
+	return partsOf[ASMPolicyWebhook](o.node, "webhooks")
+}
+
+// ResponsePages returns the parts response-pages. Response pages.
+func (o ASMPolicy) ResponsePages() (Parts[ASMPolicyResponsePage], error) {
+	return partsOf[ASMPolicyResponsePage](o.node, "response-pages")
+}
+
+// DeceptionResponsePages returns the parts deception-response-pages. Deception response pages.
+func (o ASMPolicy) DeceptionResponsePages() (Parts[ASMPolicyDeceptionResponsePage], error) {
+	return partsOf[ASMPolicyDeceptionResponsePage](o.node, "deception-response-pages")
+}
+
+// Microservices returns the parts microservices. Microservices.
+func (o ASMPolicy) Microservices() (Parts[ASMPolicyMicroservice], error) {
+	return partsOf[ASMPolicyMicroservice](o.node, "microservices")
+}
+
+// Sections returns the parts sections. Inheritance of the sections.
+func (o ASMPolicy) Sections() (Parts[ASMPolicySection], error) {
+	return partsOf[ASMPolicySection](o.node, "sections")
 }
 
 // ASMPolicyEdit changes one asm/policy in a transaction. A Set method sets a field, and a
@@ -1780,6 +1719,210 @@ func (e ASMPolicyEdit) ClearLearningMode() ASMPolicyEdit {
 	return e
 }
 
+// SetAllowedResponseCodes sets allowed-response-codes. Allowed response status codes. One code on each line. The order has no meaning.
+func (e ASMPolicyEdit) SetAllowedResponseCodes(value string) ASMPolicyEdit {
+	e.set("allowed-response-codes", native.Text(value))
+	return e
+}
+
+// ClearAllowedResponseCodes gives allowed-response-codes its default.
+func (e ASMPolicyEdit) ClearAllowedResponseCodes() ASMPolicyEdit {
+	e.clear("allowed-response-codes")
+	return e
+}
+
+// SetCustomXFFHeaders sets custom-xff-headers. Custom XFF headers. One header on each line. The order has no meaning.
+func (e ASMPolicyEdit) SetCustomXFFHeaders(value string) ASMPolicyEdit {
+	e.set("custom-xff-headers", native.Text(value))
+	return e
+}
+
+// ClearCustomXFFHeaders gives custom-xff-headers its default.
+func (e ASMPolicyEdit) ClearCustomXFFHeaders() ASMPolicyEdit {
+	e.clear("custom-xff-headers")
+	return e
+}
+
+// SetUseDynamicSessionIDInURL sets use-dynamic-session-id-in-url. Dynamic session ID in the URL.
+func (e ASMPolicyEdit) SetUseDynamicSessionIDInURL(value bool) ASMPolicyEdit {
+	e.set("use-dynamic-session-id-in-url", native.Flag(value))
+	return e
+}
+
+// ClearUseDynamicSessionIDInURL gives use-dynamic-session-id-in-url its default.
+func (e ASMPolicyEdit) ClearUseDynamicSessionIDInURL() ASMPolicyEdit {
+	e.clear("use-dynamic-session-id-in-url")
+	return e
+}
+
+// SetDynamicSessionIDInURL sets dynamic-session-id-in-url. Regular expression of a dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+func (e ASMPolicyEdit) SetDynamicSessionIDInURL(value string) ASMPolicyEdit {
+	e.set("dynamic-session-id-in-url", native.Text(value))
+	return e
+}
+
+// ClearDynamicSessionIDInURL gives dynamic-session-id-in-url its default.
+func (e ASMPolicyEdit) ClearDynamicSessionIDInURL() ASMPolicyEdit {
+	e.clear("dynamic-session-id-in-url")
+	return e
+}
+
+// SetDynamicSessionIDDescription sets dynamic-session-id-description. Description of the dynamic session ID. BIG-IP keeps it only while use-dynamic-session-id-in-url is true.
+func (e ASMPolicyEdit) SetDynamicSessionIDDescription(value string) ASMPolicyEdit {
+	e.set("dynamic-session-id-description", native.Text(value))
+	return e
+}
+
+// ClearDynamicSessionIDDescription gives dynamic-session-id-description its default.
+func (e ASMPolicyEdit) ClearDynamicSessionIDDescription() ASMPolicyEdit {
+	e.clear("dynamic-session-id-description")
+	return e
+}
+
+// SetAutoApplyFrequency sets auto-apply-frequency. Automatic apply: frequency.
+func (e ASMPolicyEdit) SetAutoApplyFrequency(value ASMPolicyAutoApplyFrequency) ASMPolicyEdit {
+	e.word("auto-apply-frequency", string(value), value.Known())
+	return e
+}
+
+// ClearAutoApplyFrequency gives auto-apply-frequency its default.
+func (e ASMPolicyEdit) ClearAutoApplyFrequency() ASMPolicyEdit {
+	e.clear("auto-apply-frequency")
+	return e
+}
+
+// SetAutoApplyOnAllDays sets auto-apply-on-all-days. Automatic apply: on all days. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+func (e ASMPolicyEdit) SetAutoApplyOnAllDays(value bool) ASMPolicyEdit {
+	e.set("auto-apply-on-all-days", native.Flag(value))
+	return e
+}
+
+// ClearAutoApplyOnAllDays gives auto-apply-on-all-days its default.
+func (e ASMPolicyEdit) ClearAutoApplyOnAllDays() ASMPolicyEdit {
+	e.clear("auto-apply-on-all-days")
+	return e
+}
+
+// SetAutoApplyOnMondays sets auto-apply-on-mondays. Automatic apply: on Mondays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (e ASMPolicyEdit) SetAutoApplyOnMondays(value bool) ASMPolicyEdit {
+	e.set("auto-apply-on-mondays", native.Flag(value))
+	return e
+}
+
+// ClearAutoApplyOnMondays gives auto-apply-on-mondays its default.
+func (e ASMPolicyEdit) ClearAutoApplyOnMondays() ASMPolicyEdit {
+	e.clear("auto-apply-on-mondays")
+	return e
+}
+
+// SetAutoApplyOnTuesdays sets auto-apply-on-tuesdays. Automatic apply: on Tuesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (e ASMPolicyEdit) SetAutoApplyOnTuesdays(value bool) ASMPolicyEdit {
+	e.set("auto-apply-on-tuesdays", native.Flag(value))
+	return e
+}
+
+// ClearAutoApplyOnTuesdays gives auto-apply-on-tuesdays its default.
+func (e ASMPolicyEdit) ClearAutoApplyOnTuesdays() ASMPolicyEdit {
+	e.clear("auto-apply-on-tuesdays")
+	return e
+}
+
+// SetAutoApplyOnWednesdays sets auto-apply-on-wednesdays. Automatic apply: on Wednesdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (e ASMPolicyEdit) SetAutoApplyOnWednesdays(value bool) ASMPolicyEdit {
+	e.set("auto-apply-on-wednesdays", native.Flag(value))
+	return e
+}
+
+// ClearAutoApplyOnWednesdays gives auto-apply-on-wednesdays its default.
+func (e ASMPolicyEdit) ClearAutoApplyOnWednesdays() ASMPolicyEdit {
+	e.clear("auto-apply-on-wednesdays")
+	return e
+}
+
+// SetAutoApplyOnThursdays sets auto-apply-on-thursdays. Automatic apply: on Thursdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (e ASMPolicyEdit) SetAutoApplyOnThursdays(value bool) ASMPolicyEdit {
+	e.set("auto-apply-on-thursdays", native.Flag(value))
+	return e
+}
+
+// ClearAutoApplyOnThursdays gives auto-apply-on-thursdays its default.
+func (e ASMPolicyEdit) ClearAutoApplyOnThursdays() ASMPolicyEdit {
+	e.clear("auto-apply-on-thursdays")
+	return e
+}
+
+// SetAutoApplyOnFridays sets auto-apply-on-fridays. Automatic apply: on Fridays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (e ASMPolicyEdit) SetAutoApplyOnFridays(value bool) ASMPolicyEdit {
+	e.set("auto-apply-on-fridays", native.Flag(value))
+	return e
+}
+
+// ClearAutoApplyOnFridays gives auto-apply-on-fridays its default.
+func (e ASMPolicyEdit) ClearAutoApplyOnFridays() ASMPolicyEdit {
+	e.clear("auto-apply-on-fridays")
+	return e
+}
+
+// SetAutoApplyOnSaturdays sets auto-apply-on-saturdays. Automatic apply: on Saturdays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (e ASMPolicyEdit) SetAutoApplyOnSaturdays(value bool) ASMPolicyEdit {
+	e.set("auto-apply-on-saturdays", native.Flag(value))
+	return e
+}
+
+// ClearAutoApplyOnSaturdays gives auto-apply-on-saturdays its default.
+func (e ASMPolicyEdit) ClearAutoApplyOnSaturdays() ASMPolicyEdit {
+	e.clear("auto-apply-on-saturdays")
+	return e
+}
+
+// SetAutoApplyOnSundays sets auto-apply-on-sundays. Automatic apply: on Sundays. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false.
+func (e ASMPolicyEdit) SetAutoApplyOnSundays(value bool) ASMPolicyEdit {
+	e.set("auto-apply-on-sundays", native.Flag(value))
+	return e
+}
+
+// ClearAutoApplyOnSundays gives auto-apply-on-sundays its default.
+func (e ASMPolicyEdit) ClearAutoApplyOnSundays() ASMPolicyEdit {
+	e.clear("auto-apply-on-sundays")
+	return e
+}
+
+// SetAutoApplyAtAllTimes sets auto-apply-at-all-times. Automatic apply: at all times. BIG-IP keeps it only while auto-apply-frequency is scheduled.
+func (e ASMPolicyEdit) SetAutoApplyAtAllTimes(value bool) ASMPolicyEdit {
+	e.set("auto-apply-at-all-times", native.Flag(value))
+	return e
+}
+
+// ClearAutoApplyAtAllTimes gives auto-apply-at-all-times its default.
+func (e ASMPolicyEdit) ClearAutoApplyAtAllTimes() ASMPolicyEdit {
+	e.clear("auto-apply-at-all-times")
+	return e
+}
+
+// SetAutoApplyStartTime sets auto-apply-start-time. Automatic apply: start time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+func (e ASMPolicyEdit) SetAutoApplyStartTime(value string) ASMPolicyEdit {
+	e.set("auto-apply-start-time", native.Text(value))
+	return e
+}
+
+// ClearAutoApplyStartTime gives auto-apply-start-time its default.
+func (e ASMPolicyEdit) ClearAutoApplyStartTime() ASMPolicyEdit {
+	e.clear("auto-apply-start-time")
+	return e
+}
+
+// SetAutoApplyEndTime sets auto-apply-end-time. Automatic apply: end time, as HH:MM. BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false.
+func (e ASMPolicyEdit) SetAutoApplyEndTime(value string) ASMPolicyEdit {
+	e.set("auto-apply-end-time", native.Text(value))
+	return e
+}
+
+// ClearAutoApplyEndTime gives auto-apply-end-time its default.
+func (e ASMPolicyEdit) ClearAutoApplyEndTime() ASMPolicyEdit {
+	e.clear("auto-apply-end-time")
+	return e
+}
+
 // SetMinimumAccuracyForAutoAddedSignatures sets minimum-accuracy-for-auto-added-signatures. Minimum accuracy of signatures that are added automatically.
 func (e ASMPolicyEdit) SetMinimumAccuracyForAutoAddedSignatures(value string) ASMPolicyEdit {
 	e.set("minimum-accuracy-for-auto-added-signatures", native.Text(value))
@@ -1924,6 +2067,66 @@ func (e ASMPolicyEdit) ClearDataGuardLastSsnDigitsToExpose() ASMPolicyEdit {
 	return e
 }
 
+// SetDataGuardEnforcementURLs sets data-guard-enforcement-urls. Data guard: URLs of the list. One URL on each line. data-guard-enforcement-mode tells what the list does.
+func (e ASMPolicyEdit) SetDataGuardEnforcementURLs(value string) ASMPolicyEdit {
+	e.set("data-guard-enforcement-urls", native.Text(value))
+	return e
+}
+
+// ClearDataGuardEnforcementURLs gives data-guard-enforcement-urls its default.
+func (e ASMPolicyEdit) ClearDataGuardEnforcementURLs() ASMPolicyEdit {
+	e.clear("data-guard-enforcement-urls")
+	return e
+}
+
+// SetDataGuardCustomPatternList sets data-guard-custom-pattern-list. Data guard: custom patterns to protect. One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true.
+func (e ASMPolicyEdit) SetDataGuardCustomPatternList(value string) ASMPolicyEdit {
+	e.set("data-guard-custom-pattern-list", native.Text(value))
+	return e
+}
+
+// ClearDataGuardCustomPatternList gives data-guard-custom-pattern-list its default.
+func (e ASMPolicyEdit) ClearDataGuardCustomPatternList() ASMPolicyEdit {
+	e.clear("data-guard-custom-pattern-list")
+	return e
+}
+
+// SetDataGuardFirstCustomCharactersToExpose sets data-guard-first-custom-characters-to-expose. Data guard: first characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+func (e ASMPolicyEdit) SetDataGuardFirstCustomCharactersToExpose(value int64) ASMPolicyEdit {
+	e.set("data-guard-first-custom-characters-to-expose", native.Integer(value))
+	return e
+}
+
+// ClearDataGuardFirstCustomCharactersToExpose gives data-guard-first-custom-characters-to-expose its default.
+func (e ASMPolicyEdit) ClearDataGuardFirstCustomCharactersToExpose() ASMPolicyEdit {
+	e.clear("data-guard-first-custom-characters-to-expose")
+	return e
+}
+
+// SetDataGuardLastCustomCharactersToExpose sets data-guard-last-custom-characters-to-expose. Data guard: last characters of a custom pattern to show. BIG-IP keeps it only while data-guard-custom-patterns is true.
+func (e ASMPolicyEdit) SetDataGuardLastCustomCharactersToExpose(value int64) ASMPolicyEdit {
+	e.set("data-guard-last-custom-characters-to-expose", native.Integer(value))
+	return e
+}
+
+// ClearDataGuardLastCustomCharactersToExpose gives data-guard-last-custom-characters-to-expose its default.
+func (e ASMPolicyEdit) ClearDataGuardLastCustomCharactersToExpose() ASMPolicyEdit {
+	e.clear("data-guard-last-custom-characters-to-expose")
+	return e
+}
+
+// SetDataGuardExceptionPatternList sets data-guard-exception-pattern-list. Data guard: patterns that it does not protect. One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true.
+func (e ASMPolicyEdit) SetDataGuardExceptionPatternList(value string) ASMPolicyEdit {
+	e.set("data-guard-exception-pattern-list", native.Text(value))
+	return e
+}
+
+// ClearDataGuardExceptionPatternList gives data-guard-exception-pattern-list its default.
+func (e ASMPolicyEdit) ClearDataGuardExceptionPatternList() ASMPolicyEdit {
+	e.clear("data-guard-exception-pattern-list")
+	return e
+}
+
 // SetCSRFProtectionEnabled sets csrf-protection-enabled. CSRF protection.
 func (e ASMPolicyEdit) SetCSRFProtectionEnabled(value bool) ASMPolicyEdit {
 	e.set("csrf-protection-enabled", native.Flag(value))
@@ -1957,6 +2160,138 @@ func (e ASMPolicyEdit) SetCSRFSSLOnly(value bool) ASMPolicyEdit {
 // ClearCSRFSSLOnly gives csrf-ssl-only its default.
 func (e ASMPolicyEdit) ClearCSRFSSLOnly() ASMPolicyEdit {
 	e.clear("csrf-ssl-only")
+	return e
+}
+
+// SetLoginEnforcementAuthenticatedURLs sets login-enforcement-authenticated-urls. Login enforcement: URLs that need a login. One URL on each line.
+func (e ASMPolicyEdit) SetLoginEnforcementAuthenticatedURLs(value string) ASMPolicyEdit {
+	e.set("login-enforcement-authenticated-urls", native.Text(value))
+	return e
+}
+
+// ClearLoginEnforcementAuthenticatedURLs gives login-enforcement-authenticated-urls its default.
+func (e ASMPolicyEdit) ClearLoginEnforcementAuthenticatedURLs() ASMPolicyEdit {
+	e.clear("login-enforcement-authenticated-urls")
+	return e
+}
+
+// SetLoginEnforcementExpirationTime sets login-enforcement-expiration-time. Login enforcement: expiration time, in seconds.
+func (e ASMPolicyEdit) SetLoginEnforcementExpirationTime(value Number) ASMPolicyEdit {
+	e.number("login-enforcement-expiration-time", value)
+	return e
+}
+
+// ClearLoginEnforcementExpirationTime gives login-enforcement-expiration-time its default.
+func (e ASMPolicyEdit) ClearLoginEnforcementExpirationTime() ASMPolicyEdit {
+	e.clear("login-enforcement-expiration-time")
+	return e
+}
+
+// SetDataGuardFileContentFormats sets data-guard-file-content-formats. Data Guard: file formats. The name of one format on each line. The order has no meaning.
+func (e ASMPolicyEdit) SetDataGuardFileContentFormats(value string) ASMPolicyEdit {
+	e.set("data-guard-file-content-formats", native.Text(value))
+	return e
+}
+
+// ClearDataGuardFileContentFormats gives data-guard-file-content-formats its default.
+func (e ASMPolicyEdit) ClearDataGuardFileContentFormats() ASMPolicyEdit {
+	e.clear("data-guard-file-content-formats")
+	return e
+}
+
+// SetLogoutURLs sets logout-urls. Logout pages. One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning.
+func (e ASMPolicyEdit) SetLogoutURLs(value string) ASMPolicyEdit {
+	e.set("logout-urls", native.Text(value))
+	return e
+}
+
+// ClearLogoutURLs gives logout-urls its default.
+func (e ASMPolicyEdit) ClearLogoutURLs() ASMPolicyEdit {
+	e.clear("logout-urls")
+	return e
+}
+
+// SetIPIntelligence sets ip-intelligence. IP address intelligence. Default: false.
+func (e ASMPolicyEdit) SetIPIntelligence(value bool) ASMPolicyEdit {
+	e.set("ip-intelligence", native.Flag(value))
+	return e
+}
+
+// ClearIPIntelligence gives ip-intelligence its default.
+func (e ASMPolicyEdit) ClearIPIntelligence() ASMPolicyEdit {
+	e.clear("ip-intelligence")
+	return e
+}
+
+// SetIPIntelligenceCategories sets ip-intelligence-categories. IP address intelligence: categories. One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning.
+func (e ASMPolicyEdit) SetIPIntelligenceCategories(value string) ASMPolicyEdit {
+	e.set("ip-intelligence-categories", native.Text(value))
+	return e
+}
+
+// ClearIPIntelligenceCategories gives ip-intelligence-categories its default.
+func (e ASMPolicyEdit) ClearIPIntelligenceCategories() ASMPolicyEdit {
+	e.clear("ip-intelligence-categories")
+	return e
+}
+
+// SetRedirectionProtection sets redirection-protection. Redirection protection. Default: false.
+func (e ASMPolicyEdit) SetRedirectionProtection(value bool) ASMPolicyEdit {
+	e.set("redirection-protection", native.Flag(value))
+	return e
+}
+
+// ClearRedirectionProtection gives redirection-protection its default.
+func (e ASMPolicyEdit) ClearRedirectionProtection() ASMPolicyEdit {
+	e.clear("redirection-protection")
+	return e
+}
+
+// SetDeceptionByAttackType sets deception-by-attack-type. Deception response pages by attack type.
+func (e ASMPolicyEdit) SetDeceptionByAttackType(value bool) ASMPolicyEdit {
+	e.set("deception-by-attack-type", native.Flag(value))
+	return e
+}
+
+// ClearDeceptionByAttackType gives deception-by-attack-type its default.
+func (e ASMPolicyEdit) ClearDeceptionByAttackType() ASMPolicyEdit {
+	e.clear("deception-by-attack-type")
+	return e
+}
+
+// SetDeceptionCustomResponses sets deception-custom-responses. Custom deception response pages.
+func (e ASMPolicyEdit) SetDeceptionCustomResponses(value bool) ASMPolicyEdit {
+	e.set("deception-custom-responses", native.Flag(value))
+	return e
+}
+
+// ClearDeceptionCustomResponses gives deception-custom-responses its default.
+func (e ASMPolicyEdit) ClearDeceptionCustomResponses() ASMPolicyEdit {
+	e.clear("deception-custom-responses")
+	return e
+}
+
+// SetDeceptionServerTechnology sets deception-server-technology. Server technology of the deception response pages.
+func (e ASMPolicyEdit) SetDeceptionServerTechnology(value string) ASMPolicyEdit {
+	e.set("deception-server-technology", native.Text(value))
+	return e
+}
+
+// ClearDeceptionServerTechnology gives deception-server-technology its default.
+func (e ASMPolicyEdit) ClearDeceptionServerTechnology() ASMPolicyEdit {
+	e.clear("deception-server-technology")
+	return e
+}
+
+// SetDeceptionStatusCodes sets deception-status-codes. Status codes of the deception response pages. One code on each line. The order has no meaning.
+func (e ASMPolicyEdit) SetDeceptionStatusCodes(value string) ASMPolicyEdit {
+	e.set("deception-status-codes", native.Text(value))
+	return e
+}
+
+// ClearDeceptionStatusCodes gives deception-status-codes its default.
+func (e ASMPolicyEdit) ClearDeceptionStatusCodes() ASMPolicyEdit {
+	e.clear("deception-status-codes")
 	return e
 }
 
@@ -2048,6 +2383,226 @@ func (e ASMPolicyEdit) RemoveHostNames(name string) ASMPolicyEdit {
 	return e
 }
 
+// DisallowedGeolocations returns the edit of the part of disallowed-geolocations with a name.
+func (e ASMPolicyEdit) DisallowedGeolocations(name string) ASMPolicyDisallowedGeolocationEdit {
+	return ASMPolicyDisallowedGeolocationEdit{e.part("disallowed-geolocations", "asm/policy/disallowed-geolocation", name)}
+}
+
+// RemoveDisallowedGeolocations removes the part of disallowed-geolocations with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveDisallowedGeolocations(name string) ASMPolicyEdit {
+	e.remove("asm/policy/disallowed-geolocation", name)
+	return e
+}
+
+// ServerTechnologies returns the edit of the part of server-technologies with a name.
+func (e ASMPolicyEdit) ServerTechnologies(name string) ASMPolicyServerTechnologyEdit {
+	return ASMPolicyServerTechnologyEdit{e.part("server-technologies", "asm/policy/server-technology", name)}
+}
+
+// RemoveServerTechnologies removes the part of server-technologies with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveServerTechnologies(name string) ASMPolicyEdit {
+	e.remove("asm/policy/server-technology", name)
+	return e
+}
+
+// XMLProfiles returns the edit of the part of xml-profiles with a name.
+func (e ASMPolicyEdit) XMLProfiles(name string) ASMPolicyXMLProfileEdit {
+	return ASMPolicyXMLProfileEdit{e.part("xml-profiles", "asm/policy/xml-profile", name)}
+}
+
+// RemoveXMLProfiles removes the part of xml-profiles with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveXMLProfiles(name string) ASMPolicyEdit {
+	e.remove("asm/policy/xml-profile", name)
+	return e
+}
+
+// WebsocketURLs returns the edit of the part of websocket-urls with a name.
+func (e ASMPolicyEdit) WebsocketURLs(name string) ASMPolicyWebsocketURLEdit {
+	return ASMPolicyWebsocketURLEdit{e.part("websocket-urls", "asm/policy/websocket-url", name)}
+}
+
+// RemoveWebsocketURLs removes the part of websocket-urls with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveWebsocketURLs(name string) ASMPolicyEdit {
+	e.remove("asm/policy/websocket-url", name)
+	return e
+}
+
+// LoginPages returns the edit of the part of login-pages with a name.
+func (e ASMPolicyEdit) LoginPages(name string) ASMPolicyLoginPageEdit {
+	return ASMPolicyLoginPageEdit{e.part("login-pages", "asm/policy/login-page", name)}
+}
+
+// RemoveLoginPages removes the part of login-pages with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveLoginPages(name string) ASMPolicyEdit {
+	e.remove("asm/policy/login-page", name)
+	return e
+}
+
+// BruteForceProtections returns the edit of the part of brute-force-protections with a name.
+func (e ASMPolicyEdit) BruteForceProtections(name string) ASMPolicyBruteForceEdit {
+	return ASMPolicyBruteForceEdit{e.part("brute-force-protections", "asm/policy/brute-force", name)}
+}
+
+// RemoveBruteForceProtections removes the part of brute-force-protections with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveBruteForceProtections(name string) ASMPolicyEdit {
+	e.remove("asm/policy/brute-force", name)
+	return e
+}
+
+// NavigationParameters returns the edit of the part of navigation-parameters with a name.
+func (e ASMPolicyEdit) NavigationParameters(name string) ASMPolicyNavigationParameterEdit {
+	return ASMPolicyNavigationParameterEdit{e.part("navigation-parameters", "asm/policy/navigation-parameter", name)}
+}
+
+// RemoveNavigationParameters removes the part of navigation-parameters with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveNavigationParameters(name string) ASMPolicyEdit {
+	e.remove("asm/policy/navigation-parameter", name)
+	return e
+}
+
+// Flows returns the edit of the part of flows with a name.
+func (e ASMPolicyEdit) Flows(name string) ASMPolicyFlowEdit {
+	return ASMPolicyFlowEdit{e.part("flows", "asm/policy/flow", name)}
+}
+
+// RemoveFlows removes the part of flows with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveFlows(name string) ASMPolicyEdit {
+	e.remove("asm/policy/flow", name)
+	return e
+}
+
+// URLParameters returns the edit of the part of url-parameters with a name.
+func (e ASMPolicyEdit) URLParameters(name string) ASMPolicyURLParameterEdit {
+	return ASMPolicyURLParameterEdit{e.part("url-parameters", "asm/policy/url-parameter", name)}
+}
+
+// RemoveURLParameters removes the part of url-parameters with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveURLParameters(name string) ASMPolicyEdit {
+	e.remove("asm/policy/url-parameter", name)
+	return e
+}
+
+// FlowParameters returns the edit of the part of flow-parameters with a name.
+func (e ASMPolicyEdit) FlowParameters(name string) ASMPolicyFlowParameterEdit {
+	return ASMPolicyFlowParameterEdit{e.part("flow-parameters", "asm/policy/flow-parameter", name)}
+}
+
+// RemoveFlowParameters removes the part of flow-parameters with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveFlowParameters(name string) ASMPolicyEdit {
+	e.remove("asm/policy/flow-parameter", name)
+	return e
+}
+
+// AccessProfiles returns the edit of the part of access-profiles with a name.
+func (e ASMPolicyEdit) AccessProfiles(name string) ASMPolicyAccessProfileEdit {
+	return ASMPolicyAccessProfileEdit{e.part("access-profiles", "asm/policy/access-profile", name)}
+}
+
+// RemoveAccessProfiles removes the part of access-profiles with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveAccessProfiles(name string) ASMPolicyEdit {
+	e.remove("asm/policy/access-profile", name)
+	return e
+}
+
+// IPExceptions returns the edit of the part of ip-exceptions with a name.
+func (e ASMPolicyEdit) IPExceptions(name string) ASMPolicyIPExceptionEdit {
+	return ASMPolicyIPExceptionEdit{e.part("ip-exceptions", "asm/policy/ip-exception", name)}
+}
+
+// RemoveIPExceptions removes the part of ip-exceptions with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveIPExceptions(name string) ASMPolicyEdit {
+	e.remove("asm/policy/ip-exception", name)
+	return e
+}
+
+// RedirectionDomains returns the edit of the part of redirection-domains with a name.
+func (e ASMPolicyEdit) RedirectionDomains(name string) ASMPolicyRedirectionDomainEdit {
+	return ASMPolicyRedirectionDomainEdit{e.part("redirection-domains", "asm/policy/redirection-domain", name)}
+}
+
+// RemoveRedirectionDomains removes the part of redirection-domains with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveRedirectionDomains(name string) ASMPolicyEdit {
+	e.remove("asm/policy/redirection-domain", name)
+	return e
+}
+
+// CSRFURLs returns the edit of the part of csrf-urls with a name.
+func (e ASMPolicyEdit) CSRFURLs(name string) ASMPolicyCSRFURLEdit {
+	return ASMPolicyCSRFURLEdit{e.part("csrf-urls", "asm/policy/csrf-url", name)}
+}
+
+// RemoveCSRFURLs removes the part of csrf-urls with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveCSRFURLs(name string) ASMPolicyEdit {
+	e.remove("asm/policy/csrf-url", name)
+	return e
+}
+
+// SSRFHosts returns the edit of the part of ssrf-hosts with a name.
+func (e ASMPolicyEdit) SSRFHosts(name string) ASMPolicySSRFHostEdit {
+	return ASMPolicySSRFHostEdit{e.part("ssrf-hosts", "asm/policy/ssrf-host", name)}
+}
+
+// RemoveSSRFHosts removes the part of ssrf-hosts with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveSSRFHosts(name string) ASMPolicyEdit {
+	e.remove("asm/policy/ssrf-host", name)
+	return e
+}
+
+// Webhooks returns the edit of the part of webhooks with a name.
+func (e ASMPolicyEdit) Webhooks(name string) ASMPolicyWebhookEdit {
+	return ASMPolicyWebhookEdit{e.part("webhooks", "asm/policy/webhook", name)}
+}
+
+// RemoveWebhooks removes the part of webhooks with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveWebhooks(name string) ASMPolicyEdit {
+	e.remove("asm/policy/webhook", name)
+	return e
+}
+
+// ResponsePages returns the edit of the part of response-pages with a name.
+func (e ASMPolicyEdit) ResponsePages(name string) ASMPolicyResponsePageEdit {
+	return ASMPolicyResponsePageEdit{e.part("response-pages", "asm/policy/response-page", name)}
+}
+
+// RemoveResponsePages removes the part of response-pages with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveResponsePages(name string) ASMPolicyEdit {
+	e.remove("asm/policy/response-page", name)
+	return e
+}
+
+// DeceptionResponsePages returns the edit of the part of deception-response-pages with a name.
+func (e ASMPolicyEdit) DeceptionResponsePages(name string) ASMPolicyDeceptionResponsePageEdit {
+	return ASMPolicyDeceptionResponsePageEdit{e.part("deception-response-pages", "asm/policy/deception-response-page", name)}
+}
+
+// RemoveDeceptionResponsePages removes the part of deception-response-pages with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveDeceptionResponsePages(name string) ASMPolicyEdit {
+	e.remove("asm/policy/deception-response-page", name)
+	return e
+}
+
+// Microservices returns the edit of the part of microservices with a name.
+func (e ASMPolicyEdit) Microservices(name string) ASMPolicyMicroserviceEdit {
+	return ASMPolicyMicroserviceEdit{e.part("microservices", "asm/policy/microservice", name)}
+}
+
+// RemoveMicroservices removes the part of microservices with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveMicroservices(name string) ASMPolicyEdit {
+	e.remove("asm/policy/microservice", name)
+	return e
+}
+
+// Sections returns the edit of the part of sections with a name.
+func (e ASMPolicyEdit) Sections(name string) ASMPolicySectionEdit {
+	return ASMPolicySectionEdit{e.part("sections", "asm/policy/section", name)}
+}
+
+// RemoveSections removes the part of sections with a name, and leaves the others.
+func (e ASMPolicyEdit) RemoveSections(name string) ASMPolicyEdit {
+	e.remove("asm/policy/section", name)
+	return e
+}
+
 // ASMPolicyBuildingDisallowedFiletypes is an object of the kind asm/policy-building/disallowed-filetypes.
 //
 // asm/policy-building/disallowed-filetypes.
@@ -2116,6 +2671,882 @@ func (ASMPolicyTemplates) Kind() string { return KindASMPolicyTemplates }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMPolicyTemplates) Ref() Ref[ASMPolicyTemplates] {
 	return Ref[ASMPolicyTemplates]{o.NativeKey()}
+}
+
+// ASMPolicyAccessProfileLocationIn is a word of the method LocationIn of [ASMPolicyAccessProfile]. A device of a later version
+// can give another word.
+type ASMPolicyAccessProfileLocationIn string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyAccessProfileLocationInHeader ASMPolicyAccessProfileLocationIn = "header"
+	ASMPolicyAccessProfileLocationInQuery  ASMPolicyAccessProfileLocationIn = "query"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyAccessProfileLocationIn) Known() bool {
+	switch word {
+	case ASMPolicyAccessProfileLocationInHeader, ASMPolicyAccessProfileLocationInQuery:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyAccessProfile is an object of the kind asm/policy/access-profile.
+//
+// Access profile.
+//
+// Kind asm/policy/access-profile. Access: manage.
+type ASMPolicyAccessProfile struct{ node }
+
+// KindASMPolicyAccessProfile is the kind of [ASMPolicyAccessProfile], for a load.
+const KindASMPolicyAccessProfile = "asm/policy/access-profile"
+
+// Kind returns asm/policy/access-profile.
+func (ASMPolicyAccessProfile) Kind() string { return KindASMPolicyAccessProfile }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyAccessProfile) Ref() Ref[ASMPolicyAccessProfile] {
+	return Ref[ASMPolicyAccessProfile]{o.NativeKey()}
+}
+
+// NameValue returns name. Profile name. Only a replacement of the object changes it.
+func (o ASMPolicyAccessProfile) NameValue() (string, error) { return text(o.node, "name") }
+
+// Type returns type. Type. Default: jwt. Only a replacement of the object changes it.
+func (o ASMPolicyAccessProfile) Type() (string, error) { return text(o.node, "type") }
+
+// Description returns description. Description.
+func (o ASMPolicyAccessProfile) Description() (string, error) { return text(o.node, "description") }
+
+// LocationIn returns location-in. Location of the access token.
+func (o ASMPolicyAccessProfile) LocationIn() (ASMPolicyAccessProfileLocationIn, error) {
+	return word[ASMPolicyAccessProfileLocationIn](o.node, "location-in")
+}
+
+// LocationName returns location-name. Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
+func (o ASMPolicyAccessProfile) LocationName() (string, error) { return text(o.node, "location-name") }
+
+// EnforceMaximumLength returns enforce-maximum-length. Enforce the maximum length. Default: true.
+func (o ASMPolicyAccessProfile) EnforceMaximumLength() (bool, error) {
+	return flag(o.node, "enforce-maximum-length")
+}
+
+// MaximumLength returns maximum-length. Maximum length.
+func (o ASMPolicyAccessProfile) MaximumLength() (int64, error) {
+	return integer(o.node, "maximum-length")
+}
+
+// EnforceValidityPeriod returns enforce-validity-period. Enforce the validity period. Default: true.
+func (o ASMPolicyAccessProfile) EnforceValidityPeriod() (bool, error) {
+	return flag(o.node, "enforce-validity-period")
+}
+
+// VerifyDigitalSignature returns verify-digital-signature. Verify the digital signature. Default: true.
+func (o ASMPolicyAccessProfile) VerifyDigitalSignature() (bool, error) {
+	return flag(o.node, "verify-digital-signature")
+}
+
+// KeyFiles returns key-files. Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
+func (o ASMPolicyAccessProfile) KeyFiles() (string, error) { return text(o.node, "key-files") }
+
+// UsernameExtraction returns username-extraction. Extract the user name. Default: true.
+func (o ASMPolicyAccessProfile) UsernameExtraction() (bool, error) {
+	return flag(o.node, "username-extraction")
+}
+
+// UsernameExtractionClaim returns username-extraction-claim. Claim with the user name. Default: sub.
+func (o ASMPolicyAccessProfile) UsernameExtractionClaim() (string, error) {
+	return text(o.node, "username-extraction-claim")
+}
+
+// UsernameExtractionMandatory returns username-extraction-mandatory. User name is mandatory. Default: true.
+func (o ASMPolicyAccessProfile) UsernameExtractionMandatory() (bool, error) {
+	return flag(o.node, "username-extraction-mandatory")
+}
+
+// ASMPolicyAccessProfileEdit changes one asm/policy/access-profile in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyAccessProfileEdit struct{ edit }
+
+// SetName sets name. Profile name. Only a replacement of the object changes it.
+func (e ASMPolicyAccessProfileEdit) SetName(value string) ASMPolicyAccessProfileEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMPolicyAccessProfileEdit) ClearName() ASMPolicyAccessProfileEdit {
+	e.clear("name")
+	return e
+}
+
+// SetType sets type. Type. Default: jwt. Only a replacement of the object changes it.
+func (e ASMPolicyAccessProfileEdit) SetType(value string) ASMPolicyAccessProfileEdit {
+	e.set("type", native.Text(value))
+	return e
+}
+
+// ClearType gives type its default.
+func (e ASMPolicyAccessProfileEdit) ClearType() ASMPolicyAccessProfileEdit {
+	e.clear("type")
+	return e
+}
+
+// SetDescription sets description. Description.
+func (e ASMPolicyAccessProfileEdit) SetDescription(value string) ASMPolicyAccessProfileEdit {
+	e.set("description", native.Text(value))
+	return e
+}
+
+// ClearDescription gives description its default.
+func (e ASMPolicyAccessProfileEdit) ClearDescription() ASMPolicyAccessProfileEdit {
+	e.clear("description")
+	return e
+}
+
+// SetLocationIn sets location-in. Location of the access token.
+func (e ASMPolicyAccessProfileEdit) SetLocationIn(value ASMPolicyAccessProfileLocationIn) ASMPolicyAccessProfileEdit {
+	e.word("location-in", string(value), value.Known())
+	return e
+}
+
+// ClearLocationIn gives location-in its default.
+func (e ASMPolicyAccessProfileEdit) ClearLocationIn() ASMPolicyAccessProfileEdit {
+	e.clear("location-in")
+	return e
+}
+
+// SetLocationName sets location-name. Name of the header or the parameter with the access token. BIG-IP takes only authorization for a header.
+func (e ASMPolicyAccessProfileEdit) SetLocationName(value string) ASMPolicyAccessProfileEdit {
+	e.set("location-name", native.Text(value))
+	return e
+}
+
+// ClearLocationName gives location-name its default.
+func (e ASMPolicyAccessProfileEdit) ClearLocationName() ASMPolicyAccessProfileEdit {
+	e.clear("location-name")
+	return e
+}
+
+// SetEnforceMaximumLength sets enforce-maximum-length. Enforce the maximum length. Default: true.
+func (e ASMPolicyAccessProfileEdit) SetEnforceMaximumLength(value bool) ASMPolicyAccessProfileEdit {
+	e.set("enforce-maximum-length", native.Flag(value))
+	return e
+}
+
+// ClearEnforceMaximumLength gives enforce-maximum-length its default.
+func (e ASMPolicyAccessProfileEdit) ClearEnforceMaximumLength() ASMPolicyAccessProfileEdit {
+	e.clear("enforce-maximum-length")
+	return e
+}
+
+// SetMaximumLength sets maximum-length. Maximum length.
+func (e ASMPolicyAccessProfileEdit) SetMaximumLength(value int64) ASMPolicyAccessProfileEdit {
+	e.set("maximum-length", native.Integer(value))
+	return e
+}
+
+// ClearMaximumLength gives maximum-length its default.
+func (e ASMPolicyAccessProfileEdit) ClearMaximumLength() ASMPolicyAccessProfileEdit {
+	e.clear("maximum-length")
+	return e
+}
+
+// SetEnforceValidityPeriod sets enforce-validity-period. Enforce the validity period. Default: true.
+func (e ASMPolicyAccessProfileEdit) SetEnforceValidityPeriod(value bool) ASMPolicyAccessProfileEdit {
+	e.set("enforce-validity-period", native.Flag(value))
+	return e
+}
+
+// ClearEnforceValidityPeriod gives enforce-validity-period its default.
+func (e ASMPolicyAccessProfileEdit) ClearEnforceValidityPeriod() ASMPolicyAccessProfileEdit {
+	e.clear("enforce-validity-period")
+	return e
+}
+
+// SetVerifyDigitalSignature sets verify-digital-signature. Verify the digital signature. Default: true.
+func (e ASMPolicyAccessProfileEdit) SetVerifyDigitalSignature(value bool) ASMPolicyAccessProfileEdit {
+	e.set("verify-digital-signature", native.Flag(value))
+	return e
+}
+
+// ClearVerifyDigitalSignature gives verify-digital-signature its default.
+func (e ASMPolicyAccessProfileEdit) ClearVerifyDigitalSignature() ASMPolicyAccessProfileEdit {
+	e.clear("verify-digital-signature")
+	return e
+}
+
+// SetKeyFiles sets key-files. Key files. One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c.
+func (e ASMPolicyAccessProfileEdit) SetKeyFiles(value string) ASMPolicyAccessProfileEdit {
+	e.set("key-files", native.Text(value))
+	return e
+}
+
+// ClearKeyFiles gives key-files its default.
+func (e ASMPolicyAccessProfileEdit) ClearKeyFiles() ASMPolicyAccessProfileEdit {
+	e.clear("key-files")
+	return e
+}
+
+// SetUsernameExtraction sets username-extraction. Extract the user name. Default: true.
+func (e ASMPolicyAccessProfileEdit) SetUsernameExtraction(value bool) ASMPolicyAccessProfileEdit {
+	e.set("username-extraction", native.Flag(value))
+	return e
+}
+
+// ClearUsernameExtraction gives username-extraction its default.
+func (e ASMPolicyAccessProfileEdit) ClearUsernameExtraction() ASMPolicyAccessProfileEdit {
+	e.clear("username-extraction")
+	return e
+}
+
+// SetUsernameExtractionClaim sets username-extraction-claim. Claim with the user name. Default: sub.
+func (e ASMPolicyAccessProfileEdit) SetUsernameExtractionClaim(value string) ASMPolicyAccessProfileEdit {
+	e.set("username-extraction-claim", native.Text(value))
+	return e
+}
+
+// ClearUsernameExtractionClaim gives username-extraction-claim its default.
+func (e ASMPolicyAccessProfileEdit) ClearUsernameExtractionClaim() ASMPolicyAccessProfileEdit {
+	e.clear("username-extraction-claim")
+	return e
+}
+
+// SetUsernameExtractionMandatory sets username-extraction-mandatory. User name is mandatory. Default: true.
+func (e ASMPolicyAccessProfileEdit) SetUsernameExtractionMandatory(value bool) ASMPolicyAccessProfileEdit {
+	e.set("username-extraction-mandatory", native.Flag(value))
+	return e
+}
+
+// ClearUsernameExtractionMandatory gives username-extraction-mandatory its default.
+func (e ASMPolicyAccessProfileEdit) ClearUsernameExtractionMandatory() ASMPolicyAccessProfileEdit {
+	e.clear("username-extraction-mandatory")
+	return e
+}
+
+// ASMPolicyBruteForceSameUserAction is a word of the method SameUserAction of [ASMPolicyBruteForce]. A device of a later version
+// can give another word.
+type ASMPolicyBruteForceSameUserAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyBruteForceSameUserActionAlarm                       ASMPolicyBruteForceSameUserAction = "alarm"
+	ASMPolicyBruteForceSameUserActionAlarmAndCaptcha             ASMPolicyBruteForceSameUserAction = "alarm-and-captcha"
+	ASMPolicyBruteForceSameUserActionAlarmAndClientSideIntegrity ASMPolicyBruteForceSameUserAction = "alarm-and-client-side-integrity"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyBruteForceSameUserAction) Known() bool {
+	switch word {
+	case ASMPolicyBruteForceSameUserActionAlarm, ASMPolicyBruteForceSameUserActionAlarmAndCaptcha, ASMPolicyBruteForceSameUserActionAlarmAndClientSideIntegrity:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyBruteForceSameDeviceIDAction is a word of the method SameDeviceIDAction of [ASMPolicyBruteForce]. A device of a later version
+// can give another word.
+type ASMPolicyBruteForceSameDeviceIDAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyBruteForceSameDeviceIDActionAlarm                       ASMPolicyBruteForceSameDeviceIDAction = "alarm"
+	ASMPolicyBruteForceSameDeviceIDActionAlarmAndBlockingPage        ASMPolicyBruteForceSameDeviceIDAction = "alarm-and-blocking-page"
+	ASMPolicyBruteForceSameDeviceIDActionAlarmAndCaptcha             ASMPolicyBruteForceSameDeviceIDAction = "alarm-and-captcha"
+	ASMPolicyBruteForceSameDeviceIDActionAlarmAndClientSideIntegrity ASMPolicyBruteForceSameDeviceIDAction = "alarm-and-client-side-integrity"
+	ASMPolicyBruteForceSameDeviceIDActionAlarmAndDrop                ASMPolicyBruteForceSameDeviceIDAction = "alarm-and-drop"
+	ASMPolicyBruteForceSameDeviceIDActionAlarmAndHoneypotPage        ASMPolicyBruteForceSameDeviceIDAction = "alarm-and-honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyBruteForceSameDeviceIDAction) Known() bool {
+	switch word {
+	case ASMPolicyBruteForceSameDeviceIDActionAlarm, ASMPolicyBruteForceSameDeviceIDActionAlarmAndBlockingPage, ASMPolicyBruteForceSameDeviceIDActionAlarmAndCaptcha, ASMPolicyBruteForceSameDeviceIDActionAlarmAndClientSideIntegrity, ASMPolicyBruteForceSameDeviceIDActionAlarmAndDrop, ASMPolicyBruteForceSameDeviceIDActionAlarmAndHoneypotPage:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyBruteForceSameIPAction is a word of the method SameIPAction of [ASMPolicyBruteForce]. A device of a later version
+// can give another word.
+type ASMPolicyBruteForceSameIPAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyBruteForceSameIPActionAlarm                       ASMPolicyBruteForceSameIPAction = "alarm"
+	ASMPolicyBruteForceSameIPActionAlarmAndBlockingPage        ASMPolicyBruteForceSameIPAction = "alarm-and-blocking-page"
+	ASMPolicyBruteForceSameIPActionAlarmAndCaptcha             ASMPolicyBruteForceSameIPAction = "alarm-and-captcha"
+	ASMPolicyBruteForceSameIPActionAlarmAndClientSideIntegrity ASMPolicyBruteForceSameIPAction = "alarm-and-client-side-integrity"
+	ASMPolicyBruteForceSameIPActionAlarmAndDrop                ASMPolicyBruteForceSameIPAction = "alarm-and-drop"
+	ASMPolicyBruteForceSameIPActionAlarmAndHoneypotPage        ASMPolicyBruteForceSameIPAction = "alarm-and-honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyBruteForceSameIPAction) Known() bool {
+	switch word {
+	case ASMPolicyBruteForceSameIPActionAlarm, ASMPolicyBruteForceSameIPActionAlarmAndBlockingPage, ASMPolicyBruteForceSameIPActionAlarmAndCaptcha, ASMPolicyBruteForceSameIPActionAlarmAndClientSideIntegrity, ASMPolicyBruteForceSameIPActionAlarmAndDrop, ASMPolicyBruteForceSameIPActionAlarmAndHoneypotPage:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyBruteForceCaptchaBypassAction is a word of the method CaptchaBypassAction of [ASMPolicyBruteForce]. A device of a later version
+// can give another word.
+type ASMPolicyBruteForceCaptchaBypassAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyBruteForceCaptchaBypassActionAlarmAndBlockingPage ASMPolicyBruteForceCaptchaBypassAction = "alarm-and-blocking-page"
+	ASMPolicyBruteForceCaptchaBypassActionAlarmAndDrop         ASMPolicyBruteForceCaptchaBypassAction = "alarm-and-drop"
+	ASMPolicyBruteForceCaptchaBypassActionAlarmAndHoneypotPage ASMPolicyBruteForceCaptchaBypassAction = "alarm-and-honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyBruteForceCaptchaBypassAction) Known() bool {
+	switch word {
+	case ASMPolicyBruteForceCaptchaBypassActionAlarmAndBlockingPage, ASMPolicyBruteForceCaptchaBypassActionAlarmAndDrop, ASMPolicyBruteForceCaptchaBypassActionAlarmAndHoneypotPage:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyBruteForceLeakedCredentialsAction is a word of the method LeakedCredentialsAction of [ASMPolicyBruteForce]. A device of a later version
+// can give another word.
+type ASMPolicyBruteForceLeakedCredentialsAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyBruteForceLeakedCredentialsActionAlarm                                 ASMPolicyBruteForceLeakedCredentialsAction = "alarm"
+	ASMPolicyBruteForceLeakedCredentialsActionAlarmAndBlockingPage                  ASMPolicyBruteForceLeakedCredentialsAction = "alarm-and-blocking-page"
+	ASMPolicyBruteForceLeakedCredentialsActionAlarmAndHoneypotPage                  ASMPolicyBruteForceLeakedCredentialsAction = "alarm-and-honeypot-page"
+	ASMPolicyBruteForceLeakedCredentialsActionAlarmAndLeakedCredentialsResponsePage ASMPolicyBruteForceLeakedCredentialsAction = "alarm-and-leaked-credentials-response-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyBruteForceLeakedCredentialsAction) Known() bool {
+	switch word {
+	case ASMPolicyBruteForceLeakedCredentialsActionAlarm, ASMPolicyBruteForceLeakedCredentialsActionAlarmAndBlockingPage, ASMPolicyBruteForceLeakedCredentialsActionAlarmAndHoneypotPage, ASMPolicyBruteForceLeakedCredentialsActionAlarmAndLeakedCredentialsResponsePage:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyBruteForceDistributedAttackAction is a word of the method DistributedAttackAction of [ASMPolicyBruteForce]. A device of a later version
+// can give another word.
+type ASMPolicyBruteForceDistributedAttackAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyBruteForceDistributedAttackActionAlarm                              ASMPolicyBruteForceDistributedAttackAction = "alarm"
+	ASMPolicyBruteForceDistributedAttackActionAlarmAndCaptcha                    ASMPolicyBruteForceDistributedAttackAction = "alarm-and-captcha"
+	ASMPolicyBruteForceDistributedAttackActionAlarmAndClientSideIntegrity        ASMPolicyBruteForceDistributedAttackAction = "alarm-and-client-side-integrity"
+	ASMPolicyBruteForceDistributedAttackActionAlarmAndClientSideIntegrityCaptcha ASMPolicyBruteForceDistributedAttackAction = "alarm-and-client-side-integrity-captcha"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyBruteForceDistributedAttackAction) Known() bool {
+	switch word {
+	case ASMPolicyBruteForceDistributedAttackActionAlarm, ASMPolicyBruteForceDistributedAttackActionAlarmAndCaptcha, ASMPolicyBruteForceDistributedAttackActionAlarmAndClientSideIntegrity, ASMPolicyBruteForceDistributedAttackActionAlarmAndClientSideIntegrityCaptcha:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyBruteForce is an object of the kind asm/policy/brute-force.
+//
+// Brute force protection of a login page.
+//
+// Kind asm/policy/brute-force. Access: manage.
+type ASMPolicyBruteForce struct{ node }
+
+// KindASMPolicyBruteForce is the kind of [ASMPolicyBruteForce], for a load.
+const KindASMPolicyBruteForce = "asm/policy/brute-force"
+
+// Kind returns asm/policy/brute-force.
+func (ASMPolicyBruteForce) Kind() string { return KindASMPolicyBruteForce }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyBruteForce) Ref() Ref[ASMPolicyBruteForce] {
+	return Ref[ASMPolicyBruteForce]{o.NativeKey()}
+}
+
+// URL returns url. Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it.
+func (o ASMPolicyBruteForce) URL() (string, error) { return text(o.node, "url") }
+
+// ForAllLoginPages returns for-all-login-pages. Protect all login pages. Only the entry default has it.
+func (o ASMPolicyBruteForce) ForAllLoginPages() (bool, error) {
+	return flag(o.node, "for-all-login-pages")
+}
+
+// SameUserEnabled returns same-user-enabled. Username: on.
+func (o ASMPolicyBruteForce) SameUserEnabled() (bool, error) {
+	return flag(o.node, "same-user-enabled")
+}
+
+// SameUserAction returns same-user-action. Username: action.
+func (o ASMPolicyBruteForce) SameUserAction() (ASMPolicyBruteForceSameUserAction, error) {
+	return word[ASMPolicyBruteForceSameUserAction](o.node, "same-user-action")
+}
+
+// SameUserThreshold returns same-user-threshold. Username: threshold.
+func (o ASMPolicyBruteForce) SameUserThreshold() (int64, error) {
+	return integer(o.node, "same-user-threshold")
+}
+
+// SameDeviceIDEnabled returns same-device-id-enabled. Device ID: on.
+func (o ASMPolicyBruteForce) SameDeviceIDEnabled() (bool, error) {
+	return flag(o.node, "same-device-id-enabled")
+}
+
+// SameDeviceIDAction returns same-device-id-action. Device ID: action.
+func (o ASMPolicyBruteForce) SameDeviceIDAction() (ASMPolicyBruteForceSameDeviceIDAction, error) {
+	return word[ASMPolicyBruteForceSameDeviceIDAction](o.node, "same-device-id-action")
+}
+
+// SameDeviceIDThreshold returns same-device-id-threshold. Device ID: threshold.
+func (o ASMPolicyBruteForce) SameDeviceIDThreshold() (int64, error) {
+	return integer(o.node, "same-device-id-threshold")
+}
+
+// SameIPEnabled returns same-ip-enabled. IP address: on.
+func (o ASMPolicyBruteForce) SameIPEnabled() (bool, error) { return flag(o.node, "same-ip-enabled") }
+
+// SameIPAction returns same-ip-action. IP address: action.
+func (o ASMPolicyBruteForce) SameIPAction() (ASMPolicyBruteForceSameIPAction, error) {
+	return word[ASMPolicyBruteForceSameIPAction](o.node, "same-ip-action")
+}
+
+// SameIPThreshold returns same-ip-threshold. IP address: threshold.
+func (o ASMPolicyBruteForce) SameIPThreshold() (int64, error) {
+	return integer(o.node, "same-ip-threshold")
+}
+
+// ClientSideIntegrityBypassEnabled returns client-side-integrity-bypass-enabled. Client-side integrity bypass: on.
+func (o ASMPolicyBruteForce) ClientSideIntegrityBypassEnabled() (bool, error) {
+	return flag(o.node, "client-side-integrity-bypass-enabled")
+}
+
+// ClientSideIntegrityBypassAction returns client-side-integrity-bypass-action. Client-side integrity bypass: action.
+func (o ASMPolicyBruteForce) ClientSideIntegrityBypassAction() (string, error) {
+	return text(o.node, "client-side-integrity-bypass-action")
+}
+
+// ClientSideIntegrityBypassThreshold returns client-side-integrity-bypass-threshold. Client-side integrity bypass: threshold.
+func (o ASMPolicyBruteForce) ClientSideIntegrityBypassThreshold() (int64, error) {
+	return integer(o.node, "client-side-integrity-bypass-threshold")
+}
+
+// CaptchaBypassEnabled returns captcha-bypass-enabled. CAPTCHA bypass: on.
+func (o ASMPolicyBruteForce) CaptchaBypassEnabled() (bool, error) {
+	return flag(o.node, "captcha-bypass-enabled")
+}
+
+// CaptchaBypassAction returns captcha-bypass-action. CAPTCHA bypass: action.
+func (o ASMPolicyBruteForce) CaptchaBypassAction() (ASMPolicyBruteForceCaptchaBypassAction, error) {
+	return word[ASMPolicyBruteForceCaptchaBypassAction](o.node, "captcha-bypass-action")
+}
+
+// CaptchaBypassThreshold returns captcha-bypass-threshold. CAPTCHA bypass: threshold.
+func (o ASMPolicyBruteForce) CaptchaBypassThreshold() (int64, error) {
+	return integer(o.node, "captcha-bypass-threshold")
+}
+
+// LeakedCredentialsEnabled returns leaked-credentials-enabled. Leaked credentials: on.
+func (o ASMPolicyBruteForce) LeakedCredentialsEnabled() (bool, error) {
+	return flag(o.node, "leaked-credentials-enabled")
+}
+
+// LeakedCredentialsAction returns leaked-credentials-action. Leaked credentials: action.
+func (o ASMPolicyBruteForce) LeakedCredentialsAction() (ASMPolicyBruteForceLeakedCredentialsAction, error) {
+	return word[ASMPolicyBruteForceLeakedCredentialsAction](o.node, "leaked-credentials-action")
+}
+
+// DistributedAttackAction returns distributed-attack-action. Distributed attack: action.
+func (o ASMPolicyBruteForce) DistributedAttackAction() (ASMPolicyBruteForceDistributedAttackAction, error) {
+	return word[ASMPolicyBruteForceDistributedAttackAction](o.node, "distributed-attack-action")
+}
+
+// DetectDistributedAttack returns detect-distributed-attack. Distributed attack: detect a distributed attack.
+func (o ASMPolicyBruteForce) DetectDistributedAttack() (bool, error) {
+	return flag(o.node, "detect-distributed-attack")
+}
+
+// FailedLoginAttemptsRate returns failed-login-attempts-rate. Distributed attack: failed logins that show an attack.
+func (o ASMPolicyBruteForce) FailedLoginAttemptsRate() (int64, error) {
+	return integer(o.node, "failed-login-attempts-rate")
+}
+
+// DetectCredentialStuffing returns detect-credential-stuffing. Distributed attack: detect credential stuffing.
+func (o ASMPolicyBruteForce) DetectCredentialStuffing() (bool, error) {
+	return flag(o.node, "detect-credential-stuffing")
+}
+
+// CredentialStuffingMatches returns credential-stuffing-matches. Distributed attack: matches that show credential stuffing.
+func (o ASMPolicyBruteForce) CredentialStuffingMatches() (int64, error) {
+	return integer(o.node, "credential-stuffing-matches")
+}
+
+// MeasurementPeriod returns measurement-period. Measurement period, in seconds.
+func (o ASMPolicyBruteForce) MeasurementPeriod() (int64, error) {
+	return integer(o.node, "measurement-period")
+}
+
+// SourceBasedDetectionPeriod returns source-based-detection-period. Detection period of a source, in seconds.
+func (o ASMPolicyBruteForce) SourceBasedDetectionPeriod() (int64, error) {
+	return integer(o.node, "source-based-detection-period")
+}
+
+// ReEnableLoginAfter returns re-enable-login-after. Time until a login is possible again, in seconds.
+func (o ASMPolicyBruteForce) ReEnableLoginAfter() (int64, error) {
+	return integer(o.node, "re-enable-login-after")
+}
+
+// PreventionDuration returns prevention-duration. Duration of the prevention, in seconds. The service gives this number as text.
+func (o ASMPolicyBruteForce) PreventionDuration() (string, error) {
+	return text(o.node, "prevention-duration")
+}
+
+// ASMPolicyBruteForceEdit changes one asm/policy/brute-force in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyBruteForceEdit struct{ edit }
+
+// SetURL sets url. Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it.
+func (e ASMPolicyBruteForceEdit) SetURL(value string) ASMPolicyBruteForceEdit {
+	e.set("url", native.Text(value))
+	return e
+}
+
+// ClearURL gives url its default.
+func (e ASMPolicyBruteForceEdit) ClearURL() ASMPolicyBruteForceEdit {
+	e.clear("url")
+	return e
+}
+
+// SetForAllLoginPages sets for-all-login-pages. Protect all login pages. Only the entry default has it.
+func (e ASMPolicyBruteForceEdit) SetForAllLoginPages(value bool) ASMPolicyBruteForceEdit {
+	e.set("for-all-login-pages", native.Flag(value))
+	return e
+}
+
+// ClearForAllLoginPages gives for-all-login-pages its default.
+func (e ASMPolicyBruteForceEdit) ClearForAllLoginPages() ASMPolicyBruteForceEdit {
+	e.clear("for-all-login-pages")
+	return e
+}
+
+// SetSameUserEnabled sets same-user-enabled. Username: on.
+func (e ASMPolicyBruteForceEdit) SetSameUserEnabled(value bool) ASMPolicyBruteForceEdit {
+	e.set("same-user-enabled", native.Flag(value))
+	return e
+}
+
+// ClearSameUserEnabled gives same-user-enabled its default.
+func (e ASMPolicyBruteForceEdit) ClearSameUserEnabled() ASMPolicyBruteForceEdit {
+	e.clear("same-user-enabled")
+	return e
+}
+
+// SetSameUserAction sets same-user-action. Username: action.
+func (e ASMPolicyBruteForceEdit) SetSameUserAction(value ASMPolicyBruteForceSameUserAction) ASMPolicyBruteForceEdit {
+	e.word("same-user-action", string(value), value.Known())
+	return e
+}
+
+// ClearSameUserAction gives same-user-action its default.
+func (e ASMPolicyBruteForceEdit) ClearSameUserAction() ASMPolicyBruteForceEdit {
+	e.clear("same-user-action")
+	return e
+}
+
+// SetSameUserThreshold sets same-user-threshold. Username: threshold.
+func (e ASMPolicyBruteForceEdit) SetSameUserThreshold(value int64) ASMPolicyBruteForceEdit {
+	e.set("same-user-threshold", native.Integer(value))
+	return e
+}
+
+// ClearSameUserThreshold gives same-user-threshold its default.
+func (e ASMPolicyBruteForceEdit) ClearSameUserThreshold() ASMPolicyBruteForceEdit {
+	e.clear("same-user-threshold")
+	return e
+}
+
+// SetSameDeviceIDEnabled sets same-device-id-enabled. Device ID: on.
+func (e ASMPolicyBruteForceEdit) SetSameDeviceIDEnabled(value bool) ASMPolicyBruteForceEdit {
+	e.set("same-device-id-enabled", native.Flag(value))
+	return e
+}
+
+// ClearSameDeviceIDEnabled gives same-device-id-enabled its default.
+func (e ASMPolicyBruteForceEdit) ClearSameDeviceIDEnabled() ASMPolicyBruteForceEdit {
+	e.clear("same-device-id-enabled")
+	return e
+}
+
+// SetSameDeviceIDAction sets same-device-id-action. Device ID: action.
+func (e ASMPolicyBruteForceEdit) SetSameDeviceIDAction(value ASMPolicyBruteForceSameDeviceIDAction) ASMPolicyBruteForceEdit {
+	e.word("same-device-id-action", string(value), value.Known())
+	return e
+}
+
+// ClearSameDeviceIDAction gives same-device-id-action its default.
+func (e ASMPolicyBruteForceEdit) ClearSameDeviceIDAction() ASMPolicyBruteForceEdit {
+	e.clear("same-device-id-action")
+	return e
+}
+
+// SetSameDeviceIDThreshold sets same-device-id-threshold. Device ID: threshold.
+func (e ASMPolicyBruteForceEdit) SetSameDeviceIDThreshold(value int64) ASMPolicyBruteForceEdit {
+	e.set("same-device-id-threshold", native.Integer(value))
+	return e
+}
+
+// ClearSameDeviceIDThreshold gives same-device-id-threshold its default.
+func (e ASMPolicyBruteForceEdit) ClearSameDeviceIDThreshold() ASMPolicyBruteForceEdit {
+	e.clear("same-device-id-threshold")
+	return e
+}
+
+// SetSameIPEnabled sets same-ip-enabled. IP address: on.
+func (e ASMPolicyBruteForceEdit) SetSameIPEnabled(value bool) ASMPolicyBruteForceEdit {
+	e.set("same-ip-enabled", native.Flag(value))
+	return e
+}
+
+// ClearSameIPEnabled gives same-ip-enabled its default.
+func (e ASMPolicyBruteForceEdit) ClearSameIPEnabled() ASMPolicyBruteForceEdit {
+	e.clear("same-ip-enabled")
+	return e
+}
+
+// SetSameIPAction sets same-ip-action. IP address: action.
+func (e ASMPolicyBruteForceEdit) SetSameIPAction(value ASMPolicyBruteForceSameIPAction) ASMPolicyBruteForceEdit {
+	e.word("same-ip-action", string(value), value.Known())
+	return e
+}
+
+// ClearSameIPAction gives same-ip-action its default.
+func (e ASMPolicyBruteForceEdit) ClearSameIPAction() ASMPolicyBruteForceEdit {
+	e.clear("same-ip-action")
+	return e
+}
+
+// SetSameIPThreshold sets same-ip-threshold. IP address: threshold.
+func (e ASMPolicyBruteForceEdit) SetSameIPThreshold(value int64) ASMPolicyBruteForceEdit {
+	e.set("same-ip-threshold", native.Integer(value))
+	return e
+}
+
+// ClearSameIPThreshold gives same-ip-threshold its default.
+func (e ASMPolicyBruteForceEdit) ClearSameIPThreshold() ASMPolicyBruteForceEdit {
+	e.clear("same-ip-threshold")
+	return e
+}
+
+// SetClientSideIntegrityBypassEnabled sets client-side-integrity-bypass-enabled. Client-side integrity bypass: on.
+func (e ASMPolicyBruteForceEdit) SetClientSideIntegrityBypassEnabled(value bool) ASMPolicyBruteForceEdit {
+	e.set("client-side-integrity-bypass-enabled", native.Flag(value))
+	return e
+}
+
+// ClearClientSideIntegrityBypassEnabled gives client-side-integrity-bypass-enabled its default.
+func (e ASMPolicyBruteForceEdit) ClearClientSideIntegrityBypassEnabled() ASMPolicyBruteForceEdit {
+	e.clear("client-side-integrity-bypass-enabled")
+	return e
+}
+
+// SetClientSideIntegrityBypassAction sets client-side-integrity-bypass-action. Client-side integrity bypass: action.
+func (e ASMPolicyBruteForceEdit) SetClientSideIntegrityBypassAction(value string) ASMPolicyBruteForceEdit {
+	e.set("client-side-integrity-bypass-action", native.Text(value))
+	return e
+}
+
+// ClearClientSideIntegrityBypassAction gives client-side-integrity-bypass-action its default.
+func (e ASMPolicyBruteForceEdit) ClearClientSideIntegrityBypassAction() ASMPolicyBruteForceEdit {
+	e.clear("client-side-integrity-bypass-action")
+	return e
+}
+
+// SetClientSideIntegrityBypassThreshold sets client-side-integrity-bypass-threshold. Client-side integrity bypass: threshold.
+func (e ASMPolicyBruteForceEdit) SetClientSideIntegrityBypassThreshold(value int64) ASMPolicyBruteForceEdit {
+	e.set("client-side-integrity-bypass-threshold", native.Integer(value))
+	return e
+}
+
+// ClearClientSideIntegrityBypassThreshold gives client-side-integrity-bypass-threshold its default.
+func (e ASMPolicyBruteForceEdit) ClearClientSideIntegrityBypassThreshold() ASMPolicyBruteForceEdit {
+	e.clear("client-side-integrity-bypass-threshold")
+	return e
+}
+
+// SetCaptchaBypassEnabled sets captcha-bypass-enabled. CAPTCHA bypass: on.
+func (e ASMPolicyBruteForceEdit) SetCaptchaBypassEnabled(value bool) ASMPolicyBruteForceEdit {
+	e.set("captcha-bypass-enabled", native.Flag(value))
+	return e
+}
+
+// ClearCaptchaBypassEnabled gives captcha-bypass-enabled its default.
+func (e ASMPolicyBruteForceEdit) ClearCaptchaBypassEnabled() ASMPolicyBruteForceEdit {
+	e.clear("captcha-bypass-enabled")
+	return e
+}
+
+// SetCaptchaBypassAction sets captcha-bypass-action. CAPTCHA bypass: action.
+func (e ASMPolicyBruteForceEdit) SetCaptchaBypassAction(value ASMPolicyBruteForceCaptchaBypassAction) ASMPolicyBruteForceEdit {
+	e.word("captcha-bypass-action", string(value), value.Known())
+	return e
+}
+
+// ClearCaptchaBypassAction gives captcha-bypass-action its default.
+func (e ASMPolicyBruteForceEdit) ClearCaptchaBypassAction() ASMPolicyBruteForceEdit {
+	e.clear("captcha-bypass-action")
+	return e
+}
+
+// SetCaptchaBypassThreshold sets captcha-bypass-threshold. CAPTCHA bypass: threshold.
+func (e ASMPolicyBruteForceEdit) SetCaptchaBypassThreshold(value int64) ASMPolicyBruteForceEdit {
+	e.set("captcha-bypass-threshold", native.Integer(value))
+	return e
+}
+
+// ClearCaptchaBypassThreshold gives captcha-bypass-threshold its default.
+func (e ASMPolicyBruteForceEdit) ClearCaptchaBypassThreshold() ASMPolicyBruteForceEdit {
+	e.clear("captcha-bypass-threshold")
+	return e
+}
+
+// SetLeakedCredentialsEnabled sets leaked-credentials-enabled. Leaked credentials: on.
+func (e ASMPolicyBruteForceEdit) SetLeakedCredentialsEnabled(value bool) ASMPolicyBruteForceEdit {
+	e.set("leaked-credentials-enabled", native.Flag(value))
+	return e
+}
+
+// ClearLeakedCredentialsEnabled gives leaked-credentials-enabled its default.
+func (e ASMPolicyBruteForceEdit) ClearLeakedCredentialsEnabled() ASMPolicyBruteForceEdit {
+	e.clear("leaked-credentials-enabled")
+	return e
+}
+
+// SetLeakedCredentialsAction sets leaked-credentials-action. Leaked credentials: action.
+func (e ASMPolicyBruteForceEdit) SetLeakedCredentialsAction(value ASMPolicyBruteForceLeakedCredentialsAction) ASMPolicyBruteForceEdit {
+	e.word("leaked-credentials-action", string(value), value.Known())
+	return e
+}
+
+// ClearLeakedCredentialsAction gives leaked-credentials-action its default.
+func (e ASMPolicyBruteForceEdit) ClearLeakedCredentialsAction() ASMPolicyBruteForceEdit {
+	e.clear("leaked-credentials-action")
+	return e
+}
+
+// SetDistributedAttackAction sets distributed-attack-action. Distributed attack: action.
+func (e ASMPolicyBruteForceEdit) SetDistributedAttackAction(value ASMPolicyBruteForceDistributedAttackAction) ASMPolicyBruteForceEdit {
+	e.word("distributed-attack-action", string(value), value.Known())
+	return e
+}
+
+// ClearDistributedAttackAction gives distributed-attack-action its default.
+func (e ASMPolicyBruteForceEdit) ClearDistributedAttackAction() ASMPolicyBruteForceEdit {
+	e.clear("distributed-attack-action")
+	return e
+}
+
+// SetDetectDistributedAttack sets detect-distributed-attack. Distributed attack: detect a distributed attack.
+func (e ASMPolicyBruteForceEdit) SetDetectDistributedAttack(value bool) ASMPolicyBruteForceEdit {
+	e.set("detect-distributed-attack", native.Flag(value))
+	return e
+}
+
+// ClearDetectDistributedAttack gives detect-distributed-attack its default.
+func (e ASMPolicyBruteForceEdit) ClearDetectDistributedAttack() ASMPolicyBruteForceEdit {
+	e.clear("detect-distributed-attack")
+	return e
+}
+
+// SetFailedLoginAttemptsRate sets failed-login-attempts-rate. Distributed attack: failed logins that show an attack.
+func (e ASMPolicyBruteForceEdit) SetFailedLoginAttemptsRate(value int64) ASMPolicyBruteForceEdit {
+	e.set("failed-login-attempts-rate", native.Integer(value))
+	return e
+}
+
+// ClearFailedLoginAttemptsRate gives failed-login-attempts-rate its default.
+func (e ASMPolicyBruteForceEdit) ClearFailedLoginAttemptsRate() ASMPolicyBruteForceEdit {
+	e.clear("failed-login-attempts-rate")
+	return e
+}
+
+// SetDetectCredentialStuffing sets detect-credential-stuffing. Distributed attack: detect credential stuffing.
+func (e ASMPolicyBruteForceEdit) SetDetectCredentialStuffing(value bool) ASMPolicyBruteForceEdit {
+	e.set("detect-credential-stuffing", native.Flag(value))
+	return e
+}
+
+// ClearDetectCredentialStuffing gives detect-credential-stuffing its default.
+func (e ASMPolicyBruteForceEdit) ClearDetectCredentialStuffing() ASMPolicyBruteForceEdit {
+	e.clear("detect-credential-stuffing")
+	return e
+}
+
+// SetCredentialStuffingMatches sets credential-stuffing-matches. Distributed attack: matches that show credential stuffing.
+func (e ASMPolicyBruteForceEdit) SetCredentialStuffingMatches(value int64) ASMPolicyBruteForceEdit {
+	e.set("credential-stuffing-matches", native.Integer(value))
+	return e
+}
+
+// ClearCredentialStuffingMatches gives credential-stuffing-matches its default.
+func (e ASMPolicyBruteForceEdit) ClearCredentialStuffingMatches() ASMPolicyBruteForceEdit {
+	e.clear("credential-stuffing-matches")
+	return e
+}
+
+// SetMeasurementPeriod sets measurement-period. Measurement period, in seconds.
+func (e ASMPolicyBruteForceEdit) SetMeasurementPeriod(value int64) ASMPolicyBruteForceEdit {
+	e.set("measurement-period", native.Integer(value))
+	return e
+}
+
+// ClearMeasurementPeriod gives measurement-period its default.
+func (e ASMPolicyBruteForceEdit) ClearMeasurementPeriod() ASMPolicyBruteForceEdit {
+	e.clear("measurement-period")
+	return e
+}
+
+// SetSourceBasedDetectionPeriod sets source-based-detection-period. Detection period of a source, in seconds.
+func (e ASMPolicyBruteForceEdit) SetSourceBasedDetectionPeriod(value int64) ASMPolicyBruteForceEdit {
+	e.set("source-based-detection-period", native.Integer(value))
+	return e
+}
+
+// ClearSourceBasedDetectionPeriod gives source-based-detection-period its default.
+func (e ASMPolicyBruteForceEdit) ClearSourceBasedDetectionPeriod() ASMPolicyBruteForceEdit {
+	e.clear("source-based-detection-period")
+	return e
+}
+
+// SetReEnableLoginAfter sets re-enable-login-after. Time until a login is possible again, in seconds.
+func (e ASMPolicyBruteForceEdit) SetReEnableLoginAfter(value int64) ASMPolicyBruteForceEdit {
+	e.set("re-enable-login-after", native.Integer(value))
+	return e
+}
+
+// ClearReEnableLoginAfter gives re-enable-login-after its default.
+func (e ASMPolicyBruteForceEdit) ClearReEnableLoginAfter() ASMPolicyBruteForceEdit {
+	e.clear("re-enable-login-after")
+	return e
+}
+
+// SetPreventionDuration sets prevention-duration. Duration of the prevention, in seconds. The service gives this number as text.
+func (e ASMPolicyBruteForceEdit) SetPreventionDuration(value string) ASMPolicyBruteForceEdit {
+	e.set("prevention-duration", native.Text(value))
+	return e
+}
+
+// ClearPreventionDuration gives prevention-duration its default.
+func (e ASMPolicyBruteForceEdit) ClearPreventionDuration() ASMPolicyBruteForceEdit {
+	e.clear("prevention-duration")
+	return e
 }
 
 // ASMPolicyCookieType is a word of the method Type of [ASMPolicyCookie]. A device of a later version
@@ -2338,6 +3769,283 @@ func (e ASMPolicyCookieEdit) SetMaskValueInLogs(value bool) ASMPolicyCookieEdit 
 // ClearMaskValueInLogs gives mask-value-in-logs its default.
 func (e ASMPolicyCookieEdit) ClearMaskValueInLogs() ASMPolicyCookieEdit {
 	e.clear("mask-value-in-logs")
+	return e
+}
+
+// ASMPolicyCSRFURLMethod is a word of the method Method of [ASMPolicyCSRFURL]. A device of a later version
+// can give another word.
+type ASMPolicyCSRFURLMethod string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyCSRFURLMethodAny  ASMPolicyCSRFURLMethod = "any"
+	ASMPolicyCSRFURLMethodGet  ASMPolicyCSRFURLMethod = "GET"
+	ASMPolicyCSRFURLMethodPost ASMPolicyCSRFURLMethod = "POST"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyCSRFURLMethod) Known() bool {
+	switch word {
+	case ASMPolicyCSRFURLMethodAny, ASMPolicyCSRFURLMethodGet, ASMPolicyCSRFURLMethodPost:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyCSRFURLEnforcementAction is a word of the method EnforcementAction of [ASMPolicyCSRFURL]. A device of a later version
+// can give another word.
+type ASMPolicyCSRFURLEnforcementAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyCSRFURLEnforcementActionNone            ASMPolicyCSRFURLEnforcementAction = "none"
+	ASMPolicyCSRFURLEnforcementActionVerifyCSRFToken ASMPolicyCSRFURLEnforcementAction = "verify-csrf-token"
+	ASMPolicyCSRFURLEnforcementActionVerifyOrigin    ASMPolicyCSRFURLEnforcementAction = "verify-origin"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyCSRFURLEnforcementAction) Known() bool {
+	switch word {
+	case ASMPolicyCSRFURLEnforcementActionNone, ASMPolicyCSRFURLEnforcementActionVerifyCSRFToken, ASMPolicyCSRFURLEnforcementActionVerifyOrigin:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyCSRFURLRequiredParameters is a word of the method RequiredParameters of [ASMPolicyCSRFURL]. A device of a later version
+// can give another word.
+type ASMPolicyCSRFURLRequiredParameters string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyCSRFURLRequiredParametersIgnore             ASMPolicyCSRFURLRequiredParameters = "ignore"
+	ASMPolicyCSRFURLRequiredParametersAtLeastOne         ASMPolicyCSRFURLRequiredParameters = "at-least-one"
+	ASMPolicyCSRFURLRequiredParametersFromParametersList ASMPolicyCSRFURLRequiredParameters = "from-parameters-list"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyCSRFURLRequiredParameters) Known() bool {
+	switch word {
+	case ASMPolicyCSRFURLRequiredParametersIgnore, ASMPolicyCSRFURLRequiredParametersAtLeastOne, ASMPolicyCSRFURLRequiredParametersFromParametersList:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyCSRFURL is an object of the kind asm/policy/csrf-url.
+//
+// CSRF URL.
+//
+// Kind asm/policy/csrf-url. Access: manage.
+type ASMPolicyCSRFURL struct{ node }
+
+// KindASMPolicyCSRFURL is the kind of [ASMPolicyCSRFURL], for a load.
+const KindASMPolicyCSRFURL = "asm/policy/csrf-url"
+
+// Kind returns asm/policy/csrf-url.
+func (ASMPolicyCSRFURL) Kind() string { return KindASMPolicyCSRFURL }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyCSRFURL) Ref() Ref[ASMPolicyCSRFURL] { return Ref[ASMPolicyCSRFURL]{o.NativeKey()} }
+
+// Method returns method. Method. Only a replacement of the object changes it.
+func (o ASMPolicyCSRFURL) Method() (ASMPolicyCSRFURLMethod, error) {
+	return word[ASMPolicyCSRFURLMethod](o.node, "method")
+}
+
+// URL returns url. URL. Only a replacement of the object changes it.
+func (o ASMPolicyCSRFURL) URL() (string, error) { return text(o.node, "url") }
+
+// EnforcementAction returns enforcement-action. Enforcement action.
+func (o ASMPolicyCSRFURL) EnforcementAction() (ASMPolicyCSRFURLEnforcementAction, error) {
+	return word[ASMPolicyCSRFURLEnforcementAction](o.node, "enforcement-action")
+}
+
+// RequiredParameters returns required-parameters. Required parameters. Default: ignore.
+func (o ASMPolicyCSRFURL) RequiredParameters() (ASMPolicyCSRFURLRequiredParameters, error) {
+	return word[ASMPolicyCSRFURLRequiredParameters](o.node, "required-parameters")
+}
+
+// ParametersList returns parameters-list. Parameters. One parameter on each line.
+func (o ASMPolicyCSRFURL) ParametersList() (string, error) { return text(o.node, "parameters-list") }
+
+// ASMPolicyCSRFURLEdit changes one asm/policy/csrf-url in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyCSRFURLEdit struct{ edit }
+
+// SetMethod sets method. Method. Only a replacement of the object changes it.
+func (e ASMPolicyCSRFURLEdit) SetMethod(value ASMPolicyCSRFURLMethod) ASMPolicyCSRFURLEdit {
+	e.word("method", string(value), value.Known())
+	return e
+}
+
+// ClearMethod gives method its default.
+func (e ASMPolicyCSRFURLEdit) ClearMethod() ASMPolicyCSRFURLEdit {
+	e.clear("method")
+	return e
+}
+
+// SetURL sets url. URL. Only a replacement of the object changes it.
+func (e ASMPolicyCSRFURLEdit) SetURL(value string) ASMPolicyCSRFURLEdit {
+	e.set("url", native.Text(value))
+	return e
+}
+
+// ClearURL gives url its default.
+func (e ASMPolicyCSRFURLEdit) ClearURL() ASMPolicyCSRFURLEdit {
+	e.clear("url")
+	return e
+}
+
+// SetEnforcementAction sets enforcement-action. Enforcement action.
+func (e ASMPolicyCSRFURLEdit) SetEnforcementAction(value ASMPolicyCSRFURLEnforcementAction) ASMPolicyCSRFURLEdit {
+	e.word("enforcement-action", string(value), value.Known())
+	return e
+}
+
+// ClearEnforcementAction gives enforcement-action its default.
+func (e ASMPolicyCSRFURLEdit) ClearEnforcementAction() ASMPolicyCSRFURLEdit {
+	e.clear("enforcement-action")
+	return e
+}
+
+// SetRequiredParameters sets required-parameters. Required parameters. Default: ignore.
+func (e ASMPolicyCSRFURLEdit) SetRequiredParameters(value ASMPolicyCSRFURLRequiredParameters) ASMPolicyCSRFURLEdit {
+	e.word("required-parameters", string(value), value.Known())
+	return e
+}
+
+// ClearRequiredParameters gives required-parameters its default.
+func (e ASMPolicyCSRFURLEdit) ClearRequiredParameters() ASMPolicyCSRFURLEdit {
+	e.clear("required-parameters")
+	return e
+}
+
+// SetParametersList sets parameters-list. Parameters. One parameter on each line.
+func (e ASMPolicyCSRFURLEdit) SetParametersList(value string) ASMPolicyCSRFURLEdit {
+	e.set("parameters-list", native.Text(value))
+	return e
+}
+
+// ClearParametersList gives parameters-list its default.
+func (e ASMPolicyCSRFURLEdit) ClearParametersList() ASMPolicyCSRFURLEdit {
+	e.clear("parameters-list")
+	return e
+}
+
+// ASMPolicyDeceptionResponsePage is an object of the kind asm/policy/deception-response-page.
+//
+// Deception response page.
+//
+// Kind asm/policy/deception-response-page. Access: manage.
+type ASMPolicyDeceptionResponsePage struct{ node }
+
+// KindASMPolicyDeceptionResponsePage is the kind of [ASMPolicyDeceptionResponsePage], for a load.
+const KindASMPolicyDeceptionResponsePage = "asm/policy/deception-response-page"
+
+// Kind returns asm/policy/deception-response-page.
+func (ASMPolicyDeceptionResponsePage) Kind() string { return KindASMPolicyDeceptionResponsePage }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyDeceptionResponsePage) Ref() Ref[ASMPolicyDeceptionResponsePage] {
+	return Ref[ASMPolicyDeceptionResponsePage]{o.NativeKey()}
+}
+
+// StatusCode returns status-code. Status code. Only a replacement of the object changes it.
+func (o ASMPolicyDeceptionResponsePage) StatusCode() (string, error) {
+	return text(o.node, "status-code")
+}
+
+// Headers returns headers. Response headers.
+func (o ASMPolicyDeceptionResponsePage) Headers() (string, error) { return text(o.node, "headers") }
+
+// Body returns body. Response body.
+func (o ASMPolicyDeceptionResponsePage) Body() (string, error) { return text(o.node, "body") }
+
+// ASMPolicyDeceptionResponsePageEdit changes one asm/policy/deception-response-page in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyDeceptionResponsePageEdit struct{ edit }
+
+// SetStatusCode sets status-code. Status code. Only a replacement of the object changes it.
+func (e ASMPolicyDeceptionResponsePageEdit) SetStatusCode(value string) ASMPolicyDeceptionResponsePageEdit {
+	e.set("status-code", native.Text(value))
+	return e
+}
+
+// ClearStatusCode gives status-code its default.
+func (e ASMPolicyDeceptionResponsePageEdit) ClearStatusCode() ASMPolicyDeceptionResponsePageEdit {
+	e.clear("status-code")
+	return e
+}
+
+// SetHeaders sets headers. Response headers.
+func (e ASMPolicyDeceptionResponsePageEdit) SetHeaders(value string) ASMPolicyDeceptionResponsePageEdit {
+	e.set("headers", native.Text(value))
+	return e
+}
+
+// ClearHeaders gives headers its default.
+func (e ASMPolicyDeceptionResponsePageEdit) ClearHeaders() ASMPolicyDeceptionResponsePageEdit {
+	e.clear("headers")
+	return e
+}
+
+// SetBody sets body. Response body.
+func (e ASMPolicyDeceptionResponsePageEdit) SetBody(value string) ASMPolicyDeceptionResponsePageEdit {
+	e.set("body", native.Text(value))
+	return e
+}
+
+// ClearBody gives body its default.
+func (e ASMPolicyDeceptionResponsePageEdit) ClearBody() ASMPolicyDeceptionResponsePageEdit {
+	e.clear("body")
+	return e
+}
+
+// ASMPolicyDisallowedGeolocation is an object of the kind asm/policy/disallowed-geolocation.
+//
+// Disallowed geolocation.
+//
+// Kind asm/policy/disallowed-geolocation. Access: manage.
+type ASMPolicyDisallowedGeolocation struct{ node }
+
+// KindASMPolicyDisallowedGeolocation is the kind of [ASMPolicyDisallowedGeolocation], for a load.
+const KindASMPolicyDisallowedGeolocation = "asm/policy/disallowed-geolocation"
+
+// Kind returns asm/policy/disallowed-geolocation.
+func (ASMPolicyDisallowedGeolocation) Kind() string { return KindASMPolicyDisallowedGeolocation }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyDisallowedGeolocation) Ref() Ref[ASMPolicyDisallowedGeolocation] {
+	return Ref[ASMPolicyDisallowedGeolocation]{o.NativeKey()}
+}
+
+// CountryCode returns country-code. Country code. The ISO code, such as NZ. Only a replacement of the object changes it.
+func (o ASMPolicyDisallowedGeolocation) CountryCode() (string, error) {
+	return text(o.node, "country-code")
+}
+
+// CountryName returns country-name. Country. The device sets it.
+func (o ASMPolicyDisallowedGeolocation) CountryName() (string, error) {
+	return text(o.node, "country-name")
+}
+
+// ASMPolicyDisallowedGeolocationEdit changes one asm/policy/disallowed-geolocation in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyDisallowedGeolocationEdit struct{ edit }
+
+// SetCountryCode sets country-code. Country code. The ISO code, such as NZ. Only a replacement of the object changes it.
+func (e ASMPolicyDisallowedGeolocationEdit) SetCountryCode(value string) ASMPolicyDisallowedGeolocationEdit {
+	e.set("country-code", native.Text(value))
+	return e
+}
+
+// ClearCountryCode gives country-code its default.
+func (e ASMPolicyDisallowedGeolocationEdit) ClearCountryCode() ASMPolicyDisallowedGeolocationEdit {
+	e.clear("country-code")
 	return e
 }
 
@@ -2585,6 +4293,432 @@ func (e ASMPolicyFiletypeEdit) SetResponseCheck(value bool) ASMPolicyFiletypeEdi
 // ClearResponseCheck gives response-check its default.
 func (e ASMPolicyFiletypeEdit) ClearResponseCheck() ASMPolicyFiletypeEdit {
 	e.clear("response-check")
+	return e
+}
+
+// ASMPolicyFlow is an object of the kind asm/policy/flow.
+//
+// Flow to a URL.
+//
+// Kind asm/policy/flow. Access: manage.
+type ASMPolicyFlow struct{ node }
+
+// KindASMPolicyFlow is the kind of [ASMPolicyFlow], for a load.
+const KindASMPolicyFlow = "asm/policy/flow"
+
+// Kind returns asm/policy/flow.
+func (ASMPolicyFlow) Kind() string { return KindASMPolicyFlow }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyFlow) Ref() Ref[ASMPolicyFlow] { return Ref[ASMPolicyFlow]{o.NativeKey()} }
+
+// FromURL returns from-url. From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+func (o ASMPolicyFlow) FromURL() (string, error) { return text(o.node, "from-url") }
+
+// ToURL returns to-url. To URL. Only a replacement of the object changes it.
+func (o ASMPolicyFlow) ToURL() (string, error) { return text(o.node, "to-url") }
+
+// Method returns method. Method. Only a replacement of the object changes it.
+func (o ASMPolicyFlow) Method() (string, error) { return text(o.node, "method") }
+
+// AllowQueryString returns allow-query-string. Allow a query string. Default: true.
+func (o ASMPolicyFlow) AllowQueryString() (bool, error) { return flag(o.node, "allow-query-string") }
+
+// CheckQueryString returns check-query-string. Check the query string. Default: true.
+func (o ASMPolicyFlow) CheckQueryString() (bool, error) { return flag(o.node, "check-query-string") }
+
+// AllowPostData returns allow-post-data. Allow POST data.
+func (o ASMPolicyFlow) AllowPostData() (bool, error) { return flag(o.node, "allow-post-data") }
+
+// CheckPostData returns check-post-data. Check POST data.
+func (o ASMPolicyFlow) CheckPostData() (bool, error) { return flag(o.node, "check-post-data") }
+
+// FrameIndex returns frame-index. Frame target.
+func (o ASMPolicyFlow) FrameIndex() (int64, error) { return integer(o.node, "frame-index") }
+
+// ASMPolicyFlowEdit changes one asm/policy/flow in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyFlowEdit struct{ edit }
+
+// SetFromURL sets from-url. From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+func (e ASMPolicyFlowEdit) SetFromURL(value string) ASMPolicyFlowEdit {
+	e.set("from-url", native.Text(value))
+	return e
+}
+
+// ClearFromURL gives from-url its default.
+func (e ASMPolicyFlowEdit) ClearFromURL() ASMPolicyFlowEdit {
+	e.clear("from-url")
+	return e
+}
+
+// SetToURL sets to-url. To URL. Only a replacement of the object changes it.
+func (e ASMPolicyFlowEdit) SetToURL(value string) ASMPolicyFlowEdit {
+	e.set("to-url", native.Text(value))
+	return e
+}
+
+// ClearToURL gives to-url its default.
+func (e ASMPolicyFlowEdit) ClearToURL() ASMPolicyFlowEdit {
+	e.clear("to-url")
+	return e
+}
+
+// SetMethod sets method. Method. Only a replacement of the object changes it.
+func (e ASMPolicyFlowEdit) SetMethod(value string) ASMPolicyFlowEdit {
+	e.set("method", native.Text(value))
+	return e
+}
+
+// ClearMethod gives method its default.
+func (e ASMPolicyFlowEdit) ClearMethod() ASMPolicyFlowEdit {
+	e.clear("method")
+	return e
+}
+
+// SetAllowQueryString sets allow-query-string. Allow a query string. Default: true.
+func (e ASMPolicyFlowEdit) SetAllowQueryString(value bool) ASMPolicyFlowEdit {
+	e.set("allow-query-string", native.Flag(value))
+	return e
+}
+
+// ClearAllowQueryString gives allow-query-string its default.
+func (e ASMPolicyFlowEdit) ClearAllowQueryString() ASMPolicyFlowEdit {
+	e.clear("allow-query-string")
+	return e
+}
+
+// SetCheckQueryString sets check-query-string. Check the query string. Default: true.
+func (e ASMPolicyFlowEdit) SetCheckQueryString(value bool) ASMPolicyFlowEdit {
+	e.set("check-query-string", native.Flag(value))
+	return e
+}
+
+// ClearCheckQueryString gives check-query-string its default.
+func (e ASMPolicyFlowEdit) ClearCheckQueryString() ASMPolicyFlowEdit {
+	e.clear("check-query-string")
+	return e
+}
+
+// SetAllowPostData sets allow-post-data. Allow POST data.
+func (e ASMPolicyFlowEdit) SetAllowPostData(value bool) ASMPolicyFlowEdit {
+	e.set("allow-post-data", native.Flag(value))
+	return e
+}
+
+// ClearAllowPostData gives allow-post-data its default.
+func (e ASMPolicyFlowEdit) ClearAllowPostData() ASMPolicyFlowEdit {
+	e.clear("allow-post-data")
+	return e
+}
+
+// SetCheckPostData sets check-post-data. Check POST data.
+func (e ASMPolicyFlowEdit) SetCheckPostData(value bool) ASMPolicyFlowEdit {
+	e.set("check-post-data", native.Flag(value))
+	return e
+}
+
+// ClearCheckPostData gives check-post-data its default.
+func (e ASMPolicyFlowEdit) ClearCheckPostData() ASMPolicyFlowEdit {
+	e.clear("check-post-data")
+	return e
+}
+
+// SetFrameIndex sets frame-index. Frame target.
+func (e ASMPolicyFlowEdit) SetFrameIndex(value int64) ASMPolicyFlowEdit {
+	e.set("frame-index", native.Integer(value))
+	return e
+}
+
+// ClearFrameIndex gives frame-index its default.
+func (e ASMPolicyFlowEdit) ClearFrameIndex() ASMPolicyFlowEdit {
+	e.clear("frame-index")
+	return e
+}
+
+// ASMPolicyFlowParameterType is a word of the method Type of [ASMPolicyFlowParameter]. A device of a later version
+// can give another word.
+type ASMPolicyFlowParameterType string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyFlowParameterTypeExplicit ASMPolicyFlowParameterType = "explicit"
+	ASMPolicyFlowParameterTypeWildcard ASMPolicyFlowParameterType = "wildcard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyFlowParameterType) Known() bool {
+	switch word {
+	case ASMPolicyFlowParameterTypeExplicit, ASMPolicyFlowParameterTypeWildcard:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyFlowParameter is an object of the kind asm/policy/flow-parameter.
+//
+// Parameter of a flow.
+//
+// Kind asm/policy/flow-parameter. Access: manage.
+type ASMPolicyFlowParameter struct{ node }
+
+// KindASMPolicyFlowParameter is the kind of [ASMPolicyFlowParameter], for a load.
+const KindASMPolicyFlowParameter = "asm/policy/flow-parameter"
+
+// Kind returns asm/policy/flow-parameter.
+func (ASMPolicyFlowParameter) Kind() string { return KindASMPolicyFlowParameter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyFlowParameter) Ref() Ref[ASMPolicyFlowParameter] {
+	return Ref[ASMPolicyFlowParameter]{o.NativeKey()}
+}
+
+// FromURL returns from-url. From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+func (o ASMPolicyFlowParameter) FromURL() (string, error) { return text(o.node, "from-url") }
+
+// ToURL returns to-url. To URL. Only a replacement of the object changes it.
+func (o ASMPolicyFlowParameter) ToURL() (string, error) { return text(o.node, "to-url") }
+
+// Method returns method. Method. Only a replacement of the object changes it.
+func (o ASMPolicyFlowParameter) Method() (string, error) { return text(o.node, "method") }
+
+// NameValue returns name. Parameter name. Only a replacement of the object changes it.
+func (o ASMPolicyFlowParameter) NameValue() (string, error) { return text(o.node, "name") }
+
+// Type returns type. Type. Default: explicit. Only a replacement of the object changes it.
+func (o ASMPolicyFlowParameter) Type() (ASMPolicyFlowParameterType, error) {
+	return word[ASMPolicyFlowParameterType](o.node, "type")
+}
+
+// Mandatory returns mandatory. Mandatory. Only an explicit parameter has it. Default: false.
+func (o ASMPolicyFlowParameter) Mandatory() (bool, error) { return flag(o.node, "mandatory") }
+
+// ValueType returns value-type. Parameter value type.
+func (o ASMPolicyFlowParameter) ValueType() (string, error) { return text(o.node, "value-type") }
+
+// ParameterLocation returns parameter-location. Parameter location. Default: any.
+func (o ASMPolicyFlowParameter) ParameterLocation() (string, error) {
+	return text(o.node, "parameter-location")
+}
+
+// PerformStaging returns perform-staging. Staging.
+func (o ASMPolicyFlowParameter) PerformStaging() (bool, error) {
+	return flag(o.node, "perform-staging")
+}
+
+// SensitiveParameter returns sensitive-parameter. Sensitive parameter. Default: false.
+func (o ASMPolicyFlowParameter) SensitiveParameter() (bool, error) {
+	return flag(o.node, "sensitive-parameter")
+}
+
+// AllowEmptyValue returns allow-empty-value. Allow empty value. Default: true.
+func (o ASMPolicyFlowParameter) AllowEmptyValue() (bool, error) {
+	return flag(o.node, "allow-empty-value")
+}
+
+// AllowRepeatedParameterName returns allow-repeated-parameter-name. Allow repeated occurrences.
+func (o ASMPolicyFlowParameter) AllowRepeatedParameterName() (bool, error) {
+	return flag(o.node, "allow-repeated-parameter-name")
+}
+
+// AttackSignaturesCheck returns attack-signatures-check. Check attack signatures. Default: true.
+func (o ASMPolicyFlowParameter) AttackSignaturesCheck() (bool, error) {
+	return flag(o.node, "attack-signatures-check")
+}
+
+// CheckMaxValueLength returns check-max-value-length. Check maximum length. Default: false.
+func (o ASMPolicyFlowParameter) CheckMaxValueLength() (bool, error) {
+	return flag(o.node, "check-max-value-length")
+}
+
+// CheckMetachars returns check-metachars. Check characters on this parameter name. Only a wildcard has it. Default: false.
+func (o ASMPolicyFlowParameter) CheckMetachars() (bool, error) {
+	return flag(o.node, "check-metachars")
+}
+
+// ASMPolicyFlowParameterEdit changes one asm/policy/flow-parameter in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyFlowParameterEdit struct{ edit }
+
+// SetFromURL sets from-url. From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it.
+func (e ASMPolicyFlowParameterEdit) SetFromURL(value string) ASMPolicyFlowParameterEdit {
+	e.set("from-url", native.Text(value))
+	return e
+}
+
+// ClearFromURL gives from-url its default.
+func (e ASMPolicyFlowParameterEdit) ClearFromURL() ASMPolicyFlowParameterEdit {
+	e.clear("from-url")
+	return e
+}
+
+// SetToURL sets to-url. To URL. Only a replacement of the object changes it.
+func (e ASMPolicyFlowParameterEdit) SetToURL(value string) ASMPolicyFlowParameterEdit {
+	e.set("to-url", native.Text(value))
+	return e
+}
+
+// ClearToURL gives to-url its default.
+func (e ASMPolicyFlowParameterEdit) ClearToURL() ASMPolicyFlowParameterEdit {
+	e.clear("to-url")
+	return e
+}
+
+// SetMethod sets method. Method. Only a replacement of the object changes it.
+func (e ASMPolicyFlowParameterEdit) SetMethod(value string) ASMPolicyFlowParameterEdit {
+	e.set("method", native.Text(value))
+	return e
+}
+
+// ClearMethod gives method its default.
+func (e ASMPolicyFlowParameterEdit) ClearMethod() ASMPolicyFlowParameterEdit {
+	e.clear("method")
+	return e
+}
+
+// SetName sets name. Parameter name. Only a replacement of the object changes it.
+func (e ASMPolicyFlowParameterEdit) SetName(value string) ASMPolicyFlowParameterEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMPolicyFlowParameterEdit) ClearName() ASMPolicyFlowParameterEdit {
+	e.clear("name")
+	return e
+}
+
+// SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
+func (e ASMPolicyFlowParameterEdit) SetType(value ASMPolicyFlowParameterType) ASMPolicyFlowParameterEdit {
+	e.word("type", string(value), value.Known())
+	return e
+}
+
+// ClearType gives type its default.
+func (e ASMPolicyFlowParameterEdit) ClearType() ASMPolicyFlowParameterEdit {
+	e.clear("type")
+	return e
+}
+
+// SetMandatory sets mandatory. Mandatory. Only an explicit parameter has it. Default: false.
+func (e ASMPolicyFlowParameterEdit) SetMandatory(value bool) ASMPolicyFlowParameterEdit {
+	e.set("mandatory", native.Flag(value))
+	return e
+}
+
+// ClearMandatory gives mandatory its default.
+func (e ASMPolicyFlowParameterEdit) ClearMandatory() ASMPolicyFlowParameterEdit {
+	e.clear("mandatory")
+	return e
+}
+
+// SetValueType sets value-type. Parameter value type.
+func (e ASMPolicyFlowParameterEdit) SetValueType(value string) ASMPolicyFlowParameterEdit {
+	e.set("value-type", native.Text(value))
+	return e
+}
+
+// ClearValueType gives value-type its default.
+func (e ASMPolicyFlowParameterEdit) ClearValueType() ASMPolicyFlowParameterEdit {
+	e.clear("value-type")
+	return e
+}
+
+// SetParameterLocation sets parameter-location. Parameter location. Default: any.
+func (e ASMPolicyFlowParameterEdit) SetParameterLocation(value string) ASMPolicyFlowParameterEdit {
+	e.set("parameter-location", native.Text(value))
+	return e
+}
+
+// ClearParameterLocation gives parameter-location its default.
+func (e ASMPolicyFlowParameterEdit) ClearParameterLocation() ASMPolicyFlowParameterEdit {
+	e.clear("parameter-location")
+	return e
+}
+
+// SetPerformStaging sets perform-staging. Staging.
+func (e ASMPolicyFlowParameterEdit) SetPerformStaging(value bool) ASMPolicyFlowParameterEdit {
+	e.set("perform-staging", native.Flag(value))
+	return e
+}
+
+// ClearPerformStaging gives perform-staging its default.
+func (e ASMPolicyFlowParameterEdit) ClearPerformStaging() ASMPolicyFlowParameterEdit {
+	e.clear("perform-staging")
+	return e
+}
+
+// SetSensitiveParameter sets sensitive-parameter. Sensitive parameter. Default: false.
+func (e ASMPolicyFlowParameterEdit) SetSensitiveParameter(value bool) ASMPolicyFlowParameterEdit {
+	e.set("sensitive-parameter", native.Flag(value))
+	return e
+}
+
+// ClearSensitiveParameter gives sensitive-parameter its default.
+func (e ASMPolicyFlowParameterEdit) ClearSensitiveParameter() ASMPolicyFlowParameterEdit {
+	e.clear("sensitive-parameter")
+	return e
+}
+
+// SetAllowEmptyValue sets allow-empty-value. Allow empty value. Default: true.
+func (e ASMPolicyFlowParameterEdit) SetAllowEmptyValue(value bool) ASMPolicyFlowParameterEdit {
+	e.set("allow-empty-value", native.Flag(value))
+	return e
+}
+
+// ClearAllowEmptyValue gives allow-empty-value its default.
+func (e ASMPolicyFlowParameterEdit) ClearAllowEmptyValue() ASMPolicyFlowParameterEdit {
+	e.clear("allow-empty-value")
+	return e
+}
+
+// SetAllowRepeatedParameterName sets allow-repeated-parameter-name. Allow repeated occurrences.
+func (e ASMPolicyFlowParameterEdit) SetAllowRepeatedParameterName(value bool) ASMPolicyFlowParameterEdit {
+	e.set("allow-repeated-parameter-name", native.Flag(value))
+	return e
+}
+
+// ClearAllowRepeatedParameterName gives allow-repeated-parameter-name its default.
+func (e ASMPolicyFlowParameterEdit) ClearAllowRepeatedParameterName() ASMPolicyFlowParameterEdit {
+	e.clear("allow-repeated-parameter-name")
+	return e
+}
+
+// SetAttackSignaturesCheck sets attack-signatures-check. Check attack signatures. Default: true.
+func (e ASMPolicyFlowParameterEdit) SetAttackSignaturesCheck(value bool) ASMPolicyFlowParameterEdit {
+	e.set("attack-signatures-check", native.Flag(value))
+	return e
+}
+
+// ClearAttackSignaturesCheck gives attack-signatures-check its default.
+func (e ASMPolicyFlowParameterEdit) ClearAttackSignaturesCheck() ASMPolicyFlowParameterEdit {
+	e.clear("attack-signatures-check")
+	return e
+}
+
+// SetCheckMaxValueLength sets check-max-value-length. Check maximum length. Default: false.
+func (e ASMPolicyFlowParameterEdit) SetCheckMaxValueLength(value bool) ASMPolicyFlowParameterEdit {
+	e.set("check-max-value-length", native.Flag(value))
+	return e
+}
+
+// ClearCheckMaxValueLength gives check-max-value-length its default.
+func (e ASMPolicyFlowParameterEdit) ClearCheckMaxValueLength() ASMPolicyFlowParameterEdit {
+	e.clear("check-max-value-length")
+	return e
+}
+
+// SetCheckMetachars sets check-metachars. Check characters on this parameter name. Only a wildcard has it. Default: false.
+func (e ASMPolicyFlowParameterEdit) SetCheckMetachars(value bool) ASMPolicyFlowParameterEdit {
+	e.set("check-metachars", native.Flag(value))
+	return e
+}
+
+// ClearCheckMetachars gives check-metachars its default.
+func (e ASMPolicyFlowParameterEdit) ClearCheckMetachars() ASMPolicyFlowParameterEdit {
+	e.clear("check-metachars")
 	return e
 }
 
@@ -2871,6 +5005,542 @@ func (e ASMPolicyHostNameEdit) ClearIncludeSubdomains() ASMPolicyHostNameEdit {
 	return e
 }
 
+// ASMPolicyIPExceptionBlockRequests is a word of the method BlockRequests of [ASMPolicyIPException]. A device of a later version
+// can give another word.
+type ASMPolicyIPExceptionBlockRequests string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyIPExceptionBlockRequestsPolicyDefault ASMPolicyIPExceptionBlockRequests = "policy-default"
+	ASMPolicyIPExceptionBlockRequestsNever         ASMPolicyIPExceptionBlockRequests = "never"
+	ASMPolicyIPExceptionBlockRequestsAlways        ASMPolicyIPExceptionBlockRequests = "always"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyIPExceptionBlockRequests) Known() bool {
+	switch word {
+	case ASMPolicyIPExceptionBlockRequestsPolicyDefault, ASMPolicyIPExceptionBlockRequestsNever, ASMPolicyIPExceptionBlockRequestsAlways:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyIPException is an object of the kind asm/policy/ip-exception.
+//
+// IP address exception.
+//
+// Kind asm/policy/ip-exception. Access: manage.
+type ASMPolicyIPException struct{ node }
+
+// KindASMPolicyIPException is the kind of [ASMPolicyIPException], for a load.
+const KindASMPolicyIPException = "asm/policy/ip-exception"
+
+// Kind returns asm/policy/ip-exception.
+func (ASMPolicyIPException) Kind() string { return KindASMPolicyIPException }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyIPException) Ref() Ref[ASMPolicyIPException] {
+	return Ref[ASMPolicyIPException]{o.NativeKey()}
+}
+
+// Address returns address. IP address. Only a replacement of the object changes it.
+func (o ASMPolicyIPException) Address() (string, error) { return text(o.node, "address") }
+
+// Mask returns mask. Netmask. Only a replacement of the object changes it.
+func (o ASMPolicyIPException) Mask() (string, error) { return text(o.node, "mask") }
+
+// Description returns description. Description.
+func (o ASMPolicyIPException) Description() (string, error) { return text(o.node, "description") }
+
+// BlockRequests returns block-requests. Block this IP address. Default: policy-default.
+func (o ASMPolicyIPException) BlockRequests() (ASMPolicyIPExceptionBlockRequests, error) {
+	return word[ASMPolicyIPExceptionBlockRequests](o.node, "block-requests")
+}
+
+// IgnoreAnomalies returns ignore-anomalies. Ignore in anomaly detection. Default: false.
+func (o ASMPolicyIPException) IgnoreAnomalies() (bool, error) {
+	return flag(o.node, "ignore-anomalies")
+}
+
+// IgnoreIPReputation returns ignore-ip-reputation. Ignore the IP address intelligence. Default: false.
+func (o ASMPolicyIPException) IgnoreIPReputation() (bool, error) {
+	return flag(o.node, "ignore-ip-reputation")
+}
+
+// NeverLearnRequests returns never-learn-requests. Never learn the traffic. Default: false.
+func (o ASMPolicyIPException) NeverLearnRequests() (bool, error) {
+	return flag(o.node, "never-learn-requests")
+}
+
+// NeverLogRequests returns never-log-requests. Never log the traffic. Default: false.
+func (o ASMPolicyIPException) NeverLogRequests() (bool, error) {
+	return flag(o.node, "never-log-requests")
+}
+
+// TrustedByPolicyBuilder returns trusted-by-policy-builder. Policy Builder trusted IP address. Default: false.
+func (o ASMPolicyIPException) TrustedByPolicyBuilder() (bool, error) {
+	return flag(o.node, "trusted-by-policy-builder")
+}
+
+// ASMPolicyIPExceptionEdit changes one asm/policy/ip-exception in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyIPExceptionEdit struct{ edit }
+
+// SetAddress sets address. IP address. Only a replacement of the object changes it.
+func (e ASMPolicyIPExceptionEdit) SetAddress(value string) ASMPolicyIPExceptionEdit {
+	e.set("address", native.Text(value))
+	return e
+}
+
+// ClearAddress gives address its default.
+func (e ASMPolicyIPExceptionEdit) ClearAddress() ASMPolicyIPExceptionEdit {
+	e.clear("address")
+	return e
+}
+
+// SetMask sets mask. Netmask. Only a replacement of the object changes it.
+func (e ASMPolicyIPExceptionEdit) SetMask(value string) ASMPolicyIPExceptionEdit {
+	e.set("mask", native.Text(value))
+	return e
+}
+
+// ClearMask gives mask its default.
+func (e ASMPolicyIPExceptionEdit) ClearMask() ASMPolicyIPExceptionEdit {
+	e.clear("mask")
+	return e
+}
+
+// SetDescription sets description. Description.
+func (e ASMPolicyIPExceptionEdit) SetDescription(value string) ASMPolicyIPExceptionEdit {
+	e.set("description", native.Text(value))
+	return e
+}
+
+// ClearDescription gives description its default.
+func (e ASMPolicyIPExceptionEdit) ClearDescription() ASMPolicyIPExceptionEdit {
+	e.clear("description")
+	return e
+}
+
+// SetBlockRequests sets block-requests. Block this IP address. Default: policy-default.
+func (e ASMPolicyIPExceptionEdit) SetBlockRequests(value ASMPolicyIPExceptionBlockRequests) ASMPolicyIPExceptionEdit {
+	e.word("block-requests", string(value), value.Known())
+	return e
+}
+
+// ClearBlockRequests gives block-requests its default.
+func (e ASMPolicyIPExceptionEdit) ClearBlockRequests() ASMPolicyIPExceptionEdit {
+	e.clear("block-requests")
+	return e
+}
+
+// SetIgnoreAnomalies sets ignore-anomalies. Ignore in anomaly detection. Default: false.
+func (e ASMPolicyIPExceptionEdit) SetIgnoreAnomalies(value bool) ASMPolicyIPExceptionEdit {
+	e.set("ignore-anomalies", native.Flag(value))
+	return e
+}
+
+// ClearIgnoreAnomalies gives ignore-anomalies its default.
+func (e ASMPolicyIPExceptionEdit) ClearIgnoreAnomalies() ASMPolicyIPExceptionEdit {
+	e.clear("ignore-anomalies")
+	return e
+}
+
+// SetIgnoreIPReputation sets ignore-ip-reputation. Ignore the IP address intelligence. Default: false.
+func (e ASMPolicyIPExceptionEdit) SetIgnoreIPReputation(value bool) ASMPolicyIPExceptionEdit {
+	e.set("ignore-ip-reputation", native.Flag(value))
+	return e
+}
+
+// ClearIgnoreIPReputation gives ignore-ip-reputation its default.
+func (e ASMPolicyIPExceptionEdit) ClearIgnoreIPReputation() ASMPolicyIPExceptionEdit {
+	e.clear("ignore-ip-reputation")
+	return e
+}
+
+// SetNeverLearnRequests sets never-learn-requests. Never learn the traffic. Default: false.
+func (e ASMPolicyIPExceptionEdit) SetNeverLearnRequests(value bool) ASMPolicyIPExceptionEdit {
+	e.set("never-learn-requests", native.Flag(value))
+	return e
+}
+
+// ClearNeverLearnRequests gives never-learn-requests its default.
+func (e ASMPolicyIPExceptionEdit) ClearNeverLearnRequests() ASMPolicyIPExceptionEdit {
+	e.clear("never-learn-requests")
+	return e
+}
+
+// SetNeverLogRequests sets never-log-requests. Never log the traffic. Default: false.
+func (e ASMPolicyIPExceptionEdit) SetNeverLogRequests(value bool) ASMPolicyIPExceptionEdit {
+	e.set("never-log-requests", native.Flag(value))
+	return e
+}
+
+// ClearNeverLogRequests gives never-log-requests its default.
+func (e ASMPolicyIPExceptionEdit) ClearNeverLogRequests() ASMPolicyIPExceptionEdit {
+	e.clear("never-log-requests")
+	return e
+}
+
+// SetTrustedByPolicyBuilder sets trusted-by-policy-builder. Policy Builder trusted IP address. Default: false.
+func (e ASMPolicyIPExceptionEdit) SetTrustedByPolicyBuilder(value bool) ASMPolicyIPExceptionEdit {
+	e.set("trusted-by-policy-builder", native.Flag(value))
+	return e
+}
+
+// ClearTrustedByPolicyBuilder gives trusted-by-policy-builder its default.
+func (e ASMPolicyIPExceptionEdit) ClearTrustedByPolicyBuilder() ASMPolicyIPExceptionEdit {
+	e.clear("trusted-by-policy-builder")
+	return e
+}
+
+// ASMPolicyLoginPageAuthenticationType is a word of the method AuthenticationType of [ASMPolicyLoginPage]. A device of a later version
+// can give another word.
+type ASMPolicyLoginPageAuthenticationType string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyLoginPageAuthenticationTypeNone              ASMPolicyLoginPageAuthenticationType = "none"
+	ASMPolicyLoginPageAuthenticationTypeForm              ASMPolicyLoginPageAuthenticationType = "form"
+	ASMPolicyLoginPageAuthenticationTypeHTTPBasic         ASMPolicyLoginPageAuthenticationType = "http-basic"
+	ASMPolicyLoginPageAuthenticationTypeHTTPDigest        ASMPolicyLoginPageAuthenticationType = "http-digest"
+	ASMPolicyLoginPageAuthenticationTypeNtlm              ASMPolicyLoginPageAuthenticationType = "ntlm"
+	ASMPolicyLoginPageAuthenticationTypeAjaxOrJSONRequest ASMPolicyLoginPageAuthenticationType = "ajax-or-json-request"
+	ASMPolicyLoginPageAuthenticationTypeRequestBody       ASMPolicyLoginPageAuthenticationType = "request-body"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyLoginPageAuthenticationType) Known() bool {
+	switch word {
+	case ASMPolicyLoginPageAuthenticationTypeNone, ASMPolicyLoginPageAuthenticationTypeForm, ASMPolicyLoginPageAuthenticationTypeHTTPBasic, ASMPolicyLoginPageAuthenticationTypeHTTPDigest, ASMPolicyLoginPageAuthenticationTypeNtlm, ASMPolicyLoginPageAuthenticationTypeAjaxOrJSONRequest, ASMPolicyLoginPageAuthenticationTypeRequestBody:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyLoginPageHeaderContainsMatchCondition is a word of the method HeaderContainsMatchCondition of [ASMPolicyLoginPage]. A device of a later version
+// can give another word.
+type ASMPolicyLoginPageHeaderContainsMatchCondition string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyLoginPageHeaderContainsMatchConditionExact ASMPolicyLoginPageHeaderContainsMatchCondition = "exact"
+	ASMPolicyLoginPageHeaderContainsMatchConditionRegex ASMPolicyLoginPageHeaderContainsMatchCondition = "regex"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyLoginPageHeaderContainsMatchCondition) Known() bool {
+	switch word {
+	case ASMPolicyLoginPageHeaderContainsMatchConditionExact, ASMPolicyLoginPageHeaderContainsMatchConditionRegex:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyLoginPageHeaderOmitsMatchCondition is a word of the method HeaderOmitsMatchCondition of [ASMPolicyLoginPage]. A device of a later version
+// can give another word.
+type ASMPolicyLoginPageHeaderOmitsMatchCondition string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyLoginPageHeaderOmitsMatchConditionExact ASMPolicyLoginPageHeaderOmitsMatchCondition = "exact"
+	ASMPolicyLoginPageHeaderOmitsMatchConditionRegex ASMPolicyLoginPageHeaderOmitsMatchCondition = "regex"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyLoginPageHeaderOmitsMatchCondition) Known() bool {
+	switch word {
+	case ASMPolicyLoginPageHeaderOmitsMatchConditionExact, ASMPolicyLoginPageHeaderOmitsMatchConditionRegex:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyLoginPage is an object of the kind asm/policy/login-page.
+//
+// Login page.
+//
+// Kind asm/policy/login-page. Access: manage.
+type ASMPolicyLoginPage struct{ node }
+
+// KindASMPolicyLoginPage is the kind of [ASMPolicyLoginPage], for a load.
+const KindASMPolicyLoginPage = "asm/policy/login-page"
+
+// Kind returns asm/policy/login-page.
+func (ASMPolicyLoginPage) Kind() string { return KindASMPolicyLoginPage }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyLoginPage) Ref() Ref[ASMPolicyLoginPage] {
+	return Ref[ASMPolicyLoginPage]{o.NativeKey()}
+}
+
+// URL returns url. Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it.
+func (o ASMPolicyLoginPage) URL() (string, error) { return text(o.node, "url") }
+
+// AuthenticationType returns authentication-type. Authentication type.
+func (o ASMPolicyLoginPage) AuthenticationType() (ASMPolicyLoginPageAuthenticationType, error) {
+	return word[ASMPolicyLoginPageAuthenticationType](o.node, "authentication-type")
+}
+
+// UsernameParameterName returns username-parameter-name. Username parameter name.
+func (o ASMPolicyLoginPage) UsernameParameterName() (string, error) {
+	return text(o.node, "username-parameter-name")
+}
+
+// PasswordParameterName returns password-parameter-name. Password parameter name.
+func (o ASMPolicyLoginPage) PasswordParameterName() (string, error) {
+	return text(o.node, "password-parameter-name")
+}
+
+// UsernameRegex returns username-regex. Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body.
+func (o ASMPolicyLoginPage) UsernameRegex() (string, error) { return text(o.node, "username-regex") }
+
+// PasswordRegex returns password-regex. Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body.
+func (o ASMPolicyLoginPage) PasswordRegex() (string, error) { return text(o.node, "password-regex") }
+
+// ResponseContains returns response-contains. Access validation: text that the response must have.
+func (o ASMPolicyLoginPage) ResponseContains() (string, error) {
+	return text(o.node, "response-contains")
+}
+
+// ResponseOmits returns response-omits. Access validation: text that the response must not have.
+func (o ASMPolicyLoginPage) ResponseOmits() (string, error) { return text(o.node, "response-omits") }
+
+// ResponseHTTPStatus returns response-http-status. Access validation: status code that the response must have.
+func (o ASMPolicyLoginPage) ResponseHTTPStatus() (string, error) {
+	return text(o.node, "response-http-status")
+}
+
+// ResponseHTTPStatusOmits returns response-http-status-omits. Access validation: status codes that the response must not have. One code on each line.
+func (o ASMPolicyLoginPage) ResponseHTTPStatusOmits() (string, error) {
+	return text(o.node, "response-http-status-omits")
+}
+
+// HeaderContains returns header-contains. Access validation: header that the response must have.
+func (o ASMPolicyLoginPage) HeaderContains() (string, error) { return text(o.node, "header-contains") }
+
+// HeaderContainsMatchCondition returns header-contains-match-condition. Access validation: match of the header that the response must have.
+func (o ASMPolicyLoginPage) HeaderContainsMatchCondition() (ASMPolicyLoginPageHeaderContainsMatchCondition, error) {
+	return word[ASMPolicyLoginPageHeaderContainsMatchCondition](o.node, "header-contains-match-condition")
+}
+
+// HeaderOmits returns header-omits. Access validation: header that the response must not have.
+func (o ASMPolicyLoginPage) HeaderOmits() (string, error) { return text(o.node, "header-omits") }
+
+// HeaderOmitsMatchCondition returns header-omits-match-condition. Access validation: match of the header that the response must not have.
+func (o ASMPolicyLoginPage) HeaderOmitsMatchCondition() (ASMPolicyLoginPageHeaderOmitsMatchCondition, error) {
+	return word[ASMPolicyLoginPageHeaderOmitsMatchCondition](o.node, "header-omits-match-condition")
+}
+
+// CookieContains returns cookie-contains. Access validation: domain cookie that the response must have.
+func (o ASMPolicyLoginPage) CookieContains() (string, error) { return text(o.node, "cookie-contains") }
+
+// ParameterContains returns parameter-contains. Access validation: parameter that the page must have.
+func (o ASMPolicyLoginPage) ParameterContains() (string, error) {
+	return text(o.node, "parameter-contains")
+}
+
+// IsReferenced returns is-referenced. In use. The device sets it.
+func (o ASMPolicyLoginPage) IsReferenced() (bool, error) { return flag(o.node, "is-referenced") }
+
+// ASMPolicyLoginPageEdit changes one asm/policy/login-page in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyLoginPageEdit struct{ edit }
+
+// SetURL sets url. Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it.
+func (e ASMPolicyLoginPageEdit) SetURL(value string) ASMPolicyLoginPageEdit {
+	e.set("url", native.Text(value))
+	return e
+}
+
+// ClearURL gives url its default.
+func (e ASMPolicyLoginPageEdit) ClearURL() ASMPolicyLoginPageEdit {
+	e.clear("url")
+	return e
+}
+
+// SetAuthenticationType sets authentication-type. Authentication type.
+func (e ASMPolicyLoginPageEdit) SetAuthenticationType(value ASMPolicyLoginPageAuthenticationType) ASMPolicyLoginPageEdit {
+	e.word("authentication-type", string(value), value.Known())
+	return e
+}
+
+// ClearAuthenticationType gives authentication-type its default.
+func (e ASMPolicyLoginPageEdit) ClearAuthenticationType() ASMPolicyLoginPageEdit {
+	e.clear("authentication-type")
+	return e
+}
+
+// SetUsernameParameterName sets username-parameter-name. Username parameter name.
+func (e ASMPolicyLoginPageEdit) SetUsernameParameterName(value string) ASMPolicyLoginPageEdit {
+	e.set("username-parameter-name", native.Text(value))
+	return e
+}
+
+// ClearUsernameParameterName gives username-parameter-name its default.
+func (e ASMPolicyLoginPageEdit) ClearUsernameParameterName() ASMPolicyLoginPageEdit {
+	e.clear("username-parameter-name")
+	return e
+}
+
+// SetPasswordParameterName sets password-parameter-name. Password parameter name.
+func (e ASMPolicyLoginPageEdit) SetPasswordParameterName(value string) ASMPolicyLoginPageEdit {
+	e.set("password-parameter-name", native.Text(value))
+	return e
+}
+
+// ClearPasswordParameterName gives password-parameter-name its default.
+func (e ASMPolicyLoginPageEdit) ClearPasswordParameterName() ASMPolicyLoginPageEdit {
+	e.clear("password-parameter-name")
+	return e
+}
+
+// SetUsernameRegex sets username-regex. Regular expression of the username. With one group. BIG-IP uses it only with the authentication type request-body.
+func (e ASMPolicyLoginPageEdit) SetUsernameRegex(value string) ASMPolicyLoginPageEdit {
+	e.set("username-regex", native.Text(value))
+	return e
+}
+
+// ClearUsernameRegex gives username-regex its default.
+func (e ASMPolicyLoginPageEdit) ClearUsernameRegex() ASMPolicyLoginPageEdit {
+	e.clear("username-regex")
+	return e
+}
+
+// SetPasswordRegex sets password-regex. Regular expression of the password. With one group. BIG-IP uses it only with the authentication type request-body.
+func (e ASMPolicyLoginPageEdit) SetPasswordRegex(value string) ASMPolicyLoginPageEdit {
+	e.set("password-regex", native.Text(value))
+	return e
+}
+
+// ClearPasswordRegex gives password-regex its default.
+func (e ASMPolicyLoginPageEdit) ClearPasswordRegex() ASMPolicyLoginPageEdit {
+	e.clear("password-regex")
+	return e
+}
+
+// SetResponseContains sets response-contains. Access validation: text that the response must have.
+func (e ASMPolicyLoginPageEdit) SetResponseContains(value string) ASMPolicyLoginPageEdit {
+	e.set("response-contains", native.Text(value))
+	return e
+}
+
+// ClearResponseContains gives response-contains its default.
+func (e ASMPolicyLoginPageEdit) ClearResponseContains() ASMPolicyLoginPageEdit {
+	e.clear("response-contains")
+	return e
+}
+
+// SetResponseOmits sets response-omits. Access validation: text that the response must not have.
+func (e ASMPolicyLoginPageEdit) SetResponseOmits(value string) ASMPolicyLoginPageEdit {
+	e.set("response-omits", native.Text(value))
+	return e
+}
+
+// ClearResponseOmits gives response-omits its default.
+func (e ASMPolicyLoginPageEdit) ClearResponseOmits() ASMPolicyLoginPageEdit {
+	e.clear("response-omits")
+	return e
+}
+
+// SetResponseHTTPStatus sets response-http-status. Access validation: status code that the response must have.
+func (e ASMPolicyLoginPageEdit) SetResponseHTTPStatus(value string) ASMPolicyLoginPageEdit {
+	e.set("response-http-status", native.Text(value))
+	return e
+}
+
+// ClearResponseHTTPStatus gives response-http-status its default.
+func (e ASMPolicyLoginPageEdit) ClearResponseHTTPStatus() ASMPolicyLoginPageEdit {
+	e.clear("response-http-status")
+	return e
+}
+
+// SetResponseHTTPStatusOmits sets response-http-status-omits. Access validation: status codes that the response must not have. One code on each line.
+func (e ASMPolicyLoginPageEdit) SetResponseHTTPStatusOmits(value string) ASMPolicyLoginPageEdit {
+	e.set("response-http-status-omits", native.Text(value))
+	return e
+}
+
+// ClearResponseHTTPStatusOmits gives response-http-status-omits its default.
+func (e ASMPolicyLoginPageEdit) ClearResponseHTTPStatusOmits() ASMPolicyLoginPageEdit {
+	e.clear("response-http-status-omits")
+	return e
+}
+
+// SetHeaderContains sets header-contains. Access validation: header that the response must have.
+func (e ASMPolicyLoginPageEdit) SetHeaderContains(value string) ASMPolicyLoginPageEdit {
+	e.set("header-contains", native.Text(value))
+	return e
+}
+
+// ClearHeaderContains gives header-contains its default.
+func (e ASMPolicyLoginPageEdit) ClearHeaderContains() ASMPolicyLoginPageEdit {
+	e.clear("header-contains")
+	return e
+}
+
+// SetHeaderContainsMatchCondition sets header-contains-match-condition. Access validation: match of the header that the response must have.
+func (e ASMPolicyLoginPageEdit) SetHeaderContainsMatchCondition(value ASMPolicyLoginPageHeaderContainsMatchCondition) ASMPolicyLoginPageEdit {
+	e.word("header-contains-match-condition", string(value), value.Known())
+	return e
+}
+
+// ClearHeaderContainsMatchCondition gives header-contains-match-condition its default.
+func (e ASMPolicyLoginPageEdit) ClearHeaderContainsMatchCondition() ASMPolicyLoginPageEdit {
+	e.clear("header-contains-match-condition")
+	return e
+}
+
+// SetHeaderOmits sets header-omits. Access validation: header that the response must not have.
+func (e ASMPolicyLoginPageEdit) SetHeaderOmits(value string) ASMPolicyLoginPageEdit {
+	e.set("header-omits", native.Text(value))
+	return e
+}
+
+// ClearHeaderOmits gives header-omits its default.
+func (e ASMPolicyLoginPageEdit) ClearHeaderOmits() ASMPolicyLoginPageEdit {
+	e.clear("header-omits")
+	return e
+}
+
+// SetHeaderOmitsMatchCondition sets header-omits-match-condition. Access validation: match of the header that the response must not have.
+func (e ASMPolicyLoginPageEdit) SetHeaderOmitsMatchCondition(value ASMPolicyLoginPageHeaderOmitsMatchCondition) ASMPolicyLoginPageEdit {
+	e.word("header-omits-match-condition", string(value), value.Known())
+	return e
+}
+
+// ClearHeaderOmitsMatchCondition gives header-omits-match-condition its default.
+func (e ASMPolicyLoginPageEdit) ClearHeaderOmitsMatchCondition() ASMPolicyLoginPageEdit {
+	e.clear("header-omits-match-condition")
+	return e
+}
+
+// SetCookieContains sets cookie-contains. Access validation: domain cookie that the response must have.
+func (e ASMPolicyLoginPageEdit) SetCookieContains(value string) ASMPolicyLoginPageEdit {
+	e.set("cookie-contains", native.Text(value))
+	return e
+}
+
+// ClearCookieContains gives cookie-contains its default.
+func (e ASMPolicyLoginPageEdit) ClearCookieContains() ASMPolicyLoginPageEdit {
+	e.clear("cookie-contains")
+	return e
+}
+
+// SetParameterContains sets parameter-contains. Access validation: parameter that the page must have.
+func (e ASMPolicyLoginPageEdit) SetParameterContains(value string) ASMPolicyLoginPageEdit {
+	e.set("parameter-contains", native.Text(value))
+	return e
+}
+
+// ClearParameterContains gives parameter-contains its default.
+func (e ASMPolicyLoginPageEdit) ClearParameterContains() ASMPolicyLoginPageEdit {
+	e.clear("parameter-contains")
+	return e
+}
+
 // ASMPolicyMethodActAsMethod is a word of the method ActAsMethod of [ASMPolicyMethod]. A device of a later version
 // can give another word.
 type ASMPolicyMethodActAsMethod string
@@ -2943,6 +5613,304 @@ func (e ASMPolicyMethodEdit) ClearActAsMethod() ASMPolicyMethodEdit {
 	return e
 }
 
+// ASMPolicyMicroserviceHostNameType is a word of the method HostNameType of [ASMPolicyMicroservice]. A device of a later version
+// can give another word.
+type ASMPolicyMicroserviceHostNameType string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyMicroserviceHostNameTypeExplicit ASMPolicyMicroserviceHostNameType = "explicit"
+	ASMPolicyMicroserviceHostNameTypeWildcard ASMPolicyMicroserviceHostNameType = "wildcard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyMicroserviceHostNameType) Known() bool {
+	switch word {
+	case ASMPolicyMicroserviceHostNameTypeExplicit, ASMPolicyMicroserviceHostNameTypeWildcard:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyMicroserviceURLType is a word of the method URLType of [ASMPolicyMicroservice]. A device of a later version
+// can give another word.
+type ASMPolicyMicroserviceURLType string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyMicroserviceURLTypeExplicit ASMPolicyMicroserviceURLType = "explicit"
+	ASMPolicyMicroserviceURLTypeWildcard ASMPolicyMicroserviceURLType = "wildcard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyMicroserviceURLType) Known() bool {
+	switch word {
+	case ASMPolicyMicroserviceURLTypeExplicit, ASMPolicyMicroserviceURLTypeWildcard:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyMicroserviceEnforcementMode is a word of the method EnforcementMode of [ASMPolicyMicroservice]. A device of a later version
+// can give another word.
+type ASMPolicyMicroserviceEnforcementMode string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyMicroserviceEnforcementModePolicyDefault ASMPolicyMicroserviceEnforcementMode = "policy-default"
+	ASMPolicyMicroserviceEnforcementModeTransparent   ASMPolicyMicroserviceEnforcementMode = "transparent"
+	ASMPolicyMicroserviceEnforcementModeBlocking      ASMPolicyMicroserviceEnforcementMode = "blocking"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyMicroserviceEnforcementMode) Known() bool {
+	switch word {
+	case ASMPolicyMicroserviceEnforcementModePolicyDefault, ASMPolicyMicroserviceEnforcementModeTransparent, ASMPolicyMicroserviceEnforcementModeBlocking:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyMicroservice is an object of the kind asm/policy/microservice.
+//
+// Microservice.
+//
+// Kind asm/policy/microservice. Access: manage.
+type ASMPolicyMicroservice struct{ node }
+
+// KindASMPolicyMicroservice is the kind of [ASMPolicyMicroservice], for a load.
+const KindASMPolicyMicroservice = "asm/policy/microservice"
+
+// Kind returns asm/policy/microservice.
+func (ASMPolicyMicroservice) Kind() string { return KindASMPolicyMicroservice }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyMicroservice) Ref() Ref[ASMPolicyMicroservice] {
+	return Ref[ASMPolicyMicroservice]{o.NativeKey()}
+}
+
+// HostName returns host-name. Host name. Only a replacement of the object changes it.
+func (o ASMPolicyMicroservice) HostName() (string, error) { return text(o.node, "host-name") }
+
+// HostNameType returns host-name-type. Type of the host name. Default: wildcard. Only a replacement of the object changes it.
+func (o ASMPolicyMicroservice) HostNameType() (ASMPolicyMicroserviceHostNameType, error) {
+	return word[ASMPolicyMicroserviceHostNameType](o.node, "host-name-type")
+}
+
+// URL returns url. URL. Only a replacement of the object changes it.
+func (o ASMPolicyMicroservice) URL() (string, error) { return text(o.node, "url") }
+
+// URLType returns url-type. Type of the URL. Default: wildcard. Only a replacement of the object changes it.
+func (o ASMPolicyMicroservice) URLType() (ASMPolicyMicroserviceURLType, error) {
+	return word[ASMPolicyMicroserviceURLType](o.node, "url-type")
+}
+
+// WildcardIncludesSlash returns wildcard-includes-slash. Wildcard matches a slash. Only a wildcard URL has it. Default: true.
+func (o ASMPolicyMicroservice) WildcardIncludesSlash() (bool, error) {
+	return flag(o.node, "wildcard-includes-slash")
+}
+
+// Description returns description. Description.
+func (o ASMPolicyMicroservice) Description() (string, error) { return text(o.node, "description") }
+
+// EnforcementMode returns enforcement-mode. Enforcement mode. Default: policy-default.
+func (o ASMPolicyMicroservice) EnforcementMode() (ASMPolicyMicroserviceEnforcementMode, error) {
+	return word[ASMPolicyMicroserviceEnforcementMode](o.node, "enforcement-mode")
+}
+
+// ViolationOverrides returns violation-overrides. Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning.
+func (o ASMPolicyMicroservice) ViolationOverrides() (string, error) {
+	return text(o.node, "violation-overrides")
+}
+
+// EvasionOverrides returns evasion-overrides. Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
+func (o ASMPolicyMicroservice) EvasionOverrides() (string, error) {
+	return text(o.node, "evasion-overrides")
+}
+
+// HTTPProtocolOverrides returns http-protocol-overrides. Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
+func (o ASMPolicyMicroservice) HTTPProtocolOverrides() (string, error) {
+	return text(o.node, "http-protocol-overrides")
+}
+
+// ASMPolicyMicroserviceEdit changes one asm/policy/microservice in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyMicroserviceEdit struct{ edit }
+
+// SetHostName sets host-name. Host name. Only a replacement of the object changes it.
+func (e ASMPolicyMicroserviceEdit) SetHostName(value string) ASMPolicyMicroserviceEdit {
+	e.set("host-name", native.Text(value))
+	return e
+}
+
+// ClearHostName gives host-name its default.
+func (e ASMPolicyMicroserviceEdit) ClearHostName() ASMPolicyMicroserviceEdit {
+	e.clear("host-name")
+	return e
+}
+
+// SetHostNameType sets host-name-type. Type of the host name. Default: wildcard. Only a replacement of the object changes it.
+func (e ASMPolicyMicroserviceEdit) SetHostNameType(value ASMPolicyMicroserviceHostNameType) ASMPolicyMicroserviceEdit {
+	e.word("host-name-type", string(value), value.Known())
+	return e
+}
+
+// ClearHostNameType gives host-name-type its default.
+func (e ASMPolicyMicroserviceEdit) ClearHostNameType() ASMPolicyMicroserviceEdit {
+	e.clear("host-name-type")
+	return e
+}
+
+// SetURL sets url. URL. Only a replacement of the object changes it.
+func (e ASMPolicyMicroserviceEdit) SetURL(value string) ASMPolicyMicroserviceEdit {
+	e.set("url", native.Text(value))
+	return e
+}
+
+// ClearURL gives url its default.
+func (e ASMPolicyMicroserviceEdit) ClearURL() ASMPolicyMicroserviceEdit {
+	e.clear("url")
+	return e
+}
+
+// SetURLType sets url-type. Type of the URL. Default: wildcard. Only a replacement of the object changes it.
+func (e ASMPolicyMicroserviceEdit) SetURLType(value ASMPolicyMicroserviceURLType) ASMPolicyMicroserviceEdit {
+	e.word("url-type", string(value), value.Known())
+	return e
+}
+
+// ClearURLType gives url-type its default.
+func (e ASMPolicyMicroserviceEdit) ClearURLType() ASMPolicyMicroserviceEdit {
+	e.clear("url-type")
+	return e
+}
+
+// SetWildcardIncludesSlash sets wildcard-includes-slash. Wildcard matches a slash. Only a wildcard URL has it. Default: true.
+func (e ASMPolicyMicroserviceEdit) SetWildcardIncludesSlash(value bool) ASMPolicyMicroserviceEdit {
+	e.set("wildcard-includes-slash", native.Flag(value))
+	return e
+}
+
+// ClearWildcardIncludesSlash gives wildcard-includes-slash its default.
+func (e ASMPolicyMicroserviceEdit) ClearWildcardIncludesSlash() ASMPolicyMicroserviceEdit {
+	e.clear("wildcard-includes-slash")
+	return e
+}
+
+// SetDescription sets description. Description.
+func (e ASMPolicyMicroserviceEdit) SetDescription(value string) ASMPolicyMicroserviceEdit {
+	e.set("description", native.Text(value))
+	return e
+}
+
+// ClearDescription gives description its default.
+func (e ASMPolicyMicroserviceEdit) ClearDescription() ASMPolicyMicroserviceEdit {
+	e.clear("description")
+	return e
+}
+
+// SetEnforcementMode sets enforcement-mode. Enforcement mode. Default: policy-default.
+func (e ASMPolicyMicroserviceEdit) SetEnforcementMode(value ASMPolicyMicroserviceEnforcementMode) ASMPolicyMicroserviceEdit {
+	e.word("enforcement-mode", string(value), value.Known())
+	return e
+}
+
+// ClearEnforcementMode gives enforcement-mode its default.
+func (e ASMPolicyMicroserviceEdit) ClearEnforcementMode() ASMPolicyMicroserviceEdit {
+	e.clear("enforcement-mode")
+	return e
+}
+
+// SetViolationOverrides sets violation-overrides. Overridden violations. One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning.
+func (e ASMPolicyMicroserviceEdit) SetViolationOverrides(value string) ASMPolicyMicroserviceEdit {
+	e.set("violation-overrides", native.Text(value))
+	return e
+}
+
+// ClearViolationOverrides gives violation-overrides its default.
+func (e ASMPolicyMicroserviceEdit) ClearViolationOverrides() ASMPolicyMicroserviceEdit {
+	e.clear("violation-overrides")
+	return e
+}
+
+// SetEvasionOverrides sets evasion-overrides. Overridden evasion techniques. One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning.
+func (e ASMPolicyMicroserviceEdit) SetEvasionOverrides(value string) ASMPolicyMicroserviceEdit {
+	e.set("evasion-overrides", native.Text(value))
+	return e
+}
+
+// ClearEvasionOverrides gives evasion-overrides its default.
+func (e ASMPolicyMicroserviceEdit) ClearEvasionOverrides() ASMPolicyMicroserviceEdit {
+	e.clear("evasion-overrides")
+	return e
+}
+
+// SetHTTPProtocolOverrides sets http-protocol-overrides. Overridden HTTP protocol checks. One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning.
+func (e ASMPolicyMicroserviceEdit) SetHTTPProtocolOverrides(value string) ASMPolicyMicroserviceEdit {
+	e.set("http-protocol-overrides", native.Text(value))
+	return e
+}
+
+// ClearHTTPProtocolOverrides gives http-protocol-overrides its default.
+func (e ASMPolicyMicroserviceEdit) ClearHTTPProtocolOverrides() ASMPolicyMicroserviceEdit {
+	e.clear("http-protocol-overrides")
+	return e
+}
+
+// ASMPolicyNavigationParameter is an object of the kind asm/policy/navigation-parameter.
+//
+// Navigation parameter.
+//
+// Kind asm/policy/navigation-parameter. Access: manage.
+type ASMPolicyNavigationParameter struct{ node }
+
+// KindASMPolicyNavigationParameter is the kind of [ASMPolicyNavigationParameter], for a load.
+const KindASMPolicyNavigationParameter = "asm/policy/navigation-parameter"
+
+// Kind returns asm/policy/navigation-parameter.
+func (ASMPolicyNavigationParameter) Kind() string { return KindASMPolicyNavigationParameter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyNavigationParameter) Ref() Ref[ASMPolicyNavigationParameter] {
+	return Ref[ASMPolicyNavigationParameter]{o.NativeKey()}
+}
+
+// URL returns url. URL. The path of the URL, without the protocol. Only a replacement of the object changes it.
+func (o ASMPolicyNavigationParameter) URL() (string, error) { return text(o.node, "url") }
+
+// NameValue returns name. Navigation parameter. Only a replacement of the object changes it.
+func (o ASMPolicyNavigationParameter) NameValue() (string, error) { return text(o.node, "name") }
+
+// ASMPolicyNavigationParameterEdit changes one asm/policy/navigation-parameter in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyNavigationParameterEdit struct{ edit }
+
+// SetURL sets url. URL. The path of the URL, without the protocol. Only a replacement of the object changes it.
+func (e ASMPolicyNavigationParameterEdit) SetURL(value string) ASMPolicyNavigationParameterEdit {
+	e.set("url", native.Text(value))
+	return e
+}
+
+// ClearURL gives url its default.
+func (e ASMPolicyNavigationParameterEdit) ClearURL() ASMPolicyNavigationParameterEdit {
+	e.clear("url")
+	return e
+}
+
+// SetName sets name. Navigation parameter. Only a replacement of the object changes it.
+func (e ASMPolicyNavigationParameterEdit) SetName(value string) ASMPolicyNavigationParameterEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMPolicyNavigationParameterEdit) ClearName() ASMPolicyNavigationParameterEdit {
+	e.clear("name")
+	return e
+}
+
 // ASMPolicyParameterType is a word of the method Type of [ASMPolicyParameter]. A device of a later version
 // can give another word.
 type ASMPolicyParameterType string
@@ -2987,6 +5955,9 @@ func (o ASMPolicyParameter) NameValue() (string, error) { return text(o.node, "n
 func (o ASMPolicyParameter) Type() (ASMPolicyParameterType, error) {
 	return word[ASMPolicyParameterType](o.node, "type")
 }
+
+// Mandatory returns mandatory. Mandatory. Only an explicit parameter has it. Default: false.
+func (o ASMPolicyParameter) Mandatory() (bool, error) { return flag(o.node, "mandatory") }
 
 // Level returns level. Parameter level. Default: global. Only a replacement of the object changes it.
 func (o ASMPolicyParameter) Level() (string, error) { return text(o.node, "level") }
@@ -3054,6 +6025,18 @@ func (e ASMPolicyParameterEdit) SetType(value ASMPolicyParameterType) ASMPolicyP
 // ClearType gives type its default.
 func (e ASMPolicyParameterEdit) ClearType() ASMPolicyParameterEdit {
 	e.clear("type")
+	return e
+}
+
+// SetMandatory sets mandatory. Mandatory. Only an explicit parameter has it. Default: false.
+func (e ASMPolicyParameterEdit) SetMandatory(value bool) ASMPolicyParameterEdit {
+	e.set("mandatory", native.Flag(value))
+	return e
+}
+
+// ClearMandatory gives mandatory its default.
+func (e ASMPolicyParameterEdit) ClearMandatory() ASMPolicyParameterEdit {
+	e.clear("mandatory")
 	return e
 }
 
@@ -3177,6 +6160,491 @@ func (e ASMPolicyParameterEdit) ClearCheckMetachars() ASMPolicyParameterEdit {
 	return e
 }
 
+// ASMPolicyRedirectionDomainType is a word of the method Type of [ASMPolicyRedirectionDomain]. A device of a later version
+// can give another word.
+type ASMPolicyRedirectionDomainType string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyRedirectionDomainTypeExplicit ASMPolicyRedirectionDomainType = "explicit"
+	ASMPolicyRedirectionDomainTypeWildcard ASMPolicyRedirectionDomainType = "wildcard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyRedirectionDomainType) Known() bool {
+	switch word {
+	case ASMPolicyRedirectionDomainTypeExplicit, ASMPolicyRedirectionDomainTypeWildcard:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyRedirectionDomain is an object of the kind asm/policy/redirection-domain.
+//
+// Redirection domain.
+//
+// Kind asm/policy/redirection-domain. Access: manage.
+type ASMPolicyRedirectionDomain struct{ node }
+
+// KindASMPolicyRedirectionDomain is the kind of [ASMPolicyRedirectionDomain], for a load.
+const KindASMPolicyRedirectionDomain = "asm/policy/redirection-domain"
+
+// Kind returns asm/policy/redirection-domain.
+func (ASMPolicyRedirectionDomain) Kind() string { return KindASMPolicyRedirectionDomain }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyRedirectionDomain) Ref() Ref[ASMPolicyRedirectionDomain] {
+	return Ref[ASMPolicyRedirectionDomain]{o.NativeKey()}
+}
+
+// NameValue returns name. Domain name. Only a replacement of the object changes it.
+func (o ASMPolicyRedirectionDomain) NameValue() (string, error) { return text(o.node, "name") }
+
+// Type returns type. Type. Default: explicit. Only a replacement of the object changes it.
+func (o ASMPolicyRedirectionDomain) Type() (ASMPolicyRedirectionDomainType, error) {
+	return word[ASMPolicyRedirectionDomainType](o.node, "type")
+}
+
+// IncludeSubdomains returns include-subdomains. Include subdomains. Default: false.
+func (o ASMPolicyRedirectionDomain) IncludeSubdomains() (bool, error) {
+	return flag(o.node, "include-subdomains")
+}
+
+// ASMPolicyRedirectionDomainEdit changes one asm/policy/redirection-domain in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyRedirectionDomainEdit struct{ edit }
+
+// SetName sets name. Domain name. Only a replacement of the object changes it.
+func (e ASMPolicyRedirectionDomainEdit) SetName(value string) ASMPolicyRedirectionDomainEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMPolicyRedirectionDomainEdit) ClearName() ASMPolicyRedirectionDomainEdit {
+	e.clear("name")
+	return e
+}
+
+// SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
+func (e ASMPolicyRedirectionDomainEdit) SetType(value ASMPolicyRedirectionDomainType) ASMPolicyRedirectionDomainEdit {
+	e.word("type", string(value), value.Known())
+	return e
+}
+
+// ClearType gives type its default.
+func (e ASMPolicyRedirectionDomainEdit) ClearType() ASMPolicyRedirectionDomainEdit {
+	e.clear("type")
+	return e
+}
+
+// SetIncludeSubdomains sets include-subdomains. Include subdomains. Default: false.
+func (e ASMPolicyRedirectionDomainEdit) SetIncludeSubdomains(value bool) ASMPolicyRedirectionDomainEdit {
+	e.set("include-subdomains", native.Flag(value))
+	return e
+}
+
+// ClearIncludeSubdomains gives include-subdomains its default.
+func (e ASMPolicyRedirectionDomainEdit) ClearIncludeSubdomains() ASMPolicyRedirectionDomainEdit {
+	e.clear("include-subdomains")
+	return e
+}
+
+// ASMPolicyResponsePageAction is a word of the method Action of [ASMPolicyResponsePage]. A device of a later version
+// can give another word.
+type ASMPolicyResponsePageAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyResponsePageActionDefault      ASMPolicyResponsePageAction = "default"
+	ASMPolicyResponsePageActionCustom       ASMPolicyResponsePageAction = "custom"
+	ASMPolicyResponsePageActionRedirect     ASMPolicyResponsePageAction = "redirect"
+	ASMPolicyResponsePageActionSoapFault    ASMPolicyResponsePageAction = "soap-fault"
+	ASMPolicyResponsePageActionEraseCookies ASMPolicyResponsePageAction = "erase-cookies"
+	ASMPolicyResponsePageActionMcp          ASMPolicyResponsePageAction = "mcp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyResponsePageAction) Known() bool {
+	switch word {
+	case ASMPolicyResponsePageActionDefault, ASMPolicyResponsePageActionCustom, ASMPolicyResponsePageActionRedirect, ASMPolicyResponsePageActionSoapFault, ASMPolicyResponsePageActionEraseCookies, ASMPolicyResponsePageActionMcp:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyResponsePageAjaxAction is a word of the method AjaxAction of [ASMPolicyResponsePage]. A device of a later version
+// can give another word.
+type ASMPolicyResponsePageAjaxAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyResponsePageAjaxActionAlertPopup ASMPolicyResponsePageAjaxAction = "alert-popup"
+	ASMPolicyResponsePageAjaxActionCustom     ASMPolicyResponsePageAjaxAction = "custom"
+	ASMPolicyResponsePageAjaxActionRedirect   ASMPolicyResponsePageAjaxAction = "redirect"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyResponsePageAjaxAction) Known() bool {
+	switch word {
+	case ASMPolicyResponsePageAjaxActionAlertPopup, ASMPolicyResponsePageAjaxActionCustom, ASMPolicyResponsePageAjaxActionRedirect:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyResponsePage is an object of the kind asm/policy/response-page.
+//
+// Response page.
+//
+// Kind asm/policy/response-page. Access: manage.
+type ASMPolicyResponsePage struct{ node }
+
+// KindASMPolicyResponsePage is the kind of [ASMPolicyResponsePage], for a load.
+const KindASMPolicyResponsePage = "asm/policy/response-page"
+
+// Kind returns asm/policy/response-page.
+func (ASMPolicyResponsePage) Kind() string { return KindASMPolicyResponsePage }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyResponsePage) Ref() Ref[ASMPolicyResponsePage] {
+	return Ref[ASMPolicyResponsePage]{o.NativeKey()}
+}
+
+// Type returns type. Type. Only a replacement of the object changes it.
+func (o ASMPolicyResponsePage) Type() (string, error) { return text(o.node, "type") }
+
+// Action returns action. Response type.
+func (o ASMPolicyResponsePage) Action() (ASMPolicyResponsePageAction, error) {
+	return word[ASMPolicyResponsePageAction](o.node, "action")
+}
+
+// Header returns header. Response headers.
+func (o ASMPolicyResponsePage) Header() (string, error) { return text(o.node, "header") }
+
+// Content returns content. Response body.
+func (o ASMPolicyResponsePage) Content() (string, error) { return text(o.node, "content") }
+
+// RedirectURL returns redirect-url. Redirect URL.
+func (o ASMPolicyResponsePage) RedirectURL() (string, error) { return text(o.node, "redirect-url") }
+
+// AjaxEnabled returns ajax-enabled. AJAX blocking behaviour.
+func (o ASMPolicyResponsePage) AjaxEnabled() (bool, error) { return flag(o.node, "ajax-enabled") }
+
+// AjaxAction returns ajax-action. AJAX response.
+func (o ASMPolicyResponsePage) AjaxAction() (ASMPolicyResponsePageAjaxAction, error) {
+	return word[ASMPolicyResponsePageAjaxAction](o.node, "ajax-action")
+}
+
+// AjaxPopupMessage returns ajax-popup-message. AJAX popup message.
+func (o ASMPolicyResponsePage) AjaxPopupMessage() (string, error) {
+	return text(o.node, "ajax-popup-message")
+}
+
+// AjaxCustomContent returns ajax-custom-content. AJAX custom response.
+func (o ASMPolicyResponsePage) AjaxCustomContent() (string, error) {
+	return text(o.node, "ajax-custom-content")
+}
+
+// AjaxRedirectURL returns ajax-redirect-url. AJAX redirect URL.
+func (o ASMPolicyResponsePage) AjaxRedirectURL() (string, error) {
+	return text(o.node, "ajax-redirect-url")
+}
+
+// ASMPolicyResponsePageEdit changes one asm/policy/response-page in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyResponsePageEdit struct{ edit }
+
+// SetType sets type. Type. Only a replacement of the object changes it.
+func (e ASMPolicyResponsePageEdit) SetType(value string) ASMPolicyResponsePageEdit {
+	e.set("type", native.Text(value))
+	return e
+}
+
+// ClearType gives type its default.
+func (e ASMPolicyResponsePageEdit) ClearType() ASMPolicyResponsePageEdit {
+	e.clear("type")
+	return e
+}
+
+// SetAction sets action. Response type.
+func (e ASMPolicyResponsePageEdit) SetAction(value ASMPolicyResponsePageAction) ASMPolicyResponsePageEdit {
+	e.word("action", string(value), value.Known())
+	return e
+}
+
+// ClearAction gives action its default.
+func (e ASMPolicyResponsePageEdit) ClearAction() ASMPolicyResponsePageEdit {
+	e.clear("action")
+	return e
+}
+
+// SetHeader sets header. Response headers.
+func (e ASMPolicyResponsePageEdit) SetHeader(value string) ASMPolicyResponsePageEdit {
+	e.set("header", native.Text(value))
+	return e
+}
+
+// ClearHeader gives header its default.
+func (e ASMPolicyResponsePageEdit) ClearHeader() ASMPolicyResponsePageEdit {
+	e.clear("header")
+	return e
+}
+
+// SetContent sets content. Response body.
+func (e ASMPolicyResponsePageEdit) SetContent(value string) ASMPolicyResponsePageEdit {
+	e.set("content", native.Text(value))
+	return e
+}
+
+// ClearContent gives content its default.
+func (e ASMPolicyResponsePageEdit) ClearContent() ASMPolicyResponsePageEdit {
+	e.clear("content")
+	return e
+}
+
+// SetRedirectURL sets redirect-url. Redirect URL.
+func (e ASMPolicyResponsePageEdit) SetRedirectURL(value string) ASMPolicyResponsePageEdit {
+	e.set("redirect-url", native.Text(value))
+	return e
+}
+
+// ClearRedirectURL gives redirect-url its default.
+func (e ASMPolicyResponsePageEdit) ClearRedirectURL() ASMPolicyResponsePageEdit {
+	e.clear("redirect-url")
+	return e
+}
+
+// SetAjaxEnabled sets ajax-enabled. AJAX blocking behaviour.
+func (e ASMPolicyResponsePageEdit) SetAjaxEnabled(value bool) ASMPolicyResponsePageEdit {
+	e.set("ajax-enabled", native.Flag(value))
+	return e
+}
+
+// ClearAjaxEnabled gives ajax-enabled its default.
+func (e ASMPolicyResponsePageEdit) ClearAjaxEnabled() ASMPolicyResponsePageEdit {
+	e.clear("ajax-enabled")
+	return e
+}
+
+// SetAjaxAction sets ajax-action. AJAX response.
+func (e ASMPolicyResponsePageEdit) SetAjaxAction(value ASMPolicyResponsePageAjaxAction) ASMPolicyResponsePageEdit {
+	e.word("ajax-action", string(value), value.Known())
+	return e
+}
+
+// ClearAjaxAction gives ajax-action its default.
+func (e ASMPolicyResponsePageEdit) ClearAjaxAction() ASMPolicyResponsePageEdit {
+	e.clear("ajax-action")
+	return e
+}
+
+// SetAjaxPopupMessage sets ajax-popup-message. AJAX popup message.
+func (e ASMPolicyResponsePageEdit) SetAjaxPopupMessage(value string) ASMPolicyResponsePageEdit {
+	e.set("ajax-popup-message", native.Text(value))
+	return e
+}
+
+// ClearAjaxPopupMessage gives ajax-popup-message its default.
+func (e ASMPolicyResponsePageEdit) ClearAjaxPopupMessage() ASMPolicyResponsePageEdit {
+	e.clear("ajax-popup-message")
+	return e
+}
+
+// SetAjaxCustomContent sets ajax-custom-content. AJAX custom response.
+func (e ASMPolicyResponsePageEdit) SetAjaxCustomContent(value string) ASMPolicyResponsePageEdit {
+	e.set("ajax-custom-content", native.Text(value))
+	return e
+}
+
+// ClearAjaxCustomContent gives ajax-custom-content its default.
+func (e ASMPolicyResponsePageEdit) ClearAjaxCustomContent() ASMPolicyResponsePageEdit {
+	e.clear("ajax-custom-content")
+	return e
+}
+
+// SetAjaxRedirectURL sets ajax-redirect-url. AJAX redirect URL.
+func (e ASMPolicyResponsePageEdit) SetAjaxRedirectURL(value string) ASMPolicyResponsePageEdit {
+	e.set("ajax-redirect-url", native.Text(value))
+	return e
+}
+
+// ClearAjaxRedirectURL gives ajax-redirect-url its default.
+func (e ASMPolicyResponsePageEdit) ClearAjaxRedirectURL() ASMPolicyResponsePageEdit {
+	e.clear("ajax-redirect-url")
+	return e
+}
+
+// ASMPolicySectionParentInheritanceStatus is a word of the method ParentInheritanceStatus of [ASMPolicySection]. A device of a later version
+// can give another word.
+type ASMPolicySectionParentInheritanceStatus string
+
+// The words that the catalogue has.
+const (
+	ASMPolicySectionParentInheritanceStatusMandatory ASMPolicySectionParentInheritanceStatus = "mandatory"
+	ASMPolicySectionParentInheritanceStatusOptional  ASMPolicySectionParentInheritanceStatus = "optional"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicySectionParentInheritanceStatus) Known() bool {
+	switch word {
+	case ASMPolicySectionParentInheritanceStatusMandatory, ASMPolicySectionParentInheritanceStatusOptional:
+		return true
+	}
+	return false
+}
+
+// ASMPolicySectionChildInheritanceStatus is a word of the method ChildInheritanceStatus of [ASMPolicySection]. A device of a later version
+// can give another word.
+type ASMPolicySectionChildInheritanceStatus string
+
+// The words that the catalogue has.
+const (
+	ASMPolicySectionChildInheritanceStatusAccepted ASMPolicySectionChildInheritanceStatus = "accepted"
+	ASMPolicySectionChildInheritanceStatusDeclined ASMPolicySectionChildInheritanceStatus = "declined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicySectionChildInheritanceStatus) Known() bool {
+	switch word {
+	case ASMPolicySectionChildInheritanceStatusAccepted, ASMPolicySectionChildInheritanceStatusDeclined:
+		return true
+	}
+	return false
+}
+
+// ASMPolicySection is an object of the kind asm/policy/section.
+//
+// Inheritance of a section.
+//
+// Kind asm/policy/section. Access: manage.
+type ASMPolicySection struct{ node }
+
+// KindASMPolicySection is the kind of [ASMPolicySection], for a load.
+const KindASMPolicySection = "asm/policy/section"
+
+// Kind returns asm/policy/section.
+func (ASMPolicySection) Kind() string { return KindASMPolicySection }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicySection) Ref() Ref[ASMPolicySection] { return Ref[ASMPolicySection]{o.NativeKey()} }
+
+// Type returns type. Section. Only a replacement of the object changes it.
+func (o ASMPolicySection) Type() (string, error) { return text(o.node, "type") }
+
+// ParentInheritanceStatus returns parent-inheritance-status. Inheritance. A parent policy sets it.
+func (o ASMPolicySection) ParentInheritanceStatus() (ASMPolicySectionParentInheritanceStatus, error) {
+	return word[ASMPolicySectionParentInheritanceStatus](o.node, "parent-inheritance-status")
+}
+
+// ChildInheritanceStatus returns child-inheritance-status. Inheritance in the child policy. A child policy sets it.
+func (o ASMPolicySection) ChildInheritanceStatus() (ASMPolicySectionChildInheritanceStatus, error) {
+	return word[ASMPolicySectionChildInheritanceStatus](o.node, "child-inheritance-status")
+}
+
+// Comment returns comment. Comment. Only a child policy has it.
+func (o ASMPolicySection) Comment() (string, error) { return text(o.node, "comment") }
+
+// ASMPolicySectionEdit changes one asm/policy/section in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicySectionEdit struct{ edit }
+
+// SetType sets type. Section. Only a replacement of the object changes it.
+func (e ASMPolicySectionEdit) SetType(value string) ASMPolicySectionEdit {
+	e.set("type", native.Text(value))
+	return e
+}
+
+// ClearType gives type its default.
+func (e ASMPolicySectionEdit) ClearType() ASMPolicySectionEdit {
+	e.clear("type")
+	return e
+}
+
+// SetParentInheritanceStatus sets parent-inheritance-status. Inheritance. A parent policy sets it.
+func (e ASMPolicySectionEdit) SetParentInheritanceStatus(value ASMPolicySectionParentInheritanceStatus) ASMPolicySectionEdit {
+	e.word("parent-inheritance-status", string(value), value.Known())
+	return e
+}
+
+// ClearParentInheritanceStatus gives parent-inheritance-status its default.
+func (e ASMPolicySectionEdit) ClearParentInheritanceStatus() ASMPolicySectionEdit {
+	e.clear("parent-inheritance-status")
+	return e
+}
+
+// SetChildInheritanceStatus sets child-inheritance-status. Inheritance in the child policy. A child policy sets it.
+func (e ASMPolicySectionEdit) SetChildInheritanceStatus(value ASMPolicySectionChildInheritanceStatus) ASMPolicySectionEdit {
+	e.word("child-inheritance-status", string(value), value.Known())
+	return e
+}
+
+// ClearChildInheritanceStatus gives child-inheritance-status its default.
+func (e ASMPolicySectionEdit) ClearChildInheritanceStatus() ASMPolicySectionEdit {
+	e.clear("child-inheritance-status")
+	return e
+}
+
+// SetComment sets comment. Comment. Only a child policy has it.
+func (e ASMPolicySectionEdit) SetComment(value string) ASMPolicySectionEdit {
+	e.set("comment", native.Text(value))
+	return e
+}
+
+// ClearComment gives comment its default.
+func (e ASMPolicySectionEdit) ClearComment() ASMPolicySectionEdit {
+	e.clear("comment")
+	return e
+}
+
+// ASMPolicyServerTechnology is an object of the kind asm/policy/server-technology.
+//
+// Server technology of a policy.
+//
+// Kind asm/policy/server-technology. Access: manage.
+type ASMPolicyServerTechnology struct{ node }
+
+// KindASMPolicyServerTechnology is the kind of [ASMPolicyServerTechnology], for a load.
+const KindASMPolicyServerTechnology = "asm/policy/server-technology"
+
+// Kind returns asm/policy/server-technology.
+func (ASMPolicyServerTechnology) Kind() string { return KindASMPolicyServerTechnology }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyServerTechnology) Ref() Ref[ASMPolicyServerTechnology] {
+	return Ref[ASMPolicyServerTechnology]{o.NativeKey()}
+}
+
+// ServerTechnologyLink returns the link of [ASMPolicyServerTechnology.ServerTechnology] with its state.
+func (o ASMPolicyServerTechnology) ServerTechnologyLink() Link[ASMServerTechnologies] {
+	return linkOf[ASMServerTechnologies](o.node, "server-technology")
+}
+
+// ServerTechnology follows the link server-technology. Server technology. Only a replacement of the object changes it.
+func (o ASMPolicyServerTechnology) ServerTechnology() (ASMServerTechnologies, error) {
+	return o.ServerTechnologyLink().Get()
+}
+
+// ASMPolicyServerTechnologyEdit changes one asm/policy/server-technology in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyServerTechnologyEdit struct{ edit }
+
+// SetServerTechnology sets server-technology. Server technology. Only a replacement of the object changes it.
+func (e ASMPolicyServerTechnologyEdit) SetServerTechnology(target Named[ASMServerTechnologies]) ASMPolicyServerTechnologyEdit {
+	linkTo(e.edit, "server-technology", target)
+	return e
+}
+
+// ClearServerTechnology gives server-technology its default.
+func (e ASMPolicyServerTechnologyEdit) ClearServerTechnology() ASMPolicyServerTechnologyEdit {
+	e.clear("server-technology")
+	return e
+}
+
 // ASMPolicySignatureSet is an object of the kind asm/policy/signature-set.
 //
 // Signature set of a policy.
@@ -3267,6 +6735,79 @@ func (e ASMPolicySignatureSetEdit) ClearLearn() ASMPolicySignatureSetEdit {
 	return e
 }
 
+// ASMPolicySSRFHostAction is a word of the method Action of [ASMPolicySSRFHost]. A device of a later version
+// can give another word.
+type ASMPolicySSRFHostAction string
+
+// The words that the catalogue has.
+const (
+	ASMPolicySSRFHostActionAllow    ASMPolicySSRFHostAction = "allow"
+	ASMPolicySSRFHostActionDisallow ASMPolicySSRFHostAction = "disallow"
+	ASMPolicySSRFHostActionResolve  ASMPolicySSRFHostAction = "resolve"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicySSRFHostAction) Known() bool {
+	switch word {
+	case ASMPolicySSRFHostActionAllow, ASMPolicySSRFHostActionDisallow, ASMPolicySSRFHostActionResolve:
+		return true
+	}
+	return false
+}
+
+// ASMPolicySSRFHost is an object of the kind asm/policy/ssrf-host.
+//
+// SSRF host.
+//
+// Kind asm/policy/ssrf-host. Access: manage.
+type ASMPolicySSRFHost struct{ node }
+
+// KindASMPolicySSRFHost is the kind of [ASMPolicySSRFHost], for a load.
+const KindASMPolicySSRFHost = "asm/policy/ssrf-host"
+
+// Kind returns asm/policy/ssrf-host.
+func (ASMPolicySSRFHost) Kind() string { return KindASMPolicySSRFHost }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicySSRFHost) Ref() Ref[ASMPolicySSRFHost] { return Ref[ASMPolicySSRFHost]{o.NativeKey()} }
+
+// Host returns host. Host. Only a replacement of the object changes it.
+func (o ASMPolicySSRFHost) Host() (string, error) { return text(o.node, "host") }
+
+// Action returns action. Action.
+func (o ASMPolicySSRFHost) Action() (ASMPolicySSRFHostAction, error) {
+	return word[ASMPolicySSRFHostAction](o.node, "action")
+}
+
+// ASMPolicySSRFHostEdit changes one asm/policy/ssrf-host in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicySSRFHostEdit struct{ edit }
+
+// SetHost sets host. Host. Only a replacement of the object changes it.
+func (e ASMPolicySSRFHostEdit) SetHost(value string) ASMPolicySSRFHostEdit {
+	e.set("host", native.Text(value))
+	return e
+}
+
+// ClearHost gives host its default.
+func (e ASMPolicySSRFHostEdit) ClearHost() ASMPolicySSRFHostEdit {
+	e.clear("host")
+	return e
+}
+
+// SetAction sets action. Action.
+func (e ASMPolicySSRFHostEdit) SetAction(value ASMPolicySSRFHostAction) ASMPolicySSRFHostEdit {
+	e.word("action", string(value), value.Known())
+	return e
+}
+
+// ClearAction gives action its default.
+func (e ASMPolicySSRFHostEdit) ClearAction() ASMPolicySSRFHostEdit {
+	e.clear("action")
+	return e
+}
+
 // ASMPolicyURLProtocol is a word of the method Protocol of [ASMPolicyURL]. A device of a later version
 // can give another word.
 type ASMPolicyURLProtocol string
@@ -3300,6 +6841,66 @@ const (
 func (word ASMPolicyURLType) Known() bool {
 	switch word {
 	case ASMPolicyURLTypeExplicit, ASMPolicyURLTypeWildcard:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyURLCorsEnforcementMode is a word of the method CorsEnforcementMode of [ASMPolicyURL]. A device of a later version
+// can give another word.
+type ASMPolicyURLCorsEnforcementMode string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyURLCorsEnforcementModeDisabled         ASMPolicyURLCorsEnforcementMode = "disabled"
+	ASMPolicyURLCorsEnforcementModeRemoveAllHeaders ASMPolicyURLCorsEnforcementMode = "remove-all-headers"
+	ASMPolicyURLCorsEnforcementModeReplaceHeaders   ASMPolicyURLCorsEnforcementMode = "replace-headers"
+	ASMPolicyURLCorsEnforcementModeEnforce          ASMPolicyURLCorsEnforcementMode = "enforce"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyURLCorsEnforcementMode) Known() bool {
+	switch word {
+	case ASMPolicyURLCorsEnforcementModeDisabled, ASMPolicyURLCorsEnforcementModeRemoveAllHeaders, ASMPolicyURLCorsEnforcementModeReplaceHeaders, ASMPolicyURLCorsEnforcementModeEnforce:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyURLRenderingInFrames is a word of the method RenderingInFrames of [ASMPolicyURL]. A device of a later version
+// can give another word.
+type ASMPolicyURLRenderingInFrames string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyURLRenderingInFramesNever    ASMPolicyURLRenderingInFrames = "never"
+	ASMPolicyURLRenderingInFramesOnlySame ASMPolicyURLRenderingInFrames = "only-same"
+	ASMPolicyURLRenderingInFramesOnlyFrom ASMPolicyURLRenderingInFrames = "only-from"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyURLRenderingInFrames) Known() bool {
+	switch word {
+	case ASMPolicyURLRenderingInFramesNever, ASMPolicyURLRenderingInFramesOnlySame, ASMPolicyURLRenderingInFramesOnlyFrom:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyURLCorsAllowOriginsMode is a word of the method CorsAllowOriginsMode of [ASMPolicyURL]. A device of a later version
+// can give another word.
+type ASMPolicyURLCorsAllowOriginsMode string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyURLCorsAllowOriginsModeUnmodified  ASMPolicyURLCorsAllowOriginsMode = "unmodified"
+	ASMPolicyURLCorsAllowOriginsModeReplaceWith ASMPolicyURLCorsAllowOriginsMode = "replace-with"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyURLCorsAllowOriginsMode) Known() bool {
+	switch word {
+	case ASMPolicyURLCorsAllowOriginsModeUnmodified, ASMPolicyURLCorsAllowOriginsModeReplaceWith:
 		return true
 	}
 	return false
@@ -3353,6 +6954,134 @@ func (o ASMPolicyURL) AttackSignaturesCheck() (bool, error) {
 func (o ASMPolicyURL) ClickjackingProtection() (bool, error) {
 	return flag(o.node, "clickjacking-protection")
 }
+
+// DisallowFileUploadOfExecutables returns disallow-file-upload-of-executables. Refuse an upload of an executable file.
+func (o ASMPolicyURL) DisallowFileUploadOfExecutables() (bool, error) {
+	return flag(o.node, "disallow-file-upload-of-executables")
+}
+
+// MandatoryBody returns mandatory-body. Body is mandatory.
+func (o ASMPolicyURL) MandatoryBody() (bool, error) { return flag(o.node, "mandatory-body") }
+
+// OverrideMethods returns override-methods. Override the methods of the policy.
+func (o ASMPolicyURL) OverrideMethods() (bool, error) { return flag(o.node, "override-methods") }
+
+// WildcardIncludesSlash returns wildcard-includes-slash. Wildcard matches a slash. Only a wildcard has it.
+func (o ASMPolicyURL) WildcardIncludesSlash() (bool, error) {
+	return flag(o.node, "wildcard-includes-slash")
+}
+
+// CorsEnforcementMode returns cors-enforcement-mode. HTML5 cross-domain requests: enforcement.
+func (o ASMPolicyURL) CorsEnforcementMode() (ASMPolicyURLCorsEnforcementMode, error) {
+	return word[ASMPolicyURLCorsEnforcementMode](o.node, "cors-enforcement-mode")
+}
+
+// RenderingInFrames returns rendering-in-frames. Allow rendering in frames.
+func (o ASMPolicyURL) RenderingInFrames() (ASMPolicyURLRenderingInFrames, error) {
+	return word[ASMPolicyURLRenderingInFrames](o.node, "rendering-in-frames")
+}
+
+// RenderingInFramesOnlyFrom returns rendering-in-frames-only-from. Allow rendering in frames of this URL.
+func (o ASMPolicyURL) RenderingInFramesOnlyFrom() (string, error) {
+	return text(o.node, "rendering-in-frames-only-from")
+}
+
+// MethodOverrides returns method-overrides. Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning.
+func (o ASMPolicyURL) MethodOverrides() (string, error) { return text(o.node, "method-overrides") }
+
+// MetacharsCheck returns metachars-check. Check characters on this URL. Only a wildcard has it.
+func (o ASMPolicyURL) MetacharsCheck() (bool, error) { return flag(o.node, "metachars-check") }
+
+// MetacharOverrides returns metachar-overrides. Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+func (o ASMPolicyURL) MetacharOverrides() (string, error) { return text(o.node, "metachar-overrides") }
+
+// ContentProfiles returns content-profiles. Header-based content profiles. One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as * * form-data - disabled.
+func (o ASMPolicyURL) ContentProfiles() (string, error) { return text(o.node, "content-profiles") }
+
+// PositionalParameters returns positional-parameters. Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning.
+func (o ASMPolicyURL) PositionalParameters() (string, error) {
+	return text(o.node, "positional-parameters")
+}
+
+// FlowsToThisURLCheck returns flows-to-this-url-check. Check flows to this URL. Only an explicit URL has it.
+func (o ASMPolicyURL) FlowsToThisURLCheck() (bool, error) {
+	return flag(o.node, "flows-to-this-url-check")
+}
+
+// IsEntryPoint returns is-entry-point. Entry point.
+func (o ASMPolicyURL) IsEntryPoint() (bool, error) { return flag(o.node, "is-entry-point") }
+
+// IsReferrer returns is-referrer. URL is a referrer.
+func (o ASMPolicyURL) IsReferrer() (bool, error) { return flag(o.node, "is-referrer") }
+
+// CanChangeDomainCookie returns can-change-domain-cookie. URL can change the domain cookie.
+func (o ASMPolicyURL) CanChangeDomainCookie() (bool, error) {
+	return flag(o.node, "can-change-domain-cookie")
+}
+
+// DynamicFlows returns dynamic-flows. Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
+func (o ASMPolicyURL) DynamicFlows() (string, error) { return text(o.node, "dynamic-flows") }
+
+// AccessProfile returns access-profile. Access profile.
+func (o ASMPolicyURL) AccessProfile() (string, error) { return text(o.node, "access-profile") }
+
+// CorsAllowOriginsMode returns cors-allow-origins-mode. HTML5 cross-domain requests: change of the allowed origins.
+func (o ASMPolicyURL) CorsAllowOriginsMode() (ASMPolicyURLCorsAllowOriginsMode, error) {
+	return word[ASMPolicyURLCorsAllowOriginsMode](o.node, "cors-allow-origins-mode")
+}
+
+// CorsAllowedOrigins returns cors-allowed-origins. HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+func (o ASMPolicyURL) CorsAllowedOrigins() (string, error) {
+	return text(o.node, "cors-allowed-origins")
+}
+
+// CorsCheckAllowedMethods returns cors-check-allowed-methods. HTML5 cross-domain requests: replace the allowed methods.
+func (o ASMPolicyURL) CorsCheckAllowedMethods() (bool, error) {
+	return flag(o.node, "cors-check-allowed-methods")
+}
+
+// CorsAllowedMethods returns cors-allowed-methods. HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning.
+func (o ASMPolicyURL) CorsAllowedMethods() (string, error) {
+	return text(o.node, "cors-allowed-methods")
+}
+
+// CorsCheckAllowedHeaders returns cors-check-allowed-headers. HTML5 cross-domain requests: replace the allowed headers.
+func (o ASMPolicyURL) CorsCheckAllowedHeaders() (bool, error) {
+	return flag(o.node, "cors-check-allowed-headers")
+}
+
+// CorsAllowedHeaders returns cors-allowed-headers. HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning.
+func (o ASMPolicyURL) CorsAllowedHeaders() (string, error) {
+	return text(o.node, "cors-allowed-headers")
+}
+
+// CorsCheckExposedHeaders returns cors-check-exposed-headers. HTML5 cross-domain requests: replace the exposed headers.
+func (o ASMPolicyURL) CorsCheckExposedHeaders() (bool, error) {
+	return flag(o.node, "cors-check-exposed-headers")
+}
+
+// CorsExposedHeaders returns cors-exposed-headers. HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning.
+func (o ASMPolicyURL) CorsExposedHeaders() (string, error) {
+	return text(o.node, "cors-exposed-headers")
+}
+
+// CorsCheckCredentials returns cors-check-credentials. HTML5 cross-domain requests: replace the credentials.
+func (o ASMPolicyURL) CorsCheckCredentials() (bool, error) {
+	return flag(o.node, "cors-check-credentials")
+}
+
+// CorsAllowCredentials returns cors-allow-credentials. HTML5 cross-domain requests: allow credentials.
+func (o ASMPolicyURL) CorsAllowCredentials() (bool, error) {
+	return flag(o.node, "cors-allow-credentials")
+}
+
+// CorsCheckMaximumAge returns cors-check-maximum-age. HTML5 cross-domain requests: replace the maximum age.
+func (o ASMPolicyURL) CorsCheckMaximumAge() (bool, error) {
+	return flag(o.node, "cors-check-maximum-age")
+}
+
+// CorsMaximumAge returns cors-maximum-age. HTML5 cross-domain requests: maximum age, in seconds.
+func (o ASMPolicyURL) CorsMaximumAge() (int64, error) { return integer(o.node, "cors-maximum-age") }
 
 // ASMPolicyURLEdit changes one asm/policy/url in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
@@ -3464,6 +7193,1337 @@ func (e ASMPolicyURLEdit) SetClickjackingProtection(value bool) ASMPolicyURLEdit
 // ClearClickjackingProtection gives clickjacking-protection its default.
 func (e ASMPolicyURLEdit) ClearClickjackingProtection() ASMPolicyURLEdit {
 	e.clear("clickjacking-protection")
+	return e
+}
+
+// SetDisallowFileUploadOfExecutables sets disallow-file-upload-of-executables. Refuse an upload of an executable file.
+func (e ASMPolicyURLEdit) SetDisallowFileUploadOfExecutables(value bool) ASMPolicyURLEdit {
+	e.set("disallow-file-upload-of-executables", native.Flag(value))
+	return e
+}
+
+// ClearDisallowFileUploadOfExecutables gives disallow-file-upload-of-executables its default.
+func (e ASMPolicyURLEdit) ClearDisallowFileUploadOfExecutables() ASMPolicyURLEdit {
+	e.clear("disallow-file-upload-of-executables")
+	return e
+}
+
+// SetMandatoryBody sets mandatory-body. Body is mandatory.
+func (e ASMPolicyURLEdit) SetMandatoryBody(value bool) ASMPolicyURLEdit {
+	e.set("mandatory-body", native.Flag(value))
+	return e
+}
+
+// ClearMandatoryBody gives mandatory-body its default.
+func (e ASMPolicyURLEdit) ClearMandatoryBody() ASMPolicyURLEdit {
+	e.clear("mandatory-body")
+	return e
+}
+
+// SetOverrideMethods sets override-methods. Override the methods of the policy.
+func (e ASMPolicyURLEdit) SetOverrideMethods(value bool) ASMPolicyURLEdit {
+	e.set("override-methods", native.Flag(value))
+	return e
+}
+
+// ClearOverrideMethods gives override-methods its default.
+func (e ASMPolicyURLEdit) ClearOverrideMethods() ASMPolicyURLEdit {
+	e.clear("override-methods")
+	return e
+}
+
+// SetWildcardIncludesSlash sets wildcard-includes-slash. Wildcard matches a slash. Only a wildcard has it.
+func (e ASMPolicyURLEdit) SetWildcardIncludesSlash(value bool) ASMPolicyURLEdit {
+	e.set("wildcard-includes-slash", native.Flag(value))
+	return e
+}
+
+// ClearWildcardIncludesSlash gives wildcard-includes-slash its default.
+func (e ASMPolicyURLEdit) ClearWildcardIncludesSlash() ASMPolicyURLEdit {
+	e.clear("wildcard-includes-slash")
+	return e
+}
+
+// SetCorsEnforcementMode sets cors-enforcement-mode. HTML5 cross-domain requests: enforcement.
+func (e ASMPolicyURLEdit) SetCorsEnforcementMode(value ASMPolicyURLCorsEnforcementMode) ASMPolicyURLEdit {
+	e.word("cors-enforcement-mode", string(value), value.Known())
+	return e
+}
+
+// ClearCorsEnforcementMode gives cors-enforcement-mode its default.
+func (e ASMPolicyURLEdit) ClearCorsEnforcementMode() ASMPolicyURLEdit {
+	e.clear("cors-enforcement-mode")
+	return e
+}
+
+// SetRenderingInFrames sets rendering-in-frames. Allow rendering in frames.
+func (e ASMPolicyURLEdit) SetRenderingInFrames(value ASMPolicyURLRenderingInFrames) ASMPolicyURLEdit {
+	e.word("rendering-in-frames", string(value), value.Known())
+	return e
+}
+
+// ClearRenderingInFrames gives rendering-in-frames its default.
+func (e ASMPolicyURLEdit) ClearRenderingInFrames() ASMPolicyURLEdit {
+	e.clear("rendering-in-frames")
+	return e
+}
+
+// SetRenderingInFramesOnlyFrom sets rendering-in-frames-only-from. Allow rendering in frames of this URL.
+func (e ASMPolicyURLEdit) SetRenderingInFramesOnlyFrom(value string) ASMPolicyURLEdit {
+	e.set("rendering-in-frames-only-from", native.Text(value))
+	return e
+}
+
+// ClearRenderingInFramesOnlyFrom gives rendering-in-frames-only-from its default.
+func (e ASMPolicyURLEdit) ClearRenderingInFramesOnlyFrom() ASMPolicyURLEdit {
+	e.clear("rendering-in-frames-only-from")
+	return e
+}
+
+// SetMethodOverrides sets method-overrides. Overridden methods. One method on each line, with true to allow it, such as DELETE false. The order has no meaning.
+func (e ASMPolicyURLEdit) SetMethodOverrides(value string) ASMPolicyURLEdit {
+	e.set("method-overrides", native.Text(value))
+	return e
+}
+
+// ClearMethodOverrides gives method-overrides its default.
+func (e ASMPolicyURLEdit) ClearMethodOverrides() ASMPolicyURLEdit {
+	e.clear("method-overrides")
+	return e
+}
+
+// SetMetacharsCheck sets metachars-check. Check characters on this URL. Only a wildcard has it.
+func (e ASMPolicyURLEdit) SetMetacharsCheck(value bool) ASMPolicyURLEdit {
+	e.set("metachars-check", native.Flag(value))
+	return e
+}
+
+// ClearMetacharsCheck gives metachars-check its default.
+func (e ASMPolicyURLEdit) ClearMetacharsCheck() ASMPolicyURLEdit {
+	e.clear("metachars-check")
+	return e
+}
+
+// SetMetacharOverrides sets metachar-overrides. Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+func (e ASMPolicyURLEdit) SetMetacharOverrides(value string) ASMPolicyURLEdit {
+	e.set("metachar-overrides", native.Text(value))
+	return e
+}
+
+// ClearMetacharOverrides gives metachar-overrides its default.
+func (e ASMPolicyURLEdit) ClearMetacharOverrides() ASMPolicyURLEdit {
+	e.clear("metachar-overrides")
+	return e
+}
+
+// SetContentProfiles sets content-profiles. Header-based content profiles. One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as * * form-data - disabled.
+func (e ASMPolicyURLEdit) SetContentProfiles(value string) ASMPolicyURLEdit {
+	e.set("content-profiles", native.Text(value))
+	return e
+}
+
+// ClearContentProfiles gives content-profiles its default.
+func (e ASMPolicyURLEdit) ClearContentProfiles() ASMPolicyURLEdit {
+	e.clear("content-profiles")
+	return e
+}
+
+// SetPositionalParameters sets positional-parameters. Positional parameters. One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning.
+func (e ASMPolicyURLEdit) SetPositionalParameters(value string) ASMPolicyURLEdit {
+	e.set("positional-parameters", native.Text(value))
+	return e
+}
+
+// ClearPositionalParameters gives positional-parameters its default.
+func (e ASMPolicyURLEdit) ClearPositionalParameters() ASMPolicyURLEdit {
+	e.clear("positional-parameters")
+	return e
+}
+
+// SetFlowsToThisURLCheck sets flows-to-this-url-check. Check flows to this URL. Only an explicit URL has it.
+func (e ASMPolicyURLEdit) SetFlowsToThisURLCheck(value bool) ASMPolicyURLEdit {
+	e.set("flows-to-this-url-check", native.Flag(value))
+	return e
+}
+
+// ClearFlowsToThisURLCheck gives flows-to-this-url-check its default.
+func (e ASMPolicyURLEdit) ClearFlowsToThisURLCheck() ASMPolicyURLEdit {
+	e.clear("flows-to-this-url-check")
+	return e
+}
+
+// SetIsEntryPoint sets is-entry-point. Entry point.
+func (e ASMPolicyURLEdit) SetIsEntryPoint(value bool) ASMPolicyURLEdit {
+	e.set("is-entry-point", native.Flag(value))
+	return e
+}
+
+// ClearIsEntryPoint gives is-entry-point its default.
+func (e ASMPolicyURLEdit) ClearIsEntryPoint() ASMPolicyURLEdit {
+	e.clear("is-entry-point")
+	return e
+}
+
+// SetIsReferrer sets is-referrer. URL is a referrer.
+func (e ASMPolicyURLEdit) SetIsReferrer(value bool) ASMPolicyURLEdit {
+	e.set("is-referrer", native.Flag(value))
+	return e
+}
+
+// ClearIsReferrer gives is-referrer its default.
+func (e ASMPolicyURLEdit) ClearIsReferrer() ASMPolicyURLEdit {
+	e.clear("is-referrer")
+	return e
+}
+
+// SetCanChangeDomainCookie sets can-change-domain-cookie. URL can change the domain cookie.
+func (e ASMPolicyURLEdit) SetCanChangeDomainCookie(value bool) ASMPolicyURLEdit {
+	e.set("can-change-domain-cookie", native.Flag(value))
+	return e
+}
+
+// ClearCanChangeDomainCookie gives can-change-domain-cookie its default.
+func (e ASMPolicyURLEdit) ClearCanChangeDomainCookie() ASMPolicyURLEdit {
+	e.clear("can-change-domain-cookie")
+	return e
+}
+
+// SetDynamicFlows sets dynamic-flows. Dynamic flows. One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning.
+func (e ASMPolicyURLEdit) SetDynamicFlows(value string) ASMPolicyURLEdit {
+	e.set("dynamic-flows", native.Text(value))
+	return e
+}
+
+// ClearDynamicFlows gives dynamic-flows its default.
+func (e ASMPolicyURLEdit) ClearDynamicFlows() ASMPolicyURLEdit {
+	e.clear("dynamic-flows")
+	return e
+}
+
+// SetAccessProfile sets access-profile. Access profile.
+func (e ASMPolicyURLEdit) SetAccessProfile(value string) ASMPolicyURLEdit {
+	e.set("access-profile", native.Text(value))
+	return e
+}
+
+// ClearAccessProfile gives access-profile its default.
+func (e ASMPolicyURLEdit) ClearAccessProfile() ASMPolicyURLEdit {
+	e.clear("access-profile")
+	return e
+}
+
+// SetCorsAllowOriginsMode sets cors-allow-origins-mode. HTML5 cross-domain requests: change of the allowed origins.
+func (e ASMPolicyURLEdit) SetCorsAllowOriginsMode(value ASMPolicyURLCorsAllowOriginsMode) ASMPolicyURLEdit {
+	e.word("cors-allow-origins-mode", string(value), value.Known())
+	return e
+}
+
+// ClearCorsAllowOriginsMode gives cors-allow-origins-mode its default.
+func (e ASMPolicyURLEdit) ClearCorsAllowOriginsMode() ASMPolicyURLEdit {
+	e.clear("cors-allow-origins-mode")
+	return e
+}
+
+// SetCorsAllowedOrigins sets cors-allowed-origins. HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+func (e ASMPolicyURLEdit) SetCorsAllowedOrigins(value string) ASMPolicyURLEdit {
+	e.set("cors-allowed-origins", native.Text(value))
+	return e
+}
+
+// ClearCorsAllowedOrigins gives cors-allowed-origins its default.
+func (e ASMPolicyURLEdit) ClearCorsAllowedOrigins() ASMPolicyURLEdit {
+	e.clear("cors-allowed-origins")
+	return e
+}
+
+// SetCorsCheckAllowedMethods sets cors-check-allowed-methods. HTML5 cross-domain requests: replace the allowed methods.
+func (e ASMPolicyURLEdit) SetCorsCheckAllowedMethods(value bool) ASMPolicyURLEdit {
+	e.set("cors-check-allowed-methods", native.Flag(value))
+	return e
+}
+
+// ClearCorsCheckAllowedMethods gives cors-check-allowed-methods its default.
+func (e ASMPolicyURLEdit) ClearCorsCheckAllowedMethods() ASMPolicyURLEdit {
+	e.clear("cors-check-allowed-methods")
+	return e
+}
+
+// SetCorsAllowedMethods sets cors-allowed-methods. HTML5 cross-domain requests: allowed methods. One method on each line. The order has no meaning.
+func (e ASMPolicyURLEdit) SetCorsAllowedMethods(value string) ASMPolicyURLEdit {
+	e.set("cors-allowed-methods", native.Text(value))
+	return e
+}
+
+// ClearCorsAllowedMethods gives cors-allowed-methods its default.
+func (e ASMPolicyURLEdit) ClearCorsAllowedMethods() ASMPolicyURLEdit {
+	e.clear("cors-allowed-methods")
+	return e
+}
+
+// SetCorsCheckAllowedHeaders sets cors-check-allowed-headers. HTML5 cross-domain requests: replace the allowed headers.
+func (e ASMPolicyURLEdit) SetCorsCheckAllowedHeaders(value bool) ASMPolicyURLEdit {
+	e.set("cors-check-allowed-headers", native.Flag(value))
+	return e
+}
+
+// ClearCorsCheckAllowedHeaders gives cors-check-allowed-headers its default.
+func (e ASMPolicyURLEdit) ClearCorsCheckAllowedHeaders() ASMPolicyURLEdit {
+	e.clear("cors-check-allowed-headers")
+	return e
+}
+
+// SetCorsAllowedHeaders sets cors-allowed-headers. HTML5 cross-domain requests: allowed headers. One header on each line. The order has no meaning.
+func (e ASMPolicyURLEdit) SetCorsAllowedHeaders(value string) ASMPolicyURLEdit {
+	e.set("cors-allowed-headers", native.Text(value))
+	return e
+}
+
+// ClearCorsAllowedHeaders gives cors-allowed-headers its default.
+func (e ASMPolicyURLEdit) ClearCorsAllowedHeaders() ASMPolicyURLEdit {
+	e.clear("cors-allowed-headers")
+	return e
+}
+
+// SetCorsCheckExposedHeaders sets cors-check-exposed-headers. HTML5 cross-domain requests: replace the exposed headers.
+func (e ASMPolicyURLEdit) SetCorsCheckExposedHeaders(value bool) ASMPolicyURLEdit {
+	e.set("cors-check-exposed-headers", native.Flag(value))
+	return e
+}
+
+// ClearCorsCheckExposedHeaders gives cors-check-exposed-headers its default.
+func (e ASMPolicyURLEdit) ClearCorsCheckExposedHeaders() ASMPolicyURLEdit {
+	e.clear("cors-check-exposed-headers")
+	return e
+}
+
+// SetCorsExposedHeaders sets cors-exposed-headers. HTML5 cross-domain requests: exposed headers. One header on each line. The order has no meaning.
+func (e ASMPolicyURLEdit) SetCorsExposedHeaders(value string) ASMPolicyURLEdit {
+	e.set("cors-exposed-headers", native.Text(value))
+	return e
+}
+
+// ClearCorsExposedHeaders gives cors-exposed-headers its default.
+func (e ASMPolicyURLEdit) ClearCorsExposedHeaders() ASMPolicyURLEdit {
+	e.clear("cors-exposed-headers")
+	return e
+}
+
+// SetCorsCheckCredentials sets cors-check-credentials. HTML5 cross-domain requests: replace the credentials.
+func (e ASMPolicyURLEdit) SetCorsCheckCredentials(value bool) ASMPolicyURLEdit {
+	e.set("cors-check-credentials", native.Flag(value))
+	return e
+}
+
+// ClearCorsCheckCredentials gives cors-check-credentials its default.
+func (e ASMPolicyURLEdit) ClearCorsCheckCredentials() ASMPolicyURLEdit {
+	e.clear("cors-check-credentials")
+	return e
+}
+
+// SetCorsAllowCredentials sets cors-allow-credentials. HTML5 cross-domain requests: allow credentials.
+func (e ASMPolicyURLEdit) SetCorsAllowCredentials(value bool) ASMPolicyURLEdit {
+	e.set("cors-allow-credentials", native.Flag(value))
+	return e
+}
+
+// ClearCorsAllowCredentials gives cors-allow-credentials its default.
+func (e ASMPolicyURLEdit) ClearCorsAllowCredentials() ASMPolicyURLEdit {
+	e.clear("cors-allow-credentials")
+	return e
+}
+
+// SetCorsCheckMaximumAge sets cors-check-maximum-age. HTML5 cross-domain requests: replace the maximum age.
+func (e ASMPolicyURLEdit) SetCorsCheckMaximumAge(value bool) ASMPolicyURLEdit {
+	e.set("cors-check-maximum-age", native.Flag(value))
+	return e
+}
+
+// ClearCorsCheckMaximumAge gives cors-check-maximum-age its default.
+func (e ASMPolicyURLEdit) ClearCorsCheckMaximumAge() ASMPolicyURLEdit {
+	e.clear("cors-check-maximum-age")
+	return e
+}
+
+// SetCorsMaximumAge sets cors-maximum-age. HTML5 cross-domain requests: maximum age, in seconds.
+func (e ASMPolicyURLEdit) SetCorsMaximumAge(value int64) ASMPolicyURLEdit {
+	e.set("cors-maximum-age", native.Integer(value))
+	return e
+}
+
+// ClearCorsMaximumAge gives cors-maximum-age its default.
+func (e ASMPolicyURLEdit) ClearCorsMaximumAge() ASMPolicyURLEdit {
+	e.clear("cors-maximum-age")
+	return e
+}
+
+// ASMPolicyURLParameterType is a word of the method Type of [ASMPolicyURLParameter]. A device of a later version
+// can give another word.
+type ASMPolicyURLParameterType string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyURLParameterTypeExplicit ASMPolicyURLParameterType = "explicit"
+	ASMPolicyURLParameterTypeWildcard ASMPolicyURLParameterType = "wildcard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyURLParameterType) Known() bool {
+	switch word {
+	case ASMPolicyURLParameterTypeExplicit, ASMPolicyURLParameterTypeWildcard:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyURLParameter is an object of the kind asm/policy/url-parameter.
+//
+// Parameter of a URL.
+//
+// Kind asm/policy/url-parameter. Access: manage.
+type ASMPolicyURLParameter struct{ node }
+
+// KindASMPolicyURLParameter is the kind of [ASMPolicyURLParameter], for a load.
+const KindASMPolicyURLParameter = "asm/policy/url-parameter"
+
+// Kind returns asm/policy/url-parameter.
+func (ASMPolicyURLParameter) Kind() string { return KindASMPolicyURLParameter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyURLParameter) Ref() Ref[ASMPolicyURLParameter] {
+	return Ref[ASMPolicyURLParameter]{o.NativeKey()}
+}
+
+// URL returns url. URL. Only a replacement of the object changes it.
+func (o ASMPolicyURLParameter) URL() (string, error) { return text(o.node, "url") }
+
+// NameValue returns name. Parameter name. Only a replacement of the object changes it.
+func (o ASMPolicyURLParameter) NameValue() (string, error) { return text(o.node, "name") }
+
+// Type returns type. Type. Default: explicit. Only a replacement of the object changes it.
+func (o ASMPolicyURLParameter) Type() (ASMPolicyURLParameterType, error) {
+	return word[ASMPolicyURLParameterType](o.node, "type")
+}
+
+// Mandatory returns mandatory. Mandatory. Only an explicit parameter has it. Default: false.
+func (o ASMPolicyURLParameter) Mandatory() (bool, error) { return flag(o.node, "mandatory") }
+
+// ValueType returns value-type. Parameter value type.
+func (o ASMPolicyURLParameter) ValueType() (string, error) { return text(o.node, "value-type") }
+
+// ParameterLocation returns parameter-location. Parameter location. Default: any.
+func (o ASMPolicyURLParameter) ParameterLocation() (string, error) {
+	return text(o.node, "parameter-location")
+}
+
+// PerformStaging returns perform-staging. Staging.
+func (o ASMPolicyURLParameter) PerformStaging() (bool, error) { return flag(o.node, "perform-staging") }
+
+// SensitiveParameter returns sensitive-parameter. Sensitive parameter. Default: false.
+func (o ASMPolicyURLParameter) SensitiveParameter() (bool, error) {
+	return flag(o.node, "sensitive-parameter")
+}
+
+// AllowEmptyValue returns allow-empty-value. Allow empty value. Default: true.
+func (o ASMPolicyURLParameter) AllowEmptyValue() (bool, error) {
+	return flag(o.node, "allow-empty-value")
+}
+
+// AllowRepeatedParameterName returns allow-repeated-parameter-name. Allow repeated occurrences.
+func (o ASMPolicyURLParameter) AllowRepeatedParameterName() (bool, error) {
+	return flag(o.node, "allow-repeated-parameter-name")
+}
+
+// AttackSignaturesCheck returns attack-signatures-check. Check attack signatures. Default: true.
+func (o ASMPolicyURLParameter) AttackSignaturesCheck() (bool, error) {
+	return flag(o.node, "attack-signatures-check")
+}
+
+// CheckMaxValueLength returns check-max-value-length. Check maximum length. Default: false.
+func (o ASMPolicyURLParameter) CheckMaxValueLength() (bool, error) {
+	return flag(o.node, "check-max-value-length")
+}
+
+// CheckMetachars returns check-metachars. Check characters on this parameter name. Only a wildcard has it. Default: false.
+func (o ASMPolicyURLParameter) CheckMetachars() (bool, error) { return flag(o.node, "check-metachars") }
+
+// ASMPolicyURLParameterEdit changes one asm/policy/url-parameter in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyURLParameterEdit struct{ edit }
+
+// SetURL sets url. URL. Only a replacement of the object changes it.
+func (e ASMPolicyURLParameterEdit) SetURL(value string) ASMPolicyURLParameterEdit {
+	e.set("url", native.Text(value))
+	return e
+}
+
+// ClearURL gives url its default.
+func (e ASMPolicyURLParameterEdit) ClearURL() ASMPolicyURLParameterEdit {
+	e.clear("url")
+	return e
+}
+
+// SetName sets name. Parameter name. Only a replacement of the object changes it.
+func (e ASMPolicyURLParameterEdit) SetName(value string) ASMPolicyURLParameterEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMPolicyURLParameterEdit) ClearName() ASMPolicyURLParameterEdit {
+	e.clear("name")
+	return e
+}
+
+// SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
+func (e ASMPolicyURLParameterEdit) SetType(value ASMPolicyURLParameterType) ASMPolicyURLParameterEdit {
+	e.word("type", string(value), value.Known())
+	return e
+}
+
+// ClearType gives type its default.
+func (e ASMPolicyURLParameterEdit) ClearType() ASMPolicyURLParameterEdit {
+	e.clear("type")
+	return e
+}
+
+// SetMandatory sets mandatory. Mandatory. Only an explicit parameter has it. Default: false.
+func (e ASMPolicyURLParameterEdit) SetMandatory(value bool) ASMPolicyURLParameterEdit {
+	e.set("mandatory", native.Flag(value))
+	return e
+}
+
+// ClearMandatory gives mandatory its default.
+func (e ASMPolicyURLParameterEdit) ClearMandatory() ASMPolicyURLParameterEdit {
+	e.clear("mandatory")
+	return e
+}
+
+// SetValueType sets value-type. Parameter value type.
+func (e ASMPolicyURLParameterEdit) SetValueType(value string) ASMPolicyURLParameterEdit {
+	e.set("value-type", native.Text(value))
+	return e
+}
+
+// ClearValueType gives value-type its default.
+func (e ASMPolicyURLParameterEdit) ClearValueType() ASMPolicyURLParameterEdit {
+	e.clear("value-type")
+	return e
+}
+
+// SetParameterLocation sets parameter-location. Parameter location. Default: any.
+func (e ASMPolicyURLParameterEdit) SetParameterLocation(value string) ASMPolicyURLParameterEdit {
+	e.set("parameter-location", native.Text(value))
+	return e
+}
+
+// ClearParameterLocation gives parameter-location its default.
+func (e ASMPolicyURLParameterEdit) ClearParameterLocation() ASMPolicyURLParameterEdit {
+	e.clear("parameter-location")
+	return e
+}
+
+// SetPerformStaging sets perform-staging. Staging.
+func (e ASMPolicyURLParameterEdit) SetPerformStaging(value bool) ASMPolicyURLParameterEdit {
+	e.set("perform-staging", native.Flag(value))
+	return e
+}
+
+// ClearPerformStaging gives perform-staging its default.
+func (e ASMPolicyURLParameterEdit) ClearPerformStaging() ASMPolicyURLParameterEdit {
+	e.clear("perform-staging")
+	return e
+}
+
+// SetSensitiveParameter sets sensitive-parameter. Sensitive parameter. Default: false.
+func (e ASMPolicyURLParameterEdit) SetSensitiveParameter(value bool) ASMPolicyURLParameterEdit {
+	e.set("sensitive-parameter", native.Flag(value))
+	return e
+}
+
+// ClearSensitiveParameter gives sensitive-parameter its default.
+func (e ASMPolicyURLParameterEdit) ClearSensitiveParameter() ASMPolicyURLParameterEdit {
+	e.clear("sensitive-parameter")
+	return e
+}
+
+// SetAllowEmptyValue sets allow-empty-value. Allow empty value. Default: true.
+func (e ASMPolicyURLParameterEdit) SetAllowEmptyValue(value bool) ASMPolicyURLParameterEdit {
+	e.set("allow-empty-value", native.Flag(value))
+	return e
+}
+
+// ClearAllowEmptyValue gives allow-empty-value its default.
+func (e ASMPolicyURLParameterEdit) ClearAllowEmptyValue() ASMPolicyURLParameterEdit {
+	e.clear("allow-empty-value")
+	return e
+}
+
+// SetAllowRepeatedParameterName sets allow-repeated-parameter-name. Allow repeated occurrences.
+func (e ASMPolicyURLParameterEdit) SetAllowRepeatedParameterName(value bool) ASMPolicyURLParameterEdit {
+	e.set("allow-repeated-parameter-name", native.Flag(value))
+	return e
+}
+
+// ClearAllowRepeatedParameterName gives allow-repeated-parameter-name its default.
+func (e ASMPolicyURLParameterEdit) ClearAllowRepeatedParameterName() ASMPolicyURLParameterEdit {
+	e.clear("allow-repeated-parameter-name")
+	return e
+}
+
+// SetAttackSignaturesCheck sets attack-signatures-check. Check attack signatures. Default: true.
+func (e ASMPolicyURLParameterEdit) SetAttackSignaturesCheck(value bool) ASMPolicyURLParameterEdit {
+	e.set("attack-signatures-check", native.Flag(value))
+	return e
+}
+
+// ClearAttackSignaturesCheck gives attack-signatures-check its default.
+func (e ASMPolicyURLParameterEdit) ClearAttackSignaturesCheck() ASMPolicyURLParameterEdit {
+	e.clear("attack-signatures-check")
+	return e
+}
+
+// SetCheckMaxValueLength sets check-max-value-length. Check maximum length. Default: false.
+func (e ASMPolicyURLParameterEdit) SetCheckMaxValueLength(value bool) ASMPolicyURLParameterEdit {
+	e.set("check-max-value-length", native.Flag(value))
+	return e
+}
+
+// ClearCheckMaxValueLength gives check-max-value-length its default.
+func (e ASMPolicyURLParameterEdit) ClearCheckMaxValueLength() ASMPolicyURLParameterEdit {
+	e.clear("check-max-value-length")
+	return e
+}
+
+// SetCheckMetachars sets check-metachars. Check characters on this parameter name. Only a wildcard has it. Default: false.
+func (e ASMPolicyURLParameterEdit) SetCheckMetachars(value bool) ASMPolicyURLParameterEdit {
+	e.set("check-metachars", native.Flag(value))
+	return e
+}
+
+// ClearCheckMetachars gives check-metachars its default.
+func (e ASMPolicyURLParameterEdit) ClearCheckMetachars() ASMPolicyURLParameterEdit {
+	e.clear("check-metachars")
+	return e
+}
+
+// ASMPolicyWebhookTriggerEvent is a word of the method TriggerEvent of [ASMPolicyWebhook]. A device of a later version
+// can give another word.
+type ASMPolicyWebhookTriggerEvent string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyWebhookTriggerEventApplyPolicy                   ASMPolicyWebhookTriggerEvent = "apply-policy"
+	ASMPolicyWebhookTriggerEventApplyPolicyFailed             ASMPolicyWebhookTriggerEvent = "apply-policy-failed"
+	ASMPolicyWebhookTriggerEventHTTPRequestIllegal            ASMPolicyWebhookTriggerEvent = "http-request-illegal"
+	ASMPolicyWebhookTriggerEventHTTPRequestNeedingExamination ASMPolicyWebhookTriggerEvent = "http-request-needing-examination"
+	ASMPolicyWebhookTriggerEventHTTPRequestLikelyMalicious    ASMPolicyWebhookTriggerEvent = "http-request-likely-malicious"
+	ASMPolicyWebhookTriggerEventIncidentStart                 ASMPolicyWebhookTriggerEvent = "incident-start"
+	ASMPolicyWebhookTriggerEventIncidentEnd                   ASMPolicyWebhookTriggerEvent = "incident-end"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyWebhookTriggerEvent) Known() bool {
+	switch word {
+	case ASMPolicyWebhookTriggerEventApplyPolicy, ASMPolicyWebhookTriggerEventApplyPolicyFailed, ASMPolicyWebhookTriggerEventHTTPRequestIllegal, ASMPolicyWebhookTriggerEventHTTPRequestNeedingExamination, ASMPolicyWebhookTriggerEventHTTPRequestLikelyMalicious, ASMPolicyWebhookTriggerEventIncidentStart, ASMPolicyWebhookTriggerEventIncidentEnd:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyWebhook is an object of the kind asm/policy/webhook.
+//
+// Webhook.
+//
+// Kind asm/policy/webhook. Access: manage.
+type ASMPolicyWebhook struct{ node }
+
+// KindASMPolicyWebhook is the kind of [ASMPolicyWebhook], for a load.
+const KindASMPolicyWebhook = "asm/policy/webhook"
+
+// Kind returns asm/policy/webhook.
+func (ASMPolicyWebhook) Kind() string { return KindASMPolicyWebhook }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyWebhook) Ref() Ref[ASMPolicyWebhook] { return Ref[ASMPolicyWebhook]{o.NativeKey()} }
+
+// NameValue returns name. Name. Only a replacement of the object changes it.
+func (o ASMPolicyWebhook) NameValue() (string, error) { return text(o.node, "name") }
+
+// TriggerEvent returns trigger-event. Trigger event.
+func (o ASMPolicyWebhook) TriggerEvent() (ASMPolicyWebhookTriggerEvent, error) {
+	return word[ASMPolicyWebhookTriggerEvent](o.node, "trigger-event")
+}
+
+// URL returns url. URL.
+func (o ASMPolicyWebhook) URL() (string, error) { return text(o.node, "url") }
+
+// ContentType returns content-type. Content type.
+func (o ASMPolicyWebhook) ContentType() (string, error) { return text(o.node, "content-type") }
+
+// Body returns body. Body.
+func (o ASMPolicyWebhook) Body() (string, error) { return text(o.node, "body") }
+
+// ASMPolicyWebhookEdit changes one asm/policy/webhook in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyWebhookEdit struct{ edit }
+
+// SetName sets name. Name. Only a replacement of the object changes it.
+func (e ASMPolicyWebhookEdit) SetName(value string) ASMPolicyWebhookEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMPolicyWebhookEdit) ClearName() ASMPolicyWebhookEdit {
+	e.clear("name")
+	return e
+}
+
+// SetTriggerEvent sets trigger-event. Trigger event.
+func (e ASMPolicyWebhookEdit) SetTriggerEvent(value ASMPolicyWebhookTriggerEvent) ASMPolicyWebhookEdit {
+	e.word("trigger-event", string(value), value.Known())
+	return e
+}
+
+// ClearTriggerEvent gives trigger-event its default.
+func (e ASMPolicyWebhookEdit) ClearTriggerEvent() ASMPolicyWebhookEdit {
+	e.clear("trigger-event")
+	return e
+}
+
+// SetURL sets url. URL.
+func (e ASMPolicyWebhookEdit) SetURL(value string) ASMPolicyWebhookEdit {
+	e.set("url", native.Text(value))
+	return e
+}
+
+// ClearURL gives url its default.
+func (e ASMPolicyWebhookEdit) ClearURL() ASMPolicyWebhookEdit {
+	e.clear("url")
+	return e
+}
+
+// SetContentType sets content-type. Content type.
+func (e ASMPolicyWebhookEdit) SetContentType(value string) ASMPolicyWebhookEdit {
+	e.set("content-type", native.Text(value))
+	return e
+}
+
+// ClearContentType gives content-type its default.
+func (e ASMPolicyWebhookEdit) ClearContentType() ASMPolicyWebhookEdit {
+	e.clear("content-type")
+	return e
+}
+
+// SetBody sets body. Body.
+func (e ASMPolicyWebhookEdit) SetBody(value string) ASMPolicyWebhookEdit {
+	e.set("body", native.Text(value))
+	return e
+}
+
+// ClearBody gives body its default.
+func (e ASMPolicyWebhookEdit) ClearBody() ASMPolicyWebhookEdit {
+	e.clear("body")
+	return e
+}
+
+// ASMPolicyWebsocketURLProtocol is a word of the method Protocol of [ASMPolicyWebsocketURL]. A device of a later version
+// can give another word.
+type ASMPolicyWebsocketURLProtocol string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyWebsocketURLProtocolWs  ASMPolicyWebsocketURLProtocol = "ws"
+	ASMPolicyWebsocketURLProtocolWss ASMPolicyWebsocketURLProtocol = "wss"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyWebsocketURLProtocol) Known() bool {
+	switch word {
+	case ASMPolicyWebsocketURLProtocolWs, ASMPolicyWebsocketURLProtocolWss:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyWebsocketURLType is a word of the method Type of [ASMPolicyWebsocketURL]. A device of a later version
+// can give another word.
+type ASMPolicyWebsocketURLType string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyWebsocketURLTypeExplicit ASMPolicyWebsocketURLType = "explicit"
+	ASMPolicyWebsocketURLTypeWildcard ASMPolicyWebsocketURLType = "wildcard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyWebsocketURLType) Known() bool {
+	switch word {
+	case ASMPolicyWebsocketURLTypeExplicit, ASMPolicyWebsocketURLTypeWildcard:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyWebsocketURLUnsupportedExtensions is a word of the method UnsupportedExtensions of [ASMPolicyWebsocketURL]. A device of a later version
+// can give another word.
+type ASMPolicyWebsocketURLUnsupportedExtensions string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyWebsocketURLUnsupportedExtensionsRemove ASMPolicyWebsocketURLUnsupportedExtensions = "remove"
+	ASMPolicyWebsocketURLUnsupportedExtensionsIgnore ASMPolicyWebsocketURLUnsupportedExtensions = "ignore"
+	ASMPolicyWebsocketURLUnsupportedExtensionsBlock  ASMPolicyWebsocketURLUnsupportedExtensions = "block"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyWebsocketURLUnsupportedExtensions) Known() bool {
+	switch word {
+	case ASMPolicyWebsocketURLUnsupportedExtensionsRemove, ASMPolicyWebsocketURLUnsupportedExtensionsIgnore, ASMPolicyWebsocketURLUnsupportedExtensionsBlock:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyWebsocketURLCorsEnforcementMode is a word of the method CorsEnforcementMode of [ASMPolicyWebsocketURL]. A device of a later version
+// can give another word.
+type ASMPolicyWebsocketURLCorsEnforcementMode string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyWebsocketURLCorsEnforcementModeDisabled ASMPolicyWebsocketURLCorsEnforcementMode = "disabled"
+	ASMPolicyWebsocketURLCorsEnforcementModeEnforce  ASMPolicyWebsocketURLCorsEnforcementMode = "enforce"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyWebsocketURLCorsEnforcementMode) Known() bool {
+	switch word {
+	case ASMPolicyWebsocketURLCorsEnforcementModeDisabled, ASMPolicyWebsocketURLCorsEnforcementModeEnforce:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyWebsocketURL is an object of the kind asm/policy/websocket-url.
+//
+// WebSocket URL.
+//
+// Kind asm/policy/websocket-url. Access: manage.
+type ASMPolicyWebsocketURL struct{ node }
+
+// KindASMPolicyWebsocketURL is the kind of [ASMPolicyWebsocketURL], for a load.
+const KindASMPolicyWebsocketURL = "asm/policy/websocket-url"
+
+// Kind returns asm/policy/websocket-url.
+func (ASMPolicyWebsocketURL) Kind() string { return KindASMPolicyWebsocketURL }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyWebsocketURL) Ref() Ref[ASMPolicyWebsocketURL] {
+	return Ref[ASMPolicyWebsocketURL]{o.NativeKey()}
+}
+
+// Protocol returns protocol. Protocol. Only a replacement of the object changes it.
+func (o ASMPolicyWebsocketURL) Protocol() (ASMPolicyWebsocketURLProtocol, error) {
+	return word[ASMPolicyWebsocketURLProtocol](o.node, "protocol")
+}
+
+// NameValue returns name. WebSocket URL. Only a replacement of the object changes it.
+func (o ASMPolicyWebsocketURL) NameValue() (string, error) { return text(o.node, "name") }
+
+// Type returns type. Type. Default: explicit. Only a replacement of the object changes it.
+func (o ASMPolicyWebsocketURL) Type() (ASMPolicyWebsocketURLType, error) {
+	return word[ASMPolicyWebsocketURLType](o.node, "type")
+}
+
+// Description returns description. Description.
+func (o ASMPolicyWebsocketURL) Description() (string, error) { return text(o.node, "description") }
+
+// IsAllowed returns is-allowed. Allowed. Default: true. Only a replacement of the object changes it.
+func (o ASMPolicyWebsocketURL) IsAllowed() (bool, error) { return flag(o.node, "is-allowed") }
+
+// PerformStaging returns perform-staging. Staging.
+func (o ASMPolicyWebsocketURL) PerformStaging() (bool, error) { return flag(o.node, "perform-staging") }
+
+// AttackSignaturesCheck returns attack-signatures-check. Check attack signatures.
+func (o ASMPolicyWebsocketURL) AttackSignaturesCheck() (bool, error) {
+	return flag(o.node, "attack-signatures-check")
+}
+
+// CheckPayload returns check-payload. Check the payload of messages.
+func (o ASMPolicyWebsocketURL) CheckPayload() (bool, error) { return flag(o.node, "check-payload") }
+
+// AllowTextMessage returns allow-text-message. Allow plain text messages. Default: true.
+func (o ASMPolicyWebsocketURL) AllowTextMessage() (bool, error) {
+	return flag(o.node, "allow-text-message")
+}
+
+// AllowJSONMessage returns allow-json-message. Allow JSON messages.
+func (o ASMPolicyWebsocketURL) AllowJSONMessage() (bool, error) {
+	return flag(o.node, "allow-json-message")
+}
+
+// AllowBinaryMessage returns allow-binary-message. Allow binary messages.
+func (o ASMPolicyWebsocketURL) AllowBinaryMessage() (bool, error) {
+	return flag(o.node, "allow-binary-message")
+}
+
+// UnsupportedExtensions returns unsupported-extensions. Action on an extension that is not supported.
+func (o ASMPolicyWebsocketURL) UnsupportedExtensions() (ASMPolicyWebsocketURLUnsupportedExtensions, error) {
+	return word[ASMPolicyWebsocketURLUnsupportedExtensions](o.node, "unsupported-extensions")
+}
+
+// CheckMessageFrameMaxSize returns check-message-frame-max-size. Check the largest size of a message frame.
+func (o ASMPolicyWebsocketURL) CheckMessageFrameMaxSize() (bool, error) {
+	return flag(o.node, "check-message-frame-max-size")
+}
+
+// MessageFrameMaxSize returns message-frame-max-size. Largest size of a message frame, in bytes.
+func (o ASMPolicyWebsocketURL) MessageFrameMaxSize() (int64, error) {
+	return integer(o.node, "message-frame-max-size")
+}
+
+// CheckMessageFrameMaxCount returns check-message-frame-max-count. Check the largest number of frames of a message.
+func (o ASMPolicyWebsocketURL) CheckMessageFrameMaxCount() (bool, error) {
+	return flag(o.node, "check-message-frame-max-count")
+}
+
+// MessageFrameMaxCount returns message-frame-max-count. Largest number of frames of a message.
+func (o ASMPolicyWebsocketURL) MessageFrameMaxCount() (int64, error) {
+	return integer(o.node, "message-frame-max-count")
+}
+
+// CheckBinaryMessageMaxSize returns check-binary-message-max-size. Check the largest size of a binary message. The service gives it only while allow-binary-message is true.
+func (o ASMPolicyWebsocketURL) CheckBinaryMessageMaxSize() (bool, error) {
+	return flag(o.node, "check-binary-message-max-size")
+}
+
+// BinaryMessageMaxSize returns binary-message-max-size. Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true.
+func (o ASMPolicyWebsocketURL) BinaryMessageMaxSize() (int64, error) {
+	return integer(o.node, "binary-message-max-size")
+}
+
+// WildcardIncludesSlash returns wildcard-includes-slash. Wildcard matches a slash. Only a wildcard has it.
+func (o ASMPolicyWebsocketURL) WildcardIncludesSlash() (bool, error) {
+	return flag(o.node, "wildcard-includes-slash")
+}
+
+// CorsEnforcementMode returns cors-enforcement-mode. HTML5 cross-domain requests: enforcement.
+func (o ASMPolicyWebsocketURL) CorsEnforcementMode() (ASMPolicyWebsocketURLCorsEnforcementMode, error) {
+	return word[ASMPolicyWebsocketURLCorsEnforcementMode](o.node, "cors-enforcement-mode")
+}
+
+// CorsAllowedOrigins returns cors-allowed-origins. HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+func (o ASMPolicyWebsocketURL) CorsAllowedOrigins() (string, error) {
+	return text(o.node, "cors-allowed-origins")
+}
+
+// MetacharsCheck returns metachars-check. Check characters on this URL. Only a wildcard has it.
+func (o ASMPolicyWebsocketURL) MetacharsCheck() (bool, error) { return flag(o.node, "metachars-check") }
+
+// MetacharOverrides returns metachar-overrides. Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+func (o ASMPolicyWebsocketURL) MetacharOverrides() (string, error) {
+	return text(o.node, "metachar-overrides")
+}
+
+// JSONProfile returns json-profile. JSON profile.
+func (o ASMPolicyWebsocketURL) JSONProfile() (string, error) { return text(o.node, "json-profile") }
+
+// PlainTextProfile returns plain-text-profile. Plain text profile.
+func (o ASMPolicyWebsocketURL) PlainTextProfile() (string, error) {
+	return text(o.node, "plain-text-profile")
+}
+
+// ASMPolicyWebsocketURLEdit changes one asm/policy/websocket-url in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyWebsocketURLEdit struct{ edit }
+
+// SetProtocol sets protocol. Protocol. Only a replacement of the object changes it.
+func (e ASMPolicyWebsocketURLEdit) SetProtocol(value ASMPolicyWebsocketURLProtocol) ASMPolicyWebsocketURLEdit {
+	e.word("protocol", string(value), value.Known())
+	return e
+}
+
+// ClearProtocol gives protocol its default.
+func (e ASMPolicyWebsocketURLEdit) ClearProtocol() ASMPolicyWebsocketURLEdit {
+	e.clear("protocol")
+	return e
+}
+
+// SetName sets name. WebSocket URL. Only a replacement of the object changes it.
+func (e ASMPolicyWebsocketURLEdit) SetName(value string) ASMPolicyWebsocketURLEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMPolicyWebsocketURLEdit) ClearName() ASMPolicyWebsocketURLEdit {
+	e.clear("name")
+	return e
+}
+
+// SetType sets type. Type. Default: explicit. Only a replacement of the object changes it.
+func (e ASMPolicyWebsocketURLEdit) SetType(value ASMPolicyWebsocketURLType) ASMPolicyWebsocketURLEdit {
+	e.word("type", string(value), value.Known())
+	return e
+}
+
+// ClearType gives type its default.
+func (e ASMPolicyWebsocketURLEdit) ClearType() ASMPolicyWebsocketURLEdit {
+	e.clear("type")
+	return e
+}
+
+// SetDescription sets description. Description.
+func (e ASMPolicyWebsocketURLEdit) SetDescription(value string) ASMPolicyWebsocketURLEdit {
+	e.set("description", native.Text(value))
+	return e
+}
+
+// ClearDescription gives description its default.
+func (e ASMPolicyWebsocketURLEdit) ClearDescription() ASMPolicyWebsocketURLEdit {
+	e.clear("description")
+	return e
+}
+
+// SetIsAllowed sets is-allowed. Allowed. Default: true. Only a replacement of the object changes it.
+func (e ASMPolicyWebsocketURLEdit) SetIsAllowed(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("is-allowed", native.Flag(value))
+	return e
+}
+
+// ClearIsAllowed gives is-allowed its default.
+func (e ASMPolicyWebsocketURLEdit) ClearIsAllowed() ASMPolicyWebsocketURLEdit {
+	e.clear("is-allowed")
+	return e
+}
+
+// SetPerformStaging sets perform-staging. Staging.
+func (e ASMPolicyWebsocketURLEdit) SetPerformStaging(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("perform-staging", native.Flag(value))
+	return e
+}
+
+// ClearPerformStaging gives perform-staging its default.
+func (e ASMPolicyWebsocketURLEdit) ClearPerformStaging() ASMPolicyWebsocketURLEdit {
+	e.clear("perform-staging")
+	return e
+}
+
+// SetAttackSignaturesCheck sets attack-signatures-check. Check attack signatures.
+func (e ASMPolicyWebsocketURLEdit) SetAttackSignaturesCheck(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("attack-signatures-check", native.Flag(value))
+	return e
+}
+
+// ClearAttackSignaturesCheck gives attack-signatures-check its default.
+func (e ASMPolicyWebsocketURLEdit) ClearAttackSignaturesCheck() ASMPolicyWebsocketURLEdit {
+	e.clear("attack-signatures-check")
+	return e
+}
+
+// SetCheckPayload sets check-payload. Check the payload of messages.
+func (e ASMPolicyWebsocketURLEdit) SetCheckPayload(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("check-payload", native.Flag(value))
+	return e
+}
+
+// ClearCheckPayload gives check-payload its default.
+func (e ASMPolicyWebsocketURLEdit) ClearCheckPayload() ASMPolicyWebsocketURLEdit {
+	e.clear("check-payload")
+	return e
+}
+
+// SetAllowTextMessage sets allow-text-message. Allow plain text messages. Default: true.
+func (e ASMPolicyWebsocketURLEdit) SetAllowTextMessage(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("allow-text-message", native.Flag(value))
+	return e
+}
+
+// ClearAllowTextMessage gives allow-text-message its default.
+func (e ASMPolicyWebsocketURLEdit) ClearAllowTextMessage() ASMPolicyWebsocketURLEdit {
+	e.clear("allow-text-message")
+	return e
+}
+
+// SetAllowJSONMessage sets allow-json-message. Allow JSON messages.
+func (e ASMPolicyWebsocketURLEdit) SetAllowJSONMessage(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("allow-json-message", native.Flag(value))
+	return e
+}
+
+// ClearAllowJSONMessage gives allow-json-message its default.
+func (e ASMPolicyWebsocketURLEdit) ClearAllowJSONMessage() ASMPolicyWebsocketURLEdit {
+	e.clear("allow-json-message")
+	return e
+}
+
+// SetAllowBinaryMessage sets allow-binary-message. Allow binary messages.
+func (e ASMPolicyWebsocketURLEdit) SetAllowBinaryMessage(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("allow-binary-message", native.Flag(value))
+	return e
+}
+
+// ClearAllowBinaryMessage gives allow-binary-message its default.
+func (e ASMPolicyWebsocketURLEdit) ClearAllowBinaryMessage() ASMPolicyWebsocketURLEdit {
+	e.clear("allow-binary-message")
+	return e
+}
+
+// SetUnsupportedExtensions sets unsupported-extensions. Action on an extension that is not supported.
+func (e ASMPolicyWebsocketURLEdit) SetUnsupportedExtensions(value ASMPolicyWebsocketURLUnsupportedExtensions) ASMPolicyWebsocketURLEdit {
+	e.word("unsupported-extensions", string(value), value.Known())
+	return e
+}
+
+// ClearUnsupportedExtensions gives unsupported-extensions its default.
+func (e ASMPolicyWebsocketURLEdit) ClearUnsupportedExtensions() ASMPolicyWebsocketURLEdit {
+	e.clear("unsupported-extensions")
+	return e
+}
+
+// SetCheckMessageFrameMaxSize sets check-message-frame-max-size. Check the largest size of a message frame.
+func (e ASMPolicyWebsocketURLEdit) SetCheckMessageFrameMaxSize(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("check-message-frame-max-size", native.Flag(value))
+	return e
+}
+
+// ClearCheckMessageFrameMaxSize gives check-message-frame-max-size its default.
+func (e ASMPolicyWebsocketURLEdit) ClearCheckMessageFrameMaxSize() ASMPolicyWebsocketURLEdit {
+	e.clear("check-message-frame-max-size")
+	return e
+}
+
+// SetMessageFrameMaxSize sets message-frame-max-size. Largest size of a message frame, in bytes.
+func (e ASMPolicyWebsocketURLEdit) SetMessageFrameMaxSize(value int64) ASMPolicyWebsocketURLEdit {
+	e.set("message-frame-max-size", native.Integer(value))
+	return e
+}
+
+// ClearMessageFrameMaxSize gives message-frame-max-size its default.
+func (e ASMPolicyWebsocketURLEdit) ClearMessageFrameMaxSize() ASMPolicyWebsocketURLEdit {
+	e.clear("message-frame-max-size")
+	return e
+}
+
+// SetCheckMessageFrameMaxCount sets check-message-frame-max-count. Check the largest number of frames of a message.
+func (e ASMPolicyWebsocketURLEdit) SetCheckMessageFrameMaxCount(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("check-message-frame-max-count", native.Flag(value))
+	return e
+}
+
+// ClearCheckMessageFrameMaxCount gives check-message-frame-max-count its default.
+func (e ASMPolicyWebsocketURLEdit) ClearCheckMessageFrameMaxCount() ASMPolicyWebsocketURLEdit {
+	e.clear("check-message-frame-max-count")
+	return e
+}
+
+// SetMessageFrameMaxCount sets message-frame-max-count. Largest number of frames of a message.
+func (e ASMPolicyWebsocketURLEdit) SetMessageFrameMaxCount(value int64) ASMPolicyWebsocketURLEdit {
+	e.set("message-frame-max-count", native.Integer(value))
+	return e
+}
+
+// ClearMessageFrameMaxCount gives message-frame-max-count its default.
+func (e ASMPolicyWebsocketURLEdit) ClearMessageFrameMaxCount() ASMPolicyWebsocketURLEdit {
+	e.clear("message-frame-max-count")
+	return e
+}
+
+// SetCheckBinaryMessageMaxSize sets check-binary-message-max-size. Check the largest size of a binary message. The service gives it only while allow-binary-message is true.
+func (e ASMPolicyWebsocketURLEdit) SetCheckBinaryMessageMaxSize(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("check-binary-message-max-size", native.Flag(value))
+	return e
+}
+
+// ClearCheckBinaryMessageMaxSize gives check-binary-message-max-size its default.
+func (e ASMPolicyWebsocketURLEdit) ClearCheckBinaryMessageMaxSize() ASMPolicyWebsocketURLEdit {
+	e.clear("check-binary-message-max-size")
+	return e
+}
+
+// SetBinaryMessageMaxSize sets binary-message-max-size. Largest size of a binary message, in bytes. The service gives it only while allow-binary-message is true.
+func (e ASMPolicyWebsocketURLEdit) SetBinaryMessageMaxSize(value int64) ASMPolicyWebsocketURLEdit {
+	e.set("binary-message-max-size", native.Integer(value))
+	return e
+}
+
+// ClearBinaryMessageMaxSize gives binary-message-max-size its default.
+func (e ASMPolicyWebsocketURLEdit) ClearBinaryMessageMaxSize() ASMPolicyWebsocketURLEdit {
+	e.clear("binary-message-max-size")
+	return e
+}
+
+// SetWildcardIncludesSlash sets wildcard-includes-slash. Wildcard matches a slash. Only a wildcard has it.
+func (e ASMPolicyWebsocketURLEdit) SetWildcardIncludesSlash(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("wildcard-includes-slash", native.Flag(value))
+	return e
+}
+
+// ClearWildcardIncludesSlash gives wildcard-includes-slash its default.
+func (e ASMPolicyWebsocketURLEdit) ClearWildcardIncludesSlash() ASMPolicyWebsocketURLEdit {
+	e.clear("wildcard-includes-slash")
+	return e
+}
+
+// SetCorsEnforcementMode sets cors-enforcement-mode. HTML5 cross-domain requests: enforcement.
+func (e ASMPolicyWebsocketURLEdit) SetCorsEnforcementMode(value ASMPolicyWebsocketURLCorsEnforcementMode) ASMPolicyWebsocketURLEdit {
+	e.word("cors-enforcement-mode", string(value), value.Known())
+	return e
+}
+
+// ClearCorsEnforcementMode gives cors-enforcement-mode its default.
+func (e ASMPolicyWebsocketURLEdit) ClearCorsEnforcementMode() ASMPolicyWebsocketURLEdit {
+	e.clear("cors-enforcement-mode")
+	return e
+}
+
+// SetCorsAllowedOrigins sets cors-allowed-origins. HTML5 cross-domain requests: allowed origins. One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning.
+func (e ASMPolicyWebsocketURLEdit) SetCorsAllowedOrigins(value string) ASMPolicyWebsocketURLEdit {
+	e.set("cors-allowed-origins", native.Text(value))
+	return e
+}
+
+// ClearCorsAllowedOrigins gives cors-allowed-origins its default.
+func (e ASMPolicyWebsocketURLEdit) ClearCorsAllowedOrigins() ASMPolicyWebsocketURLEdit {
+	e.clear("cors-allowed-origins")
+	return e
+}
+
+// SetMetacharsCheck sets metachars-check. Check characters on this URL. Only a wildcard has it.
+func (e ASMPolicyWebsocketURLEdit) SetMetacharsCheck(value bool) ASMPolicyWebsocketURLEdit {
+	e.set("metachars-check", native.Flag(value))
+	return e
+}
+
+// ClearMetacharsCheck gives metachars-check its default.
+func (e ASMPolicyWebsocketURLEdit) ClearMetacharsCheck() ASMPolicyWebsocketURLEdit {
+	e.clear("metachars-check")
+	return e
+}
+
+// SetMetacharOverrides sets metachar-overrides. Overridden characters. One character on each line, with true to allow it, such as 0x3c true. The order has no meaning.
+func (e ASMPolicyWebsocketURLEdit) SetMetacharOverrides(value string) ASMPolicyWebsocketURLEdit {
+	e.set("metachar-overrides", native.Text(value))
+	return e
+}
+
+// ClearMetacharOverrides gives metachar-overrides its default.
+func (e ASMPolicyWebsocketURLEdit) ClearMetacharOverrides() ASMPolicyWebsocketURLEdit {
+	e.clear("metachar-overrides")
+	return e
+}
+
+// SetJSONProfile sets json-profile. JSON profile.
+func (e ASMPolicyWebsocketURLEdit) SetJSONProfile(value string) ASMPolicyWebsocketURLEdit {
+	e.set("json-profile", native.Text(value))
+	return e
+}
+
+// ClearJSONProfile gives json-profile its default.
+func (e ASMPolicyWebsocketURLEdit) ClearJSONProfile() ASMPolicyWebsocketURLEdit {
+	e.clear("json-profile")
+	return e
+}
+
+// SetPlainTextProfile sets plain-text-profile. Plain text profile.
+func (e ASMPolicyWebsocketURLEdit) SetPlainTextProfile(value string) ASMPolicyWebsocketURLEdit {
+	e.set("plain-text-profile", native.Text(value))
+	return e
+}
+
+// ClearPlainTextProfile gives plain-text-profile its default.
+func (e ASMPolicyWebsocketURLEdit) ClearPlainTextProfile() ASMPolicyWebsocketURLEdit {
+	e.clear("plain-text-profile")
+	return e
+}
+
+// ASMPolicyXMLProfile is an object of the kind asm/policy/xml-profile.
+//
+// XML profile.
+//
+// Kind asm/policy/xml-profile. Access: manage.
+type ASMPolicyXMLProfile struct{ node }
+
+// KindASMPolicyXMLProfile is the kind of [ASMPolicyXMLProfile], for a load.
+const KindASMPolicyXMLProfile = "asm/policy/xml-profile"
+
+// Kind returns asm/policy/xml-profile.
+func (ASMPolicyXMLProfile) Kind() string { return KindASMPolicyXMLProfile }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyXMLProfile) Ref() Ref[ASMPolicyXMLProfile] {
+	return Ref[ASMPolicyXMLProfile]{o.NativeKey()}
+}
+
+// NameValue returns name. Profile name. Only a replacement of the object changes it.
+func (o ASMPolicyXMLProfile) NameValue() (string, error) { return text(o.node, "name") }
+
+// Description returns description. Description.
+func (o ASMPolicyXMLProfile) Description() (string, error) { return text(o.node, "description") }
+
+// InspectSoapAttachments returns inspect-soap-attachments. Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too.
+func (o ASMPolicyXMLProfile) InspectSoapAttachments() (bool, error) {
+	return flag(o.node, "inspect-soap-attachments")
+}
+
+// AttachmentsInSoapMessages returns attachments-in-soap-messages. Allow attachments in SOAP messages.
+func (o ASMPolicyXMLProfile) AttachmentsInSoapMessages() (bool, error) {
+	return flag(o.node, "attachments-in-soap-messages")
+}
+
+// ASMPolicyXMLProfileEdit changes one asm/policy/xml-profile in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMPolicyXMLProfileEdit struct{ edit }
+
+// SetName sets name. Profile name. Only a replacement of the object changes it.
+func (e ASMPolicyXMLProfileEdit) SetName(value string) ASMPolicyXMLProfileEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMPolicyXMLProfileEdit) ClearName() ASMPolicyXMLProfileEdit {
+	e.clear("name")
+	return e
+}
+
+// SetDescription sets description. Description.
+func (e ASMPolicyXMLProfileEdit) SetDescription(value string) ASMPolicyXMLProfileEdit {
+	e.set("description", native.Text(value))
+	return e
+}
+
+// ClearDescription gives description its default.
+func (e ASMPolicyXMLProfileEdit) ClearDescription() ASMPolicyXMLProfileEdit {
+	e.clear("description")
+	return e
+}
+
+// SetInspectSoapAttachments sets inspect-soap-attachments. Inspect SOAP attachments with antivirus. The GUI shows the profile as protected only when attachments-in-soap-messages is true too.
+func (e ASMPolicyXMLProfileEdit) SetInspectSoapAttachments(value bool) ASMPolicyXMLProfileEdit {
+	e.set("inspect-soap-attachments", native.Flag(value))
+	return e
+}
+
+// ClearInspectSoapAttachments gives inspect-soap-attachments its default.
+func (e ASMPolicyXMLProfileEdit) ClearInspectSoapAttachments() ASMPolicyXMLProfileEdit {
+	e.clear("inspect-soap-attachments")
+	return e
+}
+
+// SetAttachmentsInSoapMessages sets attachments-in-soap-messages. Allow attachments in SOAP messages.
+func (e ASMPolicyXMLProfileEdit) SetAttachmentsInSoapMessages(value bool) ASMPolicyXMLProfileEdit {
+	e.set("attachments-in-soap-messages", native.Flag(value))
+	return e
+}
+
+// ClearAttachmentsInSoapMessages gives attachments-in-soap-messages its default.
+func (e ASMPolicyXMLProfileEdit) ClearAttachmentsInSoapMessages() ASMPolicyXMLProfileEdit {
+	e.clear("attachments-in-soap-messages")
 	return e
 }
 
@@ -3583,11 +8643,30 @@ func (o ASMServerTechnologies) Ref() Ref[ASMServerTechnologies] {
 	return Ref[ASMServerTechnologies]{o.NativeKey()}
 }
 
+// ASMSignatureSetsType is a word of the method Type of [ASMSignatureSets]. A device of a later version
+// can give another word.
+type ASMSignatureSetsType string
+
+// The words that the catalogue has.
+const (
+	ASMSignatureSetsTypeFilterBased ASMSignatureSetsType = "filter-based"
+	ASMSignatureSetsTypeManual      ASMSignatureSetsType = "manual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSignatureSetsType) Known() bool {
+	switch word {
+	case ASMSignatureSetsTypeFilterBased, ASMSignatureSetsTypeManual:
+		return true
+	}
+	return false
+}
+
 // ASMSignatureSets is an object of the kind asm/signature-sets.
 //
-// asm/signature-sets.
+// Signature set.
 //
-// Kind asm/signature-sets. Access: refer.
+// Kind asm/signature-sets. Access: manage.
 type ASMSignatureSets struct{ node }
 
 // KindASMSignatureSets is the kind of [ASMSignatureSets], for a load.
@@ -3598,6 +8677,239 @@ func (ASMSignatureSets) Kind() string { return KindASMSignatureSets }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMSignatureSets) Ref() Ref[ASMSignatureSets] { return Ref[ASMSignatureSets]{o.NativeKey()} }
+
+// NameValue returns name. Name. Only a replacement of the object changes it.
+func (o ASMSignatureSets) NameValue() (string, error) { return text(o.node, "name") }
+
+// UserDefined returns user-defined. User-defined. The device sets it.
+func (o ASMSignatureSets) UserDefined() (bool, error) { return flag(o.node, "user-defined") }
+
+// Type returns type. Type. Default: filter-based. Only a replacement of the object changes it.
+func (o ASMSignatureSets) Type() (ASMSignatureSetsType, error) {
+	return word[ASMSignatureSetsType](o.node, "type")
+}
+
+// DefaultAlarm returns default-alarm. Default blocking actions: alarm. Default: true.
+func (o ASMSignatureSets) DefaultAlarm() (bool, error) { return flag(o.node, "default-alarm") }
+
+// DefaultBlock returns default-block. Default blocking actions: block. Default: true.
+func (o ASMSignatureSets) DefaultBlock() (bool, error) { return flag(o.node, "default-block") }
+
+// DefaultLearn returns default-learn. Default blocking actions: learn. Default: true.
+func (o ASMSignatureSets) DefaultLearn() (bool, error) { return flag(o.node, "default-learn") }
+
+// AssignToPolicyByDefault returns assign-to-policy-by-default. Assign to policy by default.
+func (o ASMSignatureSets) AssignToPolicyByDefault() (bool, error) {
+	return flag(o.node, "assign-to-policy-by-default")
+}
+
+// Systems returns systems. Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning.
+func (o ASMSignatureSets) Systems() (string, error) { return text(o.node, "systems") }
+
+// FilterSignatureType returns filter-signature-type. Filter: apply to.
+func (o ASMSignatureSets) FilterSignatureType() (string, error) {
+	return text(o.node, "filter-signature-type")
+}
+
+// FilterRisk returns filter-risk. Filter: comparison of the risk.
+func (o ASMSignatureSets) FilterRisk() (string, error) { return text(o.node, "filter-risk") }
+
+// FilterRiskValue returns filter-risk-value. Filter: risk.
+func (o ASMSignatureSets) FilterRiskValue() (string, error) { return text(o.node, "filter-risk-value") }
+
+// FilterAccuracy returns filter-accuracy. Filter: comparison of the accuracy.
+func (o ASMSignatureSets) FilterAccuracy() (string, error) { return text(o.node, "filter-accuracy") }
+
+// FilterAccuracyValue returns filter-accuracy-value. Filter: accuracy.
+func (o ASMSignatureSets) FilterAccuracyValue() (string, error) {
+	return text(o.node, "filter-accuracy-value")
+}
+
+// FilterUserDefined returns filter-user-defined. Filter: user-defined.
+func (o ASMSignatureSets) FilterUserDefined() (string, error) {
+	return text(o.node, "filter-user-defined")
+}
+
+// Signatures returns signatures. Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
+func (o ASMSignatureSets) Signatures() (string, error) { return text(o.node, "signatures") }
+
+// ASMSignatureSetsEdit changes one asm/signature-sets in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMSignatureSetsEdit struct{ edit }
+
+// EditASMSignatureSets returns the edit of an object or of a name.
+func EditASMSignatureSets(tx Editor, target Named[ASMSignatureSets]) ASMSignatureSetsEdit {
+	return ASMSignatureSetsEdit{editOf(tx, target.Ref())}
+}
+
+// SetName sets name. Name. Only a replacement of the object changes it.
+func (e ASMSignatureSetsEdit) SetName(value string) ASMSignatureSetsEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMSignatureSetsEdit) ClearName() ASMSignatureSetsEdit {
+	e.clear("name")
+	return e
+}
+
+// SetType sets type. Type. Default: filter-based. Only a replacement of the object changes it.
+func (e ASMSignatureSetsEdit) SetType(value ASMSignatureSetsType) ASMSignatureSetsEdit {
+	e.word("type", string(value), value.Known())
+	return e
+}
+
+// ClearType gives type its default.
+func (e ASMSignatureSetsEdit) ClearType() ASMSignatureSetsEdit {
+	e.clear("type")
+	return e
+}
+
+// SetDefaultAlarm sets default-alarm. Default blocking actions: alarm. Default: true.
+func (e ASMSignatureSetsEdit) SetDefaultAlarm(value bool) ASMSignatureSetsEdit {
+	e.set("default-alarm", native.Flag(value))
+	return e
+}
+
+// ClearDefaultAlarm gives default-alarm its default.
+func (e ASMSignatureSetsEdit) ClearDefaultAlarm() ASMSignatureSetsEdit {
+	e.clear("default-alarm")
+	return e
+}
+
+// SetDefaultBlock sets default-block. Default blocking actions: block. Default: true.
+func (e ASMSignatureSetsEdit) SetDefaultBlock(value bool) ASMSignatureSetsEdit {
+	e.set("default-block", native.Flag(value))
+	return e
+}
+
+// ClearDefaultBlock gives default-block its default.
+func (e ASMSignatureSetsEdit) ClearDefaultBlock() ASMSignatureSetsEdit {
+	e.clear("default-block")
+	return e
+}
+
+// SetDefaultLearn sets default-learn. Default blocking actions: learn. Default: true.
+func (e ASMSignatureSetsEdit) SetDefaultLearn(value bool) ASMSignatureSetsEdit {
+	e.set("default-learn", native.Flag(value))
+	return e
+}
+
+// ClearDefaultLearn gives default-learn its default.
+func (e ASMSignatureSetsEdit) ClearDefaultLearn() ASMSignatureSetsEdit {
+	e.clear("default-learn")
+	return e
+}
+
+// SetAssignToPolicyByDefault sets assign-to-policy-by-default. Assign to policy by default.
+func (e ASMSignatureSetsEdit) SetAssignToPolicyByDefault(value bool) ASMSignatureSetsEdit {
+	e.set("assign-to-policy-by-default", native.Flag(value))
+	return e
+}
+
+// ClearAssignToPolicyByDefault gives assign-to-policy-by-default its default.
+func (e ASMSignatureSetsEdit) ClearAssignToPolicyByDefault() ASMSignatureSetsEdit {
+	e.clear("assign-to-policy-by-default")
+	return e
+}
+
+// SetSystems sets systems. Systems. One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning.
+func (e ASMSignatureSetsEdit) SetSystems(value string) ASMSignatureSetsEdit {
+	e.set("systems", native.Text(value))
+	return e
+}
+
+// ClearSystems gives systems its default.
+func (e ASMSignatureSetsEdit) ClearSystems() ASMSignatureSetsEdit {
+	e.clear("systems")
+	return e
+}
+
+// SetFilterSignatureType sets filter-signature-type. Filter: apply to.
+func (e ASMSignatureSetsEdit) SetFilterSignatureType(value string) ASMSignatureSetsEdit {
+	e.set("filter-signature-type", native.Text(value))
+	return e
+}
+
+// ClearFilterSignatureType gives filter-signature-type its default.
+func (e ASMSignatureSetsEdit) ClearFilterSignatureType() ASMSignatureSetsEdit {
+	e.clear("filter-signature-type")
+	return e
+}
+
+// SetFilterRisk sets filter-risk. Filter: comparison of the risk.
+func (e ASMSignatureSetsEdit) SetFilterRisk(value string) ASMSignatureSetsEdit {
+	e.set("filter-risk", native.Text(value))
+	return e
+}
+
+// ClearFilterRisk gives filter-risk its default.
+func (e ASMSignatureSetsEdit) ClearFilterRisk() ASMSignatureSetsEdit {
+	e.clear("filter-risk")
+	return e
+}
+
+// SetFilterRiskValue sets filter-risk-value. Filter: risk.
+func (e ASMSignatureSetsEdit) SetFilterRiskValue(value string) ASMSignatureSetsEdit {
+	e.set("filter-risk-value", native.Text(value))
+	return e
+}
+
+// ClearFilterRiskValue gives filter-risk-value its default.
+func (e ASMSignatureSetsEdit) ClearFilterRiskValue() ASMSignatureSetsEdit {
+	e.clear("filter-risk-value")
+	return e
+}
+
+// SetFilterAccuracy sets filter-accuracy. Filter: comparison of the accuracy.
+func (e ASMSignatureSetsEdit) SetFilterAccuracy(value string) ASMSignatureSetsEdit {
+	e.set("filter-accuracy", native.Text(value))
+	return e
+}
+
+// ClearFilterAccuracy gives filter-accuracy its default.
+func (e ASMSignatureSetsEdit) ClearFilterAccuracy() ASMSignatureSetsEdit {
+	e.clear("filter-accuracy")
+	return e
+}
+
+// SetFilterAccuracyValue sets filter-accuracy-value. Filter: accuracy.
+func (e ASMSignatureSetsEdit) SetFilterAccuracyValue(value string) ASMSignatureSetsEdit {
+	e.set("filter-accuracy-value", native.Text(value))
+	return e
+}
+
+// ClearFilterAccuracyValue gives filter-accuracy-value its default.
+func (e ASMSignatureSetsEdit) ClearFilterAccuracyValue() ASMSignatureSetsEdit {
+	e.clear("filter-accuracy-value")
+	return e
+}
+
+// SetFilterUserDefined sets filter-user-defined. Filter: user-defined.
+func (e ASMSignatureSetsEdit) SetFilterUserDefined(value string) ASMSignatureSetsEdit {
+	e.set("filter-user-defined", native.Text(value))
+	return e
+}
+
+// ClearFilterUserDefined gives filter-user-defined its default.
+func (e ASMSignatureSetsEdit) ClearFilterUserDefined() ASMSignatureSetsEdit {
+	e.clear("filter-user-defined")
+	return e
+}
+
+// SetSignatures sets signatures. Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning.
+func (e ASMSignatureSetsEdit) SetSignatures(value string) ASMSignatureSetsEdit {
+	e.set("signatures", native.Text(value))
+	return e
+}
+
+// ClearSignatures gives signatures its default.
+func (e ASMSignatureSetsEdit) ClearSignatures() ASMSignatureSetsEdit {
+	e.clear("signatures")
+	return e
+}
 
 // ASMSignatureStatuses is an object of the kind asm/signature-statuses.
 //
@@ -3653,11 +8965,70 @@ func (o ASMSignatureSystems) Ref() Ref[ASMSignatureSystems] {
 	return Ref[ASMSignatureSystems]{o.NativeKey()}
 }
 
+// ASMSignaturesSignatureType is a word of the method SignatureType of [ASMSignatures]. A device of a later version
+// can give another word.
+type ASMSignaturesSignatureType string
+
+// The words that the catalogue has.
+const (
+	ASMSignaturesSignatureTypeRequest  ASMSignaturesSignatureType = "request"
+	ASMSignaturesSignatureTypeResponse ASMSignaturesSignatureType = "response"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSignaturesSignatureType) Known() bool {
+	switch word {
+	case ASMSignaturesSignatureTypeRequest, ASMSignaturesSignatureTypeResponse:
+		return true
+	}
+	return false
+}
+
+// ASMSignaturesAccuracy is a word of the method Accuracy of [ASMSignatures]. A device of a later version
+// can give another word.
+type ASMSignaturesAccuracy string
+
+// The words that the catalogue has.
+const (
+	ASMSignaturesAccuracyLow    ASMSignaturesAccuracy = "low"
+	ASMSignaturesAccuracyMedium ASMSignaturesAccuracy = "medium"
+	ASMSignaturesAccuracyHigh   ASMSignaturesAccuracy = "high"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSignaturesAccuracy) Known() bool {
+	switch word {
+	case ASMSignaturesAccuracyLow, ASMSignaturesAccuracyMedium, ASMSignaturesAccuracyHigh:
+		return true
+	}
+	return false
+}
+
+// ASMSignaturesRisk is a word of the method Risk of [ASMSignatures]. A device of a later version
+// can give another word.
+type ASMSignaturesRisk string
+
+// The words that the catalogue has.
+const (
+	ASMSignaturesRiskLow    ASMSignaturesRisk = "low"
+	ASMSignaturesRiskMedium ASMSignaturesRisk = "medium"
+	ASMSignaturesRiskHigh   ASMSignaturesRisk = "high"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSignaturesRisk) Known() bool {
+	switch word {
+	case ASMSignaturesRiskLow, ASMSignaturesRiskMedium, ASMSignaturesRiskHigh:
+		return true
+	}
+	return false
+}
+
 // ASMSignatures is an object of the kind asm/signatures.
 //
-// asm/signatures.
+// Attack signature.
 //
-// Kind asm/signatures. Access: refer.
+// Kind asm/signatures. Access: manage.
 type ASMSignatures struct{ node }
 
 // KindASMSignatures is the kind of [ASMSignatures], for a load.
@@ -3668,6 +9039,151 @@ func (ASMSignatures) Kind() string { return KindASMSignatures }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMSignatures) Ref() Ref[ASMSignatures] { return Ref[ASMSignatures]{o.NativeKey()} }
+
+// NameValue returns name. Name. Only a replacement of the object changes it.
+func (o ASMSignatures) NameValue() (string, error) { return text(o.node, "name") }
+
+// UserDefined returns user-defined. User-defined. The device sets it.
+func (o ASMSignatures) UserDefined() (bool, error) { return flag(o.node, "user-defined") }
+
+// SignatureType returns signature-type. Apply to.
+func (o ASMSignatures) SignatureType() (ASMSignaturesSignatureType, error) {
+	return word[ASMSignaturesSignatureType](o.node, "signature-type")
+}
+
+// AttackType returns attack-type. Attack type.
+func (o ASMSignatures) AttackType() (string, error) { return text(o.node, "attack-type") }
+
+// Systems returns systems. Systems. One system on each line. A space in a name is %20. The order has no meaning.
+func (o ASMSignatures) Systems() (string, error) { return text(o.node, "systems") }
+
+// Accuracy returns accuracy. Accuracy.
+func (o ASMSignatures) Accuracy() (ASMSignaturesAccuracy, error) {
+	return word[ASMSignaturesAccuracy](o.node, "accuracy")
+}
+
+// Risk returns risk. Risk.
+func (o ASMSignatures) Risk() (ASMSignaturesRisk, error) {
+	return word[ASMSignaturesRisk](o.node, "risk")
+}
+
+// Description returns description. Description.
+func (o ASMSignatures) Description() (string, error) { return text(o.node, "description") }
+
+// Rule returns rule. Rule.
+func (o ASMSignatures) Rule() (string, error) { return text(o.node, "rule") }
+
+// Keywords returns keywords. Keywords of the rule. BIG-IP reads them from the rule. One keyword on each line: the comparison, the context, true to match the case, and the value. A space in a value is %20. The device sets it.
+func (o ASMSignatures) Keywords() (string, error) { return text(o.node, "keywords") }
+
+// Tag returns tag. Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it.
+func (o ASMSignatures) Tag() (string, error) { return text(o.node, "tag") }
+
+// ASMSignaturesEdit changes one asm/signatures in a transaction. A Set method sets a field, and a
+// Clear method gives it its default. The first error stops the transaction: its
+// Preview and its Commit return it.
+type ASMSignaturesEdit struct{ edit }
+
+// EditASMSignatures returns the edit of an object or of a name.
+func EditASMSignatures(tx Editor, target Named[ASMSignatures]) ASMSignaturesEdit {
+	return ASMSignaturesEdit{editOf(tx, target.Ref())}
+}
+
+// SetName sets name. Name. Only a replacement of the object changes it.
+func (e ASMSignaturesEdit) SetName(value string) ASMSignaturesEdit {
+	e.set("name", native.Text(value))
+	return e
+}
+
+// ClearName gives name its default.
+func (e ASMSignaturesEdit) ClearName() ASMSignaturesEdit {
+	e.clear("name")
+	return e
+}
+
+// SetSignatureType sets signature-type. Apply to.
+func (e ASMSignaturesEdit) SetSignatureType(value ASMSignaturesSignatureType) ASMSignaturesEdit {
+	e.word("signature-type", string(value), value.Known())
+	return e
+}
+
+// ClearSignatureType gives signature-type its default.
+func (e ASMSignaturesEdit) ClearSignatureType() ASMSignaturesEdit {
+	e.clear("signature-type")
+	return e
+}
+
+// SetAttackType sets attack-type. Attack type.
+func (e ASMSignaturesEdit) SetAttackType(value string) ASMSignaturesEdit {
+	e.set("attack-type", native.Text(value))
+	return e
+}
+
+// ClearAttackType gives attack-type its default.
+func (e ASMSignaturesEdit) ClearAttackType() ASMSignaturesEdit {
+	e.clear("attack-type")
+	return e
+}
+
+// SetSystems sets systems. Systems. One system on each line. A space in a name is %20. The order has no meaning.
+func (e ASMSignaturesEdit) SetSystems(value string) ASMSignaturesEdit {
+	e.set("systems", native.Text(value))
+	return e
+}
+
+// ClearSystems gives systems its default.
+func (e ASMSignaturesEdit) ClearSystems() ASMSignaturesEdit {
+	e.clear("systems")
+	return e
+}
+
+// SetAccuracy sets accuracy. Accuracy.
+func (e ASMSignaturesEdit) SetAccuracy(value ASMSignaturesAccuracy) ASMSignaturesEdit {
+	e.word("accuracy", string(value), value.Known())
+	return e
+}
+
+// ClearAccuracy gives accuracy its default.
+func (e ASMSignaturesEdit) ClearAccuracy() ASMSignaturesEdit {
+	e.clear("accuracy")
+	return e
+}
+
+// SetRisk sets risk. Risk.
+func (e ASMSignaturesEdit) SetRisk(value ASMSignaturesRisk) ASMSignaturesEdit {
+	e.word("risk", string(value), value.Known())
+	return e
+}
+
+// ClearRisk gives risk its default.
+func (e ASMSignaturesEdit) ClearRisk() ASMSignaturesEdit {
+	e.clear("risk")
+	return e
+}
+
+// SetDescription sets description. Description.
+func (e ASMSignaturesEdit) SetDescription(value string) ASMSignaturesEdit {
+	e.set("description", native.Text(value))
+	return e
+}
+
+// ClearDescription gives description its default.
+func (e ASMSignaturesEdit) ClearDescription() ASMSignaturesEdit {
+	e.clear("description")
+	return e
+}
+
+// SetRule sets rule. Rule.
+func (e ASMSignaturesEdit) SetRule(value string) ASMSignaturesEdit {
+	e.set("rule", native.Text(value))
+	return e
+}
+
+// ClearRule gives rule its default.
+func (e ASMSignaturesEdit) ClearRule() ASMSignaturesEdit {
+	e.clear("rule")
+	return e
+}
 
 // ASMSubViolationsEvasions is an object of the kind asm/sub-violations/evasions.
 //

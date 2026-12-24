@@ -267,6 +267,24 @@ fn the_ltm_log_starts_at_a_time_and_a_range_without_a_record_is_empty() {
 }
 
 #[test]
+fn a_notice_in_place_of_a_long_log_is_an_error() {
+    let path = "/mgmt/tm/sys/log/ltm/stats?options=range,1970-01-01T00:00:00Z";
+    let log =
+        |text: &str| json!({"kind": "tm:sys:log:logstats", "apiRawValues": {"apiAnonymous": text}});
+    let notice =
+        "Maximum line count (10000) exceeded\nSpecify a narrower range or increase maximum\n";
+    let quoted = "Dec 24 15:04:05 lab info tmsh[1]: Maximum line count (10000) exceeded\n";
+    let fixture = Fixture::new([(path, 200, log(notice)), (path, 200, log(quoted))]);
+    let call = Call::new();
+    let samples = RestSamples::connect(&call, &fixture).unwrap();
+    let problem = samples.ltm_log(&call, UNIX_EPOCH).unwrap_err();
+    assert_eq!(problem.code, "bigip.log.too-many-lines");
+    assert_eq!(problem.class, Class::Invalid);
+    assert_eq!(problem.native.text.as_deref(), Some(notice));
+    assert_eq!(samples.ltm_log(&call, UNIX_EPOCH).unwrap(), quoted);
+}
+
+#[test]
 fn an_empty_log_of_another_member_is_refused() {
     let path = "/mgmt/tm/sys/log/ltm/stats?options=range,1970-01-01T00:00:00Z";
     let empty = json!({"code": 400, "message": "No log message found", "apiError": 3});

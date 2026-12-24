@@ -839,6 +839,78 @@ route = "route:waf-bulk:1"
 version = "21.1.0.4"
 build = "0.0.3"
 
+[[capability]]
+id = "asm/signature-sets#create"
+operation = "create"
+kind = "asm/signature-sets"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/signature-sets#delete"
+operation = "delete"
+kind = "asm/signature-sets"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/signature-sets#set-field"
+operation = "set-field"
+kind = "asm/signature-sets"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/signature-sets#clear-field"
+operation = "clear-field"
+kind = "asm/signature-sets"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/signatures#create"
+operation = "create"
+kind = "asm/signatures"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/signatures#delete"
+operation = "delete"
+kind = "asm/signatures"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/signatures#set-field"
+operation = "set-field"
+kind = "asm/signatures"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/signatures#clear-field"
+operation = "clear-field"
+kind = "asm/signatures"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
 # The switch of a serving path on the DNS module: the flag pair `enabled`
 # and `disabled` of two pools of type A, in one REST transaction with a
 # fence. In the lab, the device committed both, and REST then showed one

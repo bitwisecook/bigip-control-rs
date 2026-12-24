@@ -24,6 +24,7 @@ pub mod parents;
 pub mod parts;
 pub mod policy_text;
 pub mod rule_text;
+pub mod waf;
 
 /// A path in an object, such as `members` / `/P/web1:8443` / `ratio`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -511,13 +512,19 @@ pub fn plan_with(
         }
         planner.edit(edit);
     }
-    names::check(baselines, edits, &mut planner.plan);
-    parts::check_places(baselines, &mut planner.plan);
-    parts::check_waf_rules(baselines, &mut planner.plan);
-    parts::check_web_security(baselines, &mut planner.plan);
-    parts::check_servers(&mut planner.plan);
+    waf::delete_with_url(baselines, &mut planner.plan);
+    waf::clear_details(baselines, &mut planner.plan);
+    check(baselines, edits, &mut planner.plan);
     planner.plan.preserved = parts::preserved(baselines, edits);
     planner.plan
+}
+
+fn check(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], plan: &mut Plan) {
+    names::check(baselines, edits, plan);
+    parts::check_places(baselines, plan);
+    parts::check_waf_rules(baselines, plan);
+    parts::check_web_security(baselines, plan);
+    parts::check_servers(plan);
 }
 
 /// The part of an object that a field path names: by the field and the name
@@ -1032,6 +1039,17 @@ impl Planner<'_> {
                 Change::Irreversible
             } else {
                 match restore(&before) {
+                    Change::Clear if waf::stays(object, &field) => {
+                        self.plan.irreversible.push(blocker(
+                            Class::Unsupported,
+                            "bigip.preview.irreversible",
+                            format!(
+                                "{key} {path} cannot be undone: BIG-IP does not clear this value"
+                            ),
+                            key,
+                        ));
+                        Change::Irreversible
+                    }
                     Change::Set(value) => {
                         Change::Set(parts::writable(&object.key.kind, &field, value))
                     }
