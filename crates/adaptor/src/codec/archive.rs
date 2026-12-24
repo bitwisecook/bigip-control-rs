@@ -3,7 +3,8 @@
 
 //! The codec of the archive driver. An archive is read-only.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, TryLockError};
+use std::time::Duration;
 
 use bigip_call::secret::{SecretLookup, SecretToken};
 use bigip_call::{Call, Class, Problem};
@@ -18,10 +19,15 @@ use crate::{
 };
 
 /// The archive codec over one byte source.
+///
+/// The first read opens the archive, and decrypts it if necessary. The later
+/// reads use the files that it holds, so a file that changes on the disk needs
+/// a new codec.
 pub struct ArchiveCodec {
     bytes: Arc<dyn ByteSource>,
     format: Option<Format>,
     passphrase: Option<Passphrase>,
+    opened: Mutex<Option<Arc<ConfigSet>>>,
 }
 
 enum Passphrase {
@@ -35,7 +41,7 @@ impl std::fmt::Debug for ArchiveCodec {
             .field("source", &self.bytes.name())
             .field("format", &self.format)
             .field("passphrase", &self.passphrase.is_some())
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
@@ -46,6 +52,7 @@ impl ArchiveCodec {
             bytes,
             format: None,
             passphrase: None,
+            opened: Mutex::default(),
         }
     }
 
@@ -72,6 +79,28 @@ impl ArchiveCodec {
     ) -> Self {
         self.passphrase = Some(Passphrase::Token(resolver, token));
         self
+    }
+
+    /// The files of the archive. One caller opens it, and the others wait. A
+    /// failure is not kept, so the next read tries again.
+    fn opened(&self, call: &Call) -> Result<Arc<ConfigSet>, Problem> {
+        let mut opened = loop {
+            match self.opened.try_lock() {
+                Ok(opened) => break opened,
+                Err(TryLockError::Poisoned(opened)) => break opened.into_inner(),
+                Err(TryLockError::WouldBlock) => {
+                    call.check()?;
+                    call.sleep(Duration::from_millis(10));
+                }
+            }
+        };
+        if let Some(set) = &*opened {
+            call.check()?;
+            return Ok(set.clone());
+        }
+        let set = Arc::new(self.open(call)?);
+        *opened = Some(set.clone());
+        Ok(set)
     }
 
     fn open(&self, call: &Call) -> Result<ConfigSet, Problem> {
@@ -123,7 +152,7 @@ impl Source for ArchiveCodec {
     }
 
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
-        Ok(read_set(&self.open(call)?, plan))
+        Ok(read_set(&*self.opened(call)?, plan))
     }
 }
 
