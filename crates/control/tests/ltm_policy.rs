@@ -381,13 +381,16 @@ fn stop_without_connection(
     Ok(())
 }
 
-/// The recovery removes the draft, and leaves it where another writer changed it.
+/// The recovery removes the draft, and leaves one that another writer changed.
 fn recover_draft(fixture: &Device, adaptor: &blocking::Adaptor, foreign: bool) {
     let call = Call::new();
     let [ended] = &adaptor.recover(&call).unwrap()[..] else {
         panic!("one run has something to do");
     };
     assert_ne!(ended.state, "committed");
+    // The status has no cause. The outcome of the run gives it.
+    let cause = adaptor.run(&ended.id).unwrap().outcome(&call).unwrap_err();
+    assert_eq!(cause.to_string().contains("no longer shows"), foreign);
     assert_eq!(fixture.state().ltm_policies.contains_key(DRAFT), foreign);
     assert!(adaptor.recover(&call).unwrap().is_empty(), "it is settled");
 }
@@ -438,6 +441,34 @@ fn a_recovery_removes_the_draft_of_a_new_policy() -> Result<(), Error> {
             }
             recover_draft(&fixture, &adaptor, foreign);
         }
+    }
+    Ok(())
+}
+
+/// The device never receives the commit of the publish over REST. The recovery proves
+/// it, and then removes the draft.
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part of ltm/policy/rules on route:rest-part:1"]
+fn a_lost_publish_of_a_new_policy_leaves_no_draft() -> Result<(), Error> {
+    let call = Call::new();
+    for foreign in [false, true] {
+        let (fixture, adaptor) = open(false)?;
+        let mut tx = adaptor.device("east-a")?.transaction(Some("lost"));
+        add(&mut tx, &policy(), [("strategy", "first-match".into())]);
+        add(&mut tx, &rule("shop"), [("actions", text(&[FORWARD]))]);
+        tx.load(&call)?;
+        // The first transaction makes the draft.
+        let second = "/mgmt/tm/transaction/1700000002";
+        fixture.fault_at("PATCH", second, Point::AfterSend);
+        let error = tx.commit(&call).unwrap_err();
+        assert!(matches!(error, Error::InDoubt(_)), "{error:?}");
+        if foreign {
+            let mut state = fixture.state();
+            let draft = state.ltm_policies.get_mut(DRAFT).unwrap();
+            draft["strategy"] = "/Common/best-match".into();
+        }
+        recover_draft(&fixture, &adaptor, foreign);
+        assert!(!fixture.state().ltm_policies.contains_key(POLICY));
     }
     Ok(())
 }
