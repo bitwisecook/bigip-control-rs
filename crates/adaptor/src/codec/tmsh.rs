@@ -1223,7 +1223,7 @@ fn flag_word(
 
 /// The setting that a change of one field of a new or an old object writes: its
 /// name and its text.
-fn tmsh_setting(
+pub(super) fn tmsh_setting(
     kind: &Kind,
     key: &ObjectRef,
     name: &str,
@@ -1235,6 +1235,9 @@ fn tmsh_setting(
     }
     if let Some(word) = flag_word(kind, key, name, change) {
         return word;
+    }
+    if let Some(setting) = crate::codec::blocks::tmsh_setting(kind, name, change) {
+        return Ok(setting);
     }
     let value = tmsh_change(kind, key, name, change)?;
     Ok(crate::codec::node::tmsh_setting(kind, name, &value)

@@ -47,6 +47,7 @@ fn the_list_of_managed_fields_tells_what_a_change_can_do() {
         "cli/version",
         "sys/clock",
         "sys/connection",
+        "sys/console",
         "sys/disk/directory",
         "sys/fix-connection",
     ] {
