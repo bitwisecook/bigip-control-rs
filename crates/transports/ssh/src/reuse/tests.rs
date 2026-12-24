@@ -15,7 +15,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc;
 
 use bigip_call::credential::{CredentialSlot, Password};
-use bigip_transport::{TmshCarrier, TmshRequest};
+use bigip_transport::{ShellCarrier, ShellRequest, TmshCarrier, TmshRequest};
 use russh::keys::{PrivateKey, ssh_key::private::Ed25519Keypair};
 use russh::server::{self, Auth, ChannelOpenHandle, Server as _};
 use russh::{Channel, ChannelId};
@@ -31,6 +31,8 @@ struct Seen {
     /// The connection of each command, without the probe of the login shell.
     commands: Mutex<Vec<(usize, String)>>,
     logins: AtomicUsize,
+    /// The probes of the login shell.
+    probes: AtomicUsize,
     /// The connections that are open.
     open: AtomicUsize,
     /// The server drops each connection when a second channel opens on it.
@@ -104,7 +106,9 @@ impl server::Handler for Connection {
     ) -> Result<(), russh::Error> {
         let command = String::from_utf8(command.to_vec()).unwrap();
         session.channel_success(channel)?;
-        if command != "true" {
+        if command == "true" {
+            self.seen.probes.fetch_add(1, Ordering::SeqCst);
+        } else {
             let entry = (self.number, command.clone());
             self.seen.commands.lock().unwrap().push(entry);
         }
@@ -204,6 +208,23 @@ fn reads_share_a_login_and_a_change_ends_it() {
     }
     assert_eq!(fixture.seen.connections(), [1, 1, 1, 1, 2, 2]);
     assert_eq!(fixture.asked.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn the_parts_of_a_file_share_a_login_and_a_shell_command_ends_it() {
+    let fixture = Fixture::new();
+    let call = Call::new();
+    let part = ShellRequest::new("dd if='/var/local/ucs/a.ucs' bs=1048576 skip=0 count=1");
+    for _ in 0..3 {
+        fixture.ssh.read(&call, &part).unwrap();
+    }
+    let remove = ShellRequest::new("rm -f -- '/var/local/ucs/a.ucs'");
+    ShellCarrier::run(&fixture.ssh, &call, &remove).unwrap();
+    fixture.ssh.read(&call, &part).unwrap();
+    assert_eq!(fixture.seen.connections(), [1, 1, 1, 1, 2]);
+    assert_eq!(fixture.asked.load(Ordering::SeqCst), 2);
+    // One probe of the login shell for each login.
+    assert_eq!(fixture.seen.probes.load(Ordering::SeqCst), 2);
 }
 
 #[test]

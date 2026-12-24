@@ -256,8 +256,9 @@ impl Artefact {
 /// each new file is removed too.
 ///
 /// An encrypted UCS leaves a socket of `gpg-agent` in the home folder of the
-/// account. If it was not there before, it is removed through the device shell,
-/// because it stops later UCS saves over REST. Without a shell it stays.
+/// account, which stops later UCS saves over REST. If it was not there before,
+/// the agent of the save ends and the socket is removed, through the device
+/// shell. Without a shell both stay.
 ///
 /// # Errors
 /// `denied`, code `bigip.artefact.passphrase`, for a UCS or an SCF without a
@@ -294,7 +295,7 @@ pub fn make(
             Err(problem) => problem.delivery == Delivery::Answered,
         };
         let left = socket.filter(|socket| {
-            ended && transfer.discard(call, std::slice::from_ref(socket)).is_err()
+            ended && transfer.end_agent(call, socket).is_err()
         });
         let mut warnings = saved?;
         warnings.extend(left.map(|socket| {

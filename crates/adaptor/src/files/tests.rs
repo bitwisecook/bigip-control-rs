@@ -10,8 +10,8 @@ use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Problem};
 use bigip_secrets::SecretValue;
 use bigip_transport::{
-    FileCarrier, HttpExchange, HttpReply, HttpRequest, ShellCarrier, ShellReply, ShellRequest,
-    TmshCarrier, TmshReply, TmshRequest,
+    FileCarrier, HttpExchange, HttpReply, HttpRequest, SHELL_PART, ShellCarrier, ShellReply,
+    ShellRequest, TmshCarrier, TmshReply, TmshRequest,
 };
 use sha2::Sha256;
 
@@ -33,6 +33,10 @@ struct Disk {
     stat_size: Mutex<Option<usize>>,
     /// The tmsh input that the device got.
     inputs: Mutex<Vec<(String, bool)>>,
+    /// The part of a file for one shell command, if not the default.
+    part: Option<usize>,
+    /// The shell commands, and whether each came as a read.
+    shell: Mutex<Vec<(String, bool)>>,
 }
 
 #[expect(clippy::unnecessary_wraps, reason = "the form of a carrier reply")]
@@ -129,6 +133,24 @@ impl FileCarrier for Disk {
 
 impl ShellCarrier for Disk {
     fn run(&self, _call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        let entry = (request.command.clone(), false);
+        self.shell.lock().unwrap().push(entry);
+        self.shell_reply(request)
+    }
+
+    fn read(&self, _call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        let entry = (request.command.clone(), true);
+        self.shell.lock().unwrap().push(entry);
+        self.shell_reply(request)
+    }
+
+    fn part_size(&self) -> usize {
+        self.part.unwrap_or(SHELL_PART)
+    }
+}
+
+impl Disk {
+    fn shell_reply(&self, request: &ShellRequest) -> Result<ShellReply, Problem> {
         let command = request.command.as_str();
         let path = quoted(command).to_owned();
         let mut files = self.files.lock().unwrap();
@@ -169,13 +191,18 @@ impl ShellCarrier for Disk {
                 .parse()
                 .unwrap();
             let file = &files[&path];
-            let start = (skip * SHELL_PART).min(file.len());
-            let end = (start + SHELL_PART).min(file.len());
+            let start = (skip * self.part_size()).min(file.len());
+            let end = (start + self.part_size()).min(file.len());
+            assert!(command.contains(&format!("bs={} ", self.part_size())));
             ok(&base64::engine::general_purpose::STANDARD.encode(&file[start..end]))
         } else if command.starts_with("rm -f -- ") {
             for path in command.split('\'').skip(1).step_by(2) {
                 files.remove(path);
             }
+            ok("")
+        } else if command.starts_with("[ ! -S ") {
+            assert_eq!(command, end_agent(SOCKET));
+            files.remove(SOCKET);
             ok("")
         } else if command.starts_with("[ -e ") {
             let mut absent = String::new();
@@ -761,6 +788,49 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
 }
 
 #[test]
+fn the_shell_reads_a_file_as_reads_in_the_parts_of_the_carrier() {
+    const PART: usize = 1024 * 1024;
+    let disk = Arc::new(Disk {
+        part: Some(PART),
+        ..Disk::default()
+    });
+    let admin = admin_tmsh();
+    let transfer = Transfer::new(&admin).with_shell(disk.clone(), &admin);
+    let bytes = content(2 * PART + 5);
+    let staged = upload(&transfer, "shared-tmp", "b.bin", &bytes).unwrap();
+    let fetched = transfer
+        .download(&Call::default(), &staged.file, u64::MAX)
+        .unwrap();
+    assert_eq!(fetched.bytes, bytes);
+    let commands = disk.shell.lock().unwrap();
+    let count = |word: &str, read| {
+        let same = |entry: &&(String, bool)| entry.0.starts_with(word) && entry.1 == read;
+        commands.iter().filter(same).count()
+    };
+    assert_eq!(
+        [
+            count("umask", false),
+            count("cat >>", false),
+            count("sha256sum", true),
+            count("stat", true),
+            count("dd if=", true),
+        ],
+        [1, 3, 1, 1, 3]
+    );
+    assert_eq!(commands.len(), 9);
+}
+
+#[test]
+fn the_agent_ends_through_its_own_socket_only() {
+    assert_eq!(
+        end_agent(SOCKET),
+        "[ ! -S '/home/u/.gnupg/S.gpg-agent' ] || timeout 5 env -u GPG_AGENT_INFO \
+         gpg-connect-agent --homedir '/home/u/.gnupg' killagent /bye >/dev/null 2>&1; \
+         rm -f -- '/home/u/.gnupg/S.gpg-agent'"
+    );
+}
+
+#[test]
 fn an_encrypted_save_removes_only_the_socket_that_it_left() {
     let call = Call::default();
     let admin = admin_tmsh();
@@ -794,7 +864,7 @@ fn an_encrypted_save_removes_only_the_socket_that_it_left() {
         assert_eq!(disk.files.lock().unwrap().contains_key(SOCKET), after);
     }
     for (account, socket) in [
-        ("root", Some("/root/.gnupg/S.gpg-agent")),
+        ("root", None),
         ("ops.1", Some("/home/ops.1/.gnupg/S.gpg-agent")),
         ("../etc", None),
         ("", None),

@@ -17,7 +17,9 @@ use base64::Engine as _;
 use bigip_call::{Advice, Call, Class, Delivery, Problem};
 use bigip_driver_rest::RestDriver;
 use bigip_object::catalogue::{Catalogue, Part, Record};
-use bigip_transport::{FileCarrier, HttpExchange, ShellCarrier, ShellRequest, TmshCarrier};
+use bigip_transport::{
+    FileCarrier, HttpExchange, ShellCarrier, ShellReply, ShellRequest, TmshCarrier,
+};
 use bigip_transport_shell_over_rest::ShellOverRest;
 use sha2::{Digest as _, Sha256};
 
@@ -148,9 +150,6 @@ impl FileSession {
 
 /// The size of a part through REST.
 const REST_PART: usize = 1024 * 1024;
-/// The size of a part through a device shell. Through REST, the shell carries
-/// its input as base64 in a script of at most 120 KiB.
-const SHELL_PART: usize = 48 * 1024;
 
 /// The error of a file operation: the one error taxonomy.
 pub type FileError = Problem;
@@ -606,17 +605,25 @@ impl fmt::Debug for Transfer {
 }
 
 /// The socket that `gpg-agent` leaves in the home folder of an account after
-/// an encrypted save over tmsh. It stops later UCS saves over REST.
+/// an encrypted save over tmsh. It stops later UCS saves over REST. None for
+/// `root`, because a save over REST makes and uses that one itself.
 fn agent_socket(account: &str) -> Option<String> {
     let plain = account.starts_with(|c: char| c.is_ascii_alphanumeric())
         && account
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
-    let home = match account {
-        "root" => "/root".into(),
-        _ => format!("/home/{account}"),
-    };
-    plain.then(|| format!("{home}/.gnupg/S.gpg-agent"))
+    (plain && account != "root").then(|| format!("/home/{account}/.gnupg/S.gpg-agent"))
+}
+
+/// The shell command that ends the `gpg-agent` behind its socket, and removes
+/// the socket. Without the socket, the process would stay and the next save
+/// would start one more. The agent of another folder is not touched.
+fn end_agent(socket: &str) -> String {
+    let home = quote(socket.trim_end_matches("/S.gpg-agent"));
+    let socket = quote(socket);
+    format!(
+        "[ ! -S {socket} ] || timeout 5 env -u GPG_AGENT_INFO gpg-connect-agent --homedir {home} killagent /bye >/dev/null 2>&1; rm -f -- {socket}"
+    )
 }
 
 fn quote(path: &str) -> String {
@@ -767,7 +774,20 @@ impl Transfer {
         call: &Call,
         request: &ShellRequest,
     ) -> Result<String, FileError> {
-        let reply = shell.run(call, request)?.finished()?;
+        Self::shell_text(shell.run(call, request)?)
+    }
+
+    /// Runs a command that only reads.
+    fn read_shell(
+        shell: &dyn ShellCarrier,
+        call: &Call,
+        command: String,
+    ) -> Result<String, FileError> {
+        Self::shell_text(shell.read(call, &ShellRequest::new(command))?)
+    }
+
+    fn shell_text(reply: ShellReply) -> Result<String, FileError> {
+        let reply = reply.finished()?;
         if reply.exit.is_some_and(|code| code != 0) {
             return Err(Problem::new(
                 Class::Invalid,
@@ -795,11 +815,7 @@ impl Transfer {
         call: &Call,
         path: &str,
     ) -> Result<Digest, FileError> {
-        let out = Self::run_shell(
-            shell,
-            call,
-            &ShellRequest::new(format!("sha256sum -- {}", quote(path))),
-        )?;
+        let out = Self::read_shell(shell, call, format!("sha256sum -- {}", quote(path)))?;
         let hex = out.split_whitespace().next().unwrap_or_default();
         Digest::from_hex(hex).map_err(|_| {
             Problem::new(
@@ -860,7 +876,7 @@ impl Transfer {
                     call,
                     &ShellRequest::new(format!("umask 077; : > {path}")),
                 )?;
-                for part in content.chunks(SHELL_PART) {
+                for part in content.chunks(shell.part_size()) {
                     Self::run_shell(
                         &**shell,
                         call,
@@ -927,11 +943,7 @@ impl Transfer {
                     .as_ref()
                     .ok_or_else(|| no_carrier(file, "read"))?;
                 let path = quote(&file.path);
-                let size = Self::run_shell(
-                    &**shell,
-                    call,
-                    &ShellRequest::new(format!("stat -c %s -- {path}")),
-                )?;
+                let size = Self::read_shell(&**shell, call, format!("stat -c %s -- {path}"))?;
                 let size: u64 = size.trim().parse().map_err(|_| {
                     Problem::new(
                         Class::NotFound,
@@ -943,20 +955,18 @@ impl Transfer {
                 if size > limit {
                     return Err(too_large(file, limit));
                 }
+                let bytes = shell.part_size();
                 let mut out = Vec::new();
                 let mut index = 0;
                 while (out.len() as u64) < size {
-                    let text = Self::run_shell(
-                        &**shell,
-                        call,
-                        &ShellRequest::new(format!(
-                            "dd if={path} bs={SHELL_PART} skip={index} count=1 2>/dev/null | base64 -w0"
-                        )),
-                    )?;
+                    let command = format!(
+                        "dd if={path} bs={bytes} skip={index} count=1 2>/dev/null | base64 -w0"
+                    );
+                    let text = Self::read_shell(&**shell, call, command)?;
                     let part = base64::engine::general_purpose::STANDARD
                         .decode(text.trim())
                         .map_err(|_| short(file))?;
-                    let expected = (size - out.len() as u64).min(SHELL_PART as u64);
+                    let expected = (size - out.len() as u64).min(bytes as u64);
                     if (part.len() as u64) < expected {
                         return Err(short(file));
                     }
@@ -1121,11 +1131,8 @@ impl Transfer {
             && let Some(shell) = self.shell()
         {
             let path = quote(&file.path);
-            let out = Self::run_shell(
-                &**shell,
-                call,
-                &ShellRequest::new(format!("stat -c %s -- {path} && sha256sum -- {path}")),
-            )?;
+            let command = format!("stat -c %s -- {path} && sha256sum -- {path}");
+            let out = Self::read_shell(&**shell, call, command)?;
             let mut words = out.split_whitespace();
             let size = words.next().and_then(|w| w.parse().ok());
             let digest = words.next().and_then(|w| Digest::from_hex(w).ok());
@@ -1152,9 +1159,17 @@ impl Transfer {
             .iter()
             .map(|path| format!("[ -e {0} ] || echo {0}", quote(path)))
             .collect();
-        let out = Self::run_shell(&**shell, call, &ShellRequest::new(tests.join("; ")))?;
+        let out = Self::read_shell(&**shell, call, tests.join("; "))?;
         let absent = |path: &&String| out.lines().any(|line| line == path.as_str());
         Ok(Some(paths.iter().filter(absent).cloned().collect()))
+    }
+
+    /// Ends the `gpg-agent` that a save of this session started.
+    fn end_agent(&self, call: &Call, socket: &str) -> Result<(), FileError> {
+        let Some(shell) = self.shell() else {
+            return Ok(());
+        };
+        Self::run_shell(&**shell, call, &ShellRequest::new(end_agent(socket))).map(drop)
     }
 
     /// Removes files that a command of this session made.

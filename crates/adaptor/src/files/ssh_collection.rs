@@ -270,7 +270,7 @@ pub fn fetch(
         // The archive is good also if the socket stays.
         if let Some(path) = &socket {
             let _ = Deadline::after(DELETE_TIMEOUT)
-                .apply(device.delete(&[path]))
+                .apply(device.output(&super::end_agent(path)))
                 .await;
         }
         let ucs = ucs.transpose()?;
