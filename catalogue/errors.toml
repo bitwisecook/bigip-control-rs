@@ -1239,6 +1239,12 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.preview.unchecked-name"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.preview.vlans"
 facts = { class = "invalid", advice = "never", template = "" }
 

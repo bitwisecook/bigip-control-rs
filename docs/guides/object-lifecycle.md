@@ -59,8 +59,15 @@ transaction:
 - `server-name` to the name that the BIG-IP sends to the server, if the server
   selects its certificate by name
 
+The BIG-IP refuses every server if `peer-cert-mode` is `require` and `ca-file` is
+`none`. The name matches if it is in the subject alternative names or in the common
+name of the certificate, also when the alternative names have only another name. With
+`peer-cert-mode ignore`, the BIG-IP does not check the name.
+
 Keep `untrusted-cert-response-control` and `expire-cert-response-control` at `drop`.
-With `ignore`, the BIG-IP continues with an untrusted or an expired certificate.
+With `ignore`, the BIG-IP continues with an untrusted or an expired certificate. An
+untrusted certificate that it accepts also has no check of its name, so the preview
+then has the warning `bigip.preview.unchecked-name`.
 
 ## Fences and before-images
 

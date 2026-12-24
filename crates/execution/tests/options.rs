@@ -259,6 +259,53 @@ fn the_code_of_a_rule_and_of_a_script_is_changed_and_given_back() {
     );
 }
 
+#[test]
+fn a_server_ssl_profile_warns_when_the_name_is_not_checked() {
+    let key = ObjectRef::new("ltm/profile/server-ssl", "/P/tls");
+    let untrusted = "untrusted-cert-response-control";
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let warnings = |edits: &[Edit]| {
+            let preview = plan_all(codec, &key, edits);
+            assert_eq!(preview.blockers, [], "{}", codec.name);
+            preview
+                .warnings
+                .iter()
+                .map(|one| one.code.clone())
+                .collect::<Vec<_>>()
+        };
+        let weak = ["bigip.preview.unchecked-name"];
+        let required = [("peer-cert-mode", "require".into())];
+        let both = [
+            ("peer-cert-mode", "require".into()),
+            (untrusted, "ignore".into()),
+        ];
+        let unused = [
+            ("peer-cert-mode", "ignore".into()),
+            (untrusted, "ignore".into()),
+        ];
+        assert_eq!(warnings(&[add(&key, &required)]), [""; 0]);
+        assert_eq!(warnings(&[add(&key, &unused)]), [""; 0]);
+        assert_eq!(warnings(&[add(&key, &both)]), weak);
+
+        let (units, _) = plan(codec, add(&key, &required));
+        send(codec, &units, "create");
+        let ignore = set_in(&key, untrusted, &"ignore".into());
+        assert_eq!(warnings(std::slice::from_ref(&ignore)), weak);
+        let off = set_in(&key, "peer-cert-mode", &"ignore".into());
+        assert_eq!(warnings(&[ignore.clone(), off]), [""; 0]);
+        let (units, _) = plan(codec, ignore);
+        send(codec, &units, "ignore");
+        let name = set_in(&key, "authenticate-name", &"web.example".into());
+        assert_eq!(warnings(&[name]), weak);
+        assert_eq!(
+            warnings(&[set_in(&key, "description", &"one".into())]),
+            [""; 0]
+        );
+        device.state().gtm.clear();
+    }
+}
+
 /// The create has code of more than one line, so it is a merge. The other writes
 /// are commands in a transaction.
 #[test]
