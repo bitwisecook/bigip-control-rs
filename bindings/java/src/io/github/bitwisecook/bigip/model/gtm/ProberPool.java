@@ -8,8 +8,10 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -39,12 +41,25 @@ public final class ProberPool extends TypedObject implements Named<ProberPool> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -87,8 +102,8 @@ public final class ProberPool extends TypedObject implements Named<ProberPool> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> loadBalancingMode() {
-        return readText("load-balancing-mode");
+    public Optional<LoadBalancingMode> loadBalancingMode() {
+        return readWord("load-balancing-mode", LoadBalancingMode.values());
     }
 
     /**
@@ -100,5 +115,26 @@ public final class ProberPool extends TypedObject implements Named<ProberPool> {
      */
     public Optional<String> members() {
         return readText("members");
+    }
+
+    /** The words of <code>load-balancing-mode</code>. */
+    public enum LoadBalancingMode implements Word {
+        /** <code>global-availability</code>. */
+        GLOBAL_AVAILABILITY("global-availability"),
+        /** <code>round-robin</code>. */
+        ROUND_ROBIN("round-robin"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LoadBalancingMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

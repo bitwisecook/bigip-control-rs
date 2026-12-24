@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
@@ -68,8 +69,8 @@ public final class GlobalSettingsConnection extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoLastHop() {
-        return readText("auto-last-hop");
+    public Optional<Boolean> autoLastHop() {
+        return readFlag("auto-last-hop");
     }
 
     /**
@@ -79,8 +80,8 @@ public final class GlobalSettingsConnection extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultVsSynChallengeThreshold() {
-        return readText("default-vs-syn-challenge-threshold");
+    public Optional<NumberOrWord> defaultVsSynChallengeThreshold() {
+        return readNumberOrWord("default-vs-syn-challenge-threshold");
     }
 
     /**
@@ -113,8 +114,8 @@ public final class GlobalSettingsConnection extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> globalSynChallengeThreshold() {
-        return readText("global-syn-challenge-threshold");
+    public Optional<NumberOrWord> globalSynChallengeThreshold() {
+        return readNumberOrWord("global-syn-challenge-threshold");
     }
 
     /**
@@ -135,8 +136,8 @@ public final class GlobalSettingsConnection extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vlanKeyedConn() {
-        return readText("vlan-keyed-conn");
+    public Optional<Boolean> vlanKeyedConn() {
+        return readFlag("vlan-keyed-conn");
     }
 
     /**
@@ -146,7 +147,7 @@ public final class GlobalSettingsConnection extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vlanSynCookie() {
-        return readText("vlan-syn-cookie");
+    public Optional<Boolean> vlanSynCookie() {
+        return readFlag("vlan-syn-cookie");
     }
 }

@@ -139,8 +139,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// contact.
@@ -169,18 +174,99 @@ extension Gtm {
         }
 
         /// prober-fallback. Default: `any-available`.
-        public var proberFallback: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prober-fallback") }
+        public var proberFallback: ProberFallback? {
+            get throws(BigipErrors.BigipError) { try _word("prober-fallback") }
         }
 
         /// prober-pool.
-        public var proberPool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prober-pool") }
+        public var proberPool: BigipModel.Gtm.ProberPool? {
+            get throws(BigipErrors.BigipError) { try proberPoolLink?.target }
+        }
+
+        /// The link of `proberPool`, with the name of its target. It does not follow the link.
+        public var proberPoolLink: BigipModel.Link<BigipModel.Gtm.ProberPool>? {
+            get throws(BigipErrors.BigipError) { try _link("prober-pool") }
         }
 
         /// prober-preference. Default: `inside-datacenter`.
-        public var proberPreference: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prober-preference") }
+        public var proberPreference: ProberPreference? {
+            get throws(BigipErrors.BigipError) { try _word("prober-preference") }
+        }
+
+        /// The words of `prober-fallback`.
+        public enum ProberFallback: BigipModel.Word {
+            /// `any-available`
+            case anyAvailable
+            /// `inside-datacenter`
+            case insideDatacenter
+            /// `outside-datacenter`
+            case outsideDatacenter
+            /// `pool`
+            case pool
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "any-available": self = .anyAvailable
+                case "inside-datacenter": self = .insideDatacenter
+                case "outside-datacenter": self = .outsideDatacenter
+                case "pool": self = .pool
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .anyAvailable: "any-available"
+                case .insideDatacenter: "inside-datacenter"
+                case .outsideDatacenter: "outside-datacenter"
+                case .pool: "pool"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `prober-preference`.
+        public enum ProberPreference: BigipModel.Word {
+            /// `inside-datacenter`
+            case insideDatacenter
+            /// `outside-datacenter`
+            case outsideDatacenter
+            /// `pool`
+            case pool
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "inside-datacenter": self = .insideDatacenter
+                case "outside-datacenter": self = .outsideDatacenter
+                case "pool": self = .pool
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .insideDatacenter: "inside-datacenter"
+                case .outsideDatacenter: "outside-datacenter"
+                case .pool: "pool"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -200,13 +286,18 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// dependency-level. Default: `none`.
-        public var dependencyLevel: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("dependency-level") }
+        public var dependencyLevel: DependencyLevel? {
+            get throws(BigipErrors.BigipError) { try _word("dependency-level") }
         }
 
         /// description.
@@ -215,8 +306,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// persist-cidr-ipv4. Default: `32`.
@@ -230,13 +326,55 @@ extension Gtm {
         }
 
         /// persistence. Default: `disabled`.
-        public var persistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("persistence") }
+        public var persistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persistence") }
         }
 
         /// ttl-persistence. Default: `3600`.
         public var ttlPersistence: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ttl-persistence") }
+        }
+
+        /// The words of `dependency-level`.
+        public enum DependencyLevel: BigipModel.Word {
+            /// `datacenter`
+            case datacenter
+            /// `link`
+            case link
+            /// `none`
+            case none_
+            /// `server`
+            case server
+            /// `wideip`
+            case wideip
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "datacenter": self = .datacenter
+                case "link": self = .link
+                case "none": self = .none_
+                case "server": self = .server
+                case "wideip": self = .wideip
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .datacenter: "datacenter"
+                case .link: "link"
+                case .none_: "none"
+                case .server: "server"
+                case .wideip: "wideip"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -256,8 +394,8 @@ extension Gtm {
         }
 
         /// auto-discovery. Default: `yes`.
-        public var autoDiscovery: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("auto-discovery") }
+        public var autoDiscovery: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("auto-discovery") }
         }
 
         /// auto-discovery-interval. Default: `30`.
@@ -271,18 +409,18 @@ extension Gtm {
         }
 
         /// cache-ldns-servers. Default: `yes`.
-        public var cacheLdnsServers: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cache-ldns-servers") }
+        public var cacheLdnsServers: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("cache-ldns-servers") }
         }
 
         /// domain-name-check. Default: `allow-underscore`.
-        public var domainNameCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("domain-name-check") }
+        public var domainNameCheck: DomainNameCheck? {
+            get throws(BigipErrors.BigipError) { try _word("domain-name-check") }
         }
 
         /// drain-persistent-requests. Default: `yes`.
-        public var drainPersistentRequests: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("drain-persistent-requests") }
+        public var drainPersistentRequests: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("drain-persistent-requests") }
         }
 
         /// forward-status. Default: `disabled`.
@@ -291,8 +429,8 @@ extension Gtm {
         }
 
         /// gtm-sets-recursion. Default: `no`.
-        public var gtmSetsRecursion: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("gtm-sets-recursion") }
+        public var gtmSetsRecursion: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("gtm-sets-recursion") }
         }
 
         /// heartbeat-interval. Default: `10`.
@@ -301,8 +439,8 @@ extension Gtm {
         }
 
         /// monitor-disabled-objects. Default: `no`.
-        public var monitorDisabledObjects: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("monitor-disabled-objects") }
+        public var monitorDisabledObjects: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("monitor-disabled-objects") }
         }
 
         /// nethsm-timeout. Default: `20`.
@@ -311,8 +449,13 @@ extension Gtm {
         }
 
         /// peer-leader.
-        public var peerLeader: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("peer-leader") }
+        public var peerLeader: BigipModel.Gtm.Server? {
+            get throws(BigipErrors.BigipError) { try peerLeaderLink?.target }
+        }
+
+        /// The link of `peerLeader`, with the name of its target. It does not follow the link.
+        public var peerLeaderLink: BigipModel.Link<BigipModel.Gtm.Server>? {
+            get throws(BigipErrors.BigipError) { try _link("peer-leader") }
         }
 
         /// send-wildcard-rrs. Default: `disabled`.
@@ -331,8 +474,8 @@ extension Gtm {
         }
 
         /// synchronization. Default: `no`.
-        public var synchronization: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("synchronization") }
+        public var synchronization: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("synchronization") }
         }
 
         /// synchronization-group-name. Default: `default`.
@@ -351,8 +494,8 @@ extension Gtm {
         }
 
         /// synchronize-zone-files. Default: `no`.
-        public var synchronizeZoneFiles: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("synchronize-zone-files") }
+        public var synchronizeZoneFiles: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("synchronize-zone-files") }
         }
 
         /// synchronize-zone-files-timeout. Default: `300`.
@@ -361,8 +504,282 @@ extension Gtm {
         }
 
         /// virtuals-depend-on-server-state. Default: `yes`.
-        public var virtualsDependOnServerState: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtuals-depend-on-server-state") }
+        public var virtualsDependOnServerState: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("virtuals-depend-on-server-state") }
+        }
+
+        /// allow-nxdomain-override.
+        public var allowNxdomainOverride: AllowNxdomainOverride? {
+            get throws(BigipErrors.BigipError) { try _word("allow-nxdomain-override") }
+        }
+
+        /// ignore-ltm-rate-limit-modes.
+        public var ignoreLtmRateLimitModes: [IgnoreLtmRateLimitModes]? {
+            get throws(BigipErrors.BigipError) { try _words("ignore-ltm-rate-limit-modes") }
+        }
+
+        /// iquery-cipher-list.
+        public var iqueryCipherList: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("iquery-cipher-list") }
+        }
+
+        /// iquery-crl-validation-depth.
+        public var iqueryCrlValidationDepth: IqueryCrlValidationDepth? {
+            get throws(BigipErrors.BigipError) { try _word("iquery-crl-validation-depth") }
+        }
+
+        /// iquery-minimum-tls-version.
+        public var iqueryMinimumTlsVersion: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("iquery-minimum-tls-version") }
+        }
+
+        /// iquery-reverify-on-crl-becoming-active.
+        public var iqueryReverifyOnCrlBecomingActive: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("iquery-reverify-on-crl-becoming-active") }
+        }
+
+        /// iquery-reverify-on-crl-expiring.
+        public var iqueryReverifyOnCrlExpiring: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("iquery-reverify-on-crl-expiring") }
+        }
+
+        /// iquery-reverify-on-crl-file-update.
+        public var iqueryReverifyOnCrlFileUpdate: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("iquery-reverify-on-crl-file-update") }
+        }
+
+        /// iquery-use-expired-crls.
+        public var iqueryUseExpiredCrls: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("iquery-use-expired-crls") }
+        }
+
+        /// iquery-use-not-yet-active-crls.
+        public var iqueryUseNotYetActiveCrls: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("iquery-use-not-yet-active-crls") }
+        }
+
+        /// iquery-use-revoked-certs.
+        public var iqueryUseRevokedCerts: IqueryUseRevokedCerts? {
+            get throws(BigipErrors.BigipError) { try _word("iquery-use-revoked-certs") }
+        }
+
+        /// nsec3-types-bitmap-strict.
+        public var nsec3TypesBitmapStrict: Nsec3TypesBitmapStrict? {
+            get throws(BigipErrors.BigipError) { try _word("nsec3-types-bitmap-strict") }
+        }
+
+        /// topology-allow-zero-scores.
+        public var topologyAllowZeroScores: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-allow-zero-scores") }
+        }
+
+        /// wideip-zone-nameserver.
+        public var wideipZoneNameserver: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("wideip-zone-nameserver") }
+        }
+
+        /// The words of `domain-name-check`.
+        public enum DomainNameCheck: BigipModel.Word {
+            /// `allow-underscore`
+            case allowUnderscore
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "allow-underscore": self = .allowUnderscore
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .allowUnderscore: "allow-underscore"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `allow-nxdomain-override`.
+        public enum AllowNxdomainOverride: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `ignore-ltm-rate-limit-modes`.
+        public enum IgnoreLtmRateLimitModes: BigipModel.Word {
+            /// `destination`
+            case destination
+            /// `object`
+            case object
+            /// `object-destination`
+            case objectDestination
+            /// `object-source`
+            case objectSource
+            /// `object-source-destination`
+            case objectSourceDestination
+            /// `source`
+            case source
+            /// `source-destination`
+            case sourceDestination
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "destination": self = .destination
+                case "object": self = .object
+                case "object-destination": self = .objectDestination
+                case "object-source": self = .objectSource
+                case "object-source-destination": self = .objectSourceDestination
+                case "source": self = .source
+                case "source-destination": self = .sourceDestination
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .destination: "destination"
+                case .object: "object"
+                case .objectDestination: "object-destination"
+                case .objectSource: "object-source"
+                case .objectSourceDestination: "object-source-destination"
+                case .source: "source"
+                case .sourceDestination: "source-destination"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `iquery-crl-validation-depth`.
+        public enum IqueryCrlValidationDepth: BigipModel.Word {
+            /// `full`
+            case full
+            /// `device`
+            case device
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "full": self = .full
+                case "device": self = .device
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .full: "full"
+                case .device: "device"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `iquery-use-revoked-certs`.
+        public enum IqueryUseRevokedCerts: BigipModel.Word {
+            /// `never`
+            case never
+            /// `existing`
+            case existing
+            /// `always`
+            case always
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "never": self = .never
+                case "existing": self = .existing
+                case "always": self = .always
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .never: "never"
+                case .existing: "existing"
+                case .always: "always"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `nsec3-types-bitmap-strict`.
+        public enum Nsec3TypesBitmapStrict: BigipModel.Word {
+            /// `enable`
+            case enable
+            /// `disable`
+            case disable
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enable": self = .enable
+                case "disable": self = .disable
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enable: "enable"
+                case .disable: "disable"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -382,13 +799,13 @@ extension Gtm {
         }
 
         /// failure-rcode. Default: `noerror`.
-        public var failureRcode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode") }
+        public var failureRcode: FailureRcode? {
+            get throws(BigipErrors.BigipError) { try _word("failure-rcode") }
         }
 
         /// failure-rcode-response. Default: `disabled`.
-        public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode-response") }
+        public var failureRcodeResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failure-rcode-response") }
         }
 
         /// failure-rcode-ttl. Default: `0`.
@@ -397,8 +814,8 @@ extension Gtm {
         }
 
         /// ignore-path-ttl. Default: `no`.
-        public var ignorePathTtl: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-path-ttl") }
+        public var ignorePathTtl: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-path-ttl") }
         }
 
         /// qos-factor-bps. Default: `1000000`.
@@ -447,8 +864,8 @@ extension Gtm {
         }
 
         /// respect-fallback-dependency. Default: `no`.
-        public var respectFallbackDependency: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("respect-fallback-dependency") }
+        public var respectFallbackDependency: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("respect-fallback-dependency") }
         }
 
         /// topology-allow-zero-scores. Default: `yes`.
@@ -457,13 +874,64 @@ extension Gtm {
         }
 
         /// topology-longest-match. Default: `yes`.
-        public var topologyLongestMatch: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("topology-longest-match") }
+        public var topologyLongestMatch: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-longest-match") }
         }
 
         /// verify-vs-availability. Default: `yes`.
-        public var verifyVsAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verify-vs-availability") }
+        public var verifyVsAvailability: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-vs-availability") }
+        }
+
+        /// topology-prefer-edns0-client-subnet.
+        public var topologyPreferEdns0ClientSubnet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
+        }
+
+        /// The words of `failure-rcode`.
+        public enum FailureRcode: BigipModel.Word {
+            /// `noerror`
+            case noerror
+            /// `formerr`
+            case formerr
+            /// `servfail`
+            case servfail
+            /// `nxdomain`
+            case nxdomain
+            /// `notimpl`
+            case notimpl
+            /// `refused`
+            case refused
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "noerror": self = .noerror
+                case "formerr": self = .formerr
+                case "servfail": self = .servfail
+                case "nxdomain": self = .nxdomain
+                case "notimpl": self = .notimpl
+                case "refused": self = .refused
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .noerror: "noerror"
+                case .formerr: "formerr"
+                case .servfail: "servfail"
+                case .nxdomain: "nxdomain"
+                case .notimpl: "notimpl"
+                case .refused: "refused"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -533,8 +1001,8 @@ extension Gtm {
         }
 
         /// metrics-collection-protocols. Default: `icmp`.
-        public var metricsCollectionProtocols: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("metrics-collection-protocols") }
+        public var metricsCollectionProtocols: [MetricsCollectionProtocols]? {
+            get throws(BigipErrors.BigipError) { try _words("metrics-collection-protocols") }
         }
 
         /// path-ttl. Default: `2400`.
@@ -545,6 +1013,48 @@ extension Gtm {
         /// paths-retry. Default: `120`.
         public var pathsRetry: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("paths-retry") }
+        }
+
+        /// The words of `metrics-collection-protocols`.
+        public enum MetricsCollectionProtocols: BigipModel.Word {
+            /// `dns-dot`
+            case dnsDot
+            /// `dns-rev`
+            case dnsRev
+            /// `icmp`
+            case icmp
+            /// `tcp`
+            case tcp
+            /// `udp`
+            case udp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "dns-dot": self = .dnsDot
+                case "dns-rev": self = .dnsRev
+                case "icmp": self = .icmp
+                case "tcp": self = .tcp
+                case "udp": self = .udp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dnsDot: "dns-dot"
+                case .dnsRev: "dns-rev"
+                case .icmp: "icmp"
+                case .tcp: "tcp"
+                case .udp: "udp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -564,8 +1074,8 @@ extension Gtm {
         }
 
         /// addresses.
-        public var addresses: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("addresses") }
+        public var addresses: [BigipModel.ValueOrText<BigipModel.Address>]? {
+            get throws(BigipErrors.BigipError) { try _values("addresses") }
         }
     }
 
@@ -617,8 +1127,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// cost-segments.
@@ -627,8 +1142,13 @@ extension Gtm {
         }
 
         /// datacenter.
-        public var datacenter: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("datacenter") }
+        public var datacenter: BigipModel.Gtm.Datacenter? {
+            get throws(BigipErrors.BigipError) { try datacenterLink?.target }
+        }
+
+        /// The link of `datacenter`, with the name of its target. It does not follow the link.
+        public var datacenterLink: BigipModel.Link<BigipModel.Gtm.Datacenter>? {
+            get throws(BigipErrors.BigipError) { try _link("datacenter") }
         }
 
         /// description.
@@ -642,8 +1162,8 @@ extension Gtm {
         }
 
         /// duplex-billing. Default: `enabled`.
-        public var duplexBilling: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("duplex-billing") }
+        public var duplexBilling: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("duplex-billing") }
         }
 
         /// enabled. Default: `true`.
@@ -657,8 +1177,8 @@ extension Gtm {
         }
 
         /// limit-max-inbound-bps-status. Default: `disabled`.
-        public var limitMaxInboundBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-inbound-bps-status") }
+        public var limitMaxInboundBpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-inbound-bps-status") }
         }
 
         /// limit-max-outbound-bps.
@@ -667,8 +1187,8 @@ extension Gtm {
         }
 
         /// limit-max-outbound-bps-status. Default: `disabled`.
-        public var limitMaxOutboundBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-outbound-bps-status") }
+        public var limitMaxOutboundBpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-outbound-bps-status") }
         }
 
         /// limit-max-total-bps.
@@ -677,8 +1197,8 @@ extension Gtm {
         }
 
         /// limit-max-total-bps-status. Default: `disabled`.
-        public var limitMaxTotalBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-total-bps-status") }
+        public var limitMaxTotalBpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-total-bps-status") }
         }
 
         /// link-ratio. Default: `1`.
@@ -687,8 +1207,8 @@ extension Gtm {
         }
 
         /// monitor.
-        public var monitor: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("monitor") }
+        public var monitor: BigipModel.MonitorRule? {
+            get throws(BigipErrors.BigipError) { try _monitors("monitor") }
         }
 
         /// prepaid-segment.
@@ -702,13 +1222,53 @@ extension Gtm {
         }
 
         /// uplink-address.
-        public var uplinkAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("uplink-address") }
+        public var uplinkAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("uplink-address") }
         }
 
         /// weighting. Default: `ratio`.
-        public var weighting: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("weighting") }
+        public var weighting: Weighting? {
+            get throws(BigipErrors.BigipError) { try _word("weighting") }
+        }
+
+        /// min.
+        public var min: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min") }
+        }
+
+        /// of.
+        public var of: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("of") }
+        }
+
+        /// The words of `weighting`.
+        public enum Weighting: BigipModel.Word {
+            /// `price`
+            case price
+            /// `ratio`
+            case ratio
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "price": self = .price
+                case "ratio": self = .ratio
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .price: "price"
+                case .ratio: "ratio"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -728,23 +1288,28 @@ extension Gtm {
         }
 
         /// address.
-        public var address: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("address") }
+        public var address: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("address") }
         }
 
         /// advertise.
-        public var advertise: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("advertise") }
+        public var advertise: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("advertise") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// auto-lasthop. Default: `default`.
-        public var autoLasthop: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("auto-lasthop") }
+        public var autoLasthop: AutoLasthop? {
+            get throws(BigipErrors.BigipError) { try _word("auto-lasthop") }
         }
 
         /// description.
@@ -763,33 +1328,53 @@ extension Gtm {
         }
 
         /// fallback-persistence.
-        public var fallbackPersistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-persistence") }
+        public var fallbackPersistence: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try fallbackPersistenceLink?.target }
+        }
+
+        /// The link of `fallbackPersistence`, with the name of its target. It does not follow the link.
+        public var fallbackPersistenceLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("fallback-persistence") }
         }
 
         /// ip-protocol.
-        public var ipProtocol: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ip-protocol") }
+        public var ipProtocol: IpProtocol? {
+            get throws(BigipErrors.BigipError) { try _word("ip-protocol") }
         }
 
         /// last-hop-pool.
-        public var lastHopPool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("last-hop-pool") }
+        public var lastHopPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try lastHopPoolLink?.target }
+        }
+
+        /// The link of `lastHopPool`, with the name of its target. It does not follow the link.
+        public var lastHopPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("last-hop-pool") }
         }
 
         /// mask. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`.
-        public var mask: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mask") }
+        public var mask: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("mask") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// pool.
-        public var pool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pool") }
+        public var pool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
         }
 
         /// port.
@@ -798,18 +1383,18 @@ extension Gtm {
         }
 
         /// source-port. Default: `preserve`.
-        public var sourcePort: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("source-port") }
+        public var sourcePort: SourcePort? {
+            get throws(BigipErrors.BigipError) { try _word("source-port") }
         }
 
         /// translate-address. Default: `enabled`.
-        public var translateAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("translate-address") }
+        public var translateAddress: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("translate-address") }
         }
 
         /// translate-port. Default: `enabled`.
-        public var translatePort: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("translate-port") }
+        public var translatePort: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("translate-port") }
         }
 
         /// vlans-disabled.
@@ -833,50 +1418,356 @@ extension Gtm {
         }
 
         /// vlans.
-        public var vlans: BigipModel.Links<BigipModel.Net.TunnelsTunnel> {
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
             get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// The words of `auto-lasthop`.
+        public enum AutoLasthop: BigipModel.Word {
+            /// `default`
+            case default_
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "default": self = .default_
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .default_: "default"
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `ip-protocol`.
+        public enum IpProtocol: BigipModel.Word {
+            /// `tcp`
+            case tcp
+            /// `udp`
+            case udp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "tcp": self = .tcp
+                case "udp": self = .udp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .tcp: "tcp"
+                case .udp: "udp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `source-port`.
+        public enum SourcePort: BigipModel.Word {
+            /// `change`
+            case change
+            /// `preserve`
+            case preserve
+            /// `preserve-strict`
+            case preserveStrict
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "change": self = .change
+                case "preserve": self = .preserve
+                case "preserve-strict": self = .preserveStrict
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .change: "change"
+                case .preserve: "preserve"
+                case .preserveStrict: "preserve-strict"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// gtm/listener-doh-proxy.
     ///
-    /// Kind `gtm/listener-doh-proxy`. Access: refer.
+    /// Kind `gtm/listener-doh-proxy`. Access: read.
     public struct ListenerDohProxy: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "gtm/listener-doh-proxy"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// address.
+        public var address: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("address") }
+        }
+
+        /// advertise.
+        public var advertise: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("advertise") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// auto-lasthop.
+        public var autoLasthop: AutoLasthop? {
+            get throws(BigipErrors.BigipError) { try _word("auto-lasthop") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// fallback-persistence.
+        public var fallbackPersistence: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try fallbackPersistenceLink?.target }
+        }
+
+        /// The link of `fallbackPersistence`, with the name of its target. It does not follow the link.
+        public var fallbackPersistenceLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("fallback-persistence") }
+        }
+
+        /// last-hop-pool.
+        public var lastHopPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try lastHopPoolLink?.target }
+        }
+
+        /// The link of `lastHopPool`, with the name of its target. It does not follow the link.
+        public var lastHopPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("last-hop-pool") }
+        }
+
+        /// mask.
+        public var mask: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("mask") }
+        }
+
+        /// persist.
+        public var persist: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("persist") }
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// port.
+        public var port: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("port") }
+        }
+
+        /// profiles.
+        public var profiles: BigipModel.Parts<BigipModel.Gtm.ListenerDohProxyProfile> {
+            get throws(BigipErrors.BigipError) { try _parts("profiles") }
+        }
+
+        /// rules.
+        public var rules: BigipModel.Links<BigipModel.Ltm.Rule> {
+            get throws(BigipErrors.BigipError) { try _links("rules") }
+        }
+
+        /// source-port.
+        public var sourcePort: SourcePort? {
+            get throws(BigipErrors.BigipError) { try _word("source-port") }
+        }
+
+        /// translate-address.
+        public var translateAddress: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("translate-address") }
+        }
+
+        /// translate-port.
+        public var translatePort: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("translate-port") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// The words of `auto-lasthop`.
+        public enum AutoLasthop: BigipModel.Word {
+            /// `default`
+            case default_
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "default": self = .default_
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .default_: "default"
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `source-port`.
+        public enum SourcePort: BigipModel.Word {
+            /// `change`
+            case change
+            /// `preserve`
+            case preserve
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "change": self = .change
+                case "preserve": self = .preserve
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .change: "change"
+                case .preserve: "preserve"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// gtm/listener-doh-proxy/profiles.
     ///
-    /// Kind `gtm/listener-doh-proxy/profiles`. Access: refer.
+    /// Kind `gtm/listener-doh-proxy/profiles`. Access: read.
     public struct ListenerDohProxyProfile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "gtm/listener-doh-proxy/profiles"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// context.
+        public var context: Context? {
+            get throws(BigipErrors.BigipError) { try _word("context") }
+        }
+
+        /// The words of `context`.
+        public enum Context: BigipModel.Word {
+            /// `all`
+            case all
+            /// `clientside`
+            case clientside
+            /// `serverside`
+            case serverside
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all": self = .all
+                case "clientside": self = .clientside
+                case "serverside": self = .serverside
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .all: "all"
+                case .clientside: "clientside"
+                case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// gtm/listener-doh-server.
     ///
-    /// Kind `gtm/listener-doh-server`. Access: refer.
+    /// Kind `gtm/listener-doh-server`. Access: read.
     public struct ListenerDohServer: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "gtm/listener-doh-server"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
@@ -884,21 +1775,229 @@ extension Gtm {
             self.view = view
             self.observation = observation
         }
+
+        /// address.
+        public var address: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("address") }
+        }
+
+        /// advertise.
+        public var advertise: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("advertise") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// auto-lasthop.
+        public var autoLasthop: AutoLasthop? {
+            get throws(BigipErrors.BigipError) { try _word("auto-lasthop") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// fallback-persistence.
+        public var fallbackPersistence: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try fallbackPersistenceLink?.target }
+        }
+
+        /// The link of `fallbackPersistence`, with the name of its target. It does not follow the link.
+        public var fallbackPersistenceLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("fallback-persistence") }
+        }
+
+        /// last-hop-pool.
+        public var lastHopPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try lastHopPoolLink?.target }
+        }
+
+        /// The link of `lastHopPool`, with the name of its target. It does not follow the link.
+        public var lastHopPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("last-hop-pool") }
+        }
+
+        /// mask.
+        public var mask: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("mask") }
+        }
+
+        /// persist.
+        public var persist: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("persist") }
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// port.
+        public var port: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("port") }
+        }
+
+        /// profiles.
+        public var profiles: BigipModel.Parts<BigipModel.Gtm.ListenerDohServerProfile> {
+            get throws(BigipErrors.BigipError) { try _parts("profiles") }
+        }
+
+        /// rules.
+        public var rules: BigipModel.Links<BigipModel.Ltm.Rule> {
+            get throws(BigipErrors.BigipError) { try _links("rules") }
+        }
+
+        /// source-port.
+        public var sourcePort: SourcePort? {
+            get throws(BigipErrors.BigipError) { try _word("source-port") }
+        }
+
+        /// translate-address.
+        public var translateAddress: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("translate-address") }
+        }
+
+        /// translate-port.
+        public var translatePort: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("translate-port") }
+        }
+
+        /// vlans.
+        public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
+            get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// The words of `auto-lasthop`.
+        public enum AutoLasthop: BigipModel.Word {
+            /// `default`
+            case default_
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "default": self = .default_
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .default_: "default"
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `source-port`.
+        public enum SourcePort: BigipModel.Word {
+            /// `change`
+            case change
+            /// `preserve`
+            case preserve
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "change": self = .change
+                case "preserve": self = .preserve
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .change: "change"
+                case .preserve: "preserve"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// gtm/listener-doh-server/profiles.
     ///
-    /// Kind `gtm/listener-doh-server/profiles`. Access: refer.
+    /// Kind `gtm/listener-doh-server/profiles`. Access: read.
     public struct ListenerDohServerProfile: BigipModel.TypedObject {
         public typealias Object = Self
         public static let kind = "gtm/listener-doh-server/profiles"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
         public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
         public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
             self.view = view
             self.observation = observation
+        }
+
+        /// context.
+        public var context: Context? {
+            get throws(BigipErrors.BigipError) { try _word("context") }
+        }
+
+        /// The words of `context`.
+        public enum Context: BigipModel.Word {
+            /// `all`
+            case all
+            /// `clientside`
+            case clientside
+            /// `serverside`
+            case serverside
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all": self = .all
+                case "clientside": self = .clientside
+                case "serverside": self = .serverside
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .all: "all"
+                case .clientside: "clientside"
+                case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -918,8 +2017,42 @@ extension Gtm {
         }
 
         /// context. Default: `all`.
-        public var context: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("context") }
+        public var context: Context? {
+            get throws(BigipErrors.BigipError) { try _word("context") }
+        }
+
+        /// The words of `context`.
+        public enum Context: BigipModel.Word {
+            /// `all`
+            case all
+            /// `clientside`
+            case clientside
+            /// `serverside`
+            case serverside
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "all": self = .all
+                case "clientside": self = .clientside
+                case "serverside": self = .serverside
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .all: "all"
+                case .clientside: "clientside"
+                case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -939,18 +2072,28 @@ extension Gtm {
         }
 
         /// aggregate-dynamic-ratios. Default: `none`.
-        public var aggregateDynamicRatios: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("aggregate-dynamic-ratios") }
+        public var aggregateDynamicRatios: AggregateDynamicRatios? {
+            get throws(BigipErrors.BigipError) { try _word("aggregate-dynamic-ratios") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorBigip? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorBigip>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -964,8 +2107,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -974,13 +2117,60 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// timeout.
         public var timeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("timeout") }
+        }
+
+        /// The words of `aggregate-dynamic-ratios`.
+        public enum AggregateDynamicRatios: BigipModel.Word {
+            /// `average-members`
+            case averageMembers
+            /// `average-nodes`
+            case averageNodes
+            /// `none`
+            case none_
+            /// `sum-members`
+            case sumMembers
+            /// `sum-nodes`
+            case sumNodes
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "average-members": self = .averageMembers
+                case "average-nodes": self = .averageNodes
+                case "none": self = .none_
+                case "sum-members": self = .sumMembers
+                case "sum-nodes": self = .sumNodes
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .averageMembers: "average-members"
+                case .averageNodes: "average-nodes"
+                case .none_: "none"
+                case .sumMembers: "sum-members"
+                case .sumNodes: "sum-nodes"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1000,13 +2190,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorBigipLink? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorBigipLink>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1020,8 +2220,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1030,8 +2230,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// timeout.
@@ -1056,8 +2261,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// args.
@@ -1066,8 +2276,13 @@ extension Gtm {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorExternal? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorExternal>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1081,8 +2296,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1091,8 +2306,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-timeout.
@@ -1101,8 +2321,13 @@ extension Gtm {
         }
 
         /// run.
-        public var run: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("run") }
+        public var run: BigipModel.Sys.FileExternalMonitor? {
+            get throws(BigipErrors.BigipError) { try runLink?.target }
+        }
+
+        /// The link of `run`, with the name of its target. It does not follow the link.
+        public var runLink: BigipModel.Link<BigipModel.Sys.FileExternalMonitor>? {
+            get throws(BigipErrors.BigipError) { try _link("run") }
         }
 
         /// timeout.
@@ -1132,8 +2357,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// cipherlist.
@@ -1147,8 +2377,13 @@ extension Gtm {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorFirepass? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorFirepass>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1162,8 +2397,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1177,8 +2412,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -1218,18 +2458,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorFtp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorFtp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1248,8 +2498,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1263,8 +2513,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -1304,13 +2559,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorGatewayIcmp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorGatewayIcmp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1324,8 +2589,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1334,8 +2599,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-attempts.
@@ -1359,8 +2629,8 @@ extension Gtm {
         }
 
         /// transparent.
-        public var transparent: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("transparent") }
+        public var transparent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("transparent") }
         }
     }
 
@@ -1380,13 +2650,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorGtp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorGtp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1400,8 +2680,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1410,8 +2690,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-attempts.
@@ -1456,13 +2741,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorHttp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorHttp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1476,8 +2771,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1486,8 +2781,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -1506,8 +2806,8 @@ extension Gtm {
         }
 
         /// reverse.
-        public var reverse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("reverse") }
+        public var reverse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("reverse") }
         }
 
         /// send.
@@ -1521,13 +2821,18 @@ extension Gtm {
         }
 
         /// transparent.
-        public var transparent: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("transparent") }
+        public var transparent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("transparent") }
         }
 
         /// username.
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
+        }
+
+        /// recv-status-code.
+        public var recvStatusCode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("recv-status-code") }
         }
     }
 
@@ -1547,13 +2852,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// cert.
-        public var cert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cert") }
+        public var cert: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try certLink?.target }
+        }
+
+        /// The link of `cert`, with the name of its target. It does not follow the link.
+        public var certLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("cert") }
         }
 
         /// cipherlist.
@@ -1562,13 +2877,18 @@ extension Gtm {
         }
 
         /// compatibility.
-        public var compatibility: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("compatibility") }
+        public var compatibility: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("compatibility") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorHttps? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorHttps>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1582,8 +2902,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1592,13 +2912,23 @@ extension Gtm {
         }
 
         /// key.
-        public var key: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("key") }
+        public var key: BigipModel.Sys.FileSslKey? {
+            get throws(BigipErrors.BigipError) { try keyLink?.target }
+        }
+
+        /// The link of `key`, with the name of its target. It does not follow the link.
+        public var keyLink: BigipModel.Link<BigipModel.Sys.FileSslKey>? {
+            get throws(BigipErrors.BigipError) { try _link("key") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -1617,8 +2947,8 @@ extension Gtm {
         }
 
         /// reverse.
-        public var reverse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("reverse") }
+        public var reverse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("reverse") }
         }
 
         /// send.
@@ -1632,13 +2962,23 @@ extension Gtm {
         }
 
         /// transparent.
-        public var transparent: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("transparent") }
+        public var transparent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("transparent") }
         }
 
         /// username.
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
+        }
+
+        /// recv-status-code.
+        public var recvStatusCode: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("recv-status-code") }
+        }
+
+        /// sni-server-name.
+        public var sniServerName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("sni-server-name") }
         }
     }
 
@@ -1658,18 +2998,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorImap? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorImap>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1688,8 +3038,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1698,8 +3048,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -1720,6 +3075,11 @@ extension Gtm {
         /// username.
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
+        }
+
+        /// transparent.
+        public var transparent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("transparent") }
         }
     }
 
@@ -1739,8 +3099,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// base.
@@ -1749,18 +3114,23 @@ extension Gtm {
         }
 
         /// chase-referrals.
-        public var chaseReferrals: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("chase-referrals") }
+        public var chaseReferrals: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("chase-referrals") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorLdap? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorLdap>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1779,8 +3149,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1789,13 +3159,18 @@ extension Gtm {
         }
 
         /// mandatory-attributes.
-        public var mandatoryAttributes: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mandatory-attributes") }
+        public var mandatoryAttributes: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mandatory-attributes") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -1809,8 +3184,8 @@ extension Gtm {
         }
 
         /// security.
-        public var security: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("security") }
+        public var security: Security? {
+            get throws(BigipErrors.BigipError) { try _word("security") }
         }
 
         /// timeout.
@@ -1821,6 +3196,40 @@ extension Gtm {
         /// username.
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
+        }
+
+        /// The words of `security`.
+        public enum Security: BigipModel.Word {
+            /// `none`
+            case none_
+            /// `ssl`
+            case ssl
+            /// `tls`
+            case tls
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "none": self = .none_
+                case "ssl": self = .ssl
+                case "tls": self = .tls
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .none_: "none"
+                case .ssl: "ssl"
+                case .tls: "tls"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1840,13 +3249,18 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// count.
-        public var count: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("count") }
+        public var count: Count? {
+            get throws(BigipErrors.BigipError) { try _word("count") }
         }
 
         /// database.
@@ -1855,13 +3269,18 @@ extension Gtm {
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorMssql? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorMssql>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1875,8 +3294,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1885,8 +3304,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -1927,6 +3351,36 @@ extension Gtm {
         /// username.
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
+        }
+
+        /// The words of `count`.
+        public enum Count: BigipModel.Word {
+            /// `0`
+            case n0
+            /// `1`
+            case n1
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "0": self = .n0
+                case "1": self = .n1
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .n0: "0"
+                case .n1: "1"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -1946,13 +3400,18 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// count.
-        public var count: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("count") }
+        public var count: Count? {
+            get throws(BigipErrors.BigipError) { try _word("count") }
         }
 
         /// database.
@@ -1961,13 +3420,18 @@ extension Gtm {
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorMysql? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorMysql>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -1981,8 +3445,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -1991,8 +3455,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -2034,6 +3503,36 @@ extension Gtm {
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
         }
+
+        /// The words of `count`.
+        public enum Count: BigipModel.Word {
+            /// `0`
+            case n0
+            /// `1`
+            case n1
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "0": self = .n0
+                case "1": self = .n1
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .n0: "0"
+                case .n1: "1"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// gtm/monitor/nntp.
@@ -2052,18 +3551,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorNntp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorNntp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2077,8 +3586,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -2092,8 +3601,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -2133,13 +3647,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorNone? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorNone>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// destination.
@@ -2148,8 +3672,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: IgnoreDownResponse? {
+            get throws(BigipErrors.BigipError) { try _word("ignore-down-response") }
         }
 
         /// interval.
@@ -2158,8 +3682,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-timeout.
@@ -2181,6 +3710,36 @@ extension Gtm {
         public var upInterval: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("up-interval") }
         }
+
+        /// The words of `ignore-down-response`.
+        public enum IgnoreDownResponse: BigipModel.Word {
+            /// `enabled`
+            case enabled
+            /// `disabled`
+            case disabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "enabled": self = .enabled
+                case "disabled": self = .disabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .enabled: "enabled"
+                case .disabled: "disabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// gtm/monitor/oracle.
@@ -2199,13 +3758,18 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// count.
-        public var count: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("count") }
+        public var count: Count? {
+            get throws(BigipErrors.BigipError) { try _word("count") }
         }
 
         /// database.
@@ -2214,13 +3778,18 @@ extension Gtm {
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorOracle? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorOracle>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2234,8 +3803,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -2244,8 +3813,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -2287,6 +3861,36 @@ extension Gtm {
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
         }
+
+        /// The words of `count`.
+        public enum Count: BigipModel.Word {
+            /// `0`
+            case n0
+            /// `1`
+            case n1
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "0": self = .n0
+                case "1": self = .n1
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .n0: "0"
+                case .n1: "1"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// gtm/monitor/pop3.
@@ -2305,18 +3909,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorPop3? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorPop3>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2330,8 +3944,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -2340,8 +3954,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -2381,13 +4000,18 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// count.
-        public var count: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("count") }
+        public var count: Count? {
+            get throws(BigipErrors.BigipError) { try _word("count") }
         }
 
         /// database.
@@ -2396,13 +4020,18 @@ extension Gtm {
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorPostgresql? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorPostgresql>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2416,8 +4045,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -2426,8 +4055,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -2469,6 +4103,36 @@ extension Gtm {
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
         }
+
+        /// The words of `count`.
+        public enum Count: BigipModel.Word {
+            /// `0`
+            case n0
+            /// `1`
+            case n1
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "0": self = .n0
+                case "1": self = .n1
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .n0: "0"
+                case .n1: "1"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// gtm/monitor/radius.
@@ -2487,18 +4151,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorRadius? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorRadius>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2512,8 +4186,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -2522,13 +4196,18 @@ extension Gtm {
         }
 
         /// nas-ip-address.
-        public var nasIpAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nas-ip-address") }
+        public var nasIpAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("nas-ip-address") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -2573,18 +4252,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorRadiusAccounting? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorRadiusAccounting>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2608,13 +4297,18 @@ extension Gtm {
         }
 
         /// nas-ip-address.
-        public var nasIpAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nas-ip-address") }
+        public var nasIpAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("nas-ip-address") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-timeout.
@@ -2635,6 +4329,21 @@ extension Gtm {
         /// username.
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
+        }
+
+        /// check-until-up.
+        public var checkUntilUp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("check-until-up") }
+        }
+
+        /// manual-resume.
+        public var manualResume: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("manual-resume") }
+        }
+
+        /// time-until-up.
+        public var timeUntilUp: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("time-until-up") }
         }
     }
 
@@ -2659,8 +4368,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// tm-command.
@@ -2669,8 +4383,13 @@ extension Gtm {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorRealServer? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorRealServer>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2684,8 +4403,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -2704,8 +4423,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-timeout.
@@ -2735,18 +4459,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorScripted? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorScripted>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2765,8 +4499,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -2775,8 +4509,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-timeout.
@@ -2806,13 +4545,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// cert.
-        public var cert: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("cert") }
+        public var cert: BigipModel.Sys.FileSslCert? {
+            get throws(BigipErrors.BigipError) { try certLink?.target }
+        }
+
+        /// The link of `cert`, with the name of its target. It does not follow the link.
+        public var certLink: BigipModel.Link<BigipModel.Sys.FileSslCert>? {
+            get throws(BigipErrors.BigipError) { try _link("cert") }
         }
 
         /// cipherlist.
@@ -2821,18 +4570,23 @@ extension Gtm {
         }
 
         /// compatibility.
-        public var compatibility: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("compatibility") }
+        public var compatibility: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("compatibility") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorSip? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorSip>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2846,13 +4600,13 @@ extension Gtm {
         }
 
         /// filter.
-        public var filter: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("filter") }
+        public var filter: Filter? {
+            get throws(BigipErrors.BigipError) { try _word("filter") }
         }
 
         /// filter-neg.
-        public var filterNeg: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("filter-neg") }
+        public var filterNeg: FilterNeg? {
+            get throws(BigipErrors.BigipError) { try _word("filter-neg") }
         }
 
         /// headers.
@@ -2861,8 +4615,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -2871,18 +4625,28 @@ extension Gtm {
         }
 
         /// key.
-        public var key: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("key") }
+        public var key: BigipModel.Sys.FileSslKey? {
+            get throws(BigipErrors.BigipError) { try keyLink?.target }
+        }
+
+        /// The link of `key`, with the name of its target. It does not follow the link.
+        public var keyLink: BigipModel.Link<BigipModel.Sys.FileSslKey>? {
+            get throws(BigipErrors.BigipError) { try _link("key") }
         }
 
         /// mode.
-        public var mode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("mode") }
+        public var mode: Mode? {
+            get throws(BigipErrors.BigipError) { try _word("mode") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-timeout.
@@ -2898,6 +4662,117 @@ extension Gtm {
         /// timeout.
         public var timeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("timeout") }
+        }
+
+        /// username.
+        public var username: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("username") }
+        }
+
+        /// The words of `filter`.
+        public enum Filter: BigipModel.Word {
+            /// `any`
+            case any_
+            /// `none`
+            case none_
+            /// `status`
+            case status
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "any": self = .any_
+                case "none": self = .none_
+                case "status": self = .status
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .any_: "any"
+                case .none_: "none"
+                case .status: "status"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `filter-neg`.
+        public enum FilterNeg: BigipModel.Word {
+            /// `any`
+            case any_
+            /// `none`
+            case none_
+            /// `status`
+            case status
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "any": self = .any_
+                case "none": self = .none_
+                case "status": self = .status
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .any_: "any"
+                case .none_: "none"
+                case .status: "status"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mode`.
+        public enum Mode: BigipModel.Word {
+            /// `sips`
+            case sips
+            /// `tcp`
+            case tcp
+            /// `tls`
+            case tls
+            /// `udp`
+            case udp
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "sips": self = .sips
+                case "tcp": self = .tcp
+                case "tls": self = .tls
+                case "udp": self = .udp
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .sips: "sips"
+                case .tcp: "tcp"
+                case .tls: "tls"
+                case .udp: "udp"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -2917,18 +4792,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorSmtp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorSmtp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -2947,8 +4832,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -2957,8 +4842,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-timeout.
@@ -2988,8 +4878,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// community.
@@ -2998,8 +4893,13 @@ extension Gtm {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorSnmp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorSnmp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -3013,8 +4913,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -3023,8 +4923,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// port.
@@ -3053,8 +4958,13 @@ extension Gtm {
         }
 
         /// version.
-        public var version: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("version") }
+        public var version: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("version") }
+        }
+
+        /// attempts.
+        public var attempts: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("attempts") }
         }
     }
 
@@ -3074,8 +4984,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// community.
@@ -3084,8 +4999,13 @@ extension Gtm {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorSnmpLink? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorSnmpLink>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -3099,8 +5019,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -3109,13 +5029,18 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// port.
-        public var port: Swift.Int? {
-            get throws(BigipErrors.BigipError) { try _integer("port") }
+        public var port: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("port") }
         }
 
         /// probe-attempts.
@@ -3139,8 +5064,13 @@ extension Gtm {
         }
 
         /// version.
-        public var version: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("version") }
+        public var version: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("version") }
+        }
+
+        /// attempts.
+        public var attempts: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("attempts") }
         }
     }
 
@@ -3160,18 +5090,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorSoap? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorSoap>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -3185,13 +5125,13 @@ extension Gtm {
         }
 
         /// expect-fault.
-        public var expectFault: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("expect-fault") }
+        public var expectFault: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("expect-fault") }
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -3215,8 +5155,8 @@ extension Gtm {
         }
 
         /// parameter-type.
-        public var parameterType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("parameter-type") }
+        public var parameterType: ParameterType? {
+            get throws(BigipErrors.BigipError) { try _word("parameter-type") }
         }
 
         /// parameter-value.
@@ -3225,8 +5165,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -3245,8 +5190,8 @@ extension Gtm {
         }
 
         /// return-type.
-        public var returnType: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("return-type") }
+        public var returnType: ReturnType? {
+            get throws(BigipErrors.BigipError) { try _word("return-type") }
         }
 
         /// return-value.
@@ -3273,6 +5218,78 @@ extension Gtm {
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
         }
+
+        /// The words of `parameter-type`.
+        public enum ParameterType: BigipModel.Word {
+            /// `bool`
+            case bool
+            /// `long`
+            case long
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bool": self = .bool
+                case "long": self = .long
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bool: "bool"
+                case .long: "long"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `return-type`.
+        public enum ReturnType: BigipModel.Word {
+            /// `bool`
+            case bool
+            /// `char`
+            case char
+            /// `double`
+            case double
+            /// `long`
+            case long
+            /// `short`
+            case short
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bool": self = .bool
+                case "char": self = .char
+                case "double": self = .double
+                case "long": self = .long
+                case "short": self = .short
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bool: "bool"
+                case .char: "char"
+                case .double: "double"
+                case .long: "long"
+                case .short: "short"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
     }
 
     /// gtm/monitor/tcp.
@@ -3291,13 +5308,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorTcp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorTcp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -3311,8 +5338,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -3321,8 +5348,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-timeout.
@@ -3336,8 +5368,8 @@ extension Gtm {
         }
 
         /// reverse.
-        public var reverse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("reverse") }
+        public var reverse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("reverse") }
         }
 
         /// send.
@@ -3351,8 +5383,8 @@ extension Gtm {
         }
 
         /// transparent.
-        public var transparent: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("transparent") }
+        public var transparent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("transparent") }
         }
     }
 
@@ -3372,13 +5404,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorTcpHalfOpen? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorTcpHalfOpen>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -3392,8 +5434,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -3402,8 +5444,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-attempts.
@@ -3427,8 +5474,8 @@ extension Gtm {
         }
 
         /// transparent.
-        public var transparent: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("transparent") }
+        public var transparent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("transparent") }
         }
     }
 
@@ -3448,18 +5495,28 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorUdp? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorUdp>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -3473,8 +5530,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -3483,8 +5540,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-attempts.
@@ -3503,8 +5565,8 @@ extension Gtm {
         }
 
         /// reverse.
-        public var reverse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("reverse") }
+        public var reverse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("reverse") }
         }
 
         /// send.
@@ -3518,8 +5580,13 @@ extension Gtm {
         }
 
         /// transparent.
-        public var transparent: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("transparent") }
+        public var transparent: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("transparent") }
+        }
+
+        /// recv.
+        public var recv: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("recv") }
         }
     }
 
@@ -3544,13 +5611,18 @@ extension Gtm {
         }
 
         /// accounting-port.
-        public var accountingPort: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("accounting-port") }
+        public var accountingPort: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("accounting-port") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// call-id.
@@ -3559,13 +5631,18 @@ extension Gtm {
         }
 
         /// debug.
-        public var debug: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("debug") }
+        public var debug: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("debug") }
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorWap? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorWap>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -3579,13 +5656,13 @@ extension Gtm {
         }
 
         /// framed-address.
-        public var framedAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("framed-address") }
+        public var framedAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("framed-address") }
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -3594,8 +5671,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// probe-timeout.
@@ -3632,6 +5714,11 @@ extension Gtm {
         public var timeout: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("timeout") }
         }
+
+        /// check-until-up.
+        public var checkUntilUp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("check-until-up") }
+        }
     }
 
     /// gtm/monitor/wmi.
@@ -3655,8 +5742,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// tm-command.
@@ -3665,8 +5757,13 @@ extension Gtm {
         }
 
         /// defaults-from.
-        public var defaultsFrom: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("defaults-from") }
+        public var defaultsFrom: BigipModel.Gtm.MonitorWmi? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Gtm.MonitorWmi>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
         }
 
         /// description.
@@ -3680,8 +5777,8 @@ extension Gtm {
         }
 
         /// ignore-down-response.
-        public var ignoreDownResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("ignore-down-response") }
+        public var ignoreDownResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ignore-down-response") }
         }
 
         /// interval.
@@ -3695,13 +5792,18 @@ extension Gtm {
         }
 
         /// metrics.
-        public var metrics: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("metrics") }
+        public var metrics: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("metrics") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// password.
@@ -3732,6 +5834,11 @@ extension Gtm {
         /// username.
         public var username: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("username") }
+        }
+
+        /// command.
+        public var command: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("command") }
         }
     }
 
@@ -3813,13 +5920,18 @@ extension Gtm {
         }
 
         /// alternate-mode. Default: `round-robin`.
-        public var alternateMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("alternate-mode") }
+        public var alternateMode: AlternateMode? {
+            get throws(BigipErrors.BigipError) { try _word("alternate-mode") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -3843,13 +5955,13 @@ extension Gtm {
         }
 
         /// fallback-ip. Default: `any`.
-        public var fallbackIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-ip") }
+        public var fallbackIp: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("fallback-ip") }
         }
 
         /// fallback-mode. Default: `return-to-dns`.
-        public var fallbackMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-mode") }
+        public var fallbackMode: FallbackMode? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-mode") }
         }
 
         /// limit-max-bps.
@@ -3858,8 +5970,8 @@ extension Gtm {
         }
 
         /// limit-max-bps-status. Default: `disabled`.
-        public var limitMaxBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-bps-status") }
+        public var limitMaxBpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-bps-status") }
         }
 
         /// limit-max-connections.
@@ -3868,8 +5980,8 @@ extension Gtm {
         }
 
         /// limit-max-connections-status. Default: `disabled`.
-        public var limitMaxConnectionsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-connections-status") }
+        public var limitMaxConnectionsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-connections-status") }
         }
 
         /// limit-max-pps.
@@ -3878,18 +5990,18 @@ extension Gtm {
         }
 
         /// limit-max-pps-status. Default: `disabled`.
-        public var limitMaxPpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-pps-status") }
+        public var limitMaxPpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-pps-status") }
         }
 
         /// load-balancing-mode. Default: `round-robin`.
-        public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-balancing-mode") }
+        public var loadBalancingMode: LoadBalancingMode? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-mode") }
         }
 
         /// manual-resume. Default: `disabled`.
-        public var manualResume: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("manual-resume") }
+        public var manualResume: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("manual-resume") }
         }
 
         /// max-answers-returned. Default: `1`.
@@ -3898,13 +6010,18 @@ extension Gtm {
         }
 
         /// monitor.
-        public var monitor: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("monitor") }
+        public var monitor: BigipModel.MonitorRule? {
+            get throws(BigipErrors.BigipError) { try _monitors("monitor") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// qos-hit-ratio. Default: `5`.
@@ -3963,13 +6080,335 @@ extension Gtm {
         }
 
         /// verify-member-availability. Default: `enabled`.
-        public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verify-member-availability") }
+        public var verifyMemberAvailability: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-member-availability") }
         }
 
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolAMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// from.
+        public var from: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("from") }
+        }
+
+        /// min.
+        public var min: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min") }
+        }
+
+        /// min-members-up-mode.
+        public var minMembersUpMode: MinMembersUpMode? {
+            get throws(BigipErrors.BigipError) { try _word("min-members-up-mode") }
+        }
+
+        /// of.
+        public var of: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("of") }
+        }
+
+        /// ratio.
+        public var ratio: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// require.
+        public var require: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("require") }
+        }
+
+        /// The words of `alternate-mode`.
+        public enum AlternateMode: BigipModel.Word {
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `global-availability`
+            case globalAvailability
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "global-availability": self = .globalAvailability
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .globalAvailability: "global-availability"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `fallback-mode`.
+        public enum FallbackMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-mode`.
+        public enum LoadBalancingMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `min-members-up-mode`.
+        public enum MinMembersUpMode: BigipModel.Word {
+            /// `off`
+            case off
+            /// `percent`
+            case percent
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "off": self = .off
+                case "percent": self = .percent
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .off: "off"
+                case .percent: "percent"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4030,13 +6469,18 @@ extension Gtm {
         }
 
         /// alternate-mode. Default: `round-robin`.
-        public var alternateMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("alternate-mode") }
+        public var alternateMode: AlternateMode? {
+            get throws(BigipErrors.BigipError) { try _word("alternate-mode") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -4060,13 +6504,13 @@ extension Gtm {
         }
 
         /// fallback-ip. Default: `any`.
-        public var fallbackIp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-ip") }
+        public var fallbackIp: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("fallback-ip") }
         }
 
         /// fallback-mode. Default: `return-to-dns`.
-        public var fallbackMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-mode") }
+        public var fallbackMode: FallbackMode? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-mode") }
         }
 
         /// limit-max-bps.
@@ -4075,8 +6519,8 @@ extension Gtm {
         }
 
         /// limit-max-bps-status. Default: `disabled`.
-        public var limitMaxBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-bps-status") }
+        public var limitMaxBpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-bps-status") }
         }
 
         /// limit-max-connections.
@@ -4085,8 +6529,8 @@ extension Gtm {
         }
 
         /// limit-max-connections-status. Default: `disabled`.
-        public var limitMaxConnectionsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-connections-status") }
+        public var limitMaxConnectionsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-connections-status") }
         }
 
         /// limit-max-pps.
@@ -4095,18 +6539,18 @@ extension Gtm {
         }
 
         /// limit-max-pps-status. Default: `disabled`.
-        public var limitMaxPpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-pps-status") }
+        public var limitMaxPpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-pps-status") }
         }
 
         /// load-balancing-mode. Default: `round-robin`.
-        public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-balancing-mode") }
+        public var loadBalancingMode: LoadBalancingMode? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-mode") }
         }
 
         /// manual-resume. Default: `disabled`.
-        public var manualResume: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("manual-resume") }
+        public var manualResume: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("manual-resume") }
         }
 
         /// max-answers-returned. Default: `1`.
@@ -4115,13 +6559,18 @@ extension Gtm {
         }
 
         /// monitor.
-        public var monitor: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("monitor") }
+        public var monitor: BigipModel.MonitorRule? {
+            get throws(BigipErrors.BigipError) { try _monitors("monitor") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// qos-hit-ratio. Default: `5`.
@@ -4180,13 +6629,300 @@ extension Gtm {
         }
 
         /// verify-member-availability. Default: `enabled`.
-        public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verify-member-availability") }
+        public var verifyMemberAvailability: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-member-availability") }
         }
 
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolAaaaMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// from.
+        public var from: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("from") }
+        }
+
+        /// min.
+        public var min: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min") }
+        }
+
+        /// of.
+        public var of: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("of") }
+        }
+
+        /// ratio.
+        public var ratio: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// require.
+        public var require: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("require") }
+        }
+
+        /// The words of `alternate-mode`.
+        public enum AlternateMode: BigipModel.Word {
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `global-availability`
+            case globalAvailability
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "global-availability": self = .globalAvailability
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .globalAvailability: "global-availability"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `fallback-mode`.
+        public enum FallbackMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-mode`.
+        public enum LoadBalancingMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4247,13 +6983,18 @@ extension Gtm {
         }
 
         /// alternate-mode. Default: `round-robin`.
-        public var alternateMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("alternate-mode") }
+        public var alternateMode: AlternateMode? {
+            get throws(BigipErrors.BigipError) { try _word("alternate-mode") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -4277,23 +7018,28 @@ extension Gtm {
         }
 
         /// fallback-mode. Default: `return-to-dns`.
-        public var fallbackMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-mode") }
+        public var fallbackMode: FallbackMode? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-mode") }
         }
 
         /// load-balancing-mode. Default: `round-robin`.
-        public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-balancing-mode") }
+        public var loadBalancingMode: LoadBalancingMode? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-mode") }
         }
 
         /// manual-resume. Default: `disabled`.
-        public var manualResume: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("manual-resume") }
+        public var manualResume: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("manual-resume") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// qos-hit-ratio. Default: `5`.
@@ -4352,13 +7098,268 @@ extension Gtm {
         }
 
         /// verify-member-availability. Default: `enabled`.
-        public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verify-member-availability") }
+        public var verifyMemberAvailability: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-member-availability") }
         }
 
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolCnameMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// ratio.
+        public var ratio: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// The words of `alternate-mode`.
+        public enum AlternateMode: BigipModel.Word {
+            /// `drop-packet`
+            case dropPacket
+            /// `global-availability`
+            case globalAvailability
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop-packet": self = .dropPacket
+                case "global-availability": self = .globalAvailability
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dropPacket: "drop-packet"
+                case .globalAvailability: "global-availability"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `fallback-mode`.
+        public enum FallbackMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-mode`.
+        public enum LoadBalancingMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4413,9 +7414,406 @@ extension Gtm {
             self.observation = observation
         }
 
+        /// alternate-mode.
+        public var alternateMode: AlternateMode? {
+            get throws(BigipErrors.BigipError) { try _word("alternate-mode") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// fallback-mode.
+        public var fallbackMode: FallbackMode? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-mode") }
+        }
+
+        /// load-balancing-mode.
+        public var loadBalancingMode: LoadBalancingMode? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-mode") }
+        }
+
+        /// manual-resume.
+        public var manualResume: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("manual-resume") }
+        }
+
+        /// max-answers-returned.
+        public var maxAnswersReturned: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-answers-returned") }
+        }
+
+        /// min-members-up-mode.
+        public var minMembersUpMode: MinMembersUpMode? {
+            get throws(BigipErrors.BigipError) { try _word("min-members-up-mode") }
+        }
+
+        /// qos-hit-ratio.
+        public var qosHitRatio: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-hit-ratio") }
+        }
+
+        /// qos-hops.
+        public var qosHops: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-hops") }
+        }
+
+        /// qos-kilobytes-second.
+        public var qosKilobytesSecond: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-kilobytes-second") }
+        }
+
+        /// qos-lcs.
+        public var qosLcs: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-lcs") }
+        }
+
+        /// qos-packet-rate.
+        public var qosPacketRate: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-packet-rate") }
+        }
+
+        /// qos-rtt.
+        public var qosRtt: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-rtt") }
+        }
+
+        /// qos-topology.
+        public var qosTopology: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-topology") }
+        }
+
+        /// qos-vs-capacity.
+        public var qosVsCapacity: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-vs-capacity") }
+        }
+
+        /// qos-vs-score.
+        public var qosVsScore: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-vs-score") }
+        }
+
+        /// ratio.
+        public var ratio: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// ttl.
+        public var ttl: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ttl") }
+        }
+
+        /// verify-member-availability.
+        public var verifyMemberAvailability: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-member-availability") }
+        }
+
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolHttpsMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// The words of `alternate-mode`.
+        public enum AlternateMode: BigipModel.Word {
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `global-availability`
+            case globalAvailability
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "global-availability": self = .globalAvailability
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .globalAvailability: "global-availability"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `fallback-mode`.
+        public enum FallbackMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-mode`.
+        public enum LoadBalancingMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `min-members-up-mode`.
+        public enum MinMembersUpMode: BigipModel.Word {
+            /// `off`
+            case off
+            /// `percent`
+            case percent
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "off": self = .off
+                case "percent": self = .percent
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .off: "off"
+                case .percent: "percent"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4471,13 +7869,18 @@ extension Gtm {
         }
 
         /// alternate-mode. Default: `round-robin`.
-        public var alternateMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("alternate-mode") }
+        public var alternateMode: AlternateMode? {
+            get throws(BigipErrors.BigipError) { try _word("alternate-mode") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -4501,18 +7904,18 @@ extension Gtm {
         }
 
         /// fallback-mode. Default: `return-to-dns`.
-        public var fallbackMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-mode") }
+        public var fallbackMode: FallbackMode? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-mode") }
         }
 
         /// load-balancing-mode. Default: `round-robin`.
-        public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-balancing-mode") }
+        public var loadBalancingMode: LoadBalancingMode? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-mode") }
         }
 
         /// manual-resume. Default: `disabled`.
-        public var manualResume: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("manual-resume") }
+        public var manualResume: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("manual-resume") }
         }
 
         /// max-answers-returned. Default: `1`.
@@ -4521,8 +7924,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// qos-hit-ratio. Default: `5`.
@@ -4581,13 +7989,268 @@ extension Gtm {
         }
 
         /// verify-member-availability. Default: `enabled`.
-        public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verify-member-availability") }
+        public var verifyMemberAvailability: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-member-availability") }
         }
 
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolMxMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// ratio.
+        public var ratio: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// The words of `alternate-mode`.
+        public enum AlternateMode: BigipModel.Word {
+            /// `drop-packet`
+            case dropPacket
+            /// `global-availability`
+            case globalAvailability
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop-packet": self = .dropPacket
+                case "global-availability": self = .globalAvailability
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dropPacket: "drop-packet"
+                case .globalAvailability: "global-availability"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `fallback-mode`.
+        public enum FallbackMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-mode`.
+        public enum LoadBalancingMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4643,13 +8306,18 @@ extension Gtm {
         }
 
         /// alternate-mode. Default: `round-robin`.
-        public var alternateMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("alternate-mode") }
+        public var alternateMode: AlternateMode? {
+            get throws(BigipErrors.BigipError) { try _word("alternate-mode") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -4673,18 +8341,18 @@ extension Gtm {
         }
 
         /// fallback-mode. Default: `return-to-dns`.
-        public var fallbackMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-mode") }
+        public var fallbackMode: FallbackMode? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-mode") }
         }
 
         /// load-balancing-mode. Default: `round-robin`.
-        public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-balancing-mode") }
+        public var loadBalancingMode: LoadBalancingMode? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-mode") }
         }
 
         /// manual-resume. Default: `disabled`.
-        public var manualResume: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("manual-resume") }
+        public var manualResume: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("manual-resume") }
         }
 
         /// max-answers-returned. Default: `1`.
@@ -4693,8 +8361,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// qos-hit-ratio. Default: `5`.
@@ -4753,13 +8426,268 @@ extension Gtm {
         }
 
         /// verify-member-availability. Default: `enabled`.
-        public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verify-member-availability") }
+        public var verifyMemberAvailability: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-member-availability") }
         }
 
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolNaptrMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// ratio.
+        public var ratio: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// The words of `alternate-mode`.
+        public enum AlternateMode: BigipModel.Word {
+            /// `drop-packet`
+            case dropPacket
+            /// `global-availability`
+            case globalAvailability
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop-packet": self = .dropPacket
+                case "global-availability": self = .globalAvailability
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dropPacket: "drop-packet"
+                case .globalAvailability: "global-availability"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `fallback-mode`.
+        public enum FallbackMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-mode`.
+        public enum LoadBalancingMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4815,13 +8743,18 @@ extension Gtm {
         }
 
         /// alternate-mode. Default: `round-robin`.
-        public var alternateMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("alternate-mode") }
+        public var alternateMode: AlternateMode? {
+            get throws(BigipErrors.BigipError) { try _word("alternate-mode") }
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -4845,18 +8778,18 @@ extension Gtm {
         }
 
         /// fallback-mode. Default: `return-to-dns`.
-        public var fallbackMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fallback-mode") }
+        public var fallbackMode: FallbackMode? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-mode") }
         }
 
         /// load-balancing-mode. Default: `round-robin`.
-        public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-balancing-mode") }
+        public var loadBalancingMode: LoadBalancingMode? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-mode") }
         }
 
         /// manual-resume. Default: `disabled`.
-        public var manualResume: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("manual-resume") }
+        public var manualResume: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("manual-resume") }
         }
 
         /// max-answers-returned. Default: `1`.
@@ -4865,8 +8798,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// qos-hit-ratio. Default: `5`.
@@ -4925,13 +8863,268 @@ extension Gtm {
         }
 
         /// verify-member-availability. Default: `enabled`.
-        public var verifyMemberAvailability: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("verify-member-availability") }
+        public var verifyMemberAvailability: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-member-availability") }
         }
 
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolSrvMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// ratio.
+        public var ratio: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// The words of `alternate-mode`.
+        public enum AlternateMode: BigipModel.Word {
+            /// `drop-packet`
+            case dropPacket
+            /// `global-availability`
+            case globalAvailability
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop-packet": self = .dropPacket
+                case "global-availability": self = .globalAvailability
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dropPacket: "drop-packet"
+                case .globalAvailability: "global-availability"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `fallback-mode`.
+        public enum FallbackMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-mode`.
+        public enum LoadBalancingMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -4986,9 +9179,406 @@ extension Gtm {
             self.observation = observation
         }
 
+        /// alternate-mode.
+        public var alternateMode: AlternateMode? {
+            get throws(BigipErrors.BigipError) { try _word("alternate-mode") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// fallback-mode.
+        public var fallbackMode: FallbackMode? {
+            get throws(BigipErrors.BigipError) { try _word("fallback-mode") }
+        }
+
+        /// load-balancing-mode.
+        public var loadBalancingMode: LoadBalancingMode? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-mode") }
+        }
+
+        /// manual-resume.
+        public var manualResume: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("manual-resume") }
+        }
+
+        /// max-answers-returned.
+        public var maxAnswersReturned: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("max-answers-returned") }
+        }
+
+        /// min-members-up-mode.
+        public var minMembersUpMode: MinMembersUpMode? {
+            get throws(BigipErrors.BigipError) { try _word("min-members-up-mode") }
+        }
+
+        /// qos-hit-ratio.
+        public var qosHitRatio: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-hit-ratio") }
+        }
+
+        /// qos-hops.
+        public var qosHops: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-hops") }
+        }
+
+        /// qos-kilobytes-second.
+        public var qosKilobytesSecond: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-kilobytes-second") }
+        }
+
+        /// qos-lcs.
+        public var qosLcs: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-lcs") }
+        }
+
+        /// qos-packet-rate.
+        public var qosPacketRate: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-packet-rate") }
+        }
+
+        /// qos-rtt.
+        public var qosRtt: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-rtt") }
+        }
+
+        /// qos-topology.
+        public var qosTopology: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-topology") }
+        }
+
+        /// qos-vs-capacity.
+        public var qosVsCapacity: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-vs-capacity") }
+        }
+
+        /// qos-vs-score.
+        public var qosVsScore: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("qos-vs-score") }
+        }
+
+        /// ratio.
+        public var ratio: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// ttl.
+        public var ttl: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ttl") }
+        }
+
+        /// verify-member-availability.
+        public var verifyMemberAvailability: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("verify-member-availability") }
+        }
+
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolSvcbMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// The words of `alternate-mode`.
+        public enum AlternateMode: BigipModel.Word {
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `global-availability`
+            case globalAvailability
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "global-availability": self = .globalAvailability
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .globalAvailability: "global-availability"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `fallback-mode`.
+        public enum FallbackMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `none`
+            case none_
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "none": self = .none_
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .none_: "none"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-mode`.
+        public enum LoadBalancingMode: BigipModel.Word {
+            /// `completion-rate`
+            case completionRate
+            /// `cpu`
+            case cpu
+            /// `drop-packet`
+            case dropPacket
+            /// `fallback-ip`
+            case fallbackIp
+            /// `fewest-hops`
+            case fewestHops
+            /// `global-availability`
+            case globalAvailability
+            /// `kilobytes-per-second`
+            case kilobytesPerSecond
+            /// `least-connections`
+            case leastConnections
+            /// `lowest-round-trip-time`
+            case lowestRoundTripTime
+            /// `packet-rate`
+            case packetRate
+            /// `quality-of-service`
+            case qualityOfService
+            /// `ratio`
+            case ratio
+            /// `return-to-dns`
+            case returnToDns
+            /// `round-robin`
+            case roundRobin
+            /// `static-persistence`
+            case staticPersistence
+            /// `topology`
+            case topology
+            /// `virtual-server-capacity`
+            case virtualServerCapacity
+            /// `virtual-server-score`
+            case virtualServerScore
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "completion-rate": self = .completionRate
+                case "cpu": self = .cpu
+                case "drop-packet": self = .dropPacket
+                case "fallback-ip": self = .fallbackIp
+                case "fewest-hops": self = .fewestHops
+                case "global-availability": self = .globalAvailability
+                case "kilobytes-per-second": self = .kilobytesPerSecond
+                case "least-connections": self = .leastConnections
+                case "lowest-round-trip-time": self = .lowestRoundTripTime
+                case "packet-rate": self = .packetRate
+                case "quality-of-service": self = .qualityOfService
+                case "ratio": self = .ratio
+                case "return-to-dns": self = .returnToDns
+                case "round-robin": self = .roundRobin
+                case "static-persistence": self = .staticPersistence
+                case "topology": self = .topology
+                case "virtual-server-capacity": self = .virtualServerCapacity
+                case "virtual-server-score": self = .virtualServerScore
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .completionRate: "completion-rate"
+                case .cpu: "cpu"
+                case .dropPacket: "drop-packet"
+                case .fallbackIp: "fallback-ip"
+                case .fewestHops: "fewest-hops"
+                case .globalAvailability: "global-availability"
+                case .kilobytesPerSecond: "kilobytes-per-second"
+                case .leastConnections: "least-connections"
+                case .lowestRoundTripTime: "lowest-round-trip-time"
+                case .packetRate: "packet-rate"
+                case .qualityOfService: "quality-of-service"
+                case .ratio: "ratio"
+                case .returnToDns: "return-to-dns"
+                case .roundRobin: "round-robin"
+                case .staticPersistence: "static-persistence"
+                case .topology: "topology"
+                case .virtualServerCapacity: "virtual-server-capacity"
+                case .virtualServerScore: "virtual-server-score"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `min-members-up-mode`.
+        public enum MinMembersUpMode: BigipModel.Word {
+            /// `off`
+            case off
+            /// `percent`
+            case percent
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "off": self = .off
+                case "percent": self = .percent
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .off: "off"
+                case .percent: "percent"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5044,8 +9634,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -5064,13 +9659,43 @@ extension Gtm {
         }
 
         /// load-balancing-mode. Default: `global-availability`.
-        public var loadBalancingMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("load-balancing-mode") }
+        public var loadBalancingMode: LoadBalancingMode? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-mode") }
         }
 
         /// members.
         public var members: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("members") }
+        }
+
+        /// The words of `load-balancing-mode`.
+        public enum LoadBalancingMode: BigipModel.Word {
+            /// `global-availability`
+            case globalAvailability
+            /// `round-robin`
+            case roundRobin
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global-availability": self = .globalAvailability
+                case "round-robin": self = .roundRobin
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .globalAvailability: "global-availability"
+                case .roundRobin: "round-robin"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5090,8 +9715,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -5131,8 +9761,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// db-type. Default: `user`.
@@ -5143,6 +9778,212 @@ extension Gtm {
         /// description.
         public var description: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// continent.
+        public var continent: Continent? {
+            get throws(BigipErrors.BigipError) { try _word("continent") }
+        }
+
+        /// country.
+        public var country: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("country") }
+        }
+
+        /// datacenter.
+        public var datacenter: BigipModel.Gtm.Datacenter? {
+            get throws(BigipErrors.BigipError) { try datacenterLink?.target }
+        }
+
+        /// The link of `datacenter`, with the name of its target. It does not follow the link.
+        public var datacenterLink: BigipModel.Link<BigipModel.Gtm.Datacenter>? {
+            get throws(BigipErrors.BigipError) { try _link("datacenter") }
+        }
+
+        /// geoip-isp.
+        public var geoipIsp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("geoip-isp") }
+        }
+
+        /// isp.
+        public var isp: Isp? {
+            get throws(BigipErrors.BigipError) { try _word("isp") }
+        }
+
+        /// not.
+        public var not: Not? {
+            get throws(BigipErrors.BigipError) { try _word("not") }
+        }
+
+        /// pool.
+        public var pool: (any BigipModel.BigipObject)? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<any BigipModel.BigipObject>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// region-name.
+        public var regionName: BigipModel.Gtm.Region? {
+            get throws(BigipErrors.BigipError) { try regionNameLink?.target }
+        }
+
+        /// The link of `regionName`, with the name of its target. It does not follow the link.
+        public var regionNameLink: BigipModel.Link<BigipModel.Gtm.Region>? {
+            get throws(BigipErrors.BigipError) { try _link("region-name") }
+        }
+
+        /// state.
+        public var state: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("state") }
+        }
+
+        /// The words of `continent`.
+        public enum Continent: BigipModel.Word {
+            /// `Africa`
+            case africa
+            /// `Antarctica`
+            case antarctica
+            /// `Asia`
+            case asia
+            /// `Australia`
+            case australia
+            /// `Europe`
+            case europe
+            /// `unknown`
+            case unknown
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "Africa": self = .africa
+                case "Antarctica": self = .antarctica
+                case "Asia": self = .asia
+                case "Australia": self = .australia
+                case "Europe": self = .europe
+                case "unknown": self = .unknown
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .africa: "Africa"
+                case .antarctica: "Antarctica"
+                case .asia: "Asia"
+                case .australia: "Australia"
+                case .europe: "Europe"
+                case .unknown: "unknown"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `isp`.
+        public enum Isp: BigipModel.Word {
+            /// `AOL`
+            case aol
+            /// `BeijingCNC`
+            case beijingcnc
+            /// `CNC`
+            case cnc
+            /// `ChinaTelecom`
+            case chinatelecom
+            /// `Comcast`
+            case comcast
+            /// `Earthlink`
+            case earthlink
+            /// `ShanghaiCNC`
+            case shanghaicnc
+            /// `ShanghaiTelecom`
+            case shanghaitelecom
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "AOL": self = .aol
+                case "BeijingCNC": self = .beijingcnc
+                case "CNC": self = .cnc
+                case "ChinaTelecom": self = .chinatelecom
+                case "Comcast": self = .comcast
+                case "Earthlink": self = .earthlink
+                case "ShanghaiCNC": self = .shanghaicnc
+                case "ShanghaiTelecom": self = .shanghaitelecom
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .aol: "AOL"
+                case .beijingcnc: "BeijingCNC"
+                case .cnc: "CNC"
+                case .chinatelecom: "ChinaTelecom"
+                case .comcast: "Comcast"
+                case .earthlink: "Earthlink"
+                case .shanghaicnc: "ShanghaiCNC"
+                case .shanghaitelecom: "ShanghaiTelecom"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `not`.
+        public enum Not: BigipModel.Word {
+            /// `continent`
+            case continent
+            /// `country`
+            case country
+            /// `datacenter`
+            case datacenter
+            /// `isp`
+            case isp
+            /// `pool`
+            case pool
+            /// `subnet`
+            case subnet
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "continent": self = .continent
+                case "country": self = .country
+                case "datacenter": self = .datacenter
+                case "isp": self = .isp
+                case "pool": self = .pool
+                case "subnet": self = .subnet
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .continent: "continent"
+                case .country: "country"
+                case .datacenter: "datacenter"
+                case .isp: "isp"
+                case .pool: "pool"
+                case .subnet: "subnet"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5168,8 +10009,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// check.
@@ -5178,8 +10024,13 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// when.
@@ -5202,9 +10053,9 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
+        public var appService: (any BigipModel.Named<BigipModel.Sys.ApplicationService>)? {
             get { _get("app-service") }
-            nonmutating set { _set("app-service", newValue) }
+            nonmutating set { _set("app-service", link: newValue) }
         }
 
         /// check.
@@ -5214,9 +10065,9 @@ extension Gtm {
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
+        public var tmPartition: (any BigipModel.Named<BigipModel.Auth.Partition>)? {
             get { _get("tm-partition") }
-            nonmutating set { _set("tm-partition", newValue) }
+            nonmutating set { _set("tm-partition", link: newValue) }
         }
 
         /// when.
@@ -5242,13 +10093,23 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// datacenter.
-        public var datacenter: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("datacenter") }
+        public var datacenter: BigipModel.Gtm.Datacenter? {
+            get throws(BigipErrors.BigipError) { try datacenterLink?.target }
+        }
+
+        /// The link of `datacenter`, with the name of its target. It does not follow the link.
+        public var datacenterLink: BigipModel.Link<BigipModel.Gtm.Datacenter>? {
+            get throws(BigipErrors.BigipError) { try _link("datacenter") }
         }
 
         /// description.
@@ -5267,23 +10128,23 @@ extension Gtm {
         }
 
         /// expose-route-domains. Default: `no`.
-        public var exposeRouteDomains: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("expose-route-domains") }
+        public var exposeRouteDomains: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("expose-route-domains") }
         }
 
         /// iq-allow-path. Default: `yes`.
-        public var iqAllowPath: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("iq-allow-path") }
+        public var iqAllowPath: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("iq-allow-path") }
         }
 
         /// iq-allow-service-check. Default: `yes`.
-        public var iqAllowServiceCheck: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("iq-allow-service-check") }
+        public var iqAllowServiceCheck: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("iq-allow-service-check") }
         }
 
         /// iq-allow-snmp. Default: `yes`.
-        public var iqAllowSnmp: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("iq-allow-snmp") }
+        public var iqAllowSnmp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("iq-allow-snmp") }
         }
 
         /// limit-cpu-usage.
@@ -5292,8 +10153,8 @@ extension Gtm {
         }
 
         /// limit-cpu-usage-status. Default: `disabled`.
-        public var limitCpuUsageStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-cpu-usage-status") }
+        public var limitCpuUsageStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-cpu-usage-status") }
         }
 
         /// limit-max-bps.
@@ -5302,8 +10163,8 @@ extension Gtm {
         }
 
         /// limit-max-bps-status. Default: `disabled`.
-        public var limitMaxBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-bps-status") }
+        public var limitMaxBpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-bps-status") }
         }
 
         /// limit-max-connections.
@@ -5312,8 +10173,8 @@ extension Gtm {
         }
 
         /// limit-max-connections-status. Default: `disabled`.
-        public var limitMaxConnectionsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-connections-status") }
+        public var limitMaxConnectionsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-connections-status") }
         }
 
         /// limit-max-pps.
@@ -5322,8 +10183,8 @@ extension Gtm {
         }
 
         /// limit-max-pps-status. Default: `disabled`.
-        public var limitMaxPpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-pps-status") }
+        public var limitMaxPpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-pps-status") }
         }
 
         /// limit-mem-avail.
@@ -5332,33 +10193,38 @@ extension Gtm {
         }
 
         /// limit-mem-avail-status. Default: `disabled`.
-        public var limitMemAvailStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-mem-avail-status") }
+        public var limitMemAvailStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-mem-avail-status") }
         }
 
         /// link-discovery. Default: `disabled`.
-        public var linkDiscovery: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("link-discovery") }
+        public var linkDiscovery: LinkDiscovery? {
+            get throws(BigipErrors.BigipError) { try _word("link-discovery") }
         }
 
         /// monitor.
-        public var monitor: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("monitor") }
+        public var monitor: BigipModel.MonitorRule? {
+            get throws(BigipErrors.BigipError) { try _monitors("monitor") }
         }
 
         /// prober-fallback. Default: `inherit`.
-        public var proberFallback: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prober-fallback") }
+        public var proberFallback: ProberFallback? {
+            get throws(BigipErrors.BigipError) { try _word("prober-fallback") }
         }
 
         /// prober-pool.
-        public var proberPool: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prober-pool") }
+        public var proberPool: BigipModel.Gtm.ProberPool? {
+            get throws(BigipErrors.BigipError) { try proberPoolLink?.target }
+        }
+
+        /// The link of `proberPool`, with the name of its target. It does not follow the link.
+        public var proberPoolLink: BigipModel.Link<BigipModel.Gtm.ProberPool>? {
+            get throws(BigipErrors.BigipError) { try _link("prober-pool") }
         }
 
         /// prober-preference. Default: `inherit`.
-        public var proberPreference: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("prober-preference") }
+        public var proberPreference: ProberPreference? {
+            get throws(BigipErrors.BigipError) { try _word("prober-preference") }
         }
 
         /// product. Default: `single-bigip`.
@@ -5367,8 +10233,8 @@ extension Gtm {
         }
 
         /// virtual-server-discovery. Default: `disabled`.
-        public var virtualServerDiscovery: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("virtual-server-discovery") }
+        public var virtualServerDiscovery: VirtualServerDiscovery? {
+            get throws(BigipErrors.BigipError) { try _word("virtual-server-discovery") }
         }
 
         /// devices.
@@ -5379,6 +10245,184 @@ extension Gtm {
         /// virtual-servers.
         public var virtualServers: BigipModel.Parts<BigipModel.Gtm.ServerVirtualServer> {
             get throws(BigipErrors.BigipError) { try _parts("virtual-servers") }
+        }
+
+        /// from.
+        public var from: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("from") }
+        }
+
+        /// iquery-cipher-list.
+        public var iqueryCipherList: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("iquery-cipher-list") }
+        }
+
+        /// iquery-minimum-tls-version.
+        public var iqueryMinimumTlsVersion: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("iquery-minimum-tls-version") }
+        }
+
+        /// min.
+        public var min: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("min") }
+        }
+
+        /// of.
+        public var of: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("of") }
+        }
+
+        /// require.
+        public var require: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("require") }
+        }
+
+        /// The words of `link-discovery`.
+        public enum LinkDiscovery: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `prober-fallback`.
+        public enum ProberFallback: BigipModel.Word {
+            /// `inherit`
+            case inherit
+            /// `any-available`
+            case anyAvailable
+            /// `inside-datacenter`
+            case insideDatacenter
+            /// `outside-datacenter`
+            case outsideDatacenter
+            /// `pool`
+            case pool
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "inherit": self = .inherit
+                case "any-available": self = .anyAvailable
+                case "inside-datacenter": self = .insideDatacenter
+                case "outside-datacenter": self = .outsideDatacenter
+                case "pool": self = .pool
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .inherit: "inherit"
+                case .anyAvailable: "any-available"
+                case .insideDatacenter: "inside-datacenter"
+                case .outsideDatacenter: "outside-datacenter"
+                case .pool: "pool"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `prober-preference`.
+        public enum ProberPreference: BigipModel.Word {
+            /// `inherit`
+            case inherit
+            /// `inside-datacenter`
+            case insideDatacenter
+            /// `outside-datacenter`
+            case outsideDatacenter
+            /// `pool`
+            case pool
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "inherit": self = .inherit
+                case "inside-datacenter": self = .insideDatacenter
+                case "outside-datacenter": self = .outsideDatacenter
+                case "pool": self = .pool
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .inherit: "inherit"
+                case .insideDatacenter: "inside-datacenter"
+                case .outsideDatacenter: "outside-datacenter"
+                case .pool: "pool"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `virtual-server-discovery`.
+        public enum VirtualServerDiscovery: BigipModel.Word {
+            /// `disabled`
+            case disabled
+            /// `enabled`
+            case enabled
+            /// `enabled-no-delete`
+            case enabledNoDelete
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "disabled": self = .disabled
+                case "enabled": self = .enabled
+                case "enabled-no-delete": self = .enabledNoDelete
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .disabled: "disabled"
+                case .enabled: "enabled"
+                case .enabledNoDelete: "enabled-no-delete"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5424,8 +10468,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -5434,8 +10483,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.Endpoint? {
+            get throws(BigipErrors.BigipError) { try _endpoint("destination") }
         }
 
         /// disabled. Default: `true`.
@@ -5449,8 +10498,13 @@ extension Gtm {
         }
 
         /// explicit-link-name.
-        public var explicitLinkName: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("explicit-link-name") }
+        public var explicitLinkName: BigipModel.Gtm.LinkObject? {
+            get throws(BigipErrors.BigipError) { try explicitLinkNameLink?.target }
+        }
+
+        /// The link of `explicitLinkName`, with the name of its target. It does not follow the link.
+        public var explicitLinkNameLink: BigipModel.Link<BigipModel.Gtm.LinkObject>? {
+            get throws(BigipErrors.BigipError) { try _link("explicit-link-name") }
         }
 
         /// limit-max-bps.
@@ -5459,8 +10513,8 @@ extension Gtm {
         }
 
         /// limit-max-bps-status. Default: `disabled`.
-        public var limitMaxBpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-bps-status") }
+        public var limitMaxBpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-bps-status") }
         }
 
         /// limit-max-connections.
@@ -5469,8 +10523,8 @@ extension Gtm {
         }
 
         /// limit-max-connections-status. Default: `disabled`.
-        public var limitMaxConnectionsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-connections-status") }
+        public var limitMaxConnectionsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-connections-status") }
         }
 
         /// limit-max-pps.
@@ -5479,8 +10533,8 @@ extension Gtm {
         }
 
         /// limit-max-pps-status. Default: `disabled`.
-        public var limitMaxPpsStatus: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("limit-max-pps-status") }
+        public var limitMaxPpsStatus: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("limit-max-pps-status") }
         }
 
         /// ltm-name.
@@ -5489,13 +10543,13 @@ extension Gtm {
         }
 
         /// monitor.
-        public var monitor: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("monitor") }
+        public var monitor: BigipModel.MonitorRule? {
+            get throws(BigipErrors.BigipError) { try _monitors("monitor") }
         }
 
         /// translation-address.
-        public var translationAddress: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("translation-address") }
+        public var translationAddress: BigipModel.Address? {
+            get throws(BigipErrors.BigipError) { try _address("translation-address") }
         }
 
         /// translation-port. Default: `0`.
@@ -5520,8 +10574,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -5572,8 +10631,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -5592,13 +10656,13 @@ extension Gtm {
         }
 
         /// failure-rcode. Default: `noerror`.
-        public var failureRcode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode") }
+        public var failureRcode: FailureRcode? {
+            get throws(BigipErrors.BigipError) { try _word("failure-rcode") }
         }
 
         /// failure-rcode-response. Default: `disabled`.
-        public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode-response") }
+        public var failureRcodeResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failure-rcode-response") }
         }
 
         /// failure-rcode-ttl. Default: `0`.
@@ -5617,13 +10681,18 @@ extension Gtm {
         }
 
         /// minimal-response. Default: `enabled`.
-        public var minimalResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("minimal-response") }
+        public var minimalResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("minimal-response") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// persist-cidr-ipv4. Default: `32`.
@@ -5637,13 +10706,13 @@ extension Gtm {
         }
 
         /// persistence. Default: `disabled`.
-        public var persistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("persistence") }
+        public var persistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persistence") }
         }
 
         /// pool-lb-mode. Default: `round-robin`.
-        public var poolLbMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pool-lb-mode") }
+        public var poolLbMode: PoolLbMode? {
+            get throws(BigipErrors.BigipError) { try _word("pool-lb-mode") }
         }
 
         /// ttl-persistence. Default: `3600`.
@@ -5666,9 +10735,103 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _links("rules") }
         }
 
+        /// aliases.
+        public var aliases: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("aliases") }
+        }
+
+        /// topology-prefer-edns0-client-subnet.
+        public var topologyPreferEdns0ClientSubnet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipAPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
+        }
+
+        /// The words of `failure-rcode`.
+        public enum FailureRcode: BigipModel.Word {
+            /// `formerr`
+            case formerr
+            /// `noerror`
+            case noerror
+            /// `notimpl`
+            case notimpl
+            /// `nxdomain`
+            case nxdomain
+            /// `refused`
+            case refused
+            /// `servfail`
+            case servfail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "formerr": self = .formerr
+                case "noerror": self = .noerror
+                case "notimpl": self = .notimpl
+                case "nxdomain": self = .nxdomain
+                case "refused": self = .refused
+                case "servfail": self = .servfail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .formerr: "formerr"
+                case .noerror: "noerror"
+                case .notimpl: "notimpl"
+                case .nxdomain: "nxdomain"
+                case .refused: "refused"
+                case .servfail: "servfail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `pool-lb-mode`.
+        public enum PoolLbMode: BigipModel.Word {
+            /// `global-availability`
+            case globalAvailability
+            /// `ratio`
+            case ratio
+            /// `round-robin`
+            case roundRobin
+            /// `topology`
+            case topology
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global-availability": self = .globalAvailability
+                case "ratio": self = .ratio
+                case "round-robin": self = .roundRobin
+                case "topology": self = .topology
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .globalAvailability: "global-availability"
+                case .ratio: "ratio"
+                case .roundRobin: "round-robin"
+                case .topology: "topology"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5714,8 +10877,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -5734,13 +10902,13 @@ extension Gtm {
         }
 
         /// failure-rcode. Default: `noerror`.
-        public var failureRcode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode") }
+        public var failureRcode: FailureRcode? {
+            get throws(BigipErrors.BigipError) { try _word("failure-rcode") }
         }
 
         /// failure-rcode-response. Default: `disabled`.
-        public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode-response") }
+        public var failureRcodeResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failure-rcode-response") }
         }
 
         /// failure-rcode-ttl. Default: `0`.
@@ -5759,13 +10927,18 @@ extension Gtm {
         }
 
         /// minimal-response. Default: `enabled`.
-        public var minimalResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("minimal-response") }
+        public var minimalResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("minimal-response") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// persist-cidr-ipv4. Default: `32`.
@@ -5779,13 +10952,13 @@ extension Gtm {
         }
 
         /// persistence. Default: `disabled`.
-        public var persistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("persistence") }
+        public var persistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persistence") }
         }
 
         /// pool-lb-mode. Default: `round-robin`.
-        public var poolLbMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pool-lb-mode") }
+        public var poolLbMode: PoolLbMode? {
+            get throws(BigipErrors.BigipError) { try _word("pool-lb-mode") }
         }
 
         /// ttl-persistence. Default: `3600`.
@@ -5808,9 +10981,103 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _links("rules") }
         }
 
+        /// aliases.
+        public var aliases: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("aliases") }
+        }
+
+        /// topology-prefer-edns0-client-subnet.
+        public var topologyPreferEdns0ClientSubnet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipAaaaPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
+        }
+
+        /// The words of `failure-rcode`.
+        public enum FailureRcode: BigipModel.Word {
+            /// `formerr`
+            case formerr
+            /// `noerror`
+            case noerror
+            /// `notimpl`
+            case notimpl
+            /// `nxdomain`
+            case nxdomain
+            /// `refused`
+            case refused
+            /// `servfail`
+            case servfail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "formerr": self = .formerr
+                case "noerror": self = .noerror
+                case "notimpl": self = .notimpl
+                case "nxdomain": self = .nxdomain
+                case "refused": self = .refused
+                case "servfail": self = .servfail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .formerr: "formerr"
+                case .noerror: "noerror"
+                case .notimpl: "notimpl"
+                case .nxdomain: "nxdomain"
+                case .refused: "refused"
+                case .servfail: "servfail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `pool-lb-mode`.
+        public enum PoolLbMode: BigipModel.Word {
+            /// `global-availability`
+            case globalAvailability
+            /// `ratio`
+            case ratio
+            /// `round-robin`
+            case roundRobin
+            /// `topology`
+            case topology
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global-availability": self = .globalAvailability
+                case "ratio": self = .ratio
+                case "round-robin": self = .roundRobin
+                case "topology": self = .topology
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .globalAvailability: "global-availability"
+                case .ratio: "ratio"
+                case .roundRobin: "round-robin"
+                case .topology: "topology"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5856,8 +11123,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -5876,13 +11148,13 @@ extension Gtm {
         }
 
         /// failure-rcode. Default: `noerror`.
-        public var failureRcode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode") }
+        public var failureRcode: FailureRcode? {
+            get throws(BigipErrors.BigipError) { try _word("failure-rcode") }
         }
 
         /// failure-rcode-response. Default: `disabled`.
-        public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode-response") }
+        public var failureRcodeResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failure-rcode-response") }
         }
 
         /// failure-rcode-ttl. Default: `0`.
@@ -5901,13 +11173,18 @@ extension Gtm {
         }
 
         /// minimal-response. Default: `enabled`.
-        public var minimalResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("minimal-response") }
+        public var minimalResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("minimal-response") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// persist-cidr-ipv4. Default: `32`.
@@ -5921,13 +11198,13 @@ extension Gtm {
         }
 
         /// persistence. Default: `disabled`.
-        public var persistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("persistence") }
+        public var persistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persistence") }
         }
 
         /// pool-lb-mode. Default: `round-robin`.
-        public var poolLbMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pool-lb-mode") }
+        public var poolLbMode: PoolLbMode? {
+            get throws(BigipErrors.BigipError) { try _word("pool-lb-mode") }
         }
 
         /// ttl-persistence. Default: `3600`.
@@ -5950,9 +11227,103 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _links("rules") }
         }
 
+        /// aliases.
+        public var aliases: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("aliases") }
+        }
+
+        /// topology-prefer-edns0-client-subnet.
+        public var topologyPreferEdns0ClientSubnet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipCnamePool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
+        }
+
+        /// The words of `failure-rcode`.
+        public enum FailureRcode: BigipModel.Word {
+            /// `formerr`
+            case formerr
+            /// `noerror`
+            case noerror
+            /// `notimpl`
+            case notimpl
+            /// `nxdomain`
+            case nxdomain
+            /// `refused`
+            case refused
+            /// `servfail`
+            case servfail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "formerr": self = .formerr
+                case "noerror": self = .noerror
+                case "notimpl": self = .notimpl
+                case "nxdomain": self = .nxdomain
+                case "refused": self = .refused
+                case "servfail": self = .servfail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .formerr: "formerr"
+                case .noerror: "noerror"
+                case .notimpl: "notimpl"
+                case .nxdomain: "nxdomain"
+                case .refused: "refused"
+                case .servfail: "servfail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `pool-lb-mode`.
+        public enum PoolLbMode: BigipModel.Word {
+            /// `global-availability`
+            case globalAvailability
+            /// `ratio`
+            case ratio
+            /// `round-robin`
+            case roundRobin
+            /// `topology`
+            case topology
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global-availability": self = .globalAvailability
+                case "ratio": self = .ratio
+                case "round-robin": self = .roundRobin
+                case "topology": self = .topology
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .globalAvailability: "global-availability"
+                case .ratio: "ratio"
+                case .roundRobin: "round-robin"
+                case .topology: "topology"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -5997,9 +11368,220 @@ extension Gtm {
             self.observation = observation
         }
 
+        /// aliases.
+        public var aliases: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("aliases") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// failure-rcode.
+        public var failureRcode: FailureRcode? {
+            get throws(BigipErrors.BigipError) { try _word("failure-rcode") }
+        }
+
+        /// failure-rcode-response.
+        public var failureRcodeResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failure-rcode-response") }
+        }
+
+        /// failure-rcode-ttl.
+        public var failureRcodeTtl: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("failure-rcode-ttl") }
+        }
+
+        /// last-resort-pool.
+        public var lastResortPool: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("last-resort-pool") }
+        }
+
+        /// load-balancing-decision-log-verbosity.
+        public var loadBalancingDecisionLogVerbosity: LoadBalancingDecisionLogVerbosity? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-decision-log-verbosity") }
+        }
+
+        /// minimal-response.
+        public var minimalResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("minimal-response") }
+        }
+
+        /// persist-cidr-ipv4.
+        public var persistCidrIpv4: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("persist-cidr-ipv4") }
+        }
+
+        /// persist-cidr-ipv6.
+        public var persistCidrIpv6: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("persist-cidr-ipv6") }
+        }
+
+        /// persistence.
+        public var persistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persistence") }
+        }
+
+        /// pool-lb-mode.
+        public var poolLbMode: PoolLbMode? {
+            get throws(BigipErrors.BigipError) { try _word("pool-lb-mode") }
+        }
+
+        /// rules.
+        public var rules: BigipModel.Links<BigipModel.Gtm.Rule> {
+            get throws(BigipErrors.BigipError) { try _links("rules") }
+        }
+
+        /// topology-prefer-edns0-client-subnet.
+        public var topologyPreferEdns0ClientSubnet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
+        }
+
+        /// ttl-persistence.
+        public var ttlPersistence: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ttl-persistence") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipHttpsPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
+        }
+
+        /// The words of `failure-rcode`.
+        public enum FailureRcode: BigipModel.Word {
+            /// `formerr`
+            case formerr
+            /// `noerror`
+            case noerror
+            /// `notimpl`
+            case notimpl
+            /// `nxdomain`
+            case nxdomain
+            /// `refused`
+            case refused
+            /// `servfail`
+            case servfail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "formerr": self = .formerr
+                case "noerror": self = .noerror
+                case "notimpl": self = .notimpl
+                case "nxdomain": self = .nxdomain
+                case "refused": self = .refused
+                case "servfail": self = .servfail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .formerr: "formerr"
+                case .noerror: "noerror"
+                case .notimpl: "notimpl"
+                case .nxdomain: "nxdomain"
+                case .refused: "refused"
+                case .servfail: "servfail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-decision-log-verbosity`.
+        public enum LoadBalancingDecisionLogVerbosity: BigipModel.Word {
+            /// `pool-member-selection`
+            case poolMemberSelection
+            /// `pool-member-traversal`
+            case poolMemberTraversal
+            /// `pool-selection`
+            case poolSelection
+            /// `pool-traversal`
+            case poolTraversal
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "pool-member-selection": self = .poolMemberSelection
+                case "pool-member-traversal": self = .poolMemberTraversal
+                case "pool-selection": self = .poolSelection
+                case "pool-traversal": self = .poolTraversal
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .poolMemberSelection: "pool-member-selection"
+                case .poolMemberTraversal: "pool-member-traversal"
+                case .poolSelection: "pool-selection"
+                case .poolTraversal: "pool-traversal"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `pool-lb-mode`.
+        public enum PoolLbMode: BigipModel.Word {
+            /// `global-availability`
+            case globalAvailability
+            /// `ratio`
+            case ratio
+            /// `round-robin`
+            case roundRobin
+            /// `topology`
+            case topology
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global-availability": self = .globalAvailability
+                case "ratio": self = .ratio
+                case "round-robin": self = .roundRobin
+                case "topology": self = .topology
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .globalAvailability: "global-availability"
+                case .ratio: "ratio"
+                case .roundRobin: "round-robin"
+                case .topology: "topology"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6045,8 +11627,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -6065,13 +11652,13 @@ extension Gtm {
         }
 
         /// failure-rcode. Default: `noerror`.
-        public var failureRcode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode") }
+        public var failureRcode: FailureRcode? {
+            get throws(BigipErrors.BigipError) { try _word("failure-rcode") }
         }
 
         /// failure-rcode-response. Default: `disabled`.
-        public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode-response") }
+        public var failureRcodeResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failure-rcode-response") }
         }
 
         /// failure-rcode-ttl. Default: `0`.
@@ -6090,13 +11677,18 @@ extension Gtm {
         }
 
         /// minimal-response. Default: `enabled`.
-        public var minimalResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("minimal-response") }
+        public var minimalResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("minimal-response") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// persist-cidr-ipv4. Default: `32`.
@@ -6110,13 +11702,13 @@ extension Gtm {
         }
 
         /// persistence. Default: `disabled`.
-        public var persistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("persistence") }
+        public var persistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persistence") }
         }
 
         /// pool-lb-mode. Default: `round-robin`.
-        public var poolLbMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pool-lb-mode") }
+        public var poolLbMode: PoolLbMode? {
+            get throws(BigipErrors.BigipError) { try _word("pool-lb-mode") }
         }
 
         /// ttl-persistence. Default: `3600`.
@@ -6139,9 +11731,103 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _links("rules") }
         }
 
+        /// aliases.
+        public var aliases: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("aliases") }
+        }
+
+        /// topology-prefer-edns0-client-subnet.
+        public var topologyPreferEdns0ClientSubnet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipMxPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
+        }
+
+        /// The words of `failure-rcode`.
+        public enum FailureRcode: BigipModel.Word {
+            /// `formerr`
+            case formerr
+            /// `noerror`
+            case noerror
+            /// `notimpl`
+            case notimpl
+            /// `nxdomain`
+            case nxdomain
+            /// `refused`
+            case refused
+            /// `servfail`
+            case servfail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "formerr": self = .formerr
+                case "noerror": self = .noerror
+                case "notimpl": self = .notimpl
+                case "nxdomain": self = .nxdomain
+                case "refused": self = .refused
+                case "servfail": self = .servfail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .formerr: "formerr"
+                case .noerror: "noerror"
+                case .notimpl: "notimpl"
+                case .nxdomain: "nxdomain"
+                case .refused: "refused"
+                case .servfail: "servfail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `pool-lb-mode`.
+        public enum PoolLbMode: BigipModel.Word {
+            /// `global-availability`
+            case globalAvailability
+            /// `ratio`
+            case ratio
+            /// `round-robin`
+            case roundRobin
+            /// `topology`
+            case topology
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global-availability": self = .globalAvailability
+                case "ratio": self = .ratio
+                case "round-robin": self = .roundRobin
+                case "topology": self = .topology
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .globalAvailability: "global-availability"
+                case .ratio: "ratio"
+                case .roundRobin: "round-robin"
+                case .topology: "topology"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6187,8 +11873,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -6207,13 +11898,13 @@ extension Gtm {
         }
 
         /// failure-rcode. Default: `noerror`.
-        public var failureRcode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode") }
+        public var failureRcode: FailureRcode? {
+            get throws(BigipErrors.BigipError) { try _word("failure-rcode") }
         }
 
         /// failure-rcode-response. Default: `disabled`.
-        public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode-response") }
+        public var failureRcodeResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failure-rcode-response") }
         }
 
         /// failure-rcode-ttl. Default: `0`.
@@ -6232,13 +11923,18 @@ extension Gtm {
         }
 
         /// minimal-response. Default: `enabled`.
-        public var minimalResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("minimal-response") }
+        public var minimalResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("minimal-response") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// persist-cidr-ipv4. Default: `32`.
@@ -6252,13 +11948,13 @@ extension Gtm {
         }
 
         /// persistence. Default: `disabled`.
-        public var persistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("persistence") }
+        public var persistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persistence") }
         }
 
         /// pool-lb-mode. Default: `round-robin`.
-        public var poolLbMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pool-lb-mode") }
+        public var poolLbMode: PoolLbMode? {
+            get throws(BigipErrors.BigipError) { try _word("pool-lb-mode") }
         }
 
         /// ttl-persistence. Default: `3600`.
@@ -6281,9 +11977,103 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _links("rules") }
         }
 
+        /// aliases.
+        public var aliases: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("aliases") }
+        }
+
+        /// topology-prefer-edns0-client-subnet.
+        public var topologyPreferEdns0ClientSubnet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipNaptrPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
+        }
+
+        /// The words of `failure-rcode`.
+        public enum FailureRcode: BigipModel.Word {
+            /// `formerr`
+            case formerr
+            /// `noerror`
+            case noerror
+            /// `notimpl`
+            case notimpl
+            /// `nxdomain`
+            case nxdomain
+            /// `refused`
+            case refused
+            /// `servfail`
+            case servfail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "formerr": self = .formerr
+                case "noerror": self = .noerror
+                case "notimpl": self = .notimpl
+                case "nxdomain": self = .nxdomain
+                case "refused": self = .refused
+                case "servfail": self = .servfail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .formerr: "formerr"
+                case .noerror: "noerror"
+                case .notimpl: "notimpl"
+                case .nxdomain: "nxdomain"
+                case .refused: "refused"
+                case .servfail: "servfail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `pool-lb-mode`.
+        public enum PoolLbMode: BigipModel.Word {
+            /// `global-availability`
+            case globalAvailability
+            /// `ratio`
+            case ratio
+            /// `round-robin`
+            case roundRobin
+            /// `topology`
+            case topology
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global-availability": self = .globalAvailability
+                case "ratio": self = .ratio
+                case "round-robin": self = .roundRobin
+                case "topology": self = .topology
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .globalAvailability: "global-availability"
+                case .ratio: "ratio"
+                case .roundRobin: "round-robin"
+                case .topology: "topology"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6329,8 +12119,13 @@ extension Gtm {
         }
 
         /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("app-service") }
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
 
         /// description.
@@ -6349,13 +12144,13 @@ extension Gtm {
         }
 
         /// failure-rcode. Default: `noerror`.
-        public var failureRcode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode") }
+        public var failureRcode: FailureRcode? {
+            get throws(BigipErrors.BigipError) { try _word("failure-rcode") }
         }
 
         /// failure-rcode-response. Default: `disabled`.
-        public var failureRcodeResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("failure-rcode-response") }
+        public var failureRcodeResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failure-rcode-response") }
         }
 
         /// failure-rcode-ttl. Default: `0`.
@@ -6374,13 +12169,18 @@ extension Gtm {
         }
 
         /// minimal-response. Default: `enabled`.
-        public var minimalResponse: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("minimal-response") }
+        public var minimalResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("minimal-response") }
         }
 
         /// tm-partition.
-        public var tmPartition: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("tm-partition") }
+        public var tmPartition: BigipModel.Auth.Partition? {
+            get throws(BigipErrors.BigipError) { try tmPartitionLink?.target }
+        }
+
+        /// The link of `tmPartition`, with the name of its target. It does not follow the link.
+        public var tmPartitionLink: BigipModel.Link<BigipModel.Auth.Partition>? {
+            get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
         /// persist-cidr-ipv4. Default: `32`.
@@ -6394,13 +12194,13 @@ extension Gtm {
         }
 
         /// persistence. Default: `disabled`.
-        public var persistence: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("persistence") }
+        public var persistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persistence") }
         }
 
         /// pool-lb-mode. Default: `round-robin`.
-        public var poolLbMode: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("pool-lb-mode") }
+        public var poolLbMode: PoolLbMode? {
+            get throws(BigipErrors.BigipError) { try _word("pool-lb-mode") }
         }
 
         /// ttl-persistence. Default: `3600`.
@@ -6423,9 +12223,103 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _links("rules") }
         }
 
+        /// aliases.
+        public var aliases: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("aliases") }
+        }
+
+        /// topology-prefer-edns0-client-subnet.
+        public var topologyPreferEdns0ClientSubnet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipSrvPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
+        }
+
+        /// The words of `failure-rcode`.
+        public enum FailureRcode: BigipModel.Word {
+            /// `formerr`
+            case formerr
+            /// `noerror`
+            case noerror
+            /// `notimpl`
+            case notimpl
+            /// `nxdomain`
+            case nxdomain
+            /// `refused`
+            case refused
+            /// `servfail`
+            case servfail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "formerr": self = .formerr
+                case "noerror": self = .noerror
+                case "notimpl": self = .notimpl
+                case "nxdomain": self = .nxdomain
+                case "refused": self = .refused
+                case "servfail": self = .servfail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .formerr: "formerr"
+                case .noerror: "noerror"
+                case .notimpl: "notimpl"
+                case .nxdomain: "nxdomain"
+                case .refused: "refused"
+                case .servfail: "servfail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `pool-lb-mode`.
+        public enum PoolLbMode: BigipModel.Word {
+            /// `global-availability`
+            case globalAvailability
+            /// `ratio`
+            case ratio
+            /// `round-robin`
+            case roundRobin
+            /// `topology`
+            case topology
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global-availability": self = .globalAvailability
+                case "ratio": self = .ratio
+                case "round-robin": self = .roundRobin
+                case "topology": self = .topology
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .globalAvailability: "global-availability"
+                case .ratio: "ratio"
+                case .roundRobin: "round-robin"
+                case .topology: "topology"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
@@ -6470,9 +12364,220 @@ extension Gtm {
             self.observation = observation
         }
 
+        /// aliases.
+        public var aliases: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("aliases") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// failure-rcode.
+        public var failureRcode: FailureRcode? {
+            get throws(BigipErrors.BigipError) { try _word("failure-rcode") }
+        }
+
+        /// failure-rcode-response.
+        public var failureRcodeResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("failure-rcode-response") }
+        }
+
+        /// failure-rcode-ttl.
+        public var failureRcodeTtl: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("failure-rcode-ttl") }
+        }
+
+        /// last-resort-pool.
+        public var lastResortPool: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("last-resort-pool") }
+        }
+
+        /// load-balancing-decision-log-verbosity.
+        public var loadBalancingDecisionLogVerbosity: LoadBalancingDecisionLogVerbosity? {
+            get throws(BigipErrors.BigipError) { try _word("load-balancing-decision-log-verbosity") }
+        }
+
+        /// minimal-response.
+        public var minimalResponse: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("minimal-response") }
+        }
+
+        /// persist-cidr-ipv4.
+        public var persistCidrIpv4: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("persist-cidr-ipv4") }
+        }
+
+        /// persist-cidr-ipv6.
+        public var persistCidrIpv6: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("persist-cidr-ipv6") }
+        }
+
+        /// persistence.
+        public var persistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persistence") }
+        }
+
+        /// pool-lb-mode.
+        public var poolLbMode: PoolLbMode? {
+            get throws(BigipErrors.BigipError) { try _word("pool-lb-mode") }
+        }
+
+        /// rules.
+        public var rules: BigipModel.Links<BigipModel.Gtm.Rule> {
+            get throws(BigipErrors.BigipError) { try _links("rules") }
+        }
+
+        /// topology-prefer-edns0-client-subnet.
+        public var topologyPreferEdns0ClientSubnet: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
+        }
+
+        /// ttl-persistence.
+        public var ttlPersistence: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ttl-persistence") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipSvcbPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
+        }
+
+        /// The words of `failure-rcode`.
+        public enum FailureRcode: BigipModel.Word {
+            /// `formerr`
+            case formerr
+            /// `noerror`
+            case noerror
+            /// `notimpl`
+            case notimpl
+            /// `nxdomain`
+            case nxdomain
+            /// `refused`
+            case refused
+            /// `servfail`
+            case servfail
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "formerr": self = .formerr
+                case "noerror": self = .noerror
+                case "notimpl": self = .notimpl
+                case "nxdomain": self = .nxdomain
+                case "refused": self = .refused
+                case "servfail": self = .servfail
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .formerr: "formerr"
+                case .noerror: "noerror"
+                case .notimpl: "notimpl"
+                case .nxdomain: "nxdomain"
+                case .refused: "refused"
+                case .servfail: "servfail"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `load-balancing-decision-log-verbosity`.
+        public enum LoadBalancingDecisionLogVerbosity: BigipModel.Word {
+            /// `pool-member-selection`
+            case poolMemberSelection
+            /// `pool-member-traversal`
+            case poolMemberTraversal
+            /// `pool-selection`
+            case poolSelection
+            /// `pool-traversal`
+            case poolTraversal
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "pool-member-selection": self = .poolMemberSelection
+                case "pool-member-traversal": self = .poolMemberTraversal
+                case "pool-selection": self = .poolSelection
+                case "pool-traversal": self = .poolTraversal
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .poolMemberSelection: "pool-member-selection"
+                case .poolMemberTraversal: "pool-member-traversal"
+                case .poolSelection: "pool-selection"
+                case .poolTraversal: "pool-traversal"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `pool-lb-mode`.
+        public enum PoolLbMode: BigipModel.Word {
+            /// `global-availability`
+            case globalAvailability
+            /// `ratio`
+            case ratio
+            /// `round-robin`
+            case roundRobin
+            /// `topology`
+            case topology
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "global-availability": self = .globalAvailability
+                case "ratio": self = .ratio
+                case "round-robin": self = .roundRobin
+                case "topology": self = .topology
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .globalAvailability: "global-availability"
+                case .ratio: "ratio"
+                case .roundRobin: "round-robin"
+                case .topology: "topology"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 

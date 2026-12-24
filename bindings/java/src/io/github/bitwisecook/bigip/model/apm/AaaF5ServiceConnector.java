@@ -8,13 +8,16 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+
+import java.util.Optional;
 
 /**
  * apm/aaa/f5-service-connector.
  *
- * <p>Kind <code>apm/aaa/f5-service-connector</code>. Access: refer.
+ * <p>Kind <code>apm/aaa/f5-service-connector</code>. Access: read.
  */
 public final class AaaF5ServiceConnector extends TypedObject
         implements Named<AaaF5ServiceConnector> {
@@ -22,7 +25,7 @@ public final class AaaF5ServiceConnector extends TypedObject
     public static final String KIND = "apm/aaa/f5-service-connector";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +36,109 @@ public final class AaaF5ServiceConnector extends TypedObject
      */
     public AaaF5ServiceConnector(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * customer-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> customerId() {
+        return readText("customer-id");
+    }
+
+    /**
+     * customer-key.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> customerKey() {
+        return readText("customer-key");
+    }
+
+    /**
+     * dns-resolver.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.net.DnsResolver> dnsResolver() {
+        return dnsResolverLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #dnsResolver}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.DnsResolver>> dnsResolverLink() {
+        return readLink("dns-resolver", io.github.bitwisecook.bigip.model.net.DnsResolver.class);
+    }
+
+    /**
+     * serverssl-profile.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl> serversslProfile() {
+        return serversslProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #serversslProfile}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl>>
+            serversslProfileLink() {
+        return readLink(
+                "serverssl-profile", io.github.bitwisecook.bigip.model.ltm.ProfileServerSsl.class);
+    }
+
+    /**
+     * service-url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> serviceUrl() {
+        return readText("service-url");
     }
 }

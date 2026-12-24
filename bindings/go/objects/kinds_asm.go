@@ -50,11 +50,21 @@ func (o ASMActionItems) ID() (string, error) { return text(o.node, "id") }
 // Message returns message. message.
 func (o ASMActionItems) Message() (string, error) { return text(o.node, "message") }
 
-// Severity returns severity. severity.
+// Severity returns severity. severity. Default: low.
 func (o ASMActionItems) Severity() (string, error) { return text(o.node, "severity") }
 
-// Type returns type. type.
+// SeverityEnums returns severity-enums. severity-enums.
+func (o ASMActionItems) SeverityEnums() ([]string, error) {
+	return list(o.node, "severity-enums", asWord[string])
+}
+
+// Type returns type. type. Default: policy-summary.
 func (o ASMActionItems) Type() (string, error) { return text(o.node, "type") }
+
+// TypeEnums returns type-enums. type-enums.
+func (o ASMActionItems) TypeEnums() ([]string, error) {
+	return list(o.node, "type-enums", asWord[string])
+}
 
 // ASMAdvancedSettings is an object of the kind asm/advanced-settings.
 //
@@ -74,19 +84,29 @@ func (o ASMAdvancedSettings) Ref() Ref[ASMAdvancedSettings] {
 	return Ref[ASMAdvancedSettings]{o.NativeKey()}
 }
 
-// Format returns format. format.
+// Format returns format. format. Default: string.
 func (o ASMAdvancedSettings) Format() (string, error) { return text(o.node, "format") }
+
+// FormatEnums returns format-enums. format-enums.
+func (o ASMAdvancedSettings) FormatEnums() ([]string, error) {
+	return list(o.node, "format-enums", asWord[string])
+}
 
 // ID returns id. id.
 func (o ASMAdvancedSettings) ID() (string, error) { return text(o.node, "id") }
 
-// IsUserDefined returns is-user-defined. is-user-defined.
+// IsUserDefined returns is-user-defined. is-user-defined. Default: true.
 func (o ASMAdvancedSettings) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
 
-// MaxValue returns max-value. max-value.
+// IsUserDefinedEnums returns is-user-defined-enums. is-user-defined-enums.
+func (o ASMAdvancedSettings) IsUserDefinedEnums() ([]string, error) {
+	return list(o.node, "is-user-defined-enums", asWord[string])
+}
+
+// MaxValue returns max-value. max-value. Default: 1000000000.
 func (o ASMAdvancedSettings) MaxValue() (int64, error) { return integer(o.node, "max-value") }
 
-// MinValue returns min-value. min-value.
+// MinValue returns min-value. min-value. Default: 0.
 func (o ASMAdvancedSettings) MinValue() (int64, error) { return integer(o.node, "min-value") }
 
 // Units returns units. units.
@@ -118,7 +138,7 @@ func (o ASMAttackTypes) ID() (string, error) { return text(o.node, "id") }
 //
 // asm/certificates.
 //
-// Kind asm/certificates. Access: refer.
+// Kind asm/certificates. Access: read.
 type ASMCertificates struct{ node }
 
 // KindASMCertificates is the kind of [ASMCertificates], for a load.
@@ -129,6 +149,33 @@ func (ASMCertificates) Kind() string { return KindASMCertificates }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMCertificates) Ref() Ref[ASMCertificates] { return Ref[ASMCertificates]{o.NativeKey()} }
+
+// CertificateType returns certificate-type. certificate-type. Default: client.
+func (o ASMCertificates) CertificateType() (string, error) { return text(o.node, "certificate-type") }
+
+// CertificateTypeEnums returns certificate-type-enums. certificate-type-enums.
+func (o ASMCertificates) CertificateTypeEnums() ([]string, error) {
+	return list(o.node, "certificate-type-enums", asWord[string])
+}
+
+// Contents returns contents. contents.
+func (o ASMCertificates) Contents() (string, error) { return text(o.node, "contents") }
+
+// ExpirationDatetime returns expiration-datetime. expiration-datetime.
+func (o ASMCertificates) ExpirationDatetime() (string, error) {
+	return text(o.node, "expiration-datetime")
+}
+
+// ID returns id. id.
+func (o ASMCertificates) ID() (string, error) { return text(o.node, "id") }
+
+// IsReferenced returns is-referenced. is-referenced. Default: false.
+func (o ASMCertificates) IsReferenced() (bool, error) { return flag(o.node, "is-referenced") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMCertificates) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
 
 // ASMDeviceSync is an object of the kind asm/device-sync.
 //
@@ -150,7 +197,7 @@ func (o ASMDeviceSync) Ref() Ref[ASMDeviceSync] { return Ref[ASMDeviceSync]{o.Na
 //
 // asm/events/bot-defense-events.
 //
-// Kind asm/events/bot-defense-events. Access: refer.
+// Kind asm/events/bot-defense-events. Access: read.
 type ASMEventsBotDefenseEvents struct{ node }
 
 // KindASMEventsBotDefenseEvents is the kind of [ASMEventsBotDefenseEvents], for a load.
@@ -164,11 +211,299 @@ func (o ASMEventsBotDefenseEvents) Ref() Ref[ASMEventsBotDefenseEvents] {
 	return Ref[ASMEventsBotDefenseEvents]{o.NativeKey()}
 }
 
+// ActualMitigationAction returns actual-mitigation-action. actual-mitigation-action.
+func (o ASMEventsBotDefenseEvents) ActualMitigationAction() (string, error) {
+	return text(o.node, "actual-mitigation-action")
+}
+
+// ActualMitigationActionReason returns actual-mitigation-action-reason. actual-mitigation-action-reason.
+func (o ASMEventsBotDefenseEvents) ActualMitigationActionReason() (string, error) {
+	return text(o.node, "actual-mitigation-action-reason")
+}
+
+// ActualVerificationActionReason returns actual-verification-action-reason. actual-verification-action-reason.
+func (o ASMEventsBotDefenseEvents) ActualVerificationActionReason() (string, error) {
+	return text(o.node, "actual-verification-action-reason")
+}
+
+// AdditionalSignatures returns additional-signatures. additional-signatures.
+func (o ASMEventsBotDefenseEvents) AdditionalSignatures() (string, error) {
+	return text(o.node, "additional-signatures")
+}
+
+// Anomaly returns anomaly. anomaly.
+func (o ASMEventsBotDefenseEvents) Anomaly() ([]string, error) {
+	return list(o.node, "anomaly", asWord[string])
+}
+
+// AnomalyCategories returns anomaly-categories. anomaly-categories.
+func (o ASMEventsBotDefenseEvents) AnomalyCategories() ([]string, error) {
+	return list(o.node, "anomaly-categories", asWord[string])
+}
+
+// BotName returns bot-name. bot-name.
+func (o ASMEventsBotDefenseEvents) BotName() (string, error) { return text(o.node, "bot-name") }
+
+// BotSignature returns bot-signature. bot-signature.
+func (o ASMEventsBotDefenseEvents) BotSignature() (string, error) {
+	return text(o.node, "bot-signature")
+}
+
+// BotSignatureCategory returns bot-signature-category. bot-signature-category.
+func (o ASMEventsBotDefenseEvents) BotSignatureCategory() (string, error) {
+	return text(o.node, "bot-signature-category")
+}
+
+// BrowserActualVerificationAction returns browser-actual-verification-action. browser-actual-verification-action.
+func (o ASMEventsBotDefenseEvents) BrowserActualVerificationAction() (string, error) {
+	return text(o.node, "browser-actual-verification-action")
+}
+
+// BrowserConfiguredVerificationAction returns browser-configured-verification-action. browser-configured-verification-action.
+func (o ASMEventsBotDefenseEvents) BrowserConfiguredVerificationAction() (string, error) {
+	return text(o.node, "browser-configured-verification-action")
+}
+
+// BrowserVerificationStatus returns browser-verification-status. browser-verification-status.
+func (o ASMEventsBotDefenseEvents) BrowserVerificationStatus() (string, error) {
+	return text(o.node, "browser-verification-status")
+}
+
+// CaptchaStatus returns captcha-status. captcha-status.
+func (o ASMEventsBotDefenseEvents) CaptchaStatus() (string, error) {
+	return text(o.node, "captcha-status")
+}
+
+// ChallengeFailureReason returns challenge-failure-reason. challenge-failure-reason.
+func (o ASMEventsBotDefenseEvents) ChallengeFailureReason() (string, error) {
+	return text(o.node, "challenge-failure-reason")
+}
+
+// Classification returns classification. classification.
+func (o ASMEventsBotDefenseEvents) Classification() (string, error) {
+	return text(o.node, "classification")
+}
+
+// ClientIP returns client-ip. client-ip.
+func (o ASMEventsBotDefenseEvents) ClientIP() (string, error) { return text(o.node, "client-ip") }
+
+// ConfiguredMitigationAction returns configured-mitigation-action. configured-mitigation-action.
+func (o ASMEventsBotDefenseEvents) ConfiguredMitigationAction() (string, error) {
+	return text(o.node, "configured-mitigation-action")
+}
+
+// ConfiguredMitigationActionReason returns configured-mitigation-action-reason. configured-mitigation-action-reason.
+func (o ASMEventsBotDefenseEvents) ConfiguredMitigationActionReason() (string, error) {
+	return text(o.node, "configured-mitigation-action-reason")
+}
+
+// CountryCode returns country-code. country-code.
+func (o ASMEventsBotDefenseEvents) CountryCode() (string, error) { return text(o.node, "country-code") }
+
+// DestinationIP returns destination-ip. destination-ip.
+func (o ASMEventsBotDefenseEvents) DestinationIP() (string, error) {
+	return text(o.node, "destination-ip")
+}
+
+// DestinationPort returns destination-port. destination-port. Default: 0.
+func (o ASMEventsBotDefenseEvents) DestinationPort() (int64, error) {
+	return integer(o.node, "destination-port")
+}
+
+// DeviceID returns device-id. device-id.
+func (o ASMEventsBotDefenseEvents) DeviceID() (string, error) { return text(o.node, "device-id") }
+
+// DeviceIDAction returns device-id-action. device-id-action.
+func (o ASMEventsBotDefenseEvents) DeviceIDAction() (string, error) {
+	return text(o.node, "device-id-action")
+}
+
+// DeviceIDStatus returns device-id-status. device-id-status.
+func (o ASMEventsBotDefenseEvents) DeviceIDStatus() (string, error) {
+	return text(o.node, "device-id-status")
+}
+
+// EnforcedBy returns enforced-by. enforced-by.
+func (o ASMEventsBotDefenseEvents) EnforcedBy() (string, error) { return text(o.node, "enforced-by") }
+
+// HeadlessBrowserJsSignatures returns headless-browser-js-signatures. headless-browser-js-signatures.
+func (o ASMEventsBotDefenseEvents) HeadlessBrowserJsSignatures() (string, error) {
+	return text(o.node, "headless-browser-js-signatures")
+}
+
+// HostName returns host-name. host-name.
+func (o ASMEventsBotDefenseEvents) HostName() (string, error) { return text(o.node, "host-name") }
+
+// HTTPMethod returns http-method. http-method.
+func (o ASMEventsBotDefenseEvents) HTTPMethod() (string, error) { return text(o.node, "http-method") }
+
+// HTTPProtocolInfo returns http-protocol-info. http-protocol-info.
+func (o ASMEventsBotDefenseEvents) HTTPProtocolInfo() (string, error) {
+	return text(o.node, "http-protocol-info")
+}
+
+// HTTPRequest returns http-request. http-request.
+func (o ASMEventsBotDefenseEvents) HTTPRequest() (string, error) { return text(o.node, "http-request") }
+
+// ID returns id. id.
+func (o ASMEventsBotDefenseEvents) ID() (string, error) { return text(o.node, "id") }
+
+// IsHumanBehaviour returns is-human-behaviour. is-human-behaviour. Default: false.
+func (o ASMEventsBotDefenseEvents) IsHumanBehaviour() (bool, error) {
+	return flag(o.node, "is-human-behaviour")
+}
+
+// IsMobileApp returns is-mobile-app. is-mobile-app. Default: false.
+func (o ASMEventsBotDefenseEvents) IsMobileApp() (bool, error) { return flag(o.node, "is-mobile-app") }
+
+// IsMobileDeviceDebuggerEnabled returns is-mobile-device-debugger-enabled. is-mobile-device-debugger-enabled. Default: false.
+func (o ASMEventsBotDefenseEvents) IsMobileDeviceDebuggerEnabled() (bool, error) {
+	return flag(o.node, "is-mobile-device-debugger-enabled")
+}
+
+// IsVisible returns is-visible. is-visible. Default: true.
+func (o ASMEventsBotDefenseEvents) IsVisible() (bool, error) { return flag(o.node, "is-visible") }
+
+// IsVisibleEnums returns is-visible-enums. is-visible-enums.
+func (o ASMEventsBotDefenseEvents) IsVisibleEnums() ([]string, error) {
+	return list(o.node, "is-visible-enums", asWord[string])
+}
+
+// MicroserviceMatchedWildcardHost returns microservice-matched-wildcard-host. microservice-matched-wildcard-host.
+func (o ASMEventsBotDefenseEvents) MicroserviceMatchedWildcardHost() (string, error) {
+	return text(o.node, "microservice-matched-wildcard-host")
+}
+
+// MicroserviceMatchedWildcardURL returns microservice-matched-wildcard-url. microservice-matched-wildcard-url.
+func (o ASMEventsBotDefenseEvents) MicroserviceMatchedWildcardURL() (string, error) {
+	return text(o.node, "microservice-matched-wildcard-url")
+}
+
+// MicroserviceName returns microservice-name. microservice-name.
+func (o ASMEventsBotDefenseEvents) MicroserviceName() (string, error) {
+	return text(o.node, "microservice-name")
+}
+
+// MicroserviceType returns microservice-type. microservice-type.
+func (o ASMEventsBotDefenseEvents) MicroserviceType() (string, error) {
+	return text(o.node, "microservice-type")
+}
+
+// MobileAppDisplayName returns mobile-app-display-name. mobile-app-display-name.
+func (o ASMEventsBotDefenseEvents) MobileAppDisplayName() (string, error) {
+	return text(o.node, "mobile-app-display-name")
+}
+
+// MobileAppEmulationMode returns mobile-app-emulation-mode. mobile-app-emulation-mode.
+func (o ASMEventsBotDefenseEvents) MobileAppEmulationMode() (string, error) {
+	return text(o.node, "mobile-app-emulation-mode")
+}
+
+// MobileAppJailbrokenRooted returns mobile-app-jailbroken-rooted. mobile-app-jailbroken-rooted.
+func (o ASMEventsBotDefenseEvents) MobileAppJailbrokenRooted() (string, error) {
+	return text(o.node, "mobile-app-jailbroken-rooted")
+}
+
+// MobileAppVersion returns mobile-app-version. mobile-app-version.
+func (o ASMEventsBotDefenseEvents) MobileAppVersion() (string, error) {
+	return text(o.node, "mobile-app-version")
+}
+
+// MobileDeviceDebuggerMode returns mobile-device-debugger-mode. mobile-device-debugger-mode.
+func (o ASMEventsBotDefenseEvents) MobileDeviceDebuggerMode() (string, error) {
+	return text(o.node, "mobile-device-debugger-mode")
+}
+
+// MobileDeviceDebuggerModeEnums returns mobile-device-debugger-mode-enums. mobile-device-debugger-mode-enums.
+func (o ASMEventsBotDefenseEvents) MobileDeviceDebuggerModeEnums() ([]string, error) {
+	return list(o.node, "mobile-device-debugger-mode-enums", asWord[string])
+}
+
+// MobileHumanBehaviorMode returns mobile-human-behavior-mode. mobile-human-behavior-mode.
+func (o ASMEventsBotDefenseEvents) MobileHumanBehaviorMode() (string, error) {
+	return text(o.node, "mobile-human-behavior-mode")
+}
+
+// MobileHumanBehaviorModeEnums returns mobile-human-behavior-mode-enums. mobile-human-behavior-mode-enums.
+func (o ASMEventsBotDefenseEvents) MobileHumanBehaviorModeEnums() ([]string, error) {
+	return list(o.node, "mobile-human-behavior-mode-enums", asWord[string])
+}
+
+// MobileImei returns mobile-imei. mobile-imei.
+func (o ASMEventsBotDefenseEvents) MobileImei() (string, error) { return text(o.node, "mobile-imei") }
+
+// MobileOsID returns mobile-os-id. mobile-os-id.
+func (o ASMEventsBotDefenseEvents) MobileOsID() (string, error) { return text(o.node, "mobile-os-id") }
+
+// PreviousInitiatedAction returns previous-initiated-action. previous-initiated-action.
+func (o ASMEventsBotDefenseEvents) PreviousInitiatedAction() (string, error) {
+	return text(o.node, "previous-initiated-action")
+}
+
+// PreviousInitiatedActionStatus returns previous-initiated-action-status. previous-initiated-action-status.
+func (o ASMEventsBotDefenseEvents) PreviousInitiatedActionStatus() (string, error) {
+	return text(o.node, "previous-initiated-action-status")
+}
+
+// PreviousRequestDatetime returns previous-request-datetime. previous-request-datetime.
+func (o ASMEventsBotDefenseEvents) PreviousRequestDatetime() (string, error) {
+	return text(o.node, "previous-request-datetime")
+}
+
+// PreviousSupportID returns previous-support-id. previous-support-id.
+func (o ASMEventsBotDefenseEvents) PreviousSupportID() (string, error) {
+	return text(o.node, "previous-support-id")
+}
+
+// PrimaryAnomalyCategory returns primary-anomaly-category. primary-anomaly-category.
+func (o ASMEventsBotDefenseEvents) PrimaryAnomalyCategory() (string, error) {
+	return text(o.node, "primary-anomaly-category")
+}
+
+// ProfileName returns profile-name. profile-name.
+func (o ASMEventsBotDefenseEvents) ProfileName() (string, error) { return text(o.node, "profile-name") }
+
+// Reason returns reason. reason.
+func (o ASMEventsBotDefenseEvents) Reason() (string, error) { return text(o.node, "reason") }
+
+// RequestDatetime returns request-datetime. request-datetime.
+func (o ASMEventsBotDefenseEvents) RequestDatetime() (string, error) {
+	return text(o.node, "request-datetime")
+}
+
+// RequestStatus returns request-status. request-status.
+func (o ASMEventsBotDefenseEvents) RequestStatus() (string, error) {
+	return text(o.node, "request-status")
+}
+
+// RequestURI returns request-uri. request-uri.
+func (o ASMEventsBotDefenseEvents) RequestURI() (string, error) { return text(o.node, "request-uri") }
+
+// Schema returns schema. schema. Default: http.
+func (o ASMEventsBotDefenseEvents) Schema() (string, error) { return text(o.node, "schema") }
+
+// SessionID returns session-id. session-id.
+func (o ASMEventsBotDefenseEvents) SessionID() (string, error) { return text(o.node, "session-id") }
+
+// Slot returns slot. slot. Default: 0.
+func (o ASMEventsBotDefenseEvents) Slot() (int64, error) { return integer(o.node, "slot") }
+
+// SourcePort returns source-port. source-port. Default: 0.
+func (o ASMEventsBotDefenseEvents) SourcePort() (int64, error) { return integer(o.node, "source-port") }
+
+// SupportID returns support-id. support-id.
+func (o ASMEventsBotDefenseEvents) SupportID() (string, error) { return text(o.node, "support-id") }
+
+// VirtualServerName returns virtual-server-name. virtual-server-name.
+func (o ASMEventsBotDefenseEvents) VirtualServerName() (string, error) {
+	return text(o.node, "virtual-server-name")
+}
+
 // ASMEventsBotIncidents is an object of the kind asm/events/bot-incidents.
 //
 // asm/events/bot-incidents.
 //
-// Kind asm/events/bot-incidents. Access: refer.
+// Kind asm/events/bot-incidents. Access: read.
 type ASMEventsBotIncidents struct{ node }
 
 // KindASMEventsBotIncidents is the kind of [ASMEventsBotIncidents], for a load.
@@ -182,11 +517,95 @@ func (o ASMEventsBotIncidents) Ref() Ref[ASMEventsBotIncidents] {
 	return Ref[ASMEventsBotIncidents]{o.NativeKey()}
 }
 
+// Anomaly returns anomaly. anomaly.
+func (o ASMEventsBotIncidents) Anomaly() ([]string, error) {
+	return list(o.node, "anomaly", asWord[string])
+}
+
+// AnomalyCategories returns anomaly-categories. anomaly-categories.
+func (o ASMEventsBotIncidents) AnomalyCategories() ([]string, error) {
+	return list(o.node, "anomaly-categories", asWord[string])
+}
+
+// BotDefenseEventReferences returns bot-defense-event-references. bot-defense-event-references.
+func (o ASMEventsBotIncidents) BotDefenseEventReferences() ([]string, error) {
+	return list(o.node, "bot-defense-event-references", asWord[string])
+}
+
+// BotIncidentID returns bot-incident-id. bot-incident-id.
+func (o ASMEventsBotIncidents) BotIncidentID() (string, error) {
+	return text(o.node, "bot-incident-id")
+}
+
+// BotIncidentStatus returns bot-incident-status. bot-incident-status. Default: 0.
+func (o ASMEventsBotIncidents) BotIncidentStatus() (string, error) {
+	return text(o.node, "bot-incident-status")
+}
+
+// BotIncidentStatusEnums returns bot-incident-status-enums. bot-incident-status-enums.
+func (o ASMEventsBotIncidents) BotIncidentStatusEnums() ([]string, error) {
+	return list(o.node, "bot-incident-status-enums", asWord[string])
+}
+
+// BotName returns bot-name. bot-name.
+func (o ASMEventsBotIncidents) BotName() (string, error) { return text(o.node, "bot-name") }
+
+// BotProfile returns bot-profile. bot-profile.
+func (o ASMEventsBotIncidents) BotProfile() (string, error) { return text(o.node, "bot-profile") }
+
+// BotSignature returns bot-signature. bot-signature.
+func (o ASMEventsBotIncidents) BotSignature() (string, error) { return text(o.node, "bot-signature") }
+
+// BotSignatureCategory returns bot-signature-category. bot-signature-category.
+func (o ASMEventsBotIncidents) BotSignatureCategory() (string, error) {
+	return text(o.node, "bot-signature-category")
+}
+
+// ClientClass returns client-class. client-class.
+func (o ASMEventsBotIncidents) ClientClass() (string, error) { return text(o.node, "client-class") }
+
+// DurationInSeconds returns duration-in-seconds. duration-in-seconds. Default: 0.
+func (o ASMEventsBotIncidents) DurationInSeconds() (int64, error) {
+	return integer(o.node, "duration-in-seconds")
+}
+
+// FirstRequestDatetime returns first-request-datetime. first-request-datetime.
+func (o ASMEventsBotIncidents) FirstRequestDatetime() (string, error) {
+	return text(o.node, "first-request-datetime")
+}
+
+// ID returns id. id.
+func (o ASMEventsBotIncidents) ID() (string, error) { return text(o.node, "id") }
+
+// IncidentName returns incident-name. incident-name.
+func (o ASMEventsBotIncidents) IncidentName() (string, error) { return text(o.node, "incident-name") }
+
+// LastRequestDatetime returns last-request-datetime. last-request-datetime.
+func (o ASMEventsBotIncidents) LastRequestDatetime() (string, error) {
+	return text(o.node, "last-request-datetime")
+}
+
+// RequestCount returns request-count. request-count. Default: 0.
+func (o ASMEventsBotIncidents) RequestCount() (int64, error) { return integer(o.node, "request-count") }
+
+// Source returns source. source.
+func (o ASMEventsBotIncidents) Source() (string, error) { return text(o.node, "source") }
+
+// TopIPs returns top-i-ps. top-i-ps.
+func (o ASMEventsBotIncidents) TopIPs() ([]string, error) {
+	return list(o.node, "top-i-ps", asWord[string])
+}
+
+// VirtualServerName returns virtual-server-name. virtual-server-name.
+func (o ASMEventsBotIncidents) VirtualServerName() (string, error) {
+	return text(o.node, "virtual-server-name")
+}
+
 // ASMEventsBruteForceAttacks is an object of the kind asm/events/brute-force-attacks.
 //
 // asm/events/brute-force-attacks.
 //
-// Kind asm/events/brute-force-attacks. Access: refer.
+// Kind asm/events/brute-force-attacks. Access: read.
 type ASMEventsBruteForceAttacks struct{ node }
 
 // KindASMEventsBruteForceAttacks is the kind of [ASMEventsBruteForceAttacks], for a load.
@@ -200,11 +619,152 @@ func (o ASMEventsBruteForceAttacks) Ref() Ref[ASMEventsBruteForceAttacks] {
 	return Ref[ASMEventsBruteForceAttacks]{o.NativeKey()}
 }
 
+// AnomalyAttackType returns anomaly-attack-type. anomaly-attack-type. Default: brute-force-attack.
+func (o ASMEventsBruteForceAttacks) AnomalyAttackType() (string, error) {
+	return text(o.node, "anomaly-attack-type")
+}
+
+// AnomalyAttackTypeEnums returns anomaly-attack-type-enums. anomaly-attack-type-enums.
+func (o ASMEventsBruteForceAttacks) AnomalyAttackTypeEnums() ([]string, error) {
+	return list(o.node, "anomaly-attack-type-enums", asWord[string])
+}
+
+// AttackStatus returns attack-status. attack-status. Default: started.
+func (o ASMEventsBruteForceAttacks) AttackStatus() (string, error) {
+	return text(o.node, "attack-status")
+}
+
+// AttackStatusEnums returns attack-status-enums. attack-status-enums.
+func (o ASMEventsBruteForceAttacks) AttackStatusEnums() ([]string, error) {
+	return list(o.node, "attack-status-enums", asWord[string])
+}
+
+// CurrentMitigation returns current-mitigation. current-mitigation. Default: alarm.
+func (o ASMEventsBruteForceAttacks) CurrentMitigation() (string, error) {
+	return text(o.node, "current-mitigation")
+}
+
+// CurrentMitigationEnums returns current-mitigation-enums. current-mitigation-enums.
+func (o ASMEventsBruteForceAttacks) CurrentMitigationEnums() ([]string, error) {
+	return list(o.node, "current-mitigation-enums", asWord[string])
+}
+
+// DetectedFailedLogins returns detected-failed-logins. detected-failed-logins. Default: 0.
+func (o ASMEventsBruteForceAttacks) DetectedFailedLogins() (int64, error) {
+	return integer(o.node, "detected-failed-logins")
+}
+
+// DetectedLoginAttempts returns detected-login-attempts. detected-login-attempts. Default: 0.
+func (o ASMEventsBruteForceAttacks) DetectedLoginAttempts() (int64, error) {
+	return integer(o.node, "detected-login-attempts")
+}
+
+// DetectionMode returns detection-mode. detection-mode. Default: number-of-failed-logins-increased.
+func (o ASMEventsBruteForceAttacks) DetectionMode() (string, error) {
+	return text(o.node, "detection-mode")
+}
+
+// DetectionModeEnums returns detection-mode-enums. detection-mode-enums.
+func (o ASMEventsBruteForceAttacks) DetectionModeEnums() ([]string, error) {
+	return list(o.node, "detection-mode-enums", asWord[string])
+}
+
+// FailedLoginsThreshold returns failed-logins-threshold. failed-logins-threshold. Default: 0.
+func (o ASMEventsBruteForceAttacks) FailedLoginsThreshold() (int64, error) {
+	return integer(o.node, "failed-logins-threshold")
+}
+
+// ID returns id. id. Default: 0.
+func (o ASMEventsBruteForceAttacks) ID() (string, error) { return text(o.node, "id") }
+
+// IsRead returns is-read. is-read. Default: false.
+func (o ASMEventsBruteForceAttacks) IsRead() (bool, error) { return flag(o.node, "is-read") }
+
+// LoginPageProtocol returns login-page-protocol. login-page-protocol. Default: http.
+func (o ASMEventsBruteForceAttacks) LoginPageProtocol() (string, error) {
+	return text(o.node, "login-page-protocol")
+}
+
+// LoginPageProtocolEnums returns login-page-protocol-enums. login-page-protocol-enums.
+func (o ASMEventsBruteForceAttacks) LoginPageProtocolEnums() ([]string, error) {
+	return list(o.node, "login-page-protocol-enums", asWord[string])
+}
+
+// LoginPageURL returns login-page-url. login-page-url.
+func (o ASMEventsBruteForceAttacks) LoginPageURL() (string, error) {
+	return text(o.node, "login-page-url")
+}
+
+// MitigationEndTime returns mitigation-end-time. mitigation-end-time.
+func (o ASMEventsBruteForceAttacks) MitigationEndTime() (string, error) {
+	return text(o.node, "mitigation-end-time")
+}
+
+// MitigationStartTime returns mitigation-start-time. mitigation-start-time.
+func (o ASMEventsBruteForceAttacks) MitigationStartTime() (string, error) {
+	return text(o.node, "mitigation-start-time")
+}
+
+// NormalFailedLogins returns normal-failed-logins. normal-failed-logins. Default: 0.
+func (o ASMEventsBruteForceAttacks) NormalFailedLogins() (int64, error) {
+	return integer(o.node, "normal-failed-logins")
+}
+
+// NormalLoginAttempts returns normal-login-attempts. normal-login-attempts. Default: 0.
+func (o ASMEventsBruteForceAttacks) NormalLoginAttempts() (int64, error) {
+	return integer(o.node, "normal-login-attempts")
+}
+
+// TotalBlockingPageChallenges returns total-blocking-page-challenges. total-blocking-page-challenges. Default: 0.
+func (o ASMEventsBruteForceAttacks) TotalBlockingPageChallenges() (int64, error) {
+	return integer(o.node, "total-blocking-page-challenges")
+}
+
+// TotalCaptchaChallenges returns total-captcha-challenges. total-captcha-challenges. Default: 0.
+func (o ASMEventsBruteForceAttacks) TotalCaptchaChallenges() (int64, error) {
+	return integer(o.node, "total-captcha-challenges")
+}
+
+// TotalClientSideIntegrityChallenges returns total-client-side-integrity-challenges. total-client-side-integrity-challenges. Default: 0.
+func (o ASMEventsBruteForceAttacks) TotalClientSideIntegrityChallenges() (int64, error) {
+	return integer(o.node, "total-client-side-integrity-challenges")
+}
+
+// TotalDrops returns total-drops. total-drops. Default: 0.
+func (o ASMEventsBruteForceAttacks) TotalDrops() (int64, error) {
+	return integer(o.node, "total-drops")
+}
+
+// TotalMitigatedLoginAttempts returns total-mitigated-login-attempts. total-mitigated-login-attempts. Default: 0.
+func (o ASMEventsBruteForceAttacks) TotalMitigatedLoginAttempts() (int64, error) {
+	return integer(o.node, "total-mitigated-login-attempts")
+}
+
+// TotalPassedCaptchaChallenges returns total-passed-captcha-challenges. total-passed-captcha-challenges. Default: 0.
+func (o ASMEventsBruteForceAttacks) TotalPassedCaptchaChallenges() (int64, error) {
+	return integer(o.node, "total-passed-captcha-challenges")
+}
+
+// TotalPassedClientSideIntegrityChallenges returns total-passed-client-side-integrity-challenges. total-passed-client-side-integrity-challenges. Default: 0.
+func (o ASMEventsBruteForceAttacks) TotalPassedClientSideIntegrityChallenges() (int64, error) {
+	return integer(o.node, "total-passed-client-side-integrity-challenges")
+}
+
+// TotalSuccessfulMitigations returns total-successful-mitigations. total-successful-mitigations. Default: 0.
+func (o ASMEventsBruteForceAttacks) TotalSuccessfulMitigations() (int64, error) {
+	return integer(o.node, "total-successful-mitigations")
+}
+
+// VirtualServerName returns virtual-server-name. virtual-server-name.
+func (o ASMEventsBruteForceAttacks) VirtualServerName() (string, error) {
+	return text(o.node, "virtual-server-name")
+}
+
 // ASMEventsIncidents is an object of the kind asm/events/incidents.
 //
 // asm/events/incidents.
 //
-// Kind asm/events/incidents. Access: refer.
+// Kind asm/events/incidents. Access: read.
 type ASMEventsIncidents struct{ node }
 
 // KindASMEventsIncidents is the kind of [ASMEventsIncidents], for a load.
@@ -218,11 +778,92 @@ func (o ASMEventsIncidents) Ref() Ref[ASMEventsIncidents] {
 	return Ref[ASMEventsIncidents]{o.NativeKey()}
 }
 
+// AverageViolationRating returns average-violation-rating. average-violation-rating. Default: 0.
+func (o ASMEventsIncidents) AverageViolationRating() (int64, error) {
+	return integer(o.node, "average-violation-rating")
+}
+
+// ClientIP returns client-ip. client-ip.
+func (o ASMEventsIncidents) ClientIP() (string, error) { return text(o.node, "client-ip") }
+
+// Description returns description. description.
+func (o ASMEventsIncidents) Description() (string, error) { return text(o.node, "description") }
+
+// DeviceID returns device-id. device-id.
+func (o ASMEventsIncidents) DeviceID() (string, error) { return text(o.node, "device-id") }
+
+// DurationInSeconds returns duration-in-seconds. duration-in-seconds. Default: 0.
+func (o ASMEventsIncidents) DurationInSeconds() (int64, error) {
+	return integer(o.node, "duration-in-seconds")
+}
+
+// FirstRequestDatetime returns first-request-datetime. first-request-datetime.
+func (o ASMEventsIncidents) FirstRequestDatetime() (string, error) {
+	return text(o.node, "first-request-datetime")
+}
+
+// GeolocationCountryCode returns geolocation-country-code. geolocation-country-code.
+func (o ASMEventsIncidents) GeolocationCountryCode() (string, error) {
+	return text(o.node, "geolocation-country-code")
+}
+
+// ID returns id. id.
+func (o ASMEventsIncidents) ID() (string, error) { return text(o.node, "id") }
+
+// IncidentSeverity returns incident-severity. incident-severity. Default: 0.
+func (o ASMEventsIncidents) IncidentSeverity() (string, error) {
+	return text(o.node, "incident-severity")
+}
+
+// IncidentSeverityEnums returns incident-severity-enums. incident-severity-enums.
+func (o ASMEventsIncidents) IncidentSeverityEnums() ([]string, error) {
+	return list(o.node, "incident-severity-enums", asWord[string])
+}
+
+// IncidentStatus returns incident-status. incident-status. Default: 0.
+func (o ASMEventsIncidents) IncidentStatus() (string, error) { return text(o.node, "incident-status") }
+
+// IncidentStatusEnums returns incident-status-enums. incident-status-enums.
+func (o ASMEventsIncidents) IncidentStatusEnums() ([]string, error) {
+	return list(o.node, "incident-status-enums", asWord[string])
+}
+
+// IncidentSubtype returns incident-subtype. incident-subtype.
+func (o ASMEventsIncidents) IncidentSubtype() (string, error) {
+	return text(o.node, "incident-subtype")
+}
+
+// IsRead returns is-read. is-read. Default: false.
+func (o ASMEventsIncidents) IsRead() (bool, error) { return flag(o.node, "is-read") }
+
+// LastRequestDatetime returns last-request-datetime. last-request-datetime.
+func (o ASMEventsIncidents) LastRequestDatetime() (string, error) {
+	return text(o.node, "last-request-datetime")
+}
+
+// RequestCount returns request-count. request-count. Default: 0.
+func (o ASMEventsIncidents) RequestCount() (int64, error) { return integer(o.node, "request-count") }
+
+// RequestReferences returns request-references. request-references.
+func (o ASMEventsIncidents) RequestReferences() ([]string, error) {
+	return list(o.node, "request-references", asWord[string])
+}
+
+// RequestsBlockedPercent returns requests-blocked-percent. requests-blocked-percent. Default: 0.
+func (o ASMEventsIncidents) RequestsBlockedPercent() (int64, error) {
+	return integer(o.node, "requests-blocked-percent")
+}
+
+// VirtualServerName returns virtual-server-name. virtual-server-name.
+func (o ASMEventsIncidents) VirtualServerName() (string, error) {
+	return text(o.node, "virtual-server-name")
+}
+
 // ASMEventsRequests is an object of the kind asm/events/requests.
 //
 // asm/events/requests.
 //
-// Kind asm/events/requests. Access: refer.
+// Kind asm/events/requests. Access: read.
 type ASMEventsRequests struct{ node }
 
 // KindASMEventsRequests is the kind of [ASMEventsRequests], for a load.
@@ -233,6 +874,288 @@ func (ASMEventsRequests) Kind() string { return KindASMEventsRequests }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMEventsRequests) Ref() Ref[ASMEventsRequests] { return Ref[ASMEventsRequests]{o.NativeKey()} }
+
+// AcceptStatus returns accept-status. accept-status. Default: none.
+func (o ASMEventsRequests) AcceptStatus() (string, error) { return text(o.node, "accept-status") }
+
+// AcceptStatusEnums returns accept-status-enums. accept-status-enums.
+func (o ASMEventsRequests) AcceptStatusEnums() ([]string, error) {
+	return list(o.node, "accept-status-enums", asWord[string])
+}
+
+// AuthenticationType returns authentication-type. authentication-type. Default: request-body.
+func (o ASMEventsRequests) AuthenticationType() (string, error) {
+	return text(o.node, "authentication-type")
+}
+
+// AuthenticationTypeEnums returns authentication-type-enums. authentication-type-enums.
+func (o ASMEventsRequests) AuthenticationTypeEnums() ([]string, error) {
+	return list(o.node, "authentication-type-enums", asWord[string])
+}
+
+// BlockingExceptionReason returns blocking-exception-reason. blocking-exception-reason. Default: hostname.
+func (o ASMEventsRequests) BlockingExceptionReason() (string, error) {
+	return text(o.node, "blocking-exception-reason")
+}
+
+// BlockingExceptionReasonEnums returns blocking-exception-reason-enums. blocking-exception-reason-enums.
+func (o ASMEventsRequests) BlockingExceptionReasonEnums() ([]string, error) {
+	return list(o.node, "blocking-exception-reason-enums", asWord[string])
+}
+
+// CaptchaResult returns captcha-result. captcha-result. Default: captcha-expired.
+func (o ASMEventsRequests) CaptchaResult() (string, error) { return text(o.node, "captcha-result") }
+
+// CaptchaResultEnums returns captcha-result-enums. captcha-result-enums.
+func (o ASMEventsRequests) CaptchaResultEnums() ([]string, error) {
+	return list(o.node, "captcha-result-enums", asWord[string])
+}
+
+// ChallengeFailureReason returns challenge-failure-reason. challenge-failure-reason. Default: none.
+func (o ASMEventsRequests) ChallengeFailureReason() (string, error) {
+	return text(o.node, "challenge-failure-reason")
+}
+
+// ChallengeFailureReasonEnums returns challenge-failure-reason-enums. challenge-failure-reason-enums.
+func (o ASMEventsRequests) ChallengeFailureReasonEnums() ([]string, error) {
+	return list(o.node, "challenge-failure-reason-enums", asWord[string])
+}
+
+// ClientIP returns client-ip. client-ip.
+func (o ASMEventsRequests) ClientIP() (string, error) { return text(o.node, "client-ip") }
+
+// ClientIPIntelligence returns client-ip-intelligence. client-ip-intelligence.
+func (o ASMEventsRequests) ClientIPIntelligence() ([]string, error) {
+	return list(o.node, "client-ip-intelligence", asWord[string])
+}
+
+// ClientPort returns client-port. client-port. Default: 0.
+func (o ASMEventsRequests) ClientPort() (int64, error) { return integer(o.node, "client-port") }
+
+// ClientType returns client-type. client-type. Default: bot.
+func (o ASMEventsRequests) ClientType() (string, error) { return text(o.node, "client-type") }
+
+// ClientTypeEnums returns client-type-enums. client-type-enums.
+func (o ASMEventsRequests) ClientTypeEnums() ([]string, error) {
+	return list(o.node, "client-type-enums", asWord[string])
+}
+
+// Comment returns comment. comment.
+func (o ASMEventsRequests) Comment() (string, error) { return text(o.node, "comment") }
+
+// CommentBase64Encoded returns comment-base64-encoded. comment-base64-encoded. Default: false.
+func (o ASMEventsRequests) CommentBase64Encoded() (bool, error) {
+	return flag(o.node, "comment-base64-encoded")
+}
+
+// DeviceID returns device-id. device-id.
+func (o ASMEventsRequests) DeviceID() (string, error) { return text(o.node, "device-id") }
+
+// Direction returns direction. direction. Default: serverToClient.
+func (o ASMEventsRequests) Direction() (string, error) { return text(o.node, "direction") }
+
+// DirectionEnums returns direction-enums. direction-enums.
+func (o ASMEventsRequests) DirectionEnums() ([]string, error) {
+	return list(o.node, "direction-enums", asWord[string])
+}
+
+// EnforcedBy returns enforced-by. enforced-by. Default: application-security-policy.
+func (o ASMEventsRequests) EnforcedBy() (string, error) { return text(o.node, "enforced-by") }
+
+// EnforcedByEnums returns enforced-by-enums. enforced-by-enums.
+func (o ASMEventsRequests) EnforcedByEnums() ([]string, error) {
+	return list(o.node, "enforced-by-enums", asWord[string])
+}
+
+// EnforcementAction returns enforcement-action. enforcement-action. Default: none.
+func (o ASMEventsRequests) EnforcementAction() (string, error) {
+	return text(o.node, "enforcement-action")
+}
+
+// EnforcementActionEnums returns enforcement-action-enums. enforcement-action-enums.
+func (o ASMEventsRequests) EnforcementActionEnums() ([]string, error) {
+	return list(o.node, "enforcement-action-enums", asWord[string])
+}
+
+// GeolocationCountryCode returns geolocation-country-code. geolocation-country-code.
+func (o ASMEventsRequests) GeolocationCountryCode() (string, error) {
+	return text(o.node, "geolocation-country-code")
+}
+
+// Host returns host. host.
+func (o ASMEventsRequests) Host() (string, error) { return text(o.node, "host") }
+
+// ID returns id. id.
+func (o ASMEventsRequests) ID() (string, error) { return text(o.node, "id") }
+
+// InjectedDeceptionTraps returns injected-deception-traps. injected-deception-traps.
+func (o ASMEventsRequests) InjectedDeceptionTraps() ([]string, error) {
+	return list(o.node, "injected-deception-traps", asWord[string])
+}
+
+// IsRead returns is-read. is-read. Default: false.
+func (o ASMEventsRequests) IsRead() (bool, error) { return flag(o.node, "is-read") }
+
+// IsVisible returns is-visible. is-visible. Default: true.
+func (o ASMEventsRequests) IsVisible() (bool, error) { return flag(o.node, "is-visible") }
+
+// IsVisibleEnums returns is-visible-enums. is-visible-enums.
+func (o ASMEventsRequests) IsVisibleEnums() ([]string, error) {
+	return list(o.node, "is-visible-enums", asWord[string])
+}
+
+// LoginResult returns login-result. login-result. Default: failed.
+func (o ASMEventsRequests) LoginResult() (string, error) { return text(o.node, "login-result") }
+
+// LoginResultEnums returns login-result-enums. login-result-enums.
+func (o ASMEventsRequests) LoginResultEnums() ([]string, error) {
+	return list(o.node, "login-result-enums", asWord[string])
+}
+
+// MatchedLoggingProfile returns matched-logging-profile. matched-logging-profile. Default: true.
+func (o ASMEventsRequests) MatchedLoggingProfile() (bool, error) {
+	return flag(o.node, "matched-logging-profile")
+}
+
+// MatchedMicroservice returns matched-microservice. matched-microservice.
+func (o ASMEventsRequests) MatchedMicroservice() (string, error) {
+	return text(o.node, "matched-microservice")
+}
+
+// MaxRequestCookieLength returns max-request-cookie-length. max-request-cookie-length. Default: 0.
+func (o ASMEventsRequests) MaxRequestCookieLength() (int64, error) {
+	return integer(o.node, "max-request-cookie-length")
+}
+
+// MaxRequestHeaderLength returns max-request-header-length. max-request-header-length. Default: 0.
+func (o ASMEventsRequests) MaxRequestHeaderLength() (int64, error) {
+	return integer(o.node, "max-request-header-length")
+}
+
+// Method returns method. method. Default: GET.
+func (o ASMEventsRequests) Method() (string, error) { return text(o.node, "method") }
+
+// MethodEnums returns method-enums. method-enums.
+func (o ASMEventsRequests) MethodEnums() ([]string, error) {
+	return list(o.node, "method-enums", asWord[string])
+}
+
+// MicroserviceHostName returns microservice-host-name. microservice-host-name.
+func (o ASMEventsRequests) MicroserviceHostName() (string, error) {
+	return text(o.node, "microservice-host-name")
+}
+
+// MicroserviceURL returns microservice-url. microservice-url.
+func (o ASMEventsRequests) MicroserviceURL() (string, error) { return text(o.node, "microservice-url") }
+
+// MobileAppName returns mobile-app-name. mobile-app-name.
+func (o ASMEventsRequests) MobileAppName() (string, error) { return text(o.node, "mobile-app-name") }
+
+// MobileAppVersion returns mobile-app-version. mobile-app-version.
+func (o ASMEventsRequests) MobileAppVersion() (string, error) {
+	return text(o.node, "mobile-app-version")
+}
+
+// OperationID returns operation-id. operation-id.
+func (o ASMEventsRequests) OperationID() (string, error) { return text(o.node, "operation-id") }
+
+// ProtocolInfo returns protocol-info. protocol-info.
+func (o ASMEventsRequests) ProtocolInfo() (string, error) { return text(o.node, "protocol-info") }
+
+// RequestContentType returns request-content-type. request-content-type.
+func (o ASMEventsRequests) RequestContentType() (string, error) {
+	return text(o.node, "request-content-type")
+}
+
+// RequestDatetime returns request-datetime. request-datetime.
+func (o ASMEventsRequests) RequestDatetime() (string, error) { return text(o.node, "request-datetime") }
+
+// RequestStatus returns request-status. request-status. Default: legal.
+func (o ASMEventsRequests) RequestStatus() (string, error) { return text(o.node, "request-status") }
+
+// RequestStatusEnums returns request-status-enums. request-status-enums.
+func (o ASMEventsRequests) RequestStatusEnums() ([]string, error) {
+	return list(o.node, "request-status-enums", asWord[string])
+}
+
+// ResponseCode returns response-code. response-code. Default: 0.
+func (o ASMEventsRequests) ResponseCode() (int64, error) { return integer(o.node, "response-code") }
+
+// ResponseContentType returns response-content-type. response-content-type.
+func (o ASMEventsRequests) ResponseContentType() (string, error) {
+	return text(o.node, "response-content-type")
+}
+
+// ResponseDatetime returns response-datetime. response-datetime.
+func (o ASMEventsRequests) ResponseDatetime() (string, error) {
+	return text(o.node, "response-datetime")
+}
+
+// Schema returns schema. schema. Default: http.
+func (o ASMEventsRequests) Schema() (string, error) { return text(o.node, "schema") }
+
+// SchemaEnums returns schema-enums. schema-enums.
+func (o ASMEventsRequests) SchemaEnums() ([]string, error) {
+	return list(o.node, "schema-enums", asWord[string])
+}
+
+// ServerIP returns server-ip. server-ip.
+func (o ASMEventsRequests) ServerIP() (string, error) { return text(o.node, "server-ip") }
+
+// ServerPort returns server-port. server-port. Default: 0.
+func (o ASMEventsRequests) ServerPort() (int64, error) { return integer(o.node, "server-port") }
+
+// SessionAwarenessData returns session-awareness-data. session-awareness-data.
+func (o ASMEventsRequests) SessionAwarenessData() ([]string, error) {
+	return list(o.node, "session-awareness-data", asWord[string])
+}
+
+// SessionID returns session-id. session-id.
+func (o ASMEventsRequests) SessionID() (string, error) { return text(o.node, "session-id") }
+
+// SignaturesCves returns signatures-cves. signatures-cves.
+func (o ASMEventsRequests) SignaturesCves() ([]string, error) {
+	return list(o.node, "signatures-cves", asWord[string])
+}
+
+// Slot returns slot. slot. Default: 0.
+func (o ASMEventsRequests) Slot() (int64, error) { return integer(o.node, "slot") }
+
+// SuggestionReferences returns suggestion-references. suggestion-references.
+func (o ASMEventsRequests) SuggestionReferences() ([]string, error) {
+	return list(o.node, "suggestion-references", asWord[string])
+}
+
+// TagReferences returns tag-references. tag-references.
+func (o ASMEventsRequests) TagReferences() ([]string, error) {
+	return list(o.node, "tag-references", asWord[string])
+}
+
+// URL returns url. url.
+func (o ASMEventsRequests) URL() (string, error) { return text(o.node, "url") }
+
+// Username returns username. username.
+func (o ASMEventsRequests) Username() (string, error) { return text(o.node, "username") }
+
+// Violations returns violations. violations.
+func (o ASMEventsRequests) Violations() ([]string, error) {
+	return list(o.node, "violations", asWord[string])
+}
+
+// VirtualServerName returns virtual-server-name. virtual-server-name.
+func (o ASMEventsRequests) VirtualServerName() (string, error) {
+	return text(o.node, "virtual-server-name")
+}
+
+// WebSocketMessageType returns web-socket-message-type. web-socket-message-type. Default: continuation.
+func (o ASMEventsRequests) WebSocketMessageType() (string, error) {
+	return text(o.node, "web-socket-message-type")
+}
+
+// WebSocketMessageTypeEnums returns web-socket-message-type-enums. web-socket-message-type-enums.
+func (o ASMEventsRequests) WebSocketMessageTypeEnums() ([]string, error) {
+	return list(o.node, "web-socket-message-type-enums", asWord[string])
+}
 
 // ASMFileContentDetectionFormats is an object of the kind asm/file-content-detection-formats.
 //
@@ -328,14 +1251,24 @@ func (ASMHTTPMethods) Kind() string { return KindASMHTTPMethods }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMHTTPMethods) Ref() Ref[ASMHTTPMethods] { return Ref[ASMHTTPMethods]{o.NativeKey()} }
 
-// DefaultActAs returns default-act-as. default-act-as.
+// DefaultActAs returns default-act-as. default-act-as. Default: GET.
 func (o ASMHTTPMethods) DefaultActAs() (string, error) { return text(o.node, "default-act-as") }
+
+// DefaultActAsEnums returns default-act-as-enums. default-act-as-enums.
+func (o ASMHTTPMethods) DefaultActAsEnums() ([]string, error) {
+	return list(o.node, "default-act-as-enums", asWord[string])
+}
 
 // ID returns id. id.
 func (o ASMHTTPMethods) ID() (string, error) { return text(o.node, "id") }
 
-// IsUserDefined returns is-user-defined. is-user-defined.
+// IsUserDefined returns is-user-defined. is-user-defined. Default: false.
 func (o ASMHTTPMethods) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
+
+// IsUserDefinedEnums returns is-user-defined-enums. is-user-defined-enums.
+func (o ASMHTTPMethods) IsUserDefinedEnums() ([]string, error) {
+	return list(o.node, "is-user-defined-enums", asWord[string])
+}
 
 // MethodName returns method-name. method-name.
 func (o ASMHTTPMethods) MethodName() (string, error) { return text(o.node, "method-name") }
@@ -344,7 +1277,7 @@ func (o ASMHTTPMethods) MethodName() (string, error) { return text(o.node, "meth
 //
 // asm/httpclass-asm.
 //
-// Kind asm/httpclass-asm. Access: refer.
+// Kind asm/httpclass-asm. Access: read.
 type ASMHttpclassASM struct{ node }
 
 // KindASMHttpclassASM is the kind of [ASMHttpclassASM], for a load.
@@ -355,6 +1288,35 @@ func (ASMHttpclassASM) Kind() string { return KindASMHttpclassASM }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMHttpclassASM) Ref() Ref[ASMHttpclassASM] { return Ref[ASMHttpclassASM]{o.NativeKey()} }
+
+// ActivePolicyNameLink returns the link of [ASMHttpclassASM.ActivePolicyName] with its state.
+func (o ASMHttpclassASM) ActivePolicyNameLink() Link[ASMPolicy] {
+	return linkOf[ASMPolicy](o.node, "active-policy-name")
+}
+
+// ActivePolicyName follows the link active-policy-name. active-policy-name.
+func (o ASMHttpclassASM) ActivePolicyName() (ASMPolicy, error) { return o.ActivePolicyNameLink().Get() }
+
+// AppServiceLink returns the link of [ASMHttpclassASM.AppService] with its state.
+func (o ASMHttpclassASM) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o ASMHttpclassASM) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// Language returns language. language.
+func (o ASMHttpclassASM) Language() (string, error) { return text(o.node, "language") }
+
+// PredefinedPolicyLink returns the link of [ASMHttpclassASM.PredefinedPolicy] with its state.
+func (o ASMHttpclassASM) PredefinedPolicyLink() Link[ASMPredefinedPolicy] {
+	return linkOf[ASMPredefinedPolicy](o.node, "predefined-policy")
+}
+
+// PredefinedPolicy follows the link predefined-policy. predefined-policy.
+func (o ASMHttpclassASM) PredefinedPolicy() (ASMPredefinedPolicy, error) {
+	return o.PredefinedPolicyLink().Get()
+}
 
 // ASMIncidentTypes is an object of the kind asm/incident-types.
 //
@@ -382,7 +1344,7 @@ func (o ASMIncidentTypes) ID() (string, error) { return text(o.node, "id") }
 //
 // asm/monitors/brute-force-login-pages.
 //
-// Kind asm/monitors/brute-force-login-pages. Access: refer.
+// Kind asm/monitors/brute-force-login-pages. Access: read.
 type ASMMonitorsBruteForceLoginPages struct{ node }
 
 // KindASMMonitorsBruteForceLoginPages is the kind of [ASMMonitorsBruteForceLoginPages], for a load.
@@ -396,11 +1358,49 @@ func (o ASMMonitorsBruteForceLoginPages) Ref() Ref[ASMMonitorsBruteForceLoginPag
 	return Ref[ASMMonitorsBruteForceLoginPages]{o.NativeKey()}
 }
 
+// FailedLoginsCount returns failed-logins-count. failed-logins-count. Default: 0.
+func (o ASMMonitorsBruteForceLoginPages) FailedLoginsCount() (int64, error) {
+	return integer(o.node, "failed-logins-count")
+}
+
+// FailedLoginsThreshold returns failed-logins-threshold. failed-logins-threshold. Default: 0.
+func (o ASMMonitorsBruteForceLoginPages) FailedLoginsThreshold() (int64, error) {
+	return integer(o.node, "failed-logins-threshold")
+}
+
+// ID returns id. id.
+func (o ASMMonitorsBruteForceLoginPages) ID() (string, error) { return text(o.node, "id") }
+
+// LoginPageProtocol returns login-page-protocol. login-page-protocol. Default: http.
+func (o ASMMonitorsBruteForceLoginPages) LoginPageProtocol() (string, error) {
+	return text(o.node, "login-page-protocol")
+}
+
+// LoginPageProtocolEnums returns login-page-protocol-enums. login-page-protocol-enums.
+func (o ASMMonitorsBruteForceLoginPages) LoginPageProtocolEnums() ([]string, error) {
+	return list(o.node, "login-page-protocol-enums", asWord[string])
+}
+
+// LoginPageURL returns login-page-url. login-page-url.
+func (o ASMMonitorsBruteForceLoginPages) LoginPageURL() (string, error) {
+	return text(o.node, "login-page-url")
+}
+
+// LoginStress returns login-stress. login-stress. Default: 0.
+func (o ASMMonitorsBruteForceLoginPages) LoginStress() (int64, error) {
+	return integer(o.node, "login-stress")
+}
+
+// VirtualServerName returns virtual-server-name. virtual-server-name.
+func (o ASMMonitorsBruteForceLoginPages) VirtualServerName() (string, error) {
+	return text(o.node, "virtual-server-name")
+}
+
 // ASMMonitorsPolicyBuilderCentralConfigurationAddresses is an object of the kind asm/monitors/policy-builder/central-configuration-addresses.
 //
 // asm/monitors/policy-builder/central-configuration-addresses.
 //
-// Kind asm/monitors/policy-builder/central-configuration-addresses. Access: refer.
+// Kind asm/monitors/policy-builder/central-configuration-addresses. Access: read.
 type ASMMonitorsPolicyBuilderCentralConfigurationAddresses struct{ node }
 
 // KindASMMonitorsPolicyBuilderCentralConfigurationAddresses is the kind of [ASMMonitorsPolicyBuilderCentralConfigurationAddresses], for a load.
@@ -414,6 +1414,26 @@ func (ASMMonitorsPolicyBuilderCentralConfigurationAddresses) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMMonitorsPolicyBuilderCentralConfigurationAddresses) Ref() Ref[ASMMonitorsPolicyBuilderCentralConfigurationAddresses] {
 	return Ref[ASMMonitorsPolicyBuilderCentralConfigurationAddresses]{o.NativeKey()}
+}
+
+// ID returns id. id.
+func (o ASMMonitorsPolicyBuilderCentralConfigurationAddresses) ID() (string, error) {
+	return text(o.node, "id")
+}
+
+// IPAddress returns ip-address. ip-address.
+func (o ASMMonitorsPolicyBuilderCentralConfigurationAddresses) IPAddress() (string, error) {
+	return text(o.node, "ip-address")
+}
+
+// IsConnected returns is-connected. is-connected. Default: false.
+func (o ASMMonitorsPolicyBuilderCentralConfigurationAddresses) IsConnected() (bool, error) {
+	return flag(o.node, "is-connected")
+}
+
+// Port returns port. port. Default: 0.
+func (o ASMMonitorsPolicyBuilderCentralConfigurationAddresses) Port() (int64, error) {
+	return integer(o.node, "port")
 }
 
 // ASMOwaspPolicyScore is an object of the kind asm/owasp/policy-score.
@@ -437,7 +1457,12 @@ func (o ASMOwaspPolicyScore) Ref() Ref[ASMOwaspPolicyScore] {
 // ErrorMessage returns error-message. error-message.
 func (o ASMOwaspPolicyScore) ErrorMessage() (string, error) { return text(o.node, "error-message") }
 
-// LastUpdateMicros returns last-update-micros. last-update-micros.
+// ExpirationMicros returns expiration-micros. expiration-micros. Default: 9223372036854775807.
+func (o ASMOwaspPolicyScore) ExpirationMicros() (int64, error) {
+	return integer(o.node, "expiration-micros")
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 9223372036854775807.
 func (o ASMOwaspPolicyScore) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
@@ -445,10 +1470,10 @@ func (o ASMOwaspPolicyScore) LastUpdateMicros() (int64, error) {
 // PolicyID returns policy-id. policy-id.
 func (o ASMOwaspPolicyScore) PolicyID() (string, error) { return text(o.node, "policy-id") }
 
-// PolicyScore returns policy-score. policy-score.
+// PolicyScore returns policy-score. policy-score. Default: 2147483647.
 func (o ASMOwaspPolicyScore) PolicyScore() (int64, error) { return integer(o.node, "policy-score") }
 
-// SignatureStagingEnabled returns signature-staging-enabled. signature-staging-enabled.
+// SignatureStagingEnabled returns signature-staging-enabled. signature-staging-enabled. Default: false.
 func (o ASMOwaspPolicyScore) SignatureStagingEnabled() (bool, error) {
 	return flag(o.node, "signature-staging-enabled")
 }
@@ -471,7 +1496,22 @@ func (o ASMOwaspPolicySetting) Ref() Ref[ASMOwaspPolicySetting] {
 	return Ref[ASMOwaspPolicySetting]{o.NativeKey()}
 }
 
-// LastUpdateMicros returns last-update-micros. last-update-micros.
+// EnforcedProperties returns enforced-properties. enforced-properties.
+func (o ASMOwaspPolicySetting) EnforcedProperties() ([]string, error) {
+	return list(o.node, "enforced-properties", asWord[string])
+}
+
+// ExpirationMicros returns expiration-micros. expiration-micros. Default: 9223372036854775807.
+func (o ASMOwaspPolicySetting) ExpirationMicros() (int64, error) {
+	return integer(o.node, "expiration-micros")
+}
+
+// IgnoredProperties returns ignored-properties. ignored-properties.
+func (o ASMOwaspPolicySetting) IgnoredProperties() ([]string, error) {
+	return list(o.node, "ignored-properties", asWord[string])
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 9223372036854775807.
 func (o ASMOwaspPolicySetting) LastUpdateMicros() (int64, error) {
 	return integer(o.node, "last-update-micros")
 }
@@ -2722,7 +3762,7 @@ func (o ASMPolicyBuildingDisallowedFiletypes) ID() (string, error) { return text
 //
 // asm/policy-diffs.
 //
-// Kind asm/policy-diffs. Access: refer.
+// Kind asm/policy-diffs. Access: read.
 type ASMPolicyDiffs struct{ node }
 
 // KindASMPolicyDiffs is the kind of [ASMPolicyDiffs], for a load.
@@ -2734,11 +3774,19 @@ func (ASMPolicyDiffs) Kind() string { return KindASMPolicyDiffs }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMPolicyDiffs) Ref() Ref[ASMPolicyDiffs] { return Ref[ASMPolicyDiffs]{o.NativeKey()} }
 
+// ID returns id. id.
+func (o ASMPolicyDiffs) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMPolicyDiffs) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
 // ASMPolicyGroups is an object of the kind asm/policy-groups.
 //
 // asm/policy-groups.
 //
-// Kind asm/policy-groups. Access: refer.
+// Kind asm/policy-groups. Access: read.
 type ASMPolicyGroups struct{ node }
 
 // KindASMPolicyGroups is the kind of [ASMPolicyGroups], for a load.
@@ -2749,6 +3797,19 @@ func (ASMPolicyGroups) Kind() string { return KindASMPolicyGroups }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMPolicyGroups) Ref() Ref[ASMPolicyGroups] { return Ref[ASMPolicyGroups]{o.NativeKey()} }
+
+// ID returns id. id.
+func (o ASMPolicyGroups) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMPolicyGroups) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// PolicyReferences returns policy-references. policy-references.
+func (o ASMPolicyGroups) PolicyReferences() ([]string, error) {
+	return list(o.node, "policy-references", asWord[string])
+}
 
 // ASMPolicyTemplates is an object of the kind asm/policy-templates.
 //
@@ -2774,14 +3835,29 @@ func (o ASMPolicyTemplates) Description() (string, error) { return text(o.node, 
 // ID returns id. id.
 func (o ASMPolicyTemplates) ID() (string, error) { return text(o.node, "id") }
 
-// IsDeprecated returns is-deprecated. is-deprecated.
+// IsDeprecated returns is-deprecated. is-deprecated. Default: false.
 func (o ASMPolicyTemplates) IsDeprecated() (bool, error) { return flag(o.node, "is-deprecated") }
 
-// PolicyType returns policy-type. policy-type.
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMPolicyTemplates) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// PolicyType returns policy-type. policy-type. Default: security.
 func (o ASMPolicyTemplates) PolicyType() (string, error) { return text(o.node, "policy-type") }
 
-// TemplateType returns template-type. template-type.
+// PolicyTypeEnums returns policy-type-enums. policy-type-enums.
+func (o ASMPolicyTemplates) PolicyTypeEnums() ([]string, error) {
+	return list(o.node, "policy-type-enums", asWord[string])
+}
+
+// TemplateType returns template-type. template-type. Default: user-defined.
 func (o ASMPolicyTemplates) TemplateType() (string, error) { return text(o.node, "template-type") }
+
+// TemplateTypeEnums returns template-type-enums. template-type-enums.
+func (o ASMPolicyTemplates) TemplateTypeEnums() ([]string, error) {
+	return list(o.node, "template-type-enums", asWord[string])
+}
 
 // Title returns title. title.
 func (o ASMPolicyTemplates) Title() (string, error) { return text(o.node, "title") }
@@ -8686,6 +9762,9 @@ func (o ASMRefinements) GroupName() (string, error) { return text(o.node, "group
 // ID returns id. id.
 func (o ASMRefinements) ID() (string, error) { return text(o.node, "id") }
 
+// Risk returns risk. risk.
+func (o ASMRefinements) Risk() (string, error) { return text(o.node, "risk") }
+
 // Title returns title. title.
 func (o ASMRefinements) Title() (string, error) { return text(o.node, "title") }
 
@@ -8728,7 +9807,7 @@ func (o ASMResponseCodes) ID() (string, error) { return text(o.node, "id") }
 //
 // asm/saved-filters.
 //
-// Kind asm/saved-filters. Access: refer.
+// Kind asm/saved-filters. Access: read.
 type ASMSavedFilters struct{ node }
 
 // KindASMSavedFilters is the kind of [ASMSavedFilters], for a load.
@@ -8739,6 +9818,18 @@ func (ASMSavedFilters) Kind() string { return KindASMSavedFilters }
 
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMSavedFilters) Ref() Ref[ASMSavedFilters] { return Ref[ASMSavedFilters]{o.NativeKey()} }
+
+// Filter returns filter. filter.
+func (o ASMSavedFilters) Filter() (string, error) { return text(o.node, "filter") }
+
+// FilterKind returns filter-kind. filter-kind.
+func (o ASMSavedFilters) FilterKind() (string, error) { return text(o.node, "filter-kind") }
+
+// ID returns id. id.
+func (o ASMSavedFilters) ID() (string, error) { return text(o.node, "id") }
+
+// OrderBy returns order-by. order-by.
+func (o ASMSavedFilters) OrderBy() (string, error) { return text(o.node, "order-by") }
 
 // ASMSections is an object of the kind asm/sections.
 //
@@ -8770,11 +9861,16 @@ func (o ASMSections) InheritanceExceptions() (string, error) {
 	return text(o.node, "inheritance-exceptions")
 }
 
-// IsInheritable returns is-inheritable. is-inheritable.
+// IsInheritable returns is-inheritable. is-inheritable. Default: false.
 func (o ASMSections) IsInheritable() (bool, error) { return flag(o.node, "is-inheritable") }
 
-// SectionType returns section-type. section-type.
+// SectionType returns section-type. section-type. Default: server-technologies.
 func (o ASMSections) SectionType() (string, error) { return text(o.node, "section-type") }
+
+// SectionTypeEnums returns section-type-enums. section-type-enums.
+func (o ASMSections) SectionTypeEnums() ([]string, error) {
+	return list(o.node, "section-type-enums", asWord[string])
+}
 
 // ASMServerTechnologies is an object of the kind asm/server-technologies.
 //
@@ -8797,7 +9893,7 @@ func (o ASMServerTechnologies) Ref() Ref[ASMServerTechnologies] {
 // Description returns description. description.
 func (o ASMServerTechnologies) Description() (string, error) { return text(o.node, "description") }
 
-// HasDeceptionResponses returns has-deception-responses. has-deception-responses.
+// HasDeceptionResponses returns has-deception-responses. has-deception-responses. Default: false.
 func (o ASMServerTechnologies) HasDeceptionResponses() (bool, error) {
 	return flag(o.node, "has-deception-responses")
 }
@@ -8805,7 +9901,7 @@ func (o ASMServerTechnologies) HasDeceptionResponses() (bool, error) {
 // ID returns id. id.
 func (o ASMServerTechnologies) ID() (string, error) { return text(o.node, "id") }
 
-// IsLearnable returns is-learnable. is-learnable.
+// IsLearnable returns is-learnable. is-learnable. Default: false.
 func (o ASMServerTechnologies) IsLearnable() (bool, error) { return flag(o.node, "is-learnable") }
 
 // LogoFileName returns logo-file-name. logo-file-name.
@@ -9107,15 +10203,15 @@ func (o ASMSignatureStatuses) Ref() Ref[ASMSignatureStatuses] {
 	return Ref[ASMSignatureStatuses]{o.NativeKey()}
 }
 
-// BotSigsAdded returns bot-sigs-added. bot-sigs-added.
+// BotSigsAdded returns bot-sigs-added. bot-sigs-added. Default: 0.
 func (o ASMSignatureStatuses) BotSigsAdded() (int64, error) { return integer(o.node, "bot-sigs-added") }
 
-// BotSigsDeleted returns bot-sigs-deleted. bot-sigs-deleted.
+// BotSigsDeleted returns bot-sigs-deleted. bot-sigs-deleted. Default: 0.
 func (o ASMSignatureStatuses) BotSigsDeleted() (int64, error) {
 	return integer(o.node, "bot-sigs-deleted")
 }
 
-// BotSigsUpdated returns bot-sigs-updated. bot-sigs-updated.
+// BotSigsUpdated returns bot-sigs-updated. bot-sigs-updated. Default: 0.
 func (o ASMSignatureStatuses) BotSigsUpdated() (int64, error) {
 	return integer(o.node, "bot-sigs-updated")
 }
@@ -9123,48 +10219,53 @@ func (o ASMSignatureStatuses) BotSigsUpdated() (int64, error) {
 // ID returns id. id.
 func (o ASMSignatureStatuses) ID() (string, error) { return text(o.node, "id") }
 
-// IsUserDefined returns is-user-defined. is-user-defined.
+// IsUserDefined returns is-user-defined. is-user-defined. Default: false.
 func (o ASMSignatureStatuses) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
 
 // LoadTime returns load-time. load-time.
 func (o ASMSignatureStatuses) LoadTime() (string, error) { return text(o.node, "load-time") }
 
+// ModifiedSignatures returns modified-signatures. modified-signatures.
+func (o ASMSignatureStatuses) ModifiedSignatures() ([]string, error) {
+	return list(o.node, "modified-signatures", asWord[string])
+}
+
 // Readme returns readme. readme.
 func (o ASMSignatureStatuses) Readme() (string, error) { return text(o.node, "readme") }
 
-// ServerTechnologiesAdded returns server-technologies-added. server-technologies-added.
+// ServerTechnologiesAdded returns server-technologies-added. server-technologies-added. Default: 0.
 func (o ASMSignatureStatuses) ServerTechnologiesAdded() (int64, error) {
 	return integer(o.node, "server-technologies-added")
 }
 
-// ServerTechnologiesDeleted returns server-technologies-deleted. server-technologies-deleted.
+// ServerTechnologiesDeleted returns server-technologies-deleted. server-technologies-deleted. Default: 0.
 func (o ASMSignatureStatuses) ServerTechnologiesDeleted() (int64, error) {
 	return integer(o.node, "server-technologies-deleted")
 }
 
-// ServerTechnologiesUpdated returns server-technologies-updated. server-technologies-updated.
+// ServerTechnologiesUpdated returns server-technologies-updated. server-technologies-updated. Default: 0.
 func (o ASMSignatureStatuses) ServerTechnologiesUpdated() (int64, error) {
 	return integer(o.node, "server-technologies-updated")
 }
 
-// SigsAdded returns sigs-added. sigs-added.
+// SigsAdded returns sigs-added. sigs-added. Default: 0.
 func (o ASMSignatureStatuses) SigsAdded() (int64, error) { return integer(o.node, "sigs-added") }
 
-// SigsDeleted returns sigs-deleted. sigs-deleted.
+// SigsDeleted returns sigs-deleted. sigs-deleted. Default: 0.
 func (o ASMSignatureStatuses) SigsDeleted() (int64, error) { return integer(o.node, "sigs-deleted") }
 
-// SigsTotal returns sigs-total. sigs-total.
+// SigsTotal returns sigs-total. sigs-total. Default: 0.
 func (o ASMSignatureStatuses) SigsTotal() (int64, error) { return integer(o.node, "sigs-total") }
 
-// SigsUpdated returns sigs-updated. sigs-updated.
+// SigsUpdated returns sigs-updated. sigs-updated. Default: 0.
 func (o ASMSignatureStatuses) SigsUpdated() (int64, error) { return integer(o.node, "sigs-updated") }
 
-// SigsUpdatedMajor returns sigs-updated-major. sigs-updated-major.
+// SigsUpdatedMajor returns sigs-updated-major. sigs-updated-major. Default: 0.
 func (o ASMSignatureStatuses) SigsUpdatedMajor() (int64, error) {
 	return integer(o.node, "sigs-updated-major")
 }
 
-// SigsUpdatedMinor returns sigs-updated-minor. sigs-updated-minor.
+// SigsUpdatedMinor returns sigs-updated-minor. sigs-updated-minor. Default: 0.
 func (o ASMSignatureStatuses) SigsUpdatedMinor() (int64, error) {
 	return integer(o.node, "sigs-updated-minor")
 }
@@ -9172,8 +10273,22 @@ func (o ASMSignatureStatuses) SigsUpdatedMinor() (int64, error) {
 // Tag returns tag. tag.
 func (o ASMSignatureStatuses) Tag() (string, error) { return text(o.node, "tag") }
 
+// TagPolicy returns tag-policy. tag-policy.
+func (o ASMSignatureStatuses) TagPolicy() (string, error) { return text(o.node, "tag-policy") }
+
 // Timestamp returns timestamp. timestamp.
 func (o ASMSignatureStatuses) Timestamp() (string, error) { return text(o.node, "timestamp") }
+
+// UpdateMode returns update-mode. update-mode. Default: Scheduled.
+func (o ASMSignatureStatuses) UpdateMode() (string, error) { return text(o.node, "update-mode") }
+
+// UpdateModeEnums returns update-mode-enums. update-mode-enums.
+func (o ASMSignatureStatuses) UpdateModeEnums() ([]string, error) {
+	return list(o.node, "update-mode-enums", asWord[string])
+}
+
+// UpdatedBy returns updated-by. updated-by.
+func (o ASMSignatureStatuses) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
 
 // ASMSignatureSystemGroups is an object of the kind asm/signature-system-groups.
 //
@@ -9196,7 +10311,7 @@ func (o ASMSignatureSystemGroups) Ref() Ref[ASMSignatureSystemGroups] {
 // DisplayName returns display-name. display-name.
 func (o ASMSignatureSystemGroups) DisplayName() (string, error) { return text(o.node, "display-name") }
 
-// DisplayOrder returns display-order. display-order.
+// DisplayOrder returns display-order. display-order. Default: 0.
 func (o ASMSignatureSystemGroups) DisplayOrder() (int64, error) {
 	return integer(o.node, "display-order")
 }
@@ -9463,7 +10578,7 @@ func (o ASMSubViolationsEvasions) Ref() Ref[ASMSubViolationsEvasions] {
 	return Ref[ASMSubViolationsEvasions]{o.NativeKey()}
 }
 
-// AllowMicroserviceOverride returns allow-microservice-override. allow-microservice-override.
+// AllowMicroserviceOverride returns allow-microservice-override. allow-microservice-override. Default: true.
 func (o ASMSubViolationsEvasions) AllowMicroserviceOverride() (bool, error) {
 	return flag(o.node, "allow-microservice-override")
 }
@@ -9503,7 +10618,7 @@ func (o ASMSubViolationsHTTPProtocols) Ref() Ref[ASMSubViolationsHTTPProtocols] 
 	return Ref[ASMSubViolationsHTTPProtocols]{o.NativeKey()}
 }
 
-// AllowMicroserviceOverride returns allow-microservice-override. allow-microservice-override.
+// AllowMicroserviceOverride returns allow-microservice-override. allow-microservice-override. Default: true.
 func (o ASMSubViolationsHTTPProtocols) AllowMicroserviceOverride() (bool, error) {
 	return flag(o.node, "allow-microservice-override")
 }
@@ -9572,7 +10687,7 @@ func (o ASMSubViolationsWebServicesSecurities) Risk() (string, error) { return t
 //
 // asm/tags.
 //
-// Kind asm/tags. Access: refer.
+// Kind asm/tags. Access: read.
 type ASMTags struct{ node }
 
 // KindASMTags is the kind of [ASMTags], for a load.
@@ -9584,11 +10699,14 @@ func (ASMTags) Kind() string { return KindASMTags }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMTags) Ref() Ref[ASMTags] { return Ref[ASMTags]{o.NativeKey()} }
 
+// ID returns id. id.
+func (o ASMTags) ID() (string, error) { return text(o.node, "id") }
+
 // ASMTasksAPIProtectionProfileConfig is an object of the kind asm/tasks/api-protection-profile-config.
 //
 // asm/tasks/api-protection-profile-config.
 //
-// Kind asm/tasks/api-protection-profile-config. Access: refer.
+// Kind asm/tasks/api-protection-profile-config. Access: read.
 type ASMTasksAPIProtectionProfileConfig struct{ node }
 
 // KindASMTasksAPIProtectionProfileConfig is the kind of [ASMTasksAPIProtectionProfileConfig], for a load.
@@ -9602,6 +10720,42 @@ func (ASMTasksAPIProtectionProfileConfig) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMTasksAPIProtectionProfileConfig) Ref() Ref[ASMTasksAPIProtectionProfileConfig] {
 	return Ref[ASMTasksAPIProtectionProfileConfig]{o.NativeKey()}
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksAPIProtectionProfileConfig) EndTime() (string, error) {
+	return text(o.node, "end-time")
+}
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksAPIProtectionProfileConfig) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksAPIProtectionProfileConfig) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksAPIProtectionProfileConfig) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// PolicyName returns policy-name. policy-name.
+func (o ASMTasksAPIProtectionProfileConfig) PolicyName() (string, error) {
+	return text(o.node, "policy-name")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksAPIProtectionProfileConfig) StartTime() (string, error) {
+	return text(o.node, "start-time")
+}
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksAPIProtectionProfileConfig) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksAPIProtectionProfileConfig) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
 }
 
 // ASMTasksApplyPolicy is an object of the kind asm/tasks/apply-policy.
@@ -9636,14 +10790,19 @@ func (o ASMTasksApplyPolicy) ID() (string, error) { return text(o.node, "id") }
 // StartTime returns start-time. start-time.
 func (o ASMTasksApplyPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
 
-// Status returns status. status.
+// Status returns status. status. Default: NEW.
 func (o ASMTasksApplyPolicy) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksApplyPolicy) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
 
 // ASMTasksApplyServerTechnologies is an object of the kind asm/tasks/apply-server-technologies.
 //
 // asm/tasks/apply-server-technologies.
 //
-// Kind asm/tasks/apply-server-technologies. Access: refer.
+// Kind asm/tasks/apply-server-technologies. Access: read.
 type ASMTasksApplyServerTechnologies struct{ node }
 
 // KindASMTasksApplyServerTechnologies is the kind of [ASMTasksApplyServerTechnologies], for a load.
@@ -9657,11 +10816,55 @@ func (o ASMTasksApplyServerTechnologies) Ref() Ref[ASMTasksApplyServerTechnologi
 	return Ref[ASMTasksApplyServerTechnologies]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksApplyServerTechnologies) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksApplyServerTechnologies) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// GetMessagesOnly returns get-messages-only. get-messages-only. Default: false.
+func (o ASMTasksApplyServerTechnologies) GetMessagesOnly() (bool, error) {
+	return flag(o.node, "get-messages-only")
+}
+
+// ID returns id. id.
+func (o ASMTasksApplyServerTechnologies) ID() (string, error) { return text(o.node, "id") }
+
+// IncludeImpliedServerTechnologies returns include-implied-server-technologies. include-implied-server-technologies. Default: true.
+func (o ASMTasksApplyServerTechnologies) IncludeImpliedServerTechnologies() (bool, error) {
+	return flag(o.node, "include-implied-server-technologies")
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksApplyServerTechnologies) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// ServerTechnologyReferences returns server-technology-references. server-technology-references.
+func (o ASMTasksApplyServerTechnologies) ServerTechnologyReferences() ([]string, error) {
+	return list(o.node, "server-technology-references", asWord[string])
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksApplyServerTechnologies) StartTime() (string, error) {
+	return text(o.node, "start-time")
+}
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksApplyServerTechnologies) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksApplyServerTechnologies) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksAssociateIdlFilesToGraphqlProfile is an object of the kind asm/tasks/associate-idl-files-to-graphql-profile.
 //
 // asm/tasks/associate-idl-files-to-graphql-profile.
 //
-// Kind asm/tasks/associate-idl-files-to-graphql-profile. Access: refer.
+// Kind asm/tasks/associate-idl-files-to-graphql-profile. Access: read.
 type ASMTasksAssociateIdlFilesToGraphqlProfile struct{ node }
 
 // KindASMTasksAssociateIdlFilesToGraphqlProfile is the kind of [ASMTasksAssociateIdlFilesToGraphqlProfile], for a load.
@@ -9677,11 +10880,44 @@ func (o ASMTasksAssociateIdlFilesToGraphqlProfile) Ref() Ref[ASMTasksAssociateId
 	return Ref[ASMTasksAssociateIdlFilesToGraphqlProfile]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) EndTime() (string, error) {
+	return text(o.node, "end-time")
+}
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) StartTime() (string, error) {
+	return text(o.node, "start-time")
+}
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) Status() (string, error) {
+	return text(o.node, "status")
+}
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksAssociateJSONValidationFilesToJSONProfile is an object of the kind asm/tasks/associate-json-validation-files-to-json-profile.
 //
 // asm/tasks/associate-json-validation-files-to-json-profile.
 //
-// Kind asm/tasks/associate-json-validation-files-to-json-profile. Access: refer.
+// Kind asm/tasks/associate-json-validation-files-to-json-profile. Access: read.
 type ASMTasksAssociateJSONValidationFilesToJSONProfile struct{ node }
 
 // KindASMTasksAssociateJSONValidationFilesToJSONProfile is the kind of [ASMTasksAssociateJSONValidationFilesToJSONProfile], for a load.
@@ -9697,11 +10933,56 @@ func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) Ref() Ref[ASMTasksAss
 	return Ref[ASMTasksAssociateJSONValidationFilesToJSONProfile]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) EndTime() (string, error) {
+	return text(o.node, "end-time")
+}
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// FollowSchemaLinks returns follow-schema-links. follow-schema-links. Default: true.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) FollowSchemaLinks() (bool, error) {
+	return flag(o.node, "follow-schema-links")
+}
+
+// ID returns id. id.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) ID() (string, error) {
+	return text(o.node, "id")
+}
+
+// JSONValidationFiles returns json-validation-files. json-validation-files.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) JSONValidationFiles() ([]string, error) {
+	return list(o.node, "json-validation-files", asWord[string])
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) StartTime() (string, error) {
+	return text(o.node, "start-time")
+}
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) Status() (string, error) {
+	return text(o.node, "status")
+}
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksAssociateXMLValidationFilesToXMLProfile is an object of the kind asm/tasks/associate-xml-validation-files-to-xml-profile.
 //
 // asm/tasks/associate-xml-validation-files-to-xml-profile.
 //
-// Kind asm/tasks/associate-xml-validation-files-to-xml-profile. Access: refer.
+// Kind asm/tasks/associate-xml-validation-files-to-xml-profile. Access: read.
 type ASMTasksAssociateXMLValidationFilesToXMLProfile struct{ node }
 
 // KindASMTasksAssociateXMLValidationFilesToXMLProfile is the kind of [ASMTasksAssociateXMLValidationFilesToXMLProfile], for a load.
@@ -9715,6 +10996,51 @@ func (ASMTasksAssociateXMLValidationFilesToXMLProfile) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) Ref() Ref[ASMTasksAssociateXMLValidationFilesToXMLProfile] {
 	return Ref[ASMTasksAssociateXMLValidationFilesToXMLProfile]{o.NativeKey()}
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) EndTime() (string, error) {
+	return text(o.node, "end-time")
+}
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// FollowSchemaLinks returns follow-schema-links. follow-schema-links. Default: true.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) FollowSchemaLinks() (bool, error) {
+	return flag(o.node, "follow-schema-links")
+}
+
+// ID returns id. id.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) ID() (string, error) {
+	return text(o.node, "id")
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) StartTime() (string, error) {
+	return text(o.node, "start-time")
+}
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) Status() (string, error) {
+	return text(o.node, "status")
+}
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
+// XMLValidationFiles returns xml-validation-files. xml-validation-files.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) XMLValidationFiles() ([]string, error) {
+	return list(o.node, "xml-validation-files", asWord[string])
 }
 
 // ASMTasksBulk is an object of the kind asm/tasks/bulk.
@@ -9733,8 +11059,19 @@ func (ASMTasksBulk) Kind() string { return KindASMTasksBulk }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMTasksBulk) Ref() Ref[ASMTasksBulk] { return Ref[ASMTasksBulk]{o.NativeKey()} }
 
+// ASMBulkDeployFile returns asm-bulk-deploy-file. asm-bulk-deploy-file.
+func (o ASMTasksBulk) ASMBulkDeployFile() (string, error) {
+	return text(o.node, "asm-bulk-deploy-file")
+}
+
+// BulkDeployFile returns bulk-deploy-file. bulk-deploy-file.
+func (o ASMTasksBulk) BulkDeployFile() (string, error) { return text(o.node, "bulk-deploy-file") }
+
 // EndTime returns end-time. end-time.
 func (o ASMTasksBulk) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// Errors returns errors. errors.
+func (o ASMTasksBulk) Errors() ([]string, error) { return list(o.node, "errors", asWord[string]) }
 
 // ExecutionStartTime returns execution-start-time. execution-start-time.
 func (o ASMTasksBulk) ExecutionStartTime() (string, error) {
@@ -9747,20 +11084,25 @@ func (o ASMTasksBulk) ID() (string, error) { return text(o.node, "id") }
 // StartTime returns start-time. start-time.
 func (o ASMTasksBulk) StartTime() (string, error) { return text(o.node, "start-time") }
 
-// Status returns status. status.
+// Status returns status. status. Default: NEW.
 func (o ASMTasksBulk) Status() (string, error) { return text(o.node, "status") }
 
-// TimeoutSeconds returns timeout-seconds. timeout-seconds.
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksBulk) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
+// TimeoutSeconds returns timeout-seconds. timeout-seconds. Default: 0.
 func (o ASMTasksBulk) TimeoutSeconds() (int64, error) { return integer(o.node, "timeout-seconds") }
 
-// Transaction returns transaction. transaction.
+// Transaction returns transaction. transaction. Default: true.
 func (o ASMTasksBulk) Transaction() (bool, error) { return flag(o.node, "transaction") }
 
 // ASMTasksCheckSignatures is an object of the kind asm/tasks/check-signatures.
 //
 // asm/tasks/check-signatures.
 //
-// Kind asm/tasks/check-signatures. Access: refer.
+// Kind asm/tasks/check-signatures. Access: read.
 type ASMTasksCheckSignatures struct{ node }
 
 // KindASMTasksCheckSignatures is the kind of [ASMTasksCheckSignatures], for a load.
@@ -9774,11 +11116,38 @@ func (o ASMTasksCheckSignatures) Ref() Ref[ASMTasksCheckSignatures] {
 	return Ref[ASMTasksCheckSignatures]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksCheckSignatures) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksCheckSignatures) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksCheckSignatures) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksCheckSignatures) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksCheckSignatures) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksCheckSignatures) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksCheckSignatures) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksCheckThreatCampaigns is an object of the kind asm/tasks/check-threat-campaigns.
 //
 // asm/tasks/check-threat-campaigns.
 //
-// Kind asm/tasks/check-threat-campaigns. Access: refer.
+// Kind asm/tasks/check-threat-campaigns. Access: read.
 type ASMTasksCheckThreatCampaigns struct{ node }
 
 // KindASMTasksCheckThreatCampaigns is the kind of [ASMTasksCheckThreatCampaigns], for a load.
@@ -9792,11 +11161,38 @@ func (o ASMTasksCheckThreatCampaigns) Ref() Ref[ASMTasksCheckThreatCampaigns] {
 	return Ref[ASMTasksCheckThreatCampaigns]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksCheckThreatCampaigns) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksCheckThreatCampaigns) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksCheckThreatCampaigns) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksCheckThreatCampaigns) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksCheckThreatCampaigns) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksCheckThreatCampaigns) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksCheckThreatCampaigns) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksExportDataProtection is an object of the kind asm/tasks/export-data-protection.
 //
 // asm/tasks/export-data-protection.
 //
-// Kind asm/tasks/export-data-protection. Access: refer.
+// Kind asm/tasks/export-data-protection. Access: read.
 type ASMTasksExportDataProtection struct{ node }
 
 // KindASMTasksExportDataProtection is the kind of [ASMTasksExportDataProtection], for a load.
@@ -9810,11 +11206,44 @@ func (o ASMTasksExportDataProtection) Ref() Ref[ASMTasksExportDataProtection] {
 	return Ref[ASMTasksExportDataProtection]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksExportDataProtection) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksExportDataProtection) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// Filename returns filename. filename.
+func (o ASMTasksExportDataProtection) Filename() (string, error) { return text(o.node, "filename") }
+
+// ID returns id. id.
+func (o ASMTasksExportDataProtection) ID() (string, error) { return text(o.node, "id") }
+
+// Inline returns inline. inline. Default: false.
+func (o ASMTasksExportDataProtection) Inline() (bool, error) { return flag(o.node, "inline") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksExportDataProtection) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksExportDataProtection) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksExportDataProtection) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksExportDataProtection) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksExportPolicy is an object of the kind asm/tasks/export-policy.
 //
 // asm/tasks/export-policy.
 //
-// Kind asm/tasks/export-policy. Access: refer.
+// Kind asm/tasks/export-policy. Access: read.
 type ASMTasksExportPolicy struct{ node }
 
 // KindASMTasksExportPolicy is the kind of [ASMTasksExportPolicy], for a load.
@@ -9828,11 +11257,68 @@ func (o ASMTasksExportPolicy) Ref() Ref[ASMTasksExportPolicy] {
 	return Ref[ASMTasksExportPolicy]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksExportPolicy) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksExportPolicy) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ExportSuggestions returns export-suggestions. export-suggestions. Default: false.
+func (o ASMTasksExportPolicy) ExportSuggestions() (bool, error) {
+	return flag(o.node, "export-suggestions")
+}
+
+// Filename returns filename. filename.
+func (o ASMTasksExportPolicy) Filename() (string, error) { return text(o.node, "filename") }
+
+// Format returns format. format. Default: xml.
+func (o ASMTasksExportPolicy) Format() (string, error) { return text(o.node, "format") }
+
+// FormatEnums returns format-enums. format-enums.
+func (o ASMTasksExportPolicy) FormatEnums() ([]string, error) {
+	return list(o.node, "format-enums", asWord[string])
+}
+
+// ID returns id. id.
+func (o ASMTasksExportPolicy) ID() (string, error) { return text(o.node, "id") }
+
+// IncludeVulnerabilityAssessmentConfigurationAndData returns include-vulnerability-assessment-configuration-and-data. include-vulnerability-assessment-configuration-and-data. Default: true.
+func (o ASMTasksExportPolicy) IncludeVulnerabilityAssessmentConfigurationAndData() (bool, error) {
+	return flag(o.node, "include-vulnerability-assessment-configuration-and-data")
+}
+
+// Inline returns inline. inline. Default: false.
+func (o ASMTasksExportPolicy) Inline() (bool, error) { return flag(o.node, "inline") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksExportPolicy) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksExportPolicy) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// Minimal returns minimal. minimal. Default: false.
+func (o ASMTasksExportPolicy) Minimal() (bool, error) { return flag(o.node, "minimal") }
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksExportPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksExportPolicy) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksExportPolicy) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksExportPolicyTemplate is an object of the kind asm/tasks/export-policy-template.
 //
 // asm/tasks/export-policy-template.
 //
-// Kind asm/tasks/export-policy-template. Access: refer.
+// Kind asm/tasks/export-policy-template. Access: read.
 type ASMTasksExportPolicyTemplate struct{ node }
 
 // KindASMTasksExportPolicyTemplate is the kind of [ASMTasksExportPolicyTemplate], for a load.
@@ -9846,11 +11332,47 @@ func (o ASMTasksExportPolicyTemplate) Ref() Ref[ASMTasksExportPolicyTemplate] {
 	return Ref[ASMTasksExportPolicyTemplate]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksExportPolicyTemplate) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksExportPolicyTemplate) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// Filename returns filename. filename.
+func (o ASMTasksExportPolicyTemplate) Filename() (string, error) { return text(o.node, "filename") }
+
+// ID returns id. id.
+func (o ASMTasksExportPolicyTemplate) ID() (string, error) { return text(o.node, "id") }
+
+// Inline returns inline. inline. Default: false.
+func (o ASMTasksExportPolicyTemplate) Inline() (bool, error) { return flag(o.node, "inline") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksExportPolicyTemplate) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksExportPolicyTemplate) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksExportPolicyTemplate) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksExportPolicyTemplate) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksExportPolicyTemplate) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksExportRequests is an object of the kind asm/tasks/export-requests.
 //
 // asm/tasks/export-requests.
 //
-// Kind asm/tasks/export-requests. Access: refer.
+// Kind asm/tasks/export-requests. Access: read.
 type ASMTasksExportRequests struct{ node }
 
 // KindASMTasksExportRequests is the kind of [ASMTasksExportRequests], for a load.
@@ -9864,11 +11386,53 @@ func (o ASMTasksExportRequests) Ref() Ref[ASMTasksExportRequests] {
 	return Ref[ASMTasksExportRequests]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksExportRequests) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksExportRequests) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// Filename returns filename. filename.
+func (o ASMTasksExportRequests) Filename() (string, error) { return text(o.node, "filename") }
+
+// Filter returns filter. filter.
+func (o ASMTasksExportRequests) Filter() (string, error) { return text(o.node, "filter") }
+
+// ID returns id. id.
+func (o ASMTasksExportRequests) ID() (string, error) { return text(o.node, "id") }
+
+// Inline returns inline. inline. Default: false.
+func (o ASMTasksExportRequests) Inline() (bool, error) { return flag(o.node, "inline") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksExportRequests) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksExportRequests) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// OrderBy returns order-by. order-by.
+func (o ASMTasksExportRequests) OrderBy() (string, error) { return text(o.node, "order-by") }
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksExportRequests) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksExportRequests) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksExportRequests) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksExportSignatures is an object of the kind asm/tasks/export-signatures.
 //
 // asm/tasks/export-signatures.
 //
-// Kind asm/tasks/export-signatures. Access: refer.
+// Kind asm/tasks/export-signatures. Access: read.
 type ASMTasksExportSignatures struct{ node }
 
 // KindASMTasksExportSignatures is the kind of [ASMTasksExportSignatures], for a load.
@@ -9882,11 +11446,63 @@ func (o ASMTasksExportSignatures) Ref() Ref[ASMTasksExportSignatures] {
 	return Ref[ASMTasksExportSignatures]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksExportSignatures) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksExportSignatures) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// Filename returns filename. filename.
+func (o ASMTasksExportSignatures) Filename() (string, error) { return text(o.node, "filename") }
+
+// Format returns format. format. Default: xml.
+func (o ASMTasksExportSignatures) Format() (string, error) { return text(o.node, "format") }
+
+// FormatEnums returns format-enums. format-enums.
+func (o ASMTasksExportSignatures) FormatEnums() ([]string, error) {
+	return list(o.node, "format-enums", asWord[string])
+}
+
+// ID returns id. id.
+func (o ASMTasksExportSignatures) ID() (string, error) { return text(o.node, "id") }
+
+// Inline returns inline. inline. Default: false.
+func (o ASMTasksExportSignatures) Inline() (bool, error) { return flag(o.node, "inline") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksExportSignatures) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksExportSignatures) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// SignaturesFilter returns signatures-filter. signatures-filter.
+func (o ASMTasksExportSignatures) SignaturesFilter() (string, error) {
+	return text(o.node, "signatures-filter")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksExportSignatures) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksExportSignatures) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksExportSignatures) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
+// Tag returns tag. tag.
+func (o ASMTasksExportSignatures) Tag() (string, error) { return text(o.node, "tag") }
+
 // ASMTasksExportSuggestions is an object of the kind asm/tasks/export-suggestions.
 //
 // asm/tasks/export-suggestions.
 //
-// Kind asm/tasks/export-suggestions. Access: refer.
+// Kind asm/tasks/export-suggestions. Access: read.
 type ASMTasksExportSuggestions struct{ node }
 
 // KindASMTasksExportSuggestions is the kind of [ASMTasksExportSuggestions], for a load.
@@ -9900,11 +11516,42 @@ func (o ASMTasksExportSuggestions) Ref() Ref[ASMTasksExportSuggestions] {
 	return Ref[ASMTasksExportSuggestions]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksExportSuggestions) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// Filename returns filename. filename.
+func (o ASMTasksExportSuggestions) Filename() (string, error) { return text(o.node, "filename") }
+
+// Filter returns filter. filter.
+func (o ASMTasksExportSuggestions) Filter() (string, error) { return text(o.node, "filter") }
+
+// ID returns id. id.
+func (o ASMTasksExportSuggestions) ID() (string, error) { return text(o.node, "id") }
+
+// Inline returns inline. inline. Default: false.
+func (o ASMTasksExportSuggestions) Inline() (bool, error) { return flag(o.node, "inline") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksExportSuggestions) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksExportSuggestions) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksExportSuggestions) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksExportSuggestions) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksExportToFile is an object of the kind asm/tasks/export-to-file.
 //
 // asm/tasks/export-to-file.
 //
-// Kind asm/tasks/export-to-file. Access: refer.
+// Kind asm/tasks/export-to-file. Access: read.
 type ASMTasksExportToFile struct{ node }
 
 // KindASMTasksExportToFile is the kind of [ASMTasksExportToFile], for a load.
@@ -9918,11 +11565,61 @@ func (o ASMTasksExportToFile) Ref() Ref[ASMTasksExportToFile] {
 	return Ref[ASMTasksExportToFile]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksExportToFile) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksExportToFile) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// Filename returns filename. filename.
+func (o ASMTasksExportToFile) Filename() (string, error) { return text(o.node, "filename") }
+
+// Filter returns filter. filter.
+func (o ASMTasksExportToFile) Filter() (string, error) { return text(o.node, "filter") }
+
+// ID returns id. id.
+func (o ASMTasksExportToFile) ID() (string, error) { return text(o.node, "id") }
+
+// Inline returns inline. inline. Default: false.
+func (o ASMTasksExportToFile) Inline() (bool, error) { return flag(o.node, "inline") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksExportToFile) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksExportToFile) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// OrderBy returns order-by. order-by.
+func (o ASMTasksExportToFile) OrderBy() (string, error) { return text(o.node, "order-by") }
+
+// RestPath returns rest-path. rest-path.
+func (o ASMTasksExportToFile) RestPath() (string, error) { return text(o.node, "rest-path") }
+
+// RestPathEnums returns rest-path-enums. rest-path-enums.
+func (o ASMTasksExportToFile) RestPathEnums() ([]string, error) {
+	return list(o.node, "rest-path-enums", asWord[string])
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksExportToFile) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksExportToFile) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksExportToFile) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksGetVulnerabilityAssessmentSubscriptions is an object of the kind asm/tasks/get-vulnerability-assessment-subscriptions.
 //
 // asm/tasks/get-vulnerability-assessment-subscriptions.
 //
-// Kind asm/tasks/get-vulnerability-assessment-subscriptions. Access: refer.
+// Kind asm/tasks/get-vulnerability-assessment-subscriptions. Access: read.
 type ASMTasksGetVulnerabilityAssessmentSubscriptions struct{ node }
 
 // KindASMTasksGetVulnerabilityAssessmentSubscriptions is the kind of [ASMTasksGetVulnerabilityAssessmentSubscriptions], for a load.
@@ -9938,11 +11635,46 @@ func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) Ref() Ref[ASMTasksGetVu
 	return Ref[ASMTasksGetVulnerabilityAssessmentSubscriptions]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) EndTime() (string, error) {
+	return text(o.node, "end-time")
+}
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) ID() (string, error) {
+	return text(o.node, "id")
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) StartTime() (string, error) {
+	return text(o.node, "start-time")
+}
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) Status() (string, error) {
+	return text(o.node, "status")
+}
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksImportCertificate is an object of the kind asm/tasks/import-certificate.
 //
 // asm/tasks/import-certificate.
 //
-// Kind asm/tasks/import-certificate. Access: refer.
+// Kind asm/tasks/import-certificate. Access: read.
 type ASMTasksImportCertificate struct{ node }
 
 // KindASMTasksImportCertificate is the kind of [ASMTasksImportCertificate], for a load.
@@ -9956,11 +11688,64 @@ func (o ASMTasksImportCertificate) Ref() Ref[ASMTasksImportCertificate] {
 	return Ref[ASMTasksImportCertificate]{o.NativeKey()}
 }
 
+// CertificateName returns certificate-name. certificate-name.
+func (o ASMTasksImportCertificate) CertificateName() (string, error) {
+	return text(o.node, "certificate-name")
+}
+
+// CertificateType returns certificate-type. certificate-type. Default: client.
+func (o ASMTasksImportCertificate) CertificateType() (string, error) {
+	return text(o.node, "certificate-type")
+}
+
+// CertificateTypeEnums returns certificate-type-enums. certificate-type-enums.
+func (o ASMTasksImportCertificate) CertificateTypeEnums() ([]string, error) {
+	return list(o.node, "certificate-type-enums", asWord[string])
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksImportCertificate) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksImportCertificate) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// File returns file. file.
+func (o ASMTasksImportCertificate) File() (string, error) { return text(o.node, "file") }
+
+// Filename returns filename. filename.
+func (o ASMTasksImportCertificate) Filename() (string, error) { return text(o.node, "filename") }
+
+// ID returns id. id.
+func (o ASMTasksImportCertificate) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksImportCertificate) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// SaveExpiredOrUntrustedCertificate returns save-expired-or-untrusted-certificate. save-expired-or-untrusted-certificate. Default: false.
+func (o ASMTasksImportCertificate) SaveExpiredOrUntrustedCertificate() (bool, error) {
+	return flag(o.node, "save-expired-or-untrusted-certificate")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksImportCertificate) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksImportCertificate) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksImportCertificate) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksImportDataProtection is an object of the kind asm/tasks/import-data-protection.
 //
 // asm/tasks/import-data-protection.
 //
-// Kind asm/tasks/import-data-protection. Access: refer.
+// Kind asm/tasks/import-data-protection. Access: read.
 type ASMTasksImportDataProtection struct{ node }
 
 // KindASMTasksImportDataProtection is the kind of [ASMTasksImportDataProtection], for a load.
@@ -9974,11 +11759,64 @@ func (o ASMTasksImportDataProtection) Ref() Ref[ASMTasksImportDataProtection] {
 	return Ref[ASMTasksImportDataProtection]{o.NativeKey()}
 }
 
+// AlgorithmSelection returns algorithm-selection. algorithm-selection.
+func (o ASMTasksImportDataProtection) AlgorithmSelection() ([]string, error) {
+	return list(o.node, "algorithm-selection", asWord[string])
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksImportDataProtection) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksImportDataProtection) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// File returns file. file.
+func (o ASMTasksImportDataProtection) File() (string, error) { return text(o.node, "file") }
+
+// Filename returns filename. filename.
+func (o ASMTasksImportDataProtection) Filename() (string, error) { return text(o.node, "filename") }
+
+// GraceAcceptingIntervalInMinutes returns grace-accepting-interval-in-minutes. grace-accepting-interval-in-minutes. Default: 2880.
+func (o ASMTasksImportDataProtection) GraceAcceptingIntervalInMinutes() (int64, error) {
+	return integer(o.node, "grace-accepting-interval-in-minutes")
+}
+
+// GraceSigningIntervalInMinutes returns grace-signing-interval-in-minutes. grace-signing-interval-in-minutes. Default: 30.
+func (o ASMTasksImportDataProtection) GraceSigningIntervalInMinutes() (int64, error) {
+	return integer(o.node, "grace-signing-interval-in-minutes")
+}
+
+// ID returns id. id.
+func (o ASMTasksImportDataProtection) ID() (string, error) { return text(o.node, "id") }
+
+// ImportText returns import-text. import-text.
+func (o ASMTasksImportDataProtection) ImportText() (string, error) {
+	return text(o.node, "import-text")
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksImportDataProtection) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksImportDataProtection) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksImportDataProtection) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksImportDataProtection) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksImportOpenAPI is an object of the kind asm/tasks/import-open-api.
 //
 // asm/tasks/import-open-api.
 //
-// Kind asm/tasks/import-open-api. Access: refer.
+// Kind asm/tasks/import-open-api. Access: read.
 type ASMTasksImportOpenAPI struct{ node }
 
 // KindASMTasksImportOpenAPI is the kind of [ASMTasksImportOpenAPI], for a load.
@@ -9992,11 +11830,86 @@ func (o ASMTasksImportOpenAPI) Ref() Ref[ASMTasksImportOpenAPI] {
 	return Ref[ASMTasksImportOpenAPI]{o.NativeKey()}
 }
 
+// APIContentFormat returns api-content-format. api-content-format. Default: json.
+func (o ASMTasksImportOpenAPI) APIContentFormat() (string, error) {
+	return text(o.node, "api-content-format")
+}
+
+// APIContentFormatEnums returns api-content-format-enums. api-content-format-enums.
+func (o ASMTasksImportOpenAPI) APIContentFormatEnums() ([]string, error) {
+	return list(o.node, "api-content-format-enums", asWord[string])
+}
+
+// APIType returns api-type. api-type. Default: swagger.
+func (o ASMTasksImportOpenAPI) APIType() (string, error) { return text(o.node, "api-type") }
+
+// APITypeEnums returns api-type-enums. api-type-enums.
+func (o ASMTasksImportOpenAPI) APITypeEnums() ([]string, error) {
+	return list(o.node, "api-type-enums", asWord[string])
+}
+
+// ApplicationLanguage returns application-language. application-language. Default: utf-8.
+func (o ASMTasksImportOpenAPI) ApplicationLanguage() (string, error) {
+	return text(o.node, "application-language")
+}
+
+// ApplicationLanguageEnums returns application-language-enums. application-language-enums.
+func (o ASMTasksImportOpenAPI) ApplicationLanguageEnums() ([]string, error) {
+	return list(o.node, "application-language-enums", asWord[string])
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksImportOpenAPI) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksImportOpenAPI) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// File returns file. file.
+func (o ASMTasksImportOpenAPI) File() (string, error) { return text(o.node, "file") }
+
+// Filename returns filename. filename.
+func (o ASMTasksImportOpenAPI) Filename() (string, error) { return text(o.node, "filename") }
+
+// ID returns id. id.
+func (o ASMTasksImportOpenAPI) ID() (string, error) { return text(o.node, "id") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksImportOpenAPI) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksImportOpenAPI) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// PolicyDescription returns policy-description. policy-description.
+func (o ASMTasksImportOpenAPI) PolicyDescription() (string, error) {
+	return text(o.node, "policy-description")
+}
+
+// PolicyName returns policy-name. policy-name.
+func (o ASMTasksImportOpenAPI) PolicyName() (string, error) { return text(o.node, "policy-name") }
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksImportOpenAPI) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksImportOpenAPI) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksImportOpenAPI) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
+// Username returns username. username.
+func (o ASMTasksImportOpenAPI) Username() (string, error) { return text(o.node, "username") }
+
 // ASMTasksImportPolicy is an object of the kind asm/tasks/import-policy.
 //
 // asm/tasks/import-policy.
 //
-// Kind asm/tasks/import-policy. Access: refer.
+// Kind asm/tasks/import-policy. Access: read.
 type ASMTasksImportPolicy struct{ node }
 
 // KindASMTasksImportPolicy is the kind of [ASMTasksImportPolicy], for a load.
@@ -10010,11 +11923,75 @@ func (o ASMTasksImportPolicy) Ref() Ref[ASMTasksImportPolicy] {
 	return Ref[ASMTasksImportPolicy]{o.NativeKey()}
 }
 
+// ApplicationLanguageEnums returns application-language-enums. application-language-enums.
+func (o ASMTasksImportPolicy) ApplicationLanguageEnums() ([]string, error) {
+	return list(o.node, "application-language-enums", asWord[string])
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksImportPolicy) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksImportPolicy) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// File returns file. file.
+func (o ASMTasksImportPolicy) File() (string, error) { return text(o.node, "file") }
+
+// Filename returns filename. filename.
+func (o ASMTasksImportPolicy) Filename() (string, error) { return text(o.node, "filename") }
+
+// GetPolicyAttributesOnly returns get-policy-attributes-only. get-policy-attributes-only. Default: false.
+func (o ASMTasksImportPolicy) GetPolicyAttributesOnly() (bool, error) {
+	return flag(o.node, "get-policy-attributes-only")
+}
+
+// ID returns id. id.
+func (o ASMTasksImportPolicy) ID() (string, error) { return text(o.node, "id") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksImportPolicy) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksImportPolicy) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// PolicyDescription returns policy-description. policy-description.
+func (o ASMTasksImportPolicy) PolicyDescription() (string, error) {
+	return text(o.node, "policy-description")
+}
+
+// PolicyType returns policy-type. policy-type. Default: parent.
+func (o ASMTasksImportPolicy) PolicyType() (string, error) { return text(o.node, "policy-type") }
+
+// PolicyTypeEnums returns policy-type-enums. policy-type-enums.
+func (o ASMTasksImportPolicy) PolicyTypeEnums() ([]string, error) {
+	return list(o.node, "policy-type-enums", asWord[string])
+}
+
+// RetainInheritanceSettings returns retain-inheritance-settings. retain-inheritance-settings. Default: false.
+func (o ASMTasksImportPolicy) RetainInheritanceSettings() (bool, error) {
+	return flag(o.node, "retain-inheritance-settings")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksImportPolicy) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksImportPolicy) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksImportPolicy) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksImportPolicyTemplate is an object of the kind asm/tasks/import-policy-template.
 //
 // asm/tasks/import-policy-template.
 //
-// Kind asm/tasks/import-policy-template. Access: refer.
+// Kind asm/tasks/import-policy-template. Access: read.
 type ASMTasksImportPolicyTemplate struct{ node }
 
 // KindASMTasksImportPolicyTemplate is the kind of [ASMTasksImportPolicyTemplate], for a load.
@@ -10028,11 +12005,55 @@ func (o ASMTasksImportPolicyTemplate) Ref() Ref[ASMTasksImportPolicyTemplate] {
 	return Ref[ASMTasksImportPolicyTemplate]{o.NativeKey()}
 }
 
+// Description returns description. description.
+func (o ASMTasksImportPolicyTemplate) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksImportPolicyTemplate) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksImportPolicyTemplate) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// File returns file. file.
+func (o ASMTasksImportPolicyTemplate) File() (string, error) { return text(o.node, "file") }
+
+// Filename returns filename. filename.
+func (o ASMTasksImportPolicyTemplate) Filename() (string, error) { return text(o.node, "filename") }
+
+// ID returns id. id.
+func (o ASMTasksImportPolicyTemplate) ID() (string, error) { return text(o.node, "id") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksImportPolicyTemplate) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksImportPolicyTemplate) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksImportPolicyTemplate) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksImportPolicyTemplate) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksImportPolicyTemplate) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
+// Title returns title. title.
+func (o ASMTasksImportPolicyTemplate) Title() (string, error) { return text(o.node, "title") }
+
 // ASMTasksImportVulnerabilities is an object of the kind asm/tasks/import-vulnerabilities.
 //
 // asm/tasks/import-vulnerabilities.
 //
-// Kind asm/tasks/import-vulnerabilities. Access: refer.
+// Kind asm/tasks/import-vulnerabilities. Access: read.
 type ASMTasksImportVulnerabilities struct{ node }
 
 // KindASMTasksImportVulnerabilities is the kind of [ASMTasksImportVulnerabilities], for a load.
@@ -10046,11 +12067,70 @@ func (o ASMTasksImportVulnerabilities) Ref() Ref[ASMTasksImportVulnerabilities] 
 	return Ref[ASMTasksImportVulnerabilities]{o.NativeKey()}
 }
 
+// DomainNames returns domain-names. domain-names.
+func (o ASMTasksImportVulnerabilities) DomainNames() ([]string, error) {
+	return list(o.node, "domain-names", asWord[string])
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksImportVulnerabilities) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksImportVulnerabilities) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// File returns file. file.
+func (o ASMTasksImportVulnerabilities) File() (string, error) { return text(o.node, "file") }
+
+// Filename returns filename. filename.
+func (o ASMTasksImportVulnerabilities) Filename() (string, error) { return text(o.node, "filename") }
+
+// ID returns id. id.
+func (o ASMTasksImportVulnerabilities) ID() (string, error) { return text(o.node, "id") }
+
+// ImportAllDomainNames returns import-all-domain-names. import-all-domain-names. Default: false.
+func (o ASMTasksImportVulnerabilities) ImportAllDomainNames() (bool, error) {
+	return flag(o.node, "import-all-domain-names")
+}
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksImportVulnerabilities) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksImportVulnerabilities) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// OnlyGetDomainNames returns only-get-domain-names. only-get-domain-names. Default: false.
+func (o ASMTasksImportVulnerabilities) OnlyGetDomainNames() (bool, error) {
+	return flag(o.node, "only-get-domain-names")
+}
+
+// ScanID returns scan-id. scan-id.
+func (o ASMTasksImportVulnerabilities) ScanID() (string, error) { return text(o.node, "scan-id") }
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksImportVulnerabilities) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksImportVulnerabilities) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksImportVulnerabilities) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
+// SubscriptionID returns subscription-id. subscription-id.
+func (o ASMTasksImportVulnerabilities) SubscriptionID() (string, error) {
+	return text(o.node, "subscription-id")
+}
+
 // ASMTasksInitiateVulnerabilityAssessment is an object of the kind asm/tasks/initiate-vulnerability-assessment.
 //
 // asm/tasks/initiate-vulnerability-assessment.
 //
-// Kind asm/tasks/initiate-vulnerability-assessment. Access: refer.
+// Kind asm/tasks/initiate-vulnerability-assessment. Access: read.
 type ASMTasksInitiateVulnerabilityAssessment struct{ node }
 
 // KindASMTasksInitiateVulnerabilityAssessment is the kind of [ASMTasksInitiateVulnerabilityAssessment], for a load.
@@ -10066,11 +12146,49 @@ func (o ASMTasksInitiateVulnerabilityAssessment) Ref() Ref[ASMTasksInitiateVulne
 	return Ref[ASMTasksInitiateVulnerabilityAssessment]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksInitiateVulnerabilityAssessment) EndTime() (string, error) {
+	return text(o.node, "end-time")
+}
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksInitiateVulnerabilityAssessment) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksInitiateVulnerabilityAssessment) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksInitiateVulnerabilityAssessment) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksInitiateVulnerabilityAssessment) StartTime() (string, error) {
+	return text(o.node, "start-time")
+}
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksInitiateVulnerabilityAssessment) Status() (string, error) {
+	return text(o.node, "status")
+}
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksInitiateVulnerabilityAssessment) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
+// SubscriptionID returns subscription-id. subscription-id.
+func (o ASMTasksInitiateVulnerabilityAssessment) SubscriptionID() (string, error) {
+	return text(o.node, "subscription-id")
+}
+
 // ASMTasksPolicyDiff is an object of the kind asm/tasks/policy-diff.
 //
 // asm/tasks/policy-diff.
 //
-// Kind asm/tasks/policy-diff. Access: refer.
+// Kind asm/tasks/policy-diff. Access: read.
 type ASMTasksPolicyDiff struct{ node }
 
 // KindASMTasksPolicyDiff is the kind of [ASMTasksPolicyDiff], for a load.
@@ -10084,11 +12202,38 @@ func (o ASMTasksPolicyDiff) Ref() Ref[ASMTasksPolicyDiff] {
 	return Ref[ASMTasksPolicyDiff]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksPolicyDiff) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksPolicyDiff) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksPolicyDiff) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksPolicyDiff) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksPolicyDiff) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksPolicyDiff) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksPolicyDiff) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksPolicyMerge is an object of the kind asm/tasks/policy-merge.
 //
 // asm/tasks/policy-merge.
 //
-// Kind asm/tasks/policy-merge. Access: refer.
+// Kind asm/tasks/policy-merge. Access: read.
 type ASMTasksPolicyMerge struct{ node }
 
 // KindASMTasksPolicyMerge is the kind of [ASMTasksPolicyMerge], for a load.
@@ -10102,11 +12247,61 @@ func (o ASMTasksPolicyMerge) Ref() Ref[ASMTasksPolicyMerge] {
 	return Ref[ASMTasksPolicyMerge]{o.NativeKey()}
 }
 
+// AddMissingEntitiesToFirst returns add-missing-entities-to-first. add-missing-entities-to-first. Default: false.
+func (o ASMTasksPolicyMerge) AddMissingEntitiesToFirst() (bool, error) {
+	return flag(o.node, "add-missing-entities-to-first")
+}
+
+// AddMissingEntitiesToSecond returns add-missing-entities-to-second. add-missing-entities-to-second. Default: false.
+func (o ASMTasksPolicyMerge) AddMissingEntitiesToSecond() (bool, error) {
+	return flag(o.node, "add-missing-entities-to-second")
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksPolicyMerge) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksPolicyMerge) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// HandleCommonEntities returns handle-common-entities. handle-common-entities. Default: ignore.
+func (o ASMTasksPolicyMerge) HandleCommonEntities() (string, error) {
+	return text(o.node, "handle-common-entities")
+}
+
+// HandleCommonEntitiesEnums returns handle-common-entities-enums. handle-common-entities-enums.
+func (o ASMTasksPolicyMerge) HandleCommonEntitiesEnums() ([]string, error) {
+	return list(o.node, "handle-common-entities-enums", asWord[string])
+}
+
+// ID returns id. id.
+func (o ASMTasksPolicyMerge) ID() (string, error) { return text(o.node, "id") }
+
+// ItemFilter returns item-filter. item-filter.
+func (o ASMTasksPolicyMerge) ItemFilter() (string, error) { return text(o.node, "item-filter") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksPolicyMerge) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksPolicyMerge) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksPolicyMerge) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksPolicyMerge) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksResolveVulnerabilities is an object of the kind asm/tasks/resolve-vulnerabilities.
 //
 // asm/tasks/resolve-vulnerabilities.
 //
-// Kind asm/tasks/resolve-vulnerabilities. Access: refer.
+// Kind asm/tasks/resolve-vulnerabilities. Access: read.
 type ASMTasksResolveVulnerabilities struct{ node }
 
 // KindASMTasksResolveVulnerabilities is the kind of [ASMTasksResolveVulnerabilities], for a load.
@@ -10120,11 +12315,55 @@ func (o ASMTasksResolveVulnerabilities) Ref() Ref[ASMTasksResolveVulnerabilities
 	return Ref[ASMTasksResolveVulnerabilities]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksResolveVulnerabilities) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksResolveVulnerabilities) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// GetPreResolveMessages returns get-pre-resolve-messages. get-pre-resolve-messages. Default: false.
+func (o ASMTasksResolveVulnerabilities) GetPreResolveMessages() (bool, error) {
+	return flag(o.node, "get-pre-resolve-messages")
+}
+
+// ID returns id. id.
+func (o ASMTasksResolveVulnerabilities) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksResolveVulnerabilities) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StageVulnerabilities returns stage-vulnerabilities. stage-vulnerabilities. Default: false.
+func (o ASMTasksResolveVulnerabilities) StageVulnerabilities() (bool, error) {
+	return flag(o.node, "stage-vulnerabilities")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksResolveVulnerabilities) StartTime() (string, error) {
+	return text(o.node, "start-time")
+}
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksResolveVulnerabilities) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksResolveVulnerabilities) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
+// VulnerabilityReferences returns vulnerability-references. vulnerability-references.
+func (o ASMTasksResolveVulnerabilities) VulnerabilityReferences() ([]string, error) {
+	return list(o.node, "vulnerability-references", asWord[string])
+}
+
 // ASMTasksTerminateVulnerabilityAssessment is an object of the kind asm/tasks/terminate-vulnerability-assessment.
 //
 // asm/tasks/terminate-vulnerability-assessment.
 //
-// Kind asm/tasks/terminate-vulnerability-assessment. Access: refer.
+// Kind asm/tasks/terminate-vulnerability-assessment. Access: read.
 type ASMTasksTerminateVulnerabilityAssessment struct{ node }
 
 // KindASMTasksTerminateVulnerabilityAssessment is the kind of [ASMTasksTerminateVulnerabilityAssessment], for a load.
@@ -10140,11 +12379,44 @@ func (o ASMTasksTerminateVulnerabilityAssessment) Ref() Ref[ASMTasksTerminateVul
 	return Ref[ASMTasksTerminateVulnerabilityAssessment]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksTerminateVulnerabilityAssessment) EndTime() (string, error) {
+	return text(o.node, "end-time")
+}
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksTerminateVulnerabilityAssessment) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksTerminateVulnerabilityAssessment) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksTerminateVulnerabilityAssessment) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksTerminateVulnerabilityAssessment) StartTime() (string, error) {
+	return text(o.node, "start-time")
+}
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksTerminateVulnerabilityAssessment) Status() (string, error) {
+	return text(o.node, "status")
+}
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksTerminateVulnerabilityAssessment) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksUpdateEnforcer is an object of the kind asm/tasks/update-enforcer.
 //
 // asm/tasks/update-enforcer.
 //
-// Kind asm/tasks/update-enforcer. Access: refer.
+// Kind asm/tasks/update-enforcer. Access: read.
 type ASMTasksUpdateEnforcer struct{ node }
 
 // KindASMTasksUpdateEnforcer is the kind of [ASMTasksUpdateEnforcer], for a load.
@@ -10158,11 +12430,38 @@ func (o ASMTasksUpdateEnforcer) Ref() Ref[ASMTasksUpdateEnforcer] {
 	return Ref[ASMTasksUpdateEnforcer]{o.NativeKey()}
 }
 
+// EndTime returns end-time. end-time.
+func (o ASMTasksUpdateEnforcer) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksUpdateEnforcer) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// ID returns id. id.
+func (o ASMTasksUpdateEnforcer) ID() (string, error) { return text(o.node, "id") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksUpdateEnforcer) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksUpdateEnforcer) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksUpdateEnforcer) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksUpdateEnforcer) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksUpdateSignatures is an object of the kind asm/tasks/update-signatures.
 //
 // asm/tasks/update-signatures.
 //
-// Kind asm/tasks/update-signatures. Access: refer.
+// Kind asm/tasks/update-signatures. Access: read.
 type ASMTasksUpdateSignatures struct{ node }
 
 // KindASMTasksUpdateSignatures is the kind of [ASMTasksUpdateSignatures], for a load.
@@ -10176,11 +12475,57 @@ func (o ASMTasksUpdateSignatures) Ref() Ref[ASMTasksUpdateSignatures] {
 	return Ref[ASMTasksUpdateSignatures]{o.NativeKey()}
 }
 
+// AllowOlderTimestamp returns allow-older-timestamp. allow-older-timestamp. Default: false.
+func (o ASMTasksUpdateSignatures) AllowOlderTimestamp() (bool, error) {
+	return flag(o.node, "allow-older-timestamp")
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksUpdateSignatures) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksUpdateSignatures) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// File returns file. file.
+func (o ASMTasksUpdateSignatures) File() (string, error) { return text(o.node, "file") }
+
+// Filename returns filename. filename.
+func (o ASMTasksUpdateSignatures) Filename() (string, error) { return text(o.node, "filename") }
+
+// ID returns id. id.
+func (o ASMTasksUpdateSignatures) ID() (string, error) { return text(o.node, "id") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksUpdateSignatures) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// IsUserDefined returns is-user-defined. is-user-defined. Default: false.
+func (o ASMTasksUpdateSignatures) IsUserDefined() (bool, error) {
+	return flag(o.node, "is-user-defined")
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksUpdateSignatures) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksUpdateSignatures) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksUpdateSignatures) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksUpdateSignatures) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMTasksUpdateThreatCampaigns is an object of the kind asm/tasks/update-threat-campaigns.
 //
 // asm/tasks/update-threat-campaigns.
 //
-// Kind asm/tasks/update-threat-campaigns. Access: refer.
+// Kind asm/tasks/update-threat-campaigns. Access: read.
 type ASMTasksUpdateThreatCampaigns struct{ node }
 
 // KindASMTasksUpdateThreatCampaigns is the kind of [ASMTasksUpdateThreatCampaigns], for a load.
@@ -10194,11 +12539,52 @@ func (o ASMTasksUpdateThreatCampaigns) Ref() Ref[ASMTasksUpdateThreatCampaigns] 
 	return Ref[ASMTasksUpdateThreatCampaigns]{o.NativeKey()}
 }
 
+// AllowOlderTimestamp returns allow-older-timestamp. allow-older-timestamp. Default: false.
+func (o ASMTasksUpdateThreatCampaigns) AllowOlderTimestamp() (bool, error) {
+	return flag(o.node, "allow-older-timestamp")
+}
+
+// EndTime returns end-time. end-time.
+func (o ASMTasksUpdateThreatCampaigns) EndTime() (string, error) { return text(o.node, "end-time") }
+
+// ExecutionStartTime returns execution-start-time. execution-start-time.
+func (o ASMTasksUpdateThreatCampaigns) ExecutionStartTime() (string, error) {
+	return text(o.node, "execution-start-time")
+}
+
+// File returns file. file.
+func (o ASMTasksUpdateThreatCampaigns) File() (string, error) { return text(o.node, "file") }
+
+// Filename returns filename. filename.
+func (o ASMTasksUpdateThreatCampaigns) Filename() (string, error) { return text(o.node, "filename") }
+
+// ID returns id. id.
+func (o ASMTasksUpdateThreatCampaigns) ID() (string, error) { return text(o.node, "id") }
+
+// IsBase64 returns is-base64. is-base64. Default: false.
+func (o ASMTasksUpdateThreatCampaigns) IsBase64() (bool, error) { return flag(o.node, "is-base64") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMTasksUpdateThreatCampaigns) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// StartTime returns start-time. start-time.
+func (o ASMTasksUpdateThreatCampaigns) StartTime() (string, error) { return text(o.node, "start-time") }
+
+// Status returns status. status. Default: NEW.
+func (o ASMTasksUpdateThreatCampaigns) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMTasksUpdateThreatCampaigns) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
 // ASMThreatCampaignStatuses is an object of the kind asm/threat-campaign-statuses.
 //
 // asm/threat-campaign-statuses.
 //
-// Kind asm/threat-campaign-statuses. Access: refer.
+// Kind asm/threat-campaign-statuses. Access: read.
 type ASMThreatCampaignStatuses struct{ node }
 
 // KindASMThreatCampaignStatuses is the kind of [ASMThreatCampaignStatuses], for a load.
@@ -10212,11 +12598,56 @@ func (o ASMThreatCampaignStatuses) Ref() Ref[ASMThreatCampaignStatuses] {
 	return Ref[ASMThreatCampaignStatuses]{o.NativeKey()}
 }
 
+// ID returns id. id.
+func (o ASMThreatCampaignStatuses) ID() (string, error) { return text(o.node, "id") }
+
+// LoadTime returns load-time. load-time.
+func (o ASMThreatCampaignStatuses) LoadTime() (string, error) { return text(o.node, "load-time") }
+
+// ModifiedThreatCampaigns returns modified-threat-campaigns. modified-threat-campaigns.
+func (o ASMThreatCampaignStatuses) ModifiedThreatCampaigns() ([]string, error) {
+	return list(o.node, "modified-threat-campaigns", asWord[string])
+}
+
+// ThreatCampaignsAdded returns threat-campaigns-added. threat-campaigns-added. Default: 0.
+func (o ASMThreatCampaignStatuses) ThreatCampaignsAdded() (int64, error) {
+	return integer(o.node, "threat-campaigns-added")
+}
+
+// ThreatCampaignsDeleted returns threat-campaigns-deleted. threat-campaigns-deleted. Default: 0.
+func (o ASMThreatCampaignStatuses) ThreatCampaignsDeleted() (int64, error) {
+	return integer(o.node, "threat-campaigns-deleted")
+}
+
+// ThreatCampaignsTotal returns threat-campaigns-total. threat-campaigns-total. Default: 0.
+func (o ASMThreatCampaignStatuses) ThreatCampaignsTotal() (int64, error) {
+	return integer(o.node, "threat-campaigns-total")
+}
+
+// ThreatCampaignsUpdated returns threat-campaigns-updated. threat-campaigns-updated. Default: 0.
+func (o ASMThreatCampaignStatuses) ThreatCampaignsUpdated() (int64, error) {
+	return integer(o.node, "threat-campaigns-updated")
+}
+
+// Timestamp returns timestamp. timestamp.
+func (o ASMThreatCampaignStatuses) Timestamp() (string, error) { return text(o.node, "timestamp") }
+
+// UpdateMode returns update-mode. update-mode. Default: Scheduled.
+func (o ASMThreatCampaignStatuses) UpdateMode() (string, error) { return text(o.node, "update-mode") }
+
+// UpdateModeEnums returns update-mode-enums. update-mode-enums.
+func (o ASMThreatCampaignStatuses) UpdateModeEnums() ([]string, error) {
+	return list(o.node, "update-mode-enums", asWord[string])
+}
+
+// UpdatedBy returns updated-by. updated-by.
+func (o ASMThreatCampaignStatuses) UpdatedBy() (string, error) { return text(o.node, "updated-by") }
+
 // ASMThreatCampaigns is an object of the kind asm/threat-campaigns.
 //
 // asm/threat-campaigns.
 //
-// Kind asm/threat-campaigns. Access: refer.
+// Kind asm/threat-campaigns. Access: read.
 type ASMThreatCampaigns struct{ node }
 
 // KindASMThreatCampaigns is the kind of [ASMThreatCampaigns], for a load.
@@ -10228,6 +12659,93 @@ func (ASMThreatCampaigns) Kind() string { return KindASMThreatCampaigns }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMThreatCampaigns) Ref() Ref[ASMThreatCampaigns] {
 	return Ref[ASMThreatCampaigns]{o.NativeKey()}
+}
+
+// CollateralDamage returns collateral-damage. collateral-damage.
+func (o ASMThreatCampaigns) CollateralDamage() (string, error) {
+	return text(o.node, "collateral-damage")
+}
+
+// Description returns description. description.
+func (o ASMThreatCampaigns) Description() (string, error) { return text(o.node, "description") }
+
+// DisplayName returns display-name. display-name.
+func (o ASMThreatCampaigns) DisplayName() (string, error) { return text(o.node, "display-name") }
+
+// FirstObserved returns first-observed. first-observed.
+func (o ASMThreatCampaigns) FirstObserved() (string, error) { return text(o.node, "first-observed") }
+
+// ID returns id. id.
+func (o ASMThreatCampaigns) ID() (string, error) { return text(o.node, "id") }
+
+// Intent returns intent. intent.
+func (o ASMThreatCampaigns) Intent() (string, error) { return text(o.node, "intent") }
+
+// LastObserved returns last-observed. last-observed.
+func (o ASMThreatCampaigns) LastObserved() (string, error) { return text(o.node, "last-observed") }
+
+// LastUpdateMicros returns last-update-micros. last-update-micros. Default: 0.
+func (o ASMThreatCampaigns) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// Malwares returns malwares. malwares.
+func (o ASMThreatCampaigns) Malwares() ([]string, error) {
+	return list(o.node, "malwares", asWord[string])
+}
+
+// PayloadAnalysis returns payload-analysis. payload-analysis.
+func (o ASMThreatCampaigns) PayloadAnalysis() (string, error) {
+	return text(o.node, "payload-analysis")
+}
+
+// PayloadTactics returns payload-tactics. payload-tactics.
+func (o ASMThreatCampaigns) PayloadTactics() (string, error) { return text(o.node, "payload-tactics") }
+
+// Prevention returns prevention. prevention.
+func (o ASMThreatCampaigns) Prevention() (string, error) { return text(o.node, "prevention") }
+
+// References returns references. references.
+func (o ASMThreatCampaigns) References() ([]string, error) {
+	return list(o.node, "references", asWord[string])
+}
+
+// Remediation returns remediation. remediation.
+func (o ASMThreatCampaigns) Remediation() (string, error) { return text(o.node, "remediation") }
+
+// Risk returns risk. risk. Default: high.
+func (o ASMThreatCampaigns) Risk() (string, error) { return text(o.node, "risk") }
+
+// RiskEnums returns risk-enums. risk-enums.
+func (o ASMThreatCampaigns) RiskEnums() ([]string, error) {
+	return list(o.node, "risk-enums", asWord[string])
+}
+
+// SourceDatetime returns source-datetime. source-datetime.
+func (o ASMThreatCampaigns) SourceDatetime() (string, error) { return text(o.node, "source-datetime") }
+
+// Status returns status. status. Default: active.
+func (o ASMThreatCampaigns) Status() (string, error) { return text(o.node, "status") }
+
+// StatusEnums returns status-enums. status-enums.
+func (o ASMThreatCampaigns) StatusEnums() ([]string, error) {
+	return list(o.node, "status-enums", asWord[string])
+}
+
+// System returns system. system.
+func (o ASMThreatCampaigns) System() ([]string, error) { return list(o.node, "system", asWord[string]) }
+
+// TargetInfo returns target-info. target-info.
+func (o ASMThreatCampaigns) TargetInfo() (string, error) { return text(o.node, "target-info") }
+
+// ThreatActorDescription returns threat-actor-description. threat-actor-description.
+func (o ASMThreatCampaigns) ThreatActorDescription() (string, error) {
+	return text(o.node, "threat-actor-description")
+}
+
+// ThreatActorName returns threat-actor-name. threat-actor-name.
+func (o ASMThreatCampaigns) ThreatActorName() (string, error) {
+	return text(o.node, "threat-actor-name")
 }
 
 // ASMViolations is an object of the kind asm/violations.
@@ -10246,15 +12764,23 @@ func (ASMViolations) Kind() string { return KindASMViolations }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o ASMViolations) Ref() Ref[ASMViolations] { return Ref[ASMViolations]{o.NativeKey()} }
 
-// AllowSessionTracking returns allow-session-tracking. allow-session-tracking.
+// AllowSessionTracking returns allow-session-tracking. allow-session-tracking. Default: true.
 func (o ASMViolations) AllowSessionTracking() (bool, error) {
 	return flag(o.node, "allow-session-tracking")
 }
 
-// AllowViolationAccess returns allow-violation-access. allow-violation-access.
+// AllowSessionTrackingEnums returns allow-session-tracking-enums. allow-session-tracking-enums.
+func (o ASMViolations) AllowSessionTrackingEnums() ([]string, error) {
+	return list(o.node, "allow-session-tracking-enums", asWord[string])
+}
+
+// AllowViolationAccess returns allow-violation-access. allow-violation-access. Default: true.
 func (o ASMViolations) AllowViolationAccess() (bool, error) {
 	return flag(o.node, "allow-violation-access")
 }
+
+// DeletedDatetime returns deleted-datetime. deleted-datetime.
+func (o ASMViolations) DeletedDatetime() (string, error) { return text(o.node, "deleted-datetime") }
 
 // Description returns description. description.
 func (o ASMViolations) Description() (string, error) { return text(o.node, "description") }
@@ -10265,20 +12791,33 @@ func (o ASMViolations) Examples() (string, error) { return text(o.node, "example
 // ID returns id. id.
 func (o ASMViolations) ID() (string, error) { return text(o.node, "id") }
 
-// IsUserDefined returns is-user-defined. is-user-defined.
+// IsDeleted returns is-deleted. is-deleted. Default: false.
+func (o ASMViolations) IsDeleted() (bool, error) { return flag(o.node, "is-deleted") }
+
+// IsUserDefined returns is-user-defined. is-user-defined. Default: false.
 func (o ASMViolations) IsUserDefined() (bool, error) { return flag(o.node, "is-user-defined") }
 
 // Risk returns risk. risk.
 func (o ASMViolations) Risk() (string, error) { return text(o.node, "risk") }
 
-// Severity returns severity. severity.
+// Severity returns severity. severity. Default: emergency.
 func (o ASMViolations) Severity() (string, error) { return text(o.node, "severity") }
+
+// SeverityEnums returns severity-enums. severity-enums.
+func (o ASMViolations) SeverityEnums() ([]string, error) {
+	return list(o.node, "severity-enums", asWord[string])
+}
 
 // Title returns title. title.
 func (o ASMViolations) Title() (string, error) { return text(o.node, "title") }
 
-// Type returns type. type.
+// Type returns type. type. Default: none.
 func (o ASMViolations) Type() (string, error) { return text(o.node, "type") }
+
+// TypeEnums returns type-enums. type-enums.
+func (o ASMViolations) TypeEnums() ([]string, error) {
+	return list(o.node, "type-enums", asWord[string])
+}
 
 // ASMVirtualServerProfiles is an object of the kind asm/virtual-server-profiles.
 //
@@ -10304,8 +12843,13 @@ func (o ASMVirtualServerProfiles) ID() (string, error) { return text(o.node, "id
 // ProfileName returns profile-name. profile-name.
 func (o ASMVirtualServerProfiles) ProfileName() (string, error) { return text(o.node, "profile-name") }
 
-// ProfileType returns profile-type. profile-type.
+// ProfileType returns profile-type. profile-type. Default: ipip.
 func (o ASMVirtualServerProfiles) ProfileType() (string, error) { return text(o.node, "profile-type") }
+
+// ProfileTypeEnums returns profile-type-enums. profile-type-enums.
+func (o ASMVirtualServerProfiles) ProfileTypeEnums() ([]string, error) {
+	return list(o.node, "profile-type-enums", asWord[string])
+}
 
 // VirtualServerName returns virtual-server-name. virtual-server-name.
 func (o ASMVirtualServerProfiles) VirtualServerName() (string, error) {

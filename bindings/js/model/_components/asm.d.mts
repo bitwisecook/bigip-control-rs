@@ -522,7 +522,7 @@ export type HttpMethodsSpec<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `asm/httpclass-asm`. */
 export type HttpclassAsmSpec<S extends $.Scope = $.Scope> = {
   /** active-policy-name. */
-  readonly "active-policy-name"?: $.Value<S, string>;
+  readonly "active-policy-name"?: $.Link<S, "asm/policy">;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** language. */
@@ -533,6 +533,7 @@ export type HttpclassAsmSpec<S extends $.Scope = $.Scope> = {
 
 /** The components that a component of the kind `asm/httpclass-asm` uses. */
 export type HttpclassAsmUses<S extends $.Scope = $.Scope> = {
+  readonly "active-policy-name"?: $.NameOf<S, "asm/policy">;
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "predefined-policy"?: $.NameOf<S, "asm/predefined-policy">;
 };

@@ -9,18 +9,12 @@ import type * as $ from "../../workload/_values.mjs";
 
 /** The fields of a component of the kind `net/address-list`. */
 export type AddressListSpec<S extends $.Scope = $.Scope> = {
-  /** address-lists. */
-  readonly "address-lists"?: $.Value<S, readonly string[]>;
-  /** addresses. */
-  readonly "addresses"?: $.Value<S, readonly string[]>;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** fqdns. */
   readonly "fqdns"?: $.Value<S, readonly string[]>;
-  /** geo. */
-  readonly "geo"?: $.Value<S, readonly string[]>;
 };
 
 /** The components that a component of the kind `net/address-list` uses. */
@@ -601,7 +595,12 @@ export type IpsecIkeSaSpec<S extends $.Scope = $.Scope> = {
   /** route-domain. */
   readonly "route-domain"?: $.Value<S, number>;
   /** traffic-selector. */
-  readonly "traffic-selector"?: $.Value<S, string>;
+  readonly "traffic-selector"?: $.Link<S, "net/ipsec/traffic-selector">;
+};
+
+/** The components that a component of the kind `net/ipsec/ike-sa` uses. */
+export type IpsecIkeSaUses<S extends $.Scope = $.Scope> = {
+  readonly "traffic-selector"?: $.NameOf<S, "net/ipsec/traffic-selector">;
 };
 
 /** The fields of a component of the kind `net/ipsec/ipsec-policy`. */
@@ -700,7 +699,12 @@ export type IpsecIpsecSaSpec<S extends $.Scope = $.Scope> = {
   /** src-addr. */
   readonly "src-addr"?: $.Value<S, string>;
   /** traffic-selector. */
-  readonly "traffic-selector"?: $.Value<S, string>;
+  readonly "traffic-selector"?: $.Link<S, "net/ipsec/traffic-selector">;
+};
+
+/** The components that a component of the kind `net/ipsec/ipsec-sa` uses. */
+export type IpsecIpsecSaUses<S extends $.Scope = $.Scope> = {
+  readonly "traffic-selector"?: $.NameOf<S, "net/ipsec/traffic-selector">;
 };
 
 /** The fields of a component of the kind `net/ipsec/manual-security-association`. */
@@ -928,8 +932,6 @@ export type PortListSpec<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** description. */
   readonly "description"?: $.Value<S, string>;
-  /** port-lists. */
-  readonly "port-lists"?: $.Value<S, readonly string[]>;
 };
 
 /** The components that a component of the kind `net/port-list` uses. */
@@ -976,13 +978,14 @@ export type RateShapingClassSpec<S extends $.Scope = $.Scope> = {
   /** rate-percentage. Default: `0`. */
   readonly "rate-percentage"?: $.Value<S, number>;
   /** shaping-policy. */
-  readonly "shaping-policy"?: $.Value<S, string>;
+  readonly "shaping-policy"?: $.Link<S, "net/rate-shaping/shaping-policy">;
 };
 
 /** The components that a component of the kind `net/rate-shaping/class` uses. */
 export type RateShapingClassUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "parent"?: $.NameOf<S, "net/rate-shaping/class">;
+  readonly "shaping-policy"?: $.NameOf<S, "net/rate-shaping/shaping-policy">;
 };
 
 /** The fields of a component of the kind `net/rate-shaping/color-policer`. */
@@ -1262,11 +1265,52 @@ export type RoutingDebugSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** bfd. */
-  readonly "bfd"?: $.Value<S, readonly string[]>;
+  readonly "bfd"?: $.Value<
+    S,
+    readonly (
+      | "event"
+      | "ipc-error"
+      | "ipc-event"
+      | "nsm"
+      | "packet"
+      | "session"
+      | "all"
+    )[]
+  >;
   /** bgp. */
-  readonly "bgp"?: $.Value<S, readonly string[]>;
+  readonly "bgp"?: $.Value<
+    S,
+    readonly (
+      | "bfd"
+      | "dampening"
+      | "events"
+      | "filters"
+      | "fsm"
+      | "keepalives"
+      | "nht"
+      | "nsm"
+      | "updates-in"
+      | "updates-out"
+      | "updates"
+      | "all"
+    )[]
+  >;
   /** nsm. */
-  readonly "nsm"?: $.Value<S, readonly string[]>;
+  readonly "nsm"?: $.Value<
+    S,
+    readonly (
+      | "events"
+      | "packet"
+      | "packet-send"
+      | "packet-recv"
+      | "packet-detail"
+      | "kernel"
+      | "ha"
+      | "ha-all"
+      | "bfd"
+      | "all"
+    )[]
+  >;
   /** route-domain. */
   readonly "route-domain"?: $.Link<S, "net/route-domain">;
 };
@@ -1358,7 +1402,7 @@ export type RoutingRouteMapUses<S extends $.Scope = $.Scope> = {
 /** The fields of a component of the kind `net/self-allow`. */
 export type SelfAllowSpec<S extends $.Scope = $.Scope> = {
   /** defaults. */
-  readonly "defaults"?: $.Value<S, readonly string[]>;
+  readonly "defaults"?: $.Value<S, readonly $.Word<"all">[]>;
 };
 
 /** The fields of a component of the kind `net/service-policy`. */
@@ -1450,13 +1494,14 @@ export type SfcSfSpec<S extends $.Scope = $.Scope> = {
   /** pool-name. */
   readonly "pool-name"?: $.Link<S, "ltm/pool">;
   /** virtual-name. */
-  readonly "virtual-name"?: $.Value<S, string>;
+  readonly "virtual-name"?: $.Link<S, "ltm/virtual">;
 };
 
 /** The components that a component of the kind `net/sfc/sf` uses. */
 export type SfcSfUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "pool-name"?: $.NameOf<S, "ltm/pool">;
+  readonly "virtual-name"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** The fields of a component of the kind `net/stp`. */
@@ -1651,7 +1696,7 @@ export type TunnelsIpipSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** proto. Default: `IPv4`. */
-  readonly "proto"?: $.Value<S, string>;
+  readonly "proto"?: $.Value<S, "IPv4" | "IPv6">;
 };
 
 /** The components that a component of the kind `net/tunnels/ipip` uses. */
@@ -1971,12 +2016,15 @@ export interface Components<S extends $.Scope> {
     spec: IpsecIkePeerSpec<S>;
     uses: IpsecIkePeerUses<S>;
   };
-  "net/ipsec/ike-sa": { spec: IpsecIkeSaSpec<S> };
+  "net/ipsec/ike-sa": { spec: IpsecIkeSaSpec<S>; uses: IpsecIkeSaUses<S> };
   "net/ipsec/ipsec-policy": {
     spec: IpsecIpsecPolicySpec<S>;
     uses: IpsecIpsecPolicyUses<S>;
   };
-  "net/ipsec/ipsec-sa": { spec: IpsecIpsecSaSpec<S> };
+  "net/ipsec/ipsec-sa": {
+    spec: IpsecIpsecSaSpec<S>;
+    uses: IpsecIpsecSaUses<S>;
+  };
   "net/ipsec/manual-security-association": {
     spec: IpsecManualSecurityAssociationSpec<S>;
     uses: IpsecManualSecurityAssociationUses<S>;

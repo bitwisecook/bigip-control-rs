@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.cm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,12 +56,25 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -123,8 +139,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> chassisType() {
-        return readText("chassis-type");
+    public Optional<ValueOrText<ChassisType>> chassisType() {
+        return readOpenWord("chassis-type", ChassisType.values());
     }
 
     /**
@@ -145,8 +161,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> configsyncIp() {
-        return readText("configsync-ip");
+    public Optional<Address> configsyncIp() {
+        return readAddress("configsync-ip");
     }
 
     /**
@@ -189,8 +205,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> failoverState() {
-        return readText("failover-state");
+    public Optional<ValueOrText<FailoverState>> failoverState() {
+        return readOpenWord("failover-state", FailoverState.values());
     }
 
     /**
@@ -266,8 +282,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> managementIp() {
-        return readText("management-ip");
+    public Optional<Address> managementIp() {
+        return readAddress("management-ip");
     }
 
     /**
@@ -288,8 +304,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mirrorIp() {
-        return readText("mirror-ip");
+    public Optional<Address> mirrorIp() {
+        return readAddress("mirror-ip");
     }
 
     /**
@@ -299,8 +315,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mirrorSecondaryIp() {
-        return readText("mirror-secondary-ip");
+    public Optional<Address> mirrorSecondaryIp() {
+        return readAddress("mirror-secondary-ip");
     }
 
     /**
@@ -321,8 +337,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> multicastIp() {
-        return readText("multicast-ip");
+    public Optional<Address> multicastIp() {
+        return readAddress("multicast-ip");
     }
 
     /**
@@ -350,12 +366,23 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -387,8 +414,8 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> selfDevice() {
-        return readText("self-device");
+    public Optional<ValueOrText<SelfDevice>> selfDevice() {
+        return readOpenWord("self-device", SelfDevice.values());
     }
 
     /**
@@ -447,13 +474,98 @@ public final class DeviceObject extends TypedObject implements Named<DeviceObjec
     }
 
     /**
-     * mgmt-unicast-mode.
+     * mgmt-unicast-mode. Default: <code>both</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mgmtUnicastMode() {
-        return readText("mgmt-unicast-mode");
+    public Optional<MgmtUnicastMode> mgmtUnicastMode() {
+        return readWord("mgmt-unicast-mode", MgmtUnicastMode.values());
+    }
+
+    /** The words of <code>chassis-type</code>. */
+    public enum ChassisType implements Word {
+        /** <code>individual</code>. */
+        INDIVIDUAL("individual"),
+        /** <code>viprion</code>. */
+        VIPRION("viprion"),
+        ;
+
+        private final String text;
+
+        ChassisType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>failover-state</code>. */
+    public enum FailoverState implements Word {
+        /** <code>active</code>. */
+        ACTIVE("active"),
+        /** <code>standby</code>. */
+        STANDBY("standby"),
+        /** <code>unknown</code>. */
+        UNKNOWN("unknown"),
+        ;
+
+        private final String text;
+
+        FailoverState(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>self-device</code>. */
+    public enum SelfDevice implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        SelfDevice(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mgmt-unicast-mode</code>. */
+    public enum MgmtUnicastMode implements Word {
+        /** <code>both</code>. */
+        BOTH("both"),
+        /** <code>ipv4</code>. */
+        IPV4("ipv4"),
+        /** <code>ipv6</code>. */
+        IPV6("ipv6"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MgmtUnicastMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

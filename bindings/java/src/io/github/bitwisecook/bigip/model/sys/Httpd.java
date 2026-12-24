@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -69,8 +70,8 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> authPamDashboardTimeout() {
-        return readText("auth-pam-dashboard-timeout");
+    public Optional<AuthPamDashboardTimeout> authPamDashboardTimeout() {
+        return readWord("auth-pam-dashboard-timeout", AuthPamDashboardTimeout.values());
     }
 
     /**
@@ -91,8 +92,8 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> authPamValidateIp() {
-        return readText("auth-pam-validate-ip");
+    public Optional<AuthPamValidateIp> authPamValidateIp() {
+        return readWord("auth-pam-validate-ip", AuthPamValidateIp.values());
     }
 
     /**
@@ -135,8 +136,8 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hostnameLookup() {
-        return readText("hostname-lookup");
+    public Optional<HostnameLookup> hostnameLookup() {
+        return readWord("hostname-lookup", HostnameLookup.values());
     }
 
     /**
@@ -157,8 +158,8 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> logLevel() {
-        return readText("log-level");
+    public Optional<LogLevel> logLevel() {
+        return readWord("log-level", LogLevel.values());
     }
 
     /**
@@ -179,8 +180,8 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> redirectHttpToHttps() {
-        return readText("redirect-http-to-https");
+    public Optional<Boolean> redirectHttpToHttps() {
+        return readFlag("redirect-http-to-https");
     }
 
     /**
@@ -333,8 +334,8 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sslOcspEnable() {
-        return readText("ssl-ocsp-enable");
+    public Optional<SslOcspEnable> sslOcspEnable() {
+        return readWord("ssl-ocsp-enable", SslOcspEnable.values());
     }
 
     /**
@@ -344,8 +345,8 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sslOcspOverrideResponder() {
-        return readText("ssl-ocsp-override-responder");
+    public Optional<SslOcspOverrideResponder> sslOcspOverrideResponder() {
+        return readWord("ssl-ocsp-override-responder", SslOcspOverrideResponder.values());
     }
 
     /**
@@ -410,8 +411,8 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sslVerifyClient() {
-        return readText("ssl-verify-client");
+    public Optional<SslVerifyClient> sslVerifyClient() {
+        return readWord("ssl-verify-client", SslVerifyClient.values());
     }
 
     /**
@@ -426,7 +427,7 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
     }
 
     /**
-     * api-ratelimit.
+     * api-ratelimit. Default: <code>150</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -437,7 +438,7 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
     }
 
     /**
-     * api-ratelimit-errcode.
+     * api-ratelimit-errcode. Default: <code>429</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -448,7 +449,7 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
     }
 
     /**
-     * api-requestlimit.
+     * api-requestlimit. Default: <code>20</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -459,7 +460,7 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
     }
 
     /**
-     * max-connections-per-client.
+     * max-connections-per-client. Default: <code>20</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -470,7 +471,7 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
     }
 
     /**
-     * max-workers.
+     * max-workers. Default: <code>25</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -481,7 +482,7 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
     }
 
     /**
-     * mpm-type.
+     * mpm-type. Default: <code>worker</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -492,7 +493,7 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
     }
 
     /**
-     * request-timeout.
+     * request-timeout. Default: <code>300</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -503,13 +504,199 @@ public final class Httpd extends TypedObject implements Named<Httpd> {
     }
 
     /**
-     * ssl-ocsp-use-request-nonce.
+     * ssl-ocsp-use-request-nonce. Default: <code>on</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sslOcspUseRequestNonce() {
-        return readText("ssl-ocsp-use-request-nonce");
+    public Optional<SslOcspUseRequestNonce> sslOcspUseRequestNonce() {
+        return readWord("ssl-ocsp-use-request-nonce", SslOcspUseRequestNonce.values());
+    }
+
+    /** The words of <code>auth-pam-dashboard-timeout</code>. */
+    public enum AuthPamDashboardTimeout implements Word {
+        /** <code>off</code>. */
+        OFF("off"),
+        /** <code>on</code>. */
+        ON("on"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AuthPamDashboardTimeout(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>auth-pam-validate-ip</code>. */
+    public enum AuthPamValidateIp implements Word {
+        /** <code>off</code>. */
+        OFF("off"),
+        /** <code>on</code>. */
+        ON("on"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AuthPamValidateIp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>hostname-lookup</code>. */
+    public enum HostnameLookup implements Word {
+        /** <code>double</code>. */
+        DOUBLE("double"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** <code>on</code>. */
+        ON("on"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        HostnameLookup(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log-level</code>. */
+    public enum LogLevel implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>error</code>. */
+        ERROR("error"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warn</code>. */
+        WARN("warn"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-ocsp-enable</code>. */
+    public enum SslOcspEnable implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SslOcspEnable(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-ocsp-override-responder</code>. */
+    public enum SslOcspOverrideResponder implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SslOcspOverrideResponder(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-verify-client</code>. */
+    public enum SslVerifyClient implements Word {
+        /** <code>no</code>. */
+        NO("no"),
+        /** <code>require</code>. */
+        REQUIRE("require"),
+        /** <code>optional</code>. */
+        OPTIONAL("optional"),
+        /** <code>optional-no-ca</code>. */
+        OPTIONAL_NO_CA("optional-no-ca"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SslVerifyClient(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ssl-ocsp-use-request-nonce</code>. */
+    public enum SslOcspUseRequestNonce implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SslOcspUseRequestNonce(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

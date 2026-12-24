@@ -82,7 +82,7 @@ public final class DiagsIhealth extends TypedObject implements Named<DiagsIhealt
     }
 
     /**
-     * no-ihealth.
+     * no-ihealth. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

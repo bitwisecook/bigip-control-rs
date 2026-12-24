@@ -359,6 +359,9 @@ def shape_facts(shapes: set[str], kinds: set[str]) -> dict:
     return {}
 
 
+INTEGER_OR_WORD = {"integer", "word", "switch"}
+
+
 def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dict:
     """The facts of the lab and of the reference. The lab decides the structure."""
     if not lab.get("form"):
@@ -382,6 +385,12 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
             } | reference
         if told == "list":
             facts |= reference
+        if told == "text" and reference.get("closed"):
+            # An empty list stands for `none`.
+            words_told = reference["keywords"]
+            facts["keywords"] = [word for word in words_told if word != "none"]
+            if shapes <= {"none", "empty", "word"}:
+                facts["closed"] = True
     elif form == "integer":
         # A number in a reply can stand for a word, such as `indefinite`.
         if told == "integer":
@@ -389,7 +398,7 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
     elif form == "text" and told not in STRUCTURE | {"links"}:
         texts = shapes - {"none", "empty"}
         others = {word for word in words if not re.fullmatch(r"-?\d+|none", word)}
-        if told == "integer" and texts <= {"integer", "word"} and len(others) < 4:
+        if told == "integer" and texts <= INTEGER_OR_WORD and len(others) < 4:
             # A word of the lab stands beside the number.
             known = reference.get("keywords", [])
             facts |= reference
@@ -400,10 +409,12 @@ def joined(lab: dict, reference: dict, words: set[str], shapes: set[str]) -> dic
             "address": texts <= {"address", "any", "any6"},
             "network": texts <= {"network", "address", "any", "any6"},
             "integer": texts <= {"integer"},
-            "link": texts <= {"path", "text", "word", "default"},
+            "link": texts <= {"path", "text", "word", "default", "decimal", "all"},
         }
         if fits.get(told, True):
             facts |= reference
+        if facts["form"] == "link" and "all" in words:
+            facts["keywords"] = sorted({*facts.get("keywords", []), "all"})
         if facts["form"] == "address" and "any6" in shapes | words:
             facts["keywords"] = sorted({*facts.get("keywords", []), "any6"})
     if facts.get("closed") and not words <= set(facts["keywords"]):
@@ -629,6 +640,8 @@ def main() -> None:
                 before = {}
             facts = {n: v for n, v in facts.items() if n not in OURS}
             merged = {"form": "text"} | before | facts
+            if facts.get("closed") and "form" not in facts:
+                merged["form"] = {"address": "text"}.get(merged["form"], merged["form"])
             if "form" not in before | facts and "keywords" not in facts:
                 continue
             told[place] = {n: v for n, v in merged.items() if v is not False}
@@ -686,7 +699,19 @@ def main() -> None:
         page = told.get(place, {})
         if name in SAME_EVERYWHERE and page.get("form", "text") == "text":
             page = {"form": "link", "to": links.of(kind, path, Option(values=["name"]))}
+        table_form = stated.get(place, {}).get("form")
+        if table_form and not words | shapes:
+            # An empty reply says nothing against the table.
+            if table_form not in STRUCTURE:
+                first = {}
+            elif table_form == "blocks":
+                first, page = {}, {"form": "blocks", "key": "name"}
+                entries.setdefault(f"{place}/name", {"form": "text"})
         facts = joined(first, page, words, shapes)
+        if facts.get("form") == "list" and "keywords" not in facts:
+            known = stated.get(place, {}).get("keywords", [])
+            if known := [word for word in known if word != "none"]:
+                facts["keywords"] = known
         if place in WIDER and facts.get("form") == "link":
             facts["to"] = WIDER[place]
         if not facts.get("form"):
@@ -742,7 +767,13 @@ def main() -> None:
                 facts.pop("unstated", None)
         else:
             block = facts
-        if not known and SECRET.search(rest) and (block or facts).get("form") == "text":
+        new = block or facts
+        if (
+            not known
+            and SECRET.search(rest)
+            and new.get("form") == "text"
+            and not new.get("closed")
+        ):
             continue
         module = kind.split("/")[0]
         if facts and "/" not in path:

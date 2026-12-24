@@ -128,7 +128,7 @@ export type AntiFraudProfileSpec<S extends $.Scope = $.Scope> = {
   /** suggested-username-header. Default: `Ajax-Username`. */
   readonly "suggested-username-header"?: $.Value<S, string>;
   /** trigger-irule. Default: `disabled`. */
-  readonly "trigger-irule"?: $.Value<S, string>;
+  readonly "trigger-irule"?: $.Value<S, $.Word<"enabled" | "disabled">>;
   /** whitelist-custom-alerts. */
   readonly "whitelist-custom-alerts"?: $.Value<S, string>;
   /** dummy-alert-html-maximum-length. */
@@ -916,7 +916,10 @@ export type DosDosSignatureSpec<S extends $.Scope = $.Scope> = {
     $.Word<"device" | "virtual-server" | "device-netflow">
   >;
   /** parent-profile. */
-  readonly "parent-profile"?: $.Value<S, string>;
+  readonly "parent-profile"?: $.Link<
+    S,
+    "security/dos/device-config" | "security/dos/profile"
+  >;
   /** predicates. */
   readonly "predicates"?: $.Value<S, readonly string[]>;
   /** shareability-state. Default: `not-shareable`. */
@@ -946,6 +949,10 @@ export type DosDosSignatureSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `security/dos/dos-signature` uses. */
 export type DosDosSignatureUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "parent-profile"?: $.NameOf<
+    S,
+    "security/dos/device-config" | "security/dos/profile"
+  >;
 };
 
 /** The fields of a component of the kind `security/dos/dynamic-signatures`. */
@@ -992,7 +999,7 @@ export type DosL4bdosFileObjectSpec<S extends $.Scope = $.Scope> = {
   /** certificate-verification. */
   readonly "certificate-verification"?: $.Value<S, "true" | "false">;
   /** context-name. */
-  readonly "context-name"?: $.Value<S, string>;
+  readonly "context-name"?: $.Link<S, "ltm/virtual">;
   /** source-path. */
   readonly "source-path"?: $.Value<S, string>;
 };
@@ -1001,6 +1008,7 @@ export type DosL4bdosFileObjectSpec<S extends $.Scope = $.Scope> = {
 export type DosL4bdosFileObjectUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "ca-file"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "context-name"?: $.NameOf<S, "ltm/virtual">;
 };
 
 /** The fields of a component of the kind `security/dos/network-whitelist`. */
@@ -1351,7 +1359,7 @@ export type FirewallScheduleSpec<S extends $.Scope = $.Scope> = {
   /** days-of-week. Default: `127`. */
   readonly "days-of-week"?: $.Value<
     S,
-    $.Word<
+    readonly $.Word<
       | "monday"
       | "tuesday"
       | "wednesday"
@@ -1359,7 +1367,7 @@ export type FirewallScheduleSpec<S extends $.Scope = $.Scope> = {
       | "friday"
       | "saturday"
       | "sunday"
-    >
+    >[]
   >;
   /** description. */
   readonly "description"?: $.Value<S, string>;
@@ -1436,13 +1444,14 @@ export type FlowspecRouteInjectorProfileSpec<S extends $.Scope = $.Scope> = {
   /** route-domain. */
   readonly "route-domain"?: $.Link<S, "net/route-domain">;
   /** security-log-profile. */
-  readonly "security-log-profile"?: $.Value<S, string>;
+  readonly "security-log-profile"?: $.Link<S, "sys/log-config/publisher">;
 };
 
 /** The components that a component of the kind `security/flowspec-route-injector/profile` uses. */
 export type FlowspecRouteInjectorProfileUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "route-domain"?: $.NameOf<S, "net/route-domain">;
+  readonly "security-log-profile"?: $.NameOf<S, "sys/log-config/publisher">;
 };
 
 /** The fields of a component of the kind `security/http/file-type`. */
@@ -1829,11 +1838,11 @@ export type ProtocolInspectionProfileSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** auto-add-new-inspections. */
-  readonly "auto-add-new-inspections"?: $.Value<S, string>;
+  readonly "auto-add-new-inspections"?: $.Value<S, $.Word<"true" | "false">>;
   /** auto-publish-suggestion. */
-  readonly "auto-publish-suggestion"?: $.Value<S, string>;
+  readonly "auto-publish-suggestion"?: $.Value<S, $.Word<"true" | "false">>;
   /** avr-stat-collect. */
-  readonly "avr-stat-collect"?: $.Value<S, string>;
+  readonly "avr-stat-collect"?: $.Value<S, $.Word<"true" | "false">>;
   /** common-config. */
   readonly "common-config"?: $.Link<
     S,
@@ -1842,7 +1851,7 @@ export type ProtocolInspectionProfileSpec<S extends $.Scope = $.Scope> = {
   /** common-config-merge-type. */
   readonly "common-config-merge-type"?: $.Value<S, string>;
   /** compliance-enable. */
-  readonly "compliance-enable"?: $.Value<S, string>;
+  readonly "compliance-enable"?: $.Value<S, $.Word<"true" | "false">>;
   /** defaults-from. */
   readonly "defaults-from"?: $.Link<S, "security/protocol-inspection/profile">;
   /** description. */
@@ -1850,7 +1859,7 @@ export type ProtocolInspectionProfileSpec<S extends $.Scope = $.Scope> = {
   /** services. */
   readonly "services"?: $.Value<S, readonly string[]>;
   /** signature-enable. */
-  readonly "signature-enable"?: $.Value<S, string>;
+  readonly "signature-enable"?: $.Value<S, $.Word<"true" | "false">>;
   /** staging-period. */
   readonly "staging-period"?: $.Value<S, number>;
 };

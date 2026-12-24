@@ -219,7 +219,8 @@ public final class PolicyPolicyItemEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyPolicyItemEdit setAppService(String value) {
+    public PolicyPolicyItemEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -282,7 +283,8 @@ public final class PolicyPolicyItemEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyPolicyItemEdit setTmPartition(String value) {
+    public PolicyPolicyItemEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

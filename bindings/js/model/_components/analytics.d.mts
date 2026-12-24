@@ -34,9 +34,14 @@ export type AfmSweeperReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/afm-sweeper/report` uses. */
+export type AfmSweeperReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/afm-sweeper/scheduled-report`. */
@@ -77,7 +82,7 @@ export type AfmSweeperScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/afm-sweeper/scheduled-report` uses. */
@@ -89,6 +94,7 @@ export type AfmSweeperScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/apm-api-protection/scheduled-report`. */
@@ -96,7 +102,7 @@ export type ApmApiProtectionScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
   /** email-addresses. */
   readonly "email-addresses"?: $.Value<S, readonly string[]>;
   /** first-time. */
@@ -114,6 +120,7 @@ export type ApmApiProtectionScheduledReportSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `analytics/apm-api-protection/scheduled-report` uses. */
 export type ApmApiProtectionScheduledReportUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/application-security-anomalies/report`. */
@@ -145,9 +152,16 @@ export type ApplicationSecurityAnomaliesReportSpec<
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/application-security-anomalies/report` uses. */
+export type ApplicationSecurityAnomaliesReportUses<
+  S extends $.Scope = $.Scope,
+> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/application-security-anomalies/scheduled-report`. */
@@ -190,7 +204,7 @@ export type ApplicationSecurityAnomaliesScheduledReportSpec<
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/application-security-anomalies/scheduled-report` uses. */
@@ -204,6 +218,7 @@ export type ApplicationSecurityAnomaliesScheduledReportUses<
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/application-security-incidents/report`. */
@@ -235,9 +250,16 @@ export type ApplicationSecurityIncidentsReportSpec<
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/application-security-incidents/report` uses. */
+export type ApplicationSecurityIncidentsReportUses<
+  S extends $.Scope = $.Scope,
+> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/application-security-network/report`. */
@@ -268,9 +290,15 @@ export type ApplicationSecurityNetworkReportSpec<S extends $.Scope = $.Scope> =
     /** range. */
     readonly "range"?: $.Value<S, string>;
     /** smtp-config-override. */
-    readonly "smtp-config-override"?: $.Value<S, string>;
+    readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
     /** view-by. */
     readonly "view-by"?: $.Value<S, string>;
+  };
+
+/** The components that a component of the kind `analytics/application-security-network/report` uses. */
+export type ApplicationSecurityNetworkReportUses<S extends $.Scope = $.Scope> =
+  {
+    readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
   };
 
 /** The fields of a component of the kind `analytics/application-security-network/scheduled-report`. */
@@ -313,7 +341,7 @@ export type ApplicationSecurityNetworkScheduledReportSpec<
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/application-security-network/scheduled-report` uses. */
@@ -327,6 +355,7 @@ export type ApplicationSecurityNetworkScheduledReportUses<
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/application-security/report`. */
@@ -356,9 +385,14 @@ export type ApplicationSecurityReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/application-security/report` uses. */
+export type ApplicationSecurityReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/application-security/scheduled-report`. */
@@ -401,7 +435,7 @@ export type ApplicationSecurityScheduledReportSpec<
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/application-security/scheduled-report` uses. */
@@ -415,6 +449,7 @@ export type ApplicationSecurityScheduledReportUses<
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/asm-bypass/report`. */
@@ -444,9 +479,14 @@ export type AsmBypassReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/asm-bypass/report` uses. */
+export type AsmBypassReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/asm-bypass/scheduled-report`. */
@@ -487,7 +527,7 @@ export type AsmBypassScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/asm-bypass/scheduled-report` uses. */
@@ -499,6 +539,7 @@ export type AsmBypassScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/asm-cpu/report`. */
@@ -528,9 +569,14 @@ export type AsmCpuReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/asm-cpu/report` uses. */
+export type AsmCpuReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/asm-cpu/scheduled-report`. */
@@ -571,7 +617,7 @@ export type AsmCpuScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/asm-cpu/scheduled-report` uses. */
@@ -583,6 +629,7 @@ export type AsmCpuScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/asm-enforced-entities/report`. */
@@ -612,9 +659,14 @@ export type AsmEnforcedEntitiesReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/asm-enforced-entities/report` uses. */
+export type AsmEnforcedEntitiesReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/asm-learning-suggestions/report`. */
@@ -644,9 +696,14 @@ export type AsmLearningSuggestionsReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/asm-learning-suggestions/report` uses. */
+export type AsmLearningSuggestionsReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/asm-memory/report`. */
@@ -676,9 +733,14 @@ export type AsmMemoryReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/asm-memory/report` uses. */
+export type AsmMemoryReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/asm-memory/scheduled-report`. */
@@ -719,7 +781,7 @@ export type AsmMemoryScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/asm-memory/scheduled-report` uses. */
@@ -731,6 +793,7 @@ export type AsmMemoryScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/asm-policy-changes/report`. */
@@ -760,9 +823,14 @@ export type AsmPolicyChangesReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/asm-policy-changes/report` uses. */
+export type AsmPolicyChangesReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/asm-violation/report`. */
@@ -792,9 +860,14 @@ export type AsmViolationReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/asm-violation/report` uses. */
+export type AsmViolationReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/asm-violation/scheduled-report`. */
@@ -802,7 +875,7 @@ export type AsmViolationScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
   /** first-time. */
   readonly "first-time"?: $.Value<S, string>;
   /** frequency. */
@@ -825,6 +898,7 @@ export type AsmViolationScheduledReportSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `analytics/asm-violation/scheduled-report` uses. */
 export type AsmViolationScheduledReportUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
 };
 
@@ -855,9 +929,14 @@ export type BotDefenseEventReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/bot-defense-event/report` uses. */
+export type BotDefenseEventReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/cpu/report`. */
@@ -887,9 +966,14 @@ export type CpuReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/cpu/report` uses. */
+export type CpuReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/cpu/scheduled-report`. */
@@ -930,7 +1014,7 @@ export type CpuScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/cpu/scheduled-report` uses. */
@@ -942,12 +1026,13 @@ export type CpuScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/device-traffic/scheduled-report`. */
 export type DeviceTrafficScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
   /** first-time. */
   readonly "first-time"?: $.Value<S, string>;
   /** frequency. */
@@ -969,6 +1054,7 @@ export type DeviceTrafficScheduledReportSpec<S extends $.Scope = $.Scope> = {
 
 /** The components that a component of the kind `analytics/device-traffic/scheduled-report` uses. */
 export type DeviceTrafficScheduledReportUses<S extends $.Scope = $.Scope> = {
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
 };
 
@@ -999,9 +1085,14 @@ export type DiskInfoReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/disk-info/report` uses. */
+export type DiskInfoReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/disk-info/scheduled-report`. */
@@ -1042,7 +1133,7 @@ export type DiskInfoScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/disk-info/scheduled-report` uses. */
@@ -1054,6 +1145,7 @@ export type DiskInfoScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/dns-cache-resolver/report`. */
@@ -1083,9 +1175,14 @@ export type DnsCacheResolverReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dns-cache-resolver/report` uses. */
+export type DnsCacheResolverReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/dns-dos/report`. */
@@ -1115,9 +1212,14 @@ export type DnsDosReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dns-dos/report` uses. */
+export type DnsDosReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/dns-profile/report`. */
@@ -1147,9 +1249,14 @@ export type DnsProfileReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dns-profile/report` uses. */
+export type DnsProfileReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/dns-protocol/report`. */
@@ -1179,15 +1286,20 @@ export type DnsProtocolReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dns-protocol/report` uses. */
+export type DnsProtocolReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/dns-protocol/scheduled-report`. */
 export type DnsProtocolScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
   /** first-time. */
   readonly "first-time"?: $.Value<S, string>;
   /** frequency. */
@@ -1209,6 +1321,7 @@ export type DnsProtocolScheduledReportSpec<S extends $.Scope = $.Scope> = {
 
 /** The components that a component of the kind `analytics/dns-protocol/scheduled-report` uses. */
 export type DnsProtocolScheduledReportUses<S extends $.Scope = $.Scope> = {
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
 };
 
@@ -1239,9 +1352,14 @@ export type DnsReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dns/report` uses. */
+export type DnsReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/dns/scheduled-report`. */
@@ -1282,7 +1400,7 @@ export type DnsScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/dns/scheduled-report` uses. */
@@ -1294,6 +1412,7 @@ export type DnsScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/dos-l3/report`. */
@@ -1323,9 +1442,14 @@ export type DosL3ReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dos-l3/report` uses. */
+export type DosL3ReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/dos-l3/scheduled-report`. */
@@ -1366,7 +1490,7 @@ export type DosL3ScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/dos-l3/scheduled-report` uses. */
@@ -1378,6 +1502,7 @@ export type DosL3ScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/dos-l7/report`. */
@@ -1407,9 +1532,14 @@ export type DosL7ReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dos-l7/report` uses. */
+export type DosL7ReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/dos-vis-attacks/report`. */
@@ -1439,9 +1569,14 @@ export type DosVisAttacksReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dos-vis-attacks/report` uses. */
+export type DosVisAttacksReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/dos-vis-common/report`. */
@@ -1471,9 +1606,14 @@ export type DosVisCommonReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dos-vis-common/report` uses. */
+export type DosVisCommonReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/dos-vis-vips/report`. */
@@ -1503,15 +1643,20 @@ export type DosVisVipsReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/dos-vis-vips/report` uses. */
+export type DosVisVipsReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/fw-nat/scheduled-report`. */
 export type FwNatScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
   /** first-time. */
   readonly "first-time"?: $.Value<S, string>;
   /** frequency. */
@@ -1533,6 +1678,7 @@ export type FwNatScheduledReportSpec<S extends $.Scope = $.Scope> = {
 
 /** The components that a component of the kind `analytics/fw-nat/scheduled-report` uses. */
 export type FwNatScheduledReportUses<S extends $.Scope = $.Scope> = {
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
 };
 
@@ -1608,9 +1754,14 @@ export type GtmWideipReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/gtm-wideip/report` uses. */
+export type GtmWideipReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/gui-widget`. */
@@ -1677,9 +1828,14 @@ export type HttpReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/http/report` uses. */
+export type HttpReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/http/scheduled-report`. */
@@ -1720,7 +1876,7 @@ export type HttpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/http/scheduled-report` uses. */
@@ -1732,6 +1888,7 @@ export type HttpScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/ip-intelligence/report`. */
@@ -1761,9 +1918,14 @@ export type IpIntelligenceReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/ip-intelligence/report` uses. */
+export type IpIntelligenceReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/ip-intelligence/scheduled-report`. */
@@ -1804,7 +1966,7 @@ export type IpIntelligenceScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/ip-intelligence/scheduled-report` uses. */
@@ -1816,6 +1978,7 @@ export type IpIntelligenceScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/ip-layer/report`. */
@@ -1845,9 +2008,14 @@ export type IpLayerReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/ip-layer/report` uses. */
+export type IpLayerReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/ip-layer/scheduled-report`. */
@@ -1888,7 +2056,7 @@ export type IpLayerScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/ip-layer/scheduled-report` uses. */
@@ -1900,6 +2068,7 @@ export type IpLayerScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/lsn-pool/report`. */
@@ -1929,9 +2098,14 @@ export type LsnPoolReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/lsn-pool/report` uses. */
+export type LsnPoolReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/lsn-pool/scheduled-report`. */
@@ -1972,7 +2146,7 @@ export type LsnPoolScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/lsn-pool/scheduled-report` uses. */
@@ -1984,6 +2158,7 @@ export type LsnPoolScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/memory/report`. */
@@ -2013,9 +2188,14 @@ export type MemoryReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/memory/report` uses. */
+export type MemoryReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/memory/scheduled-report`. */
@@ -2056,7 +2236,7 @@ export type MemoryScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/memory/scheduled-report` uses. */
@@ -2068,6 +2248,7 @@ export type MemoryScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/network/report`. */
@@ -2097,9 +2278,14 @@ export type NetworkReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/network/report` uses. */
+export type NetworkReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/network/scheduled-report`. */
@@ -2140,7 +2326,7 @@ export type NetworkScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/network/scheduled-report` uses. */
@@ -2152,6 +2338,7 @@ export type NetworkScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/network/stale-rules`. */
@@ -2195,9 +2382,14 @@ export type PemReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/pem/report` uses. */
+export type PemReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/pem/scheduled-report`. */
@@ -2238,7 +2430,7 @@ export type PemScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/pem/scheduled-report` uses. */
@@ -2250,6 +2442,7 @@ export type PemScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/pool-traffic/report`. */
@@ -2279,9 +2472,14 @@ export type PoolTrafficReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/pool-traffic/report` uses. */
+export type PoolTrafficReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/pool-traffic/scheduled-report`. */
@@ -2322,7 +2520,7 @@ export type PoolTrafficScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/pool-traffic/scheduled-report` uses. */
@@ -2334,6 +2532,7 @@ export type PoolTrafficScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/predefined-report`. */
@@ -2407,9 +2606,14 @@ export type ProcCpuReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/proc-cpu/report` uses. */
+export type ProcCpuReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/proc-cpu/scheduled-report`. */
@@ -2450,7 +2654,7 @@ export type ProcCpuScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/proc-cpu/scheduled-report` uses. */
@@ -2462,6 +2666,7 @@ export type ProcCpuScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/protocol-security-http/report`. */
@@ -2491,9 +2696,14 @@ export type ProtocolSecurityHttpReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/protocol-security-http/report` uses. */
+export type ProtocolSecurityHttpReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/protocol-security-http/scheduled-report`. */
@@ -2536,7 +2746,7 @@ export type ProtocolSecurityHttpScheduledReportSpec<
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/protocol-security-http/scheduled-report` uses. */
@@ -2550,6 +2760,7 @@ export type ProtocolSecurityHttpScheduledReportUses<
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/protocol-security/report`. */
@@ -2579,9 +2790,14 @@ export type ProtocolSecurityReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/protocol-security/report` uses. */
+export type ProtocolSecurityReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/protocol-security/scheduled-report`. */
@@ -2622,7 +2838,7 @@ export type ProtocolSecurityScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/protocol-security/scheduled-report` uses. */
@@ -2634,6 +2850,7 @@ export type ProtocolSecurityScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/report`. */
@@ -2663,9 +2880,14 @@ export type ReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/report` uses. */
+export type ReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/sip-dos/report`. */
@@ -2695,9 +2917,14 @@ export type SipDosReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/sip-dos/report` uses. */
+export type SipDosReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/sip-dos/scheduled-report`. */
@@ -2738,7 +2965,7 @@ export type SipDosScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/sip-dos/scheduled-report` uses. */
@@ -2750,6 +2977,7 @@ export type SipDosScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/sip/report`. */
@@ -2779,9 +3007,14 @@ export type SipReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/sip/report` uses. */
+export type SipReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/sip/scheduled-report`. */
@@ -2822,7 +3055,7 @@ export type SipScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/sip/scheduled-report` uses. */
@@ -2834,6 +3067,7 @@ export type SipScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. */
@@ -2841,7 +3075,7 @@ export type SslOrchestratorServiceVirtualScheduledReportSpec<
   S extends $.Scope = $.Scope,
 > = {
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
   /** first-time. */
   readonly "first-time"?: $.Value<S, string>;
   /** frequency. */
@@ -2865,6 +3099,7 @@ export type SslOrchestratorServiceVirtualScheduledReportSpec<
 export type SslOrchestratorServiceVirtualScheduledReportUses<
   S extends $.Scope = $.Scope,
 > = {
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
 };
 
@@ -2895,9 +3130,14 @@ export type SslOrchestratorReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/ssl-orchestrator/report` uses. */
+export type SslOrchestratorReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/ssl-orchestrator/scheduled-report`. */
@@ -2938,7 +3178,7 @@ export type SslOrchestratorScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/ssl-orchestrator/scheduled-report` uses. */
@@ -2950,6 +3190,7 @@ export type SslOrchestratorScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/swg-blocked/report`. */
@@ -2979,9 +3220,14 @@ export type SwgBlockedReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/swg-blocked/report` uses. */
+export type SwgBlockedReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/swg-blocked/scheduled-report`. */
@@ -3022,7 +3268,7 @@ export type SwgBlockedScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/swg-blocked/scheduled-report` uses. */
@@ -3034,6 +3280,7 @@ export type SwgBlockedScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/swg/report`. */
@@ -3063,9 +3310,14 @@ export type SwgReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/swg/report` uses. */
+export type SwgReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/swg/scheduled-report`. */
@@ -3106,7 +3358,7 @@ export type SwgScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/swg/scheduled-report` uses. */
@@ -3118,6 +3370,7 @@ export type SwgScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/system-monitor/report`. */
@@ -3147,9 +3400,14 @@ export type SystemMonitorReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/system-monitor/report` uses. */
+export type SystemMonitorReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/tcp-analytics/report`. */
@@ -3179,9 +3437,14 @@ export type TcpAnalyticsReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/tcp-analytics/report` uses. */
+export type TcpAnalyticsReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/tcp-analytics/scheduled-report`. */
@@ -3222,7 +3485,7 @@ export type TcpAnalyticsScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/tcp-analytics/scheduled-report` uses. */
@@ -3234,6 +3497,7 @@ export type TcpAnalyticsScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/tcp/report`. */
@@ -3263,9 +3527,14 @@ export type TcpReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/tcp/report` uses. */
+export type TcpReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/tcp/scheduled-report`. */
@@ -3306,7 +3575,7 @@ export type TcpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/tcp/scheduled-report` uses. */
@@ -3318,6 +3587,7 @@ export type TcpScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/tmm-dns-zone/report`. */
@@ -3347,9 +3617,14 @@ export type TmmDnsZoneReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/tmm-dns-zone/report` uses. */
+export type TmmDnsZoneReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/traffic-classification/report`. */
@@ -3379,9 +3654,14 @@ export type TrafficClassificationReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/traffic-classification/report` uses. */
+export type TrafficClassificationReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/traffic-classification/scheduled-report`. */
@@ -3424,7 +3704,7 @@ export type TrafficClassificationScheduledReportSpec<
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/traffic-classification/scheduled-report` uses. */
@@ -3438,6 +3718,7 @@ export type TrafficClassificationScheduledReportUses<
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/udp/report`. */
@@ -3467,9 +3748,14 @@ export type UdpReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/udp/report` uses. */
+export type UdpReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/udp/scheduled-report`. */
@@ -3510,7 +3796,7 @@ export type UdpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/udp/scheduled-report` uses. */
@@ -3522,6 +3808,7 @@ export type UdpScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/uri-type`. */
@@ -3564,9 +3851,14 @@ export type VcmpReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/vcmp/report` uses. */
+export type VcmpReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/vcmp/scheduled-report`. */
@@ -3607,7 +3899,7 @@ export type VcmpScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/vcmp/scheduled-report` uses. */
@@ -3619,6 +3911,7 @@ export type VcmpScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** The fields of a component of the kind `analytics/virtual/report`. */
@@ -3648,9 +3941,14 @@ export type VirtualReportSpec<S extends $.Scope = $.Scope> = {
   /** range. */
   readonly "range"?: $.Value<S, string>;
   /** smtp-config-override. */
-  readonly "smtp-config-override"?: $.Value<S, string>;
+  readonly "smtp-config-override"?: $.Link<S, "sys/smtp-server">;
   /** view-by. */
   readonly "view-by"?: $.Value<S, string>;
+};
+
+/** The components that a component of the kind `analytics/virtual/report` uses. */
+export type VirtualReportUses<S extends $.Scope = $.Scope> = {
+  readonly "smtp-config-override"?: $.NameOf<S, "sys/smtp-server">;
 };
 
 /** The fields of a component of the kind `analytics/virtual/scheduled-report`. */
@@ -3691,7 +3989,7 @@ export type VirtualScheduledReportSpec<S extends $.Scope = $.Scope> = {
   /** smtp-config. */
   readonly "smtp-config"?: $.Link<S, "sys/smtp-server">;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
 };
 
 /** The components that a component of the kind `analytics/virtual/scheduled-report` uses. */
@@ -3703,11 +4001,15 @@ export type VirtualScheduledReportUses<S extends $.Scope = $.Scope> = {
     "analytics/predefined-report"
   >;
   readonly "smtp-config"?: $.NameOf<S, "sys/smtp-server">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
 };
 
 /** What a component of each kind of the module can state. */
 export interface Components<S extends $.Scope> {
-  "analytics/afm-sweeper/report": { spec: AfmSweeperReportSpec<S> };
+  "analytics/afm-sweeper/report": {
+    spec: AfmSweeperReportSpec<S>;
+    uses: AfmSweeperReportUses<S>;
+  };
   "analytics/afm-sweeper/scheduled-report": {
     spec: AfmSweeperScheduledReportSpec<S>;
     uses: AfmSweeperScheduledReportUses<S>;
@@ -3718,6 +4020,7 @@ export interface Components<S extends $.Scope> {
   };
   "analytics/application-security-anomalies/report": {
     spec: ApplicationSecurityAnomaliesReportSpec<S>;
+    uses: ApplicationSecurityAnomaliesReportUses<S>;
   };
   "analytics/application-security-anomalies/scheduled-report": {
     spec: ApplicationSecurityAnomaliesScheduledReportSpec<S>;
@@ -3725,9 +4028,11 @@ export interface Components<S extends $.Scope> {
   };
   "analytics/application-security-incidents/report": {
     spec: ApplicationSecurityIncidentsReportSpec<S>;
+    uses: ApplicationSecurityIncidentsReportUses<S>;
   };
   "analytics/application-security-network/report": {
     spec: ApplicationSecurityNetworkReportSpec<S>;
+    uses: ApplicationSecurityNetworkReportUses<S>;
   };
   "analytics/application-security-network/scheduled-report": {
     spec: ApplicationSecurityNetworkScheduledReportSpec<S>;
@@ -3735,42 +4040,61 @@ export interface Components<S extends $.Scope> {
   };
   "analytics/application-security/report": {
     spec: ApplicationSecurityReportSpec<S>;
+    uses: ApplicationSecurityReportUses<S>;
   };
   "analytics/application-security/scheduled-report": {
     spec: ApplicationSecurityScheduledReportSpec<S>;
     uses: ApplicationSecurityScheduledReportUses<S>;
   };
-  "analytics/asm-bypass/report": { spec: AsmBypassReportSpec<S> };
+  "analytics/asm-bypass/report": {
+    spec: AsmBypassReportSpec<S>;
+    uses: AsmBypassReportUses<S>;
+  };
   "analytics/asm-bypass/scheduled-report": {
     spec: AsmBypassScheduledReportSpec<S>;
     uses: AsmBypassScheduledReportUses<S>;
   };
-  "analytics/asm-cpu/report": { spec: AsmCpuReportSpec<S> };
+  "analytics/asm-cpu/report": {
+    spec: AsmCpuReportSpec<S>;
+    uses: AsmCpuReportUses<S>;
+  };
   "analytics/asm-cpu/scheduled-report": {
     spec: AsmCpuScheduledReportSpec<S>;
     uses: AsmCpuScheduledReportUses<S>;
   };
   "analytics/asm-enforced-entities/report": {
     spec: AsmEnforcedEntitiesReportSpec<S>;
+    uses: AsmEnforcedEntitiesReportUses<S>;
   };
   "analytics/asm-learning-suggestions/report": {
     spec: AsmLearningSuggestionsReportSpec<S>;
+    uses: AsmLearningSuggestionsReportUses<S>;
   };
-  "analytics/asm-memory/report": { spec: AsmMemoryReportSpec<S> };
+  "analytics/asm-memory/report": {
+    spec: AsmMemoryReportSpec<S>;
+    uses: AsmMemoryReportUses<S>;
+  };
   "analytics/asm-memory/scheduled-report": {
     spec: AsmMemoryScheduledReportSpec<S>;
     uses: AsmMemoryScheduledReportUses<S>;
   };
   "analytics/asm-policy-changes/report": {
     spec: AsmPolicyChangesReportSpec<S>;
+    uses: AsmPolicyChangesReportUses<S>;
   };
-  "analytics/asm-violation/report": { spec: AsmViolationReportSpec<S> };
+  "analytics/asm-violation/report": {
+    spec: AsmViolationReportSpec<S>;
+    uses: AsmViolationReportUses<S>;
+  };
   "analytics/asm-violation/scheduled-report": {
     spec: AsmViolationScheduledReportSpec<S>;
     uses: AsmViolationScheduledReportUses<S>;
   };
-  "analytics/bot-defense-event/report": { spec: BotDefenseEventReportSpec<S> };
-  "analytics/cpu/report": { spec: CpuReportSpec<S> };
+  "analytics/bot-defense-event/report": {
+    spec: BotDefenseEventReportSpec<S>;
+    uses: BotDefenseEventReportUses<S>;
+  };
+  "analytics/cpu/report": { spec: CpuReportSpec<S>; uses: CpuReportUses<S> };
   "analytics/cpu/scheduled-report": {
     spec: CpuScheduledReportSpec<S>;
     uses: CpuScheduledReportUses<S>;
@@ -3779,35 +4103,63 @@ export interface Components<S extends $.Scope> {
     spec: DeviceTrafficScheduledReportSpec<S>;
     uses: DeviceTrafficScheduledReportUses<S>;
   };
-  "analytics/disk-info/report": { spec: DiskInfoReportSpec<S> };
+  "analytics/disk-info/report": {
+    spec: DiskInfoReportSpec<S>;
+    uses: DiskInfoReportUses<S>;
+  };
   "analytics/disk-info/scheduled-report": {
     spec: DiskInfoScheduledReportSpec<S>;
     uses: DiskInfoScheduledReportUses<S>;
   };
   "analytics/dns-cache-resolver/report": {
     spec: DnsCacheResolverReportSpec<S>;
+    uses: DnsCacheResolverReportUses<S>;
   };
-  "analytics/dns-dos/report": { spec: DnsDosReportSpec<S> };
-  "analytics/dns-profile/report": { spec: DnsProfileReportSpec<S> };
-  "analytics/dns-protocol/report": { spec: DnsProtocolReportSpec<S> };
+  "analytics/dns-dos/report": {
+    spec: DnsDosReportSpec<S>;
+    uses: DnsDosReportUses<S>;
+  };
+  "analytics/dns-profile/report": {
+    spec: DnsProfileReportSpec<S>;
+    uses: DnsProfileReportUses<S>;
+  };
+  "analytics/dns-protocol/report": {
+    spec: DnsProtocolReportSpec<S>;
+    uses: DnsProtocolReportUses<S>;
+  };
   "analytics/dns-protocol/scheduled-report": {
     spec: DnsProtocolScheduledReportSpec<S>;
     uses: DnsProtocolScheduledReportUses<S>;
   };
-  "analytics/dns/report": { spec: DnsReportSpec<S> };
+  "analytics/dns/report": { spec: DnsReportSpec<S>; uses: DnsReportUses<S> };
   "analytics/dns/scheduled-report": {
     spec: DnsScheduledReportSpec<S>;
     uses: DnsScheduledReportUses<S>;
   };
-  "analytics/dos-l3/report": { spec: DosL3ReportSpec<S> };
+  "analytics/dos-l3/report": {
+    spec: DosL3ReportSpec<S>;
+    uses: DosL3ReportUses<S>;
+  };
   "analytics/dos-l3/scheduled-report": {
     spec: DosL3ScheduledReportSpec<S>;
     uses: DosL3ScheduledReportUses<S>;
   };
-  "analytics/dos-l7/report": { spec: DosL7ReportSpec<S> };
-  "analytics/dos-vis-attacks/report": { spec: DosVisAttacksReportSpec<S> };
-  "analytics/dos-vis-common/report": { spec: DosVisCommonReportSpec<S> };
-  "analytics/dos-vis-vips/report": { spec: DosVisVipsReportSpec<S> };
+  "analytics/dos-l7/report": {
+    spec: DosL7ReportSpec<S>;
+    uses: DosL7ReportUses<S>;
+  };
+  "analytics/dos-vis-attacks/report": {
+    spec: DosVisAttacksReportSpec<S>;
+    uses: DosVisAttacksReportUses<S>;
+  };
+  "analytics/dos-vis-common/report": {
+    spec: DosVisCommonReportSpec<S>;
+    uses: DosVisCommonReportUses<S>;
+  };
+  "analytics/dos-vis-vips/report": {
+    spec: DosVisVipsReportSpec<S>;
+    uses: DosVisVipsReportUses<S>;
+  };
   "analytics/fw-nat/scheduled-report": {
     spec: FwNatScheduledReportSpec<S>;
     uses: FwNatScheduledReportUses<S>;
@@ -3816,45 +4168,66 @@ export interface Components<S extends $.Scope> {
     spec: GlobalSettingsSpec<S>;
     uses: GlobalSettingsUses<S>;
   };
-  "analytics/gtm-wideip/report": { spec: GtmWideipReportSpec<S> };
+  "analytics/gtm-wideip/report": {
+    spec: GtmWideipReportSpec<S>;
+    uses: GtmWideipReportUses<S>;
+  };
   "analytics/gui-widget": { spec: GuiWidgetSpec<S>; uses: GuiWidgetUses<S> };
-  "analytics/http/report": { spec: HttpReportSpec<S> };
+  "analytics/http/report": { spec: HttpReportSpec<S>; uses: HttpReportUses<S> };
   "analytics/http/scheduled-report": {
     spec: HttpScheduledReportSpec<S>;
     uses: HttpScheduledReportUses<S>;
   };
-  "analytics/ip-intelligence/report": { spec: IpIntelligenceReportSpec<S> };
+  "analytics/ip-intelligence/report": {
+    spec: IpIntelligenceReportSpec<S>;
+    uses: IpIntelligenceReportUses<S>;
+  };
   "analytics/ip-intelligence/scheduled-report": {
     spec: IpIntelligenceScheduledReportSpec<S>;
     uses: IpIntelligenceScheduledReportUses<S>;
   };
-  "analytics/ip-layer/report": { spec: IpLayerReportSpec<S> };
+  "analytics/ip-layer/report": {
+    spec: IpLayerReportSpec<S>;
+    uses: IpLayerReportUses<S>;
+  };
   "analytics/ip-layer/scheduled-report": {
     spec: IpLayerScheduledReportSpec<S>;
     uses: IpLayerScheduledReportUses<S>;
   };
-  "analytics/lsn-pool/report": { spec: LsnPoolReportSpec<S> };
+  "analytics/lsn-pool/report": {
+    spec: LsnPoolReportSpec<S>;
+    uses: LsnPoolReportUses<S>;
+  };
   "analytics/lsn-pool/scheduled-report": {
     spec: LsnPoolScheduledReportSpec<S>;
     uses: LsnPoolScheduledReportUses<S>;
   };
-  "analytics/memory/report": { spec: MemoryReportSpec<S> };
+  "analytics/memory/report": {
+    spec: MemoryReportSpec<S>;
+    uses: MemoryReportUses<S>;
+  };
   "analytics/memory/scheduled-report": {
     spec: MemoryScheduledReportSpec<S>;
     uses: MemoryScheduledReportUses<S>;
   };
-  "analytics/network/report": { spec: NetworkReportSpec<S> };
+  "analytics/network/report": {
+    spec: NetworkReportSpec<S>;
+    uses: NetworkReportUses<S>;
+  };
   "analytics/network/scheduled-report": {
     spec: NetworkScheduledReportSpec<S>;
     uses: NetworkScheduledReportUses<S>;
   };
   "analytics/network/stale-rules": { spec: NetworkStaleRulesSpec<S> };
-  "analytics/pem/report": { spec: PemReportSpec<S> };
+  "analytics/pem/report": { spec: PemReportSpec<S>; uses: PemReportUses<S> };
   "analytics/pem/scheduled-report": {
     spec: PemScheduledReportSpec<S>;
     uses: PemScheduledReportUses<S>;
   };
-  "analytics/pool-traffic/report": { spec: PoolTrafficReportSpec<S> };
+  "analytics/pool-traffic/report": {
+    spec: PoolTrafficReportSpec<S>;
+    uses: PoolTrafficReportUses<S>;
+  };
   "analytics/pool-traffic/scheduled-report": {
     spec: PoolTrafficScheduledReportSpec<S>;
     uses: PoolTrafficScheduledReportUses<S>;
@@ -3863,30 +4236,40 @@ export interface Components<S extends $.Scope> {
     spec: PredefinedReportSpec<S>;
     uses: PredefinedReportUses<S>;
   };
-  "analytics/proc-cpu/report": { spec: ProcCpuReportSpec<S> };
+  "analytics/proc-cpu/report": {
+    spec: ProcCpuReportSpec<S>;
+    uses: ProcCpuReportUses<S>;
+  };
   "analytics/proc-cpu/scheduled-report": {
     spec: ProcCpuScheduledReportSpec<S>;
     uses: ProcCpuScheduledReportUses<S>;
   };
   "analytics/protocol-security-http/report": {
     spec: ProtocolSecurityHttpReportSpec<S>;
+    uses: ProtocolSecurityHttpReportUses<S>;
   };
   "analytics/protocol-security-http/scheduled-report": {
     spec: ProtocolSecurityHttpScheduledReportSpec<S>;
     uses: ProtocolSecurityHttpScheduledReportUses<S>;
   };
-  "analytics/protocol-security/report": { spec: ProtocolSecurityReportSpec<S> };
+  "analytics/protocol-security/report": {
+    spec: ProtocolSecurityReportSpec<S>;
+    uses: ProtocolSecurityReportUses<S>;
+  };
   "analytics/protocol-security/scheduled-report": {
     spec: ProtocolSecurityScheduledReportSpec<S>;
     uses: ProtocolSecurityScheduledReportUses<S>;
   };
-  "analytics/report": { spec: ReportSpec<S> };
-  "analytics/sip-dos/report": { spec: SipDosReportSpec<S> };
+  "analytics/report": { spec: ReportSpec<S>; uses: ReportUses<S> };
+  "analytics/sip-dos/report": {
+    spec: SipDosReportSpec<S>;
+    uses: SipDosReportUses<S>;
+  };
   "analytics/sip-dos/scheduled-report": {
     spec: SipDosScheduledReportSpec<S>;
     uses: SipDosScheduledReportUses<S>;
   };
-  "analytics/sip/report": { spec: SipReportSpec<S> };
+  "analytics/sip/report": { spec: SipReportSpec<S>; uses: SipReportUses<S> };
   "analytics/sip/scheduled-report": {
     spec: SipScheduledReportSpec<S>;
     uses: SipScheduledReportUses<S>;
@@ -3895,52 +4278,71 @@ export interface Components<S extends $.Scope> {
     spec: SslOrchestratorServiceVirtualScheduledReportSpec<S>;
     uses: SslOrchestratorServiceVirtualScheduledReportUses<S>;
   };
-  "analytics/ssl-orchestrator/report": { spec: SslOrchestratorReportSpec<S> };
+  "analytics/ssl-orchestrator/report": {
+    spec: SslOrchestratorReportSpec<S>;
+    uses: SslOrchestratorReportUses<S>;
+  };
   "analytics/ssl-orchestrator/scheduled-report": {
     spec: SslOrchestratorScheduledReportSpec<S>;
     uses: SslOrchestratorScheduledReportUses<S>;
   };
-  "analytics/swg-blocked/report": { spec: SwgBlockedReportSpec<S> };
+  "analytics/swg-blocked/report": {
+    spec: SwgBlockedReportSpec<S>;
+    uses: SwgBlockedReportUses<S>;
+  };
   "analytics/swg-blocked/scheduled-report": {
     spec: SwgBlockedScheduledReportSpec<S>;
     uses: SwgBlockedScheduledReportUses<S>;
   };
-  "analytics/swg/report": { spec: SwgReportSpec<S> };
+  "analytics/swg/report": { spec: SwgReportSpec<S>; uses: SwgReportUses<S> };
   "analytics/swg/scheduled-report": {
     spec: SwgScheduledReportSpec<S>;
     uses: SwgScheduledReportUses<S>;
   };
-  "analytics/system-monitor/report": { spec: SystemMonitorReportSpec<S> };
-  "analytics/tcp-analytics/report": { spec: TcpAnalyticsReportSpec<S> };
+  "analytics/system-monitor/report": {
+    spec: SystemMonitorReportSpec<S>;
+    uses: SystemMonitorReportUses<S>;
+  };
+  "analytics/tcp-analytics/report": {
+    spec: TcpAnalyticsReportSpec<S>;
+    uses: TcpAnalyticsReportUses<S>;
+  };
   "analytics/tcp-analytics/scheduled-report": {
     spec: TcpAnalyticsScheduledReportSpec<S>;
     uses: TcpAnalyticsScheduledReportUses<S>;
   };
-  "analytics/tcp/report": { spec: TcpReportSpec<S> };
+  "analytics/tcp/report": { spec: TcpReportSpec<S>; uses: TcpReportUses<S> };
   "analytics/tcp/scheduled-report": {
     spec: TcpScheduledReportSpec<S>;
     uses: TcpScheduledReportUses<S>;
   };
-  "analytics/tmm-dns-zone/report": { spec: TmmDnsZoneReportSpec<S> };
+  "analytics/tmm-dns-zone/report": {
+    spec: TmmDnsZoneReportSpec<S>;
+    uses: TmmDnsZoneReportUses<S>;
+  };
   "analytics/traffic-classification/report": {
     spec: TrafficClassificationReportSpec<S>;
+    uses: TrafficClassificationReportUses<S>;
   };
   "analytics/traffic-classification/scheduled-report": {
     spec: TrafficClassificationScheduledReportSpec<S>;
     uses: TrafficClassificationScheduledReportUses<S>;
   };
-  "analytics/udp/report": { spec: UdpReportSpec<S> };
+  "analytics/udp/report": { spec: UdpReportSpec<S>; uses: UdpReportUses<S> };
   "analytics/udp/scheduled-report": {
     spec: UdpScheduledReportSpec<S>;
     uses: UdpScheduledReportUses<S>;
   };
   "analytics/uri-type": { spec: UriTypeSpec<S>; uses: UriTypeUses<S> };
-  "analytics/vcmp/report": { spec: VcmpReportSpec<S> };
+  "analytics/vcmp/report": { spec: VcmpReportSpec<S>; uses: VcmpReportUses<S> };
   "analytics/vcmp/scheduled-report": {
     spec: VcmpScheduledReportSpec<S>;
     uses: VcmpScheduledReportUses<S>;
   };
-  "analytics/virtual/report": { spec: VirtualReportSpec<S> };
+  "analytics/virtual/report": {
+    spec: VirtualReportSpec<S>;
+    uses: VirtualReportUses<S>;
+  };
   "analytics/virtual/scheduled-report": {
     spec: VirtualScheduledReportSpec<S>;
     uses: VirtualScheduledReportUses<S>;

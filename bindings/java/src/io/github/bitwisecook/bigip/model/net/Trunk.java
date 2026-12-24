@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -41,12 +43,25 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -89,8 +104,8 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> distributionHash() {
-        return readText("distribution-hash");
+    public Optional<DistributionHash> distributionHash() {
+        return readWord("distribution-hash", DistributionHash.values());
     }
 
     /**
@@ -111,8 +126,8 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lacp() {
-        return readText("lacp");
+    public Optional<Boolean> lacp() {
+        return readFlag("lacp");
     }
 
     /**
@@ -122,8 +137,8 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lacpMode() {
-        return readText("lacp-mode");
+    public Optional<LacpMode> lacpMode() {
+        return readWord("lacp-mode", LacpMode.values());
     }
 
     /**
@@ -133,8 +148,8 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> lacpTimeout() {
-        return readText("lacp-timeout");
+    public Optional<LacpTimeout> lacpTimeout() {
+        return readWord("lacp-timeout", LacpTimeout.values());
     }
 
     /**
@@ -144,8 +159,8 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> linkSelectPolicy() {
-        return readText("link-select-policy");
+    public Optional<LinkSelectPolicy> linkSelectPolicy() {
+        return readWord("link-select-policy", LinkSelectPolicy.values());
     }
 
     /**
@@ -188,8 +203,8 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> stp() {
-        return readText("stp");
+    public Optional<Boolean> stp() {
+        return readFlag("stp");
     }
 
     /**
@@ -234,5 +249,91 @@ public final class Trunk extends TypedObject implements Named<Trunk> {
      */
     public Links<Interface> interfaces() {
         return readLinks("interfaces", null, Interface.class);
+    }
+
+    /** The words of <code>distribution-hash</code>. */
+    public enum DistributionHash implements Word {
+        /** <code>dst-mac</code>. */
+        DST_MAC("dst-mac"),
+        /** <code>src-dst-ipport</code>. */
+        SRC_DST_IPPORT("src-dst-ipport"),
+        /** <code>src-dst-mac</code>. */
+        SRC_DST_MAC("src-dst-mac"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DistributionHash(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lacp-mode</code>. */
+    public enum LacpMode implements Word {
+        /** <code>active</code>. */
+        ACTIVE("active"),
+        /** <code>passive</code>. */
+        PASSIVE("passive"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LacpMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lacp-timeout</code>. */
+    public enum LacpTimeout implements Word {
+        /** <code>short</code>. */
+        SHORT("short"),
+        /** <code>long</code>. */
+        LONG("long"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LacpTimeout(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>link-select-policy</code>. */
+    public enum LinkSelectPolicy implements Word {
+        /** <code>auto</code>. */
+        AUTO("auto"),
+        /** <code>maximum-bandwidth</code>. */
+        MAXIMUM_BANDWIDTH("maximum-bandwidth"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LinkSelectPolicy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

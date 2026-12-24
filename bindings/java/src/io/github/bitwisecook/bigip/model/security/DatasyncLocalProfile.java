@@ -8,8 +8,12 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -40,12 +44,25 @@ public final class DatasyncLocalProfile extends TypedObject implements Named<Dat
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -66,8 +83,8 @@ public final class DatasyncLocalProfile extends TypedObject implements Named<Dat
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dsArea() {
-        return readText("ds-area");
+    public Optional<DsArea> dsArea() {
+        return readWord("ds-area", DsArea.values());
     }
 
     /**
@@ -110,8 +127,8 @@ public final class DatasyncLocalProfile extends TypedObject implements Named<Dat
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> maxGenRows() {
-        return readText("max-gen-rows");
+    public Optional<NumberOrWord> maxGenRows() {
+        return readNumberOrWord("max-gen-rows");
     }
 
     /**
@@ -143,8 +160,8 @@ public final class DatasyncLocalProfile extends TypedObject implements Named<Dat
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> offlineUntilGen() {
-        return readText("offline-until-gen");
+    public Optional<ValueOrText<OfflineUntilGen>> offlineUntilGen() {
+        return readOpenWord("offline-until-gen", OfflineUntilGen.values());
     }
 
     /**
@@ -159,7 +176,7 @@ public final class DatasyncLocalProfile extends TypedObject implements Named<Dat
     }
 
     /**
-     * max-iowait-percent.
+     * max-iowait-percent. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -167,5 +184,52 @@ public final class DatasyncLocalProfile extends TypedObject implements Named<Dat
      */
     public OptionalLong maxIowaitPercent() {
         return readInteger("max-iowait-percent");
+    }
+
+    /** The words of <code>ds-area</code>. */
+    public enum DsArea implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>asm</code>. */
+        ASM("asm"),
+        /** <code>fps</code>. */
+        FPS("fps"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DsArea(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>offline-until-gen</code>. */
+    public enum OfflineUntilGen implements Word {
+        /** <code>enable</code>. */
+        ENABLE("enable"),
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        ;
+
+        private final String text;
+
+        OfflineUntilGen(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

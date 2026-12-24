@@ -8,20 +8,28 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * gtm/listener-doh-proxy.
  *
- * <p>Kind <code>gtm/listener-doh-proxy</code>. Access: refer.
+ * <p>Kind <code>gtm/listener-doh-proxy</code>. Access: read.
  */
 public final class ListenerDohProxy extends TypedObject implements Named<ListenerDohProxy> {
     /** The kind. */
     public static final String KIND = "gtm/listener-doh-proxy";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +40,283 @@ public final class ListenerDohProxy extends TypedObject implements Named<Listene
      */
     public ListenerDohProxy(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * address.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> address() {
+        return readAddress("address");
+    }
+
+    /**
+     * advertise.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> advertise() {
+        return readFlag("advertise");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * auto-lasthop.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AutoLasthop> autoLasthop() {
+        return readWord("auto-lasthop", AutoLasthop.values());
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * fallback-persistence.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> fallbackPersistence() {
+        return fallbackPersistenceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #fallbackPersistence}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> fallbackPersistenceLink() {
+        return readLink("fallback-persistence", BigipObject.class);
+    }
+
+    /**
+     * last-hop-pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> lastHopPool() {
+        return lastHopPoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #lastHopPool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> lastHopPoolLink() {
+        return readLink("last-hop-pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
+    }
+
+    /**
+     * mask.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> mask() {
+        return readAddress("mask");
+    }
+
+    /**
+     * persist.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<BigipObject> persist() {
+        return readLinks("persist", null, BigipObject.class);
+    }
+
+    /**
+     * pool.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Pool> pool() {
+        return poolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Pool>> poolLink() {
+        return readLink("pool", io.github.bitwisecook.bigip.model.ltm.Pool.class);
+    }
+
+    /**
+     * port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> port() {
+        return readText("port");
+    }
+
+    /**
+     * profiles.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ListenerDohProxyProfile> profiles() {
+        return readParts("profiles", ListenerDohProxyProfile.class);
+    }
+
+    /**
+     * rules.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<io.github.bitwisecook.bigip.model.ltm.Rule> rules() {
+        return readLinks("rules", null, io.github.bitwisecook.bigip.model.ltm.Rule.class);
+    }
+
+    /**
+     * source-port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SourcePort> sourcePort() {
+        return readWord("source-port", SourcePort.values());
+    }
+
+    /**
+     * translate-address.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> translateAddress() {
+        return readFlag("translate-address");
+    }
+
+    /**
+     * translate-port.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> translatePort() {
+        return readFlag("translate-port");
+    }
+
+    /**
+     * vlans.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<BigipObject> vlans() {
+        return readLinks("vlans", null, BigipObject.class);
+    }
+
+    /** The words of <code>auto-lasthop</code>. */
+    public enum AutoLasthop implements Word {
+        /** <code>default</code>. */
+        DEFAULT("default"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AutoLasthop(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>source-port</code>. */
+    public enum SourcePort implements Word {
+        /** <code>change</code>. */
+        CHANGE("change"),
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SourcePort(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

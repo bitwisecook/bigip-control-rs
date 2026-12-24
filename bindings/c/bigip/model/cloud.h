@@ -48,7 +48,7 @@ typedef struct bigip_cloud_ltm_pool_members {
 /**
  * cloud/ltm/pools.
  *
- * Kind `cloud/ltm/pools`. Access: refer.
+ * Kind `cloud/ltm/pools`. Access: read.
  */
 typedef struct bigip_cloud_ltm_pools {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -57,7 +57,7 @@ typedef struct bigip_cloud_ltm_pools {
 /**
  * cloud/ltm/virtual-servers.
  *
- * Kind `cloud/ltm/virtual-servers`. Access: refer.
+ * Kind `cloud/ltm/virtual-servers`. Access: read.
  */
 typedef struct bigip_cloud_ltm_virtual_servers {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -112,24 +112,90 @@ static inline bool bigip_cloud_ltm_pool_members_of(const bigip_observation *obse
 
 /** The kind `cloud/ltm/pools`. */
 #define BIGIP_CLOUD_LTM_POOLS_KIND "cloud/ltm/pools"
-/** The access to `cloud/ltm/pools`: `refer`. */
-#define BIGIP_CLOUD_LTM_POOLS_ACCESS "refer"
+/** The access to `cloud/ltm/pools`: `read`. */
+#define BIGIP_CLOUD_LTM_POOLS_ACCESS "read"
 /** True, and the object, if the observation has the kind `cloud/ltm/pools`. */
 static inline bool bigip_cloud_ltm_pools_of(const bigip_observation *observation,
                                             bigip_cloud_ltm_pools *object) {
     return bigip_model_of(observation, "cloud/ltm/pools", &object->observation);
+}
+/** auth-partition. */
+static inline bigip_got bigip_cloud_ltm_pools_get_auth_partition(bigip_cloud_ltm_pools object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "auth-partition", value);
+}
+/** description. */
+static inline bigip_got bigip_cloud_ltm_pools_get_description(bigip_cloud_ltm_pools object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** last-update-micros. */
+static inline bigip_got bigip_cloud_ltm_pools_get_last_update_micros(bigip_cloud_ltm_pools object,
+                                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "last-update-micros", value);
+}
+/** object-id. */
+static inline bigip_got bigip_cloud_ltm_pools_get_object_id(bigip_cloud_ltm_pools object,
+                                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "object-id", value);
+}
+/** pool-member-references. */
+static inline bigip_got
+bigip_cloud_ltm_pools_get_pool_member_references(bigip_cloud_ltm_pools object, bigip_names *value) {
+    return bigip_model_links(object.observation, "pool-member-references", value);
 }
 
 // cloud/ltm/virtual-servers
 
 /** The kind `cloud/ltm/virtual-servers`. */
 #define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_KIND "cloud/ltm/virtual-servers"
-/** The access to `cloud/ltm/virtual-servers`: `refer`. */
-#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_ACCESS "refer"
+/** The access to `cloud/ltm/virtual-servers`: `read`. */
+#define BIGIP_CLOUD_LTM_VIRTUAL_SERVERS_ACCESS "read"
 /** True, and the object, if the observation has the kind `cloud/ltm/virtual-servers`. */
 static inline bool bigip_cloud_ltm_virtual_servers_of(const bigip_observation *observation,
                                                       bigip_cloud_ltm_virtual_servers *object) {
     return bigip_model_of(observation, "cloud/ltm/virtual-servers", &object->observation);
+}
+/** address. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_address(bigip_cloud_ltm_virtual_servers object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "address", value);
+}
+/** auth-partition. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_auth_partition(bigip_cloud_ltm_virtual_servers object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "auth-partition", value);
+}
+/** description. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_description(bigip_cloud_ltm_virtual_servers object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** last-update-micros. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_last_update_micros(bigip_cloud_ltm_virtual_servers object,
+                                                       int64_t *value) {
+    return bigip_model_integer(object.observation, "last-update-micros", value);
+}
+/** object-id. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_object_id(bigip_cloud_ltm_virtual_servers object,
+                                              int64_t *value) {
+    return bigip_model_integer(object.observation, "object-id", value);
+}
+/** pool-reference. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_pool_reference(bigip_cloud_ltm_virtual_servers object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "pool-reference", value);
+}
+/** port. */
+static inline bigip_got
+bigip_cloud_ltm_virtual_servers_get_port(bigip_cloud_ltm_virtual_servers object, int64_t *value) {
+    return bigip_model_integer(object.observation, "port", value);
 }
 
 // cloud/services/iapp

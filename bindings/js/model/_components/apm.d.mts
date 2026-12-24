@@ -401,7 +401,7 @@ export type AaaHttpConnectorRequestSpec<S extends $.Scope = $.Scope> = {
   /** secure-variables. */
   readonly "secure-variables"?: $.Value<S, readonly string[]>;
   /** transport. */
-  readonly "transport"?: $.Value<S, string>;
+  readonly "transport"?: $.Link<S, "apm/aaa/http-connector-transport">;
   /** url. */
   readonly "url"?: $.Value<S, string>;
   /** username. */
@@ -411,6 +411,7 @@ export type AaaHttpConnectorRequestSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `apm/aaa/http-connector-request` uses. */
 export type AaaHttpConnectorRequestUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "transport"?: $.NameOf<S, "apm/aaa/http-connector-transport">;
 };
 
 /** The fields of a component of the kind `apm/aaa/http-connector-transport`. */
@@ -418,11 +419,11 @@ export type AaaHttpConnectorTransportSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** dns-resolver. */
-  readonly "dns-resolver"?: $.Value<S, string>;
+  readonly "dns-resolver"?: $.Link<S, "net/dns-resolver">;
   /** max-response-size. Default: `32768`. */
   readonly "max-response-size"?: $.Value<S, number>;
   /** ssl-profile. */
-  readonly "ssl-profile"?: $.Value<S, string>;
+  readonly "ssl-profile"?: $.Link<S, "ltm/profile/server-ssl">;
   /** target-vs. */
   readonly "target-vs"?: $.Value<S, string>;
   /** timeout. Default: `5`. */
@@ -432,6 +433,8 @@ export type AaaHttpConnectorTransportSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `apm/aaa/http-connector-transport` uses. */
 export type AaaHttpConnectorTransportUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "dns-resolver"?: $.NameOf<S, "net/dns-resolver">;
+  readonly "ssl-profile"?: $.NameOf<S, "ltm/profile/server-ssl">;
 };
 
 /** The fields of a component of the kind `apm/aaa/kerberos`. */
@@ -640,13 +643,13 @@ export type AaaOauthProviderSpec<S extends $.Scope = $.Scope> = {
     >
   >;
   /** allow-self-signed-jwk-cert. Default: `yes`. */
-  readonly "allow-self-signed-jwk-cert"?: $.Value<S, string>;
+  readonly "allow-self-signed-jwk-cert"?: $.Value<S, $.Word<"true" | "false">>;
   /** auto-jwt-config-name. */
   readonly "auto-jwt-config-name"?: $.Link<S, "apm/oauth/jwt-config">;
   /** discovery-interval. Default: `0`. */
   readonly "discovery-interval"?: $.Value<S, number>;
   /** ignore-expired-cert. Default: `false`. */
-  readonly "ignore-expired-cert"?: $.Value<S, string>;
+  readonly "ignore-expired-cert"?: $.Value<S, $.Word<"true" | "false">>;
   /** introspect. Default: `undefined`. */
   readonly "introspect"?: $.Value<S, string>;
   /** last-discovery-time. */
@@ -664,7 +667,7 @@ export type AaaOauthProviderSpec<S extends $.Scope = $.Scope> = {
   /** trusted-ca-bundle. */
   readonly "trusted-ca-bundle"?: $.Link<S, "sys/file/ssl-cert">;
   /** use-auto-jwt-config. Default: `true`. */
-  readonly "use-auto-jwt-config"?: $.Value<S, string>;
+  readonly "use-auto-jwt-config"?: $.Value<S, $.Word<"true" | "false">>;
   /** userinfo-request-uri. */
   readonly "userinfo-request-uri"?: $.Value<S, string>;
 };
@@ -927,7 +930,7 @@ export type AaaRadiusSpec<S extends $.Scope = $.Scope> = {
       | "administrative"
       | "nas-prompt"
       | "authenticate-only"
-      | "callback-nas-promit"
+      | "callback-nas-prompt"
       | "call-check"
       | "callback-administrative"
     >
@@ -1629,7 +1632,7 @@ export type EpsecEpsecPackageSpec<S extends $.Scope = $.Scope> = {
   /** created-by. */
   readonly "created-by"?: $.Value<S, string>;
   /** device-group. */
-  readonly "device-group"?: $.Value<S, string>;
+  readonly "device-group"?: $.Link<S, "cm/device-group">;
   /** last-update-time. */
   readonly "last-update-time"?: $.Value<S, string>;
   /** local-path. */
@@ -1657,6 +1660,7 @@ export type EpsecEpsecPackageSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `apm/epsec/epsec-package` uses. */
 export type EpsecEpsecPackageUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "device-group"?: $.NameOf<S, "cm/device-group">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
 
@@ -1835,6 +1839,8 @@ export type OauthJwkConfigSpec<S extends $.Scope = $.Scope> = {
   readonly "modulus"?: $.Value<S, string>;
   /** public-exponent. */
   readonly "public-exponent"?: $.Value<S, string>;
+  /** use-client-secret. */
+  readonly "use-client-secret"?: $.Secret;
   /** x-coordinate. */
   readonly "x-coordinate"?: $.Value<S, string>;
   /** y-coordinate. */
@@ -1854,15 +1860,39 @@ export type OauthJwtConfigSpec<S extends $.Scope = $.Scope> = {
   /** access-token-expires-in. Default: `0`. */
   readonly "access-token-expires-in"?: $.Value<S, number>;
   /** allowed-signing-algorithms. */
-  readonly "allowed-signing-algorithms"?: $.Value<S, readonly string[]>;
+  readonly "allowed-signing-algorithms"?: $.Value<
+    S,
+    readonly $.Word<
+      | "HS256"
+      | "HS384"
+      | "HS512"
+      | "RS256"
+      | "RS384"
+      | "RS512"
+      | "ES256"
+      | "ES384"
+    >[]
+  >;
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** audience. */
   readonly "audience"?: $.Value<S, readonly string[]>;
   /** auto-generated. Default: `false`. */
-  readonly "auto-generated"?: $.Value<S, string>;
+  readonly "auto-generated"?: $.Value<S, $.Word<"true" | "false">>;
   /** blocked-signing-algorithms. */
-  readonly "blocked-signing-algorithms"?: $.Value<S, readonly string[]>;
+  readonly "blocked-signing-algorithms"?: $.Value<
+    S,
+    readonly $.Word<
+      | "HS256"
+      | "HS384"
+      | "HS512"
+      | "RS256"
+      | "RS384"
+      | "RS512"
+      | "ES256"
+      | "ES384"
+    >[]
+  >;
   /** issuer. */
   readonly "issuer"?: $.Value<S, string>;
   /** jwks-uri. */
@@ -1870,7 +1900,10 @@ export type OauthJwtConfigSpec<S extends $.Scope = $.Scope> = {
   /** jwt-config. */
   readonly "jwt-config"?: $.Value<S, string>;
   /** use-jwt-provider-list-settings. Default: `true`. */
-  readonly "use-jwt-provider-list-settings"?: $.Value<S, string>;
+  readonly "use-jwt-provider-list-settings"?: $.Value<
+    S,
+    $.Word<"true" | "false">
+  >;
 };
 
 /** The components that a component of the kind `apm/oauth/jwt-config` uses. */
@@ -1974,6 +2007,8 @@ export type OauthOauthClientAppSpec<S extends $.Scope = $.Scope> = {
   readonly "allow-plain-code-challenge"?: $.Value<S, "enabled" | "disabled">;
   /** audience. */
   readonly "audience"?: $.Value<S, readonly string[]>;
+  /** generate-jwt-refresh-token. */
+  readonly "generate-jwt-refresh-token"?: $.Value<S, "true" | "false">;
   /** id-token-lifetime. Default: `5`. */
   readonly "id-token-lifetime"?: $.Value<S, number>;
   /** jwt-access-token-lifetime. Default: `5`. */
@@ -2074,7 +2109,7 @@ export type OauthTokenDetailsSpec<S extends $.Scope = $.Scope> = {
   /** db-instance. */
   readonly "db-instance"?: $.Value<S, string>;
   /** grant-type. */
-  readonly "grant-type"?: $.Value<S, string>;
+  readonly "grant-type"?: $.Value<S, "ropc" | "implicit" | "auth-code">;
   /** refresh-token-expires-at. */
   readonly "refresh-token-expires-at"?: $.Value<S, string>;
   /** refresh-token-issued-at. */
@@ -2478,7 +2513,7 @@ export type PolicyAgentAaaOcspSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** certificate-type. Default: `user`. */
-  readonly "certificate-type"?: $.Value<S, string>;
+  readonly "certificate-type"?: $.Value<S, "user" | "machine">;
   /** ocsp-responder. */
   readonly "ocsp-responder"?: $.Link<S, "apm/aaa/ocsp">;
   /** tm-partition. */
@@ -4546,6 +4581,8 @@ export type ProfileOauthSpec<S extends $.Scope = $.Scope> = {
   readonly "dynamic-client-registration"?: $.Value<S, string>;
   /** dynamic-client-secret-expires-in. */
   readonly "dynamic-client-secret-expires-in"?: $.Value<S, number>;
+  /** generate-jwt-refresh-token. */
+  readonly "generate-jwt-refresh-token"?: $.Value<S, "true" | "false">;
   /** id-token-lifetime. */
   readonly "id-token-lifetime"?: $.Value<S, number>;
   /** id-token-primary-key. */
@@ -4564,8 +4601,12 @@ export type ProfileOauthSpec<S extends $.Scope = $.Scope> = {
   readonly "jwt-refresh-token-enc-key"?: $.Secret;
   /** jwt-refresh-token-lifetime. */
   readonly "jwt-refresh-token-lifetime"?: $.Value<S, number>;
+  /** jwt-token. */
+  readonly "jwt-token"?: $.Value<S, "enabled" | "disabled">;
   /** jwt-type. */
   readonly "jwt-type"?: $.Value<S, string>;
+  /** opaque-token. */
+  readonly "opaque-token"?: $.Value<S, "enabled" | "disabled">;
   /** openid-cfg-url. */
   readonly "openid-cfg-url"?: $.Value<S, string>;
   /** openid-connect. */
@@ -4642,7 +4683,7 @@ export type ProfileRemoteDesktopSpec<S extends $.Scope = $.Scope> = {
   /** defaults-from. */
   readonly "defaults-from"?: $.Link<S, "apm/profile/remote-desktop">;
   /** location-specific. Default: `false`. */
-  readonly "location-specific"?: $.Value<S, string>;
+  readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
 };
@@ -4900,7 +4941,7 @@ export type ResourceClientTrafficClassifierSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** location-specific. Default: `true`. */
-  readonly "location-specific"?: $.Value<S, string>;
+  readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
 };
@@ -5761,7 +5802,7 @@ export type SsoBasicSpec<S extends $.Scope = $.Scope> = {
   /** external-access-management. Default: `none`. */
   readonly "external-access-management"?: $.Value<S, string>;
   /** location-specific. Default: `false`. */
-  readonly "location-specific"?: $.Value<S, string>;
+  readonly "location-specific"?: $.Value<S, "true" | "false">;
   /** method. Default: `none`. */
   readonly "method"?: $.Value<S, string>;
   /** oam-server. */

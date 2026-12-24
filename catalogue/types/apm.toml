@@ -12,12 +12,6 @@ layer = "reviewed"
 [[record]]
 part = "model"
 record = "field"
-id = "apm/aaa/active-directory#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/aaa/active-directory#cleanup-cache"
 facts = { keywords = ["pso", "group", "kerberos", "none"], closed = true }
 
@@ -120,12 +114,6 @@ facts = { name = "serviceName" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/aaa/active-directory-trusted-domains#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/aaa/crldp#address"
 facts = { keywords = ["any6"], form = "address" }
 
@@ -134,12 +122,6 @@ part = "model"
 record = "field"
 id = "apm/aaa/crldp#allow-nullcrl"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/crldp#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -206,12 +188,6 @@ part = "model"
 record = "field"
 id = "apm/aaa/crldp#verify-sig"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/endpoint-management-system#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -468,12 +444,6 @@ facts = { name = "serviceUrl" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/aaa/http#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/aaa/http#auth-type"
 facts = { keywords = ["form-based", "basic-ntlm", "custom-post"] }
 
@@ -697,7 +667,7 @@ facts = { name = "secureVariables" }
 part = "model"
 record = "field"
 id = "apm/aaa/http-connector-request#transport"
-facts = { form = "text" }
+facts = { form = "link", to = ["apm/aaa/http-connector-transport"] }
 
 [[record]]
 part = "rest"
@@ -745,7 +715,7 @@ facts = { name = "appService" }
 part = "model"
 record = "field"
 id = "apm/aaa/http-connector-transport#dns-resolver"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/dns-resolver"] }
 
 [[record]]
 part = "rest"
@@ -769,7 +739,7 @@ facts = { name = "maxResponseSize" }
 part = "model"
 record = "field"
 id = "apm/aaa/http-connector-transport#ssl-profile"
-facts = { form = "text" }
+facts = { form = "link", to = ["ltm/profile/server-ssl"] }
 
 [[record]]
 part = "rest"
@@ -800,12 +770,6 @@ part = "rest"
 record = "field"
 id = "apm/aaa/http-connector-transport#timeout"
 facts = { name = "timeout" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/kerberos#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -846,12 +810,6 @@ facts = { name = "spnFormat" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/aaa/kerberos-keytab-file#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/aaa/kerberos-keytab-file#ca-file"
 facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread" }
 
@@ -878,12 +836,6 @@ part = "model"
 record = "field"
 id = "apm/aaa/ldap#address"
 facts = { keywords = ["any6", "none"], form = "address" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/ldap#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1002,20 +954,8 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/aaa/localdb#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/aaa/oam#action"
 facts = { keywords = ["config-accessgate", "noop"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/oam#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1039,19 +979,13 @@ facts = { keywords = ["cert", "open", "simple"], closed = true }
 part = "model"
 record = "field"
 id = "apm/aaa/oauth-provider#allow-self-signed-jwk-cert"
-facts = { form = "text", default = "yes" }
+facts = { form = "text", keywords = ["true", "false"], default = "yes" }
 
 [[record]]
 part = "rest"
 record = "field"
 id = "apm/aaa/oauth-provider#allow-self-signed-jwk-cert"
 facts = { name = "allowSelfSignedJwkCert" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/oauth-provider#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1081,7 +1015,7 @@ facts = { name = "discoveryInterval" }
 part = "model"
 record = "field"
 id = "apm/aaa/oauth-provider#ignore-expired-cert"
-facts = { form = "text", default = "false" }
+facts = { form = "text", keywords = ["true", "false"], default = "false" }
 
 [[record]]
 part = "rest"
@@ -1195,7 +1129,7 @@ facts = { keywords = ["custom", "f5", "facebook", "google", "ping", "azure-ad", 
 part = "model"
 record = "field"
 id = "apm/aaa/oauth-provider#use-auto-jwt-config"
-facts = { form = "text", default = "true" }
+facts = { form = "text", keywords = ["true", "false"], default = "true" }
 
 [[record]]
 part = "rest"
@@ -1214,12 +1148,6 @@ part = "rest"
 record = "field"
 id = "apm/aaa/oauth-provider#userinfo-request-uri"
 facts = { name = "userinfoRequestUri" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/oauth-request#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1338,12 +1266,6 @@ facts = { name = "value" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/aaa/oauth-server#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/aaa/oauth-server#client-jwe-key"
 facts = { form = "text" }
 
@@ -1406,12 +1328,6 @@ part = "model"
 record = "field"
 id = "apm/aaa/ocsp#allow-certs"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/ocsp#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1566,20 +1482,8 @@ facts = { name = "transport" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/aaa/ping-access-properties-file#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/aaa/radius#address"
 facts = { keywords = ["any6", "none"], form = "address" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/radius#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1615,25 +1519,13 @@ facts = { to = ["ltm/pool"], form = "link" }
 part = "model"
 record = "field"
 id = "apm/aaa/radius#service-type"
-facts = { keywords = ["default", "login", "framed", "callback-login", "callback-framed", "outbound", "administrative", "nas-prompt", "authenticate-only", "callback-nas-promit", "call-check", "callback-administrative"] }
+facts = { keywords = ["default", "login", "framed", "callback-login", "callback-framed", "outbound", "administrative", "nas-prompt", "authenticate-only", "callback-nas-prompt", "call-check", "callback-administrative"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "apm/aaa/radius#use-pool"
 facts = { keywords = ["enabled", "disabled"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/rsa-aa#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/saml#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -1853,12 +1745,6 @@ facts = { to = ["apm/aaa/saml"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "apm/aaa/saml-idp-automation#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "apm/aaa/saml-idp-automation#connection-properties"
 facts = { form = "blocks", key = "name" }
@@ -1922,12 +1808,6 @@ part = "model"
 record = "field"
 id = "apm/aaa/saml-idp-automation#metadata-urls"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/saml-idp-connector#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -2004,12 +1884,6 @@ facts = { keywords = ["true", "false"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/aaa/securid#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/aaa/securid#location-specific"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -2024,12 +1898,6 @@ part = "model"
 record = "field"
 id = "apm/aaa/tacacsplus#address"
 facts = { keywords = ["any6"], form = "address" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/aaa/tacacsplus#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -2082,12 +1950,6 @@ facts = { keywords = ["none", "arap", "connection", "firewall", "ppp", "shell", 
 [[record]]
 part = "model"
 record = "field"
-id = "apm/acl#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/acl#entries"
 facts = { form = "list" }
 
@@ -2112,12 +1974,6 @@ facts = { keywords = ["dynamic", "static"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/apm-avr-config#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/apm-avr-config#avr-collect-data"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -2136,38 +1992,14 @@ facts = { to = ["apm/application-family"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/application#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/application-family#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/application-filter#allowed-applications"
 facts = { to = ["apm/application"], form = "links" }
 
 [[record]]
 part = "model"
 record = "field"
-id = "apm/application-filter#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/application-filter#blocked-applications"
 facts = { to = ["apm/application"], form = "links" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/client-packaging#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -2624,12 +2456,6 @@ part = "rest"
 record = "field"
 id = "apm/client/image#last-modified"
 facts = { name = "lastModified" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/configuration/captcha#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -3264,8 +3090,8 @@ facts = { name = "name" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/epsec/epsec-package#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "apm/epsec/epsec-package#device-group"
+facts = { to = ["cm/device-group"], form = "link" }
 
 [[record]]
 part = "model"
@@ -3653,12 +3479,6 @@ facts = { name = "type" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "apm/log-setting#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "apm/log-setting#url-filters"
 facts = { form = "blocks", key = "name" }
@@ -3768,18 +3588,6 @@ facts = { name = "publisher" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/ntlm/machine-account#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/ntlm/ntlm-auth#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/ntlm/ntlm-auth#dc-fqdn-list"
 facts = { form = "list" }
 
@@ -3788,12 +3596,6 @@ part = "model"
 record = "field"
 id = "apm/ntlm/ntlm-auth#machine-account-name"
 facts = { to = ["apm/ntlm/machine-account"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/oauth/db-instance#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -4032,6 +3834,18 @@ facts = { name = "publicExponent" }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/oauth/jwk-config#use-client-secret"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/oauth/jwk-config#use-client-secret"
+facts = { name = "useClientSecret" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/oauth/jwk-config#x-coordinate"
 facts = { form = "text" }
 
@@ -4081,7 +3895,7 @@ facts = { name = "allowedKeys" }
 part = "model"
 record = "field"
 id = "apm/oauth/jwt-config#allowed-signing-algorithms"
-facts = { form = "list" }
+facts = { form = "list", keywords = ["HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "ES256", "ES384"] }
 
 [[record]]
 part = "rest"
@@ -4117,7 +3931,7 @@ facts = { name = "audience" }
 part = "model"
 record = "field"
 id = "apm/oauth/jwt-config#auto-generated"
-facts = { form = "text", default = "false" }
+facts = { form = "text", keywords = ["true", "false"], default = "false" }
 
 [[record]]
 part = "rest"
@@ -4201,7 +4015,7 @@ facts = { name = "blockedKeys" }
 part = "model"
 record = "field"
 id = "apm/oauth/jwt-config#blocked-signing-algorithms"
-facts = { form = "list" }
+facts = { form = "list", keywords = ["HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "ES256", "ES384"] }
 
 [[record]]
 part = "rest"
@@ -4249,7 +4063,7 @@ facts = { name = "jwtConfig" }
 part = "model"
 record = "field"
 id = "apm/oauth/jwt-config#use-jwt-provider-list-settings"
-facts = { form = "text", default = "true" }
+facts = { form = "text", keywords = ["true", "false"], default = "true" }
 
 [[record]]
 part = "rest"
@@ -4380,12 +4194,6 @@ facts = { name = "allowPlainCodeChallenge" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/oauth/oauth-client-app#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/oauth/oauth-client-app#audience"
 facts = { form = "list" }
 
@@ -4406,6 +4214,18 @@ part = "model"
 record = "field"
 id = "apm/oauth/oauth-client-app#customization-group"
 facts = { to = ["apm/policy/customization-group"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/oauth/oauth-client-app#generate-jwt-refresh-token"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/oauth/oauth-client-app#generate-jwt-refresh-token"
+facts = { name = "generateJwtRefreshToken" }
 
 [[record]]
 part = "model"
@@ -4602,20 +4422,8 @@ facts = { name = "userinfoClaims" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/oauth/oauth-resource-server#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/oauth/oauth-resource-server#auth-type"
 facts = { keywords = ["none", "secret", "certificate"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/oauth/oauth-scope#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -4626,8 +4434,8 @@ facts = { to = ["apm/policy/customization-group"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/access-policy#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "apm/oauth/token-details#grant-type"
+facts = { closed = true, keywords = ["ropc", "implicit", "auth-code"] }
 
 [[record]]
 part = "model"
@@ -4670,12 +4478,6 @@ part = "rest"
 record = "member"
 id = "apm/policy/access-policy#subroutine-properties/name"
 facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-active-directory#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -4758,20 +4560,8 @@ facts = { keywords = ["true", "false"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/aaa-client-cert#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/aaa-client-cert#mode"
 facts = { keywords = ["request", "require"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-crldp#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -4854,26 +4644,8 @@ facts = { name = "f5MfaConfiguration" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/aaa-http#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/aaa-http#server"
 facts = { to = ["apm/aaa/http"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-identity#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-ldap#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -4956,44 +4728,8 @@ facts = { keywords = ["query", "auth", "modify", "last"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/aaa-localdb#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/aaa-localdb#localdb-instance"
 facts = { to = ["apm/aaa/localdb"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-madm#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-managed-endpoint-notification#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-managed-endpoint-query#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-managed-endpoint-status#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-oauth#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5178,20 +4914,14 @@ facts = { to = ["apm/aaa/oauth-request"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/aaa-ocsp#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "apm/policy/agent/aaa-ocsp#certificate-type"
+facts = { closed = true, keywords = ["user", "machine"] }
 
 [[record]]
 part = "model"
 record = "field"
 id = "apm/policy/agent/aaa-ocsp#ocsp-responder"
 facts = { to = ["apm/aaa/ocsp"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-radius#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5216,18 +4946,6 @@ part = "rest"
 record = "field"
 id = "apm/policy/agent/aaa-radius#username-source"
 facts = { name = "usernameSource" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-rsa-aa#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/aaa-saml#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5286,12 +5004,6 @@ facts = { to = ["apm/aaa/saml"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/aaa-securid#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/aaa-securid#server"
 facts = { to = ["apm/aaa/securid"], form = "link" }
 
@@ -5316,12 +5028,6 @@ facts = { name = "usernameSource" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/acct-radius#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/acct-radius#server"
 facts = { to = ["apm/aaa/radius"], form = "link" }
 
@@ -5336,12 +5042,6 @@ part = "rest"
 record = "field"
 id = "apm/policy/agent/acct-radius#username-source"
 facts = { name = "usernameSource" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/acct-tacacsplus#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5448,24 +5148,6 @@ facts = { name = "server" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/application-filter-lookup#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/application-lookup#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/category-lookup#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/category-lookup#type"
 facts = { form = "text", default = "standard" }
 
@@ -5526,20 +5208,8 @@ facts = { name = "type" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/decision-box#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/decision-box#customization-group"
 facts = { to = ["apm/policy/customization-group"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/dynamic-acl#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5580,12 +5250,6 @@ facts = { name = "name" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/email#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/ending-abort#app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -5598,38 +5262,14 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/ending-allow#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/ending-deny#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/ending-deny#customization-group"
 facts = { to = ["apm/policy/customization-group"], form = "link" }
 
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/ending-redirect#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/ending-redirect#close-session"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/ending-reject#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5648,12 +5288,6 @@ part = "model"
 record = "field"
 id = "apm/policy/agent/endpoint-check-machine-cert#allow-elevation"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/endpoint-check-machine-cert#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5682,12 +5316,6 @@ facts = { keywords = ["machine", "user"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/endpoint-check-software#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/endpoint-check-software#check-list-type"
 facts = { keywords = ["required", "allow", "deny"], closed = true }
 
@@ -5712,12 +5340,6 @@ facts = { keywords = ["antivirus", "firewall", "patch-management", "antispyware"
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/endpoint-linux-check-file#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/endpoint-linux-check-file#continuous-check"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -5730,20 +5352,8 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/endpoint-linux-check-process#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/endpoint-linux-check-process#continuous-check"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/endpoint-mac-check-file#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5760,26 +5370,8 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/endpoint-mac-check-process#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/endpoint-mac-check-process#continuous-check"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/endpoint-machine-info#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/endpoint-windows-browser-cache-cleaner#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5814,12 +5406,6 @@ facts = { keywords = ["false", "true"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/endpoint-windows-check-file#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/endpoint-windows-check-file#continuous-check"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -5832,20 +5418,8 @@ facts = { form = "list" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/endpoint-windows-check-process#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/endpoint-windows-check-process#continuous-check"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/endpoint-windows-check-registry#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5880,12 +5454,6 @@ facts = { name = "policyFile" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/endpoint-windows-info-os#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/endpoint-windows-protected-workspace#allow-burn-cid"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -5906,12 +5474,6 @@ part = "model"
 record = "field"
 id = "apm/policy/agent/endpoint-windows-protected-workspace#allowed-network-shares"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/endpoint-windows-protected-workspace#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -5952,12 +5514,6 @@ facts = { name = "eventName" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/external-logon-page#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/external-logon-page#split-username"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -5984,12 +5540,6 @@ part = "rest"
 record = "field"
 id = "apm/policy/agent/http-connector#request-name"
 facts = { name = "requestName" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/http-header-modify#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -6222,12 +5772,6 @@ facts = { name = "resetOnFailure" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/irule-event#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/irule-event#expect-data"
 facts = { form = "text", default = "http" }
 
@@ -6236,12 +5780,6 @@ part = "rest"
 record = "field"
 id = "apm/policy/agent/irule-event#expect-data"
 facts = { name = "expectData" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/kerberos#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -6284,12 +5822,6 @@ part = "rest"
 record = "field"
 id = "apm/policy/agent/l7-protocol-lookup#app-service"
 facts = { name = "appService" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/localdb#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -6336,12 +5868,6 @@ facts = { to = ["apm/aaa/localdb"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/logging#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/logging#variables"
 facts = { form = "list" }
 
@@ -6362,12 +5888,6 @@ part = "rest"
 record = "field"
 id = "apm/policy/agent/logon-page#aaa-kerberos-server"
 facts = { name = "aaaKerberosServer" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/logon-page#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -6546,20 +6066,8 @@ facts = { keywords = ["401", "form-based"] }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/message-box#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/message-box#customization-group"
 facts = { to = ["apm/policy/customization-group"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/oam#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -6572,12 +6080,6 @@ part = "model"
 record = "field"
 id = "apm/policy/agent/oam#show-extended-error"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/oauth-authz#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -6894,18 +6396,6 @@ facts = { name = "customizationGroup" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/otp-generate#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/otp-verify#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/otp-verify#otp-source"
 facts = { form = "text", unstated = "unread" }
 
@@ -6914,18 +6404,6 @@ part = "rest"
 record = "field"
 id = "apm/policy/agent/otp-verify#otp-source"
 facts = { name = "otpSource" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/protocol-lookup#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/proxy-select#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -6960,12 +6438,6 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/resource-assign#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/resource-assign#rules"
 facts = { form = "list" }
 
@@ -6974,12 +6446,6 @@ part = "model"
 record = "field"
 id = "apm/policy/agent/resource-assign#type"
 facts = { keywords = ["acls", "general", "resources", "webtop-and-webtop-links"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/response-analytics#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -7010,12 +6476,6 @@ part = "rest"
 record = "field"
 id = "apm/policy/agent/response-selection#response"
 facts = { name = "response" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/route-domain-selection#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -7116,18 +6576,6 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/ssl-bypass-lookup#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/ssl-bypass-set#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/ssl-bypass-set#bypass-on-ssl-client-hello"
 facts = { form = "text", default = "false" }
 
@@ -7164,32 +6612,8 @@ facts = { name = "appService" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/agent/sso-configuration-select#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/tacacsplus#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/agent/tacacsplus#server"
 facts = { to = ["apm/aaa/tacacsplus"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/url-filter-lookup#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/agent/variable-assign#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -7202,12 +6626,6 @@ part = "model"
 record = "field"
 id = "apm/policy/agent/variable-assign#variables"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/customization-group#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -7367,12 +6785,6 @@ facts = { name = "appService" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "apm/policy/image-file#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "apm/policy/policy-item#agents"
 facts = { form = "blocks", key = "name" }
@@ -7406,12 +6818,6 @@ part = "rest"
 record = "member"
 id = "apm/policy/policy-item#agents/type"
 facts = { name = "type" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/policy/policy-item#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -7470,12 +6876,6 @@ facts = { to = ["apm/policy/psync-data-file"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/policy/psync-data-file#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/policy/psync-dynamic-resource#access-profile"
 facts = { to = ["apm/profile/access"], form = "link" }
 
@@ -7496,12 +6896,6 @@ part = "model"
 record = "field"
 id = "apm/profile/access#accept-languages"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/profile/access#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -7627,7 +7021,7 @@ facts = { name = "sandboxes" }
 part = "model"
 record = "member"
 id = "apm/profile/access#sandboxes/name"
-facts = { form = "text" }
+facts = { form = "link", to = ["apm/resource/sandbox"] }
 
 [[record]]
 part = "rest"
@@ -7712,12 +7106,6 @@ part = "rest"
 record = "field"
 id = "apm/profile/connectivity#apm-clients-log-level"
 facts = { name = "apmClientsLogLevel" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/profile/connectivity#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -7914,6 +7302,30 @@ facts = { name = "requireDeviceAuth" }
 [[record]]
 part = "model"
 record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/save-password"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/save-password"
+facts = { name = "savePassword" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/save-password-method"
+facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ec/save-password-method"
+facts = { name = "savePasswordMethod" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/save-password-timeout"
 facts = { form = "integer" }
 
@@ -8022,6 +7434,30 @@ facts = { name = "minPasscodeLength" }
 [[record]]
 part = "model"
 record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/save-password"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/save-password"
+facts = { name = "savePassword" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/save-password-method"
+facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#android-ep/save-password-method"
+facts = { name = "savePasswordMethod" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/save-password-timeout"
 facts = { form = "integer" }
 
@@ -8066,6 +7502,30 @@ part = "rest"
 record = "member"
 id = "apm/profile/connectivity/client-policy#chromeos-ec/logon-mode"
 facts = { name = "logonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/save-password"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/save-password"
+facts = { name = "savePassword" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/save-password-method"
+facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#chromeos-ec/save-password-method"
+facts = { name = "savePasswordMethod" }
 
 [[record]]
 part = "model"
@@ -8166,6 +7626,30 @@ facts = { name = "runLogoffScript" }
 [[record]]
 part = "model"
 record = "member"
+id = "apm/profile/connectivity/client-policy#ec/save-password"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/save-password"
+facts = { name = "savePassword" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/save-password-method"
+facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ec/save-password-method"
+facts = { name = "savePasswordMethod" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "apm/profile/connectivity/client-policy#ec/save-password-timeout"
 facts = { form = "integer" }
 
@@ -8258,6 +7742,30 @@ part = "rest"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ec/require-device-auth"
 facts = { name = "requireDeviceAuth" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/save-password"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/save-password"
+facts = { name = "savePassword" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/save-password-method"
+facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ec/save-password-method"
+facts = { name = "savePasswordMethod" }
 
 [[record]]
 part = "model"
@@ -8358,6 +7866,30 @@ facts = { name = "maxGracePeriod" }
 [[record]]
 part = "model"
 record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/save-password"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/save-password"
+facts = { name = "savePassword" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/save-password-method"
+facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#ios-ep/save-password-method"
+facts = { name = "savePasswordMethod" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ep/save-password-timeout"
 facts = { form = "integer" }
 
@@ -8438,6 +7970,30 @@ part = "rest"
 record = "member"
 id = "apm/profile/connectivity/client-policy#macos-ec/logon-mode"
 facts = { name = "logonMode" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/save-password"
+facts = { form = "text", keywords = ["true", "false"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/save-password"
+facts = { name = "savePassword" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/save-password-method"
+facts = { form = "text", keywords = ["disk", "memory"], closed = true }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/profile/connectivity/client-policy#macos-ec/save-password-method"
+facts = { name = "savePasswordMethod" }
 
 [[record]]
 part = "model"
@@ -8550,12 +8106,6 @@ facts = { name = "host" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/profile/eca#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/profile/exchange#active-sync-auth-type"
 facts = { keywords = ["basic", "ntlm", "basic-ntlm"], closed = true }
 
@@ -8564,12 +8114,6 @@ part = "model"
 record = "field"
 id = "apm/profile/exchange#active-sync-sso-config"
 facts = { to = ["apm/sso/*"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/profile/exchange#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -8642,12 +8186,6 @@ part = "rest"
 record = "field"
 id = "apm/profile/oauth#allow-plain-code-challenge"
 facts = { name = "allowPlainCodeChallenge" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/profile/oauth#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -8768,6 +8306,18 @@ part = "rest"
 record = "field"
 id = "apm/profile/oauth#dynamic-client-secret-expires-in"
 facts = { name = "dynamicClientSecretExpiresIn" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#generate-jwt-refresh-token"
+facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#generate-jwt-refresh-token"
+facts = { name = "generateJwtRefreshToken" }
 
 [[record]]
 part = "model"
@@ -8922,6 +8472,18 @@ facts = { name = "jwtRefreshTokenLifetime" }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/profile/oauth#jwt-token"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#jwt-token"
+facts = { name = "jwtToken" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/profile/oauth#jwt-type"
 facts = { form = "text", unstated = "unread" }
 
@@ -8930,6 +8492,18 @@ part = "rest"
 record = "field"
 id = "apm/profile/oauth#jwt-type"
 facts = { name = "jwtType" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/oauth#opaque-token"
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/oauth#opaque-token"
+facts = { name = "opaqueToken" }
 
 [[record]]
 part = "model"
@@ -9066,26 +8640,8 @@ facts = { name = "userinfoUrl" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/profile/oauthplugin#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/profile/ping-access#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/profile/ping-access#pool"
 facts = { to = ["ltm/pool"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/profile/remote-desktop#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -9096,8 +8652,8 @@ facts = { to = ["apm/profile/remote-desktop"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/profile/vdi#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "apm/profile/remote-desktop#location-specific"
+facts = { closed = true, keywords = ["true", "false"] }
 
 [[record]]
 part = "model"
@@ -9132,12 +8688,6 @@ facts = { name = "vmwareViewUdpTransport" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/profile/vmware-view#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/profile/webssh#app-service"
 facts = { form = "link", to = ["sys/application/service"], unstated = "unread" }
 
@@ -9162,20 +8712,8 @@ facts = { name = "defaultsFrom" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/report/custom-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/report/custom-report#constraints"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/report/custom-report-field#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -9188,18 +8726,6 @@ part = "model"
 record = "field"
 id = "apm/report/custom-report-field#sort-direction"
 facts = { keywords = ["asc", "desc", "unsorted"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/report/default-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/report/favorite-report#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -9312,12 +8838,6 @@ facts = { name = "type" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/resource/app-tunnel#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/resource/app-tunnel#application-launch-warning"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -9332,12 +8852,6 @@ part = "model"
 record = "field"
 id = "apm/resource/app-tunnel#type"
 facts = { keywords = ["app-tunnel", "last", "network-access", "remote-desktop", "web-application"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/resource/client-rate-class#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -9360,8 +8874,8 @@ facts = { keywords = ["best-effort", "controlled-load", "guaranteed"], closed = 
 [[record]]
 part = "model"
 record = "field"
-id = "apm/resource/client-traffic-classifier#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
+id = "apm/resource/client-traffic-classifier#location-specific"
+facts = { closed = true, keywords = ["true", "false"] }
 
 [[record]]
 part = "model"
@@ -9474,12 +8988,6 @@ facts = { name = "srcPort" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/resource/ipv6-leasepool#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/resource/ipv6-leasepool#location-specific"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -9518,12 +9026,6 @@ part = "rest"
 record = "member"
 id = "apm/resource/ipv6-leasepool#members/name"
 facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/resource/leasepool#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -9638,12 +9140,6 @@ part = "model"
 record = "field"
 id = "apm/resource/network-access#address-space-protect"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/resource/network-access#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -9924,12 +9420,6 @@ facts = { keywords = ["any6"], form = "address" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/resource/portal-access#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/resource/portal-access#css-patching"
 facts = { keywords = ["true", "false"], closed = true }
 
@@ -10002,12 +9492,6 @@ facts = { keywords = ["true", "false"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/resource/remote-desktop/citrix#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/resource/remote-desktop/citrix#auto-logon"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -10058,12 +9542,6 @@ part = "model"
 record = "field"
 id = "apm/resource/remote-desktop/citrix#username-source"
 facts = { keywords = ["session.logon.last.username", "none"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/resource/remote-desktop/citrix-client-bundle#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -10308,12 +9786,6 @@ facts = { name = "usernameSource" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/resource/remote-desktop/rdp#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/resource/remote-desktop/rdp#auto-logon"
 facts = { keywords = ["enabled", "disabled"], closed = true }
 
@@ -10364,12 +9836,6 @@ part = "model"
 record = "field"
 id = "apm/resource/remote-desktop/rdp#username-source"
 facts = { keywords = ["session.logon.last.username", "none"] }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/resource/remote-desktop/vmware-view#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -10602,12 +10068,6 @@ facts = { name = "publishOnWebtop" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/resource/webtop#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/resource/webtop#customization-group"
 facts = { to = ["apm/policy/customization-group"], form = "link" }
 
@@ -10638,12 +10098,6 @@ facts = { keywords = ["full", "last", "network-access", "portal-access"], closed
 [[record]]
 part = "model"
 record = "field"
-id = "apm/resource/webtop-link#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/resource/webtop-link#customization-group"
 facts = { to = ["apm/policy/customization-group"], form = "link" }
 
@@ -10664,12 +10118,6 @@ part = "model"
 record = "field"
 id = "apm/resource/webtop-link#location-specific"
 facts = { keywords = ["true", "false"], closed = true }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/resource/webtop-section#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -10712,18 +10160,6 @@ part = "rest"
 record = "member"
 id = "apm/resource/webtop-section#resources/name"
 facts = { name = "name" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/risk-class#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/saml/artifact-resolution-service#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -10859,12 +10295,6 @@ facts = { name = "nameFormat" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "apm/saml/auth-context-class-list#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "apm/saml/auth-context-class-list#classes"
 facts = { form = "blocks", key = "name" }
@@ -10928,12 +10358,6 @@ part = "model"
 record = "field"
 id = "apm/sso/basic#apm-log-config"
 facts = { to = ["apm/log-setting"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/sso/basic#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -11022,6 +10446,12 @@ facts = { name = "name" }
 [[record]]
 part = "model"
 record = "field"
+id = "apm/sso/basic#location-specific"
+facts = { closed = true, keywords = ["true", "false"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "apm/sso/basic#oam-server"
 facts = { to = ["apm/aaa/oam"], form = "link" }
 
@@ -11048,12 +10478,6 @@ part = "model"
 record = "field"
 id = "apm/sso/form-based#apm-log-config"
 facts = { to = ["apm/log-setting"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/sso/form-based#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -11177,12 +10601,6 @@ facts = { to = ["apm/log-setting"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "apm/sso/form-basedv2#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "apm/sso/form-basedv2#headers"
 facts = { form = "blocks", key = "name" }
@@ -11291,12 +10709,6 @@ facts = { to = ["apm/log-setting"], form = "link" }
 
 [[record]]
 part = "model"
-record = "field"
-id = "apm/sso/kerberos#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
 record = "member"
 id = "apm/sso/kerberos#headers"
 facts = { form = "blocks", key = "name" }
@@ -11390,12 +10802,6 @@ part = "model"
 record = "field"
 id = "apm/sso/ntlmv1#apm-log-config"
 facts = { to = ["apm/log-setting"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/sso/ntlmv1#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -11498,12 +10904,6 @@ part = "model"
 record = "field"
 id = "apm/sso/ntlmv2#apm-log-config"
 facts = { to = ["apm/log-setting"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/sso/ntlmv2#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -11612,12 +11012,6 @@ part = "rest"
 record = "field"
 id = "apm/sso/oauth-bearer#apm-log-config"
 facts = { name = "apmLogConfig" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/sso/oauth-bearer#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -11904,12 +11298,6 @@ facts = { to = ["apm/log-setting"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/sso/saml#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/sso/saml#artifact-resolution-service-name"
 facts = { to = ["apm/saml/artifact-resolution-service"], form = "link" }
 
@@ -12042,12 +11430,6 @@ facts = { keywords = ["email-address", "kerberos", "transient", "entity", "persi
 [[record]]
 part = "model"
 record = "field"
-id = "apm/sso/saml-resource#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/sso/saml-resource#customization-group"
 facts = { to = ["apm/policy/customization-group"], form = "link" }
 
@@ -12176,12 +11558,6 @@ part = "rest"
 record = "field"
 id = "apm/sso/saml-sp-automation/metadata-urls#url-value"
 facts = { name = "urlValue" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/sso/saml-sp-connector#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
@@ -12360,20 +11736,8 @@ facts = { keywords = ["true", "false"], closed = true }
 [[record]]
 part = "model"
 record = "field"
-id = "apm/swg-scheme#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
-
-[[record]]
-part = "model"
-record = "field"
 id = "apm/url-filter#allowed-categories"
 facts = { form = "list" }
-
-[[record]]
-part = "model"
-record = "field"
-id = "apm/url-filter#app-service"
-facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"

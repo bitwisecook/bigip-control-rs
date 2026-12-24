@@ -8,13 +8,19 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
+
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * ltm/profile/analytics/alerts.
  *
- * <p>Kind <code>ltm/profile/analytics/alerts</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/analytics/alerts</code>. Access: read.
  */
 public final class ProfileAnalyticsAlert extends TypedObject
         implements Named<ProfileAnalyticsAlert> {
@@ -22,7 +28,7 @@ public final class ProfileAnalyticsAlert extends TypedObject
     public static final String KIND = "ltm/profile/analytics/alerts";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -33,5 +39,164 @@ public final class ProfileAnalyticsAlert extends TypedObject
      */
     public ProfileAnalyticsAlert(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * granularity.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Granularity> granularity() {
+        return readWord("granularity", Granularity.values());
+    }
+
+    /**
+     * metric.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Metric>> metric() {
+        return readOpenWord("metric", Metric.values());
+    }
+
+    /**
+     * sample-period.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong samplePeriod() {
+        return readInteger("sample-period");
+    }
+
+    /**
+     * threshold.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong threshold() {
+        return readInteger("threshold");
+    }
+
+    /**
+     * threshold-relation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ThresholdRelation> thresholdRelation() {
+        return readWord("threshold-relation", ThresholdRelation.values());
+    }
+
+    /** The words of <code>granularity</code>. */
+    public enum Granularity implements Word {
+        /** <code>application</code>. */
+        APPLICATION("application"),
+        /** <code>pool-member</code>. */
+        POOL_MEMBER("pool-member"),
+        /** <code>virtual-server</code>. */
+        VIRTUAL_SERVER("virtual-server"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Granularity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>metric</code>. */
+    public enum Metric implements Word {
+        /** <code>average-page-load-time</code>. */
+        AVERAGE_PAGE_LOAD_TIME("average-page-load-time"),
+        /** <code>average-request-throughput</code>. */
+        AVERAGE_REQUEST_THROUGHPUT("average-request-throughput"),
+        /** <code>average-response-throughput</code>. */
+        AVERAGE_RESPONSE_THROUGHPUT("average-response-throughput"),
+        /** <code>average-server-latency</code>. */
+        AVERAGE_SERVER_LATENCY("average-server-latency"),
+        /** <code>average-tps</code>. */
+        AVERAGE_TPS("average-tps"),
+        /** <code>max-page-load-time</code>. */
+        MAX_PAGE_LOAD_TIME("max-page-load-time"),
+        /** <code>max-request-throughput</code>. */
+        MAX_REQUEST_THROUGHPUT("max-request-throughput"),
+        /** <code>max-server-latency</code>. */
+        MAX_SERVER_LATENCY("max-server-latency"),
+        /** <code>max-response-throughput</code>. */
+        MAX_RESPONSE_THROUGHPUT("max-response-throughput"),
+        /** <code>max-tps</code>. */
+        MAX_TPS("max-tps"),
+        ;
+
+        private final String text;
+
+        Metric(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>threshold-relation</code>. */
+    public enum ThresholdRelation implements Word {
+        /** <code>above</code>. */
+        ABOVE("above"),
+        /** <code>below</code>. */
+        BELOW("below"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ThresholdRelation(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

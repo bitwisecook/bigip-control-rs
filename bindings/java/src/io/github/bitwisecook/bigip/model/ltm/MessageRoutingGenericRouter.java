@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -40,14 +41,82 @@ public final class MessageRoutingGenericRouter extends TypedObject
     }
 
     /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MessageRoutingGenericRouter> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MessageRoutingGenericRouter>> defaultsFromLink() {
+        return readLink("defaults-from", MessageRoutingGenericRouter.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * ha-message-sweeper-interval.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong haMessageSweeperInterval() {
+        return readInteger("ha-message-sweeper-interval");
+    }
+
+    /**
      * ignore-client-port.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ignoreClientPort() {
-        return readText("ignore-client-port");
+    public Optional<Boolean> ignoreClientPort() {
+        return readFlag("ignore-client-port");
     }
 
     /**
@@ -68,8 +137,8 @@ public final class MessageRoutingGenericRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> iruleScopeMessage() {
-        return readText("irule-scope-message");
+    public Optional<Boolean> iruleScopeMessage() {
+        return readFlag("irule-scope-message");
     }
 
     /**
@@ -128,6 +197,17 @@ public final class MessageRoutingGenericRouter extends TypedObject
     }
 
     /**
+     * mirrored.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> mirrored() {
+        return readFlag("mirrored");
+    }
+
+    /**
      * mirrored-message-sweeper-interval.
      *
      * @return the value, or empty when it is not set
@@ -145,8 +225,19 @@ public final class MessageRoutingGenericRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> perPeerStats() {
-        return readText("per-peer-stats");
+    public Optional<Boolean> perPeerStats() {
+        return readFlag("per-peer-stats");
+    }
+
+    /**
+     * routes.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<MessageRoutingGenericRoute> routes() {
+        return readLinks("routes", null, MessageRoutingGenericRoute.class);
     }
 
     /**
@@ -178,7 +269,7 @@ public final class MessageRoutingGenericRouter extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> useLocalConnection() {
-        return readText("use-local-connection");
+    public Optional<Boolean> useLocalConnection() {
+        return readFlag("use-local-connection");
     }
 }

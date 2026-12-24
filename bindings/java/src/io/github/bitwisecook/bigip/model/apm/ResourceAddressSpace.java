@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,6 +42,41 @@ public final class ResourceAddressSpace extends TypedObject implements Named<Res
     }
 
     /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * cfg-uri.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> cfgUri() {
+        return readText("cfg-uri");
+    }
+
+    /**
      * description.
      *
      * @return the value, or empty when it is not set
@@ -50,7 +88,7 @@ public final class ResourceAddressSpace extends TypedObject implements Named<Res
     }
 
     /**
-     * discovery-interval.
+     * discovery-interval. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -78,8 +116,8 @@ public final class ResourceAddressSpace extends TypedObject implements Named<Res
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> ipv4() {
-        return readList("ipv4", text -> text);
+    public Optional<List<ValueOrText<Network>>> ipv4() {
+        return readList("ipv4", text -> ValueOrText.parse(text, Network::parse));
     }
 
     /**
@@ -89,8 +127,8 @@ public final class ResourceAddressSpace extends TypedObject implements Named<Res
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> ipv6() {
-        return readList("ipv6", text -> text);
+    public Optional<List<ValueOrText<Network>>> ipv6() {
+        return readList("ipv6", text -> ValueOrText.parse(text, Network::parse));
     }
 
     /**
@@ -105,7 +143,7 @@ public final class ResourceAddressSpace extends TypedObject implements Named<Res
     }
 
     /**
-     * max-response-size.
+     * max-response-size. Default: <code>131072</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -116,7 +154,31 @@ public final class ResourceAddressSpace extends TypedObject implements Named<Res
     }
 
     /**
-     * type.
+     * trusted-ca-bundle.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> trustedCaBundle() {
+        return trustedCaBundleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trustedCaBundle}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> trustedCaBundleLink() {
+        return readLink(
+                "trusted-ca-bundle", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
+    }
+
+    /**
+     * type. Default: <code>custom</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

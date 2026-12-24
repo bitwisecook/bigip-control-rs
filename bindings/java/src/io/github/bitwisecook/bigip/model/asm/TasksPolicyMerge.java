@@ -11,17 +11,21 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
+
 /**
  * asm/tasks/policy-merge.
  *
- * <p>Kind <code>asm/tasks/policy-merge</code>. Access: refer.
+ * <p>Kind <code>asm/tasks/policy-merge</code>. Access: read.
  */
 public final class TasksPolicyMerge extends TypedObject implements Named<TasksPolicyMerge> {
     /** The kind. */
     public static final String KIND = "asm/tasks/policy-merge";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +36,137 @@ public final class TasksPolicyMerge extends TypedObject implements Named<TasksPo
      */
     public TasksPolicyMerge(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * add-missing-entities-to-first. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> addMissingEntitiesToFirst() {
+        return readFlag("add-missing-entities-to-first");
+    }
+
+    /**
+     * add-missing-entities-to-second. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> addMissingEntitiesToSecond() {
+        return readFlag("add-missing-entities-to-second");
+    }
+
+    /**
+     * end-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> endTime() {
+        return readText("end-time");
+    }
+
+    /**
+     * execution-start-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> executionStartTime() {
+        return readText("execution-start-time");
+    }
+
+    /**
+     * handle-common-entities. Default: <code>ignore</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> handleCommonEntities() {
+        return readText("handle-common-entities");
+    }
+
+    /**
+     * handle-common-entities-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> handleCommonEntitiesEnums() {
+        return readList("handle-common-entities-enums", text -> text);
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * item-filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> itemFilter() {
+        return readText("item-filter");
+    }
+
+    /**
+     * last-update-micros. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lastUpdateMicros() {
+        return readInteger("last-update-micros");
+    }
+
+    /**
+     * start-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> startTime() {
+        return readText("start-time");
+    }
+
+    /**
+     * status. Default: <code>NEW</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> status() {
+        return readText("status");
+    }
+
+    /**
+     * status-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> statusEnums() {
+        return readList("status-enums", text -> text);
     }
 }

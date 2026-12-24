@@ -22,17 +22,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> AdPolicyLinks
+
         # ad-insertion-order. Default: <tt>sequential</tt>.
-        def ad_insertion_order: () -> String?
+        def ad_insertion_order: () -> (:random | :sequential | String)?
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>wam/ad-policy</tt>.
+      class AdPolicyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # wam/application.
@@ -42,14 +51,18 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ApplicationLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # code.
         def code: () -> String?
 
         # collect-roi-statistics. Default: <tt>disabled</tt>.
-        def collect_roi_statistics: () -> String?
+        def collect_roi_statistics: () -> bool?
+        def collect_roi_statistics?: () -> bool
 
         # content-expiration-time.
         def content_expiration_time: () -> String?
@@ -70,34 +83,35 @@ module BigIP
         def ibr_prefix: () -> String?
 
         # info-header. Default: <tt>none</tt>.
-        def info_header: () -> String?
+        def info_header: () -> (:none | :standard | :debug | String)?
 
         # multibox. Default: <tt>disabled</tt>.
-        def multibox: () -> String?
+        def multibox: () -> (:disabled | :farm | :symmetric | String)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # perf-monitor.
-        def perf_monitor: () -> String?
+        def perf_monitor: () -> bool?
+        def perf_monitor?: () -> bool
 
         # perf-monitor-data-retention-period. Default: <tt>30</tt>.
         def perf_monitor_data_retention_period: () -> Integer?
 
         # policy.
-        def policy: () -> String?
+        def policy: () -> (::BigIP::Model::Wam::Policy)?
 
         # predefined. Default: <tt>no</tt>.
         def predefined: () -> String?
 
         # roi-report-collect-statistics.
-        def roi_report_collect_statistics: () -> String?
+        def roi_report_collect_statistics: () -> Array[:caching_bytes_saved | :client_ibred_links | :compression_bytes_saved | :icc_refed_links | :inlined_links | :caching_requests_saved | :client_ibred_links_recd | :icc_inlined_links | :image_opt_bytes_saved | :minification_bytes_saved | String]?
 
         # roi-report-email-addresses.
-        def roi_report_email_addresses: () -> String?
+        def roi_report_email_addresses: () -> Array[String]?
 
         # roi-report-frequency. Default: <tt>every-month</tt>.
-        def roi_report_frequency: () -> String?
+        def roi_report_frequency: () -> (:every_month | :every_week | String)?
 
         # roi-report-name. Default: <tt>wam_roi_report</tt>.
         def roi_report_name: () -> String?
@@ -106,18 +120,43 @@ module BigIP
         def roi_report_next_time: () -> String?
 
         # roi-report-smtp-config.
-        def roi_report_smtp_config: () -> String?
+        def roi_report_smtp_config: () -> (::BigIP::Model::Sys::SmtpServer)?
 
         # send-metadata. Default: <tt>always</tt>.
-        def send_metadata: () -> String?
+        def send_metadata: () -> (:never | :always | :uncompressed | String)?
+      end
+
+      # The state of each link of a <tt>wam/application</tt>.
+      class ApplicationLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+        def policy: () -> ::BigIP::Model::Link[::BigIP::Model::Wam::Policy]
+        def roi_report_smtp_config: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::SmtpServer]
       end
 
       # wam/domain/list.
       #
-      # Kind <tt>wam/domain/list</tt>. Access: refer.
+      # Kind <tt>wam/domain/list</tt>. Access: read.
       class DomainList < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DomainListLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+
+        # domains.
+        def domains: () -> Array[String]?
+      end
+
+      # The state of each link of a <tt>wam/domain/list</tt>.
+      class DomainListLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/object-type.
@@ -127,14 +166,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ObjectTypeLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # code.
         def code: () -> String?
 
         # compression.
-        def compression: () -> String?
+        def compression: () -> (:disabled | :policy_controlled | String)?
 
         # description.
         def description: () -> String?
@@ -143,13 +185,20 @@ module BigIP
         def group: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined. Default: <tt>no</tt>.
         def predefined: () -> String?
 
         # symmetric-compression.
-        def symmetric_compression: () -> String?
+        def symmetric_compression: () -> bool?
+        def symmetric_compression?: () -> bool
+      end
+
+      # The state of each link of a <tt>wam/object-type</tt>.
+      class ObjectTypeLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # wam/policy.
@@ -159,14 +208,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # code.
-        def code: () -> String?
+        def code: () -> Integer?
 
         # copy-from.
-        def copy_from: () -> String?
+        def copy_from: () -> (::BigIP::Model::Wam::Policy)?
 
         # description.
         def description: () -> String?
@@ -175,7 +227,7 @@ module BigIP
         def hints: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # predefined. Default: <tt>no</tt>.
         def predefined: () -> String?
@@ -196,12 +248,22 @@ module BigIP
         def nodes: () -> String?
       end
 
+      # The state of each link of a <tt>wam/policy</tt>.
+      class PolicyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def copy_from: () -> ::BigIP::Model::Link[::BigIP::Model::Wam::Policy]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
       # wam/policy/nodes.
       #
       # Kind <tt>wam/policy/nodes</tt>. Access: read.
       class PolicyNodes < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesLinks
 
         # invalidations.
         def invalidations: () -> String?
@@ -220,6 +282,295 @@ module BigIP
 
         # variation.
         def variation: () -> String?
+
+        # always-proxy.
+        def always_proxy: () -> bool?
+        def always_proxy?: () -> bool
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # arg-alias.
+        def arg_alias: () -> String?
+
+        # arg-direction.
+        def arg_direction: () -> (:left_to_right | :right_to_left | String)?
+
+        # arg-name.
+        def arg_name: () -> String?
+
+        # arg-ordinal.
+        def arg_ordinal: () -> String?
+
+        # assembly-compression.
+        def assembly_compression: () -> (:enable | :disable | String)?
+
+        # assembly-compression-ows.
+        def assembly_compression_ows: () -> (:enable | :disable | String)?
+
+        # assembly-concatenation.
+        def assembly_concatenation: () -> (:enable | :disable | String)?
+
+        # assembly-concatenation-sets.
+        def assembly_concatenation_sets: () -> String?
+
+        # assembly-css-inlining.
+        def assembly_css_inlining: () -> (:enable | :disable | String)?
+
+        # assembly-css-inlining-urls.
+        def assembly_css_inlining_urls: () -> String?
+
+        # assembly-css-reorder.
+        def assembly_css_reorder: () -> (:enable | :disable | String)?
+
+        # assembly-css-reorder-cache-size.
+        def assembly_css_reorder_cache_size: () -> Integer?
+
+        # assembly-css-reorder-urls.
+        def assembly_css_reorder_urls: () -> String?
+
+        # assembly-dns-prefetch.
+        def assembly_dns_prefetch: () -> (:enable | :disable | String)?
+
+        # assembly-dns-prefetch-domain-lists.
+        def assembly_dns_prefetch_domain_lists: () -> Array[String]?
+
+        # assembly-dns-prefetch-https-automatic.
+        def assembly_dns_prefetch_https_automatic: () -> (:enable | :disable | String)?
+
+        # assembly-dns-prefetch-https-enable.
+        def assembly_dns_prefetch_https_enable: () -> (:enable | :disable | String)?
+
+        # assembly-ibr.
+        def assembly_ibr: () -> (:enable | :disable | String)?
+
+        # assembly-icc-css-inlining-max-size.
+        def assembly_icc_css_inlining_max_size: () -> Integer?
+
+        # assembly-icc-force.
+        def assembly_icc_force: () -> (:enable | :disable | String)?
+
+        # assembly-icc-image-max-size.
+        def assembly_icc_image_max_size: () -> Integer?
+
+        # assembly-icc-js-inlining-max-size.
+        def assembly_icc_js_inlining_max_size: () -> Integer?
+
+        # assembly-icc-max-num-urls.
+        def assembly_icc_max_num_urls: () -> Integer?
+
+        # assembly-icc-min-client-expiry.
+        def assembly_icc_min_client_expiry: () -> Integer?
+
+        # assembly-image-inlining.
+        def assembly_image_inlining: () -> (:enable | :disable | String)?
+
+        # assembly-image-inlining-max-size.
+        def assembly_image_inlining_max_size: () -> Integer?
+
+        # assembly-image-inlining-urls.
+        def assembly_image_inlining_urls: () -> String?
+
+        # assembly-intelligent-client-cache.
+        def assembly_intelligent_client_cache: () -> (:enable | :disable | String)?
+
+        # assembly-js-inlining.
+        def assembly_js_inlining: () -> (:enable | :disable | String)?
+
+        # assembly-js-inlining-urls.
+        def assembly_js_inlining_urls: () -> String?
+
+        # assembly-js-reorder.
+        def assembly_js_reorder: () -> (:enable | :disable | String)?
+
+        # assembly-js-reorder-cache-size.
+        def assembly_js_reorder_cache_size: () -> Integer?
+
+        # assembly-js-reorder-urls.
+        def assembly_js_reorder_urls: () -> String?
+
+        # assembly-minification.
+        def assembly_minification: () -> (:enable | :disable | String)?
+
+        # assembly-multiconnect.
+        def assembly_multiconnect: () -> (:enable | :disable | String)?
+
+        # assembly-on-proxies.
+        def assembly_on_proxies: () -> (:enable | :disable | String)?
+
+        # assembly-pdf-linearization.
+        def assembly_pdf_linearization: () -> (:enable | :disable | String)?
+
+        # cache-complete-only.
+        def cache_complete_only: () -> (:enable | :disable | String)?
+
+        # cache-first-hit.
+        def cache_first_hit: () -> bool?
+        def cache_first_hit?: () -> bool
+
+        # cache-mode.
+        def cache_mode: () -> (:memory_and_disk | :memory_only | String)?
+
+        # cache-priority.
+        def cache_priority: () -> (:low | :medium | :high | String)?
+
+        # cache-stand-in-period.
+        def cache_stand_in_period: () -> Integer?
+
+        # code.
+        def code: () -> Integer?
+
+        # coherency.
+        def coherency: () -> (:blade | :cluster | String)?
+
+        # defaults-from.
+        def defaults_from: () -> (::BigIP::Model::Wam::PolicyNodes)?
+
+        # description.
+        def description: () -> String?
+
+        # factor.
+        def factor: () -> (:preserve | :n1x1 | :n2x1 | :n1x2 | :n2x2 | String)?
+
+        # jpeg-progressive-encoding.
+        def jpeg_progressive_encoding: () -> bool?
+        def jpeg_progressive_encoding?: () -> bool
+
+        # jpeg-quality.
+        def jpeg_quality: () -> Integer?
+
+        # jpeg-quality-is-relative.
+        def jpeg_quality_is_relative: () -> bool?
+        def jpeg_quality_is_relative?: () -> bool
+
+        # jpeg-strip-exif.
+        def jpeg_strip_exif: () -> (:no | :yes | :if_safe | :make_safe | String)?
+
+        # jpeg-strip-keeps-copyright.
+        def jpeg_strip_keeps_copyright: () -> bool?
+        def jpeg_strip_keeps_copyright?: () -> bool
+
+        # jpegxr-quality.
+        def jpegxr_quality: () -> Integer?
+
+        # lifetime-cache-control-extensions.
+        def lifetime_cache_control_extensions: () -> Array[String]?
+
+        # lifetime-cache-max-age.
+        def lifetime_cache_max_age: () -> Integer?
+
+        # lifetime-honor-ows.
+        def lifetime_honor_ows: () -> bool?
+        def lifetime_honor_ows?: () -> bool
+
+        # lifetime-honor-ows-values.
+        def lifetime_honor_ows_values: () -> Array[:all_values | :no_cache | :no_store | :no_transform | :max_age | :must_revalidate | :private | :proxy_revalidate | :s_maxage | String]?
+
+        # lifetime-honor-request.
+        def lifetime_honor_request: () -> bool?
+        def lifetime_honor_request?: () -> bool
+
+        # lifetime-honor-request-values.
+        def lifetime_honor_request_values: () -> Array[:all_values | :no_cache | :no_store | :no_transform | :max_age | :max_stale | :min_fresh | String]?
+
+        # lifetime-http-heuristic.
+        def lifetime_http_heuristic: () -> String?
+
+        # lifetime-insert-no-cache.
+        def lifetime_insert_no_cache: () -> bool?
+        def lifetime_insert_no_cache?: () -> bool
+
+        # lifetime-preserve-response.
+        def lifetime_preserve_response: () -> bool?
+        def lifetime_preserve_response?: () -> bool
+
+        # lifetime-preserve-response-values.
+        def lifetime_preserve_response_values: () -> Array[:all_values | :no_cache | :no_store | :no_transform | :max_age | :must_revalidate | :private | :proxy_revalidate | :s_maxage | :custom_extension | String]?
+
+        # lifetime-response-max-age.
+        def lifetime_response_max_age: () -> Integer?
+
+        # lifetime-response-s-maxage.
+        def lifetime_response_s_maxage: () -> Integer?
+
+        # lifetime-stand-in-codes.
+        def lifetime_stand_in_codes: () -> Array[String]?
+
+        # lifetime-use-heuristic.
+        def lifetime_use_heuristic: () -> bool?
+        def lifetime_use_heuristic?: () -> bool
+
+        # none.
+        def none: () -> (:proxy | :proxy_override | String)?
+
+        # object-max-size.
+        def object_max_size: () -> (Integer | :from_profile | String)?
+
+        # object-min-size.
+        def object_min_size: () -> (Integer | :from_profile | String)?
+
+        # optimize-for-client.
+        def optimize_for_client: () -> bool?
+        def optimize_for_client?: () -> bool
+
+        # optimize-image.
+        def optimize_image: () -> (:none | :to_jpeg | :to_gif | :to_png | :to_tiff | String)?
+
+        # options.
+        def options: () -> Array[:hidden | :nodelete | :nowrite | String]?
+
+        # order.
+        def order: () -> Integer?
+
+        # png-256-colors.
+        def png_256_colors: () -> bool?
+        def png_256_colors?: () -> bool
+
+        # request-queueing.
+        def request_queueing: () -> (:enable | :disable | String)?
+
+        # response-codes-cached.
+        def response_codes_cached: () -> Array[String]?
+
+        # value-case-sensitive.
+        def value_case_sensitive: () -> bool?
+        def value_case_sensitive?: () -> bool
+
+        # video-acceleration-ad-policy.
+        def video_acceleration_ad_policy: () -> String?
+
+        # video-optimization-ad-frequency.
+        def video_optimization_ad_frequency: () -> Integer?
+
+        # video-optimization-fast-start.
+        def video_optimization_fast_start: () -> (:enable | :disable | String)?
+
+        # video-optimization-insert-ad.
+        def video_optimization_insert_ad: () -> (:enable | :disable | String)?
+
+        # video-optimization-max-bitrate.
+        def video_optimization_max_bitrate: () -> Integer?
+
+        # video-optimization-preroll-ad.
+        def video_optimization_preroll_ad: () -> (:enable | :disable | String)?
+
+        # viewstate-cache.
+        def viewstate_cache: () -> (:yes | :no | String)?
+
+        # viewstate-cache-size.
+        def viewstate_cache_size: () -> Integer?
+
+        # viewstate-tag.
+        def viewstate_tag: () -> String?
+
+        # webp-quality.
+        def webp_quality: () -> Integer?
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes</tt>.
+      class PolicyNodesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Wam::PolicyNodes]
       end
 
       # wam/policy/nodes/invalidations.
@@ -229,14 +580,19 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesInvalidationsLinks
+
         # active.
-        def active: () -> String?
+        def active: () -> bool?
+        def active?: () -> bool
 
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # broadcast.
-        def broadcast: () -> String?
+        def broadcast: () -> bool?
+        def broadcast?: () -> bool
 
         # description.
         def description: () -> String?
@@ -248,6 +604,11 @@ module BigIP
         def request: () -> String?
       end
 
+      # The state of each link of a <tt>wam/policy/nodes/invalidations</tt>.
+      class PolicyNodesInvalidationsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # wam/policy/nodes/invalidations/cache-content.
       #
       # Kind <tt>wam/policy/nodes/invalidations/cache-content</tt>. Access: read.
@@ -255,14 +616,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesInvalidationsCacheContentLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # arg-alias.
         def arg_alias: () -> String?
 
         # arg-direction. Default: <tt>left-to-right</tt>.
-        def arg_direction: () -> String?
+        def arg_direction: () -> (:left_to_right | :right_to_left | String)?
 
         # arg-name.
         def arg_name: () -> String?
@@ -277,7 +641,7 @@ module BigIP
         def request_data_alias: () -> String?
 
         # request-data-direction. Default: <tt>left-to-right</tt>.
-        def request_data_direction: () -> String?
+        def request_data_direction: () -> (:left_to_right | :right_to_left | String)?
 
         # request-data-name.
         def request_data_name: () -> String?
@@ -289,7 +653,13 @@ module BigIP
         def request_data_type: () -> String?
 
         # value-case-sensitive. Default: <tt>no</tt>.
-        def value_case_sensitive: () -> String?
+        def value_case_sensitive: () -> bool?
+        def value_case_sensitive?: () -> bool
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/invalidations/cache-content</tt>.
+      class PolicyNodesInvalidationsCacheContentLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/policy/nodes/invalidations/request.
@@ -299,8 +669,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesInvalidationsRequestLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # arg-alias.
         def arg_alias: () -> String?
@@ -319,6 +692,11 @@ module BigIP
 
         # value-case-sensitive. Default: <tt>no</tt>.
         def value_case_sensitive: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/invalidations/request</tt>.
+      class PolicyNodesInvalidationsRequestLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/policy/nodes/matching.
@@ -328,14 +706,17 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesMatchingLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # arg-alias.
         def arg_alias: () -> String?
 
         # arg-direction. Default: <tt>left-to-right</tt>.
-        def arg_direction: () -> String?
+        def arg_direction: () -> (:left_to_right | :right_to_left | String)?
 
         # arg-name.
         def arg_name: () -> String?
@@ -347,7 +728,13 @@ module BigIP
         def description: () -> String?
 
         # value-case-sensitive. Default: <tt>no</tt>.
-        def value_case_sensitive: () -> String?
+        def value_case_sensitive: () -> bool?
+        def value_case_sensitive?: () -> bool
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/matching</tt>.
+      class PolicyNodesMatchingLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/policy/nodes/proxy.
@@ -357,8 +744,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesProxyLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # arg-alias.
         def arg_alias: () -> String?
@@ -377,6 +767,11 @@ module BigIP
 
         # value-case-sensitive. Default: <tt>no</tt>.
         def value_case_sensitive: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/proxy</tt>.
+      class PolicyNodesProxyLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/policy/nodes/proxy-override.
@@ -386,8 +781,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesProxyOverrideLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # arg-alias.
         def arg_alias: () -> String?
@@ -406,6 +804,11 @@ module BigIP
 
         # value-case-sensitive. Default: <tt>no</tt>.
         def value_case_sensitive: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/proxy-override</tt>.
+      class PolicyNodesProxyOverrideLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/policy/nodes/substitutions.
@@ -415,8 +818,11 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesSubstitutionsLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
@@ -425,7 +831,7 @@ module BigIP
         def dst_alias: () -> String?
 
         # dst-direction. Default: <tt>left-to-right</tt>.
-        def dst_direction: () -> String?
+        def dst_direction: () -> (:left_to_right | :right_to_left | String)?
 
         # dst-name.
         def dst_name: () -> String?
@@ -434,16 +840,16 @@ module BigIP
         def dst_ordinal: () -> Integer?
 
         # dst-type.
-        def dst_type: () -> String?
+        def dst_type: () -> (:query_param | :unnamed_query_param | :path_segment | String)?
 
         # dst-urls.
-        def dst_urls: () -> String?
+        def dst_urls: () -> Array[String]?
 
         # src-alias.
         def src_alias: () -> String?
 
         # src-direction. Default: <tt>left-to-right</tt>.
-        def src_direction: () -> String?
+        def src_direction: () -> (:left_to_right | :right_to_left | String)?
 
         # src-name.
         def src_name: () -> String?
@@ -452,10 +858,15 @@ module BigIP
         def src_ordinal: () -> Integer?
 
         # src-type.
-        def src_type: () -> String?
+        def src_type: () -> (:randomizer | :request_url | :query_param | :unnamed_query_param | :path_segment | String)?
 
         # src-url. Default: <tt>absolute</tt>.
-        def src_url: () -> String?
+        def src_url: () -> (:absolute | :relative | String)?
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/substitutions</tt>.
+      class PolicyNodesSubstitutionsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/policy/nodes/variation.
@@ -465,20 +876,25 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> PolicyNodesVariationLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # arg-alias.
         def arg_alias: () -> String?
 
         # arg-all. Default: <tt>no</tt>.
-        def arg_all: () -> String?
+        def arg_all: () -> bool?
+        def arg_all?: () -> bool
 
         # arg-ambiguous-as-unnamed. Default: <tt>no</tt>.
-        def arg_ambiguous_as_unnamed: () -> String?
+        def arg_ambiguous_as_unnamed: () -> bool?
+        def arg_ambiguous_as_unnamed?: () -> bool
 
         # arg-direction. Default: <tt>left-to-right</tt>.
-        def arg_direction: () -> String?
+        def arg_direction: () -> (:left_to_right | :right_to_left | String)?
 
         # arg-name.
         def arg_name: () -> String?
@@ -490,7 +906,13 @@ module BigIP
         def description: () -> String?
 
         # value-case-sensitive. Default: <tt>no</tt>.
-        def value_case_sensitive: () -> String?
+        def value_case_sensitive: () -> bool?
+        def value_case_sensitive?: () -> bool
+      end
+
+      # The state of each link of a <tt>wam/policy/nodes/variation</tt>.
+      class PolicyNodesVariationLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # wam/resource/concat-set.
@@ -500,20 +922,29 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ResourceConcatSetLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # members.
         def members: () -> String?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type.
-        def `type`: () -> String?
+        def `type`: () -> (:css | :js | String)?
 
         # url.
         def url: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/resource/concat-set</tt>.
+      class ResourceConcatSetLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # wam/resource/domain-list.
@@ -523,17 +954,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ResourceDomainListLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # description.
         def description: () -> String?
 
         # domains.
-        def domains: () -> String?
+        def domains: () -> Array[String]?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+      end
+
+      # The state of each link of a <tt>wam/resource/domain-list</tt>.
+      class ResourceDomainListLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # wam/resource/url.
@@ -543,17 +983,26 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> ResourceUrlLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
 
         # tm-partition.
-        def tm_partition: () -> String?
+        def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
         # type.
-        def `type`: () -> String?
+        def `type`: () -> (:css | :js | String)?
 
         # url.
         def url: () -> String?
+      end
+
+      # The state of each link of a <tt>wam/resource/url</tt>.
+      class ResourceUrlLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+        def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
       # wam/roi-statistics.
@@ -563,8 +1012,16 @@ module BigIP
         KIND: String
         ACCESS: String
 
+        # Each link of the object, with its state.
+        def links: () -> RoiStatisticsLinks
+
         # app-service.
-        def app_service: () -> String?
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+      end
+
+      # The state of each link of a <tt>wam/roi-statistics</tt>.
+      class RoiStatisticsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
     end
   end

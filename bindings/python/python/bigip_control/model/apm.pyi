@@ -9,7 +9,12 @@ from typing import Literal
 
 from bigip_control import Key
 from bigip_control.model import addresses
+from bigip_control.model import api_protection as _api_protection
+from bigip_control.model import auth as _auth
+from bigip_control.model import cm as _cm
 from bigip_control.model import ltm as _ltm
+from bigip_control.model import net as _net
+from bigip_control.model import sys as _sys
 from bigip_control.model._kinds import (
     Certificate,
     Edit,
@@ -28,6 +33,27 @@ class Apm(Object):
     Kind ``apm``. Access: refer.
     """
 
+class AaaActiveDirectoryCleanupCache(Word):
+    """The words of ``AaaActiveDirectory.cleanup_cache``."""
+
+    PSO = "pso"
+    GROUP = "group"
+    KERBEROS = "kerberos"
+    NONE = "none"
+
+class AaaActiveDirectoryLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/active-directory``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+
 class AaaActiveDirectory(Object):
     """apm/aaa/active-directory.
 
@@ -35,16 +61,19 @@ class AaaActiveDirectory(Object):
     """
 
     @property
+    def links(self) -> AaaActiveDirectoryLinks:
+        """Each link of the object with its state."""
+    @property
     def admin_encrypted_password(self) -> str | None:
         """admin-encrypted-password."""
     @property
     def admin_name(self) -> str | None:
         """admin-name."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def cleanup_cache(self) -> str | None:
+    def cleanup_cache(self) -> AaaActiveDirectoryCleanupCache | None:
         """cleanup-cache. Default: ``none``."""
     @property
     def description(self) -> str | None:
@@ -62,16 +91,16 @@ class AaaActiveDirectory(Object):
     def kdc_lockout_duration(self) -> int | None:
         """kdc-lockout-duration. Default: ``0``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
     def padata(self) -> str | None:
         """padata. Default: ``none``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def pso_cache_ttl(self) -> int | None:
@@ -82,10 +111,25 @@ class AaaActiveDirectory(Object):
     @property
     def use_pool(self) -> str | None:
         """use-pool. Default: ``enabled``."""
+    @property
+    def kdc_validation(self) -> str | None:
+        """kdc-validation. Default: ``disabled``."""
+    @property
+    def keytab_file_obj(self) -> str | None:
+        """keytab-file-obj."""
+    @property
+    def service_name(self) -> str | None:
+        """service-name."""
 
 class AaaActiveDirectoryTrustedDomainsLinks(ObjectLinks):
     """The state of each link of a ``apm/aaa/active-directory-trusted-domains``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def trusted_domains(self) -> tuple[Link[AaaActiveDirectory], ...]:
         """trusted-domains."""
@@ -100,13 +144,13 @@ class AaaActiveDirectoryTrustedDomains(Object):
     def links(self) -> AaaActiveDirectoryTrustedDomainsLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def root_domain(self) -> str | None:
@@ -115,6 +159,19 @@ class AaaActiveDirectoryTrustedDomains(Object):
     def trusted_domains(self) -> Links[AaaActiveDirectory]:
         """trusted-domains."""
 
+class AaaCrldpLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/crldp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+
 class AaaCrldp(Object):
     """apm/aaa/crldp.
 
@@ -122,53 +179,89 @@ class AaaCrldp(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def links(self) -> AaaCrldpLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def allow_nullcrl(self) -> str | None:
+    def allow_nullcrl(self) -> bool | None:
         """allow-nullcrl. Default: ``false``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def base_dn(self) -> str | None:
         """base-dn."""
     @property
-    def cache_expire(self) -> int | None:
+    def cache_expire(self) -> int | str | None:
         """cache-expire. Default: ``86400``."""
     @property
-    def connection_timeout(self) -> int | None:
+    def connection_timeout(self) -> int | str | None:
         """connection-timeout. Default: ``15``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
-    def port(self) -> int | None:
+    def port(self) -> int | str | None:
         """port. Default: ``389``."""
     @property
-    def reverse_dn(self) -> str | None:
+    def reverse_dn(self) -> bool | None:
         """reverse-dn. Default: ``false``."""
     @property
     def update_interval(self) -> int | None:
         """update-interval. Default: ``0``."""
     @property
-    def use_issuer(self) -> str | None:
+    def use_issuer(self) -> bool | None:
         """use-issuer. Default: ``false``."""
     @property
-    def use_pool(self) -> str | None:
+    def use_pool(self) -> bool | None:
         """use-pool. Default: ``enabled``."""
     @property
-    def verify_sig(self) -> str | None:
+    def verify_sig(self) -> bool | None:
         """verify-sig. Default: ``true``."""
+    @property
+    def max_cache_size(self) -> int | None:
+        """max-cache-size. Default: ``0``."""
+
+class AaaEndpointManagementSystemType(Word):
+    """The words of ``AaaEndpointManagementSystem.type``."""
+
+    AIRWATCH = "airwatch"
+    MAAS360 = "maas360"
+    MS_INTUNE = "ms-intune"
+    NONE = "none"
+
+class AaaEndpointManagementSystemLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/endpoint-management-system``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def localdb(self) -> Link[AaaLocaldb]:
+        """localdb."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+    @property
+    def serverssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
+        """serverssl-profile."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
 
 class AaaEndpointManagementSystem(Object):
     """apm/aaa/endpoint-management-system.
@@ -177,10 +270,13 @@ class AaaEndpointManagementSystem(Object):
     """
 
     @property
+    def links(self) -> AaaEndpointManagementSystemLinks:
+        """Each link of the object with its state."""
+    @property
     def access_key(self) -> str | None:
         """access-key."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def app_version(self) -> str | None:
@@ -198,16 +294,16 @@ class AaaEndpointManagementSystem(Object):
     def fqdn(self) -> str | None:
         """fqdn."""
     @property
-    def localdb(self) -> str | None:
+    def localdb(self) -> AaaLocaldb | None:
         """localdb."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
     def mdm_token(self) -> str | None:
         """mdm-token."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
@@ -216,35 +312,155 @@ class AaaEndpointManagementSystem(Object):
     def platform(self) -> str | None:
         """platform."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def port(self) -> int | None:
         """port. Default: ``443``."""
     @property
-    def serverssl_profile(self) -> str | None:
+    def serverssl_profile(self) -> _ltm.ProfileServerSsl | None:
         """serverssl-profile."""
     @property
-    def sync_interval(self) -> int | None:
+    def sync_interval(self) -> int | str | None:
         """sync-interval. Default: ``240``."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> AaaEndpointManagementSystemType | None:
         """type. Default: ``none``."""
     @property
     def username(self) -> str | None:
         """username."""
+    @property
+    def auth_url(self) -> str | None:
+        """auth-url."""
+    @property
+    def client_id(self) -> str | None:
+        """client-id."""
+    @property
+    def dns_resolver(self) -> _net.DnsResolver | None:
+        """dns-resolver."""
+    @property
+    def graph_url(self) -> str | None:
+        """graph-url."""
+    @property
+    def tenant_id(self) -> str | None:
+        """tenant-id."""
+
+class AaaF5MfaConfigurationPermittedDevicesTypes(Word):
+    """The words of ``AaaF5MfaConfiguration.permitted_devices_types``."""
+
+    MOBILE = "mobile"
+    TOTP = "totp"
+
+class AaaF5MfaConfigurationRequireBiometric(Word):
+    """The words of ``AaaF5MfaConfiguration.require_biometric``."""
+
+    TRUE = "true"
+    FALSE = "false"
+    NONE = "none"
+
+class AaaF5MfaConfigurationLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/f5-mfa-configuration``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def f5_service_connector(self) -> Link[AaaF5ServiceConnector]:
+        """f5-service-connector."""
 
 class AaaF5MfaConfiguration(Object):
     """apm/aaa/f5-mfa-configuration.
 
-    Kind ``apm/aaa/f5-mfa-configuration``. Access: refer.
+    Kind ``apm/aaa/f5-mfa-configuration``. Access: read.
     """
+
+    @property
+    def links(self) -> AaaF5MfaConfigurationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def f5_service_connector(self) -> AaaF5ServiceConnector | None:
+        """f5-service-connector."""
+    @property
+    def max_mobile_devices_per_user(self) -> int | str | None:
+        """max-mobile-devices-per-user. Default: ``1``."""
+    @property
+    def permitted_devices_types(
+        self,
+    ) -> tuple[AaaF5MfaConfigurationPermittedDevicesTypes, ...] | None:
+        """permitted-devices-types."""
+    @property
+    def registration_sms_template(self) -> str | None:
+        """registration-sms-template."""
+    @property
+    def require_biometric(self) -> AaaF5MfaConfigurationRequireBiometric | None:
+        """require-biometric. Default: ``false``."""
+
+class AaaF5ServiceConnectorLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/f5-service-connector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def serverssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
+        """serverssl-profile."""
 
 class AaaF5ServiceConnector(Object):
     """apm/aaa/f5-service-connector.
 
-    Kind ``apm/aaa/f5-service-connector``. Access: refer.
+    Kind ``apm/aaa/f5-service-connector``. Access: read.
     """
+
+    @property
+    def links(self) -> AaaF5ServiceConnectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def customer_id(self) -> str | None:
+        """customer-id."""
+    @property
+    def customer_key(self) -> str | None:
+        """customer-key."""
+    @property
+    def dns_resolver(self) -> _net.DnsResolver | None:
+        """dns-resolver."""
+    @property
+    def serverssl_profile(self) -> _ltm.ProfileServerSsl | None:
+        """serverssl-profile."""
+    @property
+    def service_url(self) -> str | None:
+        """service-url."""
+
+class AaaHttpFormMethod(Word):
+    """The words of ``AaaHttp.form_method``."""
+
+    GET = "get"
+    POST = "post"
+
+class AaaHttpSuccessMatchType(Word):
+    """The words of ``AaaHttp.success_match_type``."""
+
+    URL = "url"
+    COOKIE = "cookie"
+    EXACT_COOKIE = "exact-cookie"
+
+class AaaHttpLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/http``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AaaHttp(Object):
     """apm/aaa/http.
@@ -253,7 +469,10 @@ class AaaHttp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaHttpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def auth_type(self) -> str | None:
@@ -277,7 +496,7 @@ class AaaHttp(Object):
     def form_fields(self) -> str | None:
         """form-fields."""
     @property
-    def form_method(self) -> str | None:
+    def form_method(self) -> AaaHttpFormMethod | None:
         """form-method. Default: ``post``."""
     @property
     def form_password(self) -> str | None:
@@ -286,32 +505,136 @@ class AaaHttp(Object):
     def form_username(self) -> str | None:
         """form-username."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def start_uri(self) -> str | None:
         """start-uri."""
     @property
-    def success_match_type(self) -> str | None:
+    def success_match_type(self) -> AaaHttpSuccessMatchType | None:
         """success-match-type. Default: ``url``."""
     @property
     def success_match_value(self) -> str | None:
         """success-match-value."""
+    @property
+    def connection_timeout(self) -> int | None:
+        """connection-timeout. Default: ``10``."""
+    @property
+    def form_params(self) -> str | None:
+        """form-params."""
+    @property
+    def request_timeout(self) -> int | None:
+        """request-timeout. Default: ``60``."""
+
+class AaaHttpConnectorRequestLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/http-connector-request``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def transport(self) -> Link[AaaHttpConnectorTransport]:
+        """transport."""
 
 class AaaHttpConnectorRequest(Object):
     """apm/aaa/http-connector-request.
 
-    Kind ``apm/aaa/http-connector-request``. Access: refer.
+    Kind ``apm/aaa/http-connector-request``. Access: read.
     """
+
+    @property
+    def links(self) -> AaaHttpConnectorRequestLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auth(self) -> str | None:
+        """auth. Default: ``none``."""
+    @property
+    def method(self) -> str | None:
+        """method."""
+    @property
+    def request_body(self) -> str | None:
+        """request-body."""
+    @property
+    def request_headers(self) -> str | None:
+        """request-headers."""
+    @property
+    def response_action(self) -> str | None:
+        """response-action. Default: ``ignore``."""
+    @property
+    def response_headers(self) -> str | None:
+        """response-headers."""
+    @property
+    def secure_variables(self) -> tuple[str, ...] | None:
+        """secure-variables."""
+    @property
+    def transport(self) -> AaaHttpConnectorTransport | None:
+        """transport."""
+    @property
+    def url(self) -> str | None:
+        """url."""
+    @property
+    def username(self) -> str | None:
+        """username."""
+
+class AaaHttpConnectorTransportLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/http-connector-transport``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def dns_resolver(self) -> Link[_net.DnsResolver]:
+        """dns-resolver."""
+    @property
+    def ssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
+        """ssl-profile."""
 
 class AaaHttpConnectorTransport(Object):
     """apm/aaa/http-connector-transport.
 
-    Kind ``apm/aaa/http-connector-transport``. Access: refer.
+    Kind ``apm/aaa/http-connector-transport``. Access: read.
     """
+
+    @property
+    def links(self) -> AaaHttpConnectorTransportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def dns_resolver(self) -> _net.DnsResolver | None:
+        """dns-resolver."""
+    @property
+    def max_response_size(self) -> int | None:
+        """max-response-size. Default: ``32768``."""
+    @property
+    def ssl_profile(self) -> _ltm.ProfileServerSsl | None:
+        """ssl-profile."""
+    @property
+    def target_vs(self) -> str | None:
+        """target-vs."""
+    @property
+    def timeout(self) -> int | None:
+        """timeout. Default: ``5``."""
+
+class AaaKerberosLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/kerberos``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def keytab_file_obj(self) -> Link[AaaKerberosKeytabFile]:
+        """keytab-file-obj."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AaaKerberos(Object):
     """apm/aaa/kerberos.
@@ -320,23 +643,45 @@ class AaaKerberos(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaKerberosLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def auth_realm(self) -> str | None:
         """auth-realm."""
     @property
-    def keytab_file_obj(self) -> str | None:
+    def keytab_file_obj(self) -> AaaKerberosKeytabFile | None:
         """keytab-file-obj."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def service_name(self) -> str | None:
         """service-name."""
+    @property
+    def spn(self) -> str | None:
+        """spn."""
+    @property
+    def spn_format(self) -> str | None:
+        """spn-format. Default: ``host-based-service``."""
+
+class AaaKerberosKeytabFileLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/kerberos-keytab-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """ca-file."""
 
 class AaaKerberosKeytabFile(Object):
     """apm/aaa/kerberos-keytab-file.
@@ -345,7 +690,10 @@ class AaaKerberosKeytabFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaKerberosKeytabFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -369,7 +717,7 @@ class AaaKerberosKeytabFile(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -386,6 +734,28 @@ class AaaKerberosKeytabFile(Object):
     @property
     def updated_by(self) -> str | None:
         """updated-by."""
+    @property
+    def ca_file(self) -> _sys.FileSslCert | None:
+        """ca-file."""
+    @property
+    def certificate_verification(self) -> bool | None:
+        """certificate-verification."""
+
+class AaaLdapLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/ldap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+    @property
+    def serverssl_profile(self) -> Link[_ltm.ProfileServerSsl]:
+        """serverssl-profile."""
 
 class AaaLdap(Object):
     """apm/aaa/ldap.
@@ -394,7 +764,10 @@ class AaaLdap(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def links(self) -> AaaLdapLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
     def admin_dn(self) -> str | None:
@@ -403,7 +776,7 @@ class AaaLdap(Object):
     def admin_encrypted_password(self) -> str | None:
         """admin-encrypted-password."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def base_dn(self) -> str | None:
@@ -418,29 +791,39 @@ class AaaLdap(Object):
     def group_cache_ttl(self) -> int | None:
         """group-cache-ttl. Default: ``30``."""
     @property
-    def is_ldaps(self) -> str | None:
+    def is_ldaps(self) -> bool | None:
         """is-ldaps. Default: ``false``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def port(self) -> int | None:
         """port. Default: ``389``."""
     @property
-    def serverssl_profile(self) -> str | None:
+    def serverssl_profile(self) -> _ltm.ProfileServerSsl | None:
         """serverssl-profile."""
     @property
     def timeout(self) -> int | None:
         """timeout. Default: ``15``."""
     @property
-    def use_pool(self) -> str | None:
+    def use_pool(self) -> bool | None:
         """use-pool. Default: ``enabled``."""
+
+class AaaLocaldbLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/localdb``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AaaLocaldb(Object):
     """apm/aaa/localdb.
@@ -449,7 +832,10 @@ class AaaLocaldb(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaLocaldbLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def auto_dynamic_remove_interval(self) -> int | None:
@@ -461,7 +847,30 @@ class AaaLocaldb(Object):
     def lockout_threshold(self) -> int | None:
         """lockout-threshold. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class AaaOamAction(Word):
+    """The words of ``AaaOam.action``."""
+
+    CONFIG_ACCESSGATE = "config-accessgate"
+    NOOP = "noop"
+
+class AaaOamTransportSecurityMode(Word):
+    """The words of ``AaaOam.transport_security_mode``."""
+
+    CERT = "cert"
+    OPEN = "open"
+    SIMPLE = "simple"
+
+class AaaOamLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/oam``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class AaaOam(Object):
@@ -470,6 +879,9 @@ class AaaOam(Object):
     Kind ``apm/aaa/oam``. Access: read.
     """
 
+    @property
+    def links(self) -> AaaOamLinks:
+        """Each link of the object with its state."""
     @property
     def access_server_hostname(self) -> str | None:
         """access-server-hostname."""
@@ -489,7 +901,7 @@ class AaaOam(Object):
     def accessgate_name(self) -> str | None:
         """accessgate-name."""
     @property
-    def action(self) -> str | None:
+    def action(self) -> AaaOamAction | None:
         """action. Default: ``noop``."""
     @property
     def admin_id(self) -> str | None:
@@ -498,25 +910,25 @@ class AaaOam(Object):
     def admin_password(self) -> str | None:
         """admin-password."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def enable(self) -> str | None:
+    def enable(self) -> bool | None:
         """enable. Default: ``true``."""
     @property
     def global_access_protocol_passphrase(self) -> str | None:
         """global-access-protocol-passphrase."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def transport_security_mode(self) -> str | None:
+    def transport_security_mode(self) -> AaaOamTransportSecurityMode | None:
         """transport-security-mode. Default: ``open``."""
     @property
     def accessgates(self) -> str | None:
@@ -528,6 +940,50 @@ class AaaOamAccessgate(Object):
     Kind ``apm/aaa/oam/accessgates``. Access: refer.
     """
 
+class AaaOauthProviderType(Word):
+    """The words of ``AaaOauthProvider.type``."""
+
+    CUSTOM = "custom"
+    F5 = "f5"
+    FACEBOOK = "facebook"
+    GOOGLE = "google"
+    PING = "ping"
+    AZURE_AD = "azure-ad"
+    AZURE_AD_B2C = "azure-ad-b2c"
+    MS_IDENTITY_PLATFORM2 = "ms-identity-platform2"
+    OKTA = "okta"
+
+class AaaOauthProviderIgnoreExpiredCert(Word):
+    """The words of ``AaaOauthProvider.ignore_expired_cert``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class AaaOauthProviderUseAutoJwtConfig(Word):
+    """The words of ``AaaOauthProvider.use_auto_jwt_config``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class AaaOauthProviderLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/oauth-provider``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def auto_jwt_config_name(self) -> Link[OauthJwtConfig]:
+        """auto-jwt-config-name."""
+    @property
+    def manual_jwt_config_name(self) -> Link[OauthJwtConfig]:
+        """manual-jwt-config-name."""
+    @property
+    def trusted_ca_bundle(self) -> Link[_sys.FileSslCert]:
+        """trusted-ca-bundle."""
+
 class AaaOauthProvider(Object):
     """apm/aaa/oauth-provider.
 
@@ -535,7 +991,10 @@ class AaaOauthProvider(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaOauthProviderLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def authentication_uri(self) -> str | None:
@@ -544,7 +1003,7 @@ class AaaOauthProvider(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def token_uri(self) -> str | None:
@@ -553,41 +1012,66 @@ class AaaOauthProvider(Object):
     def token_validation_scope_uri(self) -> str | None:
         """token-validation-scope-uri."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> AaaOauthProviderType | None:
         """type. Default: ``f5``."""
     @property
     def allow_self_signed_jwk_cert(self) -> str | None:
-        """allow-self-signed-jwk-cert."""
+        """allow-self-signed-jwk-cert. Default: ``yes``."""
+    @property
+    def auto_jwt_config_name(self) -> OauthJwtConfig | None:
+        """auto-jwt-config-name."""
     @property
     def discovery_interval(self) -> int | None:
-        """discovery-interval."""
+        """discovery-interval. Default: ``0``."""
     @property
-    def ignore_expired_cert(self) -> str | None:
-        """ignore-expired-cert."""
+    def ignore_expired_cert(self) -> AaaOauthProviderIgnoreExpiredCert | None:
+        """ignore-expired-cert. Default: ``false``."""
     @property
     def introspect(self) -> str | None:
-        """introspect."""
+        """introspect. Default: ``undefined``."""
     @property
     def last_discovery_time(self) -> str | None:
         """last-discovery-time."""
     @property
+    def manual_jwt_config_name(self) -> OauthJwtConfig | None:
+        """manual-jwt-config-name."""
+    @property
     def max_json_nesting_layers(self) -> int | None:
-        """max-json-nesting-layers."""
+        """max-json-nesting-layers. Default: ``8``."""
     @property
     def max_response_size(self) -> int | None:
-        """max-response-size."""
+        """max-response-size. Default: ``131072``."""
     @property
     def openid_cfg_uri(self) -> str | None:
         """openid-cfg-uri."""
     @property
-    def save_json_payload(self) -> str | None:
-        """save-json-payload."""
+    def save_json_payload(self) -> bool | None:
+        """save-json-payload. Default: ``disabled``."""
     @property
-    def use_auto_jwt_config(self) -> str | None:
-        """use-auto-jwt-config."""
+    def trusted_ca_bundle(self) -> _sys.FileSslCert | None:
+        """trusted-ca-bundle."""
+    @property
+    def use_auto_jwt_config(self) -> AaaOauthProviderUseAutoJwtConfig | None:
+        """use-auto-jwt-config. Default: ``true``."""
     @property
     def userinfo_request_uri(self) -> str | None:
         """userinfo-request-uri."""
+
+class AaaOauthRequestMethod(Word):
+    """The words of ``AaaOauthRequest.method``."""
+
+    GET = "get"
+    POST = "post"
+
+class AaaOauthRequestLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/oauth-request``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AaaOauthRequest(Object):
     """apm/aaa/oauth-request.
@@ -596,16 +1080,19 @@ class AaaOauthRequest(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaOauthRequestLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def method(self) -> str | None:
+    def method(self) -> AaaOauthRequestMethod | None:
         """method. Default: ``post``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def type(self) -> str | None:
@@ -614,9 +1101,34 @@ class AaaOauthRequest(Object):
     def uri(self) -> str | None:
         """uri."""
 
+class AaaOauthServerMode(Word):
+    """The words of ``AaaOauthServer.mode``."""
+
+    CLIENT = "client"
+    RS = "rs"
+    CLIENT_RS = "client-rs"
+
 class AaaOauthServerLinks(ObjectLinks):
     """The state of each link of a ``apm/aaa/oauth-server``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def client_serverssl_profile_name(self) -> Link[_ltm.ProfileServerSsl]:
+        """client-serverssl-profile-name."""
+    @property
+    def dns_resolver_name(self) -> Link[_net.DnsResolver]:
+        """dns-resolver-name."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def provider_name(self) -> Link[AaaOauthProvider]:
+        """provider-name."""
+    @property
+    def resource_serverssl_profile_name(self) -> Link[_ltm.ProfileServerSsl]:
+        """resource-serverssl-profile-name."""
     @property
     def rules(self) -> tuple[Link[_ltm.Rule], ...]:
         """rules."""
@@ -631,7 +1143,7 @@ class AaaOauthServer(Object):
     def links(self) -> AaaOauthServerLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def client_id(self) -> str | None:
@@ -640,19 +1152,19 @@ class AaaOauthServer(Object):
     def client_secret(self) -> str | None:
         """client-secret."""
     @property
-    def client_serverssl_profile_name(self) -> str | None:
+    def client_serverssl_profile_name(self) -> _ltm.ProfileServerSsl | None:
         """client-serverssl-profile-name."""
     @property
-    def dns_resolver_name(self) -> str | None:
+    def dns_resolver_name(self) -> _net.DnsResolver | None:
         """dns-resolver-name."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> AaaOauthServerMode | None:
         """mode. Default: ``client``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def provider_name(self) -> str | None:
+    def provider_name(self) -> AaaOauthProvider | None:
         """provider-name."""
     @property
     def resource_server_id(self) -> str | None:
@@ -661,14 +1173,60 @@ class AaaOauthServer(Object):
     def resource_server_secret(self) -> str | None:
         """resource-server-secret."""
     @property
-    def resource_serverssl_profile_name(self) -> str | None:
+    def resource_serverssl_profile_name(self) -> _ltm.ProfileServerSsl | None:
         """resource-serverssl-profile-name."""
     @property
-    def token_validation_interval(self) -> int | None:
+    def token_validation_interval(self) -> int | str | None:
         """token-validation-interval. Default: ``60``."""
     @property
     def rules(self) -> Links[_ltm.Rule]:
         """rules."""
+    @property
+    def client_jwe_key(self) -> str | None:
+        """client-jwe-key."""
+    @property
+    def route_domain(self) -> str | None:
+        """route-domain."""
+
+class AaaOcspCertIdDigest(Word):
+    """The words of ``AaaOcsp.cert_id_digest``."""
+
+    SHA1 = "sha1"
+    MD5 = "md5"
+
+class AaaOcspSignDigest(Word):
+    """The words of ``AaaOcsp.sign_digest``."""
+
+    SHA1 = "sha1"
+    MD5 = "md5"
+
+class AaaOcspLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/ocsp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ca_file(self) -> Link[_sys.FileSslCert]:
+        """ca-file."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def sign_key(self) -> Link[_sys.FileSslKey]:
+        """sign-key."""
+    @property
+    def sign_other(self) -> Link[_sys.FileSslCert]:
+        """sign-other."""
+    @property
+    def signer(self) -> Link[_sys.FileSslCert]:
+        """signer."""
+    @property
+    def va_file(self) -> Link[_sys.FileSslCert]:
+        """va-file."""
+    @property
+    def verify_other(self) -> Link[_sys.FileSslCert]:
+        """verify-other."""
 
 class AaaOcsp(Object):
     """apm/aaa/ocsp.
@@ -677,95 +1235,128 @@ class AaaOcsp(Object):
     """
 
     @property
-    def allow_certs(self) -> str | None:
+    def links(self) -> AaaOcspLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_certs(self) -> bool | None:
         """allow-certs. Default: ``true``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def ca_file(self) -> str | None:
+    def ca_file(self) -> _sys.FileSslCert | None:
         """ca-file."""
     @property
     def ca_path(self) -> str | None:
         """ca-path."""
     @property
-    def cert_id_digest(self) -> str | None:
+    def cert_id_digest(self) -> AaaOcspCertIdDigest | None:
         """cert-id-digest. Default: ``sha1``."""
     @property
-    def chain(self) -> str | None:
+    def chain(self) -> bool | None:
         """chain. Default: ``true``."""
     @property
-    def check_certs(self) -> str | None:
+    def check_certs(self) -> bool | None:
         """check-certs. Default: ``true``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def explicit_ocsp(self) -> str | None:
+    def explicit_ocsp(self) -> bool | None:
         """explicit-ocsp. Default: ``true``."""
     @property
-    def ignore_aia(self) -> str | None:
+    def ignore_aia(self) -> bool | None:
         """ignore-aia. Default: ``false``."""
     @property
-    def intern(self) -> str | None:
+    def intern(self) -> bool | None:
         """intern. Default: ``true``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def nonce(self) -> str | None:
+    def nonce(self) -> bool | None:
         """nonce. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def sign_digest(self) -> str | None:
+    def sign_digest(self) -> AaaOcspSignDigest | None:
         """sign-digest. Default: ``sha1``."""
     @property
-    def sign_key(self) -> str | None:
+    def sign_key(self) -> _sys.FileSslKey | None:
         """sign-key."""
     @property
     def sign_key_passphrase(self) -> str | None:
         """sign-key-passphrase."""
     @property
-    def sign_other(self) -> str | None:
+    def sign_other(self) -> _sys.FileSslCert | None:
         """sign-other."""
     @property
-    def signer(self) -> str | None:
+    def signer(self) -> _sys.FileSslCert | None:
         """signer."""
     @property
     def status_age(self) -> int | None:
         """status-age. Default: ``0``."""
     @property
-    def trust_other(self) -> str | None:
+    def trust_other(self) -> bool | None:
         """trust-other. Default: ``false``."""
     @property
     def url(self) -> str | None:
         """url."""
     @property
-    def va_file(self) -> str | None:
+    def va_file(self) -> _sys.FileSslCert | None:
         """va-file."""
     @property
     def validity_period(self) -> int | None:
         """validity-period. Default: ``300``."""
     @property
-    def verify(self) -> str | None:
+    def verify(self) -> bool | None:
         """verify. Default: ``true``."""
     @property
-    def verify_cert(self) -> str | None:
+    def verify_cert(self) -> bool | None:
         """verify-cert. Default: ``true``."""
     @property
-    def verify_other(self) -> str | None:
+    def verify_other(self) -> _sys.FileSslCert | None:
         """verify-other."""
     @property
-    def verify_sig(self) -> str | None:
+    def verify_sig(self) -> bool | None:
         """verify-sig. Default: ``true``."""
+
+class AaaOktaConnectorLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/okta-connector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class AaaOktaConnector(Object):
     """apm/aaa/okta-connector.
 
-    Kind ``apm/aaa/okta-connector``. Access: refer.
+    Kind ``apm/aaa/okta-connector``. Access: read.
     """
+
+    @property
+    def links(self) -> AaaOktaConnectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def domain(self) -> str | None:
+        """domain."""
+    @property
+    def transport(self) -> str | None:
+        """transport."""
+
+class AaaPingAccessPropertiesFileLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/ping-access-properties-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AaaPingAccessPropertiesFile(Object):
     """apm/aaa/ping-access-properties-file.
@@ -774,7 +1365,10 @@ class AaaPingAccessPropertiesFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaPingAccessPropertiesFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -798,7 +1392,7 @@ class AaaPingAccessPropertiesFile(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -816,6 +1410,42 @@ class AaaPingAccessPropertiesFile(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
+class AaaRadiusMode(Word):
+    """The words of ``AaaRadius.mode``."""
+
+    ACCT = "acct"
+    AUTH = "auth"
+    BOTH = "both"
+
+class AaaRadiusServiceType(Word):
+    """The words of ``AaaRadius.service_type``."""
+
+    DEFAULT = "default"
+    LOGIN = "login"
+    FRAMED = "framed"
+    CALLBACK_LOGIN = "callback-login"
+    CALLBACK_FRAMED = "callback-framed"
+    OUTBOUND = "outbound"
+    ADMINISTRATIVE = "administrative"
+    NAS_PROMPT = "nas-prompt"
+    AUTHENTICATE_ONLY = "authenticate-only"
+    CALLBACK_NAS_PROMPT = "callback-nas-prompt"
+    CALL_CHECK = "call-check"
+    CALLBACK_ADMINISTRATIVE = "callback-administrative"
+
+class AaaRadiusLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/radius``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+
 class AaaRadius(Object):
     """apm/aaa/radius.
 
@@ -823,13 +1453,16 @@ class AaaRadius(Object):
     """
 
     @property
+    def links(self) -> AaaRadiusLinks:
+        """Each link of the object with its state."""
+    @property
     def acct_port(self) -> int | None:
         """acct-port. Default: ``1813``."""
     @property
-    def address(self) -> str | None:
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def auth_port(self) -> int | None:
@@ -838,25 +1471,25 @@ class AaaRadius(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> AaaRadiusMode | None:
         """mode. Default: ``auth``."""
     @property
     def nas_identifier(self) -> str | None:
         """nas-identifier."""
     @property
-    def nas_ip_address(self) -> str | None:
+    def nas_ip_address(self) -> addresses.Address | None:
         """nas-ip-address."""
     @property
-    def nas_ipv6_address(self) -> str | None:
+    def nas_ipv6_address(self) -> addresses.Address | None:
         """nas-ipv6-address."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def radius_charset(self) -> str | None:
@@ -868,14 +1501,24 @@ class AaaRadius(Object):
     def secret(self) -> str | None:
         """secret."""
     @property
-    def service_type(self) -> str | None:
+    def service_type(self) -> AaaRadiusServiceType | None:
         """service-type. Default: ``default``."""
     @property
     def timeout(self) -> int | None:
         """timeout. Default: ``5``."""
     @property
-    def use_pool(self) -> str | None:
+    def use_pool(self) -> bool | None:
         """use-pool. Default: ``enabled``."""
+
+class AaaRsaAaLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/rsa-aa``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AaaRsaAa(Object):
     """apm/aaa/rsa-aa.
@@ -884,7 +1527,10 @@ class AaaRsaAa(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaRsaAaLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def caller_id(self) -> str | None:
@@ -899,11 +1545,70 @@ class AaaRsaAa(Object):
     def organization(self) -> str | None:
         """organization."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def soap_endpoint_url(self) -> str | None:
         """soap-endpoint-url."""
+
+class AaaSamlAssertionConsumerBinding(Word):
+    """The words of ``AaaSaml.assertion_consumer_binding``."""
+
+    HTTP_ARTIFACT = "http-artifact"
+    HTTP_POST = "http-post"
+
+class AaaSamlAuthContextComparisonMethod(Word):
+    """The words of ``AaaSaml.auth_context_comparison_method``."""
+
+    BETTER = "better"
+    EXACT = "exact"
+    MAXIMUM = "maximum"
+    MINIMUM = "minimum"
+
+class AaaSamlExportMetadata(Word):
+    """The words of ``AaaSaml.export_metadata``."""
+
+    NO_SIGNING = "no-signing"
+    WITH_SIGNING = "with-signing"
+
+class AaaSamlSpScheme(Word):
+    """The words of ``AaaSaml.sp_scheme``."""
+
+    HTTP = "http"
+    HTTPS = "https"
+
+class AaaSamlLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/saml``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def artifact_resolution_service_name(self) -> Link[SamlArtifactResolutionService]:
+        """artifact-resolution-service-name."""
+    @property
+    def auth_context_class_list(self) -> Link[SamlAuthContextClassList]:
+        """auth-context-class-list."""
+    @property
+    def metadata_cert(self) -> Link[_sys.FileSslCert]:
+        """metadata-cert."""
+    @property
+    def metadata_signkey(self) -> Link[_sys.FileSslKey]:
+        """metadata-signkey."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def sp_certificate(self) -> Link[_sys.FileSslCert]:
+        """sp-certificate."""
+    @property
+    def sp_signkey(self) -> Link[_sys.FileSslKey]:
+        """sp-signkey."""
+    @property
+    def default_attribute_consuming_service(
+        self,
+    ) -> Link[SamlAttributeConsumingService]:
+        """default-attribute-consuming-service."""
 
 class AaaSaml(Object):
     """apm/aaa/saml.
@@ -912,22 +1617,27 @@ class AaaSaml(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaSamlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def artifact_resolution_service_name(self) -> str | None:
+    def artifact_resolution_service_name(self) -> SamlArtifactResolutionService | None:
         """artifact-resolution-service-name."""
     @property
-    def assertion_consumer_binding(self) -> str | None:
+    def assertion_consumer_binding(self) -> AaaSamlAssertionConsumerBinding | None:
         """assertion-consumer-binding. Default: ``http-post``."""
     @property
-    def auth_context_class_list(self) -> str | None:
+    def auth_context_class_list(self) -> SamlAuthContextClassList | None:
         """auth-context-class-list."""
     @property
-    def auth_context_comparison_method(self) -> str | None:
+    def auth_context_comparison_method(
+        self,
+    ) -> AaaSamlAuthContextComparisonMethod | None:
         """auth-context-comparison-method. Default: ``exact``."""
     @property
-    def auth_context_methods(self) -> str | None:
+    def auth_context_methods(self) -> tuple[str, ...] | None:
         """auth-context-methods."""
     @property
     def description(self) -> str | None:
@@ -936,28 +1646,28 @@ class AaaSaml(Object):
     def entity_id(self) -> str | None:
         """entity-id."""
     @property
-    def export_metadata(self) -> str | None:
+    def export_metadata(self) -> AaaSamlExportMetadata | None:
         """export-metadata."""
     @property
-    def force_authn(self) -> str | None:
+    def force_authn(self) -> bool | None:
         """force-authn. Default: ``false``."""
     @property
-    def is_authn_request_signed(self) -> str | None:
+    def is_authn_request_signed(self) -> bool | None:
         """is-authn-request-signed. Default: ``false``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def metadata_cert(self) -> str | None:
+    def metadata_cert(self) -> _sys.FileSslCert | None:
         """metadata-cert."""
     @property
     def metadata_file(self) -> str | None:
         """metadata-file."""
     @property
-    def metadata_signkey(self) -> str | None:
+    def metadata_signkey(self) -> _sys.FileSslKey | None:
         """metadata-signkey."""
     @property
-    def name_id_policy_allow_create(self) -> str | None:
+    def name_id_policy_allow_create(self) -> bool | None:
         """name-id-policy-allow-create. Default: ``true``."""
     @property
     def name_id_policy_format(self) -> str | None:
@@ -966,13 +1676,13 @@ class AaaSaml(Object):
     def name_id_policy_sp_name_qualifier(self) -> str | None:
         """name-id-policy-sp-name-qualifier."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def relay_state(self) -> str | None:
         """relay-state."""
     @property
-    def sp_certificate(self) -> str | None:
+    def sp_certificate(self) -> _sys.FileSslCert | None:
         """sp-certificate."""
     @property
     def sp_decryption_cert(self) -> str | None:
@@ -984,17 +1694,38 @@ class AaaSaml(Object):
     def sp_host(self) -> str | None:
         """sp-host."""
     @property
-    def sp_scheme(self) -> str | None:
+    def sp_scheme(self) -> AaaSamlSpScheme | None:
         """sp-scheme. Default: ``https``."""
     @property
-    def sp_signkey(self) -> str | None:
+    def sp_signkey(self) -> _sys.FileSslKey | None:
         """sp-signkey."""
     @property
-    def want_assertion_encrypted(self) -> str | None:
+    def want_assertion_encrypted(self) -> bool | None:
         """want-assertion-encrypted. Default: ``false``."""
     @property
-    def want_assertion_signed(self) -> str | None:
+    def want_assertion_signed(self) -> bool | None:
         """want-assertion-signed. Default: ``true``."""
+    @property
+    def default_attribute_consuming_service(
+        self,
+    ) -> SamlAttributeConsumingService | None:
+        """default-attribute-consuming-service."""
+    @property
+    def provider_name(self) -> str | None:
+        """provider-name."""
+
+class AaaSamlIdpAutomationLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/saml-idp-automation``."""
+
+    @property
+    def aaa_saml_server(self) -> Link[AaaSaml]:
+        """aaa-saml-server."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AaaSamlIdpAutomation(Object):
     """apm/aaa/saml-idp-automation.
@@ -1003,10 +1734,13 @@ class AaaSamlIdpAutomation(Object):
     """
 
     @property
-    def aaa_saml_server(self) -> str | None:
+    def links(self) -> AaaSamlIdpAutomationLinks:
+        """Each link of the object with its state."""
+    @property
+    def aaa_saml_server(self) -> AaaSaml | None:
         """aaa-saml-server."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1024,11 +1758,42 @@ class AaaSamlIdpAutomation(Object):
     def metadata_matching_tag(self) -> str | None:
         """metadata-matching-tag."""
     @property
-    def metadata_urls(self) -> str | None:
+    def metadata_urls(self) -> tuple[str, ...] | None:
         """metadata-urls."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class AaaSamlIdpConnectorIdentityLocation(Word):
+    """The words of ``AaaSamlIdpConnector.identity_location``."""
+
+    ATTRIBUTE = "attribute"
+    SUBJECT = "subject"
+
+class AaaSamlIdpConnectorSsoBinding(Word):
+    """The words of ``AaaSamlIdpConnector.sso_binding``."""
+
+    HTTP_POST = "http-post"
+    HTTP_REDIRECT = "http-redirect"
+
+class AaaSamlIdpConnectorLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/saml-idp-connector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def idp_certificate(self) -> Link[_sys.FileSslCert]:
+        """idp-certificate."""
+    @property
+    def metadata_cert(self) -> Link[_sys.FileSslCert]:
+        """metadata-cert."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def serverssl_profile_name(self) -> Link[_ltm.ProfileServerSsl]:
+        """serverssl-profile-name."""
 
 class AaaSamlIdpConnector(Object):
     """apm/aaa/saml-idp-connector.
@@ -1037,10 +1802,13 @@ class AaaSamlIdpConnector(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaSamlIdpConnectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def artifact_resolution_service_addr(self) -> str | None:
+    def artifact_resolution_service_addr(self) -> addresses.Address | None:
         """artifact-resolution-service-addr."""
     @property
     def artifact_resolution_service_port(self) -> int | None:
@@ -1067,34 +1835,34 @@ class AaaSamlIdpConnector(Object):
     def entity_id(self) -> str | None:
         """entity-id."""
     @property
-    def identity_location(self) -> str | None:
+    def identity_location(self) -> AaaSamlIdpConnectorIdentityLocation | None:
         """identity-location. Default: ``subject``."""
     @property
     def identity_location_attribute(self) -> str | None:
         """identity-location-attribute."""
     @property
-    def idp_certificate(self) -> str | None:
+    def idp_certificate(self) -> _sys.FileSslCert | None:
         """idp-certificate."""
     @property
     def import_metadata(self) -> str | None:
         """import-metadata."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def metadata_cert(self) -> str | None:
+    def metadata_cert(self) -> _sys.FileSslCert | None:
         """metadata-cert."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def secondary_idp_certificate(self) -> str | None:
         """secondary-idp-certificate."""
     @property
-    def serverssl_profile_name(self) -> str | None:
+    def serverssl_profile_name(self) -> _ltm.ProfileServerSsl | None:
         """serverssl-profile-name."""
     @property
-    def sign_artifact_resolution_rq(self) -> str | None:
+    def sign_artifact_resolution_rq(self) -> bool | None:
         """sign-artifact-resolution-rq. Default: ``false``."""
     @property
     def signature_type(self) -> str | None:
@@ -1109,17 +1877,30 @@ class AaaSamlIdpConnector(Object):
     def single_logout_uri(self) -> str | None:
         """single-logout-uri."""
     @property
-    def sso_binding(self) -> str | None:
+    def sso_binding(self) -> AaaSamlIdpConnectorSsoBinding | None:
         """sso-binding. Default: ``http-post``."""
     @property
     def sso_uri(self) -> str | None:
         """sso-uri."""
     @property
-    def want_authn_request_signed(self) -> str | None:
+    def want_authn_request_signed(self) -> bool | None:
         """want-authn-request-signed. Default: ``false``."""
     @property
-    def want_detached_signature(self) -> str | None:
+    def want_detached_signature(self) -> bool | None:
         """want-detached-signature. Default: ``false``."""
+    @property
+    def name_qualifier(self) -> str | None:
+        """name-qualifier."""
+
+class AaaSecuridLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/securid``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class AaaSecurid(Object):
     """apm/aaa/securid.
@@ -1128,19 +1909,22 @@ class AaaSecurid(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> AaaSecuridLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def source_ip(self) -> str | None:
+    def source_ip(self) -> addresses.Address | None:
         """source-ip."""
     @property
     def config_files(self) -> str | None:
@@ -1152,6 +1936,83 @@ class AaaSecuridConfigFile(Object):
     Kind ``apm/aaa/securid/config-files``. Access: refer.
     """
 
+class AaaTacacsplusAuthService(Word):
+    """The words of ``AaaTacacsplus.auth_service``."""
+
+    ARAP = "arap"
+    ENABLE = "enable"
+    FWPROXY = "fwproxy"
+    LOGIN = "login"
+    NASI = "nasi"
+    NONE = "none"
+    PPP = "ppp"
+    PT = "pt"
+    RCMD = "rcmd"
+    X25 = "x25"
+
+class AaaTacacsplusAuthType(Word):
+    """The words of ``AaaTacacsplus.auth_type``."""
+
+    ARAP = "arap"
+    ASCII = "ascii"
+    CHAP = "chap"
+    MSCHAP = "mschap"
+    PAP = "pap"
+
+class AaaTacacsplusPrivLvl(Word):
+    """The words of ``AaaTacacsplus.priv_lvl``."""
+
+    MAX = "max"
+    MIN = "min"
+    USER = "user"
+
+class AaaTacacsplusProtocol(Word):
+    """The words of ``AaaTacacsplus.protocol``."""
+
+    ATALK = "atalk"
+    DECCP = "deccp"
+    FTP = "ftp"
+    HTTP = "http"
+    IP = "ip"
+    IPX = "ipx"
+    LAT = "lat"
+    LCP = "lcp"
+    OSICP = "osicp"
+    PAD = "pad"
+    RLOGIN = "rlogin"
+    TELNET = "telnet"
+    TN3270 = "tn3270"
+    UNKNOWN = "unknown"
+    VINES = "vines"
+    VPDN = "vpdn"
+    XREMOTE = "xremote"
+
+class AaaTacacsplusService(Word):
+    """The words of ``AaaTacacsplus.service``."""
+
+    NONE = "none"
+    ARAP = "arap"
+    CONNECTION = "connection"
+    FIREWALL = "firewall"
+    PPP = "ppp"
+    SHELL = "shell"
+    SLIP = "slip"
+    SYSTEM = "system"
+    TTY_DAEMON = "tty-daemon"
+
+class AaaTacacsplusLinks(ObjectLinks):
+    """The state of each link of a ``apm/aaa/tacacsplus``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+
 class AaaTacacsplus(Object):
     """apm/aaa/tacacsplus.
 
@@ -1159,46 +2020,49 @@ class AaaTacacsplus(Object):
     """
 
     @property
-    def address(self) -> str | None:
+    def links(self) -> AaaTacacsplusLinks:
+        """Each link of the object with its state."""
+    @property
+    def address(self) -> addresses.Address | None:
         """address."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auth_service(self) -> str | None:
+    def auth_service(self) -> AaaTacacsplusAuthService | None:
         """auth-service. Default: ``ppp``."""
     @property
-    def auth_type(self) -> str | None:
+    def auth_type(self) -> AaaTacacsplusAuthType | None:
         """auth-type. Default: ``pap``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def encrypt(self) -> str | None:
+    def encrypt(self) -> bool | None:
         """encrypt. Default: ``enabled``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def port(self) -> int | None:
         """port. Default: ``49``."""
     @property
-    def priv_lvl(self) -> str | None:
+    def priv_lvl(self) -> AaaTacacsplusPrivLvl | None:
         """priv-lvl. Default: ``min``."""
     @property
-    def protocol(self) -> str | None:
+    def protocol(self) -> AaaTacacsplusProtocol | None:
         """protocol. Default: ``unknown``."""
     @property
     def secret(self) -> str | None:
         """secret."""
     @property
-    def service(self) -> str | None:
+    def service(self) -> AaaTacacsplusService | None:
         """service. Default: ``none``."""
     @property
     def use_pool(self) -> str | None:
@@ -1217,6 +2081,22 @@ class AccessInfo(Object):
     def logon_user(self) -> str | None:
         """logon-user. The device sets it."""
 
+class AclType(Word):
+    """The words of ``Acl.type``."""
+
+    DYNAMIC = "dynamic"
+    STATIC = "static"
+
+class AclLinks(ObjectLinks):
+    """The state of each link of a ``apm/acl``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class Acl(Object):
     """apm/acl.
 
@@ -1224,29 +2104,42 @@ class Acl(Object):
     """
 
     @property
+    def links(self) -> AclLinks:
+        """Each link of the object with its state."""
+    @property
     def acl_order(self) -> int | None:
         """acl-order. Default: ``0``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def entries(self) -> str | None:
+    def entries(self) -> tuple[str, ...] | None:
         """entries."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def path_match_case(self) -> str | None:
+    def path_match_case(self) -> bool | None:
         """path-match-case. Default: ``true``."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> AclType | None:
         """type. Default: ``static``."""
+
+class ApmAvrConfigLinks(ObjectLinks):
+    """The state of each link of a ``apm/apm-avr-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ApmAvrConfig(Object):
     """apm/apm-avr-config.
@@ -1255,16 +2148,19 @@ class ApmAvrConfig(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ApmAvrConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def avr_collect_data(self) -> str | None:
+    def avr_collect_data(self) -> bool | None:
         """avr-collect-data. Default: ``true``."""
     @property
-    def avr_sampling(self) -> str | None:
+    def avr_sampling(self) -> bool | None:
         """avr-sampling. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class ApplicationLinks(ObjectLinks):
@@ -1273,6 +2169,12 @@ class ApplicationLinks(ObjectLinks):
     @property
     def app_family(self) -> Link[ApplicationFamily]:
         """app-family."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class Application(Object):
     """apm/application.
@@ -1290,7 +2192,7 @@ class Application(Object):
     def app_family_id(self) -> int | None:
         """app-family-id."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def default_action(self) -> str | None:
@@ -1302,7 +2204,17 @@ class Application(Object):
     def id(self) -> int | None:
         """id."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ApplicationFamilyLinks(ObjectLinks):
+    """The state of each link of a ``apm/application-family``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ApplicationFamily(Object):
@@ -1312,7 +2224,10 @@ class ApplicationFamily(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ApplicationFamilyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
@@ -1321,7 +2236,23 @@ class ApplicationFamily(Object):
     def id(self) -> int | None:
         """id."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ApplicationFilterLinks(ObjectLinks):
+    """The state of each link of a ``apm/application-filter``."""
+
+    @property
+    def allowed_applications(self) -> tuple[Link[Application], ...]:
+        """allowed-applications."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def blocked_applications(self) -> tuple[Link[Application], ...]:
+        """blocked-applications."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ApplicationFilter(Object):
@@ -1331,13 +2262,16 @@ class ApplicationFilter(Object):
     """
 
     @property
-    def allowed_applications(self) -> str | None:
+    def links(self) -> ApplicationFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def allowed_applications(self) -> Links[Application]:
         """allowed-applications."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def blocked_applications(self) -> str | None:
+    def blocked_applications(self) -> Links[Application]:
         """blocked-applications."""
     @property
     def description(self) -> str | None:
@@ -1349,7 +2283,17 @@ class ApplicationFilter(Object):
     def int_blocked_applications(self) -> int | None:
         """int-blocked-applications."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ClientPackagingLinks(ObjectLinks):
+    """The state of each link of a ``apm/client-packaging``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ClientPackaging(Object):
@@ -1359,10 +2303,13 @@ class ClientPackaging(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ClientPackagingLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class ClientImage(Object):
@@ -1384,6 +2331,43 @@ class ClientImage(Object):
     def last_modified(self) -> str | None:
         """last-modified."""
 
+class ConfigurationCaptchaCaptchaDataSize(Word):
+    """The words of ``ConfigurationCaptcha.captcha_data_size``."""
+
+    DATA_SIZE_COMPACT = "data-size-compact"
+    DATA_SIZE_NORMAL = "data-size-normal"
+
+class ConfigurationCaptchaCaptchaDataTheme(Word):
+    """The words of ``ConfigurationCaptcha.captcha_data_theme``."""
+
+    DATA_THEME_DARK = "data-theme-dark"
+    DATA_THEME_LIGHT = "data-theme-light"
+
+class ConfigurationCaptchaCaptchaDataType(Word):
+    """The words of ``ConfigurationCaptcha.captcha_data_type``."""
+
+    DATA_TYPE_AUDIO = "data-type-audio"
+    DATA_TYPE_IMAGE = "data-type-image"
+
+class ConfigurationCaptchaCaptchaTheme(Word):
+    """The words of ``ConfigurationCaptcha.captcha_theme``."""
+
+    THEME_RED = "theme-red"
+    THEME_WHITE = "theme-white"
+    THEME_BLACKGLASS = "theme-blackglass"
+    THEME_CLEAN = "theme-clean"
+    THEME_CUSTOM = "theme-custom"
+
+class ConfigurationCaptchaLinks(ObjectLinks):
+    """The state of each link of a ``apm/configuration/captcha``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ConfigurationCaptcha(Object):
     """apm/configuration/captcha.
 
@@ -1391,19 +2375,22 @@ class ConfigurationCaptcha(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ConfigurationCaptchaLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def captcha_data_size(self) -> str | None:
+    def captcha_data_size(self) -> ConfigurationCaptchaCaptchaDataSize | None:
         """captcha-data-size. Default: ``data-size-normal``."""
     @property
-    def captcha_data_theme(self) -> str | None:
+    def captcha_data_theme(self) -> ConfigurationCaptchaCaptchaDataTheme | None:
         """captcha-data-theme. Default: ``data-theme-light``."""
     @property
-    def captcha_data_type(self) -> str | None:
+    def captcha_data_type(self) -> ConfigurationCaptchaCaptchaDataType | None:
         """captcha-data-type. Default: ``data-type-image``."""
     @property
-    def captcha_theme(self) -> str | None:
+    def captcha_theme(self) -> ConfigurationCaptchaCaptchaTheme | None:
         """captcha-theme. Default: ``theme-red``."""
     @property
     def challenge_url(self) -> str | None:
@@ -1418,13 +2405,13 @@ class ConfigurationCaptcha(Object):
     def noscript_url(self) -> str | None:
         """noscript-url. Default: ``www.google.com/recaptcha/api/fallback``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def private_key(self) -> str | None:
         """private-key."""
     @property
-    def proceed_on_verification_error(self) -> str | None:
+    def proceed_on_verification_error(self) -> bool | None:
         """proceed-on-verification-error. Default: ``true``."""
     @property
     def public_key(self) -> str | None:
@@ -1436,44 +2423,185 @@ class ConfigurationCaptcha(Object):
     def site_key(self) -> str | None:
         """site-key."""
     @property
-    def track_by_ip(self) -> str | None:
+    def track_by_ip(self) -> bool | None:
         """track-by-ip. Default: ``true``."""
     @property
-    def track_by_username(self) -> str | None:
+    def track_by_username(self) -> bool | None:
         """track-by-username. Default: ``true``."""
     @property
     def verification_url(self) -> str | None:
         """verification-url. Default: ``www.google.com/recaptcha/api/siteverify``."""
 
+class EphemeralAuthAccessConfigLinks(ObjectLinks):
+    """The state of each link of a ``apm/ephemeral-auth/access-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class EphemeralAuthAccessConfig(Object):
     """apm/ephemeral-auth/access-config.
 
-    Kind ``apm/ephemeral-auth/access-config``. Access: refer.
+    Kind ``apm/ephemeral-auth/access-config``. Access: read.
     """
+
+    @property
+    def links(self) -> EphemeralAuthAccessConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def ephemeral_auth_auth_config(self) -> str | None:
+        """ephemeral-auth-auth-config."""
+    @property
+    def ephemeral_auth_ssh_security_config(self) -> str | None:
+        """ephemeral-auth-ssh-security-config."""
+    @property
+    def max_length(self) -> int | None:
+        """max-length. Default: ``9``."""
+    @property
+    def min_digits(self) -> int | None:
+        """min-digits. Default: ``1``."""
+    @property
+    def min_length(self) -> int | None:
+        """min-length. Default: ``9``."""
+    @property
+    def min_lower_chars(self) -> int | None:
+        """min-lower-chars. Default: ``1``."""
+    @property
+    def min_special_chars(self) -> int | None:
+        """min-special-chars. Default: ``1``."""
+    @property
+    def min_upper_chars(self) -> int | None:
+        """min-upper-chars. Default: ``1``."""
+    @property
+    def special_chars(self) -> str | None:
+        """special-chars."""
+    @property
+    def user_ldap_dn_sess_var(self) -> str | None:
+        """user-ldap-dn-sess-var."""
+
+class EphemeralAuthAuthConfigLinks(ObjectLinks):
+    """The state of each link of a ``apm/ephemeral-auth/auth-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class EphemeralAuthAuthConfig(Object):
     """apm/ephemeral-auth/auth-config.
 
-    Kind ``apm/ephemeral-auth/auth-config``. Access: refer.
+    Kind ``apm/ephemeral-auth/auth-config``. Access: read.
     """
+
+    @property
+    def links(self) -> EphemeralAuthAuthConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def enforce_ldap_auth(self) -> str | None:
+        """enforce-ldap-auth. Default: ``true``."""
+    @property
+    def enforce_radius_auth(self) -> str | None:
+        """enforce-radius-auth. Default: ``false``."""
+    @property
+    def expiry(self) -> int | None:
+        """expiry. Default: ``5``."""
+    @property
+    def one_time_usage(self) -> str | None:
+        """one-time-usage. Default: ``false``."""
+
+class EphemeralAuthLdapAuthProfileLinks(ObjectLinks):
+    """The state of each link of a ``apm/ephemeral-auth/ldap-auth/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[EphemeralAuthLdapAuthProfile]:
+        """defaults-from."""
 
 class EphemeralAuthLdapAuthProfile(Object):
     """apm/ephemeral-auth/ldap-auth/profile.
 
-    Kind ``apm/ephemeral-auth/ldap-auth/profile``. Access: refer.
+    Kind ``apm/ephemeral-auth/ldap-auth/profile``. Access: read.
     """
+
+    @property
+    def links(self) -> EphemeralAuthLdapAuthProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def bypass_user_list(self) -> tuple[str, ...] | None:
+        """bypass-user-list."""
+    @property
+    def defaults_from(self) -> EphemeralAuthLdapAuthProfile | None:
+        """defaults-from."""
+    @property
+    def deny_user_list(self) -> tuple[str, ...] | None:
+        """deny-user-list."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def proxy_user_dn(self) -> str | None:
+        """proxy-user-dn."""
+
+class EphemeralAuthRadiusAuthClientLinks(ObjectLinks):
+    """The state of each link of a ``apm/ephemeral-auth/radius-auth/client``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class EphemeralAuthRadiusAuthClient(Object):
     """apm/ephemeral-auth/radius-auth/client.
 
-    Kind ``apm/ephemeral-auth/radius-auth/client``. Access: refer.
+    Kind ``apm/ephemeral-auth/radius-auth/client``. Access: read.
     """
+
+    @property
+    def links(self) -> EphemeralAuthRadiusAuthClientLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def nas_ip(self) -> str | None:
+        """nas-ip. Default: ``any6``."""
+    @property
+    def vendor_name(self) -> str | None:
+        """vendor-name. Default: ``cisco``."""
 
 class EphemeralAuthRadiusAuthClientHostGroup(Object):
     """apm/ephemeral-auth/radius-auth/client/host-groups.
 
     Kind ``apm/ephemeral-auth/radius-auth/client/host-groups``. Access: refer.
     """
+
+class EphemeralAuthRadiusAuthProfileLinks(ObjectLinks):
+    """The state of each link of a ``apm/ephemeral-auth/radius-auth/profile``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[EphemeralAuthRadiusAuthProfile]:
+        """defaults-from."""
 
 class EphemeralAuthRadiusAuthProfile(Object):
     """apm/ephemeral-auth/radius-auth/profile.
@@ -1482,8 +2610,26 @@ class EphemeralAuthRadiusAuthProfile(Object):
     """
 
     @property
+    def links(self) -> EphemeralAuthRadiusAuthProfileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def bypass_user_list(self) -> tuple[str, ...] | None:
+        """bypass-user-list."""
+    @property
     def clients(self) -> Mapping[str, EphemeralAuthRadiusAuthProfileClient]:
         """clients."""
+    @property
+    def defaults_from(self) -> EphemeralAuthRadiusAuthProfile | None:
+        """defaults-from."""
+    @property
+    def deny_user_list(self) -> tuple[str, ...] | None:
+        """deny-user-list."""
+    @property
+    def description(self) -> str | None:
+        """description."""
     @property
     def enable_radius_attributes(self) -> str | None:
         """enable-radius-attributes."""
@@ -1497,11 +2643,41 @@ class EphemeralAuthRadiusAuthProfileClient(Object):
     Kind ``apm/ephemeral-auth/radius-auth/profile/clients``. Access: refer.
     """
 
+class EphemeralAuthSshSecurityConfigLinks(ObjectLinks):
+    """The state of each link of a ``apm/ephemeral-auth/ssh-security-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class EphemeralAuthSshSecurityConfig(Object):
     """apm/ephemeral-auth/ssh-security-config.
 
-    Kind ``apm/ephemeral-auth/ssh-security-config``. Access: refer.
+    Kind ``apm/ephemeral-auth/ssh-security-config``. Access: read.
     """
+
+    @property
+    def links(self) -> EphemeralAuthSshSecurityConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class EpsecEpsecPackageLinks(ObjectLinks):
+    """The state of each link of a ``apm/epsec/epsec-package``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def device_group(self) -> Link[_cm.DeviceGroup]:
+        """device-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class EpsecEpsecPackage(Object):
     """apm/epsec/epsec-package.
@@ -1510,7 +2686,10 @@ class EpsecEpsecPackage(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> EpsecEpsecPackageLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -1525,7 +2704,7 @@ class EpsecEpsecPackage(Object):
     def created_by(self) -> str | None:
         """created-by."""
     @property
-    def device_group(self) -> str | None:
+    def device_group(self) -> _cm.DeviceGroup | None:
         """device-group."""
     @property
     def last_update_time(self) -> str | None:
@@ -1540,7 +2719,7 @@ class EpsecEpsecPackage(Object):
     def oesis_version(self) -> str | None:
         """oesis-version."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -1557,6 +2736,16 @@ class EpsecEpsecPackage(Object):
     @property
     def version(self) -> str | None:
         """version."""
+    @property
+    def server(self) -> str | None:
+        """server."""
+
+class EpsecSoftwareStatusLinks(ObjectLinks):
+    """The state of each link of a ``apm/epsec/software-status``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class EpsecSoftwareStatus(Object):
     """apm/epsec/software-status.
@@ -1565,20 +2754,59 @@ class EpsecSoftwareStatus(Object):
     """
 
     @property
-    def tm_partition(self) -> str | None:
+    def links(self) -> EpsecSoftwareStatusLinks:
+        """Each link of the object with its state."""
+    @property
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class KerberosKerberosAuthLinks(ObjectLinks):
+    """The state of each link of a ``apm/kerberos/kerberos-auth``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class KerberosKerberosAuth(Object):
     """apm/kerberos/kerberos-auth.
 
-    Kind ``apm/kerberos/kerberos-auth``. Access: refer.
+    Kind ``apm/kerberos/kerberos-auth``. Access: read.
     """
+
+    @property
+    def links(self) -> KerberosKerberosAuthLinks:
+        """Each link of the object with its state."""
+    @property
+    def aaa_kerberos_server(self) -> str | None:
+        """aaa-kerberos-server."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def extract_group_sids(self) -> str | None:
+        """extract-group-sids. Default: ``false``."""
+    @property
+    def group_sids_sess_var(self) -> str | None:
+        """group-sids-sess-var."""
+    @property
+    def max_logon_attempt(self) -> int | None:
+        """max-logon-attempt. Default: ``3``."""
 
 class License(Object):
     """apm/license.
 
     Kind ``apm/license``. Access: refer.
     """
+
+class LogSettingLinks(ObjectLinks):
+    """The state of each link of a ``apm/log-setting``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class LogSetting(Object):
     """apm/log-setting.
@@ -1587,13 +2815,26 @@ class LogSetting(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> LogSettingLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class NtlmMachineAccountLinks(ObjectLinks):
+    """The state of each link of a ``apm/ntlm/machine-account``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class NtlmMachineAccount(Object):
@@ -1602,6 +2843,9 @@ class NtlmMachineAccount(Object):
     Kind ``apm/ntlm/machine-account``. Access: read.
     """
 
+    @property
+    def links(self) -> NtlmMachineAccountLinks:
+        """Each link of the object with its state."""
     @property
     def action(self) -> str | None:
         """action. Default: ``noop``."""
@@ -1612,7 +2856,7 @@ class NtlmMachineAccount(Object):
     def administrator_password(self) -> str | None:
         """administrator-password."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def domain_controller_fqdn(self) -> str | None:
@@ -1633,7 +2877,20 @@ class NtlmMachineAccount(Object):
     def netbios_domain_name(self) -> str | None:
         """netbios-domain-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class NtlmNtlmAuthLinks(ObjectLinks):
+    """The state of each link of a ``apm/ntlm/ntlm-auth``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def machine_account_name(self) -> Link[NtlmMachineAccount]:
+        """machine-account-name."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class NtlmNtlmAuth(Object):
@@ -1643,20 +2900,42 @@ class NtlmNtlmAuth(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> NtlmNtlmAuthLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def dc_fqdn_list(self) -> str | None:
+    def dc_fqdn_list(self) -> tuple[str, ...] | None:
         """dc-fqdn-list."""
     @property
-    def machine_account_name(self) -> str | None:
+    def machine_account_name(self) -> NtlmMachineAccount | None:
         """machine-account-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def service_id(self) -> int | None:
         """service-id."""
+
+class OauthDbInstancePurgeFrequency(Word):
+    """The words of ``OauthDbInstance.purge_frequency``."""
+
+    DAILY = "daily"
+    HOURLY = "hourly"
+    MONTHLY = "monthly"
+    NEVER = "never"
+    WEEKLY = "weekly"
+
+class OauthDbInstanceLinks(ObjectLinks):
+    """The state of each link of a ``apm/oauth/db-instance``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class OauthDbInstance(Object):
     """apm/oauth/db-instance.
@@ -1665,16 +2944,19 @@ class OauthDbInstance(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> OauthDbInstanceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def purge_frequency(self) -> str | None:
+    def purge_frequency(self) -> OauthDbInstancePurgeFrequency | None:
         """purge-frequency. Default: ``daily``."""
     @property
     def purge_now(self) -> bool | None:
@@ -1683,17 +2965,212 @@ class OauthDbInstance(Object):
     def purge_time(self) -> str | None:
         """purge-time. Default: ``02:00``."""
 
+class OauthJwkConfigAlgType(Word):
+    """The words of ``OauthJwkConfig.alg_type``."""
+
+    NONE = "none"
+    HS256 = "HS256"
+    HS384 = "HS384"
+    HS512 = "HS512"
+    RS256 = "RS256"
+    RS384 = "RS384"
+    RS512 = "RS512"
+    ES256 = "ES256"
+    ES384 = "ES384"
+
+class OauthJwkConfigKeyType(Word):
+    """The words of ``OauthJwkConfig.key_type``."""
+
+    RSA = "rsa"
+    OCTET = "octet"
+    ELLIPTIC_CURVE = "elliptic-curve"
+
+class OauthJwkConfigLinks(ObjectLinks):
+    """The state of each link of a ``apm/oauth/jwk-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def cert(self) -> Link[_sys.FileSslCert]:
+        """cert."""
+    @property
+    def cert_chain(self) -> Link[_sys.FileSslCert]:
+        """cert-chain."""
+    @property
+    def cert_key(self) -> Link[_sys.FileSslKey]:
+        """cert-key."""
+
 class OauthJwkConfig(Object):
     """apm/oauth/jwk-config.
 
-    Kind ``apm/oauth/jwk-config``. Access: refer.
+    Kind ``apm/oauth/jwk-config``. Access: read.
     """
+
+    @property
+    def links(self) -> OauthJwkConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def alg_type(self) -> OauthJwkConfigAlgType | None:
+        """alg-type. Default: ``none``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auto_generated(self) -> str | None:
+        """auto-generated. Default: ``false``."""
+    @property
+    def cert(self) -> _sys.FileSslCert | None:
+        """cert."""
+    @property
+    def cert_chain(self) -> _sys.FileSslCert | None:
+        """cert-chain."""
+    @property
+    def cert_key(self) -> _sys.FileSslKey | None:
+        """cert-key."""
+    @property
+    def cert_thumbprint_sha1(self) -> str | None:
+        """cert-thumbprint-sha1."""
+    @property
+    def cert_thumbprint_sha256(self) -> str | None:
+        """cert-thumbprint-sha256."""
+    @property
+    def content_encryption_algorithm(self) -> str | None:
+        """content-encryption-algorithm. Default: ``a128gcm``."""
+    @property
+    def curve(self) -> str | None:
+        """curve."""
+    @property
+    def include_x5c(self) -> str | None:
+        """include-x5c. Default: ``no``."""
+    @property
+    def jwk_config(self) -> str | None:
+        """jwk-config."""
+    @property
+    def jwt_type(self) -> str | None:
+        """jwt-type. Default: ``jws``."""
+    @property
+    def key_encryption_algorithm(self) -> str | None:
+        """key-encryption-algorithm. Default: ``rsa-oaep``."""
+    @property
+    def key_id(self) -> str | None:
+        """key-id."""
+    @property
+    def key_type(self) -> OauthJwkConfigKeyType | None:
+        """key-type. Default: ``rsa``."""
+    @property
+    def key_use(self) -> str | None:
+        """key-use. Default: ``signing``."""
+    @property
+    def modulus(self) -> str | None:
+        """modulus."""
+    @property
+    def public_exponent(self) -> str | None:
+        """public-exponent."""
+    @property
+    def use_client_secret(self) -> bool | None:
+        """use-client-secret."""
+    @property
+    def x_coordinate(self) -> str | None:
+        """x-coordinate."""
+    @property
+    def y_coordinate(self) -> str | None:
+        """y-coordinate."""
+
+class OauthJwtConfigAllowedSigningAlgorithms(Word):
+    """The words of ``OauthJwtConfig.allowed_signing_algorithms``."""
+
+    HS256 = "HS256"
+    HS384 = "HS384"
+    HS512 = "HS512"
+    RS256 = "RS256"
+    RS384 = "RS384"
+    RS512 = "RS512"
+    ES256 = "ES256"
+    ES384 = "ES384"
+
+class OauthJwtConfigAutoGenerated(Word):
+    """The words of ``OauthJwtConfig.auto_generated``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class OauthJwtConfigBlockedSigningAlgorithms(Word):
+    """The words of ``OauthJwtConfig.blocked_signing_algorithms``."""
+
+    HS256 = "HS256"
+    HS384 = "HS384"
+    HS512 = "HS512"
+    RS256 = "RS256"
+    RS384 = "RS384"
+    RS512 = "RS512"
+    ES256 = "ES256"
+    ES384 = "ES384"
+
+class OauthJwtConfigUseJwtProviderListSettings(Word):
+    """The words of ``OauthJwtConfig.use_jwt_provider_list_settings``."""
+
+    TRUE = "true"
+    FALSE = "false"
+
+class OauthJwtConfigLinks(ObjectLinks):
+    """The state of each link of a ``apm/oauth/jwt-config``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class OauthJwtConfig(Object):
     """apm/oauth/jwt-config.
 
-    Kind ``apm/oauth/jwt-config``. Access: refer.
+    Kind ``apm/oauth/jwt-config``. Access: read.
     """
+
+    @property
+    def links(self) -> OauthJwtConfigLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_token_expires_in(self) -> int | None:
+        """access-token-expires-in. Default: ``0``."""
+    @property
+    def allowed_keys(self) -> Mapping[str, OauthJwtConfigAllowedKey]:
+        """allowed-keys."""
+    @property
+    def allowed_signing_algorithms(
+        self,
+    ) -> tuple[OauthJwtConfigAllowedSigningAlgorithms, ...] | None:
+        """allowed-signing-algorithms."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def audience(self) -> tuple[str, ...] | None:
+        """audience."""
+    @property
+    def auto_generated(self) -> OauthJwtConfigAutoGenerated | None:
+        """auto-generated. Default: ``false``."""
+    @property
+    def blocked_keys(self) -> Mapping[str, OauthJwtConfigBlockedKey]:
+        """blocked-keys."""
+    @property
+    def blocked_signing_algorithms(
+        self,
+    ) -> tuple[OauthJwtConfigBlockedSigningAlgorithms, ...] | None:
+        """blocked-signing-algorithms."""
+    @property
+    def issuer(self) -> str | None:
+        """issuer."""
+    @property
+    def jwks_uri(self) -> str | None:
+        """jwks-uri."""
+    @property
+    def jwt_config(self) -> str | None:
+        """jwt-config."""
+    @property
+    def use_jwt_provider_list_settings(
+        self,
+    ) -> OauthJwtConfigUseJwtProviderListSettings | None:
+        """use-jwt-provider-list-settings. Default: ``true``."""
 
 class OauthJwtConfigAllowedKey(Object):
     """apm/oauth/jwt-config/allowed-keys.
@@ -1707,11 +3184,34 @@ class OauthJwtConfigBlockedKey(Object):
     Kind ``apm/oauth/jwt-config/blocked-keys``. Access: refer.
     """
 
+class OauthJwtProviderListLinks(ObjectLinks):
+    """The state of each link of a ``apm/oauth/jwt-provider-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class OauthJwtProviderList(Object):
     """apm/oauth/jwt-provider-list.
 
-    Kind ``apm/oauth/jwt-provider-list``. Access: refer.
+    Kind ``apm/oauth/jwt-provider-list``. Access: read.
     """
+
+    @property
+    def links(self) -> OauthJwtProviderListLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_token_expires_in(self) -> int | None:
+        """access-token-expires-in. Default: ``0``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def jwt_provider_list(self) -> str | None:
+        """jwt-provider-list."""
+    @property
+    def providers(self) -> Mapping[str, OauthJwtProviderListProvider]:
+        """providers."""
 
 class OauthJwtProviderListProvider(Object):
     """apm/oauth/jwt-provider-list/providers.
@@ -1719,15 +3219,57 @@ class OauthJwtProviderListProvider(Object):
     Kind ``apm/oauth/jwt-provider-list/providers``. Access: refer.
     """
 
+class OauthOauthClaimLinks(ObjectLinks):
+    """The state of each link of a ``apm/oauth/oauth-claim``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class OauthOauthClaim(Object):
     """apm/oauth/oauth-claim.
 
-    Kind ``apm/oauth/oauth-claim``. Access: refer.
+    Kind ``apm/oauth/oauth-claim``. Access: read.
     """
+
+    @property
+    def links(self) -> OauthOauthClaimLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def claim_description(self) -> str | None:
+        """claim-description."""
+    @property
+    def claim_name(self) -> str | None:
+        """claim-name."""
+    @property
+    def claim_type(self) -> str | None:
+        """claim-type. Default: ``string``."""
+    @property
+    def claim_value(self) -> str | None:
+        """claim-value."""
+
+class OauthOauthClientAppAuthType(Word):
+    """The words of ``OauthOauthClientApp.auth_type``."""
+
+    NONE = "none"
+    SECRET = "secret"
+    CERTIFICATE = "certificate"
 
 class OauthOauthClientAppLinks(ObjectLinks):
     """The state of each link of a ``apm/oauth/oauth-client-app``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def scopes(self) -> tuple[Link[OauthOauthScope], ...]:
         """scopes."""
@@ -1751,13 +3293,13 @@ class OauthOauthClientApp(Object):
     def app_name(self) -> str | None:
         """app-name."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def auth_code_lifetime(self) -> int | None:
         """auth-code-lifetime. Default: ``5``."""
     @property
-    def auth_type(self) -> str | None:
+    def auth_type(self) -> OauthOauthClientAppAuthType | None:
         """auth-type. Default: ``secret``."""
     @property
     def client_cert_dn(self) -> str | None:
@@ -1772,28 +3314,28 @@ class OauthOauthClientApp(Object):
     def contact(self) -> str | None:
         """contact."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
-    def generate_refresh_token(self) -> str | None:
+    def generate_refresh_token(self) -> bool | None:
         """generate-refresh-token. Default: ``true``."""
     @property
-    def grant_code(self) -> str | None:
+    def grant_code(self) -> bool | None:
         """grant-code. Default: ``disabled``."""
     @property
-    def grant_password(self) -> str | None:
+    def grant_password(self) -> bool | None:
         """grant-password. Default: ``disabled``."""
     @property
-    def grant_token(self) -> str | None:
+    def grant_token(self) -> bool | None:
         """grant-token. Default: ``disabled``."""
     @property
     def logo_url(self) -> str | None:
         """logo-url."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def redirect_uris(self) -> str | None:
+    def redirect_uris(self) -> tuple[str, ...] | None:
         """redirect-uris."""
     @property
     def refresh_token_lifetime(self) -> int | None:
@@ -1805,10 +3347,10 @@ class OauthOauthClientApp(Object):
     def regenerate_client_secret(self) -> bool | None:
         """regenerate-client-secret."""
     @property
-    def reuse_access_token(self) -> str | None:
+    def reuse_access_token(self) -> bool | None:
         """reuse-access-token. Default: ``false``."""
     @property
-    def reuse_refresh_token(self) -> str | None:
+    def reuse_refresh_token(self) -> bool | None:
         """reuse-refresh-token. Default: ``false``."""
     @property
     def shadow_client_id(self) -> str | None:
@@ -1817,7 +3359,7 @@ class OauthOauthClientApp(Object):
     def shadow_client_secret(self) -> str | None:
         """shadow-client-secret."""
     @property
-    def use_profile_token_mgmt_settings(self) -> str | None:
+    def use_profile_token_mgmt_settings(self) -> bool | None:
         """use-profile-token-mgmt-settings. Default: ``true``."""
     @property
     def website_url(self) -> str | None:
@@ -1825,6 +3367,53 @@ class OauthOauthClientApp(Object):
     @property
     def scopes(self) -> Links[OauthOauthScope]:
         """scopes."""
+    @property
+    def allow_plain_code_challenge(self) -> bool | None:
+        """allow-plain-code-challenge. Default: ``enabled``."""
+    @property
+    def audience(self) -> tuple[str, ...] | None:
+        """audience."""
+    @property
+    def generate_jwt_refresh_token(self) -> bool | None:
+        """generate-jwt-refresh-token."""
+    @property
+    def id_token_claims(self) -> Mapping[str, OauthOauthClientAppIdTokenClaim]:
+        """id-token-claims."""
+    @property
+    def id_token_lifetime(self) -> int | None:
+        """id-token-lifetime. Default: ``5``."""
+    @property
+    def jwt_access_token_claims(
+        self,
+    ) -> Mapping[str, OauthOauthClientAppJwtAccessTokenClaim]:
+        """jwt-access-token-claims."""
+    @property
+    def jwt_access_token_lifetime(self) -> int | None:
+        """jwt-access-token-lifetime. Default: ``5``."""
+    @property
+    def jwt_refresh_token_lifetime(self) -> int | None:
+        """jwt-refresh-token-lifetime. Default: ``60``."""
+    @property
+    def openid_connect(self) -> bool | None:
+        """openid-connect. Default: ``disabled``."""
+    @property
+    def policy_url(self) -> str | None:
+        """policy-url."""
+    @property
+    def require_pkce(self) -> bool | None:
+        """require-pkce. Default: ``disabled``."""
+    @property
+    def software_id(self) -> str | None:
+        """software-id."""
+    @property
+    def software_version(self) -> str | None:
+        """software-version."""
+    @property
+    def tos_url(self) -> str | None:
+        """tos-url."""
+    @property
+    def userinfo_claims(self) -> Mapping[str, OauthOauthClientAppUserinfoClaim]:
+        """userinfo-claims."""
 
 class OauthOauthClientAppIdTokenClaim(Object):
     """apm/oauth/oauth-client-app/id-token-claims.
@@ -1850,6 +3439,23 @@ class OauthOauthClientAppUserinfoClaim(Object):
     Kind ``apm/oauth/oauth-client-app/userinfo-claims``. Access: refer.
     """
 
+class OauthOauthResourceServerAuthType(Word):
+    """The words of ``OauthOauthResourceServer.auth_type``."""
+
+    NONE = "none"
+    SECRET = "secret"
+    CERTIFICATE = "certificate"
+
+class OauthOauthResourceServerLinks(ObjectLinks):
+    """The state of each link of a ``apm/oauth/oauth-resource-server``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class OauthOauthResourceServer(Object):
     """apm/oauth/oauth-resource-server.
 
@@ -1857,16 +3463,19 @@ class OauthOauthResourceServer(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> OauthOauthResourceServerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auth_type(self) -> str | None:
+    def auth_type(self) -> OauthOauthResourceServerAuthType | None:
         """auth-type. Default: ``certificate``."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def regenerate_resource_server_secret(self) -> bool | None:
@@ -1887,6 +3496,19 @@ class OauthOauthResourceServer(Object):
     def shadow_resource_server_secret(self) -> str | None:
         """shadow-resource-server-secret."""
 
+class OauthOauthScopeLinks(ObjectLinks):
+    """The state of each link of a ``apm/oauth/oauth-scope``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class OauthOauthScope(Object):
     """apm/oauth/oauth-scope.
 
@@ -1894,13 +3516,16 @@ class OauthOauthScope(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> OauthOauthScopeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def scope_description(self) -> str | None:
@@ -1921,6 +3546,13 @@ class OauthPurgedEntries(Object):
     @property
     def db_instance(self) -> str | None:
         """db-instance. The device sets it."""
+
+class OauthTokenDetailsGrantType(Word):
+    """The words of ``OauthTokenDetails.grant_type``."""
+
+    ROPC = "ropc"
+    IMPLICIT = "implicit"
+    AUTH_CODE = "auth-code"
 
 class OauthTokenDetails(Object):
     """apm/oauth/token-details.
@@ -1947,7 +3579,7 @@ class OauthTokenDetails(Object):
     def db_instance(self) -> str | None:
         """db-instance."""
     @property
-    def grant_type(self) -> str | None:
+    def grant_type(self) -> OauthTokenDetailsGrantType | None:
         """grant-type."""
     @property
     def offset(self) -> int | None:
@@ -1980,6 +3612,12 @@ class PolicyAccessPolicyLinks(ObjectLinks):
     @property
     def default_ending(self) -> Link[PolicyPolicyItem]:
         """Default ending."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAccessPolicy(Object):
     """apm/policy/access-policy.
@@ -2003,16 +3641,16 @@ class PolicyAccessPolicy(Object):
     def caption(self) -> str | None:
         """Caption."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def macros(self) -> str | None:
+    def macros(self) -> tuple[str, ...] | None:
         """macros."""
     @property
     def max_macro_loop_count(self) -> int | None:
         """max-macro-loop-count. Default: ``1``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def type(self) -> str | None:
@@ -2058,13 +3696,15 @@ class PolicyAccessPolicyEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
-    def macros(self) -> str | None:
+    def macros(self) -> tuple[str, ...] | None:
         """macros."""
     @macros.setter
-    def macros(self, value: str) -> None: ...
+    def macros(self, value: Iterable[str]) -> None: ...
     def clear_macros(self) -> None: ...
     @property
     def max_macro_loop_count(self) -> int | None:
@@ -2076,7 +3716,9 @@ class PolicyAccessPolicyEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def type(self) -> str | None:
@@ -2085,6 +3727,26 @@ class PolicyAccessPolicyEdit(Edit):
     def type(self, value: str) -> None: ...
     def clear_type(self) -> None: ...
 
+class PolicyAgentAaaActiveDirectoryType(Word):
+    """The words of ``PolicyAgentAaaActiveDirectory.type``."""
+
+    QUERY = "query"
+    AUTH = "auth"
+    LAST = "last"
+
+class PolicyAgentAaaActiveDirectoryLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-active-directory``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaActiveDirectory]:
+        """server."""
+
 class PolicyAgentAaaActiveDirectory(Object):
     """apm/policy/agent/aaa-active-directory.
 
@@ -2092,25 +3754,28 @@ class PolicyAgentAaaActiveDirectory(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaActiveDirectoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def auth_max_logon_attempt(self) -> int | None:
         """auth-max-logon-attempt. Default: ``3``."""
     @property
-    def fetch_nested_groups(self) -> str | None:
+    def fetch_nested_groups(self) -> bool | None:
         """fetch-nested-groups. Default: ``false``."""
     @property
     def fetch_primary_group(self) -> str | None:
         """fetch-primary-group. Default: ``false``."""
     @property
-    def hints(self) -> str | None:
+    def hints(self) -> bool | None:
         """hints. Default: ``false``."""
     @property
     def max_pwd_reset_attempt(self) -> int | None:
         """max-pwd-reset-attempt. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def pwd_complexity_check(self) -> str | None:
@@ -2119,26 +3784,51 @@ class PolicyAgentAaaActiveDirectory(Object):
     def pwd_expiry_warn_days(self) -> int | None:
         """pwd-expiry-warn-days. Default: ``0``."""
     @property
-    def query_attrname(self) -> str | None:
+    def query_attrname(self) -> tuple[str, ...] | None:
         """query-attrname."""
     @property
     def query_filter(self) -> str | None:
         """query-filter."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaActiveDirectory | None:
         """server."""
     @property
-    def show_extended_error(self) -> str | None:
+    def show_extended_error(self) -> bool | None:
         """show-extended-error. Default: ``false``."""
     @property
     def trusted_domains(self) -> str | None:
         """trusted-domains."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> PolicyAgentAaaActiveDirectoryType | None:
         """type. Default: ``last``."""
     @property
-    def upn(self) -> str | None:
+    def upn(self) -> bool | None:
         """upn. Default: ``false``."""
+    @property
+    def fetch_primary_groups(self) -> bool | None:
+        """fetch-primary-groups."""
+    @property
+    def group_names_sess_var(self) -> str | None:
+        """group-names-sess-var."""
+    @property
+    def group_sids_sess_var(self) -> str | None:
+        """group-sids-sess-var."""
+
+class PolicyAgentAaaClientCertMode(Word):
+    """The words of ``PolicyAgentAaaClientCert.mode``."""
+
+    REQUEST = "request"
+    REQUIRE = "require"
+
+class PolicyAgentAaaClientCertLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-client-cert``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentAaaClientCert(Object):
     """apm/policy/agent/aaa-client-cert.
@@ -2147,14 +3837,30 @@ class PolicyAgentAaaClientCert(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaClientCertLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> PolicyAgentAaaClientCertMode | None:
         """mode. Default: ``request``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class PolicyAgentAaaCrldpLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-crldp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaCrldp]:
+        """server."""
 
 class PolicyAgentAaaCrldp(Object):
     """apm/policy/agent/aaa-crldp.
@@ -2163,26 +3869,88 @@ class PolicyAgentAaaCrldp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaCrldpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaCrldp | None:
         """server."""
+
+class PolicyAgentAaaF5MfaDeviceRegistrationLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-f5-mfa-device-registration``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
 
 class PolicyAgentAaaF5MfaDeviceRegistration(Object):
     """apm/policy/agent/aaa-f5-mfa-device-registration.
 
-    Kind ``apm/policy/agent/aaa-f5-mfa-device-registration``. Access: refer.
+    Kind ``apm/policy/agent/aaa-f5-mfa-device-registration``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentAaaF5MfaDeviceRegistrationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def customization_group(self) -> PolicyCustomizationGroup | None:
+        """customization-group."""
+    @property
+    def f5_mfa_configuration(self) -> str | None:
+        """f5-mfa-configuration."""
+
+class PolicyAgentAaaF5MfaUserVerificationLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-f5-mfa-user-verification``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
 
 class PolicyAgentAaaF5MfaUserVerification(Object):
     """apm/policy/agent/aaa-f5-mfa-user-verification.
 
-    Kind ``apm/policy/agent/aaa-f5-mfa-user-verification``. Access: refer.
+    Kind ``apm/policy/agent/aaa-f5-mfa-user-verification``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentAaaF5MfaUserVerificationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def customization_group(self) -> PolicyCustomizationGroup | None:
+        """customization-group."""
+    @property
+    def f5_mfa_configuration(self) -> str | None:
+        """f5-mfa-configuration."""
+
+class PolicyAgentAaaHttpLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-http``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaHttp]:
+        """server."""
 
 class PolicyAgentAaaHttp(Object):
     """apm/policy/agent/aaa-http.
@@ -2191,17 +3959,30 @@ class PolicyAgentAaaHttp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaHttpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def max_logon_attempt(self) -> int | None:
         """max-logon-attempt. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaHttp | None:
         """server."""
+
+class PolicyAgentAaaIdentityLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-identity``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentAaaIdentity(Object):
     """apm/policy/agent/aaa-identity.
@@ -2210,11 +3991,57 @@ class PolicyAgentAaaIdentity(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaIdentityLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class PolicyAgentAaaLdapGroupMemberScope(Word):
+    """The words of ``PolicyAgentAaaLdap.group_member_scope``."""
+
+    NONE = "none"
+    DIRECT = "direct"
+    ALL = "all"
+
+class PolicyAgentAaaLdapGroupMembershipScope(Word):
+    """The words of ``PolicyAgentAaaLdap.group_membership_scope``."""
+
+    NONE = "none"
+    DIRECT = "direct"
+    ALL = "all"
+
+class PolicyAgentAaaLdapModifyType(Word):
+    """The words of ``PolicyAgentAaaLdap.modify_type``."""
+
+    ADD = "add"
+    MODIFY = "modify"
+    DELETE = "delete"
+    MODIFY_LAST = "modify-last"
+
+class PolicyAgentAaaLdapType(Word):
+    """The words of ``PolicyAgentAaaLdap.type``."""
+
+    QUERY = "query"
+    AUTH = "auth"
+    MODIFY = "modify"
+    LAST = "last"
+
+class PolicyAgentAaaLdapLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-ldap``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaLdap]:
+        """server."""
 
 class PolicyAgentAaaLdap(Object):
     """apm/policy/agent/aaa-ldap.
@@ -2223,19 +4050,22 @@ class PolicyAgentAaaLdap(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaLdapLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def attr_name(self) -> str | None:
+    def attr_name(self) -> tuple[str, ...] | None:
         """attr-name."""
     @property
     def filter(self) -> str | None:
         """filter."""
     @property
-    def group_member_scope(self) -> str | None:
+    def group_member_scope(self) -> PolicyAgentAaaLdapGroupMemberScope | None:
         """group-member-scope. Default: ``none``."""
     @property
-    def group_membership_scope(self) -> str | None:
+    def group_membership_scope(self) -> PolicyAgentAaaLdapGroupMembershipScope | None:
         """group-membership-scope. Default: ``none``."""
     @property
     def max_logon_attempt(self) -> int | None:
@@ -2244,10 +4074,10 @@ class PolicyAgentAaaLdap(Object):
     def max_pwd_reset_attempt(self) -> int | None:
         """max-pwd-reset-attempt. Default: ``3``."""
     @property
-    def modify_type(self) -> str | None:
+    def modify_type(self) -> PolicyAgentAaaLdapModifyType | None:
         """modify-type. Default: ``add``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def pwd_complexity_check(self) -> str | None:
@@ -2256,17 +4086,30 @@ class PolicyAgentAaaLdap(Object):
     def search_dn(self) -> str | None:
         """search-dn."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaLdap | None:
         """server."""
     @property
-    def show_extended_error(self) -> str | None:
+    def show_extended_error(self) -> bool | None:
         """show-extended-error. Default: ``false``."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> PolicyAgentAaaLdapType | None:
         """type. Default: ``last``."""
     @property
     def user_dn(self) -> str | None:
         """user-dn."""
+
+class PolicyAgentAaaLocaldbLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-localdb``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def localdb_instance(self) -> Link[AaaLocaldb]:
+        """localdb-instance."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentAaaLocaldb(Object):
     """apm/policy/agent/aaa-localdb.
@@ -2275,16 +4118,29 @@ class PolicyAgentAaaLocaldb(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaLocaldbLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def localdb_instance(self) -> str | None:
+    def localdb_instance(self) -> AaaLocaldb | None:
         """localdb-instance."""
     @property
     def max_logon_attempt(self) -> int | None:
         """max-logon-attempt. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentAaaMadmLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-madm``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentAaaMadm(Object):
@@ -2294,14 +4150,27 @@ class PolicyAgentAaaMadm(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaMadmLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
+
+class PolicyAgentAaaManagedEndpointNotificationLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-managed-endpoint-notification``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentAaaManagedEndpointNotification(Object):
     """apm/policy/agent/aaa-managed-endpoint-notification.
@@ -2310,7 +4179,10 @@ class PolicyAgentAaaManagedEndpointNotification(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaManagedEndpointNotificationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def message(self) -> str | None:
@@ -2319,11 +4191,21 @@ class PolicyAgentAaaManagedEndpointNotification(Object):
     def message_title(self) -> str | None:
         """message-title. Default: ``Message``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
+
+class PolicyAgentAaaManagedEndpointQueryLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-managed-endpoint-query``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentAaaManagedEndpointQuery(Object):
     """apm/policy/agent/aaa-managed-endpoint-query.
@@ -2332,7 +4214,10 @@ class PolicyAgentAaaManagedEndpointQuery(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaManagedEndpointQueryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def apps_info(self) -> str | None:
@@ -2344,7 +4229,7 @@ class PolicyAgentAaaManagedEndpointQuery(Object):
     def network_info(self) -> str | None:
         """network-info. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def security_info(self) -> str | None:
@@ -2356,6 +4241,16 @@ class PolicyAgentAaaManagedEndpointQuery(Object):
     def user_info(self) -> str | None:
         """user-info. Default: ``false``."""
 
+class PolicyAgentAaaManagedEndpointStatusLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-managed-endpoint-status``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class PolicyAgentAaaManagedEndpointStatus(Object):
     """apm/policy/agent/aaa-managed-endpoint-status.
 
@@ -2363,14 +4258,48 @@ class PolicyAgentAaaManagedEndpointStatus(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaManagedEndpointStatusLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def server(self) -> str | None:
         """server."""
+
+class PolicyAgentAaaOauthType(Word):
+    """The words of ``PolicyAgentAaaOauth.type``."""
+
+    CLIENT = "client"
+    SCOPE = "scope"
+
+class PolicyAgentAaaOauthLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-oauth``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def auth_redirect_request(self) -> Link[AaaOauthRequest]:
+        """auth-redirect-request."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaOauthServer]:
+        """server."""
+    @property
+    def token_refresh_request(self) -> Link[AaaOauthRequest]:
+        """token-refresh-request."""
+    @property
+    def token_request(self) -> Link[AaaOauthRequest]:
+        """token-request."""
+    @property
+    def validation_scopes_request(self) -> Link[AaaOauthRequest]:
+        """validation-scopes-request."""
 
 class PolicyAgentAaaOauth(Object):
     """apm/policy/agent/aaa-oauth.
@@ -2379,16 +4308,19 @@ class PolicyAgentAaaOauth(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaOauthLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auth_redirect_request(self) -> str | None:
+    def auth_redirect_request(self) -> AaaOauthRequest | None:
         """auth-redirect-request."""
     @property
     def grant_type(self) -> str | None:
         """grant-type. Default: ``authorization-code``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def redirection_uri(self) -> str | None:
@@ -2397,20 +4329,66 @@ class PolicyAgentAaaOauth(Object):
     def scope(self) -> str | None:
         """scope."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaOauthServer | None:
         """server."""
     @property
-    def token_refresh_request(self) -> str | None:
+    def token_refresh_request(self) -> AaaOauthRequest | None:
         """token-refresh-request."""
     @property
-    def token_request(self) -> str | None:
+    def token_request(self) -> AaaOauthRequest | None:
         """token-request."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> PolicyAgentAaaOauthType | None:
         """type. Default: ``client``."""
     @property
-    def validation_scopes_request(self) -> str | None:
+    def validation_scopes_request(self) -> AaaOauthRequest | None:
         """validation-scopes-request."""
+    @property
+    def dynamicserver(self) -> str | None:
+        """dynamicserver."""
+    @property
+    def jwt_provider_list(self) -> str | None:
+        """jwt-provider-list."""
+    @property
+    def openid_connect(self) -> str | None:
+        """openid-connect. Default: ``disabled``."""
+    @property
+    def openid_flow_type(self) -> str | None:
+        """openid-flow-type. Default: ``code``."""
+    @property
+    def openid_hybrid_response_type(self) -> str | None:
+        """openid-hybrid-response-type. Default: ``code-idtoken``."""
+    @property
+    def openid_userinfo_request(self) -> str | None:
+        """openid-userinfo-request."""
+    @property
+    def response(self) -> str | None:
+        """response."""
+    @property
+    def token_validation_mode(self) -> str | None:
+        """token-validation-mode. Default: ``external``."""
+    @property
+    def using_dynamic_server(self) -> str | None:
+        """using-dynamic-server. Default: ``disabled``."""
+
+class PolicyAgentAaaOcspCertificateType(Word):
+    """The words of ``PolicyAgentAaaOcsp.certificate_type``."""
+
+    USER = "user"
+    MACHINE = "machine"
+
+class PolicyAgentAaaOcspLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-ocsp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ocsp_responder(self) -> Link[AaaOcsp]:
+        """ocsp-responder."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentAaaOcsp(Object):
     """apm/policy/agent/aaa-ocsp.
@@ -2419,17 +4397,33 @@ class PolicyAgentAaaOcsp(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaOcspLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def certificate_type(self) -> str | None:
+    def certificate_type(self) -> PolicyAgentAaaOcspCertificateType | None:
         """certificate-type. Default: ``user``."""
     @property
-    def ocsp_responder(self) -> str | None:
+    def ocsp_responder(self) -> AaaOcsp | None:
         """ocsp-responder."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class PolicyAgentAaaRadiusLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-radius``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaRadius]:
+        """server."""
 
 class PolicyAgentAaaRadius(Object):
     """apm/policy/agent/aaa-radius.
@@ -2438,20 +4432,36 @@ class PolicyAgentAaaRadius(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaRadiusLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def max_logon_attempt(self) -> int | None:
         """max-logon-attempt. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaRadius | None:
         """server."""
     @property
-    def show_extended_error(self) -> str | None:
+    def show_extended_error(self) -> bool | None:
         """show-extended-error. Default: ``false``."""
+    @property
+    def username_source(self) -> str | None:
+        """username-source."""
+
+class PolicyAgentAaaRsaAaLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-rsa-aa``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentAaaRsaAa(Object):
     """apm/policy/agent/aaa-rsa-aa.
@@ -2460,10 +4470,13 @@ class PolicyAgentAaaRsaAa(Object):
     """
 
     @property
+    def links(self) -> PolicyAgentAaaRsaAaLinks:
+        """Each link of the object with its state."""
+    @property
     def answer_complexity_check(self) -> str | None:
         """answer-complexity-check. Default: ``true``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def device_auth_option(self) -> str | None:
@@ -2505,7 +4518,7 @@ class PolicyAgentAaaRsaAa(Object):
     def out_of_band_phone_min_phone_num(self) -> int | None:
         """out-of-band-phone-min-phone-num. Default: ``1``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def security_question(self) -> str | None:
@@ -2541,6 +4554,22 @@ class PolicyAgentAaaRsaAa(Object):
     def username_case_senstive(self) -> str | None:
         """username-case-senstive. Default: ``false``."""
 
+class PolicyAgentAaaSamlLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-saml``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaSaml]:
+        """server."""
+    @property
+    def attribute_consuming_service(self) -> Link[SamlAttributeConsumingService]:
+        """attribute-consuming-service."""
+
 class PolicyAgentAaaSaml(Object):
     """apm/policy/agent/aaa-saml.
 
@@ -2548,13 +4577,41 @@ class PolicyAgentAaaSaml(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaSamlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaSaml | None:
+        """server."""
+    @property
+    def attr_consuming_service_session_var(self) -> str | None:
+        """attr-consuming-service-session-var."""
+    @property
+    def attribute_consuming_service(self) -> SamlAttributeConsumingService | None:
+        """attribute-consuming-service."""
+    @property
+    def force_authn(self) -> str | None:
+        """force-authn. Default: ``use-aaa-server-setting``."""
+    @property
+    def force_authn_session_var(self) -> str | None:
+        """force-authn-session-var."""
+
+class PolicyAgentAaaSecuridLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/aaa-securid``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaSecurid]:
         """server."""
 
 class PolicyAgentAaaSecurid(Object):
@@ -2564,20 +4621,39 @@ class PolicyAgentAaaSecurid(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAaaSecuridLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def max_logon_attempt(self) -> int | None:
         """max-logon-attempt. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaSecurid | None:
         """server."""
     @property
-    def show_extended_error(self) -> str | None:
+    def show_extended_error(self) -> bool | None:
         """show-extended-error. Default: ``false``."""
+    @property
+    def username_source(self) -> str | None:
+        """username-source."""
+
+class PolicyAgentAcctRadiusLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/acct-radius``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaRadius]:
+        """server."""
 
 class PolicyAgentAcctRadius(Object):
     """apm/policy/agent/acct-radius.
@@ -2586,13 +4662,32 @@ class PolicyAgentAcctRadius(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAcctRadiusLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaRadius | None:
+        """server."""
+    @property
+    def username_source(self) -> str | None:
+        """username-source."""
+
+class PolicyAgentAcctTacacsplusLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/acct-tacacsplus``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaTacacsplus]:
         """server."""
 
 class PolicyAgentAcctTacacsplus(Object):
@@ -2602,32 +4697,105 @@ class PolicyAgentAcctTacacsplus(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentAcctTacacsplusLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaTacacsplus | None:
         """server."""
+
+class PolicyAgentApiAuthenticationLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/api-authentication``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentApiAuthentication(Object):
     """apm/policy/agent/api-authentication.
 
-    Kind ``apm/policy/agent/api-authentication``. Access: refer.
+    Kind ``apm/policy/agent/api-authentication``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentApiAuthenticationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class PolicyAgentApiRateLimitingLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/api-rate-limiting``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentApiRateLimiting(Object):
     """apm/policy/agent/api-rate-limiting.
 
-    Kind ``apm/policy/agent/api-rate-limiting``. Access: refer.
+    Kind ``apm/policy/agent/api-rate-limiting``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentApiRateLimitingLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def enable_blacklist(self) -> str | None:
+        """enable-blacklist. Default: ``enabled``."""
+    @property
+    def enable_whitelist(self) -> str | None:
+        """enable-whitelist. Default: ``disabled``."""
+    @property
+    def rate_limiting_configs(self) -> tuple[str, ...] | None:
+        """rate-limiting-configs."""
+    @property
+    def response(self) -> str | None:
+        """response."""
+
+class PolicyAgentApiServerSelectionLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/api-server-selection``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def server(self) -> Link[_api_protection.Server]:
+        """server."""
 
 class PolicyAgentApiServerSelection(Object):
     """apm/policy/agent/api-server-selection.
 
-    Kind ``apm/policy/agent/api-server-selection``. Access: refer.
+    Kind ``apm/policy/agent/api-server-selection``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentApiServerSelectionLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def server(self) -> _api_protection.Server | None:
+        """server."""
+
+class PolicyAgentApplicationFilterLookupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/application-filter-lookup``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentApplicationFilterLookup(Object):
     """apm/policy/agent/application-filter-lookup.
@@ -2636,13 +4804,26 @@ class PolicyAgentApplicationFilterLookup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentApplicationFilterLookupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def filter_name(self) -> str | None:
         """filter-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentApplicationLookupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/application-lookup``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentApplicationLookup(Object):
@@ -2652,10 +4833,23 @@ class PolicyAgentApplicationLookup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentApplicationLookupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentCategoryLookupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/category-lookup``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentCategoryLookup(Object):
@@ -2665,7 +4859,10 @@ class PolicyAgentCategoryLookup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentCategoryLookupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def input(self) -> str | None:
@@ -2674,7 +4871,7 @@ class PolicyAgentCategoryLookup(Object):
     def lookup_type(self) -> str | None:
         """lookup-type. Default: ``custom-first``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def reset_on_failure(self) -> str | None:
@@ -2682,12 +4879,51 @@ class PolicyAgentCategoryLookup(Object):
     @property
     def safe_search(self) -> str | None:
         """safe-search. Default: ``enable``."""
+    @property
+    def type(self) -> str | None:
+        """type. Default: ``standard``."""
+
+class PolicyAgentClientInformationLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/client-information``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentClientInformation(Object):
     """apm/policy/agent/client-information.
 
-    Kind ``apm/policy/agent/client-information``. Access: refer.
+    Kind ``apm/policy/agent/client-information``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentClientInformationLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_unsigned_client_info(self) -> str | None:
+        """allow-unsigned-client-info. Default: ``false``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def certificate_file(self) -> str | None:
+        """certificate-file."""
+    @property
+    def type(self) -> str | None:
+        """type. Default: ``standard``."""
+
+class PolicyAgentDecisionBoxLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/decision-box``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentDecisionBox(Object):
     """apm/policy/agent/decision-box.
@@ -2696,17 +4932,30 @@ class PolicyAgentDecisionBox(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentDecisionBoxLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def type(self) -> str | None:
         """type. Default: ``decision-box``."""
+
+class PolicyAgentDynamicAclLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/dynamic-acl``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentDynamicAcl(Object):
     """apm/policy/agent/dynamic-acl.
@@ -2715,10 +4964,23 @@ class PolicyAgentDynamicAcl(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentDynamicAclLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEmailLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/email``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEmail(Object):
@@ -2728,7 +4990,10 @@ class PolicyAgentEmail(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEmailLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def email_body(self) -> str | None:
@@ -2746,17 +5011,41 @@ class PolicyAgentEmail(Object):
     def email_subject(self) -> str | None:
         """email-subject."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def smtp_config_name(self) -> str | None:
         """smtp-config-name."""
 
+class PolicyAgentEndingAbortLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ending-abort``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class PolicyAgentEndingAbort(Object):
     """apm/policy/agent/ending-abort.
 
-    Kind ``apm/policy/agent/ending-abort``. Access: refer.
+    Kind ``apm/policy/agent/ending-abort``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentEndingAbortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class PolicyAgentEndingAllowLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ending-allow``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentEndingAllow(Object):
     """apm/policy/agent/ending-allow.
@@ -2765,18 +5054,27 @@ class PolicyAgentEndingAllow(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndingAllowLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class PolicyAgentEndingDenyLinks(ObjectLinks):
     """The state of each link of a ``apm/policy/agent/ending-deny``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def customization_group(self) -> Link[PolicyCustomizationGroup]:
         """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentEndingDeny(Object):
     """apm/policy/agent/ending-deny.
@@ -2788,13 +5086,23 @@ class PolicyAgentEndingDeny(Object):
     def links(self) -> PolicyAgentEndingDenyLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEndingRedirectLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ending-redirect``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndingRedirect(Object):
@@ -2804,17 +5112,30 @@ class PolicyAgentEndingRedirect(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndingRedirectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def close_session(self) -> str | None:
+    def close_session(self) -> bool | None:
         """close-session. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def url(self) -> str | None:
         """url."""
+
+class PolicyAgentEndingRejectLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ending-reject``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentEndingReject(Object):
     """apm/policy/agent/ending-reject.
@@ -2823,10 +5144,38 @@ class PolicyAgentEndingReject(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndingRejectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+    @property
+    def response(self) -> str | None:
+        """response."""
+
+class PolicyAgentEndpointCheckMachineCertStoreLocation(Word):
+    """The words of ``PolicyAgentEndpointCheckMachineCert.store_location``."""
+
+    MACHINE = "machine"
+    USER = "user"
+
+class PolicyAgentEndpointCheckMachineCertLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-check-machine-cert``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def ca_profile_name(self) -> Link[_ltm.ProfileCertificateAuthority]:
+        """ca-profile-name."""
+    @property
+    def ocsp_responder_name(self) -> Link[_ltm.AuthOcspResponder]:
+        """ocsp-responder-name."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndpointCheckMachineCert(Object):
@@ -2836,31 +5185,34 @@ class PolicyAgentEndpointCheckMachineCert(Object):
     """
 
     @property
-    def allow_elevation(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointCheckMachineCertLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_elevation(self) -> bool | None:
         """allow-elevation. Default: ``true``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def ca_profile_name(self) -> str | None:
+    def ca_profile_name(self) -> _ltm.ProfileCertificateAuthority | None:
         """ca-profile-name."""
     @property
     def issuer(self) -> str | None:
         """issuer."""
     @property
-    def ocsp_responder_name(self) -> str | None:
+    def ocsp_responder_name(self) -> _ltm.AuthOcspResponder | None:
         """ocsp-responder-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def save_cert(self) -> str | None:
+    def save_cert(self) -> bool | None:
         """save-cert. Default: ``false``."""
     @property
     def serial_number(self) -> str | None:
         """serial-number."""
     @property
-    def store_location(self) -> str | None:
+    def store_location(self) -> PolicyAgentEndpointCheckMachineCertStoreLocation | None:
         """store-location. Default: ``machine``."""
     @property
     def store_name(self) -> str | None:
@@ -2872,6 +5224,34 @@ class PolicyAgentEndpointCheckMachineCert(Object):
     def subject_match_fqdn(self) -> str | None:
         """subject-match-fqdn. Default: ``false``."""
 
+class PolicyAgentEndpointCheckSoftwareCheckListType(Word):
+    """The words of ``PolicyAgentEndpointCheckSoftware.check_list_type``."""
+
+    REQUIRED = "required"
+    ALLOW = "allow"
+    DENY = "deny"
+
+class PolicyAgentEndpointCheckSoftwareType(Word):
+    """The words of ``PolicyAgentEndpointCheckSoftware.type``."""
+
+    ANTIVIRUS = "antivirus"
+    FIREWALL = "firewall"
+    PATCH_MANAGEMENT = "patch-management"
+    ANTISPYWARE = "antispyware"
+    PEER_TO_PEER = "peer-to-peer"
+    HARD_DISK_ENCRYPTION = "hard-disk-encryption"
+    HEALTH_AGENT = "health-agent"
+
+class PolicyAgentEndpointCheckSoftwareLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-check-software``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class PolicyAgentEndpointCheckSoftware(Object):
     """apm/policy/agent/endpoint-check-software.
 
@@ -2879,22 +5259,25 @@ class PolicyAgentEndpointCheckSoftware(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointCheckSoftwareLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def check_list_type(self) -> str | None:
+    def check_list_type(self) -> PolicyAgentEndpointCheckSoftwareCheckListType | None:
         """check-list-type. Default: ``required``."""
     @property
-    def collect(self) -> str | None:
+    def collect(self) -> bool | None:
         """collect. Default: ``true``."""
     @property
-    def continuous_check(self) -> str | None:
+    def continuous_check(self) -> bool | None:
         """continuous-check. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> PolicyAgentEndpointCheckSoftwareType | None:
         """type. Default: ``antivirus``."""
     @property
     def items(self) -> str | None:
@@ -2906,6 +5289,16 @@ class PolicyAgentEndpointCheckSoftwareItem(Object):
     Kind ``apm/policy/agent/endpoint-check-software/items``. Access: refer.
     """
 
+class PolicyAgentEndpointLinuxCheckFileLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-linux-check-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class PolicyAgentEndpointLinuxCheckFile(Object):
     """apm/policy/agent/endpoint-linux-check-file.
 
@@ -2913,16 +5306,29 @@ class PolicyAgentEndpointLinuxCheckFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointLinuxCheckFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def continuous_check(self) -> str | None:
+    def continuous_check(self) -> bool | None:
         """continuous-check. Default: ``false``."""
     @property
-    def files(self) -> str | None:
+    def files(self) -> tuple[str, ...] | None:
         """files."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEndpointLinuxCheckProcessLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-linux-check-process``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndpointLinuxCheckProcess(Object):
@@ -2932,16 +5338,29 @@ class PolicyAgentEndpointLinuxCheckProcess(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointLinuxCheckProcessLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def continuous_check(self) -> str | None:
+    def continuous_check(self) -> bool | None:
         """continuous-check. Default: ``false``."""
     @property
     def expression(self) -> str | None:
         """expression."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEndpointMacCheckFileLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-mac-check-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndpointMacCheckFile(Object):
@@ -2951,16 +5370,29 @@ class PolicyAgentEndpointMacCheckFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointMacCheckFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def continuous_check(self) -> str | None:
+    def continuous_check(self) -> bool | None:
         """continuous-check. Default: ``false``."""
     @property
-    def files(self) -> str | None:
+    def files(self) -> tuple[str, ...] | None:
         """files."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEndpointMacCheckProcessLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-mac-check-process``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndpointMacCheckProcess(Object):
@@ -2970,16 +5402,29 @@ class PolicyAgentEndpointMacCheckProcess(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointMacCheckProcessLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def continuous_check(self) -> str | None:
+    def continuous_check(self) -> bool | None:
         """continuous-check. Default: ``false``."""
     @property
     def expression(self) -> str | None:
         """expression."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEndpointMachineInfoLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-machine-info``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndpointMachineInfo(Object):
@@ -2989,10 +5434,38 @@ class PolicyAgentEndpointMachineInfo(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointMachineInfoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType(Word):
+    """The words of ``PolicyAgentEndpointWindowsBrowserCacheCleaner.cache_clean_type``."""
+
+    ALL = "all"
+    ALL_EXCEPT_CSS_JS = "all-except-css-js"
+    ALL_EXCEPT_IMG_CSS_JS = "all-except-img-css-js"
+    NONE = "none"
+
+class PolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop(Word):
+    """The words of ``PolicyAgentEndpointWindowsBrowserCacheCleaner.monitor_webtop``."""
+
+    ENABLE = "enable"
+    DISABLE = "disable"
+    FALSE = "false"
+
+class PolicyAgentEndpointWindowsBrowserCacheCleanerLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-windows-browser-cache-cleaner``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndpointWindowsBrowserCacheCleaner(Object):
@@ -3002,16 +5475,21 @@ class PolicyAgentEndpointWindowsBrowserCacheCleaner(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointWindowsBrowserCacheCleanerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def cache_clean_type(self) -> str | None:
+    def cache_clean_type(
+        self,
+    ) -> PolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType | None:
         """cache-clean-type. Default: ``all``."""
     @property
-    def clean_passwords(self) -> str | None:
+    def clean_passwords(self) -> bool | None:
         """clean-passwords. Default: ``false``."""
     @property
-    def empty_recycle_bin(self) -> str | None:
+    def empty_recycle_bin(self) -> bool | None:
         """empty-recycle-bin. Default: ``false``."""
     @property
     def empty_temp_folder(self) -> str | None:
@@ -3023,14 +5501,26 @@ class PolicyAgentEndpointWindowsBrowserCacheCleaner(Object):
     def idle_timeout_screen_lock(self) -> int | None:
         """idle-timeout-screen-lock. Default: ``0``."""
     @property
-    def monitor_webtop(self) -> str | None:
+    def monitor_webtop(
+        self,
+    ) -> PolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop | None:
         """monitor-webtop. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def remove_connection_entry(self) -> str | None:
+    def remove_connection_entry(self) -> bool | None:
         """remove-connection-entry. Default: ``false``."""
+
+class PolicyAgentEndpointWindowsCheckFileLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-windows-check-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentEndpointWindowsCheckFile(Object):
     """apm/policy/agent/endpoint-windows-check-file.
@@ -3039,16 +5529,29 @@ class PolicyAgentEndpointWindowsCheckFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointWindowsCheckFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def continuous_check(self) -> str | None:
+    def continuous_check(self) -> bool | None:
         """continuous-check. Default: ``false``."""
     @property
-    def files(self) -> str | None:
+    def files(self) -> tuple[str, ...] | None:
         """files."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEndpointWindowsCheckProcessLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-windows-check-process``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndpointWindowsCheckProcess(Object):
@@ -3058,16 +5561,29 @@ class PolicyAgentEndpointWindowsCheckProcess(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointWindowsCheckProcessLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def continuous_check(self) -> str | None:
+    def continuous_check(self) -> bool | None:
         """continuous-check. Default: ``false``."""
     @property
     def expression(self) -> str | None:
         """expression."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEndpointWindowsCheckRegistryLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-windows-check-registry``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndpointWindowsCheckRegistry(Object):
@@ -3077,23 +5593,53 @@ class PolicyAgentEndpointWindowsCheckRegistry(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointWindowsCheckRegistryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def continuous_check(self) -> str | None:
+    def continuous_check(self) -> bool | None:
         """continuous-check. Default: ``false``."""
     @property
     def expression(self) -> str | None:
         """expression."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class PolicyAgentEndpointWindowsGroupPolicyLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-windows-group-policy``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentEndpointWindowsGroupPolicy(Object):
     """apm/policy/agent/endpoint-windows-group-policy.
 
-    Kind ``apm/policy/agent/endpoint-windows-group-policy``. Access: refer.
+    Kind ``apm/policy/agent/endpoint-windows-group-policy``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentEndpointWindowsGroupPolicyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def policy_file(self) -> tuple[str, ...] | None:
+        """policy-file."""
+
+class PolicyAgentEndpointWindowsInfoOsLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-windows-info-os``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentEndpointWindowsInfoOs(Object):
     """apm/policy/agent/endpoint-windows-info-os.
@@ -3102,10 +5648,30 @@ class PolicyAgentEndpointWindowsInfoOs(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointWindowsInfoOsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess(Word):
+    """The words of ``PolicyAgentEndpointWindowsProtectedWorkspace.usb_flash_access``."""
+
+    ALL = "all"
+    IRONKEY = "ironkey"
+    NONE = "none"
+
+class PolicyAgentEndpointWindowsProtectedWorkspaceLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/endpoint-windows-protected-workspace``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentEndpointWindowsProtectedWorkspace(Object):
@@ -3115,28 +5681,31 @@ class PolicyAgentEndpointWindowsProtectedWorkspace(Object):
     """
 
     @property
-    def allow_burn_cid(self) -> str | None:
+    def links(self) -> PolicyAgentEndpointWindowsProtectedWorkspaceLinks:
+        """Each link of the object with its state."""
+    @property
+    def allow_burn_cid(self) -> bool | None:
         """allow-burn-cid. Default: ``false``."""
     @property
-    def allow_printer_use(self) -> str | None:
+    def allow_printer_use(self) -> bool | None:
         """allow-printer-use. Default: ``true``."""
     @property
-    def allow_user_switch(self) -> str | None:
+    def allow_user_switch(self) -> bool | None:
         """allow-user-switch. Default: ``true``."""
     @property
-    def allowed_network_shares(self) -> str | None:
+    def allowed_network_shares(self) -> tuple[str, ...] | None:
         """allowed-network-shares."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def clean_memory_on_exit(self) -> str | None:
         """clean-memory-on-exit. Default: ``false``."""
     @property
-    def close_google_desktop_search(self) -> str | None:
+    def close_google_desktop_search(self) -> bool | None:
         """close-google-desktop-search. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def server_group_name(self) -> str | None:
@@ -3151,14 +5720,43 @@ class PolicyAgentEndpointWindowsProtectedWorkspace(Object):
     def storage_persistence(self) -> str | None:
         """storage-persistence. Default: ``false``."""
     @property
-    def usb_flash_access(self) -> str | None:
+    def usb_flash_access(
+        self,
+    ) -> PolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess | None:
         """usb-flash-access. Default: ``none``."""
+
+class PolicyAgentEventWaitLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/event-wait``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentEventWait(Object):
     """apm/policy/agent/event-wait.
 
-    Kind ``apm/policy/agent/event-wait``. Access: refer.
+    Kind ``apm/policy/agent/event-wait``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentEventWaitLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def event_name(self) -> str | None:
+        """event-name. Default: ``ssl-client-hello``."""
+
+class PolicyAgentExternalLogonPageLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/external-logon-page``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentExternalLogonPage(Object):
     """apm/policy/agent/external-logon-page.
@@ -3167,23 +5765,53 @@ class PolicyAgentExternalLogonPage(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentExternalLogonPageLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def split_username(self) -> str | None:
+    def split_username(self) -> bool | None:
         """split-username. Default: ``false``."""
     @property
     def uri(self) -> str | None:
         """uri."""
 
+class PolicyAgentHttpConnectorLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/http-connector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class PolicyAgentHttpConnector(Object):
     """apm/policy/agent/http-connector.
 
-    Kind ``apm/policy/agent/http-connector``. Access: refer.
+    Kind ``apm/policy/agent/http-connector``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentHttpConnectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def request_name(self) -> str | None:
+        """request-name."""
+
+class PolicyAgentHttpHeaderModifyLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/http-header-modify``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentHttpHeaderModify(Object):
     """apm/policy/agent/http-header-modify.
@@ -3192,23 +5820,76 @@ class PolicyAgentHttpHeaderModify(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentHttpHeaderModifyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class PolicyAgentIpGeolocationLookupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ip-geolocation-lookup``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentIpGeolocationLookup(Object):
     """apm/policy/agent/ip-geolocation-lookup.
 
-    Kind ``apm/policy/agent/ip-geolocation-lookup``. Access: refer.
+    Kind ``apm/policy/agent/ip-geolocation-lookup``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentIpGeolocationLookupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def input(self) -> str | None:
+        """input. Default: ``client``."""
+    @property
+    def reset_on_failure(self) -> str | None:
+        """reset-on-failure. Default: ``enable``."""
+
+class PolicyAgentIpReputationLookupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ip-reputation-lookup``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentIpReputationLookup(Object):
     """apm/policy/agent/ip-reputation-lookup.
 
-    Kind ``apm/policy/agent/ip-reputation-lookup``. Access: refer.
+    Kind ``apm/policy/agent/ip-reputation-lookup``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentIpReputationLookupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def input(self) -> str | None:
+        """input. Default: ``client``."""
+    @property
+    def reset_on_failure(self) -> str | None:
+        """reset-on-failure. Default: ``enable``."""
+
+class PolicyAgentIruleEventLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/irule-event``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentIruleEvent(Object):
     """apm/policy/agent/irule-event.
@@ -3217,14 +5898,33 @@ class PolicyAgentIruleEvent(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentIruleEventLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def id(self) -> str | None:
         """id."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def expect_data(self) -> str | None:
+        """expect-data. Default: ``http``."""
+
+class PolicyAgentKerberosLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/kerberos``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaKerberos]:
+        """server."""
 
 class PolicyAgentKerberos(Object):
     """apm/policy/agent/kerberos.
@@ -3233,32 +5933,62 @@ class PolicyAgentKerberos(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentKerberosLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def max_logon_attempt(self) -> int | None:
         """max-logon-attempt. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def request_based_auth(self) -> str | None:
         """request-based-auth. Default: ``true``."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaKerberos | None:
         """server."""
     @property
     def extract_group_sids(self) -> str | None:
-        """extract-group-sids."""
+        """extract-group-sids. Default: ``false``."""
     @property
     def group_sids_sess_var(self) -> str | None:
         """group-sids-sess-var."""
 
+class PolicyAgentL7ProtocolLookupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/l7-protocol-lookup``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
 class PolicyAgentL7ProtocolLookup(Object):
     """apm/policy/agent/l7-protocol-lookup.
 
-    Kind ``apm/policy/agent/l7-protocol-lookup``. Access: refer.
+    Kind ``apm/policy/agent/l7-protocol-lookup``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentL7ProtocolLookupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class PolicyAgentLocaldbLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/localdb``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def localdb_instance(self) -> Link[AaaLocaldb]:
+        """localdb-instance."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentLocaldb(Object):
     """apm/policy/agent/localdb.
@@ -3267,20 +5997,33 @@ class PolicyAgentLocaldb(Object):
     """
 
     @property
+    def links(self) -> PolicyAgentLocaldbLinks:
+        """Each link of the object with its state."""
+    @property
     def allow_create_user(self) -> str | None:
         """allow-create-user. Default: ``false``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def localdb_instance(self) -> str | None:
+    def localdb_instance(self) -> AaaLocaldb | None:
         """localdb-instance."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def user_name(self) -> str | None:
         """user-name. Default: ``session.logon.last.username``."""
+
+class PolicyAgentLoggingLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/logging``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentLogging(Object):
     """apm/policy/agent/logging.
@@ -3289,17 +6032,68 @@ class PolicyAgentLogging(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentLoggingLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def log_message(self) -> str | None:
         """log-message."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def variables(self) -> str | None:
+    def variables(self) -> tuple[str, ...] | None:
         """variables."""
+
+class PolicyAgentLogonPageFieldType3(Word):
+    """The words of ``PolicyAgentLogonPage.field_type3``."""
+
+    CHECKBOX = "checkbox"
+    NONE = "none"
+
+class PolicyAgentLogonPageFieldType4(Word):
+    """The words of ``PolicyAgentLogonPage.field_type4``."""
+
+    CHECKBOX = "checkbox"
+    NONE = "none"
+
+class PolicyAgentLogonPageFieldType5(Word):
+    """The words of ``PolicyAgentLogonPage.field_type5``."""
+
+    CHECKBOX = "checkbox"
+    NONE = "none"
+
+class PolicyAgentLogonPageHttp401AuthLevel(Word):
+    """The words of ``PolicyAgentLogonPage.http_401_auth_level``."""
+
+    BASIC = "basic"
+    BASIC_NEGOTIATE = "basic-negotiate"
+    NEGOTIATE = "negotiate"
+    NONE = "none"
+
+class PolicyAgentLogonPageType(Word):
+    """The words of ``PolicyAgentLogonPage.type``."""
+
+    N401 = "401"
+    FORM_BASED = "form-based"
+
+class PolicyAgentLogonPageLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/logon-page``."""
+
+    @property
+    def aaa_captcha_configuration(self) -> Link[ConfigurationCaptcha]:
+        """aaa-captcha-configuration."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentLogonPage(Object):
     """apm/policy/agent/logon-page.
@@ -3308,10 +6102,13 @@ class PolicyAgentLogonPage(Object):
     """
 
     @property
-    def aaa_captcha_configuration(self) -> str | None:
+    def links(self) -> PolicyAgentLogonPageLinks:
+        """Each link of the object with its state."""
+    @property
+    def aaa_captcha_configuration(self) -> ConfigurationCaptcha | None:
         """aaa-captcha-configuration."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def basic_auth_realm(self) -> str | None:
@@ -3320,58 +6117,58 @@ class PolicyAgentLogonPage(Object):
     def citrix_client_auth_type(self) -> str | None:
         """citrix-client-auth-type. Default: ``domain-only``."""
     @property
-    def clean_sess_var1(self) -> str | None:
+    def clean_sess_var1(self) -> bool | None:
         """clean-sess-var1. Default: ``false``."""
     @property
-    def clean_sess_var2(self) -> str | None:
+    def clean_sess_var2(self) -> bool | None:
         """clean-sess-var2. Default: ``false``."""
     @property
-    def clean_sess_var3(self) -> str | None:
+    def clean_sess_var3(self) -> bool | None:
         """clean-sess-var3. Default: ``false``."""
     @property
-    def clean_sess_var4(self) -> str | None:
+    def clean_sess_var4(self) -> bool | None:
         """clean-sess-var4. Default: ``false``."""
     @property
-    def clean_sess_var5(self) -> str | None:
+    def clean_sess_var5(self) -> bool | None:
         """clean-sess-var5. Default: ``false``."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
-    def field_modifiable1(self) -> str | None:
+    def field_modifiable1(self) -> bool | None:
         """field-modifiable1. Default: ``true``."""
     @property
-    def field_modifiable2(self) -> str | None:
+    def field_modifiable2(self) -> bool | None:
         """field-modifiable2. Default: ``true``."""
     @property
-    def field_modifiable3(self) -> str | None:
+    def field_modifiable3(self) -> bool | None:
         """field-modifiable3. Default: ``true``."""
     @property
-    def field_modifiable4(self) -> str | None:
+    def field_modifiable4(self) -> bool | None:
         """field-modifiable4. Default: ``true``."""
     @property
-    def field_modifiable5(self) -> str | None:
+    def field_modifiable5(self) -> bool | None:
         """field-modifiable5. Default: ``true``."""
     @property
     def field_type2(self) -> str | None:
         """field-type2. Default: ``password``."""
     @property
-    def field_type3(self) -> str | None:
+    def field_type3(self) -> PolicyAgentLogonPageFieldType3 | None:
         """field-type3. Default: ``none``."""
     @property
-    def field_type4(self) -> str | None:
+    def field_type4(self) -> PolicyAgentLogonPageFieldType4 | None:
         """field-type4. Default: ``none``."""
     @property
-    def field_type5(self) -> str | None:
+    def field_type5(self) -> PolicyAgentLogonPageFieldType5 | None:
         """field-type5. Default: ``none``."""
     @property
     def fieldtype1(self) -> str | None:
         """fieldtype1. Default: ``text``."""
     @property
-    def http_401_auth_level(self) -> str | None:
+    def http_401_auth_level(self) -> PolicyAgentLogonPageHttp401AuthLevel | None:
         """http-401-auth-level. Default: ``none``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def post_var_name1(self) -> str | None:
@@ -3419,10 +6216,10 @@ class PolicyAgentLogonPage(Object):
     def sess_var_name5(self) -> str | None:
         """sess-var-name5. Default: ``field5``."""
     @property
-    def split_username(self) -> str | None:
+    def split_username(self) -> bool | None:
         """split-username. Default: ``false``."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> PolicyAgentLogonPageType | None:
         """type. Default: ``form-based``."""
     @property
     def vmware_view_auth_label(self) -> str | None:
@@ -3433,6 +6230,37 @@ class PolicyAgentLogonPage(Object):
     @property
     def vmware_view_logon_screen(self) -> str | None:
         """vmware-view-logon-screen. Default: ``windows-password``."""
+    @property
+    def aaa_kerberos_server(self) -> str | None:
+        """aaa-kerberos-server."""
+    @property
+    def session_var_name1(self) -> int | str | None:
+        """session-var-name1."""
+    @property
+    def session_var_name2(self) -> int | str | None:
+        """session-var-name2."""
+    @property
+    def session_var_name3(self) -> int | str | None:
+        """session-var-name3."""
+    @property
+    def session_var_name4(self) -> int | str | None:
+        """session-var-name4."""
+    @property
+    def session_var_name5(self) -> int | str | None:
+        """session-var-name5."""
+
+class PolicyAgentMessageBoxLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/message-box``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentMessageBox(Object):
     """apm/policy/agent/message-box.
@@ -3441,14 +6269,30 @@ class PolicyAgentMessageBox(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentMessageBoxLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class PolicyAgentOamLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/oam``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaOam]:
+        """server."""
 
 class PolicyAgentOam(Object):
     """apm/policy/agent/oam.
@@ -3457,26 +6301,42 @@ class PolicyAgentOam(Object):
     """
 
     @property
+    def links(self) -> PolicyAgentOamLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``auth``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def max_logon_attempt(self) -> int | None:
         """max-logon-attempt. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaOam | None:
         """server."""
     @property
-    def show_extended_error(self) -> str | None:
+    def show_extended_error(self) -> bool | None:
         """show-extended-error. Default: ``false``."""
     @property
     def url(self) -> str | None:
         """url."""
+
+class PolicyAgentOauthAuthzLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/oauth-authz``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentOauthAuthz(Object):
     """apm/policy/agent/oauth-authz.
@@ -3485,23 +6345,65 @@ class PolicyAgentOauthAuthz(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentOauthAuthzLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def prompt_for_authorization(self) -> str | None:
+    def prompt_for_authorization(self) -> bool | None:
         """prompt-for-authorization. Default: ``true``."""
+    @property
+    def audience(self) -> tuple[str, ...] | None:
+        """audience."""
+    @property
+    def subject(self) -> str | None:
+        """subject."""
+
+class PolicyAgentOktaMfaLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/okta-mfa``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
 
 class PolicyAgentOktaMfa(Object):
     """apm/policy/agent/okta-mfa.
 
-    Kind ``apm/policy/agent/okta-mfa``. Access: refer.
+    Kind ``apm/policy/agent/okta-mfa``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentOktaMfaLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def connector(self) -> str | None:
+        """connector."""
+    @property
+    def customization_group(self) -> PolicyCustomizationGroup | None:
+        """customization-group."""
+
+class PolicyAgentOtpGenerateLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/otp-generate``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentOtpGenerate(Object):
     """apm/policy/agent/otp-generate.
@@ -3510,7 +6412,10 @@ class PolicyAgentOtpGenerate(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentOtpGenerateLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def otp_length(self) -> int | None:
@@ -3519,7 +6424,17 @@ class PolicyAgentOtpGenerate(Object):
     def otp_timeout(self) -> int | None:
         """otp-timeout. Default: ``300``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentOtpVerifyLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/otp-verify``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentOtpVerify(Object):
@@ -3529,13 +6444,29 @@ class PolicyAgentOtpVerify(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentOtpVerifyLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def max_logon_attempt(self) -> int | None:
         """max-logon-attempt. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+    @property
+    def otp_source(self) -> str | None:
+        """otp-source."""
+
+class PolicyAgentProtocolLookupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/protocol-lookup``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentProtocolLookup(Object):
@@ -3545,11 +6476,27 @@ class PolicyAgentProtocolLookup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentProtocolLookupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class PolicyAgentProxySelectLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/proxy-select``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
 
 class PolicyAgentProxySelect(Object):
     """apm/policy/agent/proxy-select.
@@ -3558,16 +6505,19 @@ class PolicyAgentProxySelect(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentProxySelectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def password(self) -> str | None:
         """password."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def upstream_proxy_mode(self) -> str | None:
@@ -3575,12 +6525,47 @@ class PolicyAgentProxySelect(Object):
     @property
     def username(self) -> str | None:
         """username."""
+    @property
+    def header_entries(self) -> tuple[str, ...] | None:
+        """header-entries."""
+
+class PolicyAgentRequestClassificationLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/request-classification``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentRequestClassification(Object):
     """apm/policy/agent/request-classification.
 
-    Kind ``apm/policy/agent/request-classification``. Access: refer.
+    Kind ``apm/policy/agent/request-classification``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentRequestClassificationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class PolicyAgentResourceAssignType(Word):
+    """The words of ``PolicyAgentResourceAssign.type``."""
+
+    ACLS = "acls"
+    GENERAL = "general"
+    RESOURCES = "resources"
+    WEBTOP_AND_WEBTOP_LINKS = "webtop-and-webtop-links"
+
+class PolicyAgentResourceAssignLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/resource-assign``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentResourceAssign(Object):
     """apm/policy/agent/resource-assign.
@@ -3589,17 +6574,30 @@ class PolicyAgentResourceAssign(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentResourceAssignLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def rules(self) -> str | None:
+    def rules(self) -> tuple[str, ...] | None:
         """rules."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> PolicyAgentResourceAssignType | None:
         """type. Default: ``general``."""
+
+class PolicyAgentResponseAnalyticsLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/response-analytics``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentResponseAnalytics(Object):
     """apm/policy/agent/response-analytics.
@@ -3608,19 +6606,22 @@ class PolicyAgentResponseAnalytics(Object):
     """
 
     @property
+    def links(self) -> PolicyAgentResponseAnalyticsLinks:
+        """Each link of the object with its state."""
+    @property
     def analytics_max_buffer_size(self) -> int | None:
         """analytics-max-buffer-size. Default: ``1048576``."""
     @property
     def analytics_max_buffer_time(self) -> int | None:
         """analytics-max-buffer-time. Default: ``60``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def excluded_content_types(self) -> str | None:
+    def excluded_content_types(self) -> tuple[str, ...] | None:
         """excluded-content-types."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def reset_on_failure(self) -> str | None:
@@ -3629,11 +6630,50 @@ class PolicyAgentResponseAnalytics(Object):
     def type(self) -> str | None:
         """type. Default: ``response-analytics``."""
 
+class PolicyAgentResponseSelectionLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/response-selection``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def response(self) -> Link[_api_protection.Response]:
+        """response."""
+
 class PolicyAgentResponseSelection(Object):
     """apm/policy/agent/response-selection.
 
-    Kind ``apm/policy/agent/response-selection``. Access: refer.
+    Kind ``apm/policy/agent/response-selection``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentResponseSelectionLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def response(self) -> _api_protection.Response | None:
+        """response."""
+
+class PolicyAgentRouteDomainSelectionSnat(Word):
+    """The words of ``PolicyAgentRouteDomainSelection.snat``."""
+
+    AUTOMAP = "automap"
+    NONE = "none"
+
+class PolicyAgentRouteDomainSelectionLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/route-domain-selection``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def snatpool(self) -> Link[_ltm.Snatpool]:
+        """snatpool."""
 
 class PolicyAgentRouteDomainSelection(Object):
     """apm/policy/agent/route-domain-selection.
@@ -3642,47 +6682,122 @@ class PolicyAgentRouteDomainSelection(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentRouteDomainSelectionLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def route_domain(self) -> str | None:
+    def route_domain(self) -> int | str | None:
         """route-domain."""
     @property
-    def snat(self) -> str | None:
+    def snat(self) -> PolicyAgentRouteDomainSelectionSnat | None:
         """snat. Default: ``automap``."""
     @property
-    def snatpool(self) -> str | None:
+    def snatpool(self) -> _ltm.Snatpool | None:
         """snatpool."""
+
+class PolicyAgentServerCertResponseControlLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/server-cert-response-control``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentServerCertResponseControl(Object):
     """apm/policy/agent/server-cert-response-control.
 
-    Kind ``apm/policy/agent/server-cert-response-control``. Access: refer.
+    Kind ``apm/policy/agent/server-cert-response-control``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentServerCertResponseControlLinks:
+        """Each link of the object with its state."""
+    @property
+    def action(self) -> str | None:
+        """action. Default: ``ignore``."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class PolicyAgentServerCertStatusLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/server-cert-status``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentServerCertStatus(Object):
     """apm/policy/agent/server-cert-status.
 
-    Kind ``apm/policy/agent/server-cert-status``. Access: refer.
+    Kind ``apm/policy/agent/server-cert-status``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentServerCertStatusLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class PolicyAgentServiceConnectLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/service-connect``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentServiceConnect(Object):
     """apm/policy/agent/service-connect.
 
-    Kind ``apm/policy/agent/service-connect``. Access: refer.
+    Kind ``apm/policy/agent/service-connect``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentServiceConnectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def connector_profile(self) -> str | None:
+        """connector-profile."""
+
+class PolicyAgentSessionCheckLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/session-check``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentSessionCheck(Object):
     """apm/policy/agent/session-check.
 
-    Kind ``apm/policy/agent/session-check``. Access: refer.
+    Kind ``apm/policy/agent/session-check``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentSessionCheckLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class PolicyAgentSslBypassLookupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ssl-bypass-lookup``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentSslBypassLookup(Object):
     """apm/policy/agent/ssl-bypass-lookup.
@@ -3691,10 +6806,23 @@ class PolicyAgentSslBypassLookup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentSslBypassLookupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentSslBypassSetLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ssl-bypass-set``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentSslBypassSet(Object):
@@ -3704,20 +6832,53 @@ class PolicyAgentSslBypassSet(Object):
     """
 
     @property
+    def links(self) -> PolicyAgentSslBypassSetLinks:
+        """Each link of the object with its state."""
+    @property
     def action(self) -> str | None:
         """action. Default: ``bypass``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def bypass_on_ssl_client_hello(self) -> str | None:
+        """bypass-on-ssl-client-hello. Default: ``false``."""
+    @property
+    def incomplete_action(self) -> str | None:
+        """incomplete-action. Default: ``default``."""
+
+class PolicyAgentSslCheckLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/ssl-check``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyAgentSslCheck(Object):
     """apm/policy/agent/ssl-check.
 
-    Kind ``apm/policy/agent/ssl-check``. Access: refer.
+    Kind ``apm/policy/agent/ssl-check``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyAgentSslCheckLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class PolicyAgentSsoConfigurationSelectLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/sso-configuration-select``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentSsoConfigurationSelect(Object):
     """apm/policy/agent/sso-configuration-select.
@@ -3726,14 +6887,30 @@ class PolicyAgentSsoConfigurationSelect(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentSsoConfigurationSelectLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def sso_name(self) -> str | None:
         """sso-name."""
+
+class PolicyAgentTacacsplusLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/tacacsplus``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def server(self) -> Link[AaaTacacsplus]:
+        """server."""
 
 class PolicyAgentTacacsplus(Object):
     """apm/policy/agent/tacacsplus.
@@ -3742,17 +6919,30 @@ class PolicyAgentTacacsplus(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentTacacsplusLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def max_logon_attempt(self) -> int | None:
         """max-logon-attempt. Default: ``3``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def server(self) -> str | None:
+    def server(self) -> AaaTacacsplus | None:
         """server."""
+
+class PolicyAgentUrlFilterLookupLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/url-filter-lookup``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyAgentUrlFilterLookup(Object):
     """apm/policy/agent/url-filter-lookup.
@@ -3761,13 +6951,35 @@ class PolicyAgentUrlFilterLookup(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentUrlFilterLookupLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def filter_name(self) -> str | None:
         """filter-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class PolicyAgentVariableAssignType(Word):
+    """The words of ``PolicyAgentVariableAssign.type``."""
+
+    CITRIX_SMART_ACCESS = "citrix-smart-access"
+    GENERAL = "general"
+    INTRANET_WEBTOP = "intranet-webtop"
+    SSO_CRED_MAPPING = "sso-cred-mapping"
+    VIRTUAL_KEYBOARD = "virtual-keyboard"
+
+class PolicyAgentVariableAssignLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/agent/variable-assign``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class PolicyAgentVariableAssign(Object):
@@ -3777,21 +6989,30 @@ class PolicyAgentVariableAssign(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyAgentVariableAssignLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> PolicyAgentVariableAssignType | None:
         """type. Default: ``general``."""
     @property
-    def variables(self) -> str | None:
+    def variables(self) -> tuple[str, ...] | None:
         """variables."""
 
 class PolicyCustomizationGroupLinks(ObjectLinks):
     """The state of each link of a ``apm/policy/customization-group``."""
 
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def source(self) -> Link[PolicyCustomizationSource]:
         """source."""
@@ -3806,7 +7027,7 @@ class PolicyCustomizationGroup(Object):
     def links(self) -> PolicyCustomizationGroupLinks:
         """Each link of the object with its state."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -3830,7 +7051,7 @@ class PolicyCustomizationGroup(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -3851,17 +7072,65 @@ class PolicyCustomizationGroup(Object):
     def source(self) -> PolicyCustomizationSource | None:
         """source."""
 
+class PolicyCustomizationGroupSetLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/customization-group-set``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+
 class PolicyCustomizationGroupSet(Object):
     """apm/policy/customization-group-set.
 
-    Kind ``apm/policy/customization-group-set``. Access: refer.
+    Kind ``apm/policy/customization-group-set``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyCustomizationGroupSetLinks:
+        """Each link of the object with its state."""
+    @property
+    def accept_languages(self) -> tuple[str, ...] | None:
+        """accept-languages."""
+    @property
+    def access_policy(self) -> str | None:
+        """access-policy."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def customization_group(self) -> PolicyCustomizationGroup | None:
+        """customization-group."""
+    @property
+    def default_language(self) -> str | None:
+        """default-language."""
+    @property
+    def eps_group(self) -> str | None:
+        """eps-group."""
+    @property
+    def errormap_group(self) -> str | None:
+        """errormap-group."""
+    @property
+    def framework_installation_group(self) -> str | None:
+        """framework-installation-group."""
+    @property
+    def general_ui_group(self) -> str | None:
+        """general-ui-group."""
 
 class PolicyCustomizationGroupTemplate(Object):
     """apm/policy/customization-group/templates.
 
     Kind ``apm/policy/customization-group/templates``. Access: refer.
     """
+
+class PolicyCustomizationLanguagesLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/customization-languages``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyCustomizationLanguages(Object):
     """apm/policy/customization-languages.
@@ -3870,17 +7139,44 @@ class PolicyCustomizationLanguages(Object):
     """
 
     @property
+    def links(self) -> PolicyCustomizationLanguagesLinks:
+        """Each link of the object with its state."""
+    @property
     def available(self) -> str | None:
         """available."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class PolicyCustomizationSourceLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/customization-source``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class PolicyCustomizationSource(Object):
     """apm/policy/customization-source.
 
-    Kind ``apm/policy/customization-source``. Access: refer.
+    Kind ``apm/policy/customization-source``. Access: read.
     """
+
+    @property
+    def links(self) -> PolicyCustomizationSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+
+class PolicyImageFileLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/image-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyImageFile(Object):
     """apm/policy/image-file.
@@ -3889,7 +7185,10 @@ class PolicyImageFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyImageFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -3916,7 +7215,7 @@ class PolicyImageFile(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -3940,6 +7239,12 @@ class PolicyPolicyItemLinks(ObjectLinks):
     @property
     def agents(self) -> tuple[Link[Object], ...]:
         """Agents."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class PolicyPolicyItem(Object):
     """apm/policy/policy-item.
@@ -3963,7 +7268,7 @@ class PolicyPolicyItem(Object):
     def agents(self) -> Links[Object]:
         """Agents."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def loop(self) -> str | None:
@@ -3972,7 +7277,7 @@ class PolicyPolicyItem(Object):
     def macro(self) -> str | None:
         """macro."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def rules(self) -> str | None:
@@ -4012,7 +7317,9 @@ class PolicyPolicyItemEdit(Edit):
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def loop(self) -> str | None:
@@ -4030,7 +7337,9 @@ class PolicyPolicyItemEdit(Edit):
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
     def rules(self) -> str | None:
@@ -4039,12 +7348,25 @@ class PolicyPolicyItemEdit(Edit):
     def rules(self, value: str) -> None: ...
     def clear_rules(self) -> None: ...
 
+class PolicyPsyncDataLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/psync-data``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def psync_data_file(self) -> Link[PolicyPsyncDataFile]:
+        """psync-data-file."""
+
 class PolicyPsyncData(Object):
     """apm/policy/psync-data.
 
     Kind ``apm/policy/psync-data``. Access: read.
     """
 
+    @property
+    def links(self) -> PolicyPsyncDataLinks:
+        """Each link of the object with its state."""
     @property
     def access_profile(self) -> str | None:
         """access-profile."""
@@ -4058,10 +7380,10 @@ class PolicyPsyncData(Object):
     def has_location_specific(self) -> str | None:
         """has-location-specific."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def psync_data_file(self) -> str | None:
+    def psync_data_file(self) -> PolicyPsyncDataFile | None:
         """psync-data-file."""
     @property
     def psync_objdef_file(self) -> str | None:
@@ -4076,6 +7398,16 @@ class PolicyPsyncData(Object):
     def sync_start_time(self) -> str | None:
         """sync-start-time."""
 
+class PolicyPsyncDataFileLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/psync-data-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class PolicyPsyncDataFile(Object):
     """apm/policy/psync-data-file.
 
@@ -4083,7 +7415,10 @@ class PolicyPsyncDataFile(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> PolicyPsyncDataFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def cache_path(self) -> str | None:
@@ -4107,7 +7442,7 @@ class PolicyPsyncDataFile(Object):
     def mode(self) -> int | None:
         """mode. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def revision(self) -> int | None:
@@ -4119,6 +7454,16 @@ class PolicyPsyncDataFile(Object):
     def updated_by(self) -> str | None:
         """updated-by."""
 
+class PolicyPsyncDynamicResourceLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/psync-dynamic-resource``."""
+
+    @property
+    def access_profile(self) -> Link[ProfileAccess]:
+        """access-profile."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class PolicyPsyncDynamicResource(Object):
     """apm/policy/psync-dynamic-resource.
 
@@ -4126,10 +7471,13 @@ class PolicyPsyncDynamicResource(Object):
     """
 
     @property
-    def access_profile(self) -> str | None:
+    def links(self) -> PolicyPsyncDynamicResourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_profile(self) -> ProfileAccess | None:
         """access-profile."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def resource_name(self) -> str | None:
@@ -4138,12 +7486,25 @@ class PolicyPsyncDynamicResource(Object):
     def resource_type(self) -> str | None:
         """resource-type."""
 
+class PolicyPsyncHistoryLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/psync-history``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def psync_data_file(self) -> Link[PolicyPsyncDataFile]:
+        """psync-data-file."""
+
 class PolicyPsyncHistory(Object):
     """apm/policy/psync-history.
 
     Kind ``apm/policy/psync-history``. Access: read.
     """
 
+    @property
+    def links(self) -> PolicyPsyncHistoryLinks:
+        """Each link of the object with its state."""
     @property
     def access_profile(self) -> str | None:
         """access-profile."""
@@ -4154,13 +7515,13 @@ class PolicyPsyncHistory(Object):
     def device_group(self) -> str | None:
         """device-group."""
     @property
-    def lso_def_false_obj_list(self) -> str | None:
+    def lso_def_false_obj_list(self) -> tuple[str, ...] | None:
         """lso-def-false-obj-list."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def psync_data_file(self) -> str | None:
+    def psync_data_file(self) -> PolicyPsyncDataFile | None:
         """psync-data-file."""
     @property
     def psync_objdef_file(self) -> str | None:
@@ -4184,6 +7545,13 @@ class PolicyPsyncHistory(Object):
     def update_time(self) -> str | None:
         """update-time."""
 
+class PolicyPsyncStatusLinks(ObjectLinks):
+    """The state of each link of a ``apm/policy/psync-status``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class PolicyPsyncStatus(Object):
     """apm/policy/psync-status.
 
@@ -4191,13 +7559,16 @@ class PolicyPsyncStatus(Object):
     """
 
     @property
+    def links(self) -> PolicyPsyncStatusLinks:
+        """Each link of the object with its state."""
+    @property
     def access_profile(self) -> str | None:
         """access-profile."""
     @property
     def create_time(self) -> str | None:
         """create-time."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def source_device(self) -> str | None:
@@ -4221,12 +7592,56 @@ class PolicyWindowsGroupPolicyFile(Object):
     Kind ``apm/policy/windows-group-policy-file``. Access: refer.
     """
 
+class ProfileAccessDomainMode(Word):
+    """The words of ``ProfileAccess.domain_mode``."""
+
+    SINGLE_DOMAIN = "single-domain"
+    MULTI_DOMAIN = "multi-domain"
+
+class ProfileAccessGenerationAction(Word):
+    """The words of ``ProfileAccess.generation_action``."""
+
+    INCREMENT = "increment"
+    NOOP = "noop"
+
+class ProfileAccessScope(Word):
+    """The words of ``ProfileAccess.scope``."""
+
+    PROFILE = "profile"
+    VIRTUAL_SERVER = "virtual-server"
+    GLOBAL = "global"
+    NAMED = "named"
+    PUBLIC = "public"
+
+class ProfileAccessType(Word):
+    """The words of ``ProfileAccess.type``."""
+
+    ALL = "all"
+    IDENTITY_SERVICE = "identity-service"
+    LTM_APM = "ltm-apm"
+    OAUTH_RESOURCE_SERVER = "oauth-resource-server"
+    RDG_RAP = "rdg-rap"
+    SSL_VPN = "ssl-vpn"
+    SSO = "sso"
+    SWG_EXPLICIT = "swg-explicit"
+    SWG_TRANSPARENT = "swg-transparent"
+    SYSTEM_AUTHENTICATION = "system-authentication"
+
+class ProfileAccessUserIdentityMethod(Word):
+    """The words of ``ProfileAccess.user_identity_method``."""
+
+    HTTP = "http"
+    IP_ADDRESS = "ip-address"
+
 class ProfileAccessLinks(ObjectLinks):
     """The state of each link of a ``apm/profile/access``."""
 
     @property
     def access_policy(self) -> Link[PolicyAccessPolicy]:
         """Access policy."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
     @property
     def customization_group(self) -> Link[PolicyCustomizationGroup]:
         """customization-group."""
@@ -4240,11 +7655,26 @@ class ProfileAccessLinks(ObjectLinks):
     def errormap_group(self) -> Link[PolicyCustomizationGroup]:
         """errormap-group."""
     @property
+    def exchange_profile(self) -> Link[ProfileExchange]:
+        """exchange-profile."""
+    @property
     def framework_installation_group(self) -> Link[PolicyCustomizationGroup]:
         """framework-installation-group."""
     @property
     def general_ui_group(self) -> Link[PolicyCustomizationGroup]:
         """general-ui-group."""
+    @property
+    def ntlm_auth_name(self) -> Link[NtlmNtlmAuth]:
+        """ntlm-auth-name."""
+    @property
+    def oauth_profile(self) -> Link[ProfileOauth]:
+        """oauth-profile."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def sso_name(self) -> Link[Object]:
+        """sso-name."""
     @property
     def log_settings(self) -> tuple[Link[LogSetting], ...]:
         """log-settings."""
@@ -4274,10 +7704,10 @@ class ProfileAccess(Object):
     def max_session_timeout(self) -> int | None:
         """Maximum session timeout. Default: ``604800``."""
     @property
-    def accept_languages(self) -> str | None:
+    def accept_languages(self) -> tuple[str, ...] | None:
         """accept-languages."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def customization_group(self) -> PolicyCustomizationGroup | None:
@@ -4292,7 +7722,7 @@ class ProfileAccess(Object):
     def domain_cookie(self) -> str | None:
         """domain-cookie."""
     @property
-    def domain_mode(self) -> str | None:
+    def domain_mode(self) -> ProfileAccessDomainMode | None:
         """domain-mode. Default: ``single-domain``."""
     @property
     def eps_group(self) -> PolicyCustomizationGroup | None:
@@ -4301,7 +7731,7 @@ class ProfileAccess(Object):
     def errormap_group(self) -> PolicyCustomizationGroup | None:
         """errormap-group."""
     @property
-    def exchange_profile(self) -> str | None:
+    def exchange_profile(self) -> ProfileExchange | None:
         """exchange-profile."""
     @property
     def framework_installation_group(self) -> PolicyCustomizationGroup | None:
@@ -4310,28 +7740,28 @@ class ProfileAccess(Object):
     def general_ui_group(self) -> PolicyCustomizationGroup | None:
         """general-ui-group."""
     @property
-    def generation_action(self) -> str | None:
+    def generation_action(self) -> ProfileAccessGenerationAction | None:
         """generation-action. Default: ``noop``."""
     @property
-    def httponly_cookie(self) -> str | None:
+    def httponly_cookie(self) -> bool | None:
         """httponly-cookie. Default: ``false``."""
     @property
-    def logout_uri_include(self) -> str | None:
+    def logout_uri_include(self) -> tuple[str, ...] | None:
         """logout-uri-include."""
     @property
     def logout_uri_timeout(self) -> int | None:
         """logout-uri-timeout. Default: ``5``."""
     @property
-    def max_concurrent_sessions(self) -> int | None:
+    def max_concurrent_sessions(self) -> int | str | None:
         """max-concurrent-sessions. Default: ``0``."""
     @property
-    def max_concurrent_users(self) -> int | None:
+    def max_concurrent_users(self) -> int | str | None:
         """max-concurrent-users. Default: ``0``."""
     @property
     def max_failure_delay(self) -> int | None:
         """max-failure-delay. Default: ``5``."""
     @property
-    def max_in_progress_sessions(self) -> int | None:
+    def max_in_progress_sessions(self) -> int | str | None:
         """max-in-progress-sessions. Default: ``128``."""
     @property
     def min_failure_delay(self) -> int | None:
@@ -4340,40 +7770,40 @@ class ProfileAccess(Object):
     def modified_since_last_policy_sync(self) -> str | None:
         """modified-since-last-policy-sync. Default: ``true``."""
     @property
-    def ntlm_auth_name(self) -> str | None:
+    def ntlm_auth_name(self) -> NtlmNtlmAuth | None:
         """ntlm-auth-name."""
     @property
-    def oauth_profile(self) -> str | None:
+    def oauth_profile(self) -> ProfileOauth | None:
         """oauth-profile."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def persistent_cookie(self) -> str | None:
+    def persistent_cookie(self) -> bool | None:
         """persistent-cookie. Default: ``false``."""
     @property
     def primary_auth_service(self) -> str | None:
         """primary-auth-service."""
     @property
-    def restrict_to_single_client_ip(self) -> str | None:
+    def restrict_to_single_client_ip(self) -> bool | None:
         """restrict-to-single-client-ip. Default: ``false``."""
     @property
-    def scope(self) -> str | None:
+    def scope(self) -> ProfileAccessScope | None:
         """scope. Default: ``profile``."""
     @property
-    def secure_cookie(self) -> str | None:
+    def secure_cookie(self) -> bool | None:
         """secure-cookie. Default: ``true``."""
     @property
-    def sso_name(self) -> str | None:
+    def sso_name(self) -> Object | None:
         """sso-name."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> ProfileAccessType | None:
         """type. Default: ``all``."""
     @property
-    def use_http_503_on_error(self) -> str | None:
+    def use_http_503_on_error(self) -> bool | None:
         """use-http-503-on-error. Default: ``false``."""
     @property
-    def user_identity_method(self) -> str | None:
+    def user_identity_method(self) -> ProfileAccessUserIdentityMethod | None:
         """user-identity-method. Default: ``http``."""
     @property
     def domain_groups(self) -> str | None:
@@ -4415,16 +7845,18 @@ class ProfileAccessEdit(Edit):
     def max_session_timeout(self, value: int) -> None: ...
     def clear_max_session_timeout(self) -> None: ...
     @property
-    def accept_languages(self) -> str | None:
+    def accept_languages(self) -> tuple[str, ...] | None:
         """accept-languages."""
     @accept_languages.setter
-    def accept_languages(self, value: str) -> None: ...
+    def accept_languages(self, value: Iterable[str]) -> None: ...
     def clear_accept_languages(self) -> None: ...
     @property
     def app_service(self) -> str | None:
         """app-service."""
     @app_service.setter
-    def app_service(self, value: str) -> None: ...
+    def app_service(
+        self, value: _sys.ApplicationService | Key[_sys.ApplicationService] | str
+    ) -> None: ...
     def clear_app_service(self) -> None: ...
     @property
     def customization_group(self) -> str | None:
@@ -4455,10 +7887,12 @@ class ProfileAccessEdit(Edit):
     def domain_cookie(self, value: str) -> None: ...
     def clear_domain_cookie(self) -> None: ...
     @property
-    def domain_mode(self) -> str | None:
+    def domain_mode(self) -> ProfileAccessDomainMode | None:
         """domain-mode. Default: ``single-domain``."""
     @domain_mode.setter
-    def domain_mode(self, value: str) -> None: ...
+    def domain_mode(
+        self, value: ProfileAccessDomainMode | Literal["single-domain", "multi-domain"]
+    ) -> None: ...
     def clear_domain_mode(self) -> None: ...
     @property
     def eps_group(self) -> str | None:
@@ -4480,7 +7914,9 @@ class ProfileAccessEdit(Edit):
     def exchange_profile(self) -> str | None:
         """exchange-profile."""
     @exchange_profile.setter
-    def exchange_profile(self, value: str) -> None: ...
+    def exchange_profile(
+        self, value: ProfileExchange | Key[ProfileExchange] | str
+    ) -> None: ...
     def clear_exchange_profile(self) -> None: ...
     @property
     def framework_installation_group(self) -> str | None:
@@ -4499,22 +7935,22 @@ class ProfileAccessEdit(Edit):
     ) -> None: ...
     def clear_general_ui_group(self) -> None: ...
     @property
-    def generation_action(self) -> str | None:
+    def generation_action(self) -> ProfileAccessGenerationAction | None:
         """generation-action. Default: ``noop``."""
     @generation_action.setter
-    def generation_action(self, value: str) -> None: ...
+    def generation_action(self, value: ProfileAccessGenerationAction | str) -> None: ...
     def clear_generation_action(self) -> None: ...
     @property
-    def httponly_cookie(self) -> str | None:
+    def httponly_cookie(self) -> bool | None:
         """httponly-cookie. Default: ``false``."""
     @httponly_cookie.setter
-    def httponly_cookie(self, value: str) -> None: ...
+    def httponly_cookie(self, value: bool) -> None: ...
     def clear_httponly_cookie(self) -> None: ...
     @property
-    def logout_uri_include(self) -> str | None:
+    def logout_uri_include(self) -> tuple[str, ...] | None:
         """logout-uri-include."""
     @logout_uri_include.setter
-    def logout_uri_include(self, value: str) -> None: ...
+    def logout_uri_include(self, value: Iterable[str]) -> None: ...
     def clear_logout_uri_include(self) -> None: ...
     @property
     def logout_uri_timeout(self) -> int | None:
@@ -4523,16 +7959,16 @@ class ProfileAccessEdit(Edit):
     def logout_uri_timeout(self, value: int) -> None: ...
     def clear_logout_uri_timeout(self) -> None: ...
     @property
-    def max_concurrent_sessions(self) -> int | None:
+    def max_concurrent_sessions(self) -> int | str | None:
         """max-concurrent-sessions. Default: ``0``."""
     @max_concurrent_sessions.setter
-    def max_concurrent_sessions(self, value: int) -> None: ...
+    def max_concurrent_sessions(self, value: int | str) -> None: ...
     def clear_max_concurrent_sessions(self) -> None: ...
     @property
-    def max_concurrent_users(self) -> int | None:
+    def max_concurrent_users(self) -> int | str | None:
         """max-concurrent-users. Default: ``0``."""
     @max_concurrent_users.setter
-    def max_concurrent_users(self, value: int) -> None: ...
+    def max_concurrent_users(self, value: int | str) -> None: ...
     def clear_max_concurrent_users(self) -> None: ...
     @property
     def max_failure_delay(self) -> int | None:
@@ -4541,10 +7977,10 @@ class ProfileAccessEdit(Edit):
     def max_failure_delay(self, value: int) -> None: ...
     def clear_max_failure_delay(self) -> None: ...
     @property
-    def max_in_progress_sessions(self) -> int | None:
+    def max_in_progress_sessions(self) -> int | str | None:
         """max-in-progress-sessions. Default: ``128``."""
     @max_in_progress_sessions.setter
-    def max_in_progress_sessions(self, value: int) -> None: ...
+    def max_in_progress_sessions(self, value: int | str) -> None: ...
     def clear_max_in_progress_sessions(self) -> None: ...
     @property
     def min_failure_delay(self) -> int | None:
@@ -4562,25 +7998,27 @@ class ProfileAccessEdit(Edit):
     def ntlm_auth_name(self) -> str | None:
         """ntlm-auth-name."""
     @ntlm_auth_name.setter
-    def ntlm_auth_name(self, value: str) -> None: ...
+    def ntlm_auth_name(self, value: NtlmNtlmAuth | Key[NtlmNtlmAuth] | str) -> None: ...
     def clear_ntlm_auth_name(self) -> None: ...
     @property
     def oauth_profile(self) -> str | None:
         """oauth-profile."""
     @oauth_profile.setter
-    def oauth_profile(self, value: str) -> None: ...
+    def oauth_profile(self, value: ProfileOauth | Key[ProfileOauth] | str) -> None: ...
     def clear_oauth_profile(self) -> None: ...
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
     @tm_partition.setter
-    def tm_partition(self, value: str) -> None: ...
+    def tm_partition(
+        self, value: _auth.Partition | Key[_auth.Partition] | str
+    ) -> None: ...
     def clear_tm_partition(self) -> None: ...
     @property
-    def persistent_cookie(self) -> str | None:
+    def persistent_cookie(self) -> bool | None:
         """persistent-cookie. Default: ``false``."""
     @persistent_cookie.setter
-    def persistent_cookie(self, value: str) -> None: ...
+    def persistent_cookie(self, value: bool) -> None: ...
     def clear_persistent_cookie(self) -> None: ...
     @property
     def primary_auth_service(self) -> str | None:
@@ -4589,46 +8027,52 @@ class ProfileAccessEdit(Edit):
     def primary_auth_service(self, value: str) -> None: ...
     def clear_primary_auth_service(self) -> None: ...
     @property
-    def restrict_to_single_client_ip(self) -> str | None:
+    def restrict_to_single_client_ip(self) -> bool | None:
         """restrict-to-single-client-ip. Default: ``false``."""
     @restrict_to_single_client_ip.setter
-    def restrict_to_single_client_ip(self, value: str) -> None: ...
+    def restrict_to_single_client_ip(self, value: bool) -> None: ...
     def clear_restrict_to_single_client_ip(self) -> None: ...
     @property
-    def scope(self) -> str | None:
+    def scope(self) -> ProfileAccessScope | None:
         """scope. Default: ``profile``."""
     @scope.setter
-    def scope(self, value: str) -> None: ...
+    def scope(
+        self,
+        value: ProfileAccessScope
+        | Literal["profile", "virtual-server", "global", "named", "public"],
+    ) -> None: ...
     def clear_scope(self) -> None: ...
     @property
-    def secure_cookie(self) -> str | None:
+    def secure_cookie(self) -> bool | None:
         """secure-cookie. Default: ``true``."""
     @secure_cookie.setter
-    def secure_cookie(self, value: str) -> None: ...
+    def secure_cookie(self, value: bool) -> None: ...
     def clear_secure_cookie(self) -> None: ...
     @property
     def sso_name(self) -> str | None:
         """sso-name."""
     @sso_name.setter
-    def sso_name(self, value: str) -> None: ...
+    def sso_name(self, value: Object | Key[Object] | str) -> None: ...
     def clear_sso_name(self) -> None: ...
     @property
-    def type(self) -> str | None:
+    def type(self) -> ProfileAccessType | None:
         """type. Default: ``all``."""
     @type.setter
-    def type(self, value: str) -> None: ...
+    def type(self, value: ProfileAccessType | str) -> None: ...
     def clear_type(self) -> None: ...
     @property
-    def use_http_503_on_error(self) -> str | None:
+    def use_http_503_on_error(self) -> bool | None:
         """use-http-503-on-error. Default: ``false``."""
     @use_http_503_on_error.setter
-    def use_http_503_on_error(self, value: str) -> None: ...
+    def use_http_503_on_error(self, value: bool) -> None: ...
     def clear_use_http_503_on_error(self) -> None: ...
     @property
-    def user_identity_method(self) -> str | None:
+    def user_identity_method(self) -> ProfileAccessUserIdentityMethod | None:
         """user-identity-method. Default: ``http``."""
     @user_identity_method.setter
-    def user_identity_method(self, value: str) -> None: ...
+    def user_identity_method(
+        self, value: ProfileAccessUserIdentityMethod | str
+    ) -> None: ...
     def clear_user_identity_method(self) -> None: ...
     @property
     def domain_groups(self) -> str | None:
@@ -4655,8 +8099,23 @@ class ProfileConnectivityLinks(ObjectLinks):
     """The state of each link of a ``apm/profile/connectivity``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def citrix_client_bundle(self) -> Link[ResourceRemoteDesktopCitrixClientBundle]:
         """citrix-client-bundle. Default: ``default-citrix-client-bundle``."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def defaults_from(self) -> Link[ProfileConnectivity]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def tunnel_name(self) -> Link[_net.TunnelsTunnel]:
+        """tunnel-name."""
 
 class ProfileConnectivity(Object):
     """apm/profile/connectivity.
@@ -4668,10 +8127,10 @@ class ProfileConnectivity(Object):
     def links(self) -> ProfileConnectivityLinks:
         """Each link of the object with its state."""
     @property
-    def adaptive_compression(self) -> str | None:
+    def adaptive_compression(self) -> bool | None:
         """adaptive-compression. Default: ``enabled``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def citrix_client_bundle(self) -> ResourceRemoteDesktopCitrixClientBundle | None:
@@ -4680,7 +8139,7 @@ class ProfileConnectivity(Object):
     def compress_buffer_size(self) -> int | None:
         """compress-buffer-size. Default: ``4096``."""
     @property
-    def compress_cpu_saver(self) -> str | None:
+    def compress_cpu_saver(self) -> bool | None:
         """compress-cpu-saver. Default: ``true``."""
     @property
     def compress_cpu_saver_high(self) -> int | None:
@@ -4698,22 +8157,22 @@ class ProfileConnectivity(Object):
     def compress_gzip_window_size(self) -> int | None:
         """compress-gzip-window-size. Default: ``16384``."""
     @property
-    def compress_ingress(self) -> str | None:
+    def compress_ingress(self) -> bool | None:
         """compress-ingress. Default: ``false``."""
     @property
     def compress_preferred_method(self) -> str | None:
         """compress-preferred-method. Default: ``zlib``."""
     @property
-    def compression(self) -> str | None:
+    def compression(self) -> bool | None:
         """compression. Default: ``enabled``."""
     @property
     def compression_codecs(self) -> tuple[str, ...] | None:
         """compression-codecs."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileConnectivity | None:
         """defaults-from."""
     @property
     def deflate_compression_level(self) -> int | None:
@@ -4725,13 +8184,13 @@ class ProfileConnectivity(Object):
     def fec_name(self) -> str | None:
         """fec-name."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def tunnel_name(self) -> str | None:
+    def tunnel_name(self) -> _net.TunnelsTunnel | None:
         """tunnel-name."""
     @property
     def client_policy(self) -> str | None:
@@ -4742,6 +8201,9 @@ class ProfileConnectivity(Object):
     @property
     def apm_clients_log_level(self) -> str | None:
         """apm-clients-log-level."""
+    @property
+    def from_(self) -> str | None:
+        """from."""
     @property
     def vpn_profile_type(self) -> str | None:
         """vpn-profile-type."""
@@ -4756,6 +8218,16 @@ class ProfileConnectivityClientPolicy(Object):
     def location_specific(self) -> str | None:
         """location-specific."""
 
+class ProfileEcaLinks(ObjectLinks):
+    """The state of each link of a ``apm/profile/eca``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileEca(Object):
     """apm/profile/eca.
 
@@ -4763,11 +8235,80 @@ class ProfileEca(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileEcaLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ProfileExchangeActiveSyncAuthType(Word):
+    """The words of ``ProfileExchange.active_sync_auth_type``."""
+
+    BASIC = "basic"
+    NTLM = "ntlm"
+    BASIC_NTLM = "basic-ntlm"
+
+class ProfileExchangeAutoDiscoverAuthType(Word):
+    """The words of ``ProfileExchange.auto_discover_auth_type``."""
+
+    BASIC = "basic"
+    NTLM = "ntlm"
+    BASIC_NTLM = "basic-ntlm"
+
+class ProfileExchangeOfflineAddressBookAuthType(Word):
+    """The words of ``ProfileExchange.offline_address_book_auth_type``."""
+
+    BASIC = "basic"
+    NTLM = "ntlm"
+    BASIC_NTLM = "basic-ntlm"
+
+class ProfileExchangeRpcOverHttpAuthType(Word):
+    """The words of ``ProfileExchange.rpc_over_http_auth_type``."""
+
+    BASIC = "basic"
+    NTLM = "ntlm"
+    BASIC_NTLM = "basic-ntlm"
+
+class ProfileExchangeWebServiceAuthType(Word):
+    """The words of ``ProfileExchange.web_service_auth_type``."""
+
+    BASIC = "basic"
+    NTLM = "ntlm"
+    BASIC_NTLM = "basic-ntlm"
+
+class ProfileExchangeLinks(ObjectLinks):
+    """The state of each link of a ``apm/profile/exchange``."""
+
+    @property
+    def active_sync_sso_config(self) -> Link[Object]:
+        """active-sync-sso-config."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def auto_discover_sso_config(self) -> Link[Object]:
+        """auto-discover-sso-config."""
+    @property
+    def defaults_from(self) -> Link[ProfileExchange]:
+        """defaults-from."""
+    @property
+    def ntlm_auth_name(self) -> Link[NtlmNtlmAuth]:
+        """ntlm-auth-name."""
+    @property
+    def offline_address_book_sso_config(self) -> Link[Object]:
+        """offline-address-book-sso-config."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def rpc_over_http_sso_config(self) -> Link[Object]:
+        """rpc-over-http-sso-config."""
+    @property
+    def web_service_sso_config(self) -> Link[Object]:
+        """web-service-sso-config."""
 
 class ProfileExchange(Object):
     """apm/profile/exchange.
@@ -4776,52 +8317,57 @@ class ProfileExchange(Object):
     """
 
     @property
-    def active_sync_auth_type(self) -> str | None:
+    def links(self) -> ProfileExchangeLinks:
+        """Each link of the object with its state."""
+    @property
+    def active_sync_auth_type(self) -> ProfileExchangeActiveSyncAuthType | None:
         """active-sync-auth-type. Default: ``basic``."""
     @property
-    def active_sync_sso_config(self) -> str | None:
+    def active_sync_sso_config(self) -> Object | None:
         """active-sync-sso-config."""
     @property
     def active_sync_url(self) -> str | None:
         """active-sync-url."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auto_discover_auth_type(self) -> str | None:
+    def auto_discover_auth_type(self) -> ProfileExchangeAutoDiscoverAuthType | None:
         """auto-discover-auth-type. Default: ``basic``."""
     @property
-    def auto_discover_sso_config(self) -> str | None:
+    def auto_discover_sso_config(self) -> Object | None:
         """auto-discover-sso-config."""
     @property
     def auto_discover_url(self) -> str | None:
         """auto-discover-url."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileExchange | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def ntlm_auth_name(self) -> str | None:
+    def ntlm_auth_name(self) -> NtlmNtlmAuth | None:
         """ntlm-auth-name."""
     @property
-    def offline_address_book_auth_type(self) -> str | None:
+    def offline_address_book_auth_type(
+        self,
+    ) -> ProfileExchangeOfflineAddressBookAuthType | None:
         """offline-address-book-auth-type. Default: ``basic``."""
     @property
-    def offline_address_book_sso_config(self) -> str | None:
+    def offline_address_book_sso_config(self) -> Object | None:
         """offline-address-book-sso-config."""
     @property
     def offline_address_book_url(self) -> str | None:
         """offline-address-book-url."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def rpc_over_http_auth_type(self) -> str | None:
+    def rpc_over_http_auth_type(self) -> ProfileExchangeRpcOverHttpAuthType | None:
         """rpc-over-http-auth-type. Default: ``basic``."""
     @property
-    def rpc_over_http_sso_config(self) -> str | None:
+    def rpc_over_http_sso_config(self) -> Object | None:
         """rpc-over-http-sso-config."""
     @property
     def rpc_over_http_url(self) -> str | None:
@@ -4830,27 +8376,61 @@ class ProfileExchange(Object):
     def user_agent_pattern_for_utf8(self) -> str | None:
         """user-agent-pattern-for-utf8."""
     @property
-    def web_service_auth_type(self) -> str | None:
+    def web_service_auth_type(self) -> ProfileExchangeWebServiceAuthType | None:
         """web-service-auth-type. Default: ``basic``."""
     @property
-    def web_service_sso_config(self) -> str | None:
+    def web_service_sso_config(self) -> Object | None:
         """web-service-sso-config."""
     @property
     def web_service_url(self) -> str | None:
         """web-service-url."""
 
+class ProfileOauthAllowPlainCodeChallenge(Word):
+    """The words of ``ProfileOauth.allow_plain_code_challenge``."""
+
+    ENALBED = "enalbed"
+    DISABLED = "disabled"
+    ENABLED = "enabled"
+
+class ProfileOauthJwtEcSignatureFormat(Word):
+    """The words of ``ProfileOauth.jwt_ec_signature_format``."""
+
+    BINARY = "binary"
+    DER = "der"
+
 class ProfileOauthLinks(ObjectLinks):
     """The state of each link of a ``apm/profile/oauth``."""
 
     @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
     def db_instance(self) -> Link[OauthDbInstance]:
         """db-instance."""
+    @property
+    def defaults_from(self) -> Link[ProfileOauth]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def client_apps(self) -> tuple[Link[OauthOauthClientApp], ...]:
         """client-apps."""
     @property
     def resource_servers(self) -> tuple[Link[OauthOauthResourceServer], ...]:
         """resource-servers."""
+    @property
+    def id_token_primary_key(self) -> Link[OauthJwkConfig]:
+        """id-token-primary-key."""
+    @property
+    def primary_key(self) -> Link[OauthJwkConfig]:
+        """primary-key."""
+    @property
+    def trusted_ca_bundle(self) -> Link[_sys.FileSslCert]:
+        """trusted-ca-bundle."""
+    @property
+    def userinfo_primary_key(self) -> Link[OauthJwkConfig]:
+        """userinfo-primary-key."""
 
 class ProfileOauth(Object):
     """apm/profile/oauth.
@@ -4865,7 +8445,7 @@ class ProfileOauth(Object):
     def access_token_lifetime(self) -> int | None:
         """access-token-lifetime. Default: ``5``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def auth_code_lifetime(self) -> int | None:
@@ -4877,13 +8457,13 @@ class ProfileOauth(Object):
     def db_instance(self) -> OauthDbInstance | None:
         """db-instance."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileOauth | None:
         """defaults-from."""
     @property
-    def generate_refresh_token(self) -> str | None:
+    def generate_refresh_token(self) -> bool | None:
         """generate-refresh-token. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def per_user_token_limit(self) -> int | None:
@@ -4895,10 +8475,10 @@ class ProfileOauth(Object):
     def refresh_token_usage_limit(self) -> int | None:
         """refresh-token-usage-limit. Default: ``64``."""
     @property
-    def reuse_access_token(self) -> str | None:
+    def reuse_access_token(self) -> bool | None:
         """reuse-access-token. Default: ``false``."""
     @property
-    def reuse_refresh_token(self) -> str | None:
+    def reuse_refresh_token(self) -> bool | None:
         """reuse-refresh-token. Default: ``false``."""
     @property
     def token_introspection_url(self) -> str | None:
@@ -4916,8 +8496,11 @@ class ProfileOauth(Object):
     def resource_servers(self) -> Links[OauthOauthResourceServer]:
         """resource-servers."""
     @property
-    def allow_plain_code_challenge(self) -> str | None:
+    def allow_plain_code_challenge(self) -> ProfileOauthAllowPlainCodeChallenge | None:
         """allow-plain-code-challenge."""
+    @property
+    def audience(self) -> tuple[str, ...] | None:
+        """audience."""
     @property
     def client_registration_url(self) -> str | None:
         """client-registration-url."""
@@ -4943,6 +8526,9 @@ class ProfileOauth(Object):
     def dynamic_client_secret_expires_in(self) -> int | None:
         """dynamic-client-secret-expires-in."""
     @property
+    def generate_jwt_refresh_token(self) -> bool | None:
+        """generate-jwt-refresh-token."""
+    @property
     def iat_client_apps(self) -> Mapping[str, ProfileOauthIatClientApp]:
         """iat-client-apps."""
     @property
@@ -4952,8 +8538,14 @@ class ProfileOauth(Object):
     def id_token_lifetime(self) -> int | None:
         """id-token-lifetime."""
     @property
-    def ignore_expired_cert(self) -> str | None:
+    def id_token_primary_key(self) -> OauthJwkConfig | None:
+        """id-token-primary-key."""
+    @property
+    def ignore_expired_cert(self) -> bool | None:
         """ignore-expired-cert."""
+    @property
+    def issuer(self) -> str | None:
+        """issuer."""
     @property
     def jwks_url(self) -> str | None:
         """jwks-url."""
@@ -4964,22 +8556,34 @@ class ProfileOauth(Object):
     def jwt_access_token_lifetime(self) -> int | None:
         """jwt-access-token-lifetime."""
     @property
-    def jwt_ec_signature_format(self) -> str | None:
+    def jwt_ec_signature_format(self) -> ProfileOauthJwtEcSignatureFormat | None:
         """jwt-ec-signature-format."""
+    @property
+    def jwt_refresh_token_enc_key(self) -> str | None:
+        """jwt-refresh-token-enc-key."""
     @property
     def jwt_refresh_token_lifetime(self) -> int | None:
         """jwt-refresh-token-lifetime."""
     @property
+    def jwt_token(self) -> bool | None:
+        """jwt-token."""
+    @property
     def jwt_type(self) -> str | None:
         """jwt-type."""
+    @property
+    def opaque_token(self) -> bool | None:
+        """opaque-token."""
     @property
     def openid_cfg_url(self) -> str | None:
         """openid-cfg-url."""
     @property
-    def openid_connect(self) -> str | None:
+    def openid_connect(self) -> bool | None:
         """openid-connect."""
     @property
-    def require_pkce(self) -> str | None:
+    def primary_key(self) -> OauthJwkConfig | None:
+        """primary-key."""
+    @property
+    def require_pkce(self) -> bool | None:
         """require-pkce."""
     @property
     def rotation_keys(self) -> Mapping[str, ProfileOauthRotationKey]:
@@ -4988,8 +8592,14 @@ class ProfileOauth(Object):
     def subject(self) -> str | None:
         """subject."""
     @property
+    def trusted_ca_bundle(self) -> _sys.FileSslCert | None:
+        """trusted-ca-bundle."""
+    @property
     def userinfo_claims(self) -> Mapping[str, ProfileOauthUserinfoClaim]:
         """userinfo-claims."""
+    @property
+    def userinfo_primary_key(self) -> OauthJwkConfig | None:
+        """userinfo-primary-key."""
     @property
     def userinfo_url(self) -> str | None:
         """userinfo-url."""
@@ -5042,6 +8652,16 @@ class ProfileOauthUserinfoClaim(Object):
     Kind ``apm/profile/oauth/userinfo-claims``. Access: refer.
     """
 
+class ProfileOauthpluginLinks(ObjectLinks):
+    """The state of each link of a ``apm/profile/oauthplugin``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileOauthplugin(Object):
     """apm/profile/oauthplugin.
 
@@ -5049,11 +8669,27 @@ class ProfileOauthplugin(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileOauthpluginLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ProfilePingAccessLinks(ObjectLinks):
+    """The state of each link of a ``apm/profile/ping-access``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
 
 class ProfilePingAccess(Object):
     """apm/profile/ping-access.
@@ -5062,16 +8698,19 @@ class ProfilePingAccess(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfilePingAccessLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def ping_access_properties(self) -> str | None:
         """ping-access-properties."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def serverssl_profile(self) -> str | None:
@@ -5080,6 +8719,19 @@ class ProfilePingAccess(Object):
     def use_https(self) -> str | None:
         """use-https. Default: ``true``."""
 
+class ProfileRemoteDesktopLinks(ObjectLinks):
+    """The state of each link of a ``apm/profile/remote-desktop``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileRemoteDesktop]:
+        """defaults-from."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ProfileRemoteDesktop(Object):
     """apm/profile/remote-desktop.
 
@@ -5087,16 +8739,35 @@ class ProfileRemoteDesktop(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileRemoteDesktopLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileRemoteDesktop | None:
         """defaults-from."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ProfileVdiLinks(ObjectLinks):
+    """The state of each link of a ``apm/profile/vdi``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileVdi]:
+        """defaults-from."""
+    @property
+    def msrdp_ntlm_auth_name(self) -> Link[NtlmNtlmAuth]:
+        """msrdp-ntlm-auth-name."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ProfileVdi(Object):
@@ -5106,26 +8777,39 @@ class ProfileVdi(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileVdiLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def citrix_storefront_replacement(self) -> str | None:
+    def citrix_storefront_replacement(self) -> bool | None:
         """citrix-storefront-replacement. Default: ``disabled``."""
     @property
-    def defaults_from(self) -> str | None:
+    def defaults_from(self) -> ProfileVdi | None:
         """defaults-from."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def msrdp_ntlm_auth_name(self) -> str | None:
+    def msrdp_ntlm_auth_name(self) -> NtlmNtlmAuth | None:
         """msrdp-ntlm-auth-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def vmware_view_udp_transport(self) -> str | None:
         """vmware-view-udp-transport."""
+
+class ProfileVmwareViewLinks(ObjectLinks):
+    """The state of each link of a ``apm/profile/vmware-view``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ProfileVmwareView(Object):
     """apm/profile/vmware-view.
@@ -5134,17 +8818,50 @@ class ProfileVmwareView(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ProfileVmwareViewLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ProfileWebsshLinks(ObjectLinks):
+    """The state of each link of a ``apm/profile/webssh``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def defaults_from(self) -> Link[ProfileWebssh]:
+        """defaults-from."""
 
 class ProfileWebssh(Object):
     """apm/profile/webssh.
 
-    Kind ``apm/profile/webssh``. Access: refer.
+    Kind ``apm/profile/webssh``. Access: read.
     """
+
+    @property
+    def links(self) -> ProfileWebsshLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def defaults_from(self) -> ProfileWebssh | None:
+        """defaults-from."""
+
+class ReportCustomReportLinks(ObjectLinks):
+    """The state of each link of a ``apm/report/custom-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ReportCustomReport(Object):
     """apm/report/custom-report.
@@ -5153,14 +8870,37 @@ class ReportCustomReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ReportCustomReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def constraints(self) -> str | None:
+    def constraints(self) -> tuple[str, ...] | None:
         """constraints."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ReportCustomReportFieldSortDirection(Word):
+    """The words of ``ReportCustomReportField.sort_direction``."""
+
+    ASC = "asc"
+    DESC = "desc"
+    UNSORTED = "unsorted"
+
+class ReportCustomReportFieldLinks(ObjectLinks):
+    """The state of each link of a ``apm/report/custom-report-field``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def report_name(self) -> Link[ReportCustomReport]:
+        """report-name."""
 
 class ReportCustomReportField(Object):
     """apm/report/custom-report-field.
@@ -5169,10 +8909,13 @@ class ReportCustomReportField(Object):
     """
 
     @property
+    def links(self) -> ReportCustomReportFieldLinks:
+        """Each link of the object with its state."""
+    @property
     def alias(self) -> str | None:
         """alias."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def field_id(self) -> int | None:
@@ -5184,17 +8927,27 @@ class ReportCustomReportField(Object):
     def tm_name(self) -> str | None:
         """tm-name."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def report_name(self) -> str | None:
+    def report_name(self) -> ReportCustomReport | None:
         """report-name."""
     @property
-    def sort_direction(self) -> str | None:
+    def sort_direction(self) -> ReportCustomReportFieldSortDirection | None:
         """sort-direction. Default: ``unsorted``."""
     @property
     def sort_order(self) -> int | None:
         """sort-order. Default: ``0``."""
+
+class ReportDefaultReportLinks(ObjectLinks):
+    """The state of each link of a ``apm/report/default-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ReportDefaultReport(Object):
     """apm/report/default-report.
@@ -5203,10 +8956,13 @@ class ReportDefaultReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ReportDefaultReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def report_name(self) -> str | None:
@@ -5215,6 +8971,16 @@ class ReportDefaultReport(Object):
     def user(self) -> str | None:
         """user."""
 
+class ReportFavoriteReportLinks(ObjectLinks):
+    """The state of each link of a ``apm/report/favorite-report``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ReportFavoriteReport(Object):
     """apm/report/favorite-report.
 
@@ -5222,10 +8988,13 @@ class ReportFavoriteReport(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ReportFavoriteReportLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def report_name(self) -> str | None:
@@ -5240,6 +9009,16 @@ class ReportFavoriteReport(Object):
     def user(self) -> str | None:
         """user."""
 
+class ResourceAddressSpaceLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/address-space``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def trusted_ca_bundle(self) -> Link[_sys.FileSslCert]:
+        """trusted-ca-bundle."""
+
 class ResourceAddressSpace(Object):
     """apm/resource/address-space.
 
@@ -5247,29 +9026,60 @@ class ResourceAddressSpace(Object):
     """
 
     @property
+    def links(self) -> ResourceAddressSpaceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def cfg_uri(self) -> str | None:
+        """cfg-uri."""
+    @property
     def description(self) -> str | None:
         """description."""
     @property
     def discovery_interval(self) -> int | None:
-        """discovery-interval."""
+        """discovery-interval. Default: ``0``."""
     @property
     def dns(self) -> tuple[str, ...] | None:
         """dns."""
     @property
-    def ipv4(self) -> tuple[str, ...] | None:
+    def ipv4(self) -> tuple[addresses.Network | str, ...] | None:
         """ipv4."""
     @property
-    def ipv6(self) -> tuple[str, ...] | None:
+    def ipv6(self) -> tuple[addresses.Network | str, ...] | None:
         """ipv6."""
     @property
     def last_discovery_time(self) -> str | None:
         """last-discovery-time."""
     @property
     def max_response_size(self) -> int | None:
-        """max-response-size."""
+        """max-response-size. Default: ``131072``."""
+    @property
+    def trusted_ca_bundle(self) -> _sys.FileSslCert | None:
+        """trusted-ca-bundle."""
     @property
     def type(self) -> str | None:
-        """type."""
+        """type. Default: ``custom``."""
+
+class ResourceAppTunnelType(Word):
+    """The words of ``ResourceAppTunnel.type``."""
+
+    APP_TUNNEL = "app-tunnel"
+    LAST = "last"
+    NETWORK_ACCESS = "network-access"
+    REMOTE_DESKTOP = "remote-desktop"
+    WEB_APPLICATION = "web-application"
+
+class ResourceAppTunnelLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/app-tunnel``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceAppTunnel(Object):
     """apm/resource/app-tunnel.
@@ -5278,13 +9088,16 @@ class ResourceAppTunnel(Object):
     """
 
     @property
+    def links(self) -> ResourceAppTunnelLinks:
+        """Each link of the object with its state."""
+    @property
     def acl_order(self) -> int | None:
         """acl-order. Default: ``0``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def application_launch_warning(self) -> str | None:
+    def application_launch_warning(self) -> bool | None:
         """application-launch-warning. Default: ``true``."""
     @property
     def customization_group(self) -> str | None:
@@ -5296,13 +9109,13 @@ class ResourceAppTunnel(Object):
     def java_tunnel(self) -> str | None:
         """java-tunnel. Default: ``false``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> ResourceAppTunnelType | None:
         """type. Default: ``app-tunnel``."""
     @property
     def apps(self) -> str | None:
@@ -5314,6 +9127,30 @@ class ResourceAppTunnelApp(Object):
     Kind ``apm/resource/app-tunnel/apps``. Access: refer.
     """
 
+class ResourceClientRateClassMode(Word):
+    """The words of ``ResourceClientRateClass.mode``."""
+
+    BORROW = "borrow"
+    DISCARD = "discard"
+    SHAPE = "shape"
+
+class ResourceClientRateClassType(Word):
+    """The words of ``ResourceClientRateClass.type``."""
+
+    BEST_EFFORT = "best-effort"
+    CONTROLLED_LOAD = "controlled-load"
+    GUARANTEED = "guaranteed"
+
+class ResourceClientRateClassLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/client-rate-class``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ResourceClientRateClass(Object):
     """apm/resource/client-rate-class.
 
@@ -5321,7 +9158,10 @@ class ResourceClientRateClass(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceClientRateClassLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def burst(self) -> int | None:
@@ -5336,20 +9176,30 @@ class ResourceClientRateClass(Object):
     def dscp(self) -> int | None:
         """dscp. Default: ``-1``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def mode(self) -> str | None:
+    def mode(self) -> ResourceClientRateClassMode | None:
         """mode. Default: ``borrow``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def rate(self) -> int | None:
         """rate."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> ResourceClientRateClassType | None:
         """type. Default: ``best-effort``."""
+
+class ResourceClientTrafficClassifierLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/client-traffic-classifier``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceClientTrafficClassifier(Object):
     """apm/resource/client-traffic-classifier.
@@ -5358,23 +9208,77 @@ class ResourceClientTrafficClassifier(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceClientTrafficClassifierLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def entries(self) -> str | None:
         """entries."""
 
+class ResourceClientTrafficClassifierEntryLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/client-traffic-classifier/entries``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def client_rate_class(self) -> Link[ResourceClientRateClass]:
+        """client-rate-class."""
+
 class ResourceClientTrafficClassifierEntry(Object):
     """apm/resource/client-traffic-classifier/entries.
 
-    Kind ``apm/resource/client-traffic-classifier/entries``. Access: refer.
+    Kind ``apm/resource/client-traffic-classifier/entries``. Access: read.
     """
+
+    @property
+    def links(self) -> ResourceClientTrafficClassifierEntryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def client_rate_class(self) -> ResourceClientRateClass | None:
+        """client-rate-class."""
+    @property
+    def dst_ip(self) -> addresses.Address | None:
+        """dst-ip."""
+    @property
+    def dst_mask(self) -> int | str | None:
+        """dst-mask."""
+    @property
+    def dst_port(self) -> int | str | None:
+        """dst-port."""
+    @property
+    def protocol(self) -> int | str | None:
+        """protocol."""
+    @property
+    def src_ip(self) -> addresses.Address | None:
+        """src-ip."""
+    @property
+    def src_mask(self) -> int | str | None:
+        """src-mask."""
+    @property
+    def src_port(self) -> int | str | None:
+        """src-port."""
+
+class ResourceIpv6LeasepoolLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/ipv6-leasepool``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceIpv6Leasepool(Object):
     """apm/resource/ipv6-leasepool.
@@ -5383,16 +9287,29 @@ class ResourceIpv6Leasepool(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceIpv6LeasepoolLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class ResourceLeasepoolLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/leasepool``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class ResourceLeasepool(Object):
@@ -5402,17 +9319,73 @@ class ResourceLeasepool(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceLeasepoolLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class ResourceNetworkAccessClientPowerManagement(Word):
+    """The words of ``ResourceNetworkAccess.client_power_management``."""
+
+    IGNORE = "ignore"
+    PREVENT = "prevent"
+    TERMINATE = "terminate"
+
+class ResourceNetworkAccessCompression(Word):
+    """The words of ``ResourceNetworkAccess.compression``."""
+
+    GZIP = "gzip"
+    NONE = "none"
+
+class ResourceNetworkAccessSupportedIpVersion(Word):
+    """The words of ``ResourceNetworkAccess.supported_ip_version``."""
+
+    IPV4 = "ipv4"
+    IPV4_IPV6 = "ipv4-ipv6"
+
+class ResourceNetworkAccessType(Word):
+    """The words of ``ResourceNetworkAccess.type``."""
+
+    APP_TUNNEL = "app-tunnel"
+    LAST = "last"
+    NETWORK_ACCESS = "network-access"
+    REMOTE_DESKTOP = "remote-desktop"
+    WEB_APPLICATION = "web-application"
+
+class ResourceNetworkAccessLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/network-access``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def client_traffic_classifier(self) -> Link[ResourceClientTrafficClassifier]:
+        """client-traffic-classifier."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def ipv6_leasepool_name(self) -> Link[ResourceIpv6Leasepool]:
+        """ipv6-leasepool-name."""
+    @property
+    def leasepool_name(self) -> Link[ResourceLeasepool]:
+        """leasepool-name."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def snatpool(self) -> Link[_ltm.Snatpool]:
+        """snatpool."""
 
 class ResourceNetworkAccess(Object):
     """apm/resource/network-access.
@@ -5421,91 +9394,96 @@ class ResourceNetworkAccess(Object):
     """
 
     @property
-    def address_space_dhcp_requests_excluded(self) -> str | None:
+    def links(self) -> ResourceNetworkAccessLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_space_dhcp_requests_excluded(self) -> bool | None:
         """address-space-dhcp-requests-excluded. Default: ``true``."""
     @property
-    def address_space_exclude_dns_name(self) -> str | None:
+    def address_space_exclude_dns_name(self) -> tuple[str, ...] | None:
         """address-space-exclude-dns-name."""
     @property
-    def address_space_exclude_subnet(self) -> str | None:
+    def address_space_exclude_subnet(self) -> tuple[str, ...] | None:
         """address-space-exclude-subnet."""
     @property
-    def address_space_include_dns_name(self) -> str | None:
+    def address_space_include_dns_name(self) -> tuple[str, ...] | None:
         """address-space-include-dns-name."""
     @property
-    def address_space_include_subnet(self) -> str | None:
+    def address_space_include_subnet(self) -> tuple[str, ...] | None:
         """address-space-include-subnet."""
     @property
-    def address_space_loc_dns_servers_excluded(self) -> str | None:
+    def address_space_loc_dns_servers_excluded(self) -> bool | None:
         """address-space-loc-dns-servers-excluded. Default: ``false``."""
     @property
-    def address_space_local_subnets_excluded(self) -> str | None:
+    def address_space_local_subnets_excluded(self) -> bool | None:
         """address-space-local-subnets-excluded. Default: ``false``."""
     @property
-    def address_space_protect(self) -> str | None:
+    def address_space_protect(self) -> bool | None:
         """address-space-protect. Default: ``false``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def application_launch(self) -> str | None:
+    def application_launch(self) -> tuple[str, ...] | None:
         """application-launch."""
     @property
-    def application_launch_warning(self) -> str | None:
+    def application_launch_warning(self) -> bool | None:
         """application-launch-warning. Default: ``true``."""
     @property
-    def auto_launch(self) -> str | None:
+    def auto_launch(self) -> bool | None:
         """auto-launch. Default: ``false``."""
     @property
-    def client_interface_speed(self) -> int | None:
+    def client_interface_speed(self) -> int | str | None:
         """client-interface-speed. Default: ``100000000``."""
     @property
-    def client_ip_filter_engine(self) -> str | None:
+    def client_ip_filter_engine(self) -> bool | None:
         """client-ip-filter-engine. Default: ``false``."""
     @property
-    def client_power_management(self) -> str | None:
+    def client_power_management(
+        self,
+    ) -> ResourceNetworkAccessClientPowerManagement | None:
         """client-power-management. Default: ``ignore``."""
     @property
-    def client_proxy(self) -> str | None:
+    def client_proxy(self) -> bool | None:
         """client-proxy. Default: ``false``."""
     @property
-    def client_proxy_address(self) -> str | None:
+    def client_proxy_address(self) -> addresses.Address | None:
         """client-proxy-address."""
     @property
-    def client_proxy_enforce_subnets(self) -> str | None:
+    def client_proxy_enforce_subnets(self) -> bool | None:
         """client-proxy-enforce-subnets. Default: ``true``."""
     @property
-    def client_proxy_exclusion_list(self) -> str | None:
+    def client_proxy_exclusion_list(self) -> tuple[str, ...] | None:
         """client-proxy-exclusion-list."""
     @property
-    def client_proxy_ignore_auto_config_error(self) -> str | None:
+    def client_proxy_ignore_auto_config_error(self) -> bool | None:
         """client-proxy-ignore-auto-config-error. Default: ``false``."""
     @property
-    def client_proxy_local_bypass(self) -> str | None:
+    def client_proxy_local_bypass(self) -> bool | None:
         """client-proxy-local-bypass. Default: ``false``."""
     @property
-    def client_proxy_port(self) -> int | None:
+    def client_proxy_port(self) -> int | str | None:
         """client-proxy-port."""
     @property
     def client_proxy_script(self) -> str | None:
         """client-proxy-script."""
     @property
-    def client_proxy_use_http_pac(self) -> str | None:
+    def client_proxy_use_http_pac(self) -> bool | None:
         """client-proxy-use-http-pac. Default: ``false``."""
     @property
-    def client_proxy_use_local_proxy(self) -> str | None:
+    def client_proxy_use_local_proxy(self) -> bool | None:
         """client-proxy-use-local-proxy. Default: ``false``."""
     @property
-    def client_traffic_classifier(self) -> str | None:
+    def client_traffic_classifier(self) -> ResourceClientTrafficClassifier | None:
         """client-traffic-classifier."""
     @property
     def client_tray_icon(self) -> str | None:
         """client-tray-icon. Default: ``true``."""
     @property
-    def compression(self) -> str | None:
+    def compression(self) -> ResourceNetworkAccessCompression | None:
         """compression. Default: ``none``."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
@@ -5514,13 +9492,13 @@ class ResourceNetworkAccess(Object):
     def dns_enforce_search_order(self) -> str | None:
         """dns-enforce-search-order. Default: ``true``."""
     @property
-    def dns_primary(self) -> str | None:
+    def dns_primary(self) -> addresses.Address | None:
         """dns-primary."""
     @property
     def dns_register_connection(self) -> str | None:
         """dns-register-connection."""
     @property
-    def dns_secondary(self) -> str | None:
+    def dns_secondary(self) -> addresses.Address | None:
         """dns-secondary."""
     @property
     def dns_suffix(self) -> str | None:
@@ -5529,95 +9507,105 @@ class ResourceNetworkAccess(Object):
     def dns_use_dns_suffix_for_registration(self) -> str | None:
         """dns-use-dns-suffix-for-registration."""
     @property
-    def drive_mapping(self) -> str | None:
+    def drive_mapping(self) -> tuple[str, ...] | None:
         """drive-mapping."""
     @property
-    def dtls(self) -> str | None:
+    def dtls(self) -> bool | None:
         """dtls. Default: ``false``."""
     @property
-    def dtls_port(self) -> int | None:
+    def dtls_port(self) -> int | str | None:
         """dtls-port. Default: ``4433``."""
     @property
-    def execute_logoff_scripts(self) -> str | None:
+    def execute_logoff_scripts(self) -> bool | None:
         """execute-logoff-scripts. Default: ``false``."""
     @property
-    def idle_timeout_threshold(self) -> int | None:
+    def idle_timeout_threshold(self) -> int | str | None:
         """idle-timeout-threshold. Default: ``0``."""
     @property
-    def idle_timeout_window(self) -> int | None:
+    def idle_timeout_window(self) -> int | str | None:
         """idle-timeout-window. Default: ``0``."""
     @property
-    def ipv6_address_space_exclude_subnet(self) -> str | None:
+    def ipv6_address_space_exclude_subnet(self) -> tuple[str, ...] | None:
         """ipv6-address-space-exclude-subnet."""
     @property
-    def ipv6_address_space_include_subnet(self) -> str | None:
+    def ipv6_address_space_include_subnet(self) -> tuple[str, ...] | None:
         """ipv6-address-space-include-subnet."""
     @property
-    def ipv6_dns_primary(self) -> str | None:
+    def ipv6_dns_primary(self) -> addresses.Address | None:
         """ipv6-dns-primary."""
     @property
-    def ipv6_dns_secondary(self) -> str | None:
+    def ipv6_dns_secondary(self) -> addresses.Address | None:
         """ipv6-dns-secondary."""
     @property
-    def ipv6_leasepool_name(self) -> str | None:
+    def ipv6_leasepool_name(self) -> ResourceIpv6Leasepool | None:
         """ipv6-leasepool-name."""
     @property
-    def leasepool_name(self) -> str | None:
+    def leasepool_name(self) -> ResourceLeasepool | None:
         """leasepool-name."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def microsoft_network_client(self) -> str | None:
+    def microsoft_network_client(self) -> bool | None:
         """microsoft-network-client. Default: ``true``."""
     @property
-    def microsoft_network_server(self) -> str | None:
+    def microsoft_network_server(self) -> bool | None:
         """microsoft-network-server. Default: ``false``."""
     @property
-    def network_tunnel(self) -> str | None:
+    def network_tunnel(self) -> bool | None:
         """network-tunnel. Default: ``enabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def preserve_source_port_strict(self) -> str | None:
         """preserve-source-port-strict. Default: ``none``."""
     @property
-    def provide_client_cert(self) -> str | None:
+    def provide_client_cert(self) -> bool | None:
         """provide-client-cert. Default: ``true``."""
     @property
-    def proxy_arp(self) -> str | None:
+    def proxy_arp(self) -> bool | None:
         """proxy-arp. Default: ``false``."""
     @property
     def snat(self) -> str | None:
         """snat. Default: ``automap``."""
     @property
-    def snatpool(self) -> str | None:
+    def snatpool(self) -> _ltm.Snatpool | None:
         """snatpool."""
     @property
-    def split_tunneling(self) -> str | None:
+    def split_tunneling(self) -> bool | None:
         """split-tunneling. Default: ``false``."""
     @property
-    def static_host(self) -> str | None:
+    def static_host(self) -> tuple[str, ...] | None:
         """static-host."""
     @property
-    def supported_ip_version(self) -> str | None:
+    def supported_ip_version(self) -> ResourceNetworkAccessSupportedIpVersion | None:
         """supported-ip-version. Default: ``ipv4``."""
     @property
-    def sync_with_active_directory(self) -> str | None:
+    def sync_with_active_directory(self) -> bool | None:
         """sync-with-active-directory. Default: ``false``."""
     @property
-    def type(self) -> str | None:
+    def type(self) -> ResourceNetworkAccessType | None:
         """type. Default: ``network-access``."""
     @property
-    def wins_primary(self) -> str | None:
+    def wins_primary(self) -> addresses.Address | None:
         """wins-primary."""
     @property
-    def wins_secondary(self) -> str | None:
+    def wins_secondary(self) -> addresses.Address | None:
         """wins-secondary."""
     @property
     def optimized_app(self) -> str | None:
         """optimized-app."""
+    @property
+    def address_space_exclude(
+        self,
+    ) -> Mapping[str, ResourceNetworkAccessAddressSpaceExclude]:
+        """address-space-exclude."""
+    @property
+    def address_space_include(
+        self,
+    ) -> Mapping[str, ResourceNetworkAccessAddressSpaceInclude]:
+        """address-space-include."""
 
 class ResourceNetworkAccessAddressSpaceExclude(Object):
     """apm/resource/network-access/address-space-exclude.
@@ -5637,6 +9625,25 @@ class ResourceNetworkAccessOptimizedApp(Object):
     Kind ``apm/resource/network-access/optimized-app``. Access: refer.
     """
 
+class ResourcePortalAccessPatchingType(Word):
+    """The words of ``ResourcePortalAccess.patching_type``."""
+
+    FULL_PATCH = "full-patch"
+    MIN_PATCH = "min-patch"
+
+class ResourcePortalAccessLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/portal-access``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class ResourcePortalAccess(Object):
     """apm/resource/portal-access.
 
@@ -5644,25 +9651,28 @@ class ResourcePortalAccess(Object):
     """
 
     @property
+    def links(self) -> ResourcePortalAccessLinks:
+        """Each link of the object with its state."""
+    @property
     def acl_order(self) -> int | None:
         """acl-order. Default: ``0``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def application_uri(self) -> str | None:
         """application-uri."""
     @property
-    def css_patching(self) -> str | None:
+    def css_patching(self) -> bool | None:
         """css-patching. Default: ``true``."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def flash_patching(self) -> str | None:
+    def flash_patching(self) -> bool | None:
         """flash-patching. Default: ``true``."""
     @property
     def host_replace_string(self) -> str | None:
@@ -5671,28 +9681,28 @@ class ResourcePortalAccess(Object):
     def host_search_strings(self) -> str | None:
         """host-search-strings."""
     @property
-    def html_patching(self) -> str | None:
+    def html_patching(self) -> bool | None:
         """html-patching. Default: ``true``."""
     @property
     def java_patching(self) -> str | None:
         """java-patching. Default: ``false``."""
     @property
-    def javascript_patching(self) -> str | None:
+    def javascript_patching(self) -> bool | None:
         """javascript-patching. Default: ``true``."""
     @property
     def link_type(self) -> str | None:
         """link-type. Default: ``uri``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def patching_type(self) -> str | None:
+    def patching_type(self) -> ResourcePortalAccessPatchingType | None:
         """patching-type. Default: ``full-patch``."""
     @property
-    def path_match_case(self) -> str | None:
+    def path_match_case(self) -> bool | None:
         """path-match-case. Default: ``true``."""
     @property
     def proxy_host(self) -> str | None:
@@ -5701,23 +9711,60 @@ class ResourcePortalAccess(Object):
     def proxy_port(self) -> int | None:
         """proxy-port."""
     @property
-    def publish_on_webtop(self) -> str | None:
+    def publish_on_webtop(self) -> bool | None:
         """publish-on-webtop. Default: ``false``."""
     @property
     def sandbox_file(self) -> str | None:
         """sandbox-file."""
     @property
-    def scheme_patching(self) -> str | None:
+    def scheme_patching(self) -> bool | None:
         """scheme-patching. Default: ``false``."""
     @property
     def items(self) -> str | None:
         """items."""
+    @property
+    def ephemeral_auth(self) -> str | None:
+        """ephemeral-auth. Default: ``false``."""
 
 class ResourcePortalAccessItem(Object):
     """apm/resource/portal-access/items.
 
     Kind ``apm/resource/portal-access/items``. Access: refer.
     """
+
+class ResourceRemoteDesktopCitrixDomainSource(Word):
+    """The words of ``ResourceRemoteDesktopCitrix.domain_source``."""
+
+    SESSION_LOGON_LAST_DOMAIN = "session.logon.last.domain"
+    NONE = "none"
+
+class ResourceRemoteDesktopCitrixPasswordSource(Word):
+    """The words of ``ResourceRemoteDesktopCitrix.password_source``."""
+
+    SESSION_LOGON_LAST_PASSWORD = "session.logon.last.password"
+    NONE = "none"
+
+class ResourceRemoteDesktopCitrixUsernameSource(Word):
+    """The words of ``ResourceRemoteDesktopCitrix.username_source``."""
+
+    SESSION_LOGON_LAST_USERNAME = "session.logon.last.username"
+    NONE = "none"
+
+class ResourceRemoteDesktopCitrixLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/remote-desktop/citrix``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
 
 class ResourceRemoteDesktopCitrix(Object):
     """apm/resource/remote-desktop/citrix.
@@ -5726,16 +9773,19 @@ class ResourceRemoteDesktopCitrix(Object):
     """
 
     @property
+    def links(self) -> ResourceRemoteDesktopCitrixLinks:
+        """Each link of the object with its state."""
+    @property
     def acl_order(self) -> int | None:
         """acl-order. Default: ``0``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def auto_launch(self) -> str | None:
         """auto-launch. Default: ``disabled``."""
     @property
-    def auto_logon(self) -> str | None:
+    def auto_logon(self) -> bool | None:
         """auto-logon. Default: ``disabled``."""
     @property
     def broker_auth(self) -> str | None:
@@ -5744,37 +9794,37 @@ class ResourceRemoteDesktopCitrix(Object):
     def custom_parameters(self) -> str | None:
         """custom-parameters."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def domain_source(self) -> str | None:
+    def domain_source(self) -> ResourceRemoteDesktopCitrixDomainSource | None:
         """domain-source. Default: ``session.logon.last.domain``."""
     @property
-    def enable_serverside_ssl(self) -> str | None:
+    def enable_serverside_ssl(self) -> bool | None:
         """enable-serverside-ssl. Default: ``disabled``."""
     @property
     def host(self) -> str | None:
         """host."""
     @property
-    def ip(self) -> str | None:
+    def ip(self) -> addresses.Address | None:
         """ip."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
     def log(self) -> str | None:
         """log. Default: ``none``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def password_source(self) -> str | None:
+    def password_source(self) -> ResourceRemoteDesktopCitrixPasswordSource | None:
         """password-source. Default: ``session.logon.last.password``."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def port(self) -> int | None:
@@ -5786,8 +9836,18 @@ class ResourceRemoteDesktopCitrix(Object):
     def terminal_type(self) -> str | None:
         """terminal-type. Default: ``none``."""
     @property
-    def username_source(self) -> str | None:
+    def username_source(self) -> ResourceRemoteDesktopCitrixUsernameSource | None:
         """username-source. Default: ``session.logon.last.username``."""
+
+class ResourceRemoteDesktopCitrixClientBundleLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/remote-desktop/citrix-client-bundle``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceRemoteDesktopCitrixClientBundle(Object):
     """apm/resource/remote-desktop/citrix-client-bundle.
@@ -5796,13 +9856,16 @@ class ResourceRemoteDesktopCitrixClientBundle(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceRemoteDesktopCitrixClientBundleLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def download_url(self) -> str | None:
         """download-url. Default: ``receiver.citrix.com``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def sb_windows_package(self) -> str | None:
@@ -5813,18 +9876,140 @@ class ResourceRemoteDesktopCitrixClientBundle(Object):
     @property
     def windows_min_version(self) -> str | None:
         """windows-min-version."""
+    @property
+    def packages(self) -> str | None:
+        """packages."""
+    @property
+    def windows_package(self) -> str | None:
+        """windows-package."""
+
+class ResourceRemoteDesktopCitrixClientPackageFileLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/remote-desktop/citrix-client-package-file``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class ResourceRemoteDesktopCitrixClientPackageFile(Object):
     """apm/resource/remote-desktop/citrix-client-package-file.
 
-    Kind ``apm/resource/remote-desktop/citrix-client-package-file``. Access: refer.
+    Kind ``apm/resource/remote-desktop/citrix-client-package-file``. Access: read.
     """
+
+    @property
+    def links(self) -> ResourceRemoteDesktopCitrixClientPackageFileLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def location_specific(self) -> bool | None:
+        """location-specific."""
+    @property
+    def original_file_name(self) -> str | None:
+        """original-file-name."""
+    @property
+    def source_path(self) -> str | None:
+        """source-path."""
+
+class ResourceRemoteDesktopQuestDomainSource(Word):
+    """The words of ``ResourceRemoteDesktopQuest.domain_source``."""
+
+    SESSION_LOGON_LAST_DOMAIN = "session.logon.last.domain"
+    NONE = "none"
+
+class ResourceRemoteDesktopQuestUsernameSource(Word):
+    """The words of ``ResourceRemoteDesktopQuest.username_source``."""
+
+    SESSION_LOGON_LAST_USERNAME = "session.logon.last.username"
+    NONE = "none"
+
+class ResourceRemoteDesktopQuestLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/remote-desktop/quest``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
 
 class ResourceRemoteDesktopQuest(Object):
     """apm/resource/remote-desktop/quest.
 
-    Kind ``apm/resource/remote-desktop/quest``. Access: refer.
+    Kind ``apm/resource/remote-desktop/quest``. Access: read.
     """
+
+    @property
+    def links(self) -> ResourceRemoteDesktopQuestLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def auto_logon(self) -> bool | None:
+        """auto-logon."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def domain_source(self) -> ResourceRemoteDesktopQuestDomainSource | None:
+        """domain-source."""
+    @property
+    def enable_serverside_ssl(self) -> bool | None:
+        """enable-serverside-ssl."""
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def ip(self) -> addresses.Address | None:
+        """ip."""
+    @property
+    def location_specific(self) -> bool | None:
+        """location-specific."""
+    @property
+    def pool(self) -> _ltm.Pool | None:
+        """pool."""
+    @property
+    def port(self) -> str | None:
+        """port."""
+    @property
+    def username_source(self) -> ResourceRemoteDesktopQuestUsernameSource | None:
+        """username-source."""
+
+class ResourceRemoteDesktopRdpDomainSource(Word):
+    """The words of ``ResourceRemoteDesktopRdp.domain_source``."""
+
+    SESSION_LOGON_LAST_DOMAIN = "session.logon.last.domain"
+    NONE = "none"
+
+class ResourceRemoteDesktopRdpPasswordSource(Word):
+    """The words of ``ResourceRemoteDesktopRdp.password_source``."""
+
+    SESSION_LOGON_LAST_PASSWORD = "session.logon.last.password"
+    NONE = "none"
+
+class ResourceRemoteDesktopRdpUsernameSource(Word):
+    """The words of ``ResourceRemoteDesktopRdp.username_source``."""
+
+    SESSION_LOGON_LAST_USERNAME = "session.logon.last.username"
+    NONE = "none"
+
+class ResourceRemoteDesktopRdpLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/remote-desktop/rdp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
 
 class ResourceRemoteDesktopRdp(Object):
     """apm/resource/remote-desktop/rdp.
@@ -5833,16 +10018,19 @@ class ResourceRemoteDesktopRdp(Object):
     """
 
     @property
+    def links(self) -> ResourceRemoteDesktopRdpLinks:
+        """Each link of the object with its state."""
+    @property
     def acl_order(self) -> int | None:
         """acl-order. Default: ``0``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def application(self) -> str | None:
         """application."""
     @property
-    def auto_logon(self) -> str | None:
+    def auto_logon(self) -> bool | None:
         """auto-logon. Default: ``disabled``."""
     @property
     def color_depth(self) -> str | None:
@@ -5851,13 +10039,13 @@ class ResourceRemoteDesktopRdp(Object):
     def custom_parameters(self) -> str | None:
         """custom-parameters."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def domain_source(self) -> str | None:
+    def domain_source(self) -> ResourceRemoteDesktopRdpDomainSource | None:
         """domain-source. Default: ``session.logon.last.domain``."""
     @property
     def enable_serverside_ssl(self) -> str | None:
@@ -5866,13 +10054,13 @@ class ResourceRemoteDesktopRdp(Object):
     def host(self) -> str | None:
         """host."""
     @property
-    def ip(self) -> str | None:
+    def ip(self) -> addresses.Address | None:
         """ip."""
     @property
     def java_client(self) -> str | None:
         """java-client. Default: ``disabled``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
     def log(self) -> str | None:
@@ -5881,16 +10069,16 @@ class ResourceRemoteDesktopRdp(Object):
     def native_client(self) -> str | None:
         """native-client. Default: ``disabled``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def password_source(self) -> str | None:
+    def password_source(self) -> ResourceRemoteDesktopRdpPasswordSource | None:
         """password-source. Default: ``session.logon.last.password``."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
-    def port(self) -> int | None:
+    def port(self) -> int | str | None:
         """port."""
     @property
     def rdp_cache_bitmaps(self) -> str | None:
@@ -5938,7 +10126,7 @@ class ResourceRemoteDesktopRdp(Object):
     def user_defined_dst(self) -> str | None:
         """user-defined-dst. Default: ``disabled``."""
     @property
-    def username_source(self) -> str | None:
+    def username_source(self) -> ResourceRemoteDesktopRdpUsernameSource | None:
         """username-source. Default: ``session.logon.last.username``."""
     @property
     def window_height(self) -> int | None:
@@ -5956,6 +10144,43 @@ class ResourceRemoteDesktopRdp(Object):
     def workdir(self) -> str | None:
         """workdir."""
 
+class ResourceRemoteDesktopVmwareViewDomainSource(Word):
+    """The words of ``ResourceRemoteDesktopVmwareView.domain_source``."""
+
+    SESSION_LOGON_LAST_DOMAIN = "session.logon.last.domain"
+    NONE = "none"
+
+class ResourceRemoteDesktopVmwareViewPasswordSource(Word):
+    """The words of ``ResourceRemoteDesktopVmwareView.password_source``."""
+
+    SESSION_LOGON_LAST_PASSWORD = "session.logon.last.password"
+    NONE = "none"
+
+class ResourceRemoteDesktopVmwareViewUsernameSource(Word):
+    """The words of ``ResourceRemoteDesktopVmwareView.username_source``."""
+
+    SESSION_LOGON_LAST_USERNAME = "session.logon.last.username"
+    NONE = "none"
+
+class ResourceRemoteDesktopVmwareViewLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/remote-desktop/vmware-view``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def pool(self) -> Link[_ltm.Pool]:
+        """pool."""
+    @property
+    def sso_saml_resource(self) -> Link[SsoSamlResource]:
+        """sso-saml-resource."""
+
 class ResourceRemoteDesktopVmwareView(Object):
     """apm/resource/remote-desktop/vmware-view.
 
@@ -5963,49 +10188,52 @@ class ResourceRemoteDesktopVmwareView(Object):
     """
 
     @property
+    def links(self) -> ResourceRemoteDesktopVmwareViewLinks:
+        """Each link of the object with its state."""
+    @property
     def acl_order(self) -> int | None:
         """acl-order. Default: ``0``."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def auto_logon(self) -> str | None:
+    def auto_logon(self) -> bool | None:
         """auto-logon. Default: ``disabled``."""
     @property
     def broker_auth(self) -> str | None:
         """broker-auth. Default: ``password``."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def domain_source(self) -> str | None:
+    def domain_source(self) -> ResourceRemoteDesktopVmwareViewDomainSource | None:
         """domain-source. Default: ``session.logon.last.domain``."""
     @property
-    def enable_serverside_ssl(self) -> str | None:
+    def enable_serverside_ssl(self) -> bool | None:
         """enable-serverside-ssl. Default: ``disabled``."""
     @property
     def host(self) -> str | None:
         """host."""
     @property
-    def ip(self) -> str | None:
+    def ip(self) -> addresses.Address | None:
         """ip."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
     def log(self) -> str | None:
         """log. Default: ``none``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def password_source(self) -> str | None:
+    def password_source(self) -> ResourceRemoteDesktopVmwareViewPasswordSource | None:
         """password-source. Default: ``session.logon.last.password``."""
     @property
-    def pool(self) -> str | None:
+    def pool(self) -> _ltm.Pool | None:
         """pool."""
     @property
     def port(self) -> int | None:
@@ -6014,14 +10242,21 @@ class ResourceRemoteDesktopVmwareView(Object):
     def sso_config_name(self) -> str | None:
         """sso-config-name."""
     @property
-    def sso_saml_resource(self) -> str | None:
+    def sso_saml_resource(self) -> SsoSamlResource | None:
         """sso-saml-resource."""
     @property
     def terminal_type(self) -> str | None:
         """terminal-type. Default: ``none``."""
     @property
-    def username_source(self) -> str | None:
+    def username_source(self) -> ResourceRemoteDesktopVmwareViewUsernameSource | None:
         """username-source. Default: ``session.logon.last.username``."""
+
+class ResourceSandboxLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/sandbox``."""
+
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceSandbox(Object):
     """apm/resource/sandbox.
@@ -6029,6 +10264,9 @@ class ResourceSandbox(Object):
     Kind ``apm/resource/sandbox``. Access: read.
     """
 
+    @property
+    def links(self) -> ResourceSandboxLinks:
+        """Each link of the object with its state."""
     @property
     def base_uri(self) -> str | None:
         """base-uri."""
@@ -6042,23 +10280,108 @@ class ResourceSandbox(Object):
     def max_size(self) -> int | None:
         """max-size. Default: ``0``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def files(self) -> str | None:
         """files."""
 
+class ResourceSandboxFileFileType(Word):
+    """The words of ``ResourceSandboxFile.file_type``."""
+
+    CITRIX_BUNDLE = "citrix-bundle"
+    CUSTOMIZATION = "customization"
+    UNKNOWN = "unknown"
+
 class ResourceSandboxFile(Object):
     """apm/resource/sandbox/files.
 
-    Kind ``apm/resource/sandbox/files``. Access: refer.
+    Kind ``apm/resource/sandbox/files``. Access: read.
     """
+
+    @property
+    def content_type(self) -> str | None:
+        """content-type."""
+    @property
+    def file_type(self) -> ResourceSandboxFileFileType | None:
+        """file-type."""
+    @property
+    def filename(self) -> str | None:
+        """filename."""
+    @property
+    def folder(self) -> str | None:
+        """folder."""
+    @property
+    def local_path(self) -> str | None:
+        """local-path."""
+
+class ResourceWebsshResourceLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/webssh-resource``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
 
 class ResourceWebsshResource(Object):
     """apm/resource/webssh-resource.
 
-    Kind ``apm/resource/webssh-resource``. Access: refer.
+    Kind ``apm/resource/webssh-resource``. Access: read.
     """
+
+    @property
+    def links(self) -> ResourceWebsshResourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def customization_group(self) -> PolicyCustomizationGroup | None:
+        """customization-group."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def ip(self) -> str | None:
+        """ip. Default: ``any6``."""
+    @property
+    def location_specific(self) -> str | None:
+        """location-specific. Default: ``true``."""
+    @property
+    def port(self) -> int | None:
+        """port. Default: ``0``."""
+    @property
+    def pua_auth_name(self) -> str | None:
+        """pua-auth-name."""
+    @property
+    def publish_on_webtop(self) -> str | None:
+        """publish-on-webtop. Default: ``true``."""
+
+class ResourceWebtopWebtopType(Word):
+    """The words of ``ResourceWebtop.webtop_type``."""
+
+    FULL = "full"
+    LAST = "last"
+    NETWORK_ACCESS = "network-access"
+    PORTAL_ACCESS = "portal-access"
+
+class ResourceWebtopLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/webtop``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceWebtop(Object):
     """apm/resource/webtop.
@@ -6067,10 +10390,13 @@ class ResourceWebtop(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceWebtopLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
@@ -6082,13 +10408,13 @@ class ResourceWebtop(Object):
     def link_type(self) -> str | None:
         """link-type. Default: ``uri``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def minimize_to_tray(self) -> str | None:
+    def minimize_to_tray(self) -> bool | None:
         """minimize-to-tray. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def portal_access_start_uri(self) -> str | None:
@@ -6103,11 +10429,24 @@ class ResourceWebtop(Object):
     def show_url_entry_field(self) -> str | None:
         """show-url-entry-field. Default: ``true``."""
     @property
-    def warn_when_closed(self) -> str | None:
+    def warn_when_closed(self) -> bool | None:
         """warn-when-closed. Default: ``true``."""
     @property
-    def webtop_type(self) -> str | None:
+    def webtop_type(self) -> ResourceWebtopWebtopType | None:
         """webtop-type. Default: ``last``."""
+
+class ResourceWebtopLinkLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/webtop-link``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceWebtopLink(Object):
     """apm/resource/webtop-link.
@@ -6116,13 +10455,16 @@ class ResourceWebtopLink(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceWebtopLinkLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def application_uri(self) -> str | None:
         """application-uri."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
@@ -6131,14 +10473,30 @@ class ResourceWebtopLink(Object):
     def link_type(self) -> str | None:
         """link-type. Default: ``uri``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def sandbox_file(self) -> str | None:
         """sandbox-file."""
+    @property
+    def ephemeral_auth(self) -> str | None:
+        """ephemeral-auth. Default: ``false``."""
+
+class ResourceWebtopSectionLinks(ObjectLinks):
+    """The state of each link of a ``apm/resource/webtop-section``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class ResourceWebtopSection(Object):
     """apm/resource/webtop-section.
@@ -6147,10 +10505,13 @@ class ResourceWebtopSection(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> ResourceWebtopSectionLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
@@ -6162,11 +10523,21 @@ class ResourceWebtopSection(Object):
     def initial_state(self) -> str | None:
         """initial-state. Default: ``expanded``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def sort_resources(self) -> str | None:
         """sort-resources. Default: ``by-priority``."""
+
+class RiskClassLinks(ObjectLinks):
+    """The state of each link of a ``apm/risk-class``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class RiskClass(Object):
     """apm/risk-class.
@@ -6175,7 +10546,10 @@ class RiskClass(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> RiskClassLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def categories(self) -> int | None:
@@ -6184,8 +10558,27 @@ class RiskClass(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+
+class SamlArtifactResolutionServiceArtifactSendMethod(Word):
+    """The words of ``SamlArtifactResolutionService.artifact_send_method``."""
+
+    HTTP_POST = "http-post"
+    HTTP_REDIRECT = "http-redirect"
+
+class SamlArtifactResolutionServiceLinks(ObjectLinks):
+    """The state of each link of a ``apm/saml/artifact-resolution-service``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def virtual_server_name(self) -> Link[_ltm.Virtual]:
+        """virtual-server-name."""
 
 class SamlArtifactResolutionService(Object):
     """apm/saml/artifact-resolution-service.
@@ -6194,7 +10587,10 @@ class SamlArtifactResolutionService(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SamlArtifactResolutionServiceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def artifact_resolution_service_host(self) -> str | None:
@@ -6203,7 +10599,9 @@ class SamlArtifactResolutionService(Object):
     def artifact_resolution_service_port(self) -> int | None:
         """artifact-resolution-service-port. Default: ``443``."""
     @property
-    def artifact_send_method(self) -> str | None:
+    def artifact_send_method(
+        self,
+    ) -> SamlArtifactResolutionServiceArtifactSendMethod | None:
         """artifact-send-method. Default: ``http-redirect``."""
     @property
     def artifact_validity(self) -> int | None:
@@ -6218,32 +10616,91 @@ class SamlArtifactResolutionService(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``true``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def virtual_server_name(self) -> str | None:
+    def virtual_server_name(self) -> _ltm.Virtual | None:
         """virtual-server-name."""
     @property
     def want_artifact_resolution_rq_encrypted(self) -> str | None:
         """want-artifact-resolution-rq-encrypted. Default: ``false``."""
     @property
-    def want_artifact_resolution_rq_signed(self) -> str | None:
+    def want_artifact_resolution_rq_signed(self) -> bool | None:
         """want-artifact-resolution-rq-signed. Default: ``true``."""
+
+class SamlAttributeConsumingServiceLinks(ObjectLinks):
+    """The state of each link of a ``apm/saml/attribute-consuming-service``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class SamlAttributeConsumingService(Object):
     """apm/saml/attribute-consuming-service.
 
-    Kind ``apm/saml/attribute-consuming-service``. Access: refer.
+    Kind ``apm/saml/attribute-consuming-service``. Access: read.
     """
+
+    @property
+    def links(self) -> SamlAttributeConsumingServiceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def attributes(self) -> Mapping[str, SamlAttributeConsumingServiceAttribute]:
+        """attributes."""
+    @property
+    def service_description(self) -> str | None:
+        """service-description."""
+    @property
+    def service_name(self) -> str | None:
+        """service-name."""
+
+class SamlAttributeConsumingServiceAttributeLinks(ObjectLinks):
+    """The state of each link of a ``apm/saml/attribute-consuming-service/attributes``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
 
 class SamlAttributeConsumingServiceAttribute(Object):
     """apm/saml/attribute-consuming-service/attributes.
 
-    Kind ``apm/saml/attribute-consuming-service/attributes``. Access: refer.
+    Kind ``apm/saml/attribute-consuming-service/attributes``. Access: read.
     """
+
+    @property
+    def links(self) -> SamlAttributeConsumingServiceAttributeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def attribute_name(self) -> str | None:
+        """attribute-name."""
+    @property
+    def friendly_name(self) -> str | None:
+        """friendly-name."""
+    @property
+    def is_required(self) -> str | None:
+        """is-required."""
+    @property
+    def name_format(self) -> str | None:
+        """name-format."""
+
+class SamlAuthContextClassListLinks(ObjectLinks):
+    """The state of each link of a ``apm/saml/auth-context-class-list``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SamlAuthContextClassList(Object):
     """apm/saml/auth-context-class-list.
@@ -6252,13 +10709,16 @@ class SamlAuthContextClassList(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SamlAuthContextClassListLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
 
 class Session(Object):
@@ -6267,6 +10727,34 @@ class Session(Object):
     Kind ``apm/session``. Access: refer.
     """
 
+class SsoBasicPasswordSource(Word):
+    """The words of ``SsoBasic.password_source``."""
+
+    SESSION_SSO_TOKEN_LAST_PASSWORD = "session.sso.token.last.password"
+    NONE = "none"
+
+class SsoBasicUsernameSource(Word):
+    """The words of ``SsoBasic.username_source``."""
+
+    SESSION_SSO_TOKEN_LAST_USERNAME = "session.sso.token.last.username"
+    NONE = "none"
+
+class SsoBasicLinks(ObjectLinks):
+    """The state of each link of a ``apm/sso/basic``."""
+
+    @property
+    def apm_log_config(self) -> Link[LogSetting]:
+        """apm-log-config."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def oam_server(self) -> Link[AaaOam]:
+        """oam-server."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class SsoBasic(Object):
     """apm/sso/basic.
 
@@ -6274,35 +10762,88 @@ class SsoBasic(Object):
     """
 
     @property
-    def apm_log_config(self) -> str | None:
+    def links(self) -> SsoBasicLinks:
+        """Each link of the object with its state."""
+    @property
+    def apm_log_config(self) -> LogSetting | None:
         """apm-log-config."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def external_access_management(self) -> str | None:
         """external-access-management. Default: ``none``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
     def method(self) -> str | None:
         """method. Default: ``none``."""
     @property
-    def oam_server(self) -> str | None:
+    def oam_server(self) -> AaaOam | None:
         """oam-server."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def password_source(self) -> str | None:
+    def password_source(self) -> SsoBasicPasswordSource | None:
         """password-source. Default: ``session.sso.token.last.password``."""
     @property
-    def username_conversion(self) -> str | None:
+    def username_conversion(self) -> bool | None:
         """username-conversion. Default: ``disabled``."""
     @property
-    def username_source(self) -> str | None:
+    def username_source(self) -> SsoBasicUsernameSource | None:
         """username-source. Default: ``session.sso.token.last.username``."""
+    @property
+    def ephemeral_auth_auth_config(self) -> str | None:
+        """ephemeral-auth-auth-config."""
+
+class SsoFormBasedFormMethod(Word):
+    """The words of ``SsoFormBased.form_method``."""
+
+    GET = "get"
+    POST = "post"
+
+class SsoFormBasedPasswordSource(Word):
+    """The words of ``SsoFormBased.password_source``."""
+
+    SESSION_SSO_TOKEN_LAST_PASSWORD = "session.sso.token.last.password"
+    NONE = "none"
+
+class SsoFormBasedSuccessMatchType(Word):
+    """The words of ``SsoFormBased.success_match_type``."""
+
+    COOKIE = "cookie"
+    NONE = "none"
+    URL = "url"
+
+class SsoFormBasedUsernameSource(Word):
+    """The words of ``SsoFormBased.username_source``."""
+
+    SESSION_SSO_TOKEN_LAST_USERNAME = "session.sso.token.last.username"
+    NONE = "none"
+
+class SsoFormBasedExternalAccessManagement(Word):
+    """The words of ``SsoFormBased.external_access_management``."""
+
+    OAM = "oam"
+    NONE = "none"
+
+class SsoFormBasedLinks(ObjectLinks):
+    """The state of each link of a ``apm/sso/form-based``."""
+
+    @property
+    def apm_log_config(self) -> Link[LogSetting]:
+        """apm-log-config."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def oam_server(self) -> Link[AaaOam]:
+        """oam-server."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SsoFormBased(Object):
     """apm/sso/form-based.
@@ -6311,10 +10852,13 @@ class SsoFormBased(Object):
     """
 
     @property
-    def apm_log_config(self) -> str | None:
+    def links(self) -> SsoFormBasedLinks:
+        """Each link of the object with its state."""
+    @property
+    def apm_log_config(self) -> LogSetting | None:
         """apm-log-config."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def form_action(self) -> str | None:
@@ -6323,7 +10867,7 @@ class SsoFormBased(Object):
     def form_field(self) -> str | None:
         """form-field."""
     @property
-    def form_method(self) -> str | None:
+    def form_method(self) -> SsoFormBasedFormMethod | None:
         """form-method. Default: ``post``."""
     @property
     def form_password(self) -> str | None:
@@ -6335,29 +10879,60 @@ class SsoFormBased(Object):
     def method(self) -> str | None:
         """method. Default: ``none``."""
     @property
-    def oam_server(self) -> str | None:
+    def oam_server(self) -> AaaOam | None:
         """oam-server."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def passthru(self) -> str | None:
         """passthru. Default: ``false``."""
     @property
-    def password_source(self) -> str | None:
+    def password_source(self) -> SsoFormBasedPasswordSource | None:
         """password-source. Default: ``session.sso.token.last.password``."""
     @property
     def start_uri(self) -> str | None:
         """start-uri."""
     @property
-    def success_match_type(self) -> str | None:
+    def success_match_type(self) -> SsoFormBasedSuccessMatchType | None:
         """success-match-type. Default: ``none``."""
     @property
     def success_match_value(self) -> str | None:
         """success-match-value."""
     @property
-    def username_source(self) -> str | None:
+    def username_source(self) -> SsoFormBasedUsernameSource | None:
         """username-source. Default: ``session.sso.token.last.username``."""
+    @property
+    def ephemeral_auth_auth_config(self) -> str | None:
+        """ephemeral-auth-auth-config."""
+    @property
+    def external_access_management(self) -> SsoFormBasedExternalAccessManagement | None:
+        """external-access-management."""
+
+class SsoFormBasedv2LogLevel(Word):
+    """The words of ``SsoFormBasedv2.log_level``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARN = "warn"
+
+class SsoFormBasedv2Links(ObjectLinks):
+    """The state of each link of a ``apm/sso/form-basedv2``."""
+
+    @property
+    def apm_log_config(self) -> Link[LogSetting]:
+        """apm-log-config."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SsoFormBasedv2(Object):
     """apm/sso/form-basedv2.
@@ -6366,19 +10941,22 @@ class SsoFormBasedv2(Object):
     """
 
     @property
-    def apm_log_config(self) -> str | None:
+    def links(self) -> SsoFormBasedv2Links:
+        """Each link of the object with its state."""
+    @property
+    def apm_log_config(self) -> LogSetting | None:
         """apm-log-config."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> SsoFormBasedv2LogLevel | None:
         """log-level. Default: ``notice``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def passthrough_mode(self) -> str | None:
@@ -6390,8 +10968,31 @@ class SsoFormBasedv2(Object):
 class SsoFormBasedv2Form(Object):
     """apm/sso/form-basedv2/forms.
 
-    Kind ``apm/sso/form-basedv2/forms``. Access: refer.
+    Kind ``apm/sso/form-basedv2/forms``. Access: read.
     """
+
+    @property
+    def request_value(self) -> str | None:
+        """request-value."""
+
+class SsoKerberosSendAuthorization(Word):
+    """The words of ``SsoKerberos.send_authorization``."""
+
+    N401 = "401"
+    ALWAYS = "always"
+
+class SsoKerberosLinks(ObjectLinks):
+    """The state of each link of a ``apm/sso/kerberos``."""
+
+    @property
+    def apm_log_config(self) -> Link[LogSetting]:
+        """apm-log-config."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SsoKerberos(Object):
     """apm/sso/kerberos.
@@ -6400,40 +11001,43 @@ class SsoKerberos(Object):
     """
 
     @property
+    def links(self) -> SsoKerberosLinks:
+        """Each link of the object with its state."""
+    @property
     def account_name(self) -> str | None:
         """account-name."""
     @property
     def account_password(self) -> str | None:
         """account-password."""
     @property
-    def apm_log_config(self) -> str | None:
+    def apm_log_config(self) -> LogSetting | None:
         """apm-log-config."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def kdc(self) -> str | None:
         """kdc."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
     def method(self) -> str | None:
         """method. Default: ``none``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def realm(self) -> str | None:
         """realm."""
     @property
-    def send_authorization(self) -> str | None:
+    def send_authorization(self) -> SsoKerberosSendAuthorization | None:
         """send-authorization. Default: ``always``."""
     @property
     def spn_pattern(self) -> str | None:
         """spn-pattern."""
     @property
-    def ticket_lifetime(self) -> int | None:
+    def ticket_lifetime(self) -> int | str | None:
         """ticket-lifetime. Default: ``600``."""
     @property
     def user_realm_source(self) -> str | None:
@@ -6441,6 +11045,43 @@ class SsoKerberos(Object):
     @property
     def username_source(self) -> str | None:
         """username-source. Default: ``session.sso.token.last.username``."""
+    @property
+    def upn_support(self) -> bool | None:
+        """upn-support. Default: ``disabled``."""
+
+class SsoNtlmv1DomainSource(Word):
+    """The words of ``SsoNtlmv1.domain_source``."""
+
+    SESSION_LOGON_LAST_DOMAIN = "session.logon.last.domain"
+    NONE = "none"
+
+class SsoNtlmv1PasswordSource(Word):
+    """The words of ``SsoNtlmv1.password_source``."""
+
+    SESSION_SSO_TOKEN_LAST_PASSWORD = "session.sso.token.last.password"
+    NONE = "none"
+
+class SsoNtlmv1UsernameSource(Word):
+    """The words of ``SsoNtlmv1.username_source``."""
+
+    SESSION_SSO_TOKEN_LAST_USERNAME = "session.sso.token.last.username"
+    NONE = "none"
+
+class SsoNtlmv1Links(ObjectLinks):
+    """The state of each link of a ``apm/sso/ntlmv1``."""
+
+    @property
+    def apm_log_config(self) -> Link[LogSetting]:
+        """apm-log-config."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def oam_server(self) -> Link[AaaOam]:
+        """oam-server."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SsoNtlmv1(Object):
     """apm/sso/ntlmv1.
@@ -6449,19 +11090,22 @@ class SsoNtlmv1(Object):
     """
 
     @property
-    def apm_log_config(self) -> str | None:
+    def links(self) -> SsoNtlmv1Links:
+        """Each link of the object with its state."""
+    @property
+    def apm_log_config(self) -> LogSetting | None:
         """apm-log-config."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def domain_source(self) -> str | None:
+    def domain_source(self) -> SsoNtlmv1DomainSource | None:
         """domain-source. Default: ``session.logon.last.domain``."""
     @property
     def external_access_management(self) -> str | None:
         """external-access-management. Default: ``none``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
     def method(self) -> str | None:
@@ -6470,20 +11114,54 @@ class SsoNtlmv1(Object):
     def ntlm_domain(self) -> str | None:
         """ntlm-domain."""
     @property
-    def oam_server(self) -> str | None:
+    def oam_server(self) -> AaaOam | None:
         """oam-server."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def password_source(self) -> str | None:
+    def password_source(self) -> SsoNtlmv1PasswordSource | None:
         """password-source. Default: ``session.sso.token.last.password``."""
     @property
-    def username_conversion(self) -> str | None:
+    def username_conversion(self) -> bool | None:
         """username-conversion. Default: ``disabled``."""
     @property
-    def username_source(self) -> str | None:
+    def username_source(self) -> SsoNtlmv1UsernameSource | None:
         """username-source. Default: ``session.sso.token.last.username``."""
+
+class SsoNtlmv2DomainSource(Word):
+    """The words of ``SsoNtlmv2.domain_source``."""
+
+    SESSION_LOGON_LAST_DOMAIN = "session.logon.last.domain"
+    NONE = "none"
+
+class SsoNtlmv2PasswordSource(Word):
+    """The words of ``SsoNtlmv2.password_source``."""
+
+    SESSION_SSO_TOKEN_LAST_PASSWORD = "session.sso.token.last.password"
+    NONE = "none"
+
+class SsoNtlmv2UsernameSource(Word):
+    """The words of ``SsoNtlmv2.username_source``."""
+
+    SESSION_SSO_TOKEN_LAST_USERNAME = "session.sso.token.last.username"
+    NONE = "none"
+
+class SsoNtlmv2Links(ObjectLinks):
+    """The state of each link of a ``apm/sso/ntlmv2``."""
+
+    @property
+    def apm_log_config(self) -> Link[LogSetting]:
+        """apm-log-config."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def oam_server(self) -> Link[AaaOam]:
+        """oam-server."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SsoNtlmv2(Object):
     """apm/sso/ntlmv2.
@@ -6492,19 +11170,22 @@ class SsoNtlmv2(Object):
     """
 
     @property
-    def apm_log_config(self) -> str | None:
+    def links(self) -> SsoNtlmv2Links:
+        """Each link of the object with its state."""
+    @property
+    def apm_log_config(self) -> LogSetting | None:
         """apm-log-config."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def domain_source(self) -> str | None:
+    def domain_source(self) -> SsoNtlmv2DomainSource | None:
         """domain-source. Default: ``session.logon.last.domain``."""
     @property
     def external_access_management(self) -> str | None:
         """external-access-management. Default: ``none``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
     def method(self) -> str | None:
@@ -6513,20 +11194,33 @@ class SsoNtlmv2(Object):
     def ntlm_domain(self) -> str | None:
         """ntlm-domain."""
     @property
-    def oam_server(self) -> str | None:
+    def oam_server(self) -> AaaOam | None:
         """oam-server."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def password_source(self) -> str | None:
+    def password_source(self) -> SsoNtlmv2PasswordSource | None:
         """password-source. Default: ``session.sso.token.last.password``."""
     @property
-    def username_conversion(self) -> str | None:
+    def username_conversion(self) -> bool | None:
         """username-conversion. Default: ``disabled``."""
     @property
-    def username_source(self) -> str | None:
+    def username_source(self) -> SsoNtlmv2UsernameSource | None:
         """username-source. Default: ``session.sso.token.last.username``."""
+
+class SsoOauthBearerLinks(ObjectLinks):
+    """The state of each link of a ``apm/sso/oauth-bearer``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def oauth_server(self) -> Link[AaaOauthServer]:
+        """oauth-server."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SsoOauthBearer(Object):
     """apm/sso/oauth-bearer.
@@ -6535,20 +11229,74 @@ class SsoOauthBearer(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SsoOauthBearerLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
     def method(self) -> str | None:
         """method. Default: ``none``."""
     @property
-    def oauth_server(self) -> str | None:
+    def oauth_server(self) -> AaaOauthServer | None:
         """oauth-server."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def apm_log_config(self) -> str | None:
+        """apm-log-config."""
+    @property
+    def audience(self) -> tuple[str, ...] | None:
+        """audience."""
+    @property
+    def enable_token_cache(self) -> str | None:
+        """enable-token-cache. Default: ``true``."""
+    @property
+    def ignore_expired_cert(self) -> str | None:
+        """ignore-expired-cert. Default: ``false``."""
+    @property
+    def issuer(self) -> str | None:
+        """issuer."""
+    @property
+    def jwt_access_token_lifetime(self) -> int | None:
+        """jwt-access-token-lifetime. Default: ``5``."""
+    @property
+    def jwt_provider_list(self) -> str | None:
+        """jwt-provider-list."""
+    @property
+    def jwt_type(self) -> str | None:
+        """jwt-type. Default: ``jws``."""
+    @property
+    def scope(self) -> str | None:
+        """scope."""
+    @property
+    def send_token_always(self) -> str | None:
+        """send-token-always. Default: ``true``."""
+    @property
+    def send_token_on_400(self) -> str | None:
+        """send-token-on-400. Default: ``false``."""
+    @property
+    def send_token_on_401(self) -> str | None:
+        """send-token-on-401. Default: ``false``."""
+    @property
+    def send_token_on_403(self) -> str | None:
+        """send-token-on-403. Default: ``false``."""
+    @property
+    def signing_key(self) -> str | None:
+        """signing-key."""
+    @property
+    def subject(self) -> str | None:
+        """subject."""
+    @property
+    def token_source(self) -> str | None:
+        """token-source. Default: ``passthrough``."""
+    @property
+    def token_validation_mode(self) -> str | None:
+        """token-validation-mode. Default: ``external``."""
 
 class SsoOauthBearerJwtAccessTokenClaim(Object):
     """apm/sso/oauth-bearer/jwt-access-token-claims.
@@ -6556,9 +11304,90 @@ class SsoOauthBearerJwtAccessTokenClaim(Object):
     Kind ``apm/sso/oauth-bearer/jwt-access-token-claims``. Access: refer.
     """
 
+class SsoSamlEncryptionTypeSubject(Word):
+    """The words of ``SsoSaml.encryption_type_subject``."""
+
+    AES128 = "aes128"
+    AES192 = "aes192"
+    AES256 = "aes256"
+
+class SsoSamlExportMetadata(Word):
+    """The words of ``SsoSaml.export_metadata``."""
+
+    NO_SIGNING = "no-signing"
+    WITH_SIGNING = "with-signing"
+
+class SsoSamlIdpScheme(Word):
+    """The words of ``SsoSaml.idp_scheme``."""
+
+    HTTP = "http"
+    HTTPS = "https"
+
+class SsoSamlKeyTransportAlgorithm(Word):
+    """The words of ``SsoSaml.key_transport_algorithm``."""
+
+    RSA_OAEP = "rsa-oaep"
+    RSA_V1_5 = "rsa-v1.5"
+
+class SsoSamlLogLevel(Word):
+    """The words of ``SsoSaml.log_level``."""
+
+    ALERT = "alert"
+    CRIT = "crit"
+    DEBUG = "debug"
+    EMERG = "emerg"
+    ERR = "err"
+    INFO = "info"
+    NOTICE = "notice"
+    WARN = "warn"
+
+class SsoSamlSamlProfiles(Word):
+    """The words of ``SsoSaml.saml_profiles``."""
+
+    ECP = "ecp"
+    WEB_BROWSER_SSO = "web-browser-sso"
+
+class SsoSamlSubjectType(Word):
+    """The words of ``SsoSaml.subject_type``."""
+
+    EMAIL_ADDRESS = "email-address"
+    KERBEROS = "kerberos"
+    TRANSIENT = "transient"
+    ENTITY = "entity"
+    PERSISTENT = "persistent"
+    UNSPECIFIED = "unspecified"
+    X509_SUBJECT = "x509-subject"
+
 class SsoSamlLinks(ObjectLinks):
     """The state of each link of a ``apm/sso/saml``."""
 
+    @property
+    def apm_log_config(self) -> Link[LogSetting]:
+        """apm-log-config."""
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def artifact_resolution_service_name(self) -> Link[SamlArtifactResolutionService]:
+        """artifact-resolution-service-name."""
+    @property
+    def auth_context_class_list(self) -> Link[SamlAuthContextClassList]:
+        """auth-context-class-list."""
+    @property
+    def idp_certificate(self) -> Link[_sys.FileSslCert]:
+        """idp-certificate."""
+    @property
+    def idp_signkey(self) -> Link[_sys.FileSslKey]:
+        """idp-signkey."""
+    @property
+    def metadata_cert(self) -> Link[_sys.FileSslCert]:
+        """metadata-cert."""
+    @property
+    def metadata_signkey(self) -> Link[_sys.FileSslKey]:
+        """metadata-signkey."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
     @property
     def sp_connectors(self) -> tuple[Link[SsoSamlSpConnector], ...]:
         """sp-connectors."""
@@ -6573,22 +11402,22 @@ class SsoSaml(Object):
     def links(self) -> SsoSamlLinks:
         """Each link of the object with its state."""
     @property
-    def apm_log_config(self) -> str | None:
+    def apm_log_config(self) -> LogSetting | None:
         """apm-log-config."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def artifact_resolution_service_name(self) -> str | None:
+    def artifact_resolution_service_name(self) -> SamlArtifactResolutionService | None:
         """artifact-resolution-service-name."""
     @property
     def assertion_validity(self) -> int | None:
         """assertion-validity. Default: ``600``."""
     @property
-    def attributes(self) -> str | None:
+    def attributes(self) -> tuple[str, ...] | None:
         """attributes."""
     @property
-    def auth_context_class_list(self) -> str | None:
+    def auth_context_class_list(self) -> SamlAuthContextClassList | None:
         """auth-context-class-list."""
     @property
     def auth_context_method(self) -> str | None:
@@ -6597,58 +11426,58 @@ class SsoSaml(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def encrypt_subject(self) -> str | None:
+    def encrypt_subject(self) -> bool | None:
         """encrypt-subject. Default: ``false``."""
     @property
-    def encryption_type_subject(self) -> str | None:
+    def encryption_type_subject(self) -> SsoSamlEncryptionTypeSubject | None:
         """encryption-type-subject. Default: ``aes128``."""
     @property
     def entity_id(self) -> str | None:
         """entity-id."""
     @property
-    def export_metadata(self) -> str | None:
+    def export_metadata(self) -> SsoSamlExportMetadata | None:
         """export-metadata."""
     @property
-    def idp_certificate(self) -> str | None:
+    def idp_certificate(self) -> _sys.FileSslCert | None:
         """idp-certificate."""
     @property
     def idp_host(self) -> str | None:
         """idp-host."""
     @property
-    def idp_scheme(self) -> str | None:
+    def idp_scheme(self) -> SsoSamlIdpScheme | None:
         """idp-scheme. Default: ``https``."""
     @property
-    def idp_signkey(self) -> str | None:
+    def idp_signkey(self) -> _sys.FileSslKey | None:
         """idp-signkey."""
     @property
-    def key_transport_algorithm(self) -> str | None:
+    def key_transport_algorithm(self) -> SsoSamlKeyTransportAlgorithm | None:
         """key-transport-algorithm. Default: ``rsa-oaep``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def log_level(self) -> str | None:
+    def log_level(self) -> SsoSamlLogLevel | None:
         """log-level. Default: ``notice``."""
     @property
-    def metadata_cert(self) -> str | None:
+    def metadata_cert(self) -> _sys.FileSslCert | None:
         """metadata-cert."""
     @property
     def metadata_file(self) -> str | None:
         """metadata-file."""
     @property
-    def metadata_signkey(self) -> str | None:
+    def metadata_signkey(self) -> _sys.FileSslKey | None:
         """metadata-signkey."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def saml_profiles(self) -> str | None:
+    def saml_profiles(self) -> tuple[SsoSamlSamlProfiles, ...] | None:
         """saml-profiles. Default: ``web-browser-sso``."""
     @property
     def sso_service_binding(self) -> str | None:
         """sso-service-binding. Default: ``http-post``."""
     @property
-    def subject_type(self) -> str | None:
+    def subject_type(self) -> SsoSamlSubjectType | None:
         """subject-type. Default: ``email-address``."""
     @property
     def subject_value(self) -> str | None:
@@ -6656,6 +11485,31 @@ class SsoSaml(Object):
     @property
     def sp_connectors(self) -> Links[SsoSamlSpConnector]:
         """sp-connectors."""
+    @property
+    def idp_certificate_session_var(self) -> str | None:
+        """idp-certificate-session-var."""
+    @property
+    def idp_signkey_session_var(self) -> str | None:
+        """idp-signkey-session-var."""
+    @property
+    def name_qualifier(self) -> str | None:
+        """name-qualifier."""
+
+class SsoSamlResourceLinks(ObjectLinks):
+    """The state of each link of a ``apm/sso/saml-resource``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def customization_group(self) -> Link[PolicyCustomizationGroup]:
+        """customization-group."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def sso_config_saml(self) -> Link[SsoSaml]:
+        """sso-config-saml."""
 
 class SsoSamlResource(Object):
     """apm/sso/saml-resource.
@@ -6664,38 +11518,127 @@ class SsoSamlResource(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SsoSamlResourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def customization_group(self) -> str | None:
+    def customization_group(self) -> PolicyCustomizationGroup | None:
         """customization-group."""
     @property
     def description(self) -> str | None:
         """description."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
-    def publish_on_webtop(self) -> str | None:
+    def publish_on_webtop(self) -> bool | None:
         """publish-on-webtop. Default: ``true``."""
     @property
-    def sso_config_saml(self) -> str | None:
+    def sso_config_saml(self) -> SsoSaml | None:
+        """sso-config-saml."""
+
+class SsoSamlSpAutomationLinks(ObjectLinks):
+    """The state of each link of a ``apm/sso/saml-sp-automation``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def dns_resolver_name(self) -> Link[_net.DnsResolver]:
+        """dns-resolver-name."""
+    @property
+    def serverssl_profile_name(self) -> Link[_ltm.ProfileServerSsl]:
+        """serverssl-profile-name."""
+    @property
+    def sso_config_saml(self) -> Link[SsoSaml]:
         """sso-config-saml."""
 
 class SsoSamlSpAutomation(Object):
     """apm/sso/saml-sp-automation.
 
-    Kind ``apm/sso/saml-sp-automation``. Access: refer.
+    Kind ``apm/sso/saml-sp-automation``. Access: read.
     """
+
+    @property
+    def links(self) -> SsoSamlSpAutomationLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def dns_resolver_name(self) -> _net.DnsResolver | None:
+        """dns-resolver-name."""
+    @property
+    def frequency(self) -> int | None:
+        """frequency. Default: ``60``."""
+    @property
+    def metadata_urls(self) -> Mapping[str, SsoSamlSpAutomationMetadataUrl]:
+        """metadata-urls."""
+    @property
+    def serverssl_profile_name(self) -> _ltm.ProfileServerSsl | None:
+        """serverssl-profile-name."""
+    @property
+    def sp_obj_name_tag(self) -> str | None:
+        """sp-obj-name-tag."""
+    @property
+    def sso_config_saml(self) -> SsoSaml | None:
+        """sso-config-saml."""
 
 class SsoSamlSpAutomationMetadataUrl(Object):
     """apm/sso/saml-sp-automation/metadata-urls.
 
-    Kind ``apm/sso/saml-sp-automation/metadata-urls``. Access: refer.
+    Kind ``apm/sso/saml-sp-automation/metadata-urls``. Access: read.
     """
+
+    @property
+    def url_value(self) -> str | None:
+        """url-value."""
+
+class SsoSamlSpConnectorEncryptionType(Word):
+    """The words of ``SsoSamlSpConnector.encryption_type``."""
+
+    AES128 = "aes128"
+    AES192 = "aes192"
+    AES256 = "aes256"
+
+class SsoSamlSpConnectorSignatureType(Word):
+    """The words of ``SsoSamlSpConnector.signature_type``."""
+
+    RSA_SHA1 = "rsa-sha1"
+    RSA_SHA256 = "rsa-sha256"
+    RSA_SHA384 = "rsa-sha384"
+    RSA_SHA512 = "rsa-sha512"
+
+class SsoSamlSpConnectorSpLocation(Word):
+    """The words of ``SsoSamlSpConnector.sp_location``."""
+
+    EXTERNAL = "external"
+    INTERNAL = "internal"
+    INTERNAL_MULTI_DOMAIN = "internal-multi-domain"
+
+class SsoSamlSpConnectorLinks(ObjectLinks):
+    """The state of each link of a ``apm/sso/saml-sp-connector``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def metadata_cert(self) -> Link[_sys.FileSslCert]:
+        """metadata-cert."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+    @property
+    def sp_certificate(self) -> Link[_sys.FileSslCert]:
+        """sp-certificate."""
 
 class SsoSamlSpConnector(Object):
     """apm/sso/saml-sp-connector.
@@ -6704,7 +11647,10 @@ class SsoSamlSpConnector(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SsoSamlSpConnectorLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def artifact_resolution_service_addr(self) -> str | None:
@@ -6737,7 +11683,7 @@ class SsoSamlSpConnector(Object):
     def encrypt_artifact_resolution_rq(self) -> str | None:
         """encrypt-artifact-resolution-rq. Default: ``false``."""
     @property
-    def encryption_type(self) -> str | None:
+    def encryption_type(self) -> SsoSamlSpConnectorEncryptionType | None:
         """encryption-type. Default: ``aes128``."""
     @property
     def entity_id(self) -> str | None:
@@ -6746,16 +11692,16 @@ class SsoSamlSpConnector(Object):
     def import_metadata(self) -> str | None:
         """import-metadata."""
     @property
-    def is_authn_request_signed(self) -> str | None:
+    def is_authn_request_signed(self) -> bool | None:
         """is-authn-request-signed. Default: ``false``."""
     @property
-    def location_specific(self) -> str | None:
+    def location_specific(self) -> bool | None:
         """location-specific. Default: ``false``."""
     @property
-    def metadata_cert(self) -> str | None:
+    def metadata_cert(self) -> _sys.FileSslCert | None:
         """metadata-cert."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def relay_state(self) -> str | None:
@@ -6767,7 +11713,7 @@ class SsoSamlSpConnector(Object):
     def sign_artifact_resolution_rq(self) -> str | None:
         """sign-artifact-resolution-rq. Default: ``false``."""
     @property
-    def signature_type(self) -> str | None:
+    def signature_type(self) -> SsoSamlSpConnectorSignatureType | None:
         """signature-type. Default: ``rsa-sha1``."""
     @property
     def single_logout_binding(self) -> str | None:
@@ -6779,26 +11725,45 @@ class SsoSamlSpConnector(Object):
     def single_logout_uri(self) -> str | None:
         """single-logout-uri."""
     @property
-    def sp_certificate(self) -> str | None:
+    def sp_certificate(self) -> _sys.FileSslCert | None:
         """sp-certificate."""
     @property
     def sp_encryption_certificate(self) -> str | None:
         """sp-encryption-certificate."""
     @property
-    def want_assertion_encrypted(self) -> str | None:
+    def want_assertion_encrypted(self) -> bool | None:
         """want-assertion-encrypted. Default: ``false``."""
     @property
-    def want_assertion_signed(self) -> str | None:
+    def want_assertion_signed(self) -> bool | None:
         """want-assertion-signed. Default: ``true``."""
     @property
-    def want_response_signed(self) -> str | None:
+    def want_response_signed(self) -> bool | None:
         """want-response-signed. Default: ``false``."""
+    @property
+    def automation_object(self) -> str | None:
+        """automation-object."""
+    @property
+    def multi_domain_location(self) -> str | None:
+        """multi-domain-location."""
     @property
     def single_logout_uri_path(self) -> str | None:
         """single-logout-uri-path."""
     @property
-    def sp_location(self) -> str | None:
-        """sp-location."""
+    def sp_location(self) -> SsoSamlSpConnectorSpLocation | None:
+        """sp-location. Default: ``external``."""
+    @property
+    def sp_name_qualifier(self) -> str | None:
+        """sp-name-qualifier."""
+
+class SwgContentTypeLinks(ObjectLinks):
+    """The state of each link of a ``apm/swg-content-type``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
 
 class SwgContentType(Object):
     """apm/swg-content-type.
@@ -6807,10 +11772,23 @@ class SwgContentType(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SwgContentTypeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
+        """tm-partition."""
+
+class SwgSchemeLinks(ObjectLinks):
+    """The state of each link of a ``apm/swg-scheme``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
         """tm-partition."""
 
 class SwgScheme(Object):
@@ -6820,7 +11798,10 @@ class SwgScheme(Object):
     """
 
     @property
-    def app_service(self) -> str | None:
+    def links(self) -> SwgSchemeLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
     def content_scanning(self) -> str | None:
@@ -6838,7 +11819,7 @@ class SwgScheme(Object):
     def excluded_content_types(self) -> str | None:
         """excluded-content-types."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def safe_search(self) -> str | None:
@@ -6847,6 +11828,16 @@ class SwgScheme(Object):
     def swg_service_failure_action(self) -> str | None:
         """swg-service-failure-action. Default: ``block``."""
 
+class UrlFilterLinks(ObjectLinks):
+    """The state of each link of a ``apm/url-filter``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def tm_partition(self) -> Link[_auth.Partition]:
+        """tm-partition."""
+
 class UrlFilter(Object):
     """apm/url-filter.
 
@@ -6854,16 +11845,19 @@ class UrlFilter(Object):
     """
 
     @property
-    def allowed_categories(self) -> str | None:
+    def links(self) -> UrlFilterLinks:
+        """Each link of the object with its state."""
+    @property
+    def allowed_categories(self) -> tuple[str, ...] | None:
         """allowed-categories."""
     @property
-    def app_service(self) -> str | None:
+    def app_service(self) -> _sys.ApplicationService | None:
         """app-service."""
     @property
-    def blocked_categories(self) -> str | None:
+    def blocked_categories(self) -> tuple[str, ...] | None:
         """blocked-categories."""
     @property
-    def confirmed_categories(self) -> str | None:
+    def confirmed_categories(self) -> tuple[str, ...] | None:
         """confirmed-categories."""
     @property
     def description(self) -> str | None:
@@ -6878,7 +11872,7 @@ class UrlFilter(Object):
     def int_confirmed_cats(self) -> int | None:
         """int-confirmed-cats."""
     @property
-    def tm_partition(self) -> str | None:
+    def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
     @property
     def url_filter_type(self) -> str | None:
@@ -6886,264 +11880,583 @@ class UrlFilter(Object):
 
 __all__ = [
     "AaaActiveDirectory",
+    "AaaActiveDirectoryCleanupCache",
+    "AaaActiveDirectoryLinks",
     "AaaActiveDirectoryTrustedDomains",
     "AaaActiveDirectoryTrustedDomainsLinks",
     "AaaCrldp",
+    "AaaCrldpLinks",
     "AaaEndpointManagementSystem",
+    "AaaEndpointManagementSystemLinks",
+    "AaaEndpointManagementSystemType",
     "AaaF5MfaConfiguration",
+    "AaaF5MfaConfigurationLinks",
+    "AaaF5MfaConfigurationPermittedDevicesTypes",
+    "AaaF5MfaConfigurationRequireBiometric",
     "AaaF5ServiceConnector",
+    "AaaF5ServiceConnectorLinks",
     "AaaHttp",
     "AaaHttpConnectorRequest",
+    "AaaHttpConnectorRequestLinks",
     "AaaHttpConnectorTransport",
+    "AaaHttpConnectorTransportLinks",
+    "AaaHttpFormMethod",
+    "AaaHttpLinks",
+    "AaaHttpSuccessMatchType",
     "AaaKerberos",
     "AaaKerberosKeytabFile",
+    "AaaKerberosKeytabFileLinks",
+    "AaaKerberosLinks",
     "AaaLdap",
+    "AaaLdapLinks",
     "AaaLocaldb",
+    "AaaLocaldbLinks",
     "AaaOam",
     "AaaOamAccessgate",
+    "AaaOamAction",
+    "AaaOamLinks",
+    "AaaOamTransportSecurityMode",
     "AaaOauthProvider",
+    "AaaOauthProviderIgnoreExpiredCert",
+    "AaaOauthProviderLinks",
+    "AaaOauthProviderType",
+    "AaaOauthProviderUseAutoJwtConfig",
     "AaaOauthRequest",
+    "AaaOauthRequestLinks",
+    "AaaOauthRequestMethod",
     "AaaOauthServer",
     "AaaOauthServerLinks",
+    "AaaOauthServerMode",
     "AaaOcsp",
+    "AaaOcspCertIdDigest",
+    "AaaOcspLinks",
+    "AaaOcspSignDigest",
     "AaaOktaConnector",
+    "AaaOktaConnectorLinks",
     "AaaPingAccessPropertiesFile",
+    "AaaPingAccessPropertiesFileLinks",
     "AaaRadius",
+    "AaaRadiusLinks",
+    "AaaRadiusMode",
+    "AaaRadiusServiceType",
     "AaaRsaAa",
+    "AaaRsaAaLinks",
     "AaaSaml",
+    "AaaSamlAssertionConsumerBinding",
+    "AaaSamlAuthContextComparisonMethod",
+    "AaaSamlExportMetadata",
     "AaaSamlIdpAutomation",
+    "AaaSamlIdpAutomationLinks",
     "AaaSamlIdpConnector",
+    "AaaSamlIdpConnectorIdentityLocation",
+    "AaaSamlIdpConnectorLinks",
+    "AaaSamlIdpConnectorSsoBinding",
+    "AaaSamlLinks",
+    "AaaSamlSpScheme",
     "AaaSecurid",
     "AaaSecuridConfigFile",
+    "AaaSecuridLinks",
     "AaaTacacsplus",
+    "AaaTacacsplusAuthService",
+    "AaaTacacsplusAuthType",
+    "AaaTacacsplusLinks",
+    "AaaTacacsplusPrivLvl",
+    "AaaTacacsplusProtocol",
+    "AaaTacacsplusService",
     "AccessInfo",
     "Acl",
+    "AclLinks",
+    "AclType",
     "Apm",
     "ApmAvrConfig",
+    "ApmAvrConfigLinks",
     "Application",
     "ApplicationFamily",
+    "ApplicationFamilyLinks",
     "ApplicationFilter",
+    "ApplicationFilterLinks",
     "ApplicationLinks",
     "ClientImage",
     "ClientPackaging",
+    "ClientPackagingLinks",
     "ConfigurationCaptcha",
+    "ConfigurationCaptchaCaptchaDataSize",
+    "ConfigurationCaptchaCaptchaDataTheme",
+    "ConfigurationCaptchaCaptchaDataType",
+    "ConfigurationCaptchaCaptchaTheme",
+    "ConfigurationCaptchaLinks",
     "EphemeralAuthAccessConfig",
+    "EphemeralAuthAccessConfigLinks",
     "EphemeralAuthAuthConfig",
+    "EphemeralAuthAuthConfigLinks",
     "EphemeralAuthLdapAuthProfile",
+    "EphemeralAuthLdapAuthProfileLinks",
     "EphemeralAuthRadiusAuthClient",
     "EphemeralAuthRadiusAuthClientHostGroup",
+    "EphemeralAuthRadiusAuthClientLinks",
     "EphemeralAuthRadiusAuthProfile",
     "EphemeralAuthRadiusAuthProfileClient",
+    "EphemeralAuthRadiusAuthProfileLinks",
     "EphemeralAuthSshSecurityConfig",
+    "EphemeralAuthSshSecurityConfigLinks",
     "EpsecEpsecPackage",
+    "EpsecEpsecPackageLinks",
     "EpsecSoftwareStatus",
+    "EpsecSoftwareStatusLinks",
     "KerberosKerberosAuth",
+    "KerberosKerberosAuthLinks",
     "License",
     "LogSetting",
+    "LogSettingLinks",
     "NtlmMachineAccount",
+    "NtlmMachineAccountLinks",
     "NtlmNtlmAuth",
+    "NtlmNtlmAuthLinks",
     "OauthDbInstance",
+    "OauthDbInstanceLinks",
+    "OauthDbInstancePurgeFrequency",
     "OauthJwkConfig",
+    "OauthJwkConfigAlgType",
+    "OauthJwkConfigKeyType",
+    "OauthJwkConfigLinks",
     "OauthJwtConfig",
     "OauthJwtConfigAllowedKey",
+    "OauthJwtConfigAllowedSigningAlgorithms",
+    "OauthJwtConfigAutoGenerated",
     "OauthJwtConfigBlockedKey",
+    "OauthJwtConfigBlockedSigningAlgorithms",
+    "OauthJwtConfigLinks",
+    "OauthJwtConfigUseJwtProviderListSettings",
     "OauthJwtProviderList",
+    "OauthJwtProviderListLinks",
     "OauthJwtProviderListProvider",
     "OauthOauthClaim",
+    "OauthOauthClaimLinks",
     "OauthOauthClientApp",
+    "OauthOauthClientAppAuthType",
     "OauthOauthClientAppIdTokenClaim",
     "OauthOauthClientAppJwtAccessTokenClaim",
     "OauthOauthClientAppLinks",
     "OauthOauthClientAppScope",
     "OauthOauthClientAppUserinfoClaim",
     "OauthOauthResourceServer",
+    "OauthOauthResourceServerAuthType",
+    "OauthOauthResourceServerLinks",
     "OauthOauthScope",
+    "OauthOauthScopeLinks",
     "OauthPurgedEntries",
     "OauthTokenDetails",
+    "OauthTokenDetailsGrantType",
     "PolicyAccessPolicy",
     "PolicyAccessPolicyEdit",
     "PolicyAccessPolicyLinks",
     "PolicyAgentAaaActiveDirectory",
+    "PolicyAgentAaaActiveDirectoryLinks",
+    "PolicyAgentAaaActiveDirectoryType",
     "PolicyAgentAaaClientCert",
+    "PolicyAgentAaaClientCertLinks",
+    "PolicyAgentAaaClientCertMode",
     "PolicyAgentAaaCrldp",
+    "PolicyAgentAaaCrldpLinks",
     "PolicyAgentAaaF5MfaDeviceRegistration",
+    "PolicyAgentAaaF5MfaDeviceRegistrationLinks",
     "PolicyAgentAaaF5MfaUserVerification",
+    "PolicyAgentAaaF5MfaUserVerificationLinks",
     "PolicyAgentAaaHttp",
+    "PolicyAgentAaaHttpLinks",
     "PolicyAgentAaaIdentity",
+    "PolicyAgentAaaIdentityLinks",
     "PolicyAgentAaaLdap",
+    "PolicyAgentAaaLdapGroupMemberScope",
+    "PolicyAgentAaaLdapGroupMembershipScope",
+    "PolicyAgentAaaLdapLinks",
+    "PolicyAgentAaaLdapModifyType",
+    "PolicyAgentAaaLdapType",
     "PolicyAgentAaaLocaldb",
+    "PolicyAgentAaaLocaldbLinks",
     "PolicyAgentAaaMadm",
+    "PolicyAgentAaaMadmLinks",
     "PolicyAgentAaaManagedEndpointNotification",
+    "PolicyAgentAaaManagedEndpointNotificationLinks",
     "PolicyAgentAaaManagedEndpointQuery",
+    "PolicyAgentAaaManagedEndpointQueryLinks",
     "PolicyAgentAaaManagedEndpointStatus",
+    "PolicyAgentAaaManagedEndpointStatusLinks",
     "PolicyAgentAaaOauth",
+    "PolicyAgentAaaOauthLinks",
+    "PolicyAgentAaaOauthType",
     "PolicyAgentAaaOcsp",
+    "PolicyAgentAaaOcspCertificateType",
+    "PolicyAgentAaaOcspLinks",
     "PolicyAgentAaaRadius",
+    "PolicyAgentAaaRadiusLinks",
     "PolicyAgentAaaRsaAa",
+    "PolicyAgentAaaRsaAaLinks",
     "PolicyAgentAaaSaml",
+    "PolicyAgentAaaSamlLinks",
     "PolicyAgentAaaSecurid",
+    "PolicyAgentAaaSecuridLinks",
     "PolicyAgentAcctRadius",
+    "PolicyAgentAcctRadiusLinks",
     "PolicyAgentAcctTacacsplus",
+    "PolicyAgentAcctTacacsplusLinks",
     "PolicyAgentApiAuthentication",
+    "PolicyAgentApiAuthenticationLinks",
     "PolicyAgentApiRateLimiting",
+    "PolicyAgentApiRateLimitingLinks",
     "PolicyAgentApiServerSelection",
+    "PolicyAgentApiServerSelectionLinks",
     "PolicyAgentApplicationFilterLookup",
+    "PolicyAgentApplicationFilterLookupLinks",
     "PolicyAgentApplicationLookup",
+    "PolicyAgentApplicationLookupLinks",
     "PolicyAgentCategoryLookup",
+    "PolicyAgentCategoryLookupLinks",
     "PolicyAgentClientInformation",
+    "PolicyAgentClientInformationLinks",
     "PolicyAgentDecisionBox",
+    "PolicyAgentDecisionBoxLinks",
     "PolicyAgentDynamicAcl",
+    "PolicyAgentDynamicAclLinks",
     "PolicyAgentEmail",
+    "PolicyAgentEmailLinks",
     "PolicyAgentEndingAbort",
+    "PolicyAgentEndingAbortLinks",
     "PolicyAgentEndingAllow",
+    "PolicyAgentEndingAllowLinks",
     "PolicyAgentEndingDeny",
     "PolicyAgentEndingDenyLinks",
     "PolicyAgentEndingRedirect",
+    "PolicyAgentEndingRedirectLinks",
     "PolicyAgentEndingReject",
+    "PolicyAgentEndingRejectLinks",
     "PolicyAgentEndpointCheckMachineCert",
+    "PolicyAgentEndpointCheckMachineCertLinks",
+    "PolicyAgentEndpointCheckMachineCertStoreLocation",
     "PolicyAgentEndpointCheckSoftware",
+    "PolicyAgentEndpointCheckSoftwareCheckListType",
     "PolicyAgentEndpointCheckSoftwareItem",
+    "PolicyAgentEndpointCheckSoftwareLinks",
+    "PolicyAgentEndpointCheckSoftwareType",
     "PolicyAgentEndpointLinuxCheckFile",
+    "PolicyAgentEndpointLinuxCheckFileLinks",
     "PolicyAgentEndpointLinuxCheckProcess",
+    "PolicyAgentEndpointLinuxCheckProcessLinks",
     "PolicyAgentEndpointMacCheckFile",
+    "PolicyAgentEndpointMacCheckFileLinks",
     "PolicyAgentEndpointMacCheckProcess",
+    "PolicyAgentEndpointMacCheckProcessLinks",
     "PolicyAgentEndpointMachineInfo",
+    "PolicyAgentEndpointMachineInfoLinks",
     "PolicyAgentEndpointWindowsBrowserCacheCleaner",
+    "PolicyAgentEndpointWindowsBrowserCacheCleanerCacheCleanType",
+    "PolicyAgentEndpointWindowsBrowserCacheCleanerLinks",
+    "PolicyAgentEndpointWindowsBrowserCacheCleanerMonitorWebtop",
     "PolicyAgentEndpointWindowsCheckFile",
+    "PolicyAgentEndpointWindowsCheckFileLinks",
     "PolicyAgentEndpointWindowsCheckProcess",
+    "PolicyAgentEndpointWindowsCheckProcessLinks",
     "PolicyAgentEndpointWindowsCheckRegistry",
+    "PolicyAgentEndpointWindowsCheckRegistryLinks",
     "PolicyAgentEndpointWindowsGroupPolicy",
+    "PolicyAgentEndpointWindowsGroupPolicyLinks",
     "PolicyAgentEndpointWindowsInfoOs",
+    "PolicyAgentEndpointWindowsInfoOsLinks",
     "PolicyAgentEndpointWindowsProtectedWorkspace",
+    "PolicyAgentEndpointWindowsProtectedWorkspaceLinks",
+    "PolicyAgentEndpointWindowsProtectedWorkspaceUsbFlashAccess",
     "PolicyAgentEventWait",
+    "PolicyAgentEventWaitLinks",
     "PolicyAgentExternalLogonPage",
+    "PolicyAgentExternalLogonPageLinks",
     "PolicyAgentHttpConnector",
+    "PolicyAgentHttpConnectorLinks",
     "PolicyAgentHttpHeaderModify",
+    "PolicyAgentHttpHeaderModifyLinks",
     "PolicyAgentIpGeolocationLookup",
+    "PolicyAgentIpGeolocationLookupLinks",
     "PolicyAgentIpReputationLookup",
+    "PolicyAgentIpReputationLookupLinks",
     "PolicyAgentIruleEvent",
+    "PolicyAgentIruleEventLinks",
     "PolicyAgentKerberos",
+    "PolicyAgentKerberosLinks",
     "PolicyAgentL7ProtocolLookup",
+    "PolicyAgentL7ProtocolLookupLinks",
     "PolicyAgentLocaldb",
+    "PolicyAgentLocaldbLinks",
     "PolicyAgentLogging",
+    "PolicyAgentLoggingLinks",
     "PolicyAgentLogonPage",
+    "PolicyAgentLogonPageFieldType3",
+    "PolicyAgentLogonPageFieldType4",
+    "PolicyAgentLogonPageFieldType5",
+    "PolicyAgentLogonPageHttp401AuthLevel",
+    "PolicyAgentLogonPageLinks",
+    "PolicyAgentLogonPageType",
     "PolicyAgentMessageBox",
+    "PolicyAgentMessageBoxLinks",
     "PolicyAgentOam",
+    "PolicyAgentOamLinks",
     "PolicyAgentOauthAuthz",
+    "PolicyAgentOauthAuthzLinks",
     "PolicyAgentOktaMfa",
+    "PolicyAgentOktaMfaLinks",
     "PolicyAgentOtpGenerate",
+    "PolicyAgentOtpGenerateLinks",
     "PolicyAgentOtpVerify",
+    "PolicyAgentOtpVerifyLinks",
     "PolicyAgentProtocolLookup",
+    "PolicyAgentProtocolLookupLinks",
     "PolicyAgentProxySelect",
+    "PolicyAgentProxySelectLinks",
     "PolicyAgentRequestClassification",
+    "PolicyAgentRequestClassificationLinks",
     "PolicyAgentResourceAssign",
+    "PolicyAgentResourceAssignLinks",
+    "PolicyAgentResourceAssignType",
     "PolicyAgentResponseAnalytics",
+    "PolicyAgentResponseAnalyticsLinks",
     "PolicyAgentResponseSelection",
+    "PolicyAgentResponseSelectionLinks",
     "PolicyAgentRouteDomainSelection",
+    "PolicyAgentRouteDomainSelectionLinks",
+    "PolicyAgentRouteDomainSelectionSnat",
     "PolicyAgentServerCertResponseControl",
+    "PolicyAgentServerCertResponseControlLinks",
     "PolicyAgentServerCertStatus",
+    "PolicyAgentServerCertStatusLinks",
     "PolicyAgentServiceConnect",
+    "PolicyAgentServiceConnectLinks",
     "PolicyAgentSessionCheck",
+    "PolicyAgentSessionCheckLinks",
     "PolicyAgentSslBypassLookup",
+    "PolicyAgentSslBypassLookupLinks",
     "PolicyAgentSslBypassSet",
+    "PolicyAgentSslBypassSetLinks",
     "PolicyAgentSslCheck",
+    "PolicyAgentSslCheckLinks",
     "PolicyAgentSsoConfigurationSelect",
+    "PolicyAgentSsoConfigurationSelectLinks",
     "PolicyAgentTacacsplus",
+    "PolicyAgentTacacsplusLinks",
     "PolicyAgentUrlFilterLookup",
+    "PolicyAgentUrlFilterLookupLinks",
     "PolicyAgentVariableAssign",
+    "PolicyAgentVariableAssignLinks",
+    "PolicyAgentVariableAssignType",
     "PolicyCustomizationGroup",
     "PolicyCustomizationGroupLinks",
     "PolicyCustomizationGroupSet",
+    "PolicyCustomizationGroupSetLinks",
     "PolicyCustomizationGroupTemplate",
     "PolicyCustomizationLanguages",
+    "PolicyCustomizationLanguagesLinks",
     "PolicyCustomizationSource",
+    "PolicyCustomizationSourceLinks",
     "PolicyImageFile",
+    "PolicyImageFileLinks",
     "PolicyPolicyItem",
     "PolicyPolicyItemEdit",
     "PolicyPolicyItemLinks",
     "PolicyPsyncData",
     "PolicyPsyncDataFile",
+    "PolicyPsyncDataFileLinks",
+    "PolicyPsyncDataLinks",
     "PolicyPsyncDynamicResource",
+    "PolicyPsyncDynamicResourceLinks",
     "PolicyPsyncHistory",
+    "PolicyPsyncHistoryLinks",
     "PolicyPsyncStatus",
+    "PolicyPsyncStatusLinks",
     "PolicyWindowsGroupPolicyFile",
     "ProfileAccess",
     "ProfileAccessDomainGroup",
+    "ProfileAccessDomainMode",
     "ProfileAccessEdit",
+    "ProfileAccessGenerationAction",
     "ProfileAccessLinks",
+    "ProfileAccessScope",
+    "ProfileAccessType",
+    "ProfileAccessUserIdentityMethod",
     "ProfileConnectivity",
     "ProfileConnectivityClientPolicy",
     "ProfileConnectivityLinks",
     "ProfileEca",
+    "ProfileEcaLinks",
     "ProfileExchange",
+    "ProfileExchangeActiveSyncAuthType",
+    "ProfileExchangeAutoDiscoverAuthType",
+    "ProfileExchangeLinks",
+    "ProfileExchangeOfflineAddressBookAuthType",
+    "ProfileExchangeRpcOverHttpAuthType",
+    "ProfileExchangeWebServiceAuthType",
     "ProfileOauth",
+    "ProfileOauthAllowPlainCodeChallenge",
     "ProfileOauthClientApp",
     "ProfileOauthDynamicClientScope",
     "ProfileOauthIatClientApp",
     "ProfileOauthIdTokenClaim",
     "ProfileOauthJwtAccessTokenClaim",
+    "ProfileOauthJwtEcSignatureFormat",
     "ProfileOauthLinks",
     "ProfileOauthResourceServer",
     "ProfileOauthRotationKey",
     "ProfileOauthUserinfoClaim",
     "ProfileOauthplugin",
+    "ProfileOauthpluginLinks",
     "ProfilePingAccess",
+    "ProfilePingAccessLinks",
     "ProfileRemoteDesktop",
+    "ProfileRemoteDesktopLinks",
     "ProfileVdi",
+    "ProfileVdiLinks",
     "ProfileVmwareView",
+    "ProfileVmwareViewLinks",
     "ProfileWebssh",
+    "ProfileWebsshLinks",
     "ReportCustomReport",
     "ReportCustomReportField",
+    "ReportCustomReportFieldLinks",
+    "ReportCustomReportFieldSortDirection",
+    "ReportCustomReportLinks",
     "ReportDefaultReport",
+    "ReportDefaultReportLinks",
     "ReportFavoriteReport",
+    "ReportFavoriteReportLinks",
     "ResourceAddressSpace",
+    "ResourceAddressSpaceLinks",
     "ResourceAppTunnel",
     "ResourceAppTunnelApp",
+    "ResourceAppTunnelLinks",
+    "ResourceAppTunnelType",
     "ResourceClientRateClass",
+    "ResourceClientRateClassLinks",
+    "ResourceClientRateClassMode",
+    "ResourceClientRateClassType",
     "ResourceClientTrafficClassifier",
     "ResourceClientTrafficClassifierEntry",
+    "ResourceClientTrafficClassifierEntryLinks",
+    "ResourceClientTrafficClassifierLinks",
     "ResourceIpv6Leasepool",
+    "ResourceIpv6LeasepoolLinks",
     "ResourceLeasepool",
+    "ResourceLeasepoolLinks",
     "ResourceNetworkAccess",
     "ResourceNetworkAccessAddressSpaceExclude",
     "ResourceNetworkAccessAddressSpaceInclude",
+    "ResourceNetworkAccessClientPowerManagement",
+    "ResourceNetworkAccessCompression",
+    "ResourceNetworkAccessLinks",
     "ResourceNetworkAccessOptimizedApp",
+    "ResourceNetworkAccessSupportedIpVersion",
+    "ResourceNetworkAccessType",
     "ResourcePortalAccess",
     "ResourcePortalAccessItem",
+    "ResourcePortalAccessLinks",
+    "ResourcePortalAccessPatchingType",
     "ResourceRemoteDesktopCitrix",
     "ResourceRemoteDesktopCitrixClientBundle",
+    "ResourceRemoteDesktopCitrixClientBundleLinks",
     "ResourceRemoteDesktopCitrixClientPackageFile",
+    "ResourceRemoteDesktopCitrixClientPackageFileLinks",
+    "ResourceRemoteDesktopCitrixDomainSource",
+    "ResourceRemoteDesktopCitrixLinks",
+    "ResourceRemoteDesktopCitrixPasswordSource",
+    "ResourceRemoteDesktopCitrixUsernameSource",
     "ResourceRemoteDesktopQuest",
+    "ResourceRemoteDesktopQuestDomainSource",
+    "ResourceRemoteDesktopQuestLinks",
+    "ResourceRemoteDesktopQuestUsernameSource",
     "ResourceRemoteDesktopRdp",
+    "ResourceRemoteDesktopRdpDomainSource",
+    "ResourceRemoteDesktopRdpLinks",
+    "ResourceRemoteDesktopRdpPasswordSource",
+    "ResourceRemoteDesktopRdpUsernameSource",
     "ResourceRemoteDesktopVmwareView",
+    "ResourceRemoteDesktopVmwareViewDomainSource",
+    "ResourceRemoteDesktopVmwareViewLinks",
+    "ResourceRemoteDesktopVmwareViewPasswordSource",
+    "ResourceRemoteDesktopVmwareViewUsernameSource",
     "ResourceSandbox",
     "ResourceSandboxFile",
+    "ResourceSandboxFileFileType",
+    "ResourceSandboxLinks",
     "ResourceWebsshResource",
+    "ResourceWebsshResourceLinks",
     "ResourceWebtop",
     "ResourceWebtopLink",
+    "ResourceWebtopLinkLinks",
+    "ResourceWebtopLinks",
     "ResourceWebtopSection",
+    "ResourceWebtopSectionLinks",
+    "ResourceWebtopWebtopType",
     "RiskClass",
+    "RiskClassLinks",
     "SamlArtifactResolutionService",
+    "SamlArtifactResolutionServiceArtifactSendMethod",
+    "SamlArtifactResolutionServiceLinks",
     "SamlAttributeConsumingService",
     "SamlAttributeConsumingServiceAttribute",
+    "SamlAttributeConsumingServiceAttributeLinks",
+    "SamlAttributeConsumingServiceLinks",
     "SamlAuthContextClassList",
+    "SamlAuthContextClassListLinks",
     "Session",
     "SsoBasic",
+    "SsoBasicLinks",
+    "SsoBasicPasswordSource",
+    "SsoBasicUsernameSource",
     "SsoFormBased",
+    "SsoFormBasedExternalAccessManagement",
+    "SsoFormBasedFormMethod",
+    "SsoFormBasedLinks",
+    "SsoFormBasedPasswordSource",
+    "SsoFormBasedSuccessMatchType",
+    "SsoFormBasedUsernameSource",
     "SsoFormBasedv2",
     "SsoFormBasedv2Form",
+    "SsoFormBasedv2Links",
+    "SsoFormBasedv2LogLevel",
     "SsoKerberos",
+    "SsoKerberosLinks",
+    "SsoKerberosSendAuthorization",
     "SsoNtlmv1",
+    "SsoNtlmv1DomainSource",
+    "SsoNtlmv1Links",
+    "SsoNtlmv1PasswordSource",
+    "SsoNtlmv1UsernameSource",
     "SsoNtlmv2",
+    "SsoNtlmv2DomainSource",
+    "SsoNtlmv2Links",
+    "SsoNtlmv2PasswordSource",
+    "SsoNtlmv2UsernameSource",
     "SsoOauthBearer",
     "SsoOauthBearerJwtAccessTokenClaim",
+    "SsoOauthBearerLinks",
     "SsoSaml",
+    "SsoSamlEncryptionTypeSubject",
+    "SsoSamlExportMetadata",
+    "SsoSamlIdpScheme",
+    "SsoSamlKeyTransportAlgorithm",
     "SsoSamlLinks",
+    "SsoSamlLogLevel",
     "SsoSamlResource",
+    "SsoSamlResourceLinks",
+    "SsoSamlSamlProfiles",
     "SsoSamlSpAutomation",
+    "SsoSamlSpAutomationLinks",
     "SsoSamlSpAutomationMetadataUrl",
     "SsoSamlSpConnector",
+    "SsoSamlSpConnectorEncryptionType",
+    "SsoSamlSpConnectorLinks",
+    "SsoSamlSpConnectorSignatureType",
+    "SsoSamlSpConnectorSpLocation",
+    "SsoSamlSubjectType",
     "SwgContentType",
+    "SwgContentTypeLinks",
     "SwgScheme",
+    "SwgSchemeLinks",
     "UrlFilter",
+    "UrlFilterLinks",
 ]

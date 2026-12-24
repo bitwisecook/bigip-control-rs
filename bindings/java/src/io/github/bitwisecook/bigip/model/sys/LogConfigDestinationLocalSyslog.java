@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -44,8 +45,8 @@ public final class LogConfigDestinationLocalSyslog extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultFacility() {
-        return readText("default-facility");
+    public Optional<DefaultFacility> defaultFacility() {
+        return readWord("default-facility", DefaultFacility.values());
     }
 
     /**
@@ -55,8 +56,8 @@ public final class LogConfigDestinationLocalSyslog extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultSeverity() {
-        return readText("default-severity");
+    public Optional<DefaultSeverity> defaultSeverity() {
+        return readWord("default-severity", DefaultSeverity.values());
     }
 
     /**
@@ -68,5 +69,71 @@ public final class LogConfigDestinationLocalSyslog extends TypedObject
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /** The words of <code>default-facility</code>. */
+    public enum DefaultFacility implements Word {
+        /** <code>local0</code>. */
+        LOCAL0("local0"),
+        /** <code>local1</code>. */
+        LOCAL1("local1"),
+        /** <code>local2</code>. */
+        LOCAL2("local2"),
+        /** <code>local3</code>. */
+        LOCAL3("local3"),
+        /** <code>local4</code>. */
+        LOCAL4("local4"),
+        /** <code>local5</code>. */
+        LOCAL5("local5"),
+        /** <code>local6</code>. */
+        LOCAL6("local6"),
+        /** <code>local7</code>. */
+        LOCAL7("local7"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DefaultFacility(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>default-severity</code>. */
+    public enum DefaultSeverity implements Word {
+        /** <code>alert</code>. */
+        ALERT("alert"),
+        /** <code>crit</code>. */
+        CRIT("crit"),
+        /** <code>debug</code>. */
+        DEBUG("debug"),
+        /** <code>emerg</code>. */
+        EMERG("emerg"),
+        /** <code>err</code>. */
+        ERR("err"),
+        /** <code>info</code>. */
+        INFO("info"),
+        /** <code>notice</code>. */
+        NOTICE("notice"),
+        /** <code>warn</code>. */
+        WARN("warn"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DefaultSeverity(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

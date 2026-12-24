@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -121,8 +122,8 @@ public final class StpGlobals extends TypedObject implements Named<StpGlobals> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Mode> mode() {
+        return readWord("mode", Mode.values());
     }
 
     /**
@@ -134,5 +135,32 @@ public final class StpGlobals extends TypedObject implements Named<StpGlobals> {
      */
     public OptionalLong transmitHold() {
         return readInteger("transmit-hold");
+    }
+
+    /** The words of <code>mode</code>. */
+    public enum Mode implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>mstp</code>. */
+        MSTP("mstp"),
+        /** <code>passthru</code>. */
+        PASSTHRU("passthru"),
+        /** <code>rstp</code>. */
+        RSTP("rstp"),
+        /** <code>stp</code>. */
+        STP("stp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -8,6 +8,8 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -44,8 +46,8 @@ public final class RoutingProfileBgp extends TypedObject implements Named<Routin
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> adjOut() {
-        return readText("adj-out");
+    public Optional<Boolean> adjOut() {
+        return readFlag("adj-out");
     }
 
     /**
@@ -55,8 +57,32 @@ public final class RoutingProfileBgp extends TypedObject implements Named<Routin
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> aggregateNexthopCheck() {
-        return readText("aggregate-nexthop-check");
+    public Optional<Boolean> aggregateNexthopCheck() {
+        return readFlag("aggregate-nexthop-check");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -77,8 +103,41 @@ public final class RoutingProfileBgp extends TypedObject implements Named<Routin
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> bgpMultipleInstance() {
-        return readText("bgp-multiple-instance");
+    public Optional<Boolean> bgpMultipleInstance() {
+        return readFlag("bgp-multiple-instance");
+    }
+
+    /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingProfileBgp> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RoutingProfileBgp>> defaultsFromLink() {
+        return readLink("defaults-from", RoutingProfileBgp.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
     }
 
     /**
@@ -88,8 +147,8 @@ public final class RoutingProfileBgp extends TypedObject implements Named<Routin
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> extendedAsnCap() {
-        return readText("extended-asn-cap");
+    public Optional<Boolean> extendedAsnCap() {
+        return readFlag("extended-asn-cap");
     }
 
     /**
@@ -99,7 +158,7 @@ public final class RoutingProfileBgp extends TypedObject implements Named<Routin
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> routerId() {
-        return readText("router-id");
+    public Optional<Address> routerId() {
+        return readAddress("router-id");
     }
 }

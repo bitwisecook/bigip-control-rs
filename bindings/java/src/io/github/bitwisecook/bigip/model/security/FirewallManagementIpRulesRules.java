@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -51,12 +54,25 @@ public final class FirewallManagementIpRulesRules extends TypedObject
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -99,8 +115,8 @@ public final class FirewallManagementIpRulesRules extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> log() {
-        return readText("log");
+    public Optional<Boolean> log() {
+        return readFlag("log");
     }
 
     /**
@@ -128,23 +144,45 @@ public final class FirewallManagementIpRulesRules extends TypedObject
     /**
      * rule-list.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ruleList() {
-        return readText("rule-list");
+    public Optional<FirewallRuleList> ruleList() {
+        return ruleListLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ruleList}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FirewallRuleList>> ruleListLink() {
+        return readLink("rule-list", FirewallRuleList.class);
     }
 
     /**
      * schedule.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> schedule() {
-        return readText("schedule");
+    public Optional<FirewallSchedule> schedule() {
+        return scheduleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #schedule}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FirewallSchedule>> scheduleLink() {
+        return readLink("schedule", FirewallSchedule.class);
     }
 
     /**
@@ -154,7 +192,61 @@ public final class FirewallManagementIpRulesRules extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> status() {
-        return readText("status");
+    public Optional<Status> status() {
+        return readWord("status", Status.values());
+    }
+
+    /**
+     * uuid.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Uuid>> uuid() {
+        return readOpenWord("uuid", Uuid.values());
+    }
+
+    /** The words of <code>status</code>. */
+    public enum Status implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>scheduled</code>. */
+        SCHEDULED("scheduled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Status(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>uuid</code>. */
+    public enum Uuid implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>auto-generate</code>. */
+        AUTO_GENERATE("auto-generate"),
+        ;
+
+        private final String text;
+
+        Uuid(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

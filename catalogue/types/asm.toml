@@ -3301,7 +3301,7 @@ facts = { name = "methodName" }
 part = "model"
 record = "field"
 id = "asm/httpclass-asm#active-policy-name"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "link", to = ["asm/policy"], unstated = "unread" }
 
 [[record]]
 part = "rest"

@@ -45,8 +45,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setAbc(String value) {
-        change("abc", value);
+    public ProfileTcpEdit setAbc(boolean value) {
+        change("abc", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -66,8 +66,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setAckOnPush(String value) {
-        change("ack-on-push", value);
+    public ProfileTcpEdit setAckOnPush(boolean value) {
+        change("ack-on-push", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -87,7 +87,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setAppService(String value) {
+    public ProfileTcpEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -108,8 +109,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setAutoProxyBufferSize(String value) {
-        change("auto-proxy-buffer-size", value);
+    public ProfileTcpEdit setAutoProxyBufferSize(boolean value) {
+        change("auto-proxy-buffer-size", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -129,8 +130,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setAutoReceiveWindowSize(String value) {
-        change("auto-receive-window-size", value);
+    public ProfileTcpEdit setAutoReceiveWindowSize(boolean value) {
+        change("auto-receive-window-size", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -150,8 +151,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setAutoSendBufferSize(String value) {
-        change("auto-send-buffer-size", value);
+    public ProfileTcpEdit setAutoSendBufferSize(boolean value) {
+        change("auto-send-buffer-size", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -192,8 +193,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setCmetricsCache(String value) {
-        change("cmetrics-cache", value);
+    public ProfileTcpEdit setCmetricsCache(boolean value) {
+        change("cmetrics-cache", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -234,7 +235,7 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setCongestionControl(String value) {
+    public ProfileTcpEdit setCongestionControl(ProfileTcp.CongestionControl value) {
         change("congestion-control", value);
         return this;
     }
@@ -276,8 +277,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setDeferredAccept(String value) {
-        change("deferred-accept", value);
+    public ProfileTcpEdit setDeferredAccept(boolean value) {
+        change("deferred-accept", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -297,8 +298,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setDelayWindowControl(String value) {
-        change("delay-window-control", value);
+    public ProfileTcpEdit setDelayWindowControl(boolean value) {
+        change("delay-window-control", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -318,8 +319,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setDelayedAcks(String value) {
-        change("delayed-acks", value);
+    public ProfileTcpEdit setDelayedAcks(boolean value) {
+        change("delayed-acks", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -360,8 +361,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setDsack(String value) {
-        change("dsack", value);
+    public ProfileTcpEdit setDsack(boolean value) {
+        change("dsack", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -381,8 +382,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setEarlyRetransmit(String value) {
-        change("early-retransmit", value);
+    public ProfileTcpEdit setEarlyRetransmit(boolean value) {
+        change("early-retransmit", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -402,8 +403,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setEcn(String value) {
-        change("ecn", value);
+    public ProfileTcpEdit setEcn(boolean value) {
+        change("ecn", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -423,8 +424,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setEnhancedLossRecovery(String value) {
-        change("enhanced-loss-recovery", value);
+    public ProfileTcpEdit setEnhancedLossRecovery(boolean value) {
+        change("enhanced-loss-recovery", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -444,8 +445,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setFastOpen(String value) {
-        change("fast-open", value);
+    public ProfileTcpEdit setFastOpen(boolean value) {
+        change("fast-open", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -528,8 +529,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setHardwareSynCookie(String value) {
-        change("hardware-syn-cookie", value);
+    public ProfileTcpEdit setHardwareSynCookie(boolean value) {
+        change("hardware-syn-cookie", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -633,7 +634,7 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setIpTosToClient(String value) {
+    public ProfileTcpEdit setIpTosToClient(long value) {
         change("ip-tos-to-client", value);
         return this;
     }
@@ -654,7 +655,7 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setIpTtlMode(String value) {
+    public ProfileTcpEdit setIpTtlMode(ProfileTcp.IpTtlMode value) {
         change("ip-ttl-mode", value);
         return this;
     }
@@ -738,8 +739,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setLimitedTransmit(String value) {
-        change("limited-transmit", value);
+    public ProfileTcpEdit setLimitedTransmit(boolean value) {
+        change("limited-transmit", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -759,7 +760,7 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setLinkQosToClient(String value) {
+    public ProfileTcpEdit setLinkQosToClient(long value) {
         change("link-qos-to-client", value);
         return this;
     }
@@ -822,8 +823,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setMd5Signature(String value) {
-        change("md5-signature", value);
+    public ProfileTcpEdit setMd5Signature(boolean value) {
+        change("md5-signature", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -885,7 +886,7 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setMptcp(String value) {
+    public ProfileTcpEdit setMptcp(ProfileTcp.Mptcp value) {
         change("mptcp", value);
         return this;
     }
@@ -906,8 +907,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setMptcpCsum(String value) {
-        change("mptcp-csum", value);
+    public ProfileTcpEdit setMptcpCsum(boolean value) {
+        change("mptcp-csum", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -927,8 +928,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setMptcpCsumVerify(String value) {
-        change("mptcp-csum-verify", value);
+    public ProfileTcpEdit setMptcpCsumVerify(boolean value) {
+        change("mptcp-csum-verify", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -948,8 +949,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setMptcpDebug(String value) {
-        change("mptcp-debug", value);
+    public ProfileTcpEdit setMptcpDebug(boolean value) {
+        change("mptcp-debug", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -969,7 +970,7 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setMptcpFallback(String value) {
+    public ProfileTcpEdit setMptcpFallback(ProfileTcp.MptcpFallback value) {
         change("mptcp-fallback", value);
         return this;
     }
@@ -990,8 +991,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setMptcpFastjoin(String value) {
-        change("mptcp-fastjoin", value);
+    public ProfileTcpEdit setMptcpFastjoin(boolean value) {
+        change("mptcp-fastjoin", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1053,8 +1054,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setMptcpMakeafterbreak(String value) {
-        change("mptcp-makeafterbreak", value);
+    public ProfileTcpEdit setMptcpMakeafterbreak(boolean value) {
+        change("mptcp-makeafterbreak", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1074,8 +1075,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setMptcpNojoindssack(String value) {
-        change("mptcp-nojoindssack", value);
+    public ProfileTcpEdit setMptcpNojoindssack(boolean value) {
+        change("mptcp-nojoindssack", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1179,7 +1180,7 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setNagle(String value) {
+    public ProfileTcpEdit setNagle(ProfileTcp.Nagle value) {
         change("nagle", value);
         return this;
     }
@@ -1200,7 +1201,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setTmPartition(String value) {
+    public ProfileTcpEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -1305,8 +1307,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setProxyMss(String value) {
-        change("proxy-mss", value);
+    public ProfileTcpEdit setProxyMss(boolean value) {
+        change("proxy-mss", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1326,8 +1328,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setProxyOptions(String value) {
-        change("proxy-options", value);
+    public ProfileTcpEdit setProxyOptions(boolean value) {
+        change("proxy-options", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1347,8 +1349,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setRatePace(String value) {
-        change("rate-pace", value);
+    public ProfileTcpEdit setRatePace(boolean value) {
+        change("rate-pace", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1410,8 +1412,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setResetOnTimeout(String value) {
-        change("reset-on-timeout", value);
+    public ProfileTcpEdit setResetOnTimeout(boolean value) {
+        change("reset-on-timeout", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1452,8 +1454,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setSelectiveAcks(String value) {
-        change("selective-acks", value);
+    public ProfileTcpEdit setSelectiveAcks(boolean value) {
+        change("selective-acks", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1473,8 +1475,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setSelectiveNack(String value) {
-        change("selective-nack", value);
+    public ProfileTcpEdit setSelectiveNack(boolean value) {
+        change("selective-nack", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1515,8 +1517,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setSlowStart(String value) {
-        change("slow-start", value);
+    public ProfileTcpEdit setSlowStart(boolean value) {
+        change("slow-start", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1536,8 +1538,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setSynCookieEnable(String value) {
-        change("syn-cookie-enable", value);
+    public ProfileTcpEdit setSynCookieEnable(boolean value) {
+        change("syn-cookie-enable", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1557,8 +1559,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setSynCookieWhitelist(String value) {
-        change("syn-cookie-whitelist", value);
+    public ProfileTcpEdit setSynCookieWhitelist(boolean value) {
+        change("syn-cookie-whitelist", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1620,8 +1622,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setTailLossProbe(String value) {
-        change("tail-loss-probe", value);
+    public ProfileTcpEdit setTailLossProbe(boolean value) {
+        change("tail-loss-probe", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1662,8 +1664,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setTimeWaitRecycle(String value) {
-        change("time-wait-recycle", value);
+    public ProfileTcpEdit setTimeWaitRecycle(boolean value) {
+        change("time-wait-recycle", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1683,7 +1685,7 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setTimeWaitTimeout(String value) {
+    public ProfileTcpEdit setTimeWaitTimeout(long value) {
         change("time-wait-timeout", value);
         return this;
     }
@@ -1704,8 +1706,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setTimestamps(String value) {
-        change("timestamps", value);
+    public ProfileTcpEdit setTimestamps(boolean value) {
+        change("timestamps", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1725,8 +1727,8 @@ public final class ProfileTcpEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setVerifiedAccept(String value) {
-        change("verified-accept", value);
+    public ProfileTcpEdit setVerifiedAccept(boolean value) {
+        change("verified-accept", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -1762,12 +1764,33 @@ public final class ProfileTcpEdit extends Edit {
     }
 
     /**
+     * Sets: ip-ttl-value.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileTcpEdit setIpTtlValue(long value) {
+        change("ip-ttl-value", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>ip-ttl-value</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public ProfileTcpEdit clearIpTtlValue() {
+        clearField("ip-ttl-value");
+        return this;
+    }
+
+    /**
      * Sets: push-flag.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileTcpEdit setPushFlag(String value) {
+    public ProfileTcpEdit setPushFlag(ProfileTcp.PushFlag value) {
         change("push-flag", value);
         return this;
     }

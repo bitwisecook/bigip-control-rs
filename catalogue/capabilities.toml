@@ -723,6 +723,26 @@ driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
 
+# The description of a user account, over REST and over tmsh. The preview refuses
+# each other field, because a new role or password can lock the user out.
+[[capability]]
+id = "auth/user#set-field@rest-object"
+operation = "set-field"
+kind = "auth/user"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "auth/user#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "auth/user"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
 # A field of a rule in a firewall policy, over REST and over tmsh, and the
 # apply that waits for the compiler of the firewall (LAB-89).
 [[capability]]

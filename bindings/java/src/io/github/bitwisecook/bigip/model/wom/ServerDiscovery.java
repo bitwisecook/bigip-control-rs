@@ -9,8 +9,12 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -44,8 +48,8 @@ public final class ServerDiscovery extends TypedObject implements Named<ServerDi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoSave() {
-        return readText("auto-save");
+    public Optional<Boolean> autoSave() {
+        return readFlag("auto-save");
     }
 
     /**
@@ -66,8 +70,8 @@ public final class ServerDiscovery extends TypedObject implements Named<ServerDi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> filterMode() {
-        return readText("filter-mode");
+    public Optional<FilterMode> filterMode() {
+        return readWord("filter-mode", FilterMode.values());
     }
 
     /**
@@ -143,8 +147,8 @@ public final class ServerDiscovery extends TypedObject implements Named<ServerDi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Boolean> mode() {
+        return readFlag("mode");
     }
 
     /**
@@ -165,8 +169,8 @@ public final class ServerDiscovery extends TypedObject implements Named<ServerDi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> subnetFilter() {
-        return readText("subnet-filter");
+    public Optional<List<ValueOrText<Network>>> subnetFilter() {
+        return readList("subnet-filter", text -> ValueOrText.parse(text, Network::parse));
     }
 
     /**
@@ -176,7 +180,51 @@ public final class ServerDiscovery extends TypedObject implements Named<ServerDi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> timeUnit() {
-        return readText("time-unit");
+    public Optional<TimeUnit> timeUnit() {
+        return readWord("time-unit", TimeUnit.values());
+    }
+
+    /** The words of <code>filter-mode</code>. */
+    public enum FilterMode implements Word {
+        /** <code>exclude</code>. */
+        EXCLUDE("exclude"),
+        /** <code>include</code>. */
+        INCLUDE("include"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FilterMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>time-unit</code>. */
+    public enum TimeUnit implements Word {
+        /** <code>days</code>. */
+        DAYS("days"),
+        /** <code>hours</code>. */
+        HOURS("hours"),
+        /** <code>minutes</code>. */
+        MINUTES("minutes"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TimeUnit(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

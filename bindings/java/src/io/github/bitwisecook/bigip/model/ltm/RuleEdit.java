@@ -81,6 +81,28 @@ public final class RuleEdit extends Edit {
     }
 
     /**
+     * Sets: Application service.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public RuleEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
+        change("app-service", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>app-service</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public RuleEdit clearAppService() {
+        clearField("app-service");
+        return this;
+    }
+
+    /**
      * Sets: action. Default: <code>none</code>.
      *
      * @param value the value
@@ -98,69 +120,6 @@ public final class RuleEdit extends Edit {
      */
     public RuleEdit clearAction() {
         clearField("action");
-        return this;
-    }
-
-    /**
-     * Sets: app-service.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public RuleEdit setAppService(String value) {
-        change("app-service", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>app-service</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public RuleEdit clearAppService() {
-        clearField("app-service");
-        return this;
-    }
-
-    /**
-     * Sets: definition-checksum.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public RuleEdit setDefinitionChecksum(String value) {
-        change("definition-checksum", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>definition-checksum</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public RuleEdit clearDefinitionChecksum() {
-        clearField("definition-checksum");
-        return this;
-    }
-
-    /**
-     * Sets: definition-signature.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public RuleEdit setDefinitionSignature(String value) {
-        change("definition-signature", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>definition-signature</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public RuleEdit clearDefinitionSignature() {
-        clearField("definition-signature");
         return this;
     }
 
@@ -233,7 +192,7 @@ public final class RuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public RuleEdit setTmPartition(String value) {
+    public RuleEdit setTmPartition(Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -287,27 +246,6 @@ public final class RuleEdit extends Edit {
      */
     public RuleEdit clearPublicCert() {
         clearField("public-cert");
-        return this;
-    }
-
-    /**
-     * Sets: signing-key.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public RuleEdit setSigningKey(String value) {
-        change("signing-key", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>signing-key</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public RuleEdit clearSigningKey() {
-        clearField("signing-key");
         return this;
     }
 }

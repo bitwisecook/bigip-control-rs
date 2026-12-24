@@ -30,7 +30,7 @@ export type ProfileApiprotectionSpec<S extends $.Scope = $.Scope> = {
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** dns-mode. */
-  readonly "dns-mode"?: $.Value<S, string>;
+  readonly "dns-mode"?: $.Value<S, "ipv4-only" | "ipv6-only" | "ipv6-prefer">;
   /** dns-resolver. */
   readonly "dns-resolver"?: $.Link<S, "net/dns-resolver">;
   /** last-generated-path-id. */

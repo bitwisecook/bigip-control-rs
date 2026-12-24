@@ -8,11 +8,15 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Links;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -80,8 +84,8 @@ public final class FileSslCert extends TypedObject implements Named<FileSslCert>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> keyType() {
-        return readText("key-type");
+    public Optional<ValueOrText<KeyType>> keyType() {
+        return readOpenWord("key-type", KeyType.values());
     }
 
     /**
@@ -195,62 +199,18 @@ public final class FileSslCert extends TypedObject implements Named<FileSslCert>
     }
 
     /**
-     * app-service.
+     * X.509 version. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public OptionalLong version() {
+        return readInteger("version");
     }
 
     /**
-     * cert-validation-options. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> certValidationOptions() {
-        return readText("cert-validation-options");
-    }
-
-    /**
-     * checksum.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> checksum() {
-        return readText("checksum");
-    }
-
-    /**
-     * create-time.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> createTime() {
-        return readText("create-time");
-    }
-
-    /**
-     * created-by.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> createdBy() {
-        return readText("created-by");
-    }
-
-    /**
-     * email.
+     * Email address. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -261,7 +221,7 @@ public final class FileSslCert extends TypedObject implements Named<FileSslCert>
     }
 
     /**
-     * expiration-string.
+     * Expires, as text. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -272,14 +232,180 @@ public final class FileSslCert extends TypedObject implements Named<FileSslCert>
     }
 
     /**
-     * is-bundle. Default: <code>false</code>.
+     * More than one certificate. Default: <code>false</code>. The device sets it.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> isBundle() {
-        return readText("is-bundle");
+    public Optional<Boolean> isBundle() {
+        return readFlag("is-bundle");
+    }
+
+    /**
+     * Certificate of the issuer.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FileSslCert> issuerCert() {
+        return issuerCertLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #issuerCert}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<FileSslCert>> issuerCertLink() {
+        return readLink("issuer-cert", FileSslCert.class);
+    }
+
+    /**
+     * Validators of the status.
+     *
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Links<CryptoCertValidatorOcsp> certValidators() {
+        return readLinks("cert-validators", null, CryptoCertValidatorOcsp.class);
+    }
+
+    /**
+     * Validation of the status. Default: <code>none</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<ValueOrText<CertValidationOptions>>> certValidationOptions() {
+        return readList(
+                "cert-validation-options", text -> openWord(text, CertValidationOptions.values()));
+    }
+
+    /**
+     * Source of the file.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sourcePath() {
+        return readText("source-path");
+    }
+
+    /**
+     * Checksum of the file. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> checksum() {
+        return readText("checksum");
+    }
+
+    /**
+     * Created. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> createTime() {
+        return readText("create-time");
+    }
+
+    /**
+     * Created by. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> createdBy() {
+        return readText("created-by");
+    }
+
+    /**
+     * Last change. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> lastUpdateTime() {
+        return readText("last-update-time");
+    }
+
+    /**
+     * Changed by. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> updatedBy() {
+        return readText("updated-by");
+    }
+
+    /**
+     * Permissions of the file. Default: <code>0</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong mode() {
+        return readInteger("mode");
+    }
+
+    /**
+     * Revision of the file. Default: <code>0</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong revision() {
+        return readInteger("revision");
+    }
+
+    /**
+     * Size of the file. Unit: bytes. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong size() {
+        return readInteger("size");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
     }
 
     /**
@@ -294,116 +420,25 @@ public final class FileSslCert extends TypedObject implements Named<FileSslCert>
     }
 
     /**
-     * issuer-cert.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> issuerCert() {
-        return readText("issuer-cert");
-    }
-
-    /**
-     * last-update-time.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> lastUpdateTime() {
-        return readText("last-update-time");
-    }
-
-    /**
-     * mode. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public OptionalLong mode() {
-        return readInteger("mode");
-    }
-
-    /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
     }
 
     /**
-     * revision. Default: <code>0</code>.
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
      *
-     * @return the value, or empty when it is not set
+     * @return the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public OptionalLong revision() {
-        return readInteger("revision");
-    }
-
-    /**
-     * size.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public OptionalLong size() {
-        return readInteger("size");
-    }
-
-    /**
-     * source-path.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> sourcePath() {
-        return readText("source-path");
-    }
-
-    /**
-     * updated-by.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Optional<String> updatedBy() {
-        return readText("updated-by");
-    }
-
-    /**
-     * version.
-     *
-     * @return the value, or empty when it is not set
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public OptionalLong version() {
-        return readInteger("version");
-    }
-
-    /**
-     * cert-validators.
-     *
-     * @return the object at the end of each link, in order
-     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
-     *     value, such as a field that the load did not read
-     */
-    public Links<io.github.bitwisecook.bigip.model.ltm.ProfileOcspStaplingParams> certValidators() {
-        return readLinks(
-                "cert-validators",
-                null,
-                io.github.bitwisecook.bigip.model.ltm.ProfileOcspStaplingParams.class);
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -416,5 +451,45 @@ public final class FileSslCert extends TypedObject implements Named<FileSslCert>
      */
     public boolean matches(FileSslKey key) {
         return isPair(key);
+    }
+
+    /** The words of <code>key-type</code>. */
+    public enum KeyType implements Word {
+        /** <code>ec-public</code>. */
+        EC_PUBLIC("ec-public"),
+        /** <code>rsa-private</code>. */
+        RSA_PRIVATE("rsa-private"),
+        /** <code>rsa-public</code>. */
+        RSA_PUBLIC("rsa-public"),
+        ;
+
+        private final String text;
+
+        KeyType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>cert-validation-options</code>. */
+    public enum CertValidationOptions implements Word {
+        /** <code>ocsp</code>. */
+        OCSP("ocsp"),
+        ;
+
+        private final String text;
+
+        CertValidationOptions(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

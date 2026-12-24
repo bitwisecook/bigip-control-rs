@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.MonitorRule;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.PartsEdit;
+import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -90,7 +92,7 @@ public final class PoolEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PoolEdit setLoadBalancingMode(String value) {
+    public PoolEdit setLoadBalancingMode(Pool.LoadBalancingMode value) {
         change("load-balancing-mode", value);
         return this;
     }
@@ -102,6 +104,28 @@ public final class PoolEdit extends Edit {
      */
     public PoolEdit clearLoadBalancingMode() {
         clearField("load-balancing-mode");
+        return this;
+    }
+
+    /**
+     * Sets: Load balancing method. Default: <code>round-robin</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PoolEdit setLoadBalancingMode(ValueOrText<Pool.LoadBalancingMode> value) {
+        change("load-balancing-mode", value);
+        return this;
+    }
+
+    /**
+     * Sets: Load balancing method. Default: <code>round-robin</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public PoolEdit setLoadBalancingMode(String value) {
+        change("load-balancing-mode", value);
         return this;
     }
 
@@ -520,7 +544,8 @@ public final class PoolEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PoolEdit setAppService(String value) {
+    public PoolEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -541,7 +566,7 @@ public final class PoolEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PoolEdit setTmPartition(String value) {
+    public PoolEdit setTmPartition(Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -580,12 +605,29 @@ public final class PoolEdit extends Edit {
     /**
      * Sets: profiles.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public PoolEdit setProfiles(
-            List<? extends Named<io.github.bitwisecook.bigip.model.net.TunnelsGre>> value) {
-        change("profiles", value);
+    public PoolEdit setProfiles(List<? extends Target> value) {
+        change(
+                "profiles",
+                value,
+                "net/tunnels/endpoint",
+                "net/tunnels/etherip",
+                "net/tunnels/fec",
+                "net/tunnels/fec-stat",
+                "net/tunnels/geneve",
+                "net/tunnels/gre",
+                "net/tunnels/ipip",
+                "net/tunnels/ipsec",
+                "net/tunnels/lw4o6",
+                "net/tunnels/map",
+                "net/tunnels/ppp",
+                "net/tunnels/tcp-forward",
+                "net/tunnels/tunnel",
+                "net/tunnels/v6rd",
+                "net/tunnels/vxlan",
+                "net/tunnels/wccp");
         return this;
     }
 

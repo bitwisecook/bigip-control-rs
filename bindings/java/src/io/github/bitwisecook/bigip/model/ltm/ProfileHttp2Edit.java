@@ -69,7 +69,8 @@ public final class ProfileHttp2Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttp2Edit setAppService(String value) {
+    public ProfileHttp2Edit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -132,7 +133,7 @@ public final class ProfileHttp2Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttp2Edit setDefaultsFrom(String value) {
+    public ProfileHttp2Edit setDefaultsFrom(Named<ProfileHttp2> value) {
         change("defaults-from", value);
         return this;
     }
@@ -174,8 +175,8 @@ public final class ProfileHttp2Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttp2Edit setEnforceTlsRequirements(String value) {
-        change("enforce-tls-requirements", value);
+    public ProfileHttp2Edit setEnforceTlsRequirements(boolean value) {
+        change("enforce-tls-requirements", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -237,8 +238,8 @@ public final class ProfileHttp2Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttp2Edit setInsertHeader(String value) {
-        change("insert-header", value);
+    public ProfileHttp2Edit setInsertHeader(boolean value) {
+        change("insert-header", value ? "enabled" : "disabled");
         return this;
     }
 
@@ -279,7 +280,8 @@ public final class ProfileHttp2Edit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileHttp2Edit setTmPartition(String value) {
+    public ProfileHttp2Edit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

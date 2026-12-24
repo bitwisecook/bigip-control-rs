@@ -11,17 +11,19 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Optional;
+
 /**
  * sys/crypto/allow-key-export.
  *
- * <p>Kind <code>sys/crypto/allow-key-export</code>. Access: refer.
+ * <p>Kind <code>sys/crypto/allow-key-export</code>. Access: read.
  */
 public final class CryptoAllowKeyExport extends TypedObject implements Named<CryptoAllowKeyExport> {
     /** The kind. */
     public static final String KIND = "sys/crypto/allow-key-export";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
@@ -32,5 +34,16 @@ public final class CryptoAllowKeyExport extends TypedObject implements Named<Cry
      */
     public CryptoAllowKeyExport(View view, Observation observation) {
         super(KIND, ACCESS, view, observation);
+    }
+
+    /**
+     * value. Default: <code>enabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> value() {
+        return readText("value");
     }
 }

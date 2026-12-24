@@ -15,17 +15,17 @@
     ApmAuth {
         kind auth/apm-auth access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             debug {debug text 1 clear_debug {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            profile_access {profile-access text 1 clear_profile_access {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            profile_access {profile-access link 1 clear_profile_access {} {}}
         }
     }
     CertLdap {
         kind auth/cert-ldap access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             bind_dn {bind-dn text 1 clear_bind_dn {} {}}
             bind_pw {bind-pw text 1 clear_bind_pw {} {}}
             bind_timeout {bind-timeout integer 1 clear_bind_timeout {} {}}
@@ -40,29 +40,30 @@
             login_attribute {login-attribute text 1 clear_login_attribute {} {}}
             login_filter {login-filter text 1 clear_login_filter {} {}}
             login_name {login-name text 1 clear_login_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             port {port integer 1 clear_port {} {}}
             scope {scope text 1 clear_scope {} {}}
             search_base_dn {search-base-dn text 1 clear_search_base_dn {} {}}
             search_timeout {search-timeout integer 1 clear_search_timeout {} {}}
-            servers {servers text 1 clear_servers {} {}}
+            servers {servers list 1 clear_servers {} {}}
             ssl {ssl text 1 clear_ssl {} {}}
-            ssl_ca_cert_file {ssl-ca-cert-file text 1 clear_ssl_ca_cert_file {} {}}
+            ssl_ca_cert_file {ssl-ca-cert-file link 1 clear_ssl_ca_cert_file {} {}}
             ssl_check_peer {ssl-check-peer text 1 clear_ssl_check_peer {} {}}
             ssl_ciphers {ssl-ciphers text 1 clear_ssl_ciphers {} {}}
-            ssl_client_cert {ssl-client-cert text 1 clear_ssl_client_cert {} {}}
-            ssl_client_key {ssl-client-key text 1 clear_ssl_client_key {} {}}
+            ssl_client_cert {ssl-client-cert link 1 clear_ssl_client_cert {} {}}
+            ssl_client_key {ssl-client-key link 1 clear_ssl_client_key {} {}}
             ssl_cname_field {ssl-cname-field text 1 clear_ssl_cname_field {} {}}
             ssl_cname_otheroid {ssl-cname-otheroid text 1 clear_ssl_cname_otheroid {} {}}
             sso {sso text 1 clear_sso {} {}}
             version {version integer 1 clear_version {} {}}
             warnings {warnings text 1 clear_warnings {} {}}
+            referrals {referrals text 1 clear_referrals {} {}}
         }
     }
     Ldap {
         kind auth/ldap access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             bind_dn {bind-dn text 1 clear_bind_dn {} {}}
             bind_pw {bind-pw text 1 clear_bind_pw {} {}}
             bind_timeout {bind-timeout integer 1 clear_bind_timeout {} {}}
@@ -77,27 +78,30 @@
             ignore_auth_info_unavail {ignore-auth-info-unavail text 1 clear_ignore_auth_info_unavail {} {}}
             ignore_unknown_user {ignore-unknown-user text 1 clear_ignore_unknown_user {} {}}
             login_attribute {login-attribute text 1 clear_login_attribute {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             port {port integer 1 clear_port {} {}}
             scope {scope text 1 clear_scope {} {}}
             search_base_dn {search-base-dn text 1 clear_search_base_dn {} {}}
             search_timeout {search-timeout integer 1 clear_search_timeout {} {}}
-            servers {servers text 1 clear_servers {} {}}
+            servers {servers list 1 clear_servers {} {}}
             ssl {ssl text 1 clear_ssl {} {}}
-            ssl_ca_cert_file {ssl-ca-cert-file text 1 clear_ssl_ca_cert_file {} {}}
+            ssl_ca_cert_file {ssl-ca-cert-file link 1 clear_ssl_ca_cert_file {} {}}
             ssl_check_peer {ssl-check-peer text 1 clear_ssl_check_peer {} {}}
             ssl_ciphers {ssl-ciphers text 1 clear_ssl_ciphers {} {}}
-            ssl_client_cert {ssl-client-cert text 1 clear_ssl_client_cert {} {}}
-            ssl_client_key {ssl-client-key text 1 clear_ssl_client_key {} {}}
+            ssl_client_cert {ssl-client-cert link 1 clear_ssl_client_cert {} {}}
+            ssl_client_key {ssl-client-key link 1 clear_ssl_client_key {} {}}
             user_template {user-template text 1 clear_user_template {} {}}
             version {version integer 1 clear_version {} {}}
             warnings {warnings text 1 clear_warnings {} {}}
+            group_member_attr {group-member-attr text 1 clear_group_member_attr {} {}}
+            include {include text 1 clear_include {} {}}
+            referrals {referrals text 1 clear_referrals {} {}}
         }
     }
     LoginFailures {
         kind auth/login-failures access read
         fields {
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     Partition {
@@ -110,7 +114,7 @@
     Password {
         kind auth/password access read
         fields {
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     PasswordPolicy {
@@ -135,11 +139,11 @@
         kind auth/radius access read
         fields {
             accounting_bug {accounting-bug text 1 clear_accounting_bug {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             client_id {client-id text 1 clear_client_id {} {}}
             debug {debug text 1 clear_debug {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             retries {retries integer 1 clear_retries {} {}}
             service_type {service-type text 1 clear_service_type {} {}}
             servers {servers links 1 clear_servers {} {}}
@@ -148,9 +152,9 @@
     RadiusServer {
         kind auth/radius-server access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             port {port integer 1 clear_port {} {}}
             secret {secret text 1 clear_secret {} {}}
             server {server text 1 clear_server {} {}}
@@ -173,13 +177,13 @@
             description {description text 1 clear_description {} {}}
             line_order {line-order integer 1 clear_line_order {} {}}
             role {role text 1 clear_role {} {}}
-            user_partition {user-partition text 1 clear_user_partition {} {}}
+            user_partition {user-partition link 1 clear_user_partition {} {}}
         }
     }
     RemoteUser {
         kind auth/remote-user access read
         fields {
-            default_partition {default-partition text 1 clear_default_partition {} {}}
+            default_partition {default-partition link 1 clear_default_partition {} {}}
             default_role {default-role text 1 clear_default_role {} {}}
             description {description text 1 clear_description {} {}}
             remote_console_access {remote-console-access text 1 clear_remote_console_access {} {}}
@@ -197,15 +201,15 @@
         kind auth/tacacs access read
         fields {
             accounting {accounting text 1 clear_accounting {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             authentication {authentication text 1 clear_authentication {} {}}
             debug {debug text 1 clear_debug {} {}}
             description {description text 1 clear_description {} {}}
             encryption {encryption text 1 clear_encryption {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             protocol {protocol text 1 clear_protocol {} {}}
             secret {secret text 1 clear_secret {} {}}
-            servers {servers text 1 clear_servers {} {}}
+            servers {servers list 1 clear_servers {} {}}
             service {service text 1 clear_service {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
         }
@@ -215,11 +219,12 @@
         fields {
             description {description text 1 clear_description {} {}}
             encrypted_password {encrypted-password text 1 clear_encrypted_password {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             prompt_for_password {prompt-for-password flag 1 clear_prompt_for_password {} {}}
             shell {shell text 1 clear_shell {} {}}
             session_limit {session-limit integer 1 clear_session_limit {} {}}
+            where {where text 1 clear_where {} {}}
         }
     }
 }

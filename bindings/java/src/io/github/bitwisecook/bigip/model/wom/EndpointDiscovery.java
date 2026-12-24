@@ -10,6 +10,7 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -44,8 +45,8 @@ public final class EndpointDiscovery extends TypedObject implements Named<Endpoi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoSave() {
-        return readText("auto-save");
+    public Optional<Boolean> autoSave() {
+        return readFlag("auto-save");
     }
 
     /**
@@ -66,8 +67,8 @@ public final class EndpointDiscovery extends TypedObject implements Named<Endpoi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> discoverable() {
-        return readText("discoverable");
+    public Optional<Boolean> discoverable() {
+        return readFlag("discoverable");
     }
 
     /**
@@ -77,8 +78,8 @@ public final class EndpointDiscovery extends TypedObject implements Named<Endpoi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> discoveredEndpoint() {
-        return readText("discovered-endpoint");
+    public Optional<Boolean> discoveredEndpoint() {
+        return readFlag("discovered-endpoint");
     }
 
     /**
@@ -132,7 +133,32 @@ public final class EndpointDiscovery extends TypedObject implements Named<Endpoi
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Mode> mode() {
+        return readWord("mode", Mode.values());
+    }
+
+    /** The words of <code>mode</code>. */
+    public enum Mode implements Word {
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        /** <code>enable-all</code>. */
+        ENABLE_ALL("enable-all"),
+        /** <code>enable-icmp</code>. */
+        ENABLE_ICMP("enable-icmp"),
+        /** <code>enable-tcp</code>. */
+        ENABLE_TCP("enable-tcp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

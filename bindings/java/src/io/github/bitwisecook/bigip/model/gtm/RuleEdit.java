@@ -65,7 +65,8 @@ public final class RuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public RuleEdit setAppService(String value) {
+    public RuleEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -107,7 +108,7 @@ public final class RuleEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public RuleEdit setTmPartition(String value) {
+    public RuleEdit setTmPartition(Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

@@ -19,9 +19,9 @@
             collected_stats_external_logging {collected-stats-external-logging text 1 clear_collected_stats_external_logging {} {}}
             collected_stats_internal_logging {collected-stats-internal-logging text 1 clear_collected_stats_internal_logging {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            publisher {publisher text 1 clear_publisher {} {}}
-            smtp_config {smtp-config text 1 clear_smtp_config {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            publisher {publisher link 1 clear_publisher {} {}}
+            smtp_config {smtp-config link 1 clear_smtp_config {} {}}
             dns_collect_stats {dns-collect-stats text 1 clear_dns_collect_stats {} {}}
             dosl3_collect_stats {dosl3-collect-stats text 1 clear_dosl3_collect_stats {} {}}
             fw_acl_collect_stats {fw-acl-collect-stats text 1 clear_fw_acl_collect_stats {} {}}
@@ -40,7 +40,7 @@
             install_user {install-user text 1 clear_install_user {} {}}
             message {message text 1 clear_message {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             progress_status {progress-status text 1 clear_progress_status {} {}}
             progress_status_datetime {progress-status-datetime text 1 clear_progress_status_datetime {} {}}
             readme {readme text 1 clear_readme {} {}}
@@ -52,28 +52,33 @@
             alert_client_side_caching {alert-client-side-caching text 1 clear_alert_client_side_caching {} {}}
             alert_identifier {alert-identifier text 1 clear_alert_identifier {} {}}
             alert_path {alert-path text 1 clear_alert_path {} {}}
-            alert_pool {alert-pool text 1 clear_alert_pool {} {}}
-            alert_publisher {alert-publisher text 1 clear_alert_publisher {} {}}
+            alert_pool {alert-pool link 1 clear_alert_pool {} {}}
+            alert_publisher {alert-publisher link 1 clear_alert_publisher {} {}}
             alert_token_header {alert-token-header text 1 clear_alert_token_header {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             before_load_function {before-load-function text 1 clear_before_load_function {} {}}
             case_insensitive {case-insensitive flag 1 clear_case_insensitive {} {}}
             case_sensitive {case-sensitive flag 1 clear_case_sensitive {} {}}
             check_path_info {check-path-info text 1 clear_check_path_info {} {}}
-            cloud_service_pool {cloud-service-pool text 1 clear_cloud_service_pool {} {}}
+            cloud_service_pool {cloud-service-pool link 1 clear_cloud_service_pool {} {}}
             config_location {config-location text 1 clear_config_location {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             encryption_staging_mode {encryption-staging-mode text 1 clear_encryption_staging_mode {} {}}
             gui_type_bitmask {gui-type-bitmask integer 1 clear_gui_type_bitmask {} {}}
             inspected_users {inspected-users text 1 clear_inspected_users {} {}}
             javascript_location {javascript-location text 1 clear_javascript_location {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            risk_engine_publisher {risk-engine-publisher text 1 clear_risk_engine_publisher {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            risk_engine_publisher {risk-engine-publisher link 1 clear_risk_engine_publisher {} {}}
             suggested_username_header {suggested-username-header text 1 clear_suggested_username_header {} {}}
             trigger_irule {trigger-irule text 1 clear_trigger_irule {} {}}
             whitelist_custom_alerts {whitelist-custom-alerts text 1 clear_whitelist_custom_alerts {} {}}
             users {users structure 1 clear_users {} {}}
+            dummy_alert_html_maximum_length {dummy-alert-html-maximum-length integer 1 clear_dummy_alert_html_maximum_length {} {}}
+            geolocation {geolocation text 1 clear_geolocation {} {}}
+            javascript_grace_threshold {javascript-grace-threshold integer 1 clear_javascript_grace_threshold {} {}}
+            javascript_removal_location {javascript-removal-location text 1 clear_javascript_removal_location {} {}}
+            local_syslog_publisher {local-syslog-publisher link 1 clear_local_syslog_publisher {} {}}
         }
     }
     AntiFraudProfileRule {
@@ -110,7 +115,7 @@
             install_user {install-user text 1 clear_install_user {} {}}
             message {message text 1 clear_message {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             progress_status {progress-status text 1 clear_progress_status {} {}}
             progress_status_datetime {progress-status-datetime text 1 clear_progress_status_datetime {} {}}
             readme {readme text 1 clear_readme {} {}}
@@ -125,8 +130,8 @@
     BlacklistPublisherBlacklistPublisherStats {
         kind security/blacklist-publisher/blacklist-publisher-stats access read
         fields {
-            category_name {category-name text 1 clear_category_name {} {}}
-            profile_name {profile-name text 1 clear_profile_name {} {}}
+            category_name {category-name link 1 clear_category_name {} {}}
+            profile_name {profile-name link 1 clear_profile_name {} {}}
         }
     }
     BlacklistPublisherByAddr {
@@ -142,20 +147,24 @@
     BlacklistPublisherCategory {
         kind security/blacklist-publisher/category access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             profile_names {profile-names links 1 clear_profile_names {} {}}
         }
     }
     BlacklistPublisherProfile {
         kind security/blacklist-publisher/profile access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            route_advertisement_nexthop {route-advertisement-nexthop text 1 clear_route_advertisement_nexthop {} {}}
-            route_domain {route-domain text 1 clear_route_domain {} {}}
-            traffic_group {traffic-group text 1 clear_traffic_group {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            route_advertisement_nexthop {route-advertisement-nexthop address 1 clear_route_advertisement_nexthop {} {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
+            traffic_group {traffic-group link 1 clear_traffic_group {} {}}
+            bgp_flowspec_advertisement_action {bgp-flowspec-advertisement-action text 1 clear_bgp_flowspec_advertisement_action {} {}}
+            bgp_flowspec_dscp_value {bgp-flowspec-dscp-value integer 1 clear_bgp_flowspec_dscp_value {} {}}
+            bgp_flowspec_rate_limit {bgp-flowspec-rate-limit integer 1 clear_bgp_flowspec_rate_limit {} {}}
+            route_advertisement_nexthop_v6 {route-advertisement-nexthop-v6 address 1 clear_route_advertisement_nexthop_v6 {} {}}
         }
     }
     BotDefenseAnomaly {
@@ -176,10 +185,10 @@
     BotDefenseAsmProfile {
         kind security/bot-defense/asm-profile access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             flags {flags integer 1 clear_flags {} {}}
             inject_javascript {inject-javascript text 1 clear_inject_javascript {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             send_brute_force_challenge {send-brute-force-challenge text 1 clear_send_brute_force_challenge {} {}}
             send_javascript_challenge {send-javascript-challenge text 1 clear_send_javascript_challenge {} {}}
             send_javascript_efoxy {send-javascript-efoxy text 1 clear_send_javascript_efoxy {} {}}
@@ -227,9 +236,12 @@
             anomaly_category_overrides {anomaly-category-overrides parts 1 clear_anomaly_category_overrides ::bigip::model::security::BotDefenseProfileAnomalyCategoryOverride {}}
             anomaly_overrides {anomaly-overrides parts 1 clear_anomaly_overrides ::bigip::model::security::BotDefenseProfileAnomalyOverride {}}
             api_access_strict_mitigation {api-access-strict-mitigation text 1 clear_api_access_strict_mitigation {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             browser_mitigation_action {browser-mitigation-action text 1 clear_browser_mitigation_action {} {}}
             class_overrides {class-overrides parts 1 clear_class_overrides ::bigip::model::security::BotDefenseProfileClassOverride {}}
             cross_domain_requests {cross-domain-requests text 1 clear_cross_domain_requests {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
             deviceid_mode {deviceid-mode text 1 clear_deviceid_mode {} {}}
             dos_attack_strict_mitigation {dos-attack-strict-mitigation text 1 clear_dos_attack_strict_mitigation {} {}}
             enforcement_mode {enforcement-mode text 1 clear_enforcement_mode {} {}}
@@ -238,6 +250,7 @@
             grace_period {grace-period integer 1 clear_grace_period {} {}}
             micro_services {micro-services parts 1 clear_micro_services ::bigip::model::security::BotDefenseProfileMicroService {}}
             perform_challenge_in_transparent {perform-challenge-in-transparent text 1 clear_perform_challenge_in_transparent {} {}}
+            redirect_to_pool_name {redirect-to-pool-name text 1 clear_redirect_to_pool_name {} {}}
             signature_category_overrides {signature-category-overrides parts 1 clear_signature_category_overrides ::bigip::model::security::BotDefenseProfileSignatureCategoryOverride {}}
             signature_overrides {signature-overrides parts 1 clear_signature_overrides ::bigip::model::security::BotDefenseProfileSignatureOverride {}}
             signature_staging_upon_update {signature-staging-upon-update text 1 clear_signature_staging_upon_update {} {}}
@@ -249,8 +262,10 @@
         }
     }
     BotDefenseProfileAnomalyCategoryOverride {
-        kind security/bot-defense/profile/anomaly-category-overrides access refer
+        kind security/bot-defense/profile/anomaly-category-overrides access read
         fields {
+            action {action text 1 clear_action {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     BotDefenseProfileAnomalyOverride {
@@ -270,8 +285,19 @@
         }
     }
     BotDefenseProfileMicroService {
-        kind security/bot-defense/profile/micro-services access refer
+        kind security/bot-defense/profile/micro-services access read
         fields {
+            action {action text 1 clear_action {} {}}
+            class_overrides {class-overrides parts 1 clear_class_overrides ::bigip::model::security::BotDefenseProfileMicroServiceClassOverride {}}
+            description {description text 1 clear_description {} {}}
+            detection_threshold {detection-threshold integer 1 clear_detection_threshold {} {}}
+            detection_time {detection-time integer 1 clear_detection_time {} {}}
+            enforcement_mode {enforcement-mode text 1 clear_enforcement_mode {} {}}
+            hostname {hostname text 1 clear_hostname {} {}}
+            match_order {match-order integer 1 clear_match_order {} {}}
+            mitigation_time {mitigation-time integer 1 clear_mitigation_time {} {}}
+            type {type link 1 clear_type {} {}}
+            urls {urls parts 1 clear_urls ::bigip::model::security::BotDefenseProfileMicroServiceUrl {}}
         }
     }
     BotDefenseProfileMicroServiceClassOverride {
@@ -280,18 +306,23 @@
         }
     }
     BotDefenseProfileMicroServiceUrl {
-        kind security/bot-defense/profile/micro-services/urls access refer
+        kind security/bot-defense/profile/micro-services/urls access read
         fields {
+            match_order {match-order integer 1 clear_match_order {} {}}
+            url {url text 1 clear_url {} {}}
         }
     }
     BotDefenseProfileSignatureCategoryOverride {
-        kind security/bot-defense/profile/signature-category-overrides access refer
+        kind security/bot-defense/profile/signature-category-overrides access read
         fields {
+            action {action text 1 clear_action {} {}}
         }
     }
     BotDefenseProfileSignatureOverride {
-        kind security/bot-defense/profile/signature-overrides access refer
+        kind security/bot-defense/profile/signature-overrides access read
         fields {
+            action {action text 1 clear_action {} {}}
+            rate_limit_tps {rate-limit-tps integer 1 clear_rate_limit_tps {} {}}
         }
     }
     BotDefenseProfileSiteDomain {
@@ -309,22 +340,29 @@
         fields {
             disable_mitigation {disable-mitigation text 1 clear_disable_mitigation {} {}}
             disable_verification {disable-verification text 1 clear_disable_verification {} {}}
+            geolocation {geolocation text 1 clear_geolocation {} {}}
             match_order {match-order integer 1 clear_match_order {} {}}
-            source_address {source-address text 1 clear_source_address {} {}}
+            source_address {source-address network 1 clear_source_address {} {}}
             url {url text 1 clear_url {} {}}
         }
     }
     BotDefenseSignature {
         kind security/bot-defense/signature access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
             category {category link 1 clear_category {} {}}
+            domains {domains list 1 clear_domains {} {}}
             risk {risk text 1 clear_risk {} {}}
+            rule {rule text 1 clear_rule {} {}}
+            signature_references {signature-references text 1 clear_signature_references {} {}}
             user_defined {user-defined text 1 clear_user_defined {} {}}
         }
     }
     BotDefenseSignatureCategory {
         kind security/bot-defense/signature-category access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            class {class link 1 clear_class {} {}}
             tm_class {tm-class link 1 clear_tm_class {} {}}
             user_defined {user-defined text 1 clear_user_defined {} {}}
         }
@@ -340,6 +378,10 @@
     CloudServicesApplication {
         kind security/cloud-services/application access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            application_id {application-id text 1 clear_application_id {} {}}
+            description {description text 1 clear_description {} {}}
+            endpoints {endpoints list 1 clear_endpoints {} {}}
             parameters {parameters parts 1 clear_parameters ::bigip::model::security::CloudServicesApplicationParameter {}}
             service_class {service-class text 1 clear_service_class {} {}}
         }
@@ -367,13 +409,34 @@
         }
     }
     CloudServicesConnector {
-        kind security/cloud-services/connector access refer
+        kind security/cloud-services/connector access read
         fields {
+            activation_note {activation-note text 1 clear_activation_note {} {}}
+            activation_time {activation-time text 1 clear_activation_time {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            clientside_key {clientside-key text 1 clear_clientside_key {} {}}
+            clientside_url {clientside-url text 1 clear_clientside_url {} {}}
+            control_key {control-key text 1 clear_control_key {} {}}
+            control_url {control-url text 1 clear_control_url {} {}}
+            deployment_id {deployment-id text 1 clear_deployment_id {} {}}
+            description {description text 1 clear_description {} {}}
+            expiration_time {expiration-time text 1 clear_expiration_time {} {}}
+            params {params text 1 clear_params {} {}}
         }
     }
     CloudServicesEndpoint {
-        kind security/cloud-services/endpoint access refer
+        kind security/cloud-services/endpoint access read
         fields {
+            api {api parts 1 clear_api ::bigip::model::security::CloudServicesEndpointApi {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            cache_size {cache-size integer 1 clear_cache_size {} {}}
+            compression {compression text 1 clear_compression {} {}}
+            description {description text 1 clear_description {} {}}
+            dns_resolver {dns-resolver text 1 clear_dns_resolver {} {}}
+            hostname {hostname text 1 clear_hostname {} {}}
+            max_connections {max-connections integer 1 clear_max_connections {} {}}
+            service_class {service-class text 1 clear_service_class {} {}}
+            ssl_profile {ssl-profile text 1 clear_ssl_profile {} {}}
         }
     }
     CloudServicesEndpointStats {
@@ -389,6 +452,7 @@
     DatasyncBackgroundTasks {
         kind security/datasync/background-tasks access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
             daily_start_time {daily-start-time text 1 clear_daily_start_time {} {}}
             daily_start_time_must_be_after {daily-start-time-must-be-after text 1 clear_daily_start_time_must_be_after {} {}}
             daily_start_time_must_be_before {daily-start-time-must-be-before text 1 clear_daily_start_time_must_be_before {} {}}
@@ -398,9 +462,9 @@
         kind security/datasync/device-stats access read
         fields {
             activation_epoch {activation-epoch integer 1 clear_activation_epoch {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             device {device text 1 clear_device {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             profile_chksum {profile-chksum integer 1 clear_profile_chksum {} {}}
             rows_available {rows-available integer 1 clear_rows_available {} {}}
             rows_in_use {rows-in-use integer 1 clear_rows_in_use {} {}}
@@ -410,22 +474,22 @@
     DatasyncGlobalProfile {
         kind security/datasync/global-profile access read
         fields {
-            activation_epoch {activation-epoch text 1 clear_activation_epoch {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            activation_epoch {activation-epoch integer 1 clear_activation_epoch {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             create_timestamp {create-timestamp integer 1 clear_create_timestamp {} {}}
-            deactivation_epoch {deactivation-epoch text 1 clear_deactivation_epoch {} {}}
-            grace_time {grace-time text 1 clear_grace_time {} {}}
+            deactivation_epoch {deactivation-epoch integer 1 clear_deactivation_epoch {} {}}
+            grace_time {grace-time integer 1 clear_grace_time {} {}}
             hash_alg {hash-alg text 1 clear_hash_alg {} {}}
             mac_alg {mac-alg text 1 clear_mac_alg {} {}}
             master_key {master-key text 1 clear_master_key {} {}}
-            max_rows {max-rows text 1 clear_max_rows {} {}}
-            min_rows {min-rows text 1 clear_min_rows {} {}}
+            max_rows {max-rows integer 1 clear_max_rows {} {}}
+            min_rows {min-rows integer 1 clear_min_rows {} {}}
             mode_of_op {mode-of-op text 1 clear_mode_of_op {} {}}
             params {params text 1 clear_params {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            regen_interval {regen-interval text 1 clear_regen_interval {} {}}
-            regen_time_offset {regen-time-offset text 1 clear_regen_time_offset {} {}}
-            rsa_bits {rsa-bits text 1 clear_rsa_bits {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            regen_interval {regen-interval integer 1 clear_regen_interval {} {}}
+            regen_time_offset {regen-time-offset integer 1 clear_regen_time_offset {} {}}
+            rsa_bits {rsa-bits integer 1 clear_rsa_bits {} {}}
             rsa_exp {rsa-exp text 1 clear_rsa_exp {} {}}
             scramble_alg {scramble-alg text 1 clear_scramble_alg {} {}}
             table {table text 1 clear_table {} {}}
@@ -434,13 +498,13 @@
     DatasyncLocalProfile {
         kind security/datasync/local-profile access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             buf_size {buf-size integer 1 clear_buf_size {} {}}
             ds_area {ds-area text 1 clear_ds_area {} {}}
             gen_pause_sec {gen-pause-sec integer 1 clear_gen_pause_sec {} {}}
             gen_timeout_sec {gen-timeout-sec integer 1 clear_gen_timeout_sec {} {}}
             keep_conf_files {keep-conf-files integer 1 clear_keep_conf_files {} {}}
-            max_gen_rows {max-gen-rows text 1 clear_max_gen_rows {} {}}
+            max_gen_rows {max-gen-rows integer 1 clear_max_gen_rows {} {}}
             min_cpu_percent {min-cpu-percent integer 1 clear_min_cpu_percent {} {}}
             min_mem_mb {min-mem-mb integer 1 clear_min_mem_mb {} {}}
             offline_until_gen {offline-until-gen text 1 clear_offline_until_gen {} {}}
@@ -451,7 +515,7 @@
     DatasyncUpdateFile {
         kind security/datasync/update-file access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
             created_by {created-by text 1 clear_created_by {} {}}
@@ -460,7 +524,7 @@
             original_create_comment {original-create-comment text 1 clear_original_create_comment {} {}}
             original_create_device {original-create-device text 1 clear_original_create_device {} {}}
             original_create_time {original-create-time text 1 clear_original_create_time {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
             size {size integer 1 clear_size {} {}}
             source_path {source-path text 1 clear_source_path {} {}}
@@ -478,14 +542,18 @@
         }
     }
     DebugRegister {
-        kind security/debug/register access refer
+        kind security/debug/register access read
         fields {
+            description {description text 1 clear_description {} {}}
+            match_ip_version {match-ip-version text 1 clear_match_ip_version {} {}}
+            protocol {protocol text 1 clear_protocol {} {}}
         }
     }
     DeviceIdAttribute {
         kind security/device-id/attribute access read
         fields {
-            collect {collect text 1 clear_collect {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            collect {collect list 1 clear_collect {} {}}
             id {id integer 1 clear_id {} {}}
         }
     }
@@ -494,22 +562,22 @@
         fields {
             description {description text 1 clear_description {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            nat_policy {nat-policy text 1 clear_nat_policy {} {}}
+            nat_policy {nat-policy link 1 clear_nat_policy {} {}}
             nat_rules {nat-rules structure 1 clear_nat_rules {} {}}
         }
     }
     DeviceDeviceContextNatRules {
         kind security/device/device-context/nat-rules access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     DnsProfile {
         kind security/dns/profile access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             header_opcode_exclusion {header-opcode-exclusion text 1 clear_header_opcode_exclusion {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             query_type_filter {query-type-filter text 1 clear_query_type_filter {} {}}
             query_type_inclusion {query-type-inclusion text 1 clear_query_type_inclusion {} {}}
         }
@@ -550,22 +618,31 @@
         }
     }
     DosAutodosFileObject {
-        kind security/dos/autodos-file-object access refer
+        kind security/dos/autodos-file-object access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            ca_file {ca-file link 1 clear_ca_file {} {}}
+            certificate_verification {certificate-verification text 1 clear_certificate_verification {} {}}
+            source_path {source-path text 1 clear_source_path {} {}}
         }
     }
     DosBehavioralSignature {
-        kind security/dos/behavioral-signature access refer
+        kind security/dos/behavioral-signature access read
         fields {
+            alias {alias text 1 clear_alias {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            origin_vs {origin-vs text 1 clear_origin_vs {} {}}
+            shared {shared text 1 clear_shared {} {}}
+            status {status text 1 clear_status {} {}}
         }
     }
     DosBotSignature {
         kind security/dos/bot-signature access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            category {category text 1 clear_category {} {}}
-            domains {domains text 1 clear_domains {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            category {category link 1 clear_category {} {}}
+            domains {domains list 1 clear_domains {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             risk {risk text 1 clear_risk {} {}}
             rule {rule text 1 clear_rule {} {}}
             signature_references {signature-references text 1 clear_signature_references {} {}}
@@ -575,8 +652,8 @@
     DosBotSignatureCategory {
         kind security/dos/bot-signature-category access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
             user_defined {user-defined text 1 clear_user_defined {} {}}
         }
@@ -585,9 +662,10 @@
         kind security/dos/device-config access read
         fields {
             auto_threshold_sensitivity {auto-threshold-sensitivity integer 1 clear_auto_threshold_sensitivity {} {}}
-            log_publisher {log-publisher text 1 clear_log_publisher {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            log_publisher {log-publisher link 1 clear_log_publisher {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             threshold_sensitivity {threshold-sensitivity text 1 clear_threshold_sensitivity {} {}}
+            ip_uncommon_protolist {ip-uncommon-protolist link 1 clear_ip_uncommon_protolist {} {}}
         }
     }
     DosDnsNxdomainStat {
@@ -596,13 +674,38 @@
         }
     }
     DosDosSignature {
-        kind security/dos/dos-signature access refer
+        kind security/dos/dos-signature access read
         fields {
+            alias {alias text 1 clear_alias {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            approval_state {approval-state text 1 clear_approval_state {} {}}
+            description {description text 1 clear_description {} {}}
+            family {family text 1 clear_family {} {}}
+            hardware_offload {hardware-offload text 1 clear_hardware_offload {} {}}
+            manual_detection_threshold {manual-detection-threshold integer 1 clear_manual_detection_threshold {} {}}
+            manual_mitigation_threshold {manual-mitigation-threshold integer 1 clear_manual_mitigation_threshold {} {}}
+            multiplier_mitigation_percentage {multiplier-mitigation-percentage integer 1 clear_multiplier_mitigation_percentage {} {}}
+            origin {origin text 1 clear_origin {} {}}
+            parent_context {parent-context text 1 clear_parent_context {} {}}
+            parent_context_type {parent-context-type text 1 clear_parent_context_type {} {}}
+            parent_profile {parent-profile link 1 clear_parent_profile {} {}}
+            predicates {predicates list 1 clear_predicates {} {}}
+            shareability_state {shareability-state text 1 clear_shareability_state {} {}}
+            state {state text 1 clear_state {} {}}
+            tags {tags list 1 clear_tags {} {}}
+            threshold_mode {threshold-mode text 1 clear_threshold_mode {} {}}
+            type {type text 1 clear_type {} {}}
         }
     }
     DosDynamicSignatures {
-        kind security/dos/dynamic-signatures access refer
+        kind security/dos/dynamic-signatures access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            context_name {context-name text 1 clear_context_name {} {}}
+            detection_threshold {detection-threshold integer 1 clear_detection_threshold {} {}}
+            enforce {enforce text 1 clear_enforce {} {}}
+            mitigation_threshold {mitigation-threshold integer 1 clear_mitigation_threshold {} {}}
+            status {status text 1 clear_status {} {}}
         }
     }
     DosIpUncommonProtolist {
@@ -619,32 +722,38 @@
         }
     }
     DosL4bdosFileObject {
-        kind security/dos/l4bdos-file-object access refer
+        kind security/dos/l4bdos-file-object access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            ca_file {ca-file link 1 clear_ca_file {} {}}
+            certificate_verification {certificate-verification text 1 clear_certificate_verification {} {}}
+            context_name {context-name link 1 clear_context_name {} {}}
+            source_path {source-path text 1 clear_source_path {} {}}
         }
     }
     DosNetworkWhitelist {
         kind security/dos/network-whitelist access read
         fields {
-            address_list {address-list text 1 clear_address_list {} {}}
+            address_list {address-list link 1 clear_address_list {} {}}
             description {description text 1 clear_description {} {}}
         }
     }
     DosProfile {
         kind security/dos/profile access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            http_whitelist {http-whitelist text 1 clear_http_whitelist {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            http_whitelist {http-whitelist link 1 clear_http_whitelist {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             threshold_sensitivity {threshold-sensitivity text 1 clear_threshold_sensitivity {} {}}
-            whitelist {whitelist text 1 clear_whitelist {} {}}
+            whitelist {whitelist link 1 clear_whitelist {} {}}
             application {application structure 1 clear_application {} {}}
             dos_network {dos-network structure 1 clear_dos_network {} {}}
             protocol_dns {protocol-dns structure 1 clear_protocol_dns {} {}}
             protocol_sip {protocol-sip structure 1 clear_protocol_sip {} {}}
             creation_time {creation-time text 1 clear_creation_time {} {}}
             creation_user {creation-user text 1 clear_creation_user {} {}}
+            custom_signatures {custom-signatures parts 1 clear_custom_signatures ::bigip::model::security::DosProfileCustomSignature {}}
             last_modified_time {last-modified-time text 1 clear_last_modified_time {} {}}
             modify_user {modify-user text 1 clear_modify_user {} {}}
         }
@@ -652,28 +761,38 @@
     DosProfileApplication {
         kind security/dos/profile/application access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             single_page_application {single-page-application text 1 clear_single_page_application {} {}}
             trigger_irule {trigger-irule text 1 clear_trigger_irule {} {}}
             url_patterns {url-patterns text 1 clear_url_patterns {} {}}
+            fastl4_acceleration_profile {fastl4-acceleration-profile link 1 clear_fastl4_acceleration_profile {} {}}
+            rtbh_duration_sec {rtbh-duration-sec integer 1 clear_rtbh_duration_sec {} {}}
+            rtbh_enable {rtbh-enable text 1 clear_rtbh_enable {} {}}
+            scrubbing_duration_sec {scrubbing-duration-sec integer 1 clear_scrubbing_duration_sec {} {}}
+            scrubbing_enable {scrubbing-enable text 1 clear_scrubbing_enable {} {}}
         }
     }
     DosProfileCustomSignature {
-        kind security/dos/profile/custom-signatures access refer
+        kind security/dos/profile/custom-signatures access read
         fields {
+            manual_detection_threshold {manual-detection-threshold integer 1 clear_manual_detection_threshold {} {}}
+            manual_mitigation_threshold {manual-mitigation-threshold integer 1 clear_manual_mitigation_threshold {} {}}
+            state {state text 1 clear_state {} {}}
+            threshold_mode {threshold-mode text 1 clear_threshold_mode {} {}}
         }
     }
     DosProfileDosNetwork {
         kind security/dos/profile/dos-network access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             behavioral_analysis {behavioral-analysis text 1 clear_behavioral_analysis {} {}}
+            multiplier_mitigation_percentage {multiplier-mitigation-percentage integer 1 clear_multiplier_mitigation_percentage {} {}}
         }
     }
     DosProfileProtocolDns {
         kind security/dos/profile/protocol-dns access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             prot_err_atck_rate_incr {prot-err-atck-rate-incr integer 1 clear_prot_err_atck_rate_incr {} {}}
             prot_err_atck_rate_limit {prot-err-atck-rate-limit integer 1 clear_prot_err_atck_rate_limit {} {}}
             prot_err_atck_rate_threshold {prot-err-atck-rate-threshold integer 1 clear_prot_err_atck_rate_threshold {} {}}
@@ -683,11 +802,12 @@
     DosProfileProtocolSip {
         kind security/dos/profile/protocol-sip access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             prot_err_atck_rate_increase {prot-err-atck-rate-increase integer 1 clear_prot_err_atck_rate_increase {} {}}
             prot_err_atck_rate_limit {prot-err-atck-rate-limit integer 1 clear_prot_err_atck_rate_limit {} {}}
             prot_err_atck_rate_threshold {prot-err-atck-rate-threshold integer 1 clear_prot_err_atck_rate_threshold {} {}}
             prot_err_attack_detection {prot-err-attack-detection text 1 clear_prot_err_attack_detection {} {}}
+            multiplier_mitigation_percentage {multiplier-mitigation-percentage integer 1 clear_multiplier_mitigation_percentage {} {}}
         }
     }
     DosSpvaStats {
@@ -715,16 +835,16 @@
     FirewallAddressList {
         kind security/firewall/address-list access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     FirewallConfigChangeLog {
         kind security/firewall/config-change-log access read
         fields {
             log_changes {log-changes text 1 clear_log_changes {} {}}
-            log_publisher {log-publisher text 1 clear_log_publisher {} {}}
+            log_publisher {log-publisher link 1 clear_log_publisher {} {}}
         }
     }
     FirewallConfigEntityId {
@@ -751,7 +871,7 @@
         kind security/firewall/fqdn-entity access read
         fields {
             id {id integer 1 clear_id {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     FirewallFqdnInfo {
@@ -764,19 +884,20 @@
         kind security/firewall/global-fqdn-policy access read
         fields {
             description {description text 1 clear_description {} {}}
-            dns_resolver {dns-resolver text 1 clear_dns_resolver {} {}}
+            dns_resolver {dns-resolver link 1 clear_dns_resolver {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
             refresh_interval {refresh-interval integer 1 clear_refresh_interval {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     FirewallGlobalRules {
         kind security/firewall/global-rules access read
         fields {
             description {description text 1 clear_description {} {}}
-            enforced_policy {enforced-policy text 1 clear_enforced_policy {} {}}
+            enforced_policy {enforced-policy link 1 clear_enforced_policy {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            service_policy {service-policy text 1 clear_service_policy {} {}}
-            staged_policy {staged-policy text 1 clear_staged_policy {} {}}
+            service_policy {service-policy link 1 clear_service_policy {} {}}
+            staged_policy {staged-policy link 1 clear_staged_policy {} {}}
             active {active structure 0 clear_active {} {}}
             enforced_policy_rules {enforced-policy-rules structure 1 clear_enforced_policy_rules {} {}}
             staged_policy_rules {staged-policy-rules structure 1 clear_staged_policy_rules {} {}}
@@ -785,19 +906,19 @@
     FirewallGlobalRulesActive {
         kind security/firewall/global-rules/active access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     FirewallGlobalRulesEnforcedPolicyRules {
         kind security/firewall/global-rules/enforced-policy-rules access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     FirewallGlobalRulesStagedPolicyRules {
         kind security/firewall/global-rules/staged-policy-rules access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     FirewallIpiCategoryInfo {
@@ -817,16 +938,17 @@
         kind security/firewall/management-ip-rules/rules access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             container_name {container-name text 1 clear_container_name {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
             log {log text 1 clear_log {} {}}
             place_after {place-after text 1 clear_place_after {} {}}
             place_before {place-before text 1 clear_place_before {} {}}
-            rule_list {rule-list text 1 clear_rule_list {} {}}
-            schedule {schedule text 1 clear_schedule {} {}}
+            rule_list {rule-list link 1 clear_rule_list {} {}}
+            schedule {schedule link 1 clear_schedule {} {}}
             status {status text 1 clear_status {} {}}
+            uuid {uuid text 1 clear_uuid {} {}}
         }
     }
     FirewallMatchingRule {
@@ -856,10 +978,10 @@
         kind security/firewall/policy access manage
         fields {
             rules {rules parts 1 clear_rules ::bigip::model::security::FirewallPolicyRule ::bigip::model::security::FirewallPolicyRuleEdit}
-            app_service {app-service text 1 clear_app_service {} {}}
-            copy_from {copy-from text 1 clear_copy_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            copy_from {copy-from link 1 clear_copy_from {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     FirewallPolicyRule {
@@ -867,45 +989,45 @@
         fields {
             source_address_lists {source-address-lists links 1 clear_source_address_lists {} {}}
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
-            irule {irule text 1 clear_irule {} {}}
+            irule {irule link 1 clear_irule {} {}}
             irule_sample_rate {irule-sample-rate integer 1 clear_irule_sample_rate {} {}}
             log {log text 1 clear_log {} {}}
             place_after {place-after text 1 clear_place_after {} {}}
             place_before {place-before text 1 clear_place_before {} {}}
-            rule_list {rule-list text 1 clear_rule_list {} {}}
-            schedule {schedule text 1 clear_schedule {} {}}
-            service_policy {service-policy text 1 clear_service_policy {} {}}
+            rule_list {rule-list link 1 clear_rule_list {} {}}
+            schedule {schedule link 1 clear_schedule {} {}}
+            service_policy {service-policy link 1 clear_service_policy {} {}}
             status {status text 1 clear_status {} {}}
-            virtual_server {virtual-server text 1 clear_virtual_server {} {}}
+            virtual_server {virtual-server link 1 clear_virtual_server {} {}}
         }
     }
     FirewallPortList {
         kind security/firewall/port-list access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     FirewallPortMisusePolicy {
         kind security/firewall/port-misuse-policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             drop_on_l7_mismatch {drop-on-l7-mismatch text 1 clear_drop_on_l7_mismatch {} {}}
             log_on_l7_mismatch {log-on-l7-mismatch text 1 clear_log_on_l7_mismatch {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     FirewallRuleList {
         kind security/firewall/rule-list access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             rules {rules structure 1 clear_rules {} {}}
         }
     }
@@ -913,18 +1035,22 @@
         kind security/firewall/rule-list/rules access read
         fields {
             action {action text 1 clear_action {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
-            irule {irule text 1 clear_irule {} {}}
+            irule {irule link 1 clear_irule {} {}}
             irule_sample_rate {irule-sample-rate integer 1 clear_irule_sample_rate {} {}}
             log {log text 1 clear_log {} {}}
             place_after {place-after text 1 clear_place_after {} {}}
             place_before {place-before text 1 clear_place_before {} {}}
-            schedule {schedule text 1 clear_schedule {} {}}
-            service_policy {service-policy text 1 clear_service_policy {} {}}
+            schedule {schedule link 1 clear_schedule {} {}}
+            service_policy {service-policy link 1 clear_service_policy {} {}}
             status {status text 1 clear_status {} {}}
-            virtual_server {virtual-server text 1 clear_virtual_server {} {}}
+            virtual_server {virtual-server link 1 clear_virtual_server {} {}}
+            classification_policy {classification-policy text 1 clear_classification_policy {} {}}
+            ips_profile {ips-profile link 1 clear_ips_profile {} {}}
+            rule_list {rule-list link 1 clear_rule_list {} {}}
+            uuid {uuid text 1 clear_uuid {} {}}
         }
     }
     FirewallRuleStat {
@@ -935,39 +1061,40 @@
     FirewallSchedule {
         kind security/firewall/schedule access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             daily_hour_end {daily-hour-end text 1 clear_daily_hour_end {} {}}
             daily_hour_start {daily-hour-start text 1 clear_daily_hour_start {} {}}
             date_valid_end {date-valid-end text 1 clear_date_valid_end {} {}}
             date_valid_start {date-valid-start text 1 clear_date_valid_start {} {}}
-            days_of_week {days-of-week text 1 clear_days_of_week {} {}}
+            days_of_week {days-of-week list 1 clear_days_of_week {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     FirewallUserDomain {
         kind security/firewall/user-domain access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             domain {domain text 1 clear_domain {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            ifmap_service {ifmap-service list 1 clear_ifmap_service {} {}}
         }
     }
     FirewallUserGroupEntity {
         kind security/firewall/user-group-entity access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             id {id integer 1 clear_id {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     FirewallUserList {
         kind security/firewall/user-list access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     FirewallUuidDefaultAutogenerate {
@@ -981,13 +1108,30 @@
         }
     }
     FlowspecRouteInjectorProfile {
-        kind security/flowspec-route-injector/profile access refer
+        kind security/flowspec-route-injector/profile access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            max_flowspec_routes_limit {max-flowspec-routes-limit integer 1 clear_max_flowspec_routes_limit {} {}}
+            neighbor {neighbor parts 1 clear_neighbor ::bigip::model::security::FlowspecRouteInjectorProfileNeighbor {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
+            rules {rules parts 1 clear_rules ::bigip::model::security::FlowspecRouteInjectorProfileRule {}}
+            security_log_profile {security-log-profile link 1 clear_security_log_profile {} {}}
         }
     }
     FlowspecRouteInjectorProfileNeighbor {
-        kind security/flowspec-route-injector/profile/neighbor access refer
+        kind security/flowspec-route-injector/profile/neighbor access read
         fields {
+            adj_out {adj-out text 1 clear_adj_out {} {}}
+            bgp_multiple_instance {bgp-multiple-instance text 1 clear_bgp_multiple_instance {} {}}
+            extended_asn_cap {extended-asn-cap text 1 clear_extended_asn_cap {} {}}
+            graceful_restart {graceful-restart text 1 clear_graceful_restart {} {}}
+            graceful_restart_time {graceful-restart-time integer 1 clear_graceful_restart_time {} {}}
+            hold_time {hold-time integer 1 clear_hold_time {} {}}
+            local_address {local-address address 1 clear_local_address {} {}}
+            local_as {local-as integer 1 clear_local_as {} {}}
+            remote_as {remote-as integer 1 clear_remote_as {} {}}
+            router_id {router-id address 1 clear_router_id {} {}}
         }
     }
     FlowspecRouteInjectorProfileRule {
@@ -998,33 +1142,33 @@
     HttpFileType {
         kind security/http/file-type access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     HttpMandatoryHeader {
         kind security/http/mandatory-header access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     HttpProfile {
         kind security/http/profile access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             case_insensitive {case-insensitive flag 1 clear_case_insensitive {} {}}
             case_sensitive {case-sensitive flag 1 clear_case_sensitive {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     IpIntelligenceBlacklistCategory {
         kind security/ip-intelligence/blacklist-category access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             bl_match_direction {bl-match-direction text 1 clear_bl_match_direction {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     IpIntelligenceCategory {
@@ -1037,9 +1181,9 @@
     IpIntelligenceFeedList {
         kind security/ip-intelligence/feed-list access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     IpIntelligenceFqdnEntity {
@@ -1051,28 +1195,29 @@
         kind security/ip-intelligence/global-policy access read
         fields {
             description {description text 1 clear_description {} {}}
-            ip_intelligence_policy {ip-intelligence-policy text 1 clear_ip_intelligence_policy {} {}}
+            ip_intelligence_policy {ip-intelligence-policy link 1 clear_ip_intelligence_policy {} {}}
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     IpIntelligenceInfo {
         kind security/ip-intelligence/info access read
         fields {
             address {address text 1 clear_address {} {}}
-            route_domain {route-domain text 1 clear_route_domain {} {}}
-            virtual_server {virtual-server text 1 clear_virtual_server {} {}}
+            route_domain {route-domain link 1 clear_route_domain {} {}}
+            virtual_server {virtual-server link 1 clear_virtual_server {} {}}
         }
     }
     IpIntelligencePolicy {
         kind security/ip-intelligence/policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             default_action {default-action text 1 clear_default_action {} {}}
             default_log_blacklist_hit_only {default-log-blacklist-hit-only text 1 clear_default_log_blacklist_hit_only {} {}}
             default_log_blacklist_whitelist_hit {default-log-blacklist-whitelist-hit text 1 clear_default_log_blacklist_whitelist_hit {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             feed_lists {feed-lists links 1 clear_feed_lists {} {}}
         }
     }
@@ -1114,29 +1259,34 @@
     LogNetworkStorageField {
         kind security/log/network-storage-field access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     LogProfile {
         kind security/log/profile access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             built_in {built-in text 1 clear_built_in {} {}}
             description {description text 1 clear_description {} {}}
-            dos_network_publisher {dos-network-publisher text 1 clear_dos_network_publisher {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            protocol_dns_dos_publisher {protocol-dns-dos-publisher text 1 clear_protocol_dns_dos_publisher {} {}}
-            protocol_sip_dos_publisher {protocol-sip-dos-publisher text 1 clear_protocol_sip_dos_publisher {} {}}
+            dos_network_publisher {dos-network-publisher link 1 clear_dos_network_publisher {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            protocol_dns_dos_publisher {protocol-dns-dos-publisher link 1 clear_protocol_dns_dos_publisher {} {}}
+            protocol_sip_dos_publisher {protocol-sip-dos-publisher link 1 clear_protocol_sip_dos_publisher {} {}}
             application {application structure 1 clear_application {} {}}
             network {network structure 1 clear_network {} {}}
             protocol_dns {protocol-dns structure 1 clear_protocol_dns {} {}}
             protocol_sip {protocol-sip structure 1 clear_protocol_sip {} {}}
+            antifraud {antifraud parts 1 clear_antifraud ::bigip::model::security::LogProfileAntifraud {}}
             hidden {hidden text 1 clear_hidden {} {}}
         }
     }
     LogProfileAntifraud {
-        kind security/log/profile/antifraud access refer
+        kind security/log/profile/antifraud access read
         fields {
+            encode_fields {encode-fields links 1 clear_encode_fields {} {}}
+            events {events parts 1 clear_events ::bigip::model::security::LogProfileAntifraudEvent {}}
+            rate_limit_template {rate-limit-template text 1 clear_rate_limit_template {} {}}
+            remote_publisher {remote-publisher link 1 clear_remote_publisher {} {}}
         }
     }
     LogProfileAntifraudEvent {
@@ -1147,7 +1297,7 @@
     LogProfileApplication {
         kind security/log/profile/application access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             facility {facility text 1 clear_facility {} {}}
             guarantee_logging {guarantee-logging text 1 clear_guarantee_logging {} {}}
             guarantee_response_logging {guarantee-response-logging text 1 clear_guarantee_response_logging {} {}}
@@ -1170,47 +1320,47 @@
     LogProfileNetwork {
         kind security/log/profile/network access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            publisher {publisher text 1 clear_publisher {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            publisher {publisher link 1 clear_publisher {} {}}
         }
     }
     LogProfileProtocolDns {
         kind security/log/profile/protocol-dns access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            publisher {publisher text 1 clear_publisher {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            publisher {publisher link 1 clear_publisher {} {}}
         }
     }
     LogProfileProtocolSip {
         kind security/log/profile/protocol-sip access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            publisher {publisher text 1 clear_publisher {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            publisher {publisher link 1 clear_publisher {} {}}
         }
     }
     LogProtocolDnsStorageField {
         kind security/log/protocol-dns-storage-field access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     LogProtocolSipStorageField {
         kind security/log/protocol-sip-storage-field access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     LogRemoteFormat {
         kind security/log/remote-format access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             format {format text 1 clear_format {} {}}
         }
     }
     LogStorageField {
         kind security/log/storage-field access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             format {format text 1 clear_format {} {}}
             hidden {hidden text 1 clear_hidden {} {}}
             id {id integer 1 clear_id {} {}}
@@ -1229,9 +1379,9 @@
     NatDestinationTranslation {
         kind security/nat/destination-translation access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
         }
     }
@@ -1243,19 +1393,19 @@
     NatPolicy {
         kind security/nat/policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             rules {rules structure 1 clear_rules {} {}}
         }
     }
     NatPolicyRule {
         kind security/nat/policy/rules access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             ip_protocol {ip-protocol text 1 clear_ip_protocol {} {}}
-            log_profile {log-profile text 1 clear_log_profile {} {}}
+            log_profile {log-profile link 1 clear_log_profile {} {}}
             place_after {place-after text 1 clear_place_after {} {}}
             place_before {place-before text 1 clear_place_before {} {}}
             status {status text 1 clear_status {} {}}
@@ -1264,7 +1414,7 @@
     NatSourceTranslation {
         kind security/nat/source-translation access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             client_connection_limit {client-connection-limit integer 1 clear_client_connection_limit {} {}}
             description {description text 1 clear_description {} {}}
             egress_interfaces_disabled {egress-interfaces-disabled flag 1 clear_egress_interfaces_disabled {} {}}
@@ -1272,26 +1422,37 @@
             hairpin_mode {hairpin-mode text 1 clear_hairpin_mode {} {}}
             icmp_echo {icmp-echo text 1 clear_icmp_echo {} {}}
             inbound_mode {inbound-mode text 1 clear_inbound_mode {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             pat_mode {pat-mode text 1 clear_pat_mode {} {}}
             route_advertisement {route-advertisement text 1 clear_route_advertisement {} {}}
             type {type text 1 clear_type {} {}}
             egress_interfaces {egress-interfaces links 1 clear_egress_interfaces {} {}}
+            eif_timeout {eif-timeout integer 1 clear_eif_timeout {} {}}
+            exclude_address_lists {exclude-address-lists links 1 clear_exclude_address_lists {} {}}
+            exclude_addresses {exclude-addresses list 1 clear_exclude_addresses {} {}}
+            proxy_arp {proxy-arp text 1 clear_proxy_arp {} {}}
         }
     }
     PacketFilterDefaultRules {
-        kind security/packet-filter/default-rules access refer
+        kind security/packet-filter/default-rules access read
         fields {
+            policy {policy link 1 clear_policy {} {}}
         }
     }
     PacketFilterPolicy {
-        kind security/packet-filter/policy access refer
+        kind security/packet-filter/policy access read
         fields {
+            description {description text 1 clear_description {} {}}
+            rules {rules parts 1 clear_rules ::bigip::model::security::PacketFilterPolicyRule {}}
         }
     }
     PacketFilterPolicyRule {
-        kind security/packet-filter/policy/rules access refer
+        kind security/packet-filter/policy/rules access read
         fields {
+            action {action text 1 clear_action {} {}}
+            description {description text 1 clear_description {} {}}
+            log {log text 1 clear_log {} {}}
+            status {status text 1 clear_status {} {}}
         }
     }
     PacketFilterRuleStat {
@@ -1380,13 +1541,20 @@
         }
     }
     ProtocolInspectionAutoUpdateStatus {
-        kind security/protocol-inspection/auto-update/status access refer
+        kind security/protocol-inspection/auto-update/status access read
         fields {
+            last_updated_time {last-updated-time text 0 clear_last_updated_time {} {}}
+            message {message text 0 clear_message {} {}}
+            progress_status {progress-status text 0 clear_progress_status {} {}}
         }
     }
     ProtocolInspectionCommonConfig {
-        kind security/protocol-inspection/common-config access refer
+        kind security/protocol-inspection/common-config access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            compliance {compliance list 1 clear_compliance {} {}}
+            description {description text 1 clear_description {} {}}
+            service {service list 1 clear_service {} {}}
         }
     }
     ProtocolInspectionCommonConfigComplianceMeta {
@@ -1430,8 +1598,20 @@
         }
     }
     ProtocolInspectionProfile {
-        kind security/protocol-inspection/profile access refer
+        kind security/protocol-inspection/profile access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            auto_add_new_inspections {auto-add-new-inspections text 1 clear_auto_add_new_inspections {} {}}
+            auto_publish_suggestion {auto-publish-suggestion text 1 clear_auto_publish_suggestion {} {}}
+            avr_stat_collect {avr-stat-collect text 1 clear_avr_stat_collect {} {}}
+            common_config {common-config link 1 clear_common_config {} {}}
+            common_config_merge_type {common-config-merge-type text 1 clear_common_config_merge_type {} {}}
+            compliance_enable {compliance-enable text 1 clear_compliance_enable {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            services {services list 1 clear_services {} {}}
+            signature_enable {signature-enable text 1 clear_signature_enable {} {}}
+            staging_period {staging-period integer 1 clear_staging_period {} {}}
         }
     }
     ProtocolInspectionProfileStatus {
@@ -1460,8 +1640,28 @@
         }
     }
     ProtocolInspectionSignature {
-        kind security/protocol-inspection/signature access refer
+        kind security/protocol-inspection/signature access read
         fields {
+            accuracy {accuracy text 1 clear_accuracy {} {}}
+            action {action text 1 clear_action {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            attack_type {attack-type text 1 clear_attack_type {} {}}
+            description {description text 1 clear_description {} {}}
+            direction {direction text 1 clear_direction {} {}}
+            documentation {documentation text 1 clear_documentation {} {}}
+            id {id integer 1 clear_id {} {}}
+            last_updated {last-updated text 1 clear_last_updated {} {}}
+            log {log text 1 clear_log {} {}}
+            performance_impact {performance-impact text 1 clear_performance_impact {} {}}
+            protocol {protocol text 1 clear_protocol {} {}}
+            reference_links {reference-links text 1 clear_reference_links {} {}}
+            references {references text 1 clear_references {} {}}
+            revision {revision integer 1 clear_revision {} {}}
+            risk {risk text 1 clear_risk {} {}}
+            service {service link 1 clear_service {} {}}
+            sig {sig text 1 clear_sig {} {}}
+            systems {systems text 1 clear_systems {} {}}
+            user_defined {user-defined text 1 clear_user_defined {} {}}
         }
     }
     ProtocolInspectionStaging {
@@ -1495,8 +1695,13 @@
         }
     }
     ScrubberProfile {
-        kind security/scrubber/profile access refer
+        kind security/scrubber/profile access read
         fields {
+            advertisement_ttl {advertisement-ttl integer 1 clear_advertisement_ttl {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            limit {limit text 1 clear_limit {} {}}
+            scrubber_netflow_protected_server {scrubber-netflow-protected-server parts 1 clear_scrubber_netflow_protected_server ::bigip::model::security::ScrubberProfileScrubberNetflowProtectedServer {}}
+            value {value text 1 clear_value {} {}}
         }
     }
     ScrubberProfileScrubberCategory {
@@ -1505,8 +1710,17 @@
         }
     }
     ScrubberProfileScrubberNetflowProtectedServer {
-        kind security/scrubber/profile/scrubber-netflow-protected-server access refer
+        kind security/scrubber/profile/scrubber-netflow-protected-server access read
         fields {
+            advertisement_method {advertisement-method text 1 clear_advertisement_method {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            bgp_flowspec_advertisement_action {bgp-flowspec-advertisement-action text 1 clear_bgp_flowspec_advertisement_action {} {}}
+            bgp_flowspec_dscp_value {bgp-flowspec-dscp-value integer 1 clear_bgp_flowspec_dscp_value {} {}}
+            bgp_flowspec_rate_limit {bgp-flowspec-rate-limit integer 1 clear_bgp_flowspec_rate_limit {} {}}
+            blacklist_category {blacklist-category link 1 clear_blacklist_category {} {}}
+            next_hop {next-hop address 1 clear_next_hop {} {}}
+            next_hop_v6 {next-hop-v6 address 1 clear_next_hop_v6 {} {}}
+            route_domain_name {route-domain-name text 1 clear_route_domain_name {} {}}
         }
     }
     ScrubberProfileScrubberRtDomain {
@@ -1530,13 +1744,22 @@
         }
     }
     SharedObjectsAddressList {
-        kind security/shared-objects/address-list access refer
+        kind security/shared-objects/address-list access read
         fields {
+            address_lists {address-lists list 1 clear_address_lists {} {}}
+            addresses {addresses list 1 clear_addresses {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            fqdns {fqdns list 1 clear_fqdns {} {}}
+            geo {geo list 1 clear_geo {} {}}
         }
     }
     SharedObjectsPortList {
-        kind security/shared-objects/port-list access refer
+        kind security/shared-objects/port-list access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            port_lists {port-lists list 1 clear_port_lists {} {}}
         }
     }
     SshCiphers {
@@ -1547,27 +1770,28 @@
     SshProfile {
         kind security/ssh/profile access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             timeout {timeout integer 1 clear_timeout {} {}}
             auth_info {auth-info structure 1 clear_auth_info {} {}}
             rules {rules structure 1 clear_rules {} {}}
+            lang_env_tolerance {lang-env-tolerance text 1 clear_lang_env_tolerance {} {}}
         }
     }
     SshProfileAuthInfo {
         kind security/ssh/profile/auth-info access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
     SshProfileRule {
         kind security/ssh/profile/rules access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            identity_groups {identity-groups text 1 clear_identity_groups {} {}}
-            identity_users {identity-users text 1 clear_identity_users {} {}}
+            identity_groups {identity-groups list 1 clear_identity_groups {} {}}
+            identity_users {identity-users list 1 clear_identity_users {} {}}
             log {log text 1 clear_log {} {}}
         }
     }
@@ -1580,8 +1804,9 @@
         }
     }
     Zone {
-        kind security/zone access refer
+        kind security/zone access read
         fields {
+            vlans {vlans links 1 clear_vlans {} {}}
         }
     }
 }

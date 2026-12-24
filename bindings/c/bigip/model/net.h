@@ -30,7 +30,7 @@ typedef struct bigip_net {
 /**
  * net/address-list.
  *
- * Kind `net/address-list`. Access: refer.
+ * Kind `net/address-list`. Access: read.
  */
 typedef struct bigip_net_address_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -66,7 +66,7 @@ typedef struct bigip_net_bwc_priority_group {
 /**
  * net/bwc/priority-group/priority-classes.
  *
- * Kind `net/bwc/priority-group/priority-classes`. Access: refer.
+ * Kind `net/bwc/priority-group/priority-classes`. Access: read.
  */
 typedef struct bigip_net_bwc_priority_group_priority_class {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -84,7 +84,7 @@ typedef struct bigip_net_bwc_probe {
 /**
  * net/bwc/traffic-group.
  *
- * Kind `net/bwc/traffic-group`. Access: refer.
+ * Kind `net/bwc/traffic-group`. Access: read.
  */
 typedef struct bigip_net_bwc_traffic_group {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -165,7 +165,7 @@ typedef struct bigip_net_dns_resolver {
 /**
  * net/dns-validating-resolver.
  *
- * Kind `net/dns-validating-resolver`. Access: refer.
+ * Kind `net/dns-validating-resolver`. Access: read.
  */
 typedef struct bigip_net_dns_validating_resolver {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -192,7 +192,7 @@ typedef struct bigip_net_fdb_tunnel {
 /**
  * net/fdb/tunnel/records.
  *
- * Kind `net/fdb/tunnel/records`. Access: refer.
+ * Kind `net/fdb/tunnel/records`. Access: read.
  */
 typedef struct bigip_net_fdb_tunnel_record {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -264,7 +264,7 @@ typedef struct bigip_net_ipsec_stat {
 /**
  * net/ipsec/access-ipsec.
  *
- * Kind `net/ipsec/access-ipsec`. Access: refer.
+ * Kind `net/ipsec/access-ipsec`. Access: read.
  */
 typedef struct bigip_net_ipsec_access_ipsec {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -345,7 +345,7 @@ typedef struct bigip_net_ipv6_subscriber_prefix {
 /**
  * net/ipv6-subscriber-prefix-length.
  *
- * Kind `net/ipv6-subscriber-prefix-length`. Access: refer.
+ * Kind `net/ipv6-subscriber-prefix-length`. Access: read.
  */
 typedef struct bigip_net_ipv6_subscriber_prefix_length {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -354,7 +354,7 @@ typedef struct bigip_net_ipv6_subscriber_prefix_length {
 /**
  * net/lacp-globals.
  *
- * Kind `net/lacp-globals`. Access: refer.
+ * Kind `net/lacp-globals`. Access: read.
  */
 typedef struct bigip_net_lacp_globals {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -435,7 +435,7 @@ typedef struct bigip_net_packet_tester_security {
 /**
  * net/port-list.
  *
- * Kind `net/port-list`. Access: refer.
+ * Kind `net/port-list`. Access: read.
  */
 typedef struct bigip_net_port_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -570,7 +570,7 @@ typedef struct bigip_net_router_advertisement_prefix {
 /**
  * net/routing/access-list.
  *
- * Kind `net/routing/access-list`. Access: refer.
+ * Kind `net/routing/access-list`. Access: read.
  */
 typedef struct bigip_net_routing_access_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -579,7 +579,7 @@ typedef struct bigip_net_routing_access_list {
 /**
  * net/routing/access-list/entries.
  *
- * Kind `net/routing/access-list/entries`. Access: refer.
+ * Kind `net/routing/access-list/entries`. Access: read.
  */
 typedef struct bigip_net_routing_access_list_entry {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -588,7 +588,7 @@ typedef struct bigip_net_routing_access_list_entry {
 /**
  * net/routing/as-path.
  *
- * Kind `net/routing/as-path`. Access: refer.
+ * Kind `net/routing/as-path`. Access: read.
  */
 typedef struct bigip_net_routing_as_path {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -597,7 +597,7 @@ typedef struct bigip_net_routing_as_path {
 /**
  * net/routing/as-path/entries.
  *
- * Kind `net/routing/as-path/entries`. Access: refer.
+ * Kind `net/routing/as-path/entries`. Access: read.
  */
 typedef struct bigip_net_routing_as_path_entry {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -606,7 +606,7 @@ typedef struct bigip_net_routing_as_path_entry {
 /**
  * net/routing/bfd.
  *
- * Kind `net/routing/bfd`. Access: refer.
+ * Kind `net/routing/bfd`. Access: read.
  */
 typedef struct bigip_net_routing_bfd {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -615,7 +615,7 @@ typedef struct bigip_net_routing_bfd {
 /**
  * net/routing/bfd/multihop-peer.
  *
- * Kind `net/routing/bfd/multihop-peer`. Access: refer.
+ * Kind `net/routing/bfd/multihop-peer`. Access: read.
  */
 typedef struct bigip_net_routing_bfd_multihop_peer {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -624,7 +624,7 @@ typedef struct bigip_net_routing_bfd_multihop_peer {
 /**
  * net/routing/bfd/vlan.
  *
- * Kind `net/routing/bfd/vlan`. Access: refer.
+ * Kind `net/routing/bfd/vlan`. Access: read.
  */
 typedef struct bigip_net_routing_bfd_vlan {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -633,7 +633,7 @@ typedef struct bigip_net_routing_bfd_vlan {
 /**
  * net/routing/bgp.
  *
- * Kind `net/routing/bgp`. Access: refer.
+ * Kind `net/routing/bgp`. Access: read.
  */
 typedef struct bigip_net_routing_bgp {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -642,7 +642,7 @@ typedef struct bigip_net_routing_bgp {
 /**
  * net/routing/bgp/distance.
  *
- * Kind `net/routing/bgp/distance`. Access: refer.
+ * Kind `net/routing/bgp/distance`. Access: read.
  */
 typedef struct bigip_net_routing_bgp_distance {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -651,7 +651,7 @@ typedef struct bigip_net_routing_bgp_distance {
 /**
  * net/routing/bgp/neighbor.
  *
- * Kind `net/routing/bgp/neighbor`. Access: refer.
+ * Kind `net/routing/bgp/neighbor`. Access: read.
  */
 typedef struct bigip_net_routing_bgp_neighbor {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -660,7 +660,7 @@ typedef struct bigip_net_routing_bgp_neighbor {
 /**
  * net/routing/bgp/network.
  *
- * Kind `net/routing/bgp/network`. Access: refer.
+ * Kind `net/routing/bgp/network`. Access: read.
  */
 typedef struct bigip_net_routing_bgp_network {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -669,7 +669,7 @@ typedef struct bigip_net_routing_bgp_network {
 /**
  * net/routing/bgp/peer-group.
  *
- * Kind `net/routing/bgp/peer-group`. Access: refer.
+ * Kind `net/routing/bgp/peer-group`. Access: read.
  */
 typedef struct bigip_net_routing_bgp_peer_group {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -678,7 +678,7 @@ typedef struct bigip_net_routing_bgp_peer_group {
 /**
  * net/routing/community-list.
  *
- * Kind `net/routing/community-list`. Access: refer.
+ * Kind `net/routing/community-list`. Access: read.
  */
 typedef struct bigip_net_routing_community_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -687,7 +687,7 @@ typedef struct bigip_net_routing_community_list {
 /**
  * net/routing/community-list/entries.
  *
- * Kind `net/routing/community-list/entries`. Access: refer.
+ * Kind `net/routing/community-list/entries`. Access: read.
  */
 typedef struct bigip_net_routing_community_list_entry {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -696,7 +696,7 @@ typedef struct bigip_net_routing_community_list_entry {
 /**
  * net/routing/debug.
  *
- * Kind `net/routing/debug`. Access: refer.
+ * Kind `net/routing/debug`. Access: read.
  */
 typedef struct bigip_net_routing_debug {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -705,7 +705,7 @@ typedef struct bigip_net_routing_debug {
 /**
  * net/routing/extcommunity-list.
  *
- * Kind `net/routing/extcommunity-list`. Access: refer.
+ * Kind `net/routing/extcommunity-list`. Access: read.
  */
 typedef struct bigip_net_routing_extcommunity_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -714,7 +714,7 @@ typedef struct bigip_net_routing_extcommunity_list {
 /**
  * net/routing/extcommunity-list/entries.
  *
- * Kind `net/routing/extcommunity-list/entries`. Access: refer.
+ * Kind `net/routing/extcommunity-list/entries`. Access: read.
  */
 typedef struct bigip_net_routing_extcommunity_list_entry {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -723,7 +723,7 @@ typedef struct bigip_net_routing_extcommunity_list_entry {
 /**
  * net/routing/prefix-list.
  *
- * Kind `net/routing/prefix-list`. Access: refer.
+ * Kind `net/routing/prefix-list`. Access: read.
  */
 typedef struct bigip_net_routing_prefix_list {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -732,7 +732,7 @@ typedef struct bigip_net_routing_prefix_list {
 /**
  * net/routing/prefix-list/entries.
  *
- * Kind `net/routing/prefix-list/entries`. Access: refer.
+ * Kind `net/routing/prefix-list/entries`. Access: read.
  */
 typedef struct bigip_net_routing_prefix_list_entry {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -750,7 +750,7 @@ typedef struct bigip_net_routing_profile_bgp {
 /**
  * net/routing/route-map.
  *
- * Kind `net/routing/route-map`. Access: refer.
+ * Kind `net/routing/route-map`. Access: read.
  */
 typedef struct bigip_net_routing_route_map {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -759,7 +759,7 @@ typedef struct bigip_net_routing_route_map {
 /**
  * net/routing/route-map/entries.
  *
- * Kind `net/routing/route-map/entries`. Access: refer.
+ * Kind `net/routing/route-map/entries`. Access: read.
  */
 typedef struct bigip_net_routing_route_map_entry {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -840,7 +840,7 @@ typedef struct bigip_net_sfc_stats {
 /**
  * net/sfc/chain.
  *
- * Kind `net/sfc/chain`. Access: refer.
+ * Kind `net/sfc/chain`. Access: read.
  */
 typedef struct bigip_net_sfc_chain {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -849,7 +849,7 @@ typedef struct bigip_net_sfc_chain {
 /**
  * net/sfc/chain/hops.
  *
- * Kind `net/sfc/chain/hops`. Access: refer.
+ * Kind `net/sfc/chain/hops`. Access: read.
  */
 typedef struct bigip_net_sfc_chain_hop {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -858,7 +858,7 @@ typedef struct bigip_net_sfc_chain_hop {
 /**
  * net/sfc/hop.
  *
- * Kind `net/sfc/hop`. Access: refer.
+ * Kind `net/sfc/hop`. Access: read.
  */
 typedef struct bigip_net_sfc_hop {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -867,7 +867,7 @@ typedef struct bigip_net_sfc_hop {
 /**
  * net/sfc/sf.
  *
- * Kind `net/sfc/sf`. Access: refer.
+ * Kind `net/sfc/sf`. Access: read.
  */
 typedef struct bigip_net_sfc_sf {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -912,7 +912,7 @@ typedef struct bigip_net_trunk {
 /**
  * net/tunnels/endpoint.
  *
- * Kind `net/tunnels/endpoint`. Access: refer.
+ * Kind `net/tunnels/endpoint`. Access: read.
  */
 typedef struct bigip_net_tunnels_endpoint {
     const bigip_observation *observation; /**< The observation, which its view lends. */
@@ -1126,12 +1126,27 @@ static inline bool bigip_net_of(const bigip_observation *observation, bigip_net 
 
 /** The kind `net/address-list`. */
 #define BIGIP_NET_ADDRESS_LIST_KIND "net/address-list"
-/** The access to `net/address-list`: `refer`. */
-#define BIGIP_NET_ADDRESS_LIST_ACCESS "refer"
+/** The access to `net/address-list`: `read`. */
+#define BIGIP_NET_ADDRESS_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/address-list`. */
 static inline bool bigip_net_address_list_of(const bigip_observation *observation,
                                              bigip_net_address_list *object) {
     return bigip_model_of(observation, "net/address-list", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_net_address_list_get_app_service(bigip_net_address_list object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_net_address_list_get_description(bigip_net_address_list object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** fqdns. */
+static inline bigip_got bigip_net_address_list_get_fqdns(bigip_net_address_list object,
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "fqdns", value);
 }
 
 // net/arp
@@ -1193,13 +1208,13 @@ static inline bigip_got bigip_net_bwc_policy_get_dynamic(bigip_net_bwc_policy ob
 }
 /** ip-tos. Default: `255`. */
 static inline bigip_got bigip_net_bwc_policy_get_ip_tos(bigip_net_bwc_policy object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "ip-tos", value);
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "ip-tos", value);
 }
 /** link-qos. Default: `255`. */
 static inline bigip_got bigip_net_bwc_policy_get_link_qos(bigip_net_bwc_policy object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "link-qos", value);
+                                                          int64_t *value) {
+    return bigip_model_integer(object.observation, "link-qos", value);
 }
 /** log-period. Default: `2048`. */
 static inline bigip_got bigip_net_bwc_policy_get_log_period(bigip_net_bwc_policy object,
@@ -1282,14 +1297,24 @@ bigip_net_bwc_priority_group_get_priority_classes(bigip_net_bwc_priority_group o
 
 /** The kind `net/bwc/priority-group/priority-classes`. */
 #define BIGIP_NET_BWC_PRIORITY_GROUP_PRIORITY_CLASS_KIND "net/bwc/priority-group/priority-classes"
-/** The access to `net/bwc/priority-group/priority-classes`: `refer`. */
-#define BIGIP_NET_BWC_PRIORITY_GROUP_PRIORITY_CLASS_ACCESS "refer"
+/** The access to `net/bwc/priority-group/priority-classes`: `read`. */
+#define BIGIP_NET_BWC_PRIORITY_GROUP_PRIORITY_CLASS_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/bwc/priority-group/priority-classes`.
  */
 static inline bool bigip_net_bwc_priority_group_priority_class_of(
     const bigip_observation *observation, bigip_net_bwc_priority_group_priority_class *object) {
     return bigip_model_of(observation, "net/bwc/priority-group/priority-classes",
                           &object->observation);
+}
+/** description. */
+static inline bigip_got bigip_net_bwc_priority_group_priority_class_get_description(
+    bigip_net_bwc_priority_group_priority_class object, const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** weight-percentage. */
+static inline bigip_got bigip_net_bwc_priority_group_priority_class_get_weight_percentage(
+    bigip_net_bwc_priority_group_priority_class object, int64_t *value) {
+    return bigip_model_integer(object.observation, "weight-percentage", value);
 }
 
 // net/bwc/probe
@@ -1323,12 +1348,29 @@ static inline bigip_got bigip_net_bwc_probe_get_tm_partition(bigip_net_bwc_probe
 
 /** The kind `net/bwc/traffic-group`. */
 #define BIGIP_NET_BWC_TRAFFIC_GROUP_KIND "net/bwc/traffic-group"
-/** The access to `net/bwc/traffic-group`: `refer`. */
-#define BIGIP_NET_BWC_TRAFFIC_GROUP_ACCESS "refer"
+/** The access to `net/bwc/traffic-group`: `read`. */
+#define BIGIP_NET_BWC_TRAFFIC_GROUP_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/bwc/traffic-group`. */
 static inline bool bigip_net_bwc_traffic_group_of(const bigip_observation *observation,
                                                   bigip_net_bwc_traffic_group *object) {
     return bigip_model_of(observation, "net/bwc/traffic-group", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_bwc_traffic_group_get_app_service(bigip_net_bwc_traffic_group object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_bwc_traffic_group_get_description(bigip_net_bwc_traffic_group object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** dynamic. */
+static inline bigip_got bigip_net_bwc_traffic_group_get_dynamic(bigip_net_bwc_traffic_group object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "dynamic", value);
 }
 
 // net/clone-stats
@@ -1404,14 +1446,14 @@ static inline bool bigip_net_cos_global_settings_of(const bigip_observation *obs
 /** default-map-8021p. */
 static inline bigip_got
 bigip_net_cos_global_settings_get_default_map_8021p(bigip_net_cos_global_settings object,
-                                                    const char **value) {
-    return bigip_model_text(object.observation, "default-map-8021p", value);
+                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "default-map-8021p", value);
 }
 /** default-map-dscp. */
 static inline bigip_got
 bigip_net_cos_global_settings_get_default_map_dscp(bigip_net_cos_global_settings object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "default-map-dscp", value);
+                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "default-map-dscp", value);
 }
 /** default-traffic-priority. */
 static inline bigip_got
@@ -1514,6 +1556,12 @@ static inline bigip_got
 bigip_net_cos_traffic_priority_get_weight(bigip_net_cos_traffic_priority object, int64_t *value) {
     return bigip_model_integer(object.observation, "weight", value);
 }
+/** buffer. */
+static inline bigip_got
+bigip_net_cos_traffic_priority_get_buffer(bigip_net_cos_traffic_priority object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "buffer", value);
+}
 
 // net/dag-globals
 
@@ -1541,7 +1589,7 @@ static inline bigip_got bigip_net_dag_globals_get_round_robin_mode(bigip_net_dag
                                                                    const char **value) {
     return bigip_model_text(object.observation, "round-robin-mode", value);
 }
-/** icmp-monitor-priority. */
+/** icmp-monitor-priority. Default: `normal`. */
 static inline bigip_got
 bigip_net_dag_globals_get_icmp_monitor_priority(bigip_net_dag_globals object, const char **value) {
     return bigip_model_text(object.observation, "icmp-monitor-priority", value);
@@ -1624,27 +1672,37 @@ static inline bigip_got bigip_net_dns_resolver_get_use_udp(bigip_net_dns_resolve
                                                            const char **value) {
     return bigip_model_text(object.observation, "use-udp", value);
 }
-/** nameserver-min-rtt. */
+/** create. */
+static inline bigip_got bigip_net_dns_resolver_get_create(bigip_net_dns_resolver object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "create", value);
+}
+/** modify. */
+static inline bigip_got bigip_net_dns_resolver_get_modify(bigip_net_dns_resolver object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "modify", value);
+}
+/** nameserver-min-rtt. Default: `50`. */
 static inline bigip_got bigip_net_dns_resolver_get_nameserver_min_rtt(bigip_net_dns_resolver object,
                                                                       int64_t *value) {
     return bigip_model_integer(object.observation, "nameserver-min-rtt", value);
 }
-/** nameserver-ttl. */
+/** nameserver-ttl. Unit: seconds. Default: `900`. */
 static inline bigip_got bigip_net_dns_resolver_get_nameserver_ttl(bigip_net_dns_resolver object,
                                                                   int64_t *value) {
     return bigip_model_integer(object.observation, "nameserver-ttl", value);
 }
-/** outbound-msg-retry. */
+/** outbound-msg-retry. Default: `5`. */
 static inline bigip_got bigip_net_dns_resolver_get_outbound_msg_retry(bigip_net_dns_resolver object,
                                                                       int64_t *value) {
     return bigip_model_integer(object.observation, "outbound-msg-retry", value);
 }
-/** prefetch. */
+/** prefetch. Default: `no`. */
 static inline bigip_got bigip_net_dns_resolver_get_prefetch(bigip_net_dns_resolver object,
                                                             const char **value) {
     return bigip_model_text(object.observation, "prefetch", value);
 }
-/** qname-minimisation. */
+/** qname-minimisation. Default: `no`. */
 static inline bigip_got bigip_net_dns_resolver_get_qname_minimisation(bigip_net_dns_resolver object,
                                                                       const char **value) {
     return bigip_model_text(object.observation, "qname-minimisation", value);
@@ -1654,12 +1712,119 @@ static inline bigip_got bigip_net_dns_resolver_get_qname_minimisation(bigip_net_
 
 /** The kind `net/dns-validating-resolver`. */
 #define BIGIP_NET_DNS_VALIDATING_RESOLVER_KIND "net/dns-validating-resolver"
-/** The access to `net/dns-validating-resolver`: `refer`. */
-#define BIGIP_NET_DNS_VALIDATING_RESOLVER_ACCESS "refer"
+/** The access to `net/dns-validating-resolver`: `read`. */
+#define BIGIP_NET_DNS_VALIDATING_RESOLVER_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/dns-validating-resolver`. */
 static inline bool bigip_net_dns_validating_resolver_of(const bigip_observation *observation,
                                                         bigip_net_dns_validating_resolver *object) {
     return bigip_model_of(observation, "net/dns-validating-resolver", &object->observation);
+}
+/** answer-default-zones. Default: `no`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_answer_default_zones(bigip_net_dns_validating_resolver object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "answer-default-zones", value);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_app_service(bigip_net_dns_validating_resolver object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** cache-size. Default: `5767168`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_cache_size(bigip_net_dns_validating_resolver object,
+                                                 int64_t *value) {
+    return bigip_model_integer(object.observation, "cache-size", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_description(bigip_net_dns_validating_resolver object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** forward-zones. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_forward_zones(bigip_net_dns_validating_resolver object,
+                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "forward-zones", value);
+}
+/** nameserver-min-rtt. Default: `50`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_nameserver_min_rtt(bigip_net_dns_validating_resolver object,
+                                                         int64_t *value) {
+    return bigip_model_integer(object.observation, "nameserver-min-rtt", value);
+}
+/** nameserver-ttl. Default: `900`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_nameserver_ttl(bigip_net_dns_validating_resolver object,
+                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "nameserver-ttl", value);
+}
+/** outbound-msg-retry. Default: `5`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_outbound_msg_retry(bigip_net_dns_validating_resolver object,
+                                                         int64_t *value) {
+    return bigip_model_integer(object.observation, "outbound-msg-retry", value);
+}
+/** prefetch. Default: `no`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_prefetch(bigip_net_dns_validating_resolver object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "prefetch", value);
+}
+/** prefetch-key. Default: `yes`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_prefetch_key(bigip_net_dns_validating_resolver object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "prefetch-key", value);
+}
+/** qname-minimisation. Default: `no`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_qname_minimisation(bigip_net_dns_validating_resolver object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "qname-minimisation", value);
+}
+/** randomize-query-name-case. Default: `yes`. */
+static inline bigip_got bigip_net_dns_validating_resolver_get_randomize_query_name_case(
+    bigip_net_dns_validating_resolver object, const char **value) {
+    return bigip_model_text(object.observation, "randomize-query-name-case", value);
+}
+/** route-domain. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_route_domain(bigip_net_dns_validating_resolver object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
+}
+/** trust-anchors. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_trust_anchors(bigip_net_dns_validating_resolver object,
+                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "trust-anchors", value);
+}
+/** use-ipv4. Default: `yes`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_use_ipv4(bigip_net_dns_validating_resolver object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "use-ipv4", value);
+}
+/** use-ipv6. Default: `yes`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_use_ipv6(bigip_net_dns_validating_resolver object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "use-ipv6", value);
+}
+/** use-tcp. Default: `yes`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_use_tcp(bigip_net_dns_validating_resolver object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "use-tcp", value);
+}
+/** use-udp. Default: `yes`. */
+static inline bigip_got
+bigip_net_dns_validating_resolver_get_use_udp(bigip_net_dns_validating_resolver object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "use-udp", value);
 }
 
 // net/f5optics
@@ -1714,12 +1879,40 @@ static inline bigip_got bigip_net_fdb_tunnel_get_records(bigip_net_fdb_tunnel ob
 
 /** The kind `net/fdb/tunnel/records`. */
 #define BIGIP_NET_FDB_TUNNEL_RECORD_KIND "net/fdb/tunnel/records"
-/** The access to `net/fdb/tunnel/records`: `refer`. */
-#define BIGIP_NET_FDB_TUNNEL_RECORD_ACCESS "refer"
+/** The access to `net/fdb/tunnel/records`: `read`. */
+#define BIGIP_NET_FDB_TUNNEL_RECORD_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/fdb/tunnel/records`. */
 static inline bool bigip_net_fdb_tunnel_record_of(const bigip_observation *observation,
                                                   bigip_net_fdb_tunnel_record *object) {
     return bigip_model_of(observation, "net/fdb/tunnel/records", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_fdb_tunnel_record_get_app_service(bigip_net_fdb_tunnel_record object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_fdb_tunnel_record_get_description(bigip_net_fdb_tunnel_record object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** endpoint. */
+static inline bigip_got bigip_net_fdb_tunnel_record_get_endpoint(bigip_net_fdb_tunnel_record object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "endpoint", value);
+}
+/** endpoints. */
+static inline bigip_got
+bigip_net_fdb_tunnel_record_get_endpoints(bigip_net_fdb_tunnel_record object, bigip_names *value) {
+    return bigip_model_links(object.observation, "endpoints", value);
+}
+/** replicators. */
+static inline bigip_got
+bigip_net_fdb_tunnel_record_get_replicators(bigip_net_fdb_tunnel_record object,
+                                            bigip_names *value) {
+    return bigip_model_links(object.observation, "replicators", value);
 }
 
 // net/fdb/vlan
@@ -1940,15 +2133,20 @@ static inline bigip_got bigip_net_interface_get_vendor_revision(bigip_net_interf
                                                                 const char **value) {
     return bigip_model_text(object.observation, "vendor-revision", value);
 }
-/** lacp-port-priority. */
+/** lacp-port-priority. Default: `32786`. */
 static inline bigip_got bigip_net_interface_get_lacp_port_priority(bigip_net_interface object,
                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "lacp-port-priority", value);
 }
-/** link-traps-enabled. */
+/** link-traps-enabled. Default: `true`. */
 static inline bigip_got bigip_net_interface_get_link_traps_enabled(bigip_net_interface object,
                                                                    const char **value) {
     return bigip_model_text(object.observation, "link-traps-enabled", value);
+}
+/** span-mode. */
+static inline bigip_got bigip_net_interface_get_span_mode(bigip_net_interface object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "span-mode", value);
 }
 
 // net/interface-cos
@@ -1991,12 +2189,106 @@ static inline bool bigip_net_ipsec_stat_of(const bigip_observation *observation,
 
 /** The kind `net/ipsec/access-ipsec`. */
 #define BIGIP_NET_IPSEC_ACCESS_IPSEC_KIND "net/ipsec/access-ipsec"
-/** The access to `net/ipsec/access-ipsec`: `refer`. */
-#define BIGIP_NET_IPSEC_ACCESS_IPSEC_ACCESS "refer"
+/** The access to `net/ipsec/access-ipsec`: `read`. */
+#define BIGIP_NET_IPSEC_ACCESS_IPSEC_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/ipsec/access-ipsec`. */
 static inline bool bigip_net_ipsec_access_ipsec_of(const bigip_observation *observation,
                                                    bigip_net_ipsec_access_ipsec *object) {
     return bigip_model_of(observation, "net/ipsec/access-ipsec", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_app_service(bigip_net_ipsec_access_ipsec object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_description(bigip_net_ipsec_access_ipsec object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** ike-phase2-auth-algorithm. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_ike_phase2_auth_algorithm(bigip_net_ipsec_access_ipsec object,
+                                                           bigip_names *value) {
+    return bigip_model_links(object.observation, "ike-phase2-auth-algorithm", value);
+}
+/** ike-phase2-encrypt-algorithm. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_ike_phase2_encrypt_algorithm(bigip_net_ipsec_access_ipsec object,
+                                                              bigip_names *value) {
+    return bigip_model_links(object.observation, "ike-phase2-encrypt-algorithm", value);
+}
+/** ike-phase2-lifetime. Default: `480`. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_ike_phase2_lifetime(bigip_net_ipsec_access_ipsec object,
+                                                     int64_t *value) {
+    return bigip_model_integer(object.observation, "ike-phase2-lifetime", value);
+}
+/** ike-phase2-lifetime-kilobytes. Default: `0`. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_ike_phase2_lifetime_kilobytes(bigip_net_ipsec_access_ipsec object,
+                                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "ike-phase2-lifetime-kilobytes", value);
+}
+/** ipcomp. Default: `none`. */
+static inline bigip_got bigip_net_ipsec_access_ipsec_get_ipcomp(bigip_net_ipsec_access_ipsec object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "ipcomp", value);
+}
+/** lifetime. Default: `1440`. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_lifetime(bigip_net_ipsec_access_ipsec object, int64_t *value) {
+    return bigip_model_integer(object.observation, "lifetime", value);
+}
+/** my-cert-file. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_my_cert_file(bigip_net_ipsec_access_ipsec object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "my-cert-file", value);
+}
+/** my-cert-key-file. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_my_cert_key_file(bigip_net_ipsec_access_ipsec object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "my-cert-key-file", value);
+}
+/** nat-traversal. Default: `force`. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_nat_traversal(bigip_net_ipsec_access_ipsec object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "nat-traversal", value);
+}
+/** phase1-auth-method. Default: `rsa-signature`. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_phase1_auth_method(bigip_net_ipsec_access_ipsec object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "phase1-auth-method", value);
+}
+/** phase1-encrypt-algorithm. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_phase1_encrypt_algorithm(bigip_net_ipsec_access_ipsec object,
+                                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "phase1-encrypt-algorithm", value);
+}
+/** phase1-hash-algorithm. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_phase1_hash_algorithm(bigip_net_ipsec_access_ipsec object,
+                                                       bigip_names *value) {
+    return bigip_model_links(object.observation, "phase1-hash-algorithm", value);
+}
+/** phase1-perfect-forward-secrecy. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_phase1_perfect_forward_secrecy(bigip_net_ipsec_access_ipsec object,
+                                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "phase1-perfect-forward-secrecy", value);
+}
+/** phase1-prf. */
+static inline bigip_got
+bigip_net_ipsec_access_ipsec_get_phase1_prf(bigip_net_ipsec_access_ipsec object,
+                                            bigip_names *value) {
+    return bigip_model_links(object.observation, "phase1-prf", value);
 }
 
 // net/ipsec/ike-daemon
@@ -2211,8 +2503,8 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_state(bigip_net_ipsec_ike_p
 }
 /** traffic-selector. */
 static inline bigip_got
-bigip_net_ipsec_ike_peer_get_traffic_selector(bigip_net_ipsec_ike_peer object, const char **value) {
-    return bigip_model_text(object.observation, "traffic-selector", value);
+bigip_net_ipsec_ike_peer_get_traffic_selector(bigip_net_ipsec_ike_peer object, bigip_names *value) {
+    return bigip_model_links(object.observation, "traffic-selector", value);
 }
 /** verify-cert. Default: `false`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_verify_cert(bigip_net_ipsec_ike_peer object,
@@ -2223,6 +2515,27 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_verify_cert(bigip_net_ipsec
 static inline bigip_got bigip_net_ipsec_ike_peer_get_version(bigip_net_ipsec_ike_peer object,
                                                              bigip_names *value) {
     return bigip_model_links(object.observation, "version", value);
+}
+/** access-policy-template. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_access_policy_template(bigip_net_ipsec_ike_peer object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "access-policy-template", value);
+}
+/** address-list. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_address_list(bigip_net_ipsec_ike_peer object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "address-list", value);
+}
+/** debug-payloads. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_debug_payloads(bigip_net_ipsec_ike_peer object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "debug-payloads", value);
+}
+/** ip-macro. */
+static inline bigip_got bigip_net_ipsec_ike_peer_get_ip_macro(bigip_net_ipsec_ike_peer object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "ip-macro", value);
 }
 /** ip4-dhcp. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ip4_dhcp(bigip_net_ipsec_ike_peer object,
@@ -2244,32 +2557,38 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_ip6_dns(bigip_net_ipsec_ike
                                                              const char **value) {
     return bigip_model_text(object.observation, "ip6-dns", value);
 }
-/** is-access-ipsec. */
+/** is-access-ipsec. Default: `false`. */
 static inline bigip_got
 bigip_net_ipsec_ike_peer_get_is_access_ipsec(bigip_net_ipsec_ike_peer object, const char **value) {
     return bigip_model_text(object.observation, "is-access-ipsec", value);
 }
-/** local-port. */
+/** local-port. Default: `0`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_local_port(bigip_net_ipsec_ike_peer object,
                                                                 int64_t *value) {
     return bigip_model_integer(object.observation, "local-port", value);
 }
-/** ocsp-ha-reauth. */
+/** ocsp-cert-validator. */
+static inline bigip_got
+bigip_net_ipsec_ike_peer_get_ocsp_cert_validator(bigip_net_ipsec_ike_peer object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "ocsp-cert-validator", value);
+}
+/** ocsp-ha-reauth. Unit: minutes. Default: `0`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ocsp_ha_reauth(bigip_net_ipsec_ike_peer object,
                                                                     int64_t *value) {
     return bigip_model_integer(object.observation, "ocsp-ha-reauth", value);
 }
-/** ocsp-jitter-percent. */
+/** ocsp-jitter-percent. Unit: percent. Default: `10`. */
 static inline bigip_got
 bigip_net_ipsec_ike_peer_get_ocsp_jitter_percent(bigip_net_ipsec_ike_peer object, int64_t *value) {
     return bigip_model_integer(object.observation, "ocsp-jitter-percent", value);
 }
-/** ocsp-lifetime. */
+/** ocsp-lifetime. Unit: minutes. Default: `0`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_ocsp_lifetime(bigip_net_ipsec_ike_peer object,
                                                                    int64_t *value) {
     return bigip_model_integer(object.observation, "ocsp-lifetime", value);
 }
-/** ocsp-reauth-fail-open. */
+/** ocsp-reauth-fail-open. Default: `false`. */
 static inline bigip_got
 bigip_net_ipsec_ike_peer_get_ocsp_reauth_fail_open(bigip_net_ipsec_ike_peer object,
                                                    const char **value) {
@@ -2303,7 +2622,7 @@ static inline bigip_got bigip_net_ipsec_ike_peer_get_prfs(bigip_net_ipsec_ike_pe
                                                           bigip_names *value) {
     return bigip_model_links(object.observation, "prfs", value);
 }
-/** remote-port. */
+/** remote-port. Default: `0`. */
 static inline bigip_got bigip_net_ipsec_ike_peer_get_remote_port(bigip_net_ipsec_ike_peer object,
                                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "remote-port", value);
@@ -2443,7 +2762,7 @@ static inline bigip_got bigip_net_ipsec_ipsec_policy_get_ike_phase2_perfect_forw
     bigip_net_ipsec_ipsec_policy object, bigip_names *value) {
     return bigip_model_links(object.observation, "ike-phase2-perfect-forward-secrecies", value);
 }
-/** is-access-ipsec. */
+/** is-access-ipsec. Default: `false`. */
 static inline bigip_got
 bigip_net_ipsec_ipsec_policy_get_is_access_ipsec(bigip_net_ipsec_ipsec_policy object,
                                                  const char **value) {
@@ -2649,7 +2968,7 @@ bigip_net_ipsec_traffic_selector_get_source_port(bigip_net_ipsec_traffic_selecto
                                                  int64_t *value) {
     return bigip_model_integer(object.observation, "source-port", value);
 }
-/** is-access-ipsec. */
+/** is-access-ipsec. Default: `false`. */
 static inline bigip_got
 bigip_net_ipsec_traffic_selector_get_is_access_ipsec(bigip_net_ipsec_traffic_selector object,
                                                      const char **value) {
@@ -2672,25 +2991,36 @@ static inline bool bigip_net_ipv6_subscriber_prefix_of(const bigip_observation *
 
 /** The kind `net/ipv6-subscriber-prefix-length`. */
 #define BIGIP_NET_IPV6_SUBSCRIBER_PREFIX_LENGTH_KIND "net/ipv6-subscriber-prefix-length"
-/** The access to `net/ipv6-subscriber-prefix-length`: `refer`. */
-#define BIGIP_NET_IPV6_SUBSCRIBER_PREFIX_LENGTH_ACCESS "refer"
+/** The access to `net/ipv6-subscriber-prefix-length`: `read`. */
+#define BIGIP_NET_IPV6_SUBSCRIBER_PREFIX_LENGTH_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/ipv6-subscriber-prefix-length`. */
 static inline bool
 bigip_net_ipv6_subscriber_prefix_length_of(const bigip_observation *observation,
                                            bigip_net_ipv6_subscriber_prefix_length *object) {
     return bigip_model_of(observation, "net/ipv6-subscriber-prefix-length", &object->observation);
 }
+/** value. */
+static inline bigip_got
+bigip_net_ipv6_subscriber_prefix_length_get_value(bigip_net_ipv6_subscriber_prefix_length object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "value", value);
+}
 
 // net/lacp-globals
 
 /** The kind `net/lacp-globals`. */
 #define BIGIP_NET_LACP_GLOBALS_KIND "net/lacp-globals"
-/** The access to `net/lacp-globals`: `refer`. */
-#define BIGIP_NET_LACP_GLOBALS_ACCESS "refer"
+/** The access to `net/lacp-globals`: `read`. */
+#define BIGIP_NET_LACP_GLOBALS_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/lacp-globals`. */
 static inline bool bigip_net_lacp_globals_of(const bigip_observation *observation,
                                              bigip_net_lacp_globals *object) {
     return bigip_model_of(observation, "net/lacp-globals", &object->observation);
+}
+/** system-priority. Default: `32768`. */
+static inline bigip_got bigip_net_lacp_globals_get_system_priority(bigip_net_lacp_globals object,
+                                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "system-priority", value);
 }
 
 // net/lldp-globals
@@ -2915,20 +3245,20 @@ bigip_net_packet_filter_trusted_get_description(bigip_net_packet_filter_trusted 
 /** ip-addresses. */
 static inline bigip_got
 bigip_net_packet_filter_trusted_get_ip_addresses(bigip_net_packet_filter_trusted object,
-                                                 const char **value) {
-    return bigip_model_text(object.observation, "ip-addresses", value);
+                                                 bigip_names *value) {
+    return bigip_model_links(object.observation, "ip-addresses", value);
 }
 /** mac-addresses. */
 static inline bigip_got
 bigip_net_packet_filter_trusted_get_mac_addresses(bigip_net_packet_filter_trusted object,
-                                                  const char **value) {
-    return bigip_model_text(object.observation, "mac-addresses", value);
+                                                  bigip_names *value) {
+    return bigip_model_links(object.observation, "mac-addresses", value);
 }
 /** vlans. */
 static inline bigip_got
 bigip_net_packet_filter_trusted_get_vlans(bigip_net_packet_filter_trusted object,
-                                          const char **value) {
-    return bigip_model_text(object.observation, "vlans", value);
+                                          bigip_names *value) {
+    return bigip_model_links(object.observation, "vlans", value);
 }
 
 // net/packet-tester/security
@@ -3030,12 +3360,22 @@ bigip_net_packet_tester_security_get_urg(bigip_net_packet_tester_security object
 
 /** The kind `net/port-list`. */
 #define BIGIP_NET_PORT_LIST_KIND "net/port-list"
-/** The access to `net/port-list`: `refer`. */
-#define BIGIP_NET_PORT_LIST_ACCESS "refer"
+/** The access to `net/port-list`: `read`. */
+#define BIGIP_NET_PORT_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/port-list`. */
 static inline bool bigip_net_port_list_of(const bigip_observation *observation,
                                           bigip_net_port_list *object) {
     return bigip_model_of(observation, "net/port-list", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_net_port_list_get_app_service(bigip_net_port_list object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_net_port_list_get_description(bigip_net_port_list object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "description", value);
 }
 
 // net/port-mirror
@@ -3433,6 +3773,10 @@ static inline bigip_got bigip_net_route_get_tm_partition(bigip_net_route object,
 static inline bigip_got bigip_net_route_get_pool(bigip_net_route object, const char **value) {
     return bigip_model_text(object.observation, "pool", value);
 }
+/** interface. */
+static inline bigip_got bigip_net_route_get_interface(bigip_net_route object, const char **value) {
+    return bigip_model_text(object.observation, "interface", value);
+}
 
 // net/route-domain
 
@@ -3552,6 +3896,17 @@ static inline bigip_got bigip_net_route_domain_get_undefined(bigip_net_route_dom
 static inline bigip_got bigip_net_route_domain_get_vlans(bigip_net_route_domain object,
                                                          bigip_names *value) {
     return bigip_model_links(object.observation, "vlans", value);
+}
+/** routing-protocol. */
+static inline bigip_got bigip_net_route_domain_get_routing_protocol(bigip_net_route_domain object,
+                                                                    bigip_names *value) {
+    return bigip_model_links(object.observation, "routing-protocol", value);
+}
+/** security-packet-filter-policy. */
+static inline bigip_got
+bigip_net_route_domain_get_security_packet_filter_policy(bigip_net_route_domain object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "security-packet-filter-policy", value);
 }
 
 // net/route-domain/fw-active
@@ -3962,8 +4317,8 @@ bigip_net_router_advertisement_get_retransmit_timer(bigip_net_router_advertiseme
 /** router-lifetime. Default: `65535`. */
 static inline bigip_got
 bigip_net_router_advertisement_get_router_lifetime(bigip_net_router_advertisement object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "router-lifetime", value);
+                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "router-lifetime", value);
 }
 /** unmanaged. Default: `false`. */
 static inline bigip_got
@@ -4055,204 +4410,939 @@ static inline bigip_got bigip_net_router_advertisement_prefix_get_valid_lifetime
 
 /** The kind `net/routing/access-list`. */
 #define BIGIP_NET_ROUTING_ACCESS_LIST_KIND "net/routing/access-list"
-/** The access to `net/routing/access-list`: `refer`. */
-#define BIGIP_NET_ROUTING_ACCESS_LIST_ACCESS "refer"
+/** The access to `net/routing/access-list`: `read`. */
+#define BIGIP_NET_ROUTING_ACCESS_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/access-list`. */
 static inline bool bigip_net_routing_access_list_of(const bigip_observation *observation,
                                                     bigip_net_routing_access_list *object) {
     return bigip_model_of(observation, "net/routing/access-list", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_routing_access_list_get_app_service(bigip_net_routing_access_list object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_routing_access_list_get_description(bigip_net_routing_access_list object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** entries. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_routing_access_list_get_entries(bigip_net_routing_access_list object, const char *name,
+                                          bigip_net_routing_access_list_entry *part) {
+    return bigip_model_part(object.observation, "net/routing/access-list/entries", name,
+                            &part->observation);
+}
+/** The next part of `entries` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_net_routing_access_list_next_entries(bigip_net_routing_access_list object, size_t *cursor,
+                                           const char **name,
+                                           bigip_net_routing_access_list_entry *part) {
+    return bigip_model_next_part(object.observation, "net/routing/access-list/entries", cursor,
+                                 name, &part->observation);
+}
+/** route-domain. */
+static inline bigip_got
+bigip_net_routing_access_list_get_route_domain(bigip_net_routing_access_list object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
 }
 
 // net/routing/access-list/entries
 
 /** The kind `net/routing/access-list/entries`. */
 #define BIGIP_NET_ROUTING_ACCESS_LIST_ENTRY_KIND "net/routing/access-list/entries"
-/** The access to `net/routing/access-list/entries`: `refer`. */
-#define BIGIP_NET_ROUTING_ACCESS_LIST_ENTRY_ACCESS "refer"
+/** The access to `net/routing/access-list/entries`: `read`. */
+#define BIGIP_NET_ROUTING_ACCESS_LIST_ENTRY_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/access-list/entries`. */
 static inline bool
 bigip_net_routing_access_list_entry_of(const bigip_observation *observation,
                                        bigip_net_routing_access_list_entry *object) {
     return bigip_model_of(observation, "net/routing/access-list/entries", &object->observation);
 }
+/** action. */
+static inline bigip_got
+bigip_net_routing_access_list_entry_get_action(bigip_net_routing_access_list_entry object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** destination. */
+static inline bigip_got
+bigip_net_routing_access_list_entry_get_destination(bigip_net_routing_access_list_entry object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "destination", value);
+}
+/** exact-match. */
+static inline bigip_got
+bigip_net_routing_access_list_entry_get_exact_match(bigip_net_routing_access_list_entry object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "exact-match", value);
+}
+/** source. */
+static inline bigip_got
+bigip_net_routing_access_list_entry_get_source(bigip_net_routing_access_list_entry object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "source", value);
+}
 
 // net/routing/as-path
 
 /** The kind `net/routing/as-path`. */
 #define BIGIP_NET_ROUTING_AS_PATH_KIND "net/routing/as-path"
-/** The access to `net/routing/as-path`: `refer`. */
-#define BIGIP_NET_ROUTING_AS_PATH_ACCESS "refer"
+/** The access to `net/routing/as-path`: `read`. */
+#define BIGIP_NET_ROUTING_AS_PATH_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/as-path`. */
 static inline bool bigip_net_routing_as_path_of(const bigip_observation *observation,
                                                 bigip_net_routing_as_path *object) {
     return bigip_model_of(observation, "net/routing/as-path", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_net_routing_as_path_get_app_service(bigip_net_routing_as_path object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_net_routing_as_path_get_description(bigip_net_routing_as_path object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** entries. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_routing_as_path_get_entries(bigip_net_routing_as_path object, const char *name,
+                                      bigip_net_routing_as_path_entry *part) {
+    return bigip_model_part(object.observation, "net/routing/as-path/entries", name,
+                            &part->observation);
+}
+/** The next part of `entries` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_net_routing_as_path_next_entries(bigip_net_routing_as_path object,
+                                                          size_t *cursor, const char **name,
+                                                          bigip_net_routing_as_path_entry *part) {
+    return bigip_model_next_part(object.observation, "net/routing/as-path/entries", cursor, name,
+                                 &part->observation);
+}
+/** route-domain. */
+static inline bigip_got bigip_net_routing_as_path_get_route_domain(bigip_net_routing_as_path object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
 }
 
 // net/routing/as-path/entries
 
 /** The kind `net/routing/as-path/entries`. */
 #define BIGIP_NET_ROUTING_AS_PATH_ENTRY_KIND "net/routing/as-path/entries"
-/** The access to `net/routing/as-path/entries`: `refer`. */
-#define BIGIP_NET_ROUTING_AS_PATH_ENTRY_ACCESS "refer"
+/** The access to `net/routing/as-path/entries`: `read`. */
+#define BIGIP_NET_ROUTING_AS_PATH_ENTRY_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/as-path/entries`. */
 static inline bool bigip_net_routing_as_path_entry_of(const bigip_observation *observation,
                                                       bigip_net_routing_as_path_entry *object) {
     return bigip_model_of(observation, "net/routing/as-path/entries", &object->observation);
+}
+/** action. */
+static inline bigip_got
+bigip_net_routing_as_path_entry_get_action(bigip_net_routing_as_path_entry object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** regex. */
+static inline bigip_got
+bigip_net_routing_as_path_entry_get_regex(bigip_net_routing_as_path_entry object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "regex", value);
 }
 
 // net/routing/bfd
 
 /** The kind `net/routing/bfd`. */
 #define BIGIP_NET_ROUTING_BFD_KIND "net/routing/bfd"
-/** The access to `net/routing/bfd`: `refer`. */
-#define BIGIP_NET_ROUTING_BFD_ACCESS "refer"
+/** The access to `net/routing/bfd`: `read`. */
+#define BIGIP_NET_ROUTING_BFD_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/bfd`. */
 static inline bool bigip_net_routing_bfd_of(const bigip_observation *observation,
                                             bigip_net_routing_bfd *object) {
     return bigip_model_of(observation, "net/routing/bfd", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_net_routing_bfd_get_app_service(bigip_net_routing_bfd object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** gtsm. Default: `disabled`. */
+static inline bigip_got bigip_net_routing_bfd_get_gtsm(bigip_net_routing_bfd object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "gtsm", value);
+}
+/** gtsm-ttl. Default: `255`. */
+static inline bigip_got bigip_net_routing_bfd_get_gtsm_ttl(bigip_net_routing_bfd object,
+                                                           int64_t *value) {
+    return bigip_model_integer(object.observation, "gtsm-ttl", value);
+}
+/** multihop-peer. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_routing_bfd_get_multihop_peer(bigip_net_routing_bfd object, const char *name,
+                                        bigip_net_routing_bfd_multihop_peer *part) {
+    return bigip_model_part(object.observation, "net/routing/bfd/multihop-peer", name,
+                            &part->observation);
+}
+/** The next part of `multihop-peer` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_net_routing_bfd_next_multihop_peer(bigip_net_routing_bfd object, size_t *cursor,
+                                         const char **name,
+                                         bigip_net_routing_bfd_multihop_peer *part) {
+    return bigip_model_next_part(object.observation, "net/routing/bfd/multihop-peer", cursor, name,
+                                 &part->observation);
+}
+/** notification. Default: `disabled`. */
+static inline bigip_got bigip_net_routing_bfd_get_notification(bigip_net_routing_bfd object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "notification", value);
+}
+/** route-domain. */
+static inline bigip_got bigip_net_routing_bfd_get_route_domain(bigip_net_routing_bfd object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
+}
+/** slow-timer. Default: `1000`. */
+static inline bigip_got bigip_net_routing_bfd_get_slow_timer(bigip_net_routing_bfd object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "slow-timer", value);
+}
+/** vlan. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_routing_bfd_get_vlan(bigip_net_routing_bfd object,
+                                                       const char *name,
+                                                       bigip_net_routing_bfd_vlan *part) {
+    return bigip_model_part(object.observation, "net/routing/bfd/vlan", name, &part->observation);
+}
+/** The next part of `vlan` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_net_routing_bfd_next_vlan(bigip_net_routing_bfd object, size_t *cursor,
+                                                   const char **name,
+                                                   bigip_net_routing_bfd_vlan *part) {
+    return bigip_model_next_part(object.observation, "net/routing/bfd/vlan", cursor, name,
+                                 &part->observation);
 }
 
 // net/routing/bfd/multihop-peer
 
 /** The kind `net/routing/bfd/multihop-peer`. */
 #define BIGIP_NET_ROUTING_BFD_MULTIHOP_PEER_KIND "net/routing/bfd/multihop-peer"
-/** The access to `net/routing/bfd/multihop-peer`: `refer`. */
-#define BIGIP_NET_ROUTING_BFD_MULTIHOP_PEER_ACCESS "refer"
+/** The access to `net/routing/bfd/multihop-peer`: `read`. */
+#define BIGIP_NET_ROUTING_BFD_MULTIHOP_PEER_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/bfd/multihop-peer`. */
 static inline bool
 bigip_net_routing_bfd_multihop_peer_of(const bigip_observation *observation,
                                        bigip_net_routing_bfd_multihop_peer *object) {
     return bigip_model_of(observation, "net/routing/bfd/multihop-peer", &object->observation);
 }
+/** interval. */
+static inline bigip_got
+bigip_net_routing_bfd_multihop_peer_get_interval(bigip_net_routing_bfd_multihop_peer object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "interval", value);
+}
+/** minrx. */
+static inline bigip_got
+bigip_net_routing_bfd_multihop_peer_get_minrx(bigip_net_routing_bfd_multihop_peer object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "minrx", value);
+}
+/** multiplier. */
+static inline bigip_got
+bigip_net_routing_bfd_multihop_peer_get_multiplier(bigip_net_routing_bfd_multihop_peer object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "multiplier", value);
+}
 
 // net/routing/bfd/vlan
 
 /** The kind `net/routing/bfd/vlan`. */
 #define BIGIP_NET_ROUTING_BFD_VLAN_KIND "net/routing/bfd/vlan"
-/** The access to `net/routing/bfd/vlan`: `refer`. */
-#define BIGIP_NET_ROUTING_BFD_VLAN_ACCESS "refer"
+/** The access to `net/routing/bfd/vlan`: `read`. */
+#define BIGIP_NET_ROUTING_BFD_VLAN_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/bfd/vlan`. */
 static inline bool bigip_net_routing_bfd_vlan_of(const bigip_observation *observation,
                                                  bigip_net_routing_bfd_vlan *object) {
     return bigip_model_of(observation, "net/routing/bfd/vlan", &object->observation);
+}
+/** enabled. */
+static inline bigip_got bigip_net_routing_bfd_vlan_get_enabled(bigip_net_routing_bfd_vlan object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "enabled", value);
+}
+/** interval. */
+static inline bigip_got bigip_net_routing_bfd_vlan_get_interval(bigip_net_routing_bfd_vlan object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "interval", value);
+}
+/** minrx. */
+static inline bigip_got bigip_net_routing_bfd_vlan_get_minrx(bigip_net_routing_bfd_vlan object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "minrx", value);
+}
+/** multiplier. */
+static inline bigip_got bigip_net_routing_bfd_vlan_get_multiplier(bigip_net_routing_bfd_vlan object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "multiplier", value);
 }
 
 // net/routing/bgp
 
 /** The kind `net/routing/bgp`. */
 #define BIGIP_NET_ROUTING_BGP_KIND "net/routing/bgp"
-/** The access to `net/routing/bgp`: `refer`. */
-#define BIGIP_NET_ROUTING_BGP_ACCESS "refer"
+/** The access to `net/routing/bgp`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/bgp`. */
 static inline bool bigip_net_routing_bgp_of(const bigip_observation *observation,
                                             bigip_net_routing_bgp *object) {
     return bigip_model_of(observation, "net/routing/bgp", &object->observation);
+}
+/** allow-infinite-hold-time. Default: `enabled`. */
+static inline bigip_got
+bigip_net_routing_bgp_get_allow_infinite_hold_time(bigip_net_routing_bgp object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "allow-infinite-hold-time", value);
+}
+/** always-compare-med. Default: `disabled`. */
+static inline bigip_got bigip_net_routing_bgp_get_always_compare_med(bigip_net_routing_bgp object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "always-compare-med", value);
+}
+/** app-service. */
+static inline bigip_got bigip_net_routing_bgp_get_app_service(bigip_net_routing_bgp object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** client-to-client-reflection. Default: `enabled`. */
+static inline bigip_got
+bigip_net_routing_bgp_get_client_to_client_reflection(bigip_net_routing_bgp object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "client-to-client-reflection", value);
+}
+/** cluster-id. */
+static inline bigip_got bigip_net_routing_bgp_get_cluster_id(bigip_net_routing_bgp object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "cluster-id", value);
+}
+/** default-local-preference. Default: `100`. */
+static inline bigip_got
+bigip_net_routing_bgp_get_default_local_preference(bigip_net_routing_bgp object, int64_t *value) {
+    return bigip_model_integer(object.observation, "default-local-preference", value);
+}
+/** description. */
+static inline bigip_got bigip_net_routing_bgp_get_description(bigip_net_routing_bgp object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** deterministic-med. Default: `disabled`. */
+static inline bigip_got bigip_net_routing_bgp_get_deterministic_med(bigip_net_routing_bgp object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "deterministic-med", value);
+}
+/** distance. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_routing_bgp_get_distance(bigip_net_routing_bgp object,
+                                                           const char *name,
+                                                           bigip_net_routing_bgp_distance *part) {
+    return bigip_model_part(object.observation, "net/routing/bgp/distance", name,
+                            &part->observation);
+}
+/** The next part of `distance` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_net_routing_bgp_next_distance(bigip_net_routing_bgp object, size_t *cursor,
+                                                       const char **name,
+                                                       bigip_net_routing_bgp_distance *part) {
+    return bigip_model_next_part(object.observation, "net/routing/bgp/distance", cursor, name,
+                                 &part->observation);
+}
+/** enabled. Default: `true`. */
+static inline bigip_got bigip_net_routing_bgp_get_enabled(bigip_net_routing_bgp object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "enabled", value);
+}
+/** enforce-first-as. Default: `disabled`. */
+static inline bigip_got bigip_net_routing_bgp_get_enforce_first_as(bigip_net_routing_bgp object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "enforce-first-as", value);
+}
+/** fast-external-failover. Default: `enabled`. */
+static inline bigip_got
+bigip_net_routing_bgp_get_fast_external_failover(bigip_net_routing_bgp object, const char **value) {
+    return bigip_model_text(object.observation, "fast-external-failover", value);
+}
+/** hold-time. Default: `90`. */
+static inline bigip_got bigip_net_routing_bgp_get_hold_time(bigip_net_routing_bgp object,
+                                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "hold-time", value);
+}
+/** keep-alive. Default: `30`. */
+static inline bigip_got bigip_net_routing_bgp_get_keep_alive(bigip_net_routing_bgp object,
+                                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "keep-alive", value);
+}
+/** local-as. Default: `0`. */
+static inline bigip_got bigip_net_routing_bgp_get_local_as(bigip_net_routing_bgp object,
+                                                           int64_t *value) {
+    return bigip_model_integer(object.observation, "local-as", value);
+}
+/** log-neighbor-changes. Default: `disabled`. */
+static inline bigip_got bigip_net_routing_bgp_get_log_neighbor_changes(bigip_net_routing_bgp object,
+                                                                       const char **value) {
+    return bigip_model_text(object.observation, "log-neighbor-changes", value);
+}
+/** neighbor. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_routing_bgp_get_neighbor(bigip_net_routing_bgp object,
+                                                           const char *name,
+                                                           bigip_net_routing_bgp_neighbor *part) {
+    return bigip_model_part(object.observation, "net/routing/bgp/neighbor", name,
+                            &part->observation);
+}
+/** The next part of `neighbor` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_net_routing_bgp_next_neighbor(bigip_net_routing_bgp object, size_t *cursor,
+                                                       const char **name,
+                                                       bigip_net_routing_bgp_neighbor *part) {
+    return bigip_model_next_part(object.observation, "net/routing/bgp/neighbor", cursor, name,
+                                 &part->observation);
+}
+/** network. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_routing_bgp_get_network(bigip_net_routing_bgp object,
+                                                          const char *name,
+                                                          bigip_net_routing_bgp_network *part) {
+    return bigip_model_part(object.observation, "net/routing/bgp/network", name,
+                            &part->observation);
+}
+/** The next part of `network` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_net_routing_bgp_next_network(bigip_net_routing_bgp object, size_t *cursor,
+                                                      const char **name,
+                                                      bigip_net_routing_bgp_network *part) {
+    return bigip_model_next_part(object.observation, "net/routing/bgp/network", cursor, name,
+                                 &part->observation);
+}
+/** peer-group. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_routing_bgp_get_peer_group(bigip_net_routing_bgp object, const char *name,
+                                     bigip_net_routing_bgp_peer_group *part) {
+    return bigip_model_part(object.observation, "net/routing/bgp/peer-group", name,
+                            &part->observation);
+}
+/** The next part of `peer-group` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_net_routing_bgp_next_peer_group(bigip_net_routing_bgp object,
+                                                         size_t *cursor, const char **name,
+                                                         bigip_net_routing_bgp_peer_group *part) {
+    return bigip_model_next_part(object.observation, "net/routing/bgp/peer-group", cursor, name,
+                                 &part->observation);
+}
+/** profile. */
+static inline bigip_got bigip_net_routing_bgp_get_profile(bigip_net_routing_bgp object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "profile", value);
+}
+/** route-domain. */
+static inline bigip_got bigip_net_routing_bgp_get_route_domain(bigip_net_routing_bgp object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
+}
+/** router-id. */
+static inline bigip_got bigip_net_routing_bgp_get_router_id(bigip_net_routing_bgp object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "router-id", value);
+}
+/** scan-time. Default: `60`. */
+static inline bigip_got bigip_net_routing_bgp_get_scan_time(bigip_net_routing_bgp object,
+                                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "scan-time", value);
+}
+/** synchronization. Default: `disabled`. */
+static inline bigip_got bigip_net_routing_bgp_get_synchronization(bigip_net_routing_bgp object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "synchronization", value);
+}
+/** update-delay. Default: `120`. */
+static inline bigip_got bigip_net_routing_bgp_get_update_delay(bigip_net_routing_bgp object,
+                                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "update-delay", value);
+}
+/** view. Default: `disabled`. */
+static inline bigip_got bigip_net_routing_bgp_get_view_value(bigip_net_routing_bgp object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "view", value);
 }
 
 // net/routing/bgp/distance
 
 /** The kind `net/routing/bgp/distance`. */
 #define BIGIP_NET_ROUTING_BGP_DISTANCE_KIND "net/routing/bgp/distance"
-/** The access to `net/routing/bgp/distance`: `refer`. */
-#define BIGIP_NET_ROUTING_BGP_DISTANCE_ACCESS "refer"
+/** The access to `net/routing/bgp/distance`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_DISTANCE_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/bgp/distance`. */
 static inline bool bigip_net_routing_bgp_distance_of(const bigip_observation *observation,
                                                      bigip_net_routing_bgp_distance *object) {
     return bigip_model_of(observation, "net/routing/bgp/distance", &object->observation);
+}
+/** access-list. */
+static inline bigip_got
+bigip_net_routing_bgp_distance_get_access_list(bigip_net_routing_bgp_distance object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "access-list", value);
+}
+/** distance. */
+static inline bigip_got
+bigip_net_routing_bgp_distance_get_distance(bigip_net_routing_bgp_distance object, int64_t *value) {
+    return bigip_model_integer(object.observation, "distance", value);
 }
 
 // net/routing/bgp/neighbor
 
 /** The kind `net/routing/bgp/neighbor`. */
 #define BIGIP_NET_ROUTING_BGP_NEIGHBOR_KIND "net/routing/bgp/neighbor"
-/** The access to `net/routing/bgp/neighbor`: `refer`. */
-#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ACCESS "refer"
+/** The access to `net/routing/bgp/neighbor`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/bgp/neighbor`. */
 static inline bool bigip_net_routing_bgp_neighbor_of(const bigip_observation *observation,
                                                      bigip_net_routing_bgp_neighbor *object) {
     return bigip_model_of(observation, "net/routing/bgp/neighbor", &object->observation);
+}
+/** advertisement-interval. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_advertisement_interval(bigip_net_routing_bgp_neighbor object,
+                                                          int64_t *value) {
+    return bigip_model_integer(object.observation, "advertisement-interval", value);
+}
+/** allow-infinite-hold-time. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_allow_infinite_hold_time(bigip_net_routing_bgp_neighbor object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "allow-infinite-hold-time", value);
+}
+/** as-origination-interval. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_as_origination_interval(bigip_net_routing_bgp_neighbor object,
+                                                           int64_t *value) {
+    return bigip_model_integer(object.observation, "as-origination-interval", value);
+}
+/** collide-established. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_collide_established(bigip_net_routing_bgp_neighbor object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "collide-established", value);
+}
+/** connect-timer. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_connect_timer(bigip_net_routing_bgp_neighbor object,
+                                                 int64_t *value) {
+    return bigip_model_integer(object.observation, "connect-timer", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_description(bigip_net_routing_bgp_neighbor object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** ebgp-multihop. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_ebgp_multihop(bigip_net_routing_bgp_neighbor object,
+                                                 int64_t *value) {
+    return bigip_model_integer(object.observation, "ebgp-multihop", value);
+}
+/** enabled. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_enabled(bigip_net_routing_bgp_neighbor object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "enabled", value);
+}
+/** enforce-multihop. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_enforce_multihop(bigip_net_routing_bgp_neighbor object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "enforce-multihop", value);
+}
+/** fall-over. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_fall_over(bigip_net_routing_bgp_neighbor object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "fall-over", value);
+}
+/** hold-time. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_hold_time(bigip_net_routing_bgp_neighbor object,
+                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "hold-time", value);
+}
+/** keep-alive. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_keep_alive(bigip_net_routing_bgp_neighbor object,
+                                              int64_t *value) {
+    return bigip_model_integer(object.observation, "keep-alive", value);
+}
+/** local-as. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_local_as(bigip_net_routing_bgp_neighbor object, int64_t *value) {
+    return bigip_model_integer(object.observation, "local-as", value);
+}
+/** passive. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_passive(bigip_net_routing_bgp_neighbor object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "passive", value);
+}
+/** peer-group. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_peer_group(bigip_net_routing_bgp_neighbor object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "peer-group", value);
+}
+/** port. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_port(bigip_net_routing_bgp_neighbor object, int64_t *value) {
+    return bigip_model_integer(object.observation, "port", value);
+}
+/** remote-as. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_remote_as(bigip_net_routing_bgp_neighbor object,
+                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "remote-as", value);
+}
+/** restart-time. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_restart_time(bigip_net_routing_bgp_neighbor object,
+                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "restart-time", value);
+}
+/** update-source. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_update_source(bigip_net_routing_bgp_neighbor object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "update-source", value);
+}
+/** version. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_version(bigip_net_routing_bgp_neighbor object, int64_t *value) {
+    return bigip_model_integer(object.observation, "version", value);
+}
+/** vlan. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_vlan(bigip_net_routing_bgp_neighbor object, const char **value) {
+    return bigip_model_text(object.observation, "vlan", value);
 }
 
 // net/routing/bgp/network
 
 /** The kind `net/routing/bgp/network`. */
 #define BIGIP_NET_ROUTING_BGP_NETWORK_KIND "net/routing/bgp/network"
-/** The access to `net/routing/bgp/network`: `refer`. */
-#define BIGIP_NET_ROUTING_BGP_NETWORK_ACCESS "refer"
+/** The access to `net/routing/bgp/network`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NETWORK_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/bgp/network`. */
 static inline bool bigip_net_routing_bgp_network_of(const bigip_observation *observation,
                                                     bigip_net_routing_bgp_network *object) {
     return bigip_model_of(observation, "net/routing/bgp/network", &object->observation);
+}
+/** backdoor. */
+static inline bigip_got
+bigip_net_routing_bgp_network_get_backdoor(bigip_net_routing_bgp_network object,
+                                           const char **value) {
+    return bigip_model_text(object.observation, "backdoor", value);
+}
+/** route-map. */
+static inline bigip_got
+bigip_net_routing_bgp_network_get_route_map(bigip_net_routing_bgp_network object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "route-map", value);
 }
 
 // net/routing/bgp/peer-group
 
 /** The kind `net/routing/bgp/peer-group`. */
 #define BIGIP_NET_ROUTING_BGP_PEER_GROUP_KIND "net/routing/bgp/peer-group"
-/** The access to `net/routing/bgp/peer-group`: `refer`. */
-#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ACCESS "refer"
+/** The access to `net/routing/bgp/peer-group`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/bgp/peer-group`. */
 static inline bool bigip_net_routing_bgp_peer_group_of(const bigip_observation *observation,
                                                        bigip_net_routing_bgp_peer_group *object) {
     return bigip_model_of(observation, "net/routing/bgp/peer-group", &object->observation);
+}
+/** advertisement-interval. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_advertisement_interval(bigip_net_routing_bgp_peer_group object,
+                                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "advertisement-interval", value);
+}
+/** allow-infinite-hold-time. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_get_allow_infinite_hold_time(
+    bigip_net_routing_bgp_peer_group object, const char **value) {
+    return bigip_model_text(object.observation, "allow-infinite-hold-time", value);
+}
+/** as-origination-interval. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_get_as_origination_interval(
+    bigip_net_routing_bgp_peer_group object, int64_t *value) {
+    return bigip_model_integer(object.observation, "as-origination-interval", value);
+}
+/** collide-established. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_collide_established(bigip_net_routing_bgp_peer_group object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "collide-established", value);
+}
+/** connect-timer. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_connect_timer(bigip_net_routing_bgp_peer_group object,
+                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "connect-timer", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_description(bigip_net_routing_bgp_peer_group object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** ebgp-multihop. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_ebgp_multihop(bigip_net_routing_bgp_peer_group object,
+                                                   int64_t *value) {
+    return bigip_model_integer(object.observation, "ebgp-multihop", value);
+}
+/** enabled. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_enabled(bigip_net_routing_bgp_peer_group object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "enabled", value);
+}
+/** enforce-multihop. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_enforce_multihop(bigip_net_routing_bgp_peer_group object,
+                                                      const char **value) {
+    return bigip_model_text(object.observation, "enforce-multihop", value);
+}
+/** fall-over. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_fall_over(bigip_net_routing_bgp_peer_group object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "fall-over", value);
+}
+/** hold-time. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_hold_time(bigip_net_routing_bgp_peer_group object,
+                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "hold-time", value);
+}
+/** keep-alive. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_keep_alive(bigip_net_routing_bgp_peer_group object,
+                                                int64_t *value) {
+    return bigip_model_integer(object.observation, "keep-alive", value);
+}
+/** local-as. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_local_as(bigip_net_routing_bgp_peer_group object,
+                                              int64_t *value) {
+    return bigip_model_integer(object.observation, "local-as", value);
+}
+/** passive. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_passive(bigip_net_routing_bgp_peer_group object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "passive", value);
+}
+/** port. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_port(bigip_net_routing_bgp_peer_group object, int64_t *value) {
+    return bigip_model_integer(object.observation, "port", value);
+}
+/** remote-as. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_remote_as(bigip_net_routing_bgp_peer_group object,
+                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "remote-as", value);
+}
+/** restart-time. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_restart_time(bigip_net_routing_bgp_peer_group object,
+                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "restart-time", value);
+}
+/** update-source. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_update_source(bigip_net_routing_bgp_peer_group object,
+                                                   const char **value) {
+    return bigip_model_text(object.observation, "update-source", value);
+}
+/** version. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_version(bigip_net_routing_bgp_peer_group object,
+                                             int64_t *value) {
+    return bigip_model_integer(object.observation, "version", value);
 }
 
 // net/routing/community-list
 
 /** The kind `net/routing/community-list`. */
 #define BIGIP_NET_ROUTING_COMMUNITY_LIST_KIND "net/routing/community-list"
-/** The access to `net/routing/community-list`: `refer`. */
-#define BIGIP_NET_ROUTING_COMMUNITY_LIST_ACCESS "refer"
+/** The access to `net/routing/community-list`: `read`. */
+#define BIGIP_NET_ROUTING_COMMUNITY_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/community-list`. */
 static inline bool bigip_net_routing_community_list_of(const bigip_observation *observation,
                                                        bigip_net_routing_community_list *object) {
     return bigip_model_of(observation, "net/routing/community-list", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_routing_community_list_get_app_service(bigip_net_routing_community_list object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_routing_community_list_get_description(bigip_net_routing_community_list object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** entries. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_routing_community_list_get_entries(bigip_net_routing_community_list object,
+                                             const char *name,
+                                             bigip_net_routing_community_list_entry *part) {
+    return bigip_model_part(object.observation, "net/routing/community-list/entries", name,
+                            &part->observation);
+}
+/** The next part of `entries` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_net_routing_community_list_next_entries(bigip_net_routing_community_list object,
+                                              size_t *cursor, const char **name,
+                                              bigip_net_routing_community_list_entry *part) {
+    return bigip_model_next_part(object.observation, "net/routing/community-list/entries", cursor,
+                                 name, &part->observation);
+}
+/** route-domain. */
+static inline bigip_got
+bigip_net_routing_community_list_get_route_domain(bigip_net_routing_community_list object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
+}
+/** type. Default: `standard`. */
+static inline bigip_got
+bigip_net_routing_community_list_get_type(bigip_net_routing_community_list object,
+                                          const char **value) {
+    return bigip_model_text(object.observation, "type", value);
 }
 
 // net/routing/community-list/entries
 
 /** The kind `net/routing/community-list/entries`. */
 #define BIGIP_NET_ROUTING_COMMUNITY_LIST_ENTRY_KIND "net/routing/community-list/entries"
-/** The access to `net/routing/community-list/entries`: `refer`. */
-#define BIGIP_NET_ROUTING_COMMUNITY_LIST_ENTRY_ACCESS "refer"
+/** The access to `net/routing/community-list/entries`: `read`. */
+#define BIGIP_NET_ROUTING_COMMUNITY_LIST_ENTRY_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/community-list/entries`. */
 static inline bool
 bigip_net_routing_community_list_entry_of(const bigip_observation *observation,
                                           bigip_net_routing_community_list_entry *object) {
     return bigip_model_of(observation, "net/routing/community-list/entries", &object->observation);
 }
+/** action. */
+static inline bigip_got
+bigip_net_routing_community_list_entry_get_action(bigip_net_routing_community_list_entry object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** regex. */
+static inline bigip_got
+bigip_net_routing_community_list_entry_get_regex(bigip_net_routing_community_list_entry object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "regex", value);
+}
 
 // net/routing/debug
 
 /** The kind `net/routing/debug`. */
 #define BIGIP_NET_ROUTING_DEBUG_KIND "net/routing/debug"
-/** The access to `net/routing/debug`: `refer`. */
-#define BIGIP_NET_ROUTING_DEBUG_ACCESS "refer"
+/** The access to `net/routing/debug`: `read`. */
+#define BIGIP_NET_ROUTING_DEBUG_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/debug`. */
 static inline bool bigip_net_routing_debug_of(const bigip_observation *observation,
                                               bigip_net_routing_debug *object) {
     return bigip_model_of(observation, "net/routing/debug", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_net_routing_debug_get_app_service(bigip_net_routing_debug object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** bfd. */
+static inline bigip_got bigip_net_routing_debug_get_bfd(bigip_net_routing_debug object,
+                                                        bigip_names *value) {
+    return bigip_model_links(object.observation, "bfd", value);
+}
+/** bgp. */
+static inline bigip_got bigip_net_routing_debug_get_bgp(bigip_net_routing_debug object,
+                                                        bigip_names *value) {
+    return bigip_model_links(object.observation, "bgp", value);
+}
+/** nsm. */
+static inline bigip_got bigip_net_routing_debug_get_nsm(bigip_net_routing_debug object,
+                                                        bigip_names *value) {
+    return bigip_model_links(object.observation, "nsm", value);
+}
+/** route-domain. */
+static inline bigip_got bigip_net_routing_debug_get_route_domain(bigip_net_routing_debug object,
+                                                                 const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
 }
 
 // net/routing/extcommunity-list
 
 /** The kind `net/routing/extcommunity-list`. */
 #define BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_KIND "net/routing/extcommunity-list"
-/** The access to `net/routing/extcommunity-list`: `refer`. */
-#define BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ACCESS "refer"
+/** The access to `net/routing/extcommunity-list`: `read`. */
+#define BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/extcommunity-list`. */
 static inline bool
 bigip_net_routing_extcommunity_list_of(const bigip_observation *observation,
                                        bigip_net_routing_extcommunity_list *object) {
     return bigip_model_of(observation, "net/routing/extcommunity-list", &object->observation);
 }
+/** app-service. */
+static inline bigip_got
+bigip_net_routing_extcommunity_list_get_app_service(bigip_net_routing_extcommunity_list object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_routing_extcommunity_list_get_description(bigip_net_routing_extcommunity_list object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** entries. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_routing_extcommunity_list_get_entries(bigip_net_routing_extcommunity_list object,
+                                                const char *name,
+                                                bigip_net_routing_extcommunity_list_entry *part) {
+    return bigip_model_part(object.observation, "net/routing/extcommunity-list/entries", name,
+                            &part->observation);
+}
+/** The next part of `entries` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_net_routing_extcommunity_list_next_entries(bigip_net_routing_extcommunity_list object,
+                                                 size_t *cursor, const char **name,
+                                                 bigip_net_routing_extcommunity_list_entry *part) {
+    return bigip_model_next_part(object.observation, "net/routing/extcommunity-list/entries",
+                                 cursor, name, &part->observation);
+}
+/** route-domain. */
+static inline bigip_got
+bigip_net_routing_extcommunity_list_get_route_domain(bigip_net_routing_extcommunity_list object,
+                                                     const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
+}
+/** type. Default: `standard`. */
+static inline bigip_got
+bigip_net_routing_extcommunity_list_get_type(bigip_net_routing_extcommunity_list object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "type", value);
+}
 
 // net/routing/extcommunity-list/entries
 
 /** The kind `net/routing/extcommunity-list/entries`. */
 #define BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ENTRY_KIND "net/routing/extcommunity-list/entries"
-/** The access to `net/routing/extcommunity-list/entries`: `refer`. */
-#define BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ENTRY_ACCESS "refer"
+/** The access to `net/routing/extcommunity-list/entries`: `read`. */
+#define BIGIP_NET_ROUTING_EXTCOMMUNITY_LIST_ENTRY_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/extcommunity-list/entries`.
  */
 static inline bool
@@ -4261,30 +5351,103 @@ bigip_net_routing_extcommunity_list_entry_of(const bigip_observation *observatio
     return bigip_model_of(observation, "net/routing/extcommunity-list/entries",
                           &object->observation);
 }
+/** action. */
+static inline bigip_got bigip_net_routing_extcommunity_list_entry_get_action(
+    bigip_net_routing_extcommunity_list_entry object, const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** regex. */
+static inline bigip_got bigip_net_routing_extcommunity_list_entry_get_regex(
+    bigip_net_routing_extcommunity_list_entry object, const char **value) {
+    return bigip_model_text(object.observation, "regex", value);
+}
+/** rt. */
+static inline bigip_got
+bigip_net_routing_extcommunity_list_entry_get_rt(bigip_net_routing_extcommunity_list_entry object,
+                                                 const char **value) {
+    return bigip_model_text(object.observation, "rt", value);
+}
+/** soo. */
+static inline bigip_got
+bigip_net_routing_extcommunity_list_entry_get_soo(bigip_net_routing_extcommunity_list_entry object,
+                                                  const char **value) {
+    return bigip_model_text(object.observation, "soo", value);
+}
 
 // net/routing/prefix-list
 
 /** The kind `net/routing/prefix-list`. */
 #define BIGIP_NET_ROUTING_PREFIX_LIST_KIND "net/routing/prefix-list"
-/** The access to `net/routing/prefix-list`: `refer`. */
-#define BIGIP_NET_ROUTING_PREFIX_LIST_ACCESS "refer"
+/** The access to `net/routing/prefix-list`: `read`. */
+#define BIGIP_NET_ROUTING_PREFIX_LIST_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/prefix-list`. */
 static inline bool bigip_net_routing_prefix_list_of(const bigip_observation *observation,
                                                     bigip_net_routing_prefix_list *object) {
     return bigip_model_of(observation, "net/routing/prefix-list", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_routing_prefix_list_get_app_service(bigip_net_routing_prefix_list object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_routing_prefix_list_get_description(bigip_net_routing_prefix_list object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** entries. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_routing_prefix_list_get_entries(bigip_net_routing_prefix_list object, const char *name,
+                                          bigip_net_routing_prefix_list_entry *part) {
+    return bigip_model_part(object.observation, "net/routing/prefix-list/entries", name,
+                            &part->observation);
+}
+/** The next part of `entries` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_net_routing_prefix_list_next_entries(bigip_net_routing_prefix_list object, size_t *cursor,
+                                           const char **name,
+                                           bigip_net_routing_prefix_list_entry *part) {
+    return bigip_model_next_part(object.observation, "net/routing/prefix-list/entries", cursor,
+                                 name, &part->observation);
+}
+/** route-domain. */
+static inline bigip_got
+bigip_net_routing_prefix_list_get_route_domain(bigip_net_routing_prefix_list object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
 }
 
 // net/routing/prefix-list/entries
 
 /** The kind `net/routing/prefix-list/entries`. */
 #define BIGIP_NET_ROUTING_PREFIX_LIST_ENTRY_KIND "net/routing/prefix-list/entries"
-/** The access to `net/routing/prefix-list/entries`: `refer`. */
-#define BIGIP_NET_ROUTING_PREFIX_LIST_ENTRY_ACCESS "refer"
+/** The access to `net/routing/prefix-list/entries`: `read`. */
+#define BIGIP_NET_ROUTING_PREFIX_LIST_ENTRY_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/prefix-list/entries`. */
 static inline bool
 bigip_net_routing_prefix_list_entry_of(const bigip_observation *observation,
                                        bigip_net_routing_prefix_list_entry *object) {
     return bigip_model_of(observation, "net/routing/prefix-list/entries", &object->observation);
+}
+/** action. */
+static inline bigip_got
+bigip_net_routing_prefix_list_entry_get_action(bigip_net_routing_prefix_list_entry object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "action", value);
+}
+/** prefix. */
+static inline bigip_got
+bigip_net_routing_prefix_list_entry_get_prefix(bigip_net_routing_prefix_list_entry object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "prefix", value);
+}
+/** prefix-len-range. */
+static inline bigip_got
+bigip_net_routing_prefix_list_entry_get_prefix_len_range(bigip_net_routing_prefix_list_entry object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "prefix-len-range", value);
 }
 
 // net/routing/profile/bgp
@@ -4310,6 +5473,12 @@ bigip_net_routing_profile_bgp_get_aggregate_nexthop_check(bigip_net_routing_prof
                                                           const char **value) {
     return bigip_model_text(object.observation, "aggregate-nexthop-check", value);
 }
+/** app-service. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_app_service(bigip_net_routing_profile_bgp object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
 /** as-local-count. */
 static inline bigip_got
 bigip_net_routing_profile_bgp_get_as_local_count(bigip_net_routing_profile_bgp object,
@@ -4321,6 +5490,18 @@ static inline bigip_got
 bigip_net_routing_profile_bgp_get_bgp_multiple_instance(bigip_net_routing_profile_bgp object,
                                                         const char **value) {
     return bigip_model_text(object.observation, "bgp-multiple-instance", value);
+}
+/** defaults-from. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_defaults_from(bigip_net_routing_profile_bgp object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "defaults-from", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_description(bigip_net_routing_profile_bgp object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "description", value);
 }
 /** extended-asn-cap. */
 static inline bigip_got
@@ -4339,24 +5520,63 @@ bigip_net_routing_profile_bgp_get_router_id(bigip_net_routing_profile_bgp object
 
 /** The kind `net/routing/route-map`. */
 #define BIGIP_NET_ROUTING_ROUTE_MAP_KIND "net/routing/route-map"
-/** The access to `net/routing/route-map`: `refer`. */
-#define BIGIP_NET_ROUTING_ROUTE_MAP_ACCESS "refer"
+/** The access to `net/routing/route-map`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/route-map`. */
 static inline bool bigip_net_routing_route_map_of(const bigip_observation *observation,
                                                   bigip_net_routing_route_map *object) {
     return bigip_model_of(observation, "net/routing/route-map", &object->observation);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_routing_route_map_get_app_service(bigip_net_routing_route_map object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got
+bigip_net_routing_route_map_get_description(bigip_net_routing_route_map object,
+                                            const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** entries. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_routing_route_map_get_entries(bigip_net_routing_route_map object, const char *name,
+                                        bigip_net_routing_route_map_entry *part) {
+    return bigip_model_part(object.observation, "net/routing/route-map/entries", name,
+                            &part->observation);
+}
+/** The next part of `entries` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_net_routing_route_map_next_entries(bigip_net_routing_route_map object, size_t *cursor,
+                                         const char **name,
+                                         bigip_net_routing_route_map_entry *part) {
+    return bigip_model_next_part(object.observation, "net/routing/route-map/entries", cursor, name,
+                                 &part->observation);
+}
+/** route-domain. */
+static inline bigip_got
+bigip_net_routing_route_map_get_route_domain(bigip_net_routing_route_map object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "route-domain", value);
 }
 
 // net/routing/route-map/entries
 
 /** The kind `net/routing/route-map/entries`. */
 #define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_KIND "net/routing/route-map/entries"
-/** The access to `net/routing/route-map/entries`: `refer`. */
-#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_ACCESS "refer"
+/** The access to `net/routing/route-map/entries`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/routing/route-map/entries`. */
 static inline bool bigip_net_routing_route_map_entry_of(const bigip_observation *observation,
                                                         bigip_net_routing_route_map_entry *object) {
     return bigip_model_of(observation, "net/routing/route-map/entries", &object->observation);
+}
+/** action. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_get_action(bigip_net_routing_route_map_entry object,
+                                             const char **value) {
+    return bigip_model_text(object.observation, "action", value);
 }
 
 // net/rst-cause
@@ -4456,6 +5676,11 @@ static inline bigip_got bigip_net_self_get_fw_staged_policy_rules(bigip_net_self
 /** undefined. */
 static inline bigip_got bigip_net_self_get_undefined(bigip_net_self object, const char **value) {
     return bigip_model_text(object.observation, "undefined", value);
+}
+/** allow-service. */
+static inline bigip_got bigip_net_self_get_allow_service(bigip_net_self object,
+                                                         bigip_names *value) {
+    return bigip_model_links(object.observation, "allow-service", value);
 }
 
 // net/self-allow
@@ -4796,48 +6021,198 @@ static inline bool bigip_net_sfc_stats_of(const bigip_observation *observation,
 
 /** The kind `net/sfc/chain`. */
 #define BIGIP_NET_SFC_CHAIN_KIND "net/sfc/chain"
-/** The access to `net/sfc/chain`: `refer`. */
-#define BIGIP_NET_SFC_CHAIN_ACCESS "refer"
+/** The access to `net/sfc/chain`: `read`. */
+#define BIGIP_NET_SFC_CHAIN_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/sfc/chain`. */
 static inline bool bigip_net_sfc_chain_of(const bigip_observation *observation,
                                           bigip_net_sfc_chain *object) {
     return bigip_model_of(observation, "net/sfc/chain", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_net_sfc_chain_get_app_service(bigip_net_sfc_chain object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** chain-type. Default: `symmetric`. */
+static inline bigip_got bigip_net_sfc_chain_get_chain_type(bigip_net_sfc_chain object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "chain-type", value);
+}
+/** description. */
+static inline bigip_got bigip_net_sfc_chain_get_description(bigip_net_sfc_chain object,
+                                                            const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** enabled. Default: `true`. */
+static inline bigip_got bigip_net_sfc_chain_get_enabled(bigip_net_sfc_chain object, bool *value) {
+    return bigip_model_flag(object.observation, "enabled", value);
+}
+/** hops. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_sfc_chain_get_hops(bigip_net_sfc_chain object, const char *name,
+                                                     bigip_net_sfc_chain_hop *part) {
+    return bigip_model_part(object.observation, "net/sfc/chain/hops", name, &part->observation);
+}
+/** The next part of `hops` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_net_sfc_chain_next_hops(bigip_net_sfc_chain object, size_t *cursor,
+                                                 const char **name, bigip_net_sfc_chain_hop *part) {
+    return bigip_model_next_part(object.observation, "net/sfc/chain/hops", cursor, name,
+                                 &part->observation);
+}
+/** path-id. Default: `0`. */
+static inline bigip_got bigip_net_sfc_chain_get_path_id(bigip_net_sfc_chain object,
+                                                        int64_t *value) {
+    return bigip_model_integer(object.observation, "path-id", value);
+}
+/** start-service-index. Default: `255`. */
+static inline bigip_got bigip_net_sfc_chain_get_start_service_index(bigip_net_sfc_chain object,
+                                                                    int64_t *value) {
+    return bigip_model_integer(object.observation, "start-service-index", value);
 }
 
 // net/sfc/chain/hops
 
 /** The kind `net/sfc/chain/hops`. */
 #define BIGIP_NET_SFC_CHAIN_HOP_KIND "net/sfc/chain/hops"
-/** The access to `net/sfc/chain/hops`: `refer`. */
-#define BIGIP_NET_SFC_CHAIN_HOP_ACCESS "refer"
+/** The access to `net/sfc/chain/hops`: `read`. */
+#define BIGIP_NET_SFC_CHAIN_HOP_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/sfc/chain/hops`. */
 static inline bool bigip_net_sfc_chain_hop_of(const bigip_observation *observation,
                                               bigip_net_sfc_chain_hop *object) {
     return bigip_model_of(observation, "net/sfc/chain/hops", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_net_sfc_chain_hop_get_app_service(bigip_net_sfc_chain_hop object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_net_sfc_chain_hop_get_description(bigip_net_sfc_chain_hop object,
+                                                                const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** hopkey. */
+static inline bigip_got bigip_net_sfc_chain_hop_get_hopkey(bigip_net_sfc_chain_hop object,
+                                                           const char **value) {
+    return bigip_model_text(object.observation, "hopkey", value);
+}
+/** nexthop-endpoint-ip. */
+static inline bigip_got
+bigip_net_sfc_chain_hop_get_nexthop_endpoint_ip(bigip_net_sfc_chain_hop object,
+                                                const char **value) {
+    return bigip_model_text(object.observation, "nexthop-endpoint-ip", value);
+}
+/** nexthop-service. */
+static inline bigip_got bigip_net_sfc_chain_hop_get_nexthop_service(bigip_net_sfc_chain_hop object,
+                                                                    const char **value) {
+    return bigip_model_text(object.observation, "nexthop-service", value);
+}
+/** service-index. */
+static inline bigip_got bigip_net_sfc_chain_hop_get_service_index(bigip_net_sfc_chain_hop object,
+                                                                  int64_t *value) {
+    return bigip_model_integer(object.observation, "service-index", value);
+}
+/** source-interface. */
+static inline bigip_got bigip_net_sfc_chain_hop_get_source_interface(bigip_net_sfc_chain_hop object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "source-interface", value);
 }
 
 // net/sfc/hop
 
 /** The kind `net/sfc/hop`. */
 #define BIGIP_NET_SFC_HOP_KIND "net/sfc/hop"
-/** The access to `net/sfc/hop`: `refer`. */
-#define BIGIP_NET_SFC_HOP_ACCESS "refer"
+/** The access to `net/sfc/hop`: `read`. */
+#define BIGIP_NET_SFC_HOP_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/sfc/hop`. */
 static inline bool bigip_net_sfc_hop_of(const bigip_observation *observation,
                                         bigip_net_sfc_hop *object) {
     return bigip_model_of(observation, "net/sfc/hop", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_net_sfc_hop_get_app_service(bigip_net_sfc_hop object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_net_sfc_hop_get_description(bigip_net_sfc_hop object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** hopkey. Default: `service-index`. */
+static inline bigip_got bigip_net_sfc_hop_get_hopkey(bigip_net_sfc_hop object, const char **value) {
+    return bigip_model_text(object.observation, "hopkey", value);
+}
+/** nexthop-endpoint-ip. Default: `any6`. */
+static inline bigip_got bigip_net_sfc_hop_get_nexthop_endpoint_ip(bigip_net_sfc_hop object,
+                                                                  const char **value) {
+    return bigip_model_text(object.observation, "nexthop-endpoint-ip", value);
+}
+/** nexthop-service. */
+static inline bigip_got bigip_net_sfc_hop_get_nexthop_service(bigip_net_sfc_hop object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "nexthop-service", value);
+}
+/** service-index. Default: `0`. */
+static inline bigip_got bigip_net_sfc_hop_get_service_index(bigip_net_sfc_hop object,
+                                                            int64_t *value) {
+    return bigip_model_integer(object.observation, "service-index", value);
+}
+/** source-interface. */
+static inline bigip_got bigip_net_sfc_hop_get_source_interface(bigip_net_sfc_hop object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "source-interface", value);
 }
 
 // net/sfc/sf
 
 /** The kind `net/sfc/sf`. */
 #define BIGIP_NET_SFC_SF_KIND "net/sfc/sf"
-/** The access to `net/sfc/sf`: `refer`. */
-#define BIGIP_NET_SFC_SF_ACCESS "refer"
+/** The access to `net/sfc/sf`: `read`. */
+#define BIGIP_NET_SFC_SF_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/sfc/sf`. */
 static inline bool bigip_net_sfc_sf_of(const bigip_observation *observation,
                                        bigip_net_sfc_sf *object) {
     return bigip_model_of(observation, "net/sfc/sf", &object->observation);
+}
+/** app-service. */
+static inline bigip_got bigip_net_sfc_sf_get_app_service(bigip_net_sfc_sf object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
+}
+/** description. */
+static inline bigip_got bigip_net_sfc_sf_get_description(bigip_net_sfc_sf object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "description", value);
+}
+/** egress-interface. */
+static inline bigip_got bigip_net_sfc_sf_get_egress_interface(bigip_net_sfc_sf object,
+                                                              const char **value) {
+    return bigip_model_text(object.observation, "egress-interface", value);
+}
+/** ingress-interface. */
+static inline bigip_got bigip_net_sfc_sf_get_ingress_interface(bigip_net_sfc_sf object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "ingress-interface", value);
+}
+/** ip-address. */
+static inline bigip_got bigip_net_sfc_sf_get_ip_address(bigip_net_sfc_sf object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "ip-address", value);
+}
+/** nsh-aware. Default: `disabled`. */
+static inline bigip_got bigip_net_sfc_sf_get_nsh_aware(bigip_net_sfc_sf object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "nsh-aware", value);
+}
+/** pool-name. */
+static inline bigip_got bigip_net_sfc_sf_get_pool_name(bigip_net_sfc_sf object,
+                                                       const char **value) {
+    return bigip_model_text(object.observation, "pool-name", value);
+}
+/** virtual-name. */
+static inline bigip_got bigip_net_sfc_sf_get_virtual_name(bigip_net_sfc_sf object,
+                                                          const char **value) {
+    return bigip_model_text(object.observation, "virtual-name", value);
 }
 
 // net/stp
@@ -5051,12 +6426,23 @@ static inline bigip_got bigip_net_trunk_get_interfaces(bigip_net_trunk object, b
 
 /** The kind `net/tunnels/endpoint`. */
 #define BIGIP_NET_TUNNELS_ENDPOINT_KIND "net/tunnels/endpoint"
-/** The access to `net/tunnels/endpoint`: `refer`. */
-#define BIGIP_NET_TUNNELS_ENDPOINT_ACCESS "refer"
+/** The access to `net/tunnels/endpoint`: `read`. */
+#define BIGIP_NET_TUNNELS_ENDPOINT_ACCESS "read"
 /** True, and the object, if the observation has the kind `net/tunnels/endpoint`. */
 static inline bool bigip_net_tunnels_endpoint_of(const bigip_observation *observation,
                                                  bigip_net_tunnels_endpoint *object) {
     return bigip_model_of(observation, "net/tunnels/endpoint", &object->observation);
+}
+/** remote-address. */
+static inline bigip_got
+bigip_net_tunnels_endpoint_get_remote_address(bigip_net_tunnels_endpoint object,
+                                              const char **value) {
+    return bigip_model_text(object.observation, "remote-address", value);
+}
+/** tunnel-name. */
+static inline bigip_got
+bigip_net_tunnels_endpoint_get_tunnel_name(bigip_net_tunnels_endpoint object, const char **value) {
+    return bigip_model_text(object.observation, "tunnel-name", value);
 }
 
 // net/tunnels/etherip
@@ -5273,12 +6659,12 @@ static inline bigip_got bigip_net_tunnels_gre_get_tm_partition(bigip_net_tunnels
                                                                const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
-/** rx-csum. */
+/** rx-csum. Default: `disabled`. */
 static inline bigip_got bigip_net_tunnels_gre_get_rx_csum(bigip_net_tunnels_gre object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "rx-csum", value);
 }
-/** tx-csum. */
+/** tx-csum. Default: `disabled`. */
 static inline bigip_got bigip_net_tunnels_gre_get_tx_csum(bigip_net_tunnels_gre object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "tx-csum", value);
@@ -5634,8 +7020,8 @@ bigip_net_tunnels_tunnel_get_secondary_address(bigip_net_tunnels_tunnel object,
 }
 /** tos. Default: `65535`. */
 static inline bigip_got bigip_net_tunnels_tunnel_get_tos(bigip_net_tunnels_tunnel object,
-                                                         const char **value) {
-    return bigip_model_text(object.observation, "tos", value);
+                                                         int64_t *value) {
+    return bigip_model_integer(object.observation, "tos", value);
 }
 /** traffic-group. */
 static inline bigip_got bigip_net_tunnels_tunnel_get_traffic_group(bigip_net_tunnels_tunnel object,
@@ -5812,9 +7198,8 @@ bigip_net_tunnels_tunnel_clear_secondary_address(bigip_net_tunnels_tunnel_edit e
 }
 /** Sets `tos`. */
 static inline bigip_result bigip_net_tunnels_tunnel_set_tos(bigip_net_tunnels_tunnel_edit edit,
-                                                            const char *value,
-                                                            bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "tos", value, error);
+                                                            int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "tos", value, error);
 }
 /** Gives `tos` back its default. */
 static inline bigip_result bigip_net_tunnels_tunnel_clear_tos(bigip_net_tunnels_tunnel_edit edit,
@@ -5987,17 +7372,17 @@ static inline bigip_got bigip_net_tunnels_wccp_get_tm_partition(bigip_net_tunnel
                                                                 const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
-/** rx-csum. */
+/** rx-csum. Default: `disabled`. */
 static inline bigip_got bigip_net_tunnels_wccp_get_rx_csum(bigip_net_tunnels_wccp object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "rx-csum", value);
 }
-/** tx-csum. */
+/** tx-csum. Default: `disabled`. */
 static inline bigip_got bigip_net_tunnels_wccp_get_tx_csum(bigip_net_tunnels_wccp object,
                                                            const char **value) {
     return bigip_model_text(object.observation, "tx-csum", value);
 }
-/** wccp-version. */
+/** wccp-version. Default: `2`. */
 static inline bigip_got bigip_net_tunnels_wccp_get_wccp_version(bigip_net_tunnels_wccp object,
                                                                 const char **value) {
     return bigip_model_text(object.observation, "wccp-version", value);
@@ -6099,7 +7484,7 @@ static inline bigip_got bigip_net_vlan_get_tag(bigip_net_vlan object, int64_t *v
 static inline bigip_got bigip_net_vlan_get_interfaces(bigip_net_vlan object, const char **value) {
     return bigip_model_text(object.observation, "interfaces", value);
 }
-/** dag-adjustment. */
+/** dag-adjustment. Default: `xor-5mid-xor-5low`. */
 static inline bigip_got bigip_net_vlan_get_dag_adjustment(bigip_net_vlan object,
                                                           const char **value) {
     return bigip_model_text(object.observation, "dag-adjustment", value);
@@ -6108,11 +7493,11 @@ static inline bigip_got bigip_net_vlan_get_dag_adjustment(bigip_net_vlan object,
 static inline bigip_got bigip_net_vlan_get_fwd_mode(bigip_net_vlan object, const char **value) {
     return bigip_model_text(object.observation, "fwd-mode", value);
 }
-/** ipv6-prefix-len. */
+/** ipv6-prefix-len. Default: `128`. */
 static inline bigip_got bigip_net_vlan_get_ipv6_prefix_len(bigip_net_vlan object, int64_t *value) {
     return bigip_model_integer(object.observation, "ipv6-prefix-len", value);
 }
-/** nti. */
+/** nti. Default: `0`. */
 static inline bigip_got bigip_net_vlan_get_nti(bigip_net_vlan object, int64_t *value) {
     return bigip_model_integer(object.observation, "nti", value);
 }
@@ -6194,6 +7579,17 @@ static inline bigip_got bigip_net_vlan_group_get_tm_partition(bigip_net_vlan_gro
 static inline bigip_got bigip_net_vlan_group_get_members(bigip_net_vlan_group object,
                                                          bigip_names *value) {
     return bigip_model_links(object.observation, "members", value);
+}
+/** proxy-excludes. */
+static inline bigip_got bigip_net_vlan_group_get_proxy_excludes(bigip_net_vlan_group object,
+                                                                bigip_names *value) {
+    return bigip_model_links(object.observation, "proxy-excludes", value);
+}
+/** vwire-propagate-linkstatus. Default: `disabled`. */
+static inline bigip_got
+bigip_net_vlan_group_get_vwire_propagate_linkstatus(bigip_net_vlan_group object,
+                                                    const char **value) {
+    return bigip_model_text(object.observation, "vwire-propagate-linkstatus", value);
 }
 
 // net/vlan/interfaces
@@ -6313,8 +7709,8 @@ static inline bigip_got bigip_net_wccp_service_get_return_method(bigip_net_wccp_
 }
 /** routers. */
 static inline bigip_got bigip_net_wccp_service_get_routers(bigip_net_wccp_service object,
-                                                           const char **value) {
-    return bigip_model_text(object.observation, "routers", value);
+                                                           bigip_names *value) {
+    return bigip_model_links(object.observation, "routers", value);
 }
 /** traffic-assign. Default: `hash`. */
 static inline bigip_got bigip_net_wccp_service_get_traffic_assign(bigip_net_wccp_service object,
@@ -6329,13 +7725,23 @@ bigip_net_wccp_service_get_tunnel_local_address(bigip_net_wccp_service object, c
 /** tunnel-remote-addresses. */
 static inline bigip_got
 bigip_net_wccp_service_get_tunnel_remote_addresses(bigip_net_wccp_service object,
-                                                   const char **value) {
-    return bigip_model_text(object.observation, "tunnel-remote-addresses", value);
+                                                   bigip_names *value) {
+    return bigip_model_links(object.observation, "tunnel-remote-addresses", value);
 }
 /** weight. Default: `50`. */
 static inline bigip_got bigip_net_wccp_service_get_weight(bigip_net_wccp_service object,
                                                           int64_t *value) {
     return bigip_model_integer(object.observation, "weight", value);
+}
+/** alt-hash-fields. */
+static inline bigip_got bigip_net_wccp_service_get_alt_hash_fields(bigip_net_wccp_service object,
+                                                                   const char **value) {
+    return bigip_model_text(object.observation, "alt-hash-fields", value);
+}
+/** custom-mask. */
+static inline bigip_got bigip_net_wccp_service_get_custom_mask(bigip_net_wccp_service object,
+                                                               int64_t *value) {
+    return bigip_model_integer(object.observation, "custom-mask", value);
 }
 
 #ifdef __cplusplus

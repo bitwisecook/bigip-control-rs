@@ -344,8 +344,8 @@ static inline bool bigip_wom_local_endpoint_of(const bigip_observation *observat
 }
 /** addresses. */
 static inline bigip_got bigip_wom_local_endpoint_get_addresses(bigip_wom_local_endpoint object,
-                                                               const char **value) {
-    return bigip_model_text(object.observation, "addresses", value);
+                                                               bigip_names *value) {
+    return bigip_model_links(object.observation, "addresses", value);
 }
 /** allow-nat. Default: `enabled`. */
 static inline bigip_got bigip_wom_local_endpoint_get_allow_nat(bigip_wom_local_endpoint object,
@@ -796,8 +796,8 @@ bigip_wom_server_discovery_get_rtt_threshold(bigip_wom_server_discovery object, 
 /** subnet-filter. */
 static inline bigip_got
 bigip_wom_server_discovery_get_subnet_filter(bigip_wom_server_discovery object,
-                                             const char **value) {
-    return bigip_model_text(object.observation, "subnet-filter", value);
+                                             bigip_names *value) {
+    return bigip_model_links(object.observation, "subnet-filter", value);
 }
 /** time-unit. Default: `days`. */
 static inline bigip_got bigip_wom_server_discovery_get_time_unit(bigip_wom_server_discovery object,

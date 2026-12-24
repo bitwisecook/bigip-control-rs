@@ -9,6 +9,7 @@ import type * as $apiProtection from "./apiProtection.mjs";
 import type * as $apm from "./apm.mjs";
 import type * as $asm from "./asm.mjs";
 import type * as $cli from "./cli.mjs";
+import type * as $cloud from "./cloud.mjs";
 import type * as $gtm from "./gtm.mjs";
 import type * as $ilx from "./ilx.mjs";
 import type * as $liveUpdate from "./liveUpdate.mjs";
@@ -33,6 +34,7 @@ export interface Components<S extends Scope>
     $apm.Components<S>,
     $asm.Components<S>,
     $cli.Components<S>,
+    $cloud.Components<S>,
     $gtm.Components<S>,
     $ilx.Components<S>,
     $liveUpdate.Components<S>,

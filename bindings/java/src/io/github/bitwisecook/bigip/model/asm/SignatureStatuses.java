@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -38,7 +39,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * bot-sigs-added.
+     * bot-sigs-added. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -49,7 +50,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * bot-sigs-deleted.
+     * bot-sigs-deleted. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -60,7 +61,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * bot-sigs-updated.
+     * bot-sigs-updated. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -82,7 +83,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * is-user-defined.
+     * is-user-defined. Default: <code>false</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -104,6 +105,17 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
+     * modified-signatures.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> modifiedSignatures() {
+        return readList("modified-signatures", text -> text);
+    }
+
+    /**
      * readme.
      *
      * @return the value, or empty when it is not set
@@ -115,7 +127,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * server-technologies-added.
+     * server-technologies-added. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -126,7 +138,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * server-technologies-deleted.
+     * server-technologies-deleted. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -137,7 +149,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * server-technologies-updated.
+     * server-technologies-updated. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -148,7 +160,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * sigs-added.
+     * sigs-added. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -159,7 +171,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * sigs-deleted.
+     * sigs-deleted. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -170,7 +182,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * sigs-total.
+     * sigs-total. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -181,7 +193,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * sigs-updated.
+     * sigs-updated. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -192,7 +204,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * sigs-updated-major.
+     * sigs-updated-major. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -203,7 +215,7 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
-     * sigs-updated-minor.
+     * sigs-updated-minor. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
@@ -225,6 +237,17 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
     }
 
     /**
+     * tag-policy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tagPolicy() {
+        return readText("tag-policy");
+    }
+
+    /**
      * timestamp.
      *
      * @return the value, or empty when it is not set
@@ -233,5 +256,38 @@ public final class SignatureStatuses extends TypedObject implements Named<Signat
      */
     public Optional<String> timestamp() {
         return readText("timestamp");
+    }
+
+    /**
+     * update-mode. Default: <code>Scheduled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> updateMode() {
+        return readText("update-mode");
+    }
+
+    /**
+     * update-mode-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> updateModeEnums() {
+        return readList("update-mode-enums", text -> text);
+    }
+
+    /**
+     * updated-by.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> updatedBy() {
+        return readText("updated-by");
     }
 }

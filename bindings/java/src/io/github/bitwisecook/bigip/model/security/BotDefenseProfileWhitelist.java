@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.Optional;
@@ -45,8 +46,8 @@ public final class BotDefenseProfileWhitelist extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> disableMitigation() {
-        return readText("disable-mitigation");
+    public Optional<Boolean> disableMitigation() {
+        return readFlag("disable-mitigation");
     }
 
     /**
@@ -56,8 +57,19 @@ public final class BotDefenseProfileWhitelist extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> disableVerification() {
-        return readText("disable-verification");
+    public Optional<Boolean> disableVerification() {
+        return readFlag("disable-verification");
+    }
+
+    /**
+     * geolocation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> geolocation() {
+        return readText("geolocation");
     }
 
     /**
@@ -78,8 +90,8 @@ public final class BotDefenseProfileWhitelist extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> sourceAddress() {
-        return readText("source-address");
+    public Optional<Network> sourceAddress() {
+        return readNetwork("source-address");
     }
 
     /**

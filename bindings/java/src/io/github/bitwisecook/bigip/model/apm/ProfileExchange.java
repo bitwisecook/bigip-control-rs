@@ -8,8 +8,11 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Optional;
 
@@ -43,19 +46,31 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> activeSyncAuthType() {
-        return readText("active-sync-auth-type");
+    public Optional<ActiveSyncAuthType> activeSyncAuthType() {
+        return readWord("active-sync-auth-type", ActiveSyncAuthType.values());
     }
 
     /**
      * active-sync-sso-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> activeSyncSsoConfig() {
-        return readText("active-sync-sso-config");
+    public Optional<BigipObject> activeSyncSsoConfig() {
+        return activeSyncSsoConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #activeSyncSsoConfig}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> activeSyncSsoConfigLink() {
+        return readLink("active-sync-sso-config", BigipObject.class);
     }
 
     /**
@@ -72,12 +87,25 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -87,19 +115,31 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoDiscoverAuthType() {
-        return readText("auto-discover-auth-type");
+    public Optional<AutoDiscoverAuthType> autoDiscoverAuthType() {
+        return readWord("auto-discover-auth-type", AutoDiscoverAuthType.values());
     }
 
     /**
      * auto-discover-sso-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> autoDiscoverSsoConfig() {
-        return readText("auto-discover-sso-config");
+    public Optional<BigipObject> autoDiscoverSsoConfig() {
+        return autoDiscoverSsoConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #autoDiscoverSsoConfig}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> autoDiscoverSsoConfigLink() {
+        return readLink("auto-discover-sso-config", BigipObject.class);
     }
 
     /**
@@ -116,12 +156,23 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileExchange> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileExchange>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileExchange.class);
     }
 
     /**
@@ -138,12 +189,23 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
     /**
      * ntlm-auth-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ntlmAuthName() {
-        return readText("ntlm-auth-name");
+    public Optional<NtlmNtlmAuth> ntlmAuthName() {
+        return ntlmAuthNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ntlmAuthName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<NtlmNtlmAuth>> ntlmAuthNameLink() {
+        return readLink("ntlm-auth-name", NtlmNtlmAuth.class);
     }
 
     /**
@@ -153,19 +215,31 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> offlineAddressBookAuthType() {
-        return readText("offline-address-book-auth-type");
+    public Optional<OfflineAddressBookAuthType> offlineAddressBookAuthType() {
+        return readWord("offline-address-book-auth-type", OfflineAddressBookAuthType.values());
     }
 
     /**
      * offline-address-book-sso-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> offlineAddressBookSsoConfig() {
-        return readText("offline-address-book-sso-config");
+    public Optional<BigipObject> offlineAddressBookSsoConfig() {
+        return offlineAddressBookSsoConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #offlineAddressBookSsoConfig}, with the name of its target. It does not
+     * follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> offlineAddressBookSsoConfigLink() {
+        return readLink("offline-address-book-sso-config", BigipObject.class);
     }
 
     /**
@@ -182,12 +256,23 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
@@ -197,19 +282,31 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rpcOverHttpAuthType() {
-        return readText("rpc-over-http-auth-type");
+    public Optional<RpcOverHttpAuthType> rpcOverHttpAuthType() {
+        return readWord("rpc-over-http-auth-type", RpcOverHttpAuthType.values());
     }
 
     /**
      * rpc-over-http-sso-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rpcOverHttpSsoConfig() {
-        return readText("rpc-over-http-sso-config");
+    public Optional<BigipObject> rpcOverHttpSsoConfig() {
+        return rpcOverHttpSsoConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #rpcOverHttpSsoConfig}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> rpcOverHttpSsoConfigLink() {
+        return readLink("rpc-over-http-sso-config", BigipObject.class);
     }
 
     /**
@@ -241,19 +338,31 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> webServiceAuthType() {
-        return readText("web-service-auth-type");
+    public Optional<WebServiceAuthType> webServiceAuthType() {
+        return readWord("web-service-auth-type", WebServiceAuthType.values());
     }
 
     /**
      * web-service-sso-config.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> webServiceSsoConfig() {
-        return readText("web-service-sso-config");
+    public Optional<BigipObject> webServiceSsoConfig() {
+        return webServiceSsoConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #webServiceSsoConfig}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> webServiceSsoConfigLink() {
+        return readLink("web-service-sso-config", BigipObject.class);
     }
 
     /**
@@ -265,5 +374,120 @@ public final class ProfileExchange extends TypedObject implements Named<ProfileE
      */
     public Optional<String> webServiceUrl() {
         return readText("web-service-url");
+    }
+
+    /** The words of <code>active-sync-auth-type</code>. */
+    public enum ActiveSyncAuthType implements Word {
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        /** <code>ntlm</code>. */
+        NTLM("ntlm"),
+        /** <code>basic-ntlm</code>. */
+        BASIC_NTLM("basic-ntlm"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ActiveSyncAuthType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>auto-discover-auth-type</code>. */
+    public enum AutoDiscoverAuthType implements Word {
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        /** <code>ntlm</code>. */
+        NTLM("ntlm"),
+        /** <code>basic-ntlm</code>. */
+        BASIC_NTLM("basic-ntlm"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AutoDiscoverAuthType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>offline-address-book-auth-type</code>. */
+    public enum OfflineAddressBookAuthType implements Word {
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        /** <code>ntlm</code>. */
+        NTLM("ntlm"),
+        /** <code>basic-ntlm</code>. */
+        BASIC_NTLM("basic-ntlm"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        OfflineAddressBookAuthType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>rpc-over-http-auth-type</code>. */
+    public enum RpcOverHttpAuthType implements Word {
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        /** <code>ntlm</code>. */
+        NTLM("ntlm"),
+        /** <code>basic-ntlm</code>. */
+        BASIC_NTLM("basic-ntlm"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RpcOverHttpAuthType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>web-service-auth-type</code>. */
+    public enum WebServiceAuthType implements Word {
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        /** <code>ntlm</code>. */
+        NTLM("ntlm"),
+        /** <code>basic-ntlm</code>. */
+        BASIC_NTLM("basic-ntlm"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        WebServiceAuthType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

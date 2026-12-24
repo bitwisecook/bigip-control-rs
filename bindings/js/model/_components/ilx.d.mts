@@ -33,7 +33,7 @@ export type PluginSpec<S extends $.Scope = $.Scope> = {
   /** enabled. Default: `enabled`. */
   readonly "enabled"?: $.Value<S, boolean>;
   /** from-workspace. */
-  readonly "from-workspace"?: $.Value<S, string>;
+  readonly "from-workspace"?: $.Link<S, "ilx/workspace">;
   /** log-publisher. Default: `/Common/local-db-publisher`. */
   readonly "log-publisher"?: $.Link<S, "sys/log-config/publisher">;
   /** tm-partition. */
@@ -49,6 +49,7 @@ export type PluginSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `ilx/plugin` uses. */
 export type PluginUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "from-workspace"?: $.NameOf<S, "ilx/workspace">;
   readonly "log-publisher"?: $.NameOf<S, "sys/log-config/publisher">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
 };
@@ -72,11 +73,11 @@ export type WorkspaceSpec<S extends $.Scope = $.Scope> = {
   /** from-archive. */
   readonly "from-archive"?: $.Value<S, string>;
   /** from-plugin. */
-  readonly "from-plugin"?: $.Value<S, string>;
+  readonly "from-plugin"?: $.Link<S, "ilx/plugin">;
   /** from-uri. */
   readonly "from-uri"?: $.Value<S, string>;
   /** from-workspace. */
-  readonly "from-workspace"?: $.Value<S, string>;
+  readonly "from-workspace"?: $.Link<S, "ilx/workspace">;
   /** node-version. */
   readonly "node-version"?: $.Value<S, string>;
   /** rule. */
@@ -87,6 +88,8 @@ export type WorkspaceSpec<S extends $.Scope = $.Scope> = {
 export type WorkspaceUses<S extends $.Scope = $.Scope> = {
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
   readonly "ca-file"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "from-plugin"?: $.NameOf<S, "ilx/plugin">;
+  readonly "from-workspace"?: $.NameOf<S, "ilx/workspace">;
 };
 
 /** What a component of each kind of the module can state. */

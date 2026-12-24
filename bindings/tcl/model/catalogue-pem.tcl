@@ -15,12 +15,12 @@
     ForwardingEndpoint {
         kind pem/forwarding-endpoint access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             endpoint_type {endpoint-type text 1 clear_endpoint_type {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            pool {pool text 1 clear_pool {} {}}
-            snat_pool {snat-pool text 1 clear_snat_pool {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            pool {pool link 1 clear_pool {} {}}
+            snat_pool {snat-pool link 1 clear_snat_pool {} {}}
             source_port {source-port text 1 clear_source_port {} {}}
             translate_address {translate-address text 1 clear_translate_address {} {}}
             translate_service {translate-service text 1 clear_translate_service {} {}}
@@ -34,18 +34,23 @@
         }
     }
     GlobalSettingsGx {
-        kind pem/global-settings/gx access refer
+        kind pem/global-settings/gx access read
         fields {
+            gx_immediate_reporting {gx-immediate-reporting text 1 clear_gx_immediate_reporting {} {}}
+            gx_usage_record_merge {gx-usage-record-merge text 1 clear_gx_usage_record_merge {} {}}
         }
     }
     GlobalSettingsHslFlow {
-        kind pem/global-settings/hsl-flow access refer
+        kind pem/global-settings/hsl-flow access read
         fields {
+            report_on_interim {report-on-interim text 1 clear_report_on_interim {} {}}
+            report_on_start {report-on-start text 1 clear_report_on_start {} {}}
         }
     }
     GlobalSettingsHslReport {
-        kind pem/global-settings/hsl-report access refer
+        kind pem/global-settings/hsl-report access read
         fields {
+            format_version {format-version text 1 clear_format_version {} {}}
         }
     }
     GlobalSettingsInsertContent {
@@ -55,8 +60,10 @@
         }
     }
     GlobalSettingsPolicy {
-        kind pem/global-settings/policy access refer
+        kind pem/global-settings/policy access read
         fields {
+            mandatory_action_list {mandatory-action-list text 1 clear_mandatory_action_list {} {}}
+            single_rule_match_mode {single-rule-match-mode text 1 clear_single_rule_match_mode {} {}}
         }
     }
     GlobalSettingsQuotaMgmt {
@@ -72,29 +79,30 @@
         fields {
             clear_on_nas_reboot {clear-on-nas-reboot text 1 clear_clear_on_nas_reboot {} {}}
             flow_term_on_sess_delete {flow-term-on-sess-delete text 1 clear_flow_term_on_sess_delete {} {}}
+            mode {mode text 1 clear_mode {} {}}
         }
     }
     GlobalSettingsSubscriberActivityLog {
         kind pem/global-settings/subscriber-activity-log access read
         fields {
             tm_name {tm-name text 1 clear_tm_name {} {}}
-            publisher {publisher text 1 clear_publisher {} {}}
+            publisher {publisher link 1 clear_publisher {} {}}
             static_subscriber_ids {static-subscriber-ids links 1 clear_static_subscriber_ids {} {}}
         }
     }
     InterceptionEndpoint {
         kind pem/interception-endpoint access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             persistence {persistence text 1 clear_persistence {} {}}
-            pool {pool text 1 clear_pool {} {}}
+            pool {pool link 1 clear_pool {} {}}
         }
     }
     Irule {
         kind pem/irule access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             check {check text 1 clear_check {} {}}
             priority {priority text 1 clear_priority {} {}}
             when {when text 1 clear_when {} {}}
@@ -103,20 +111,20 @@
     Listener {
         kind pem/listener access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            profile_spm {profile-spm text 1 clear_profile_spm {} {}}
-            profile_subscriber_mgmt {profile-subscriber-mgmt text 1 clear_profile_subscriber_mgmt {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            profile_spm {profile-spm link 1 clear_profile_spm {} {}}
+            profile_subscriber_mgmt {profile-subscriber-mgmt link 1 clear_profile_subscriber_mgmt {} {}}
             virtual_servers {virtual-servers links 1 clear_virtual_servers {} {}}
         }
     }
     Policy {
         kind pem/policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             status {status text 1 clear_status {} {}}
             transactional {transactional text 1 clear_transactional {} {}}
             rules {rules structure 1 clear_rules {} {}}
@@ -125,14 +133,14 @@
     PolicyRule {
         kind pem/policy/rules access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            dscp_marking_downlink {dscp-marking-downlink text 1 clear_dscp_marking_downlink {} {}}
-            dscp_marking_uplink {dscp-marking-uplink text 1 clear_dscp_marking_uplink {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            dscp_marking_downlink {dscp-marking-downlink integer 1 clear_dscp_marking_downlink {} {}}
+            dscp_marking_uplink {dscp-marking-uplink integer 1 clear_dscp_marking_uplink {} {}}
             gate_status {gate-status text 1 clear_gate_status {} {}}
             intercept {intercept text 1 clear_intercept {} {}}
             irule {irule text 1 clear_irule {} {}}
-            l2_marking_downlink {l2-marking-downlink text 1 clear_l2_marking_downlink {} {}}
-            l2_marking_uplink {l2-marking-uplink text 1 clear_l2_marking_uplink {} {}}
+            l2_marking_downlink {l2-marking-downlink integer 1 clear_l2_marking_downlink {} {}}
+            l2_marking_uplink {l2-marking-uplink integer 1 clear_l2_marking_uplink {} {}}
             precedence {precedence integer 1 clear_precedence {} {}}
             qos_rate_pir_downlink {qos-rate-pir-downlink text 1 clear_qos_rate_pir_downlink {} {}}
             qos_rate_pir_uplink {qos-rate-pir-uplink text 1 clear_qos_rate_pir_uplink {} {}}
@@ -147,43 +155,47 @@
     PolicyRuleFlowInfoFilter {
         kind pem/policy/rules/flow-info-filters access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            dscp_code {dscp-code text 1 clear_dscp_code {} {}}
-            dst_ip_addr {dst-ip-addr text 1 clear_dst_ip_addr {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            dscp_code {dscp-code integer 1 clear_dscp_code {} {}}
+            dst_ip_addr {dst-ip-addr network 1 clear_dst_ip_addr {} {}}
             dst_port {dst-port integer 1 clear_dst_port {} {}}
-            from_vlan {from-vlan text 1 clear_from_vlan {} {}}
+            from_vlan {from-vlan link 1 clear_from_vlan {} {}}
             ip_addr_type {ip-addr-type text 1 clear_ip_addr_type {} {}}
             l2_endpoint {l2-endpoint text 1 clear_l2_endpoint {} {}}
             operation {operation text 1 clear_operation {} {}}
             proto {proto text 1 clear_proto {} {}}
-            src_ip_addr {src-ip-addr text 1 clear_src_ip_addr {} {}}
+            src_ip_addr {src-ip-addr network 1 clear_src_ip_addr {} {}}
             src_port {src-port integer 1 clear_src_port {} {}}
+            ecn_detection {ecn-detection text 1 clear_ecn_detection {} {}}
         }
     }
     ProfileDiameterEndpoint {
         kind pem/profile/diameter-endpoint access read
         fields {
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             destination_host {destination-host text 1 clear_destination_host {} {}}
             destination_realm {destination-realm text 1 clear_destination_realm {} {}}
             msg_max_retransmits {msg-max-retransmits integer 1 clear_msg_max_retransmits {} {}}
             msg_retransmit_delay {msg-retransmit-delay integer 1 clear_msg_retransmit_delay {} {}}
             origin_host {origin-host text 1 clear_origin_host {} {}}
             origin_realm {origin-realm text 1 clear_origin_realm {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            pem_protocol_profile_gx {pem-protocol-profile-gx text 1 clear_pem_protocol_profile_gx {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
+            pem_protocol_profile_gx {pem-protocol-profile-gx link 1 clear_pem_protocol_profile_gx {} {}}
             pem_protocol_profile_gy {pem-protocol-profile-gy text 1 clear_pem_protocol_profile_gy {} {}}
             product_name {product-name text 1 clear_product_name {} {}}
             supported_apps {supported-apps text 1 clear_supported_apps {} {}}
+            gx_session_id_prefix {gx-session-id-prefix text 1 clear_gx_session_id_prefix {} {}}
+            gy_session_id_prefix {gy-session-id-prefix text 1 clear_gy_session_id_prefix {} {}}
+            sd_session_id_prefix {sd-session-id-prefix text 1 clear_sd_session_id_prefix {} {}}
         }
     }
     ProfileRadiusAaa {
         kind pem/profile/radius-aaa access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             password {password text 1 clear_password {} {}}
             retransmission_timeout {retransmission-timeout integer 1 clear_retransmission_timeout {} {}}
             shared_secret {shared-secret text 1 clear_shared_secret {} {}}
@@ -193,12 +205,12 @@
     ProfileSpm {
         kind pem/profile/spm access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             fast_pem {fast-pem text 1 clear_fast_pem {} {}}
-            fast_vs_name {fast-vs-name text 1 clear_fast_vs_name {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            fast_vs_name {fast-vs-name link 1 clear_fast_vs_name {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             global_policies_high_precedence {global-policies-high-precedence links 1 clear_global_policies_high_precedence {} {}}
             global_policies_low_precedence {global-policies-low-precedence links 1 clear_global_policies_low_precedence {} {}}
             unknown_subscriber_policies {unknown-subscriber-policies links 1 clear_unknown_subscriber_policies {} {}}
@@ -207,24 +219,24 @@
     ProfileSubscriberMgmt {
         kind pem/profile/subscriber-mgmt access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            defaults_from {defaults-from text 1 clear_defaults_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
             description {description text 1 clear_description {} {}}
             drop_unknown_traffic_from_server_side {drop-unknown-traffic-from-server-side text 1 clear_drop_unknown_traffic_from_server_side {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             sess_creation_from_server_side {sess-creation-from-server-side text 1 clear_sess_creation_from_server_side {} {}}
         }
     }
     ProtocolDiameterAvp {
         kind pem/protocol/diameter-avp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             avp_code {avp-code integer 1 clear_avp_code {} {}}
             data_type {data-type text 1 clear_data_type {} {}}
             description {description text 1 clear_description {} {}}
             length {length integer 1 clear_length {} {}}
             parent_avp {parent-avp text 1 clear_parent_avp {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             vendor_id {vendor-id integer 1 clear_vendor_id {} {}}
         }
     }
@@ -236,29 +248,29 @@
     ProtocolProfileGx {
         kind pem/protocol/profile/gx access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ProtocolProfileRadius {
         kind pem/protocol/profile/radius access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             subscriber_id_type {subscriber-id-type text 1 clear_subscriber_id_type {} {}}
         }
     }
     ProtocolRadiusAvp {
         kind pem/protocol/radius-avp access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             data_type {data-type text 1 clear_data_type {} {}}
             description {description text 1 clear_description {} {}}
             max_length {max-length integer 1 clear_max_length {} {}}
             min_length {min-length integer 1 clear_min_length {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type integer 1 clear_type {} {}}
             vendor_id {vendor-id integer 1 clear_vendor_id {} {}}
             vendor_type {vendor-type integer 1 clear_vendor_type {} {}}
@@ -267,32 +279,33 @@
     QuotaMgmtRatingGroup {
         kind pem/quota-mgmt/rating-group access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             default_forwarding_endpoint {default-forwarding-endpoint text 1 clear_default_forwarding_endpoint {} {}}
             default_quota_breach_action {default-quota-breach-action text 1 clear_default_quota_breach_action {} {}}
             default_quota_holding_time {default-quota-holding-time integer 1 clear_default_quota_holding_time {} {}}
             default_threshold {default-threshold integer 1 clear_default_threshold {} {}}
             default_validity_time {default-validity-time integer 1 clear_default_validity_time {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             rating_group_id {rating-group-id integer 1 clear_rating_group_id {} {}}
             request_on_install {request-on-install text 1 clear_request_on_install {} {}}
+            default_breach_action {default-breach-action text 1 clear_default_breach_action {} {}}
         }
     }
     ReportingFormatScript {
         kind pem/reporting/format-script access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             definition {definition text 1 clear_definition {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ServiceChainEndpoint {
         kind pem/service-chain-endpoint access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     Sessiondb {
@@ -391,9 +404,9 @@
     Subscriber {
         kind pem/subscriber access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            ip_address_list {ip-address-list text 1 clear_ip_address_list {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            ip_address_list {ip-address-list list 1 clear_ip_address_list {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             subscriber_id_type {subscriber-id-type text 1 clear_subscriber_id_type {} {}}
             policies {policies links 1 clear_policies {} {}}
         }
@@ -401,12 +414,13 @@
     SubscriberAttribute {
         kind pem/subscriber-attribute access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             export {export text 1 clear_export {} {}}
             tm_import {tm-import text 1 clear_tm_import {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             well_known_attr_id {well-known-attr-id text 1 clear_well_known_attr_id {} {}}
+            import {import text 1 clear_import {} {}}
         }
     }
     Subscribers {

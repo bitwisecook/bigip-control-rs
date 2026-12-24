@@ -5486,7 +5486,7 @@ test = "bindings/wasm/test/secret/secrets.mjs"
 language = "javascript"
 items = ["operation:document_read"]
 symbol = "as3.parse"
-manual = "javascript/README.html#read-an-as3-fast-or-do-document"
+manual = "bindings/js/README.html#read-an-as3-fast-or-do-document"
 example = "bindings/js/examples/document/as3.mjs"
 test = "bindings/js/test/document/document.test.mjs"
 
@@ -5494,6 +5494,6 @@ test = "bindings/js/test/document/document.test.mjs"
 language = "typescript"
 items = ["operation:document_read"]
 symbol = "as3.parse"
-manual = "typescript/README.html#types-of-a-document"
+manual = "bindings/js/typescript.html#types-of-a-document"
 example = "bindings/js/examples/document/as3.mts"
 test = "bindings/js/test/document/document.types.mts"

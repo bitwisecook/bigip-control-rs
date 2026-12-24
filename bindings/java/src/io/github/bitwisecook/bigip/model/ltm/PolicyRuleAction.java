@@ -8,6 +8,8 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -40,12 +42,25 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -161,12 +176,23 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     /**
      * clone-pool.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> clonePool() {
-        return readText("clone-pool");
+    public Optional<Pool> clonePool() {
+        return clonePoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #clonePool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Pool>> clonePoolLink() {
+        return readLink("clone-pool", Pool.class);
     }
 
     /**
@@ -524,12 +550,23 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     /**
      * ifile.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> ifile() {
-        return readText("ifile");
+    public Optional<Ifile> ifile() {
+        return ifileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ifile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Ifile>> ifileLink() {
+        return readLink("ifile", Ifile.class);
     }
 
     /**
@@ -546,12 +583,24 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     /**
      * internal-virtual.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> internalVirtual() {
-        return readText("internal-virtual");
+    public Optional<Virtual> internalVirtual() {
+        return internalVirtualLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #internalVirtual}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Virtual>> internalVirtualLink() {
+        return readLink("internal-virtual", Virtual.class);
     }
 
     /**
@@ -766,12 +815,23 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     /**
      * pool.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> pool() {
-        return readText("pool");
+    public Optional<Pool> pool() {
+        return poolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Pool>> poolLink() {
+        return readLink("pool", Pool.class);
     }
 
     /**
@@ -832,12 +892,23 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     /**
      * rateclass.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rateclass() {
-        return readText("rateclass");
+    public Optional<io.github.bitwisecook.bigip.model.net.RateShapingClass> rateclass() {
+        return rateclassLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #rateclass}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.RateShapingClass>> rateclassLink() {
+        return readLink("rateclass", io.github.bitwisecook.bigip.model.net.RateShapingClass.class);
     }
 
     /**
@@ -1008,12 +1079,23 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     /**
      * snatpool.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> snatpool() {
-        return readText("snatpool");
+    public Optional<Snatpool> snatpool() {
+        return snatpoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #snatpool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Snatpool>> snatpoolLink() {
+        return readLink("snatpool", Snatpool.class);
     }
 
     /**
@@ -1162,23 +1244,45 @@ public final class PolicyRuleAction extends TypedObject implements Named<PolicyR
     /**
      * virtual.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> virtual() {
-        return readText("virtual");
+    public Optional<Virtual> virtual() {
+        return virtualLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #virtual}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Virtual>> virtualLink() {
+        return readLink("virtual", Virtual.class);
     }
 
     /**
      * vlan.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> vlan() {
-        return readText("vlan");
+    public Optional<BigipObject> vlan() {
+        return vlanLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #vlan}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> vlanLink() {
+        return readLink("vlan", BigipObject.class);
     }
 
     /**

@@ -47,7 +47,7 @@ export type GuestSpec<S extends $.Scope = $.Scope> = {
   /** sym-unit-key. */
   readonly "sym-unit-key"?: $.Secret;
   /** traffic-profile. */
-  readonly "traffic-profile"?: $.Value<S, string>;
+  readonly "traffic-profile"?: $.Link<S, "vcmp/traffic-profile">;
   /** virtual-disk. */
   readonly "virtual-disk"?: $.Value<S, string>;
   /** vlans. */
@@ -57,6 +57,7 @@ export type GuestSpec<S extends $.Scope = $.Scope> = {
 /** The components that a component of the kind `vcmp/guest` uses. */
 export type GuestUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "traffic-profile"?: $.NameOf<S, "vcmp/traffic-profile">;
   readonly "vlans"?: $.Names<S, "net/vlan">;
 };
 

@@ -8,9 +8,14 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -40,12 +45,25 @@ public final class WccpService extends TypedObject implements Named<WccpService>
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +73,8 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hashFields() {
-        return readText("hash-fields");
+    public Optional<HashFields> hashFields() {
+        return readWord("hash-fields", HashFields.values());
     }
 
     /**
@@ -77,8 +95,8 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> portType() {
-        return readText("port-type");
+    public Optional<PortType> portType() {
+        return readWord("port-type", PortType.values());
     }
 
     /**
@@ -110,8 +128,8 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> protocol() {
-        return readText("protocol");
+    public Optional<Protocol> protocol() {
+        return readWord("protocol", Protocol.values());
     }
 
     /**
@@ -121,8 +139,8 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> redirectionMethod() {
-        return readText("redirection-method");
+    public Optional<RedirectionMethod> redirectionMethod() {
+        return readWord("redirection-method", RedirectionMethod.values());
     }
 
     /**
@@ -132,8 +150,8 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> returnMethod() {
-        return readText("return-method");
+    public Optional<ReturnMethod> returnMethod() {
+        return readWord("return-method", ReturnMethod.values());
     }
 
     /**
@@ -143,8 +161,8 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> routers() {
-        return readText("routers");
+    public Optional<List<ValueOrText<Address>>> routers() {
+        return readList("routers", text -> ValueOrText.parse(text, Address::parse));
     }
 
     /**
@@ -154,8 +172,8 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> trafficAssign() {
-        return readText("traffic-assign");
+    public Optional<TrafficAssign> trafficAssign() {
+        return readWord("traffic-assign", TrafficAssign.values());
     }
 
     /**
@@ -165,8 +183,8 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tunnelLocalAddress() {
-        return readText("tunnel-local-address");
+    public Optional<Address> tunnelLocalAddress() {
+        return readAddress("tunnel-local-address");
     }
 
     /**
@@ -176,8 +194,8 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tunnelRemoteAddresses() {
-        return readText("tunnel-remote-addresses");
+    public Optional<List<ValueOrText<Address>>> tunnelRemoteAddresses() {
+        return readList("tunnel-remote-addresses", text -> ValueOrText.parse(text, Address::parse));
     }
 
     /**
@@ -189,5 +207,188 @@ public final class WccpService extends TypedObject implements Named<WccpService>
      */
     public OptionalLong weight() {
         return readInteger("weight");
+    }
+
+    /**
+     * alt-hash-fields.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AltHashFields> altHashFields() {
+        return readWord("alt-hash-fields", AltHashFields.values());
+    }
+
+    /**
+     * custom-mask.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong customMask() {
+        return readInteger("custom-mask");
+    }
+
+    /** The words of <code>hash-fields</code>. */
+    public enum HashFields implements Word {
+        /** <code>dest-ip</code>. */
+        DEST_IP("dest-ip"),
+        /** <code>dest-port</code>. */
+        DEST_PORT("dest-port"),
+        /** <code>src-ip</code>. */
+        SRC_IP("src-ip"),
+        /** <code>src-port</code>. */
+        SRC_PORT("src-port"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        HashFields(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>port-type</code>. */
+    public enum PortType implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>dest</code>. */
+        DEST("dest"),
+        /** <code>source</code>. */
+        SOURCE("source"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PortType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>protocol</code>. */
+    public enum Protocol implements Word {
+        /** <code>tcp</code>. */
+        TCP("tcp"),
+        /** <code>udp</code>. */
+        UDP("udp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Protocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>redirection-method</code>. */
+    public enum RedirectionMethod implements Word {
+        /** <code>gre</code>. */
+        GRE("gre"),
+        /** <code>l2</code>. */
+        L2("l2"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RedirectionMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>return-method</code>. */
+    public enum ReturnMethod implements Word {
+        /** <code>gre</code>. */
+        GRE("gre"),
+        /** <code>l2</code>. */
+        L2("l2"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ReturnMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>traffic-assign</code>. */
+    public enum TrafficAssign implements Word {
+        /** <code>hash</code>. */
+        HASH("hash"),
+        /** <code>mask</code>. */
+        MASK("mask"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TrafficAssign(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>alt-hash-fields</code>. */
+    public enum AltHashFields implements Word {
+        /** <code>dest-ip</code>. */
+        DEST_IP("dest-ip"),
+        /** <code>dest-port</code>. */
+        DEST_PORT("dest-port"),
+        /** <code>src-ip</code>. */
+        SRC_IP("src-ip"),
+        /** <code>src-port</code>. */
+        SRC_PORT("src-port"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AltHashFields(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

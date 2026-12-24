@@ -205,7 +205,7 @@ export type CryptoAcmeProviderSpec<S extends $.Scope = $.Scope> = {
     "activate" | "deactivate" | "update" | "none"
   >;
   /** account-key. */
-  readonly "account-key"?: $.Value<S, string>;
+  readonly "account-key"?: $.Link<S, "sys/file/ssl-key">;
   /** account-status. */
   readonly "account-status"?: $.Value<S, string>;
   /** account-url. */
@@ -217,7 +217,7 @@ export type CryptoAcmeProviderSpec<S extends $.Scope = $.Scope> = {
   /** contacts. */
   readonly "contacts"?: $.Value<S, string>;
   /** crl-name. */
-  readonly "crl-name"?: $.Value<S, string>;
+  readonly "crl-name"?: $.Link<S, "sys/file/ssl-crl">;
   /** directory-url. */
   readonly "directory-url"?: $.Value<S, string>;
   /** eab-algorithm. Default: `HS256`. */
@@ -232,7 +232,9 @@ export type CryptoAcmeProviderSpec<S extends $.Scope = $.Scope> = {
 
 /** The components that a component of the kind `sys/crypto/acme-provider` uses. */
 export type CryptoAcmeProviderUses<S extends $.Scope = $.Scope> = {
+  readonly "account-key"?: $.NameOf<S, "sys/file/ssl-key">;
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
+  readonly "crl-name"?: $.NameOf<S, "sys/file/ssl-crl">;
   readonly "trusted-ca-cert"?: $.NameOf<S, "sys/file/ssl-cert">;
 };
 
@@ -290,7 +292,7 @@ export type CryptoCertSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** cert-validation-options. */
-  readonly "cert-validation-options"?: $.Value<S, readonly string[]>;
+  readonly "cert-validation-options"?: $.Value<S, readonly $.Word<"ocsp">[]>;
   /** city. */
   readonly "city"?: $.Value<S, string>;
   /** common-name. */
@@ -355,7 +357,7 @@ export type CryptoCertOrderManagerSpec<S extends $.Scope = $.Scope> = {
   /** client-key. */
   readonly "client-key"?: $.Value<S, string>;
   /** internal-proxy. */
-  readonly "internal-proxy"?: $.Value<S, string>;
+  readonly "internal-proxy"?: $.Link<S, "sys/internal-proxy">;
   /** login-name. */
   readonly "login-name"?: $.Value<S, string>;
   /** order-info. Default: `none`. */
@@ -369,6 +371,7 @@ export type CryptoCertOrderManagerUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "ca-cert"?: $.NameOf<S, "sys/file/ssl-cert">;
   readonly "client-cert"?: $.NameOf<S, "sys/file/ssl-cert">;
+  readonly "internal-proxy"?: $.NameOf<S, "sys/internal-proxy">;
 };
 
 /** The fields of a component of the kind `sys/crypto/cert-validation-response/ocsp`. */
@@ -1895,7 +1898,7 @@ export type IcallHandlerPeriodicSpec<S extends $.Scope = $.Scope> = {
   /** app-service. */
   readonly "app-service"?: $.Link<S, "sys/application/service">;
   /** arguments. */
-  readonly "arguments"?: $.Value<S, readonly string[]>;
+  readonly "arguments"?: $.Value<S, string>;
   /** description. */
   readonly "description"?: $.Value<S, string>;
   /** first-occurrence. Default: `0`. */
@@ -2020,7 +2023,7 @@ export type InternalProxySpec<S extends $.Scope = $.Scope> = {
   /** dns-resolver. */
   readonly "dns-resolver"?: $.Link<S, "net/dns-resolver">;
   /** proxy-server-pool. */
-  readonly "proxy-server-pool"?: $.Value<S, string>;
+  readonly "proxy-server-pool"?: $.Link<S, "ltm/pool">;
   /** route-domain. */
   readonly "route-domain"?: $.Link<S, "net/route-domain">;
 };
@@ -2029,6 +2032,7 @@ export type InternalProxySpec<S extends $.Scope = $.Scope> = {
 export type InternalProxyUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "dns-resolver"?: $.NameOf<S, "net/dns-resolver">;
+  readonly "proxy-server-pool"?: $.NameOf<S, "ltm/pool">;
   readonly "route-domain"?: $.NameOf<S, "net/route-domain">;
 };
 
@@ -2823,7 +2827,7 @@ export type SnmpSpec<S extends $.Scope = $.Scope> = {
   /** include. */
   readonly "include"?: $.Value<S, string>;
   /** l2forward-vlan. */
-  readonly "l2forward-vlan"?: $.Value<S, string>;
+  readonly "l2forward-vlan"?: $.Links<S, "net/vlan">;
   /** load-max1. */
   readonly "load-max1"?: $.Value<S, number>;
   /** load-max15. */
@@ -2846,6 +2850,11 @@ export type SnmpSpec<S extends $.Scope = $.Scope> = {
   readonly "trap-source"?: $.Value<S, string>;
   /** snmpv2. */
   readonly "snmpv2"?: $.Value<S, "enabled" | "disabled">;
+};
+
+/** The components that a component of the kind `sys/snmp` uses. */
+export type SnmpUses<S extends $.Scope = $.Scope> = {
+  readonly "l2forward-vlan"?: $.Names<S, "net/vlan">;
 };
 
 /** The fields of a component of the kind `sys/snmp/communities`. */
@@ -2898,7 +2907,7 @@ export type SnmpTrapsSpec<S extends $.Scope = $.Scope> = {
   /** security-name. */
   readonly "security-name"?: $.Value<S, string>;
   /** version. */
-  readonly "version"?: $.Value<S, $.Word<"2c">>;
+  readonly "version"?: $.Value<S, $.Word<"1" | "2c" | "3">>;
 };
 
 /** The fields of a component of the kind `sys/snmp/users`. */
@@ -3428,7 +3437,7 @@ export interface Components<S extends $.Scope> {
     uses: SflowReceiverUses<S>;
   };
   "sys/smtp-server": { spec: SmtpServerSpec<S>; uses: SmtpServerUses<S> };
-  "sys/snmp": { spec: SnmpSpec<S> };
+  "sys/snmp": { spec: SnmpSpec<S>; uses: SnmpUses<S> };
   "sys/snmp/communities": { spec: SnmpCommunitiesSpec<S> };
   "sys/snmp/traps": { spec: SnmpTrapsSpec<S> };
   "sys/snmp/users": { spec: SnmpUsersSpec<S> };

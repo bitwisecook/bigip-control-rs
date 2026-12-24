@@ -8,6 +8,9 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Draft;
 import io.github.bitwisecook.bigip.model.Edit;
 import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
+import io.github.bitwisecook.bigip.model.Target;
+import io.github.bitwisecook.bigip.model.ValueOrText;
 
 import java.util.List;
 
@@ -130,8 +133,8 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setAcceptLanguages(String value) {
-        change("accept-languages", value);
+    public ProfileAccessEdit setAcceptLanguages(List<String> value) {
+        changeList("accept-languages", value);
         return this;
     }
 
@@ -151,7 +154,8 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setAppService(String value) {
+    public ProfileAccessEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -256,7 +260,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setDomainMode(String value) {
+    public ProfileAccessEdit setDomainMode(ProfileAccess.DomainMode value) {
         change("domain-mode", value);
         return this;
     }
@@ -319,7 +323,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setExchangeProfile(String value) {
+    public ProfileAccessEdit setExchangeProfile(Named<ProfileExchange> value) {
         change("exchange-profile", value);
         return this;
     }
@@ -382,7 +386,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setGenerationAction(String value) {
+    public ProfileAccessEdit setGenerationAction(ProfileAccess.GenerationAction value) {
         change("generation-action", value);
         return this;
     }
@@ -398,13 +402,36 @@ public final class ProfileAccessEdit extends Edit {
     }
 
     /**
+     * Sets: generation-action. Default: <code>noop</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileAccessEdit setGenerationAction(
+            ValueOrText<ProfileAccess.GenerationAction> value) {
+        change("generation-action", value);
+        return this;
+    }
+
+    /**
+     * Sets: generation-action. Default: <code>noop</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileAccessEdit setGenerationAction(String value) {
+        change("generation-action", value);
+        return this;
+    }
+
+    /**
      * Sets: httponly-cookie. Default: <code>false</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setHttponlyCookie(String value) {
-        change("httponly-cookie", value);
+    public ProfileAccessEdit setHttponlyCookie(boolean value) {
+        change("httponly-cookie", value ? "true" : "false");
         return this;
     }
 
@@ -424,8 +451,8 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setLogoutUriInclude(String value) {
-        change("logout-uri-include", value);
+    public ProfileAccessEdit setLogoutUriInclude(List<String> value) {
+        changeList("logout-uri-include", value);
         return this;
     }
 
@@ -466,7 +493,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setMaxConcurrentSessions(long value) {
+    public ProfileAccessEdit setMaxConcurrentSessions(NumberOrWord value) {
         change("max-concurrent-sessions", value);
         return this;
     }
@@ -482,12 +509,23 @@ public final class ProfileAccessEdit extends Edit {
     }
 
     /**
+     * Sets: max-concurrent-sessions. Default: <code>0</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileAccessEdit setMaxConcurrentSessions(long value) {
+        change("max-concurrent-sessions", value);
+        return this;
+    }
+
+    /**
      * Sets: max-concurrent-users. Default: <code>0</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setMaxConcurrentUsers(long value) {
+    public ProfileAccessEdit setMaxConcurrentUsers(NumberOrWord value) {
         change("max-concurrent-users", value);
         return this;
     }
@@ -499,6 +537,17 @@ public final class ProfileAccessEdit extends Edit {
      */
     public ProfileAccessEdit clearMaxConcurrentUsers() {
         clearField("max-concurrent-users");
+        return this;
+    }
+
+    /**
+     * Sets: max-concurrent-users. Default: <code>0</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileAccessEdit setMaxConcurrentUsers(long value) {
+        change("max-concurrent-users", value);
         return this;
     }
 
@@ -529,7 +578,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setMaxInProgressSessions(long value) {
+    public ProfileAccessEdit setMaxInProgressSessions(NumberOrWord value) {
         change("max-in-progress-sessions", value);
         return this;
     }
@@ -541,6 +590,17 @@ public final class ProfileAccessEdit extends Edit {
      */
     public ProfileAccessEdit clearMaxInProgressSessions() {
         clearField("max-in-progress-sessions");
+        return this;
+    }
+
+    /**
+     * Sets: max-in-progress-sessions. Default: <code>128</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileAccessEdit setMaxInProgressSessions(long value) {
+        change("max-in-progress-sessions", value);
         return this;
     }
 
@@ -592,7 +652,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setNtlmAuthName(String value) {
+    public ProfileAccessEdit setNtlmAuthName(Named<NtlmNtlmAuth> value) {
         change("ntlm-auth-name", value);
         return this;
     }
@@ -613,7 +673,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setOauthProfile(String value) {
+    public ProfileAccessEdit setOauthProfile(Named<ProfileOauth> value) {
         change("oauth-profile", value);
         return this;
     }
@@ -634,7 +694,8 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setTmPartition(String value) {
+    public ProfileAccessEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }
@@ -655,8 +716,8 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setPersistentCookie(String value) {
-        change("persistent-cookie", value);
+    public ProfileAccessEdit setPersistentCookie(boolean value) {
+        change("persistent-cookie", value ? "true" : "false");
         return this;
     }
 
@@ -697,8 +758,8 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setRestrictToSingleClientIp(String value) {
-        change("restrict-to-single-client-ip", value);
+    public ProfileAccessEdit setRestrictToSingleClientIp(boolean value) {
+        change("restrict-to-single-client-ip", value ? "true" : "false");
         return this;
     }
 
@@ -718,7 +779,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setScope(String value) {
+    public ProfileAccessEdit setScope(ProfileAccess.Scope value) {
         change("scope", value);
         return this;
     }
@@ -739,8 +800,8 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setSecureCookie(String value) {
-        change("secure-cookie", value);
+    public ProfileAccessEdit setSecureCookie(boolean value) {
+        change("secure-cookie", value ? "true" : "false");
         return this;
     }
 
@@ -757,11 +818,24 @@ public final class ProfileAccessEdit extends Edit {
     /**
      * Sets: sso-name.
      *
-     * @param value the value
+     * @param value the object, or its name with {@link io.github.bitwisecook.bigip.model.Ref#to}
      * @return this edit
      */
-    public ProfileAccessEdit setSsoName(String value) {
-        change("sso-name", value);
+    public ProfileAccessEdit setSsoName(Target value) {
+        change(
+                "sso-name",
+                value,
+                "apm/sso/basic",
+                "apm/sso/form-based",
+                "apm/sso/form-basedv2",
+                "apm/sso/kerberos",
+                "apm/sso/ntlmv1",
+                "apm/sso/ntlmv2",
+                "apm/sso/oauth-bearer",
+                "apm/sso/saml",
+                "apm/sso/saml-resource",
+                "apm/sso/saml-sp-automation",
+                "apm/sso/saml-sp-connector");
         return this;
     }
 
@@ -781,7 +855,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setType(String value) {
+    public ProfileAccessEdit setType(ProfileAccess.Type value) {
         change("type", value);
         return this;
     }
@@ -797,13 +871,35 @@ public final class ProfileAccessEdit extends Edit {
     }
 
     /**
+     * Sets: type. Default: <code>all</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileAccessEdit setType(ValueOrText<ProfileAccess.Type> value) {
+        change("type", value);
+        return this;
+    }
+
+    /**
+     * Sets: type. Default: <code>all</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileAccessEdit setType(String value) {
+        change("type", value);
+        return this;
+    }
+
+    /**
      * Sets: use-http-503-on-error. Default: <code>false</code>.
      *
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setUseHttp503OnError(String value) {
-        change("use-http-503-on-error", value);
+    public ProfileAccessEdit setUseHttp503OnError(boolean value) {
+        change("use-http-503-on-error", value ? "true" : "false");
         return this;
     }
 
@@ -823,7 +919,7 @@ public final class ProfileAccessEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public ProfileAccessEdit setUserIdentityMethod(String value) {
+    public ProfileAccessEdit setUserIdentityMethod(ProfileAccess.UserIdentityMethod value) {
         change("user-identity-method", value);
         return this;
     }
@@ -835,6 +931,29 @@ public final class ProfileAccessEdit extends Edit {
      */
     public ProfileAccessEdit clearUserIdentityMethod() {
         clearField("user-identity-method");
+        return this;
+    }
+
+    /**
+     * Sets: user-identity-method. Default: <code>http</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public ProfileAccessEdit setUserIdentityMethod(
+            ValueOrText<ProfileAccess.UserIdentityMethod> value) {
+        change("user-identity-method", value);
+        return this;
+    }
+
+    /**
+     * Sets: user-identity-method. Default: <code>http</code>.
+     *
+     * @param value a word that this version does not have
+     * @return this edit
+     */
+    public ProfileAccessEdit setUserIdentityMethod(String value) {
+        change("user-identity-method", value);
         return this;
     }
 

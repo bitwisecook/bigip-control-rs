@@ -10,6 +10,8 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -79,8 +81,8 @@ public final class FileSslCertBundleCertificate extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> keyType() {
-        return readText("key-type");
+    public Optional<ValueOrText<KeyType>> keyType() {
+        return readOpenWord("key-type", KeyType.values());
     }
 
     /**
@@ -158,5 +160,58 @@ public final class FileSslCertBundleCertificate extends TypedObject
      */
     public Optional<String> publicKey() {
         return readText("public-key");
+    }
+
+    /**
+     * Type of the certificate. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> certType() {
+        return readText("cert-type");
+    }
+
+    /**
+     * Expires, as text. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> expirationString() {
+        return readText("expiration-string");
+    }
+
+    /**
+     * X.509 version. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong version() {
+        return readInteger("version");
+    }
+
+    /** The words of <code>key-type</code>. */
+    public enum KeyType implements Word {
+        /** <code>ec-public</code>. */
+        EC_PUBLIC("ec-public"),
+        /** <code>rsa-public</code>. */
+        RSA_PUBLIC("rsa-public"),
+        ;
+
+        private final String text;
+
+        KeyType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

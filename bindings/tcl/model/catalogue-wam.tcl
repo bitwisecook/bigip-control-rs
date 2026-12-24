@@ -16,15 +16,15 @@
         kind wam/ad-policy access read
         fields {
             ad_insertion_order {ad-insertion-order text 1 clear_ad_insertion_order {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     Application {
         kind wam/application access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             code {code text 1 clear_code {} {}}
             collect_roi_statistics {collect-roi-statistics text 1 clear_collect_roi_statistics {} {}}
             content_expiration_time {content-expiration-time text 1 clear_content_expiration_time {} {}}
@@ -35,34 +35,37 @@
             ibr_prefix {ibr-prefix text 1 clear_ibr_prefix {} {}}
             info_header {info-header text 1 clear_info_header {} {}}
             multibox {multibox text 1 clear_multibox {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             perf_monitor {perf-monitor text 1 clear_perf_monitor {} {}}
             perf_monitor_data_retention_period {perf-monitor-data-retention-period integer 1 clear_perf_monitor_data_retention_period {} {}}
-            policy {policy text 1 clear_policy {} {}}
+            policy {policy link 1 clear_policy {} {}}
             predefined {predefined text 1 clear_predefined {} {}}
-            roi_report_collect_statistics {roi-report-collect-statistics text 1 clear_roi_report_collect_statistics {} {}}
-            roi_report_email_addresses {roi-report-email-addresses text 1 clear_roi_report_email_addresses {} {}}
+            roi_report_collect_statistics {roi-report-collect-statistics list 1 clear_roi_report_collect_statistics {} {}}
+            roi_report_email_addresses {roi-report-email-addresses list 1 clear_roi_report_email_addresses {} {}}
             roi_report_frequency {roi-report-frequency text 1 clear_roi_report_frequency {} {}}
             roi_report_name {roi-report-name text 1 clear_roi_report_name {} {}}
             roi_report_next_time {roi-report-next-time text 1 clear_roi_report_next_time {} {}}
-            roi_report_smtp_config {roi-report-smtp-config text 1 clear_roi_report_smtp_config {} {}}
+            roi_report_smtp_config {roi-report-smtp-config link 1 clear_roi_report_smtp_config {} {}}
             send_metadata {send-metadata text 1 clear_send_metadata {} {}}
         }
     }
     DomainList {
-        kind wam/domain/list access refer
+        kind wam/domain/list access read
         fields {
+            app_service {app-service link 1 clear_app_service {} {}}
+            description {description text 1 clear_description {} {}}
+            domains {domains list 1 clear_domains {} {}}
         }
     }
     ObjectType {
         kind wam/object-type access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             code {code text 1 clear_code {} {}}
             compression {compression text 1 clear_compression {} {}}
             description {description text 1 clear_description {} {}}
             group {group text 1 clear_group {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             predefined {predefined text 1 clear_predefined {} {}}
             symmetric_compression {symmetric-compression text 1 clear_symmetric_compression {} {}}
         }
@@ -70,12 +73,12 @@
     Policy {
         kind wam/policy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            code {code text 1 clear_code {} {}}
-            copy_from {copy-from text 1 clear_copy_from {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            code {code integer 1 clear_code {} {}}
+            copy_from {copy-from link 1 clear_copy_from {} {}}
             description {description text 1 clear_description {} {}}
             hints {hints text 1 clear_hints {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             predefined {predefined text 1 clear_predefined {} {}}
             publish_build {publish-build integer 1 clear_publish_build {} {}}
             publish_comment {publish-comment text 1 clear_publish_comment {} {}}
@@ -93,13 +96,103 @@
             proxy_override {proxy-override structure 1 clear_proxy_override {} {}}
             substitutions {substitutions structure 1 clear_substitutions {} {}}
             variation {variation structure 1 clear_variation {} {}}
+            always_proxy {always-proxy text 1 clear_always_proxy {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            arg_alias {arg-alias text 1 clear_arg_alias {} {}}
+            arg_direction {arg-direction text 1 clear_arg_direction {} {}}
+            arg_name {arg-name text 1 clear_arg_name {} {}}
+            arg_ordinal {arg-ordinal text 1 clear_arg_ordinal {} {}}
+            assembly_compression {assembly-compression text 1 clear_assembly_compression {} {}}
+            assembly_compression_ows {assembly-compression-ows text 1 clear_assembly_compression_ows {} {}}
+            assembly_concatenation {assembly-concatenation text 1 clear_assembly_concatenation {} {}}
+            assembly_concatenation_sets {assembly-concatenation-sets text 1 clear_assembly_concatenation_sets {} {}}
+            assembly_css_inlining {assembly-css-inlining text 1 clear_assembly_css_inlining {} {}}
+            assembly_css_inlining_urls {assembly-css-inlining-urls text 1 clear_assembly_css_inlining_urls {} {}}
+            assembly_css_reorder {assembly-css-reorder text 1 clear_assembly_css_reorder {} {}}
+            assembly_css_reorder_cache_size {assembly-css-reorder-cache-size integer 1 clear_assembly_css_reorder_cache_size {} {}}
+            assembly_css_reorder_urls {assembly-css-reorder-urls text 1 clear_assembly_css_reorder_urls {} {}}
+            assembly_dns_prefetch {assembly-dns-prefetch text 1 clear_assembly_dns_prefetch {} {}}
+            assembly_dns_prefetch_domain_lists {assembly-dns-prefetch-domain-lists list 1 clear_assembly_dns_prefetch_domain_lists {} {}}
+            assembly_dns_prefetch_https_automatic {assembly-dns-prefetch-https-automatic text 1 clear_assembly_dns_prefetch_https_automatic {} {}}
+            assembly_dns_prefetch_https_enable {assembly-dns-prefetch-https-enable text 1 clear_assembly_dns_prefetch_https_enable {} {}}
+            assembly_ibr {assembly-ibr text 1 clear_assembly_ibr {} {}}
+            assembly_icc_css_inlining_max_size {assembly-icc-css-inlining-max-size integer 1 clear_assembly_icc_css_inlining_max_size {} {}}
+            assembly_icc_force {assembly-icc-force text 1 clear_assembly_icc_force {} {}}
+            assembly_icc_image_max_size {assembly-icc-image-max-size integer 1 clear_assembly_icc_image_max_size {} {}}
+            assembly_icc_js_inlining_max_size {assembly-icc-js-inlining-max-size integer 1 clear_assembly_icc_js_inlining_max_size {} {}}
+            assembly_icc_max_num_urls {assembly-icc-max-num-urls integer 1 clear_assembly_icc_max_num_urls {} {}}
+            assembly_icc_min_client_expiry {assembly-icc-min-client-expiry integer 1 clear_assembly_icc_min_client_expiry {} {}}
+            assembly_image_inlining {assembly-image-inlining text 1 clear_assembly_image_inlining {} {}}
+            assembly_image_inlining_max_size {assembly-image-inlining-max-size integer 1 clear_assembly_image_inlining_max_size {} {}}
+            assembly_image_inlining_urls {assembly-image-inlining-urls text 1 clear_assembly_image_inlining_urls {} {}}
+            assembly_intelligent_client_cache {assembly-intelligent-client-cache text 1 clear_assembly_intelligent_client_cache {} {}}
+            assembly_js_inlining {assembly-js-inlining text 1 clear_assembly_js_inlining {} {}}
+            assembly_js_inlining_urls {assembly-js-inlining-urls text 1 clear_assembly_js_inlining_urls {} {}}
+            assembly_js_reorder {assembly-js-reorder text 1 clear_assembly_js_reorder {} {}}
+            assembly_js_reorder_cache_size {assembly-js-reorder-cache-size integer 1 clear_assembly_js_reorder_cache_size {} {}}
+            assembly_js_reorder_urls {assembly-js-reorder-urls text 1 clear_assembly_js_reorder_urls {} {}}
+            assembly_minification {assembly-minification text 1 clear_assembly_minification {} {}}
+            assembly_multiconnect {assembly-multiconnect text 1 clear_assembly_multiconnect {} {}}
+            assembly_on_proxies {assembly-on-proxies text 1 clear_assembly_on_proxies {} {}}
+            assembly_pdf_linearization {assembly-pdf-linearization text 1 clear_assembly_pdf_linearization {} {}}
+            cache_complete_only {cache-complete-only text 1 clear_cache_complete_only {} {}}
+            cache_first_hit {cache-first-hit text 1 clear_cache_first_hit {} {}}
+            cache_mode {cache-mode text 1 clear_cache_mode {} {}}
+            cache_priority {cache-priority text 1 clear_cache_priority {} {}}
+            cache_stand_in_period {cache-stand-in-period integer 1 clear_cache_stand_in_period {} {}}
+            code {code integer 1 clear_code {} {}}
+            coherency {coherency text 1 clear_coherency {} {}}
+            defaults_from {defaults-from link 1 clear_defaults_from {} {}}
+            description {description text 1 clear_description {} {}}
+            factor {factor text 1 clear_factor {} {}}
+            jpeg_progressive_encoding {jpeg-progressive-encoding text 1 clear_jpeg_progressive_encoding {} {}}
+            jpeg_quality {jpeg-quality integer 1 clear_jpeg_quality {} {}}
+            jpeg_quality_is_relative {jpeg-quality-is-relative text 1 clear_jpeg_quality_is_relative {} {}}
+            jpeg_strip_exif {jpeg-strip-exif text 1 clear_jpeg_strip_exif {} {}}
+            jpeg_strip_keeps_copyright {jpeg-strip-keeps-copyright text 1 clear_jpeg_strip_keeps_copyright {} {}}
+            jpegxr_quality {jpegxr-quality integer 1 clear_jpegxr_quality {} {}}
+            lifetime_cache_control_extensions {lifetime-cache-control-extensions list 1 clear_lifetime_cache_control_extensions {} {}}
+            lifetime_cache_max_age {lifetime-cache-max-age integer 1 clear_lifetime_cache_max_age {} {}}
+            lifetime_honor_ows {lifetime-honor-ows text 1 clear_lifetime_honor_ows {} {}}
+            lifetime_honor_ows_values {lifetime-honor-ows-values list 1 clear_lifetime_honor_ows_values {} {}}
+            lifetime_honor_request {lifetime-honor-request text 1 clear_lifetime_honor_request {} {}}
+            lifetime_honor_request_values {lifetime-honor-request-values list 1 clear_lifetime_honor_request_values {} {}}
+            lifetime_http_heuristic {lifetime-http-heuristic text 1 clear_lifetime_http_heuristic {} {}}
+            lifetime_insert_no_cache {lifetime-insert-no-cache text 1 clear_lifetime_insert_no_cache {} {}}
+            lifetime_preserve_response {lifetime-preserve-response text 1 clear_lifetime_preserve_response {} {}}
+            lifetime_preserve_response_values {lifetime-preserve-response-values list 1 clear_lifetime_preserve_response_values {} {}}
+            lifetime_response_max_age {lifetime-response-max-age integer 1 clear_lifetime_response_max_age {} {}}
+            lifetime_response_s_maxage {lifetime-response-s-maxage integer 1 clear_lifetime_response_s_maxage {} {}}
+            lifetime_stand_in_codes {lifetime-stand-in-codes list 1 clear_lifetime_stand_in_codes {} {}}
+            lifetime_use_heuristic {lifetime-use-heuristic text 1 clear_lifetime_use_heuristic {} {}}
+            none {none text 1 clear_none {} {}}
+            object_max_size {object-max-size integer 1 clear_object_max_size {} {}}
+            object_min_size {object-min-size integer 1 clear_object_min_size {} {}}
+            optimize_for_client {optimize-for-client text 1 clear_optimize_for_client {} {}}
+            optimize_image {optimize-image text 1 clear_optimize_image {} {}}
+            options {options list 1 clear_options {} {}}
+            order {order integer 1 clear_order {} {}}
+            png_256_colors {png-256-colors text 1 clear_png_256_colors {} {}}
+            request_queueing {request-queueing text 1 clear_request_queueing {} {}}
+            response_codes_cached {response-codes-cached list 1 clear_response_codes_cached {} {}}
+            value_case_sensitive {value-case-sensitive text 1 clear_value_case_sensitive {} {}}
+            video_acceleration_ad_policy {video-acceleration-ad-policy text 1 clear_video_acceleration_ad_policy {} {}}
+            video_optimization_ad_frequency {video-optimization-ad-frequency integer 1 clear_video_optimization_ad_frequency {} {}}
+            video_optimization_fast_start {video-optimization-fast-start text 1 clear_video_optimization_fast_start {} {}}
+            video_optimization_insert_ad {video-optimization-insert-ad text 1 clear_video_optimization_insert_ad {} {}}
+            video_optimization_max_bitrate {video-optimization-max-bitrate integer 1 clear_video_optimization_max_bitrate {} {}}
+            video_optimization_preroll_ad {video-optimization-preroll-ad text 1 clear_video_optimization_preroll_ad {} {}}
+            viewstate_cache {viewstate-cache text 1 clear_viewstate_cache {} {}}
+            viewstate_cache_size {viewstate-cache-size integer 1 clear_viewstate_cache_size {} {}}
+            viewstate_tag {viewstate-tag text 1 clear_viewstate_tag {} {}}
+            webp_quality {webp-quality integer 1 clear_webp_quality {} {}}
         }
     }
     PolicyNodesInvalidations {
         kind wam/policy/nodes/invalidations access read
         fields {
             active {active text 1 clear_active {} {}}
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             broadcast {broadcast text 1 clear_broadcast {} {}}
             description {description text 1 clear_description {} {}}
             cache_content {cache-content structure 1 clear_cache_content {} {}}
@@ -109,7 +202,7 @@
     PolicyNodesInvalidationsCacheContent {
         kind wam/policy/nodes/invalidations/cache-content access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             arg_alias {arg-alias text 1 clear_arg_alias {} {}}
             arg_direction {arg-direction text 1 clear_arg_direction {} {}}
             arg_name {arg-name text 1 clear_arg_name {} {}}
@@ -126,7 +219,7 @@
     PolicyNodesInvalidationsRequest {
         kind wam/policy/nodes/invalidations/request access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             arg_alias {arg-alias text 1 clear_arg_alias {} {}}
             arg_direction {arg-direction text 1 clear_arg_direction {} {}}
             arg_name {arg-name text 1 clear_arg_name {} {}}
@@ -138,7 +231,7 @@
     PolicyNodesMatching {
         kind wam/policy/nodes/matching access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             arg_alias {arg-alias text 1 clear_arg_alias {} {}}
             arg_direction {arg-direction text 1 clear_arg_direction {} {}}
             arg_name {arg-name text 1 clear_arg_name {} {}}
@@ -150,7 +243,7 @@
     PolicyNodesProxy {
         kind wam/policy/nodes/proxy access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             arg_alias {arg-alias text 1 clear_arg_alias {} {}}
             arg_direction {arg-direction text 1 clear_arg_direction {} {}}
             arg_name {arg-name text 1 clear_arg_name {} {}}
@@ -162,7 +255,7 @@
     PolicyNodesProxyOverride {
         kind wam/policy/nodes/proxy-override access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             arg_alias {arg-alias text 1 clear_arg_alias {} {}}
             arg_direction {arg-direction text 1 clear_arg_direction {} {}}
             arg_name {arg-name text 1 clear_arg_name {} {}}
@@ -174,14 +267,14 @@
     PolicyNodesSubstitutions {
         kind wam/policy/nodes/substitutions access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             dst_alias {dst-alias text 1 clear_dst_alias {} {}}
             dst_direction {dst-direction text 1 clear_dst_direction {} {}}
             dst_name {dst-name text 1 clear_dst_name {} {}}
             dst_ordinal {dst-ordinal integer 1 clear_dst_ordinal {} {}}
             dst_type {dst-type text 1 clear_dst_type {} {}}
-            dst_urls {dst-urls text 1 clear_dst_urls {} {}}
+            dst_urls {dst-urls list 1 clear_dst_urls {} {}}
             src_alias {src-alias text 1 clear_src_alias {} {}}
             src_direction {src-direction text 1 clear_src_direction {} {}}
             src_name {src-name text 1 clear_src_name {} {}}
@@ -193,7 +286,7 @@
     PolicyNodesVariation {
         kind wam/policy/nodes/variation access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             arg_alias {arg-alias text 1 clear_arg_alias {} {}}
             arg_all {arg-all text 1 clear_arg_all {} {}}
             arg_ambiguous_as_unnamed {arg-ambiguous-as-unnamed text 1 clear_arg_ambiguous_as_unnamed {} {}}
@@ -207,9 +300,9 @@
     ResourceConcatSet {
         kind wam/resource/concat-set access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             members {members text 1 clear_members {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
             url {url text 1 clear_url {} {}}
         }
@@ -217,17 +310,17 @@
     ResourceDomainList {
         kind wam/resource/domain-list access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
-            domains {domains text 1 clear_domains {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            domains {domains list 1 clear_domains {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
         }
     }
     ResourceUrl {
         kind wam/resource/url access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
-            tm_partition {tm-partition text 1 clear_tm_partition {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
+            tm_partition {tm-partition link 1 clear_tm_partition {} {}}
             type {type text 1 clear_type {} {}}
             url {url text 1 clear_url {} {}}
         }
@@ -235,7 +328,7 @@
     RoiStatistics {
         kind wam/roi-statistics access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            app_service {app-service link 1 clear_app_service {} {}}
         }
     }
 }

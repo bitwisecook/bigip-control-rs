@@ -4,184 +4,225 @@
 # `device` says that only the device sets it, and `rest` gives the name in REST.
 property	form	kinds or words
 analytics/afm-sweeper/report#email-addresses	list	
+analytics/afm-sweeper/report#smtp-config-override	link	sys/smtp-server
 analytics/afm-sweeper/scheduled-report#app-service	link	sys/application/service
+analytics/afm-sweeper/scheduled-report#device-group	link	cm/device-group
 analytics/afm-sweeper/scheduled-report#email-addresses	list	
 analytics/afm-sweeper/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/afm-sweeper/scheduled-report#include-total	closed	enabled disabled
 analytics/afm-sweeper/scheduled-report#multi-leveled-report	block	
-analytics/afm-sweeper/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/afm-sweeper/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/limit	integer	
-analytics/afm-sweeper/scheduled-report#multi-leveled-report/measures	block	
+analytics/afm-sweeper/scheduled-report#multi-leveled-report/measures	list	
 analytics/afm-sweeper/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/afm-sweeper/scheduled-report#multi-leveled-report/view-by	block	
+analytics/afm-sweeper/scheduled-report#multi-leveled-report/view-by	text	
 analytics/afm-sweeper/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/afm-sweeper/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/apm-api-protection/scheduled-report#device-group	link	cm/device-group
 analytics/application-security-anomalies/report#email-addresses	list	
+analytics/application-security-anomalies/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security-anomalies/scheduled-report#app-service	link	sys/application/service
+analytics/application-security-anomalies/scheduled-report#device-group	link	cm/device-group
 analytics/application-security-anomalies/scheduled-report#email-addresses	list	
 analytics/application-security-anomalies/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/application-security-anomalies/scheduled-report#include-total	closed	enabled disabled
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report	block	
-analytics/application-security-anomalies/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/application-security-anomalies/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/limit	integer	
-analytics/application-security-anomalies/scheduled-report#multi-leveled-report/measures	block	
+analytics/application-security-anomalies/scheduled-report#multi-leveled-report/measures	list	
 analytics/application-security-anomalies/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/application-security-anomalies/scheduled-report#multi-leveled-report/view-by	block	
+analytics/application-security-anomalies/scheduled-report#multi-leveled-report/view-by	text	
 analytics/application-security-anomalies/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-anomalies/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/application-security-incidents/report#email-addresses	list	
+analytics/application-security-incidents/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security-network/report#email-addresses	list	
+analytics/application-security-network/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security-network/scheduled-report#app-service	link	sys/application/service
+analytics/application-security-network/scheduled-report#device-group	link	cm/device-group
 analytics/application-security-network/scheduled-report#email-addresses	list	
 analytics/application-security-network/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/application-security-network/scheduled-report#include-total	closed	enabled disabled
 analytics/application-security-network/scheduled-report#multi-leveled-report	block	
-analytics/application-security-network/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/application-security-network/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/application-security-network/scheduled-report#multi-leveled-report/limit	integer	
-analytics/application-security-network/scheduled-report#multi-leveled-report/measures	block	
+analytics/application-security-network/scheduled-report#multi-leveled-report/measures	list	
 analytics/application-security-network/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/application-security-network/scheduled-report#multi-leveled-report/view-by	block	
+analytics/application-security-network/scheduled-report#multi-leveled-report/view-by	text	
 analytics/application-security-network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-network/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/application-security/report#email-addresses	list	
+analytics/application-security/report#smtp-config-override	link	sys/smtp-server
 analytics/application-security/scheduled-report#app-service	link	sys/application/service
+analytics/application-security/scheduled-report#device-group	link	cm/device-group
 analytics/application-security/scheduled-report#email-addresses	list	
 analytics/application-security/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/application-security/scheduled-report#include-total	closed	enabled disabled
 analytics/application-security/scheduled-report#multi-leveled-report	block	
-analytics/application-security/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/application-security/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/application-security/scheduled-report#multi-leveled-report/limit	integer	
-analytics/application-security/scheduled-report#multi-leveled-report/measures	block	
+analytics/application-security/scheduled-report#multi-leveled-report/measures	list	
 analytics/application-security/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/application-security/scheduled-report#multi-leveled-report/view-by	block	
+analytics/application-security/scheduled-report#multi-leveled-report/view-by	text	
 analytics/application-security/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-bypass/report#email-addresses	list	
+analytics/asm-bypass/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-bypass/scheduled-report#app-service	link	sys/application/service
+analytics/asm-bypass/scheduled-report#device-group	link	cm/device-group
 analytics/asm-bypass/scheduled-report#email-addresses	list	
 analytics/asm-bypass/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/asm-bypass/scheduled-report#include-total	closed	enabled disabled
 analytics/asm-bypass/scheduled-report#multi-leveled-report	block	
-analytics/asm-bypass/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/asm-bypass/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-bypass/scheduled-report#multi-leveled-report/limit	integer	
-analytics/asm-bypass/scheduled-report#multi-leveled-report/measures	block	
+analytics/asm-bypass/scheduled-report#multi-leveled-report/measures	list	
 analytics/asm-bypass/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/asm-bypass/scheduled-report#multi-leveled-report/view-by	block	
+analytics/asm-bypass/scheduled-report#multi-leveled-report/view-by	text	
 analytics/asm-bypass/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-bypass/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-cpu/report#email-addresses	list	
+analytics/asm-cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-cpu/scheduled-report#app-service	link	sys/application/service
+analytics/asm-cpu/scheduled-report#device-group	link	cm/device-group
 analytics/asm-cpu/scheduled-report#email-addresses	list	
 analytics/asm-cpu/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/asm-cpu/scheduled-report#include-total	closed	enabled disabled
 analytics/asm-cpu/scheduled-report#multi-leveled-report	block	
-analytics/asm-cpu/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/asm-cpu/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-cpu/scheduled-report#multi-leveled-report/limit	integer	
-analytics/asm-cpu/scheduled-report#multi-leveled-report/measures	block	
+analytics/asm-cpu/scheduled-report#multi-leveled-report/measures	list	
 analytics/asm-cpu/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/asm-cpu/scheduled-report#multi-leveled-report/view-by	block	
+analytics/asm-cpu/scheduled-report#multi-leveled-report/view-by	text	
 analytics/asm-cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-cpu/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-enforced-entities/report#email-addresses	list	
+analytics/asm-enforced-entities/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-learning-suggestions/report#email-addresses	list	
+analytics/asm-learning-suggestions/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-memory/report#email-addresses	list	
+analytics/asm-memory/report#smtp-config-override	link	sys/smtp-server
 analytics/asm-memory/scheduled-report#app-service	link	sys/application/service
+analytics/asm-memory/scheduled-report#device-group	link	cm/device-group
 analytics/asm-memory/scheduled-report#email-addresses	list	
 analytics/asm-memory/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/asm-memory/scheduled-report#include-total	closed	enabled disabled
 analytics/asm-memory/scheduled-report#multi-leveled-report	block	
-analytics/asm-memory/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/asm-memory/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-memory/scheduled-report#multi-leveled-report/limit	integer	
-analytics/asm-memory/scheduled-report#multi-leveled-report/measures	block	
+analytics/asm-memory/scheduled-report#multi-leveled-report/measures	list	
 analytics/asm-memory/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/asm-memory/scheduled-report#multi-leveled-report/view-by	block	
+analytics/asm-memory/scheduled-report#multi-leveled-report/view-by	text	
 analytics/asm-memory/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/asm-memory/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/asm-policy-changes/report#email-addresses	list	
+analytics/asm-policy-changes/report#smtp-config-override	link	sys/smtp-server
+analytics/asm-violation/report#smtp-config-override	link	sys/smtp-server
+analytics/asm-violation/scheduled-report#device-group	link	cm/device-group
 analytics/asm-violation/scheduled-report#multi-leveled-report	block	
-analytics/asm-violation/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/asm-violation/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/asm-violation/scheduled-report#multi-leveled-report/limit	integer	
-analytics/asm-violation/scheduled-report#multi-leveled-report/measures	block	
+analytics/asm-violation/scheduled-report#multi-leveled-report/measures	list	
 analytics/asm-violation/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/asm-violation/scheduled-report#multi-leveled-report/view-by	block	
+analytics/asm-violation/scheduled-report#multi-leveled-report/view-by	text	
+analytics/bot-defense-event/report#smtp-config-override	link	sys/smtp-server
 analytics/cpu/report#email-addresses	list	
+analytics/cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/cpu/scheduled-report#app-service	link	sys/application/service
+analytics/cpu/scheduled-report#device-group	link	cm/device-group
 analytics/cpu/scheduled-report#email-addresses	list	
 analytics/cpu/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/cpu/scheduled-report#include-total	closed	enabled disabled
 analytics/cpu/scheduled-report#multi-leveled-report	block	
-analytics/cpu/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/cpu/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/cpu/scheduled-report#multi-leveled-report/limit	integer	
-analytics/cpu/scheduled-report#multi-leveled-report/measures	block	
+analytics/cpu/scheduled-report#multi-leveled-report/measures	list	
 analytics/cpu/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/cpu/scheduled-report#multi-leveled-report/view-by	block	
+analytics/cpu/scheduled-report#multi-leveled-report/view-by	text	
 analytics/cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/cpu/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/device-traffic/scheduled-report#device-group	link	cm/device-group
 analytics/device-traffic/scheduled-report#multi-leveled-report	block	
-analytics/device-traffic/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/device-traffic/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/device-traffic/scheduled-report#multi-leveled-report/limit	integer	
-analytics/device-traffic/scheduled-report#multi-leveled-report/measures	block	
+analytics/device-traffic/scheduled-report#multi-leveled-report/measures	list	
 analytics/device-traffic/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/device-traffic/scheduled-report#multi-leveled-report/view-by	block	
+analytics/device-traffic/scheduled-report#multi-leveled-report/view-by	text	
 analytics/disk-info/report#email-addresses	list	
+analytics/disk-info/report#smtp-config-override	link	sys/smtp-server
 analytics/disk-info/scheduled-report#app-service	link	sys/application/service
+analytics/disk-info/scheduled-report#device-group	link	cm/device-group
 analytics/disk-info/scheduled-report#email-addresses	list	
 analytics/disk-info/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/disk-info/scheduled-report#include-total	closed	enabled disabled
 analytics/disk-info/scheduled-report#multi-leveled-report	block	
-analytics/disk-info/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/disk-info/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/disk-info/scheduled-report#multi-leveled-report/limit	integer	
-analytics/disk-info/scheduled-report#multi-leveled-report/measures	block	
+analytics/disk-info/scheduled-report#multi-leveled-report/measures	list	
 analytics/disk-info/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/disk-info/scheduled-report#multi-leveled-report/view-by	block	
+analytics/disk-info/scheduled-report#multi-leveled-report/view-by	text	
 analytics/disk-info/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/disk-info/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dns-cache-resolver/report#email-addresses	list	
+analytics/dns-cache-resolver/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-dos/report#email-addresses	list	
+analytics/dns-dos/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-profile/report#email-addresses	list	
+analytics/dns-profile/report#smtp-config-override	link	sys/smtp-server
 analytics/dns-protocol/report#email-addresses	list	
+analytics/dns-protocol/report#smtp-config-override	link	sys/smtp-server
+analytics/dns-protocol/scheduled-report#device-group	link	cm/device-group
 analytics/dns-protocol/scheduled-report#multi-leveled-report	block	
-analytics/dns-protocol/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/dns-protocol/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/dns-protocol/scheduled-report#multi-leveled-report/limit	integer	
-analytics/dns-protocol/scheduled-report#multi-leveled-report/measures	block	
+analytics/dns-protocol/scheduled-report#multi-leveled-report/measures	list	
 analytics/dns-protocol/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/dns-protocol/scheduled-report#multi-leveled-report/view-by	block	
+analytics/dns-protocol/scheduled-report#multi-leveled-report/view-by	text	
 analytics/dns/report#email-addresses	list	
+analytics/dns/report#smtp-config-override	link	sys/smtp-server
 analytics/dns/scheduled-report#app-service	link	sys/application/service
+analytics/dns/scheduled-report#device-group	link	cm/device-group
 analytics/dns/scheduled-report#email-addresses	list	
 analytics/dns/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/dns/scheduled-report#include-total	closed	enabled disabled
 analytics/dns/scheduled-report#multi-leveled-report	block	
-analytics/dns/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/dns/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/dns/scheduled-report#multi-leveled-report/limit	integer	
-analytics/dns/scheduled-report#multi-leveled-report/measures	block	
+analytics/dns/scheduled-report#multi-leveled-report/measures	list	
 analytics/dns/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/dns/scheduled-report#multi-leveled-report/view-by	block	
+analytics/dns/scheduled-report#multi-leveled-report/view-by	text	
 analytics/dns/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/dns/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dos-l3/report#email-addresses	list	
+analytics/dos-l3/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-l3/scheduled-report#app-service	link	sys/application/service
+analytics/dos-l3/scheduled-report#device-group	link	cm/device-group
 analytics/dos-l3/scheduled-report#email-addresses	list	
 analytics/dos-l3/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/dos-l3/scheduled-report#include-total	closed	enabled disabled
 analytics/dos-l3/scheduled-report#multi-leveled-report	block	
-analytics/dos-l3/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/dos-l3/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/dos-l3/scheduled-report#multi-leveled-report/limit	integer	
-analytics/dos-l3/scheduled-report#multi-leveled-report/measures	block	
+analytics/dos-l3/scheduled-report#multi-leveled-report/measures	list	
 analytics/dos-l3/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/dos-l3/scheduled-report#multi-leveled-report/view-by	block	
+analytics/dos-l3/scheduled-report#multi-leveled-report/view-by	text	
 analytics/dos-l3/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/dos-l3/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/dos-l7/report#email-addresses	list	
+analytics/dos-l7/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-vis-attacks/report#email-addresses	list	
+analytics/dos-vis-attacks/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-vis-common/report#email-addresses	list	
+analytics/dos-vis-common/report#smtp-config-override	link	sys/smtp-server
 analytics/dos-vis-vips/report#email-addresses	list	
+analytics/dos-vis-vips/report#smtp-config-override	link	sys/smtp-server
+analytics/fw-nat/scheduled-report#device-group	link	cm/device-group
 analytics/fw-nat/scheduled-report#multi-leveled-report	block	
-analytics/fw-nat/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/fw-nat/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/fw-nat/scheduled-report#multi-leveled-report/limit	integer	
-analytics/fw-nat/scheduled-report#multi-leveled-report/measures	block	
+analytics/fw-nat/scheduled-report#multi-leveled-report/measures	list	
 analytics/fw-nat/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/fw-nat/scheduled-report#multi-leveled-report/view-by	block	
+analytics/fw-nat/scheduled-report#multi-leveled-report/view-by	text	
 analytics/global-settings#avrd-debug-mode	open	disabled
 analytics/global-settings#disable-all-internal-logging	open	disabled
 analytics/global-settings#enable-bigiq-configuration	open	disabled
@@ -190,319 +231,374 @@ analytics/global-settings#use-ecm	open	disabled
 analytics/global-settings#use-hsl	open	disabled
 analytics/global-settings#use-offbox	open	disabled
 analytics/gtm-wideip/report#email-addresses	list	
+analytics/gtm-wideip/report#smtp-config-override	link	sys/smtp-server
 analytics/gui-widget#app-service	link	sys/application/service
 analytics/http/report#email-addresses	list	
+analytics/http/report#smtp-config-override	link	sys/smtp-server
 analytics/http/scheduled-report#app-service	link	sys/application/service
+analytics/http/scheduled-report#device-group	link	cm/device-group
 analytics/http/scheduled-report#email-addresses	list	
 analytics/http/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/http/scheduled-report#include-total	closed	enabled disabled
 analytics/http/scheduled-report#multi-leveled-report	block	
-analytics/http/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/http/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/http/scheduled-report#multi-leveled-report/limit	integer	
-analytics/http/scheduled-report#multi-leveled-report/measures	block	
+analytics/http/scheduled-report#multi-leveled-report/measures	list	
 analytics/http/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/http/scheduled-report#multi-leveled-report/view-by	block	
+analytics/http/scheduled-report#multi-leveled-report/view-by	text	
 analytics/http/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/http/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/ip-intelligence/report#email-addresses	list	
+analytics/ip-intelligence/report#smtp-config-override	link	sys/smtp-server
 analytics/ip-intelligence/scheduled-report#app-service	link	sys/application/service
+analytics/ip-intelligence/scheduled-report#device-group	link	cm/device-group
 analytics/ip-intelligence/scheduled-report#email-addresses	list	
 analytics/ip-intelligence/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/ip-intelligence/scheduled-report#include-total	closed	enabled disabled
 analytics/ip-intelligence/scheduled-report#multi-leveled-report	block	
-analytics/ip-intelligence/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/ip-intelligence/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/limit	integer	
-analytics/ip-intelligence/scheduled-report#multi-leveled-report/measures	block	
+analytics/ip-intelligence/scheduled-report#multi-leveled-report/measures	list	
 analytics/ip-intelligence/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by	block	
+analytics/ip-intelligence/scheduled-report#multi-leveled-report/view-by	text	
 analytics/ip-intelligence/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ip-intelligence/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/ip-layer/report#email-addresses	list	
+analytics/ip-layer/report#smtp-config-override	link	sys/smtp-server
 analytics/ip-layer/scheduled-report#app-service	link	sys/application/service
+analytics/ip-layer/scheduled-report#device-group	link	cm/device-group
 analytics/ip-layer/scheduled-report#email-addresses	list	
 analytics/ip-layer/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/ip-layer/scheduled-report#include-total	closed	enabled disabled
 analytics/ip-layer/scheduled-report#multi-leveled-report	block	
-analytics/ip-layer/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/ip-layer/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ip-layer/scheduled-report#multi-leveled-report/limit	integer	
-analytics/ip-layer/scheduled-report#multi-leveled-report/measures	block	
+analytics/ip-layer/scheduled-report#multi-leveled-report/measures	list	
 analytics/ip-layer/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/ip-layer/scheduled-report#multi-leveled-report/view-by	block	
+analytics/ip-layer/scheduled-report#multi-leveled-report/view-by	text	
 analytics/ip-layer/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ip-layer/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/lsn-pool/report#email-addresses	list	
+analytics/lsn-pool/report#smtp-config-override	link	sys/smtp-server
 analytics/lsn-pool/scheduled-report#app-service	link	sys/application/service
+analytics/lsn-pool/scheduled-report#device-group	link	cm/device-group
 analytics/lsn-pool/scheduled-report#email-addresses	list	
 analytics/lsn-pool/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/lsn-pool/scheduled-report#include-total	closed	enabled disabled
 analytics/lsn-pool/scheduled-report#multi-leveled-report	block	
-analytics/lsn-pool/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/lsn-pool/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/lsn-pool/scheduled-report#multi-leveled-report/limit	integer	
-analytics/lsn-pool/scheduled-report#multi-leveled-report/measures	block	
+analytics/lsn-pool/scheduled-report#multi-leveled-report/measures	list	
 analytics/lsn-pool/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by	block	
+analytics/lsn-pool/scheduled-report#multi-leveled-report/view-by	text	
 analytics/lsn-pool/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/lsn-pool/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/memory/report#email-addresses	list	
+analytics/memory/report#smtp-config-override	link	sys/smtp-server
 analytics/memory/scheduled-report#app-service	link	sys/application/service
+analytics/memory/scheduled-report#device-group	link	cm/device-group
 analytics/memory/scheduled-report#email-addresses	list	
 analytics/memory/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/memory/scheduled-report#include-total	closed	enabled disabled
 analytics/memory/scheduled-report#multi-leveled-report	block	
-analytics/memory/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/memory/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/memory/scheduled-report#multi-leveled-report/limit	integer	
-analytics/memory/scheduled-report#multi-leveled-report/measures	block	
+analytics/memory/scheduled-report#multi-leveled-report/measures	list	
 analytics/memory/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/memory/scheduled-report#multi-leveled-report/view-by	block	
+analytics/memory/scheduled-report#multi-leveled-report/view-by	text	
 analytics/memory/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/memory/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/network/report#email-addresses	list	
+analytics/network/report#smtp-config-override	link	sys/smtp-server
 analytics/network/scheduled-report#app-service	link	sys/application/service
+analytics/network/scheduled-report#device-group	link	cm/device-group
 analytics/network/scheduled-report#email-addresses	list	
 analytics/network/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/network/scheduled-report#include-total	closed	enabled disabled
 analytics/network/scheduled-report#multi-leveled-report	block	
-analytics/network/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/network/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/network/scheduled-report#multi-leveled-report/limit	integer	
-analytics/network/scheduled-report#multi-leveled-report/measures	block	
+analytics/network/scheduled-report#multi-leveled-report/measures	list	
 analytics/network/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/network/scheduled-report#multi-leveled-report/view-by	block	
+analytics/network/scheduled-report#multi-leveled-report/view-by	text	
 analytics/network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/network/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/pem/report#email-addresses	list	
+analytics/pem/report#smtp-config-override	link	sys/smtp-server
 analytics/pem/scheduled-report#app-service	link	sys/application/service
+analytics/pem/scheduled-report#device-group	link	cm/device-group
 analytics/pem/scheduled-report#email-addresses	list	
 analytics/pem/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/pem/scheduled-report#include-total	closed	enabled disabled
 analytics/pem/scheduled-report#multi-leveled-report	block	
-analytics/pem/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/pem/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/pem/scheduled-report#multi-leveled-report/limit	integer	
-analytics/pem/scheduled-report#multi-leveled-report/measures	block	
+analytics/pem/scheduled-report#multi-leveled-report/measures	list	
 analytics/pem/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/pem/scheduled-report#multi-leveled-report/view-by	block	
+analytics/pem/scheduled-report#multi-leveled-report/view-by	text	
 analytics/pem/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/pem/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/pool-traffic/report#email-addresses	list	
+analytics/pool-traffic/report#smtp-config-override	link	sys/smtp-server
 analytics/pool-traffic/scheduled-report#app-service	link	sys/application/service
+analytics/pool-traffic/scheduled-report#device-group	link	cm/device-group
 analytics/pool-traffic/scheduled-report#email-addresses	list	
 analytics/pool-traffic/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/pool-traffic/scheduled-report#include-total	closed	enabled disabled
 analytics/pool-traffic/scheduled-report#multi-leveled-report	block	
-analytics/pool-traffic/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/pool-traffic/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/pool-traffic/scheduled-report#multi-leveled-report/limit	integer	
-analytics/pool-traffic/scheduled-report#multi-leveled-report/measures	block	
+analytics/pool-traffic/scheduled-report#multi-leveled-report/measures	list	
 analytics/pool-traffic/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/pool-traffic/scheduled-report#multi-leveled-report/view-by	block	
+analytics/pool-traffic/scheduled-report#multi-leveled-report/view-by	text	
 analytics/pool-traffic/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/pool-traffic/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/predefined-report#app-service	link	sys/application/service
 analytics/predefined-report#has-irrelevant-proxy-log-fields	open	disabled
 analytics/predefined-report#is-proxy-log-filter	open	disabled
 analytics/proc-cpu/report#email-addresses	list	
+analytics/proc-cpu/report#smtp-config-override	link	sys/smtp-server
 analytics/proc-cpu/scheduled-report#app-service	link	sys/application/service
+analytics/proc-cpu/scheduled-report#device-group	link	cm/device-group
 analytics/proc-cpu/scheduled-report#email-addresses	list	
 analytics/proc-cpu/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/proc-cpu/scheduled-report#include-total	closed	enabled disabled
 analytics/proc-cpu/scheduled-report#multi-leveled-report	block	
-analytics/proc-cpu/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/proc-cpu/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/proc-cpu/scheduled-report#multi-leveled-report/limit	integer	
-analytics/proc-cpu/scheduled-report#multi-leveled-report/measures	block	
+analytics/proc-cpu/scheduled-report#multi-leveled-report/measures	list	
 analytics/proc-cpu/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by	block	
+analytics/proc-cpu/scheduled-report#multi-leveled-report/view-by	text	
 analytics/proc-cpu/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/proc-cpu/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/protocol-security-http/report#email-addresses	list	
+analytics/protocol-security-http/report#smtp-config-override	link	sys/smtp-server
 analytics/protocol-security-http/scheduled-report#app-service	link	sys/application/service
+analytics/protocol-security-http/scheduled-report#device-group	link	cm/device-group
 analytics/protocol-security-http/scheduled-report#email-addresses	list	
 analytics/protocol-security-http/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/protocol-security-http/scheduled-report#include-total	closed	enabled disabled
 analytics/protocol-security-http/scheduled-report#multi-leveled-report	block	
-analytics/protocol-security-http/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/protocol-security-http/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/limit	integer	
-analytics/protocol-security-http/scheduled-report#multi-leveled-report/measures	block	
+analytics/protocol-security-http/scheduled-report#multi-leveled-report/measures	list	
 analytics/protocol-security-http/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by	block	
+analytics/protocol-security-http/scheduled-report#multi-leveled-report/view-by	text	
 analytics/protocol-security-http/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/protocol-security-http/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/protocol-security/report#email-addresses	list	
+analytics/protocol-security/report#smtp-config-override	link	sys/smtp-server
 analytics/protocol-security/scheduled-report#app-service	link	sys/application/service
+analytics/protocol-security/scheduled-report#device-group	link	cm/device-group
 analytics/protocol-security/scheduled-report#email-addresses	list	
 analytics/protocol-security/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/protocol-security/scheduled-report#include-total	closed	enabled disabled
 analytics/protocol-security/scheduled-report#multi-leveled-report	block	
-analytics/protocol-security/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/protocol-security/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/protocol-security/scheduled-report#multi-leveled-report/limit	integer	
-analytics/protocol-security/scheduled-report#multi-leveled-report/measures	block	
+analytics/protocol-security/scheduled-report#multi-leveled-report/measures	list	
 analytics/protocol-security/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/protocol-security/scheduled-report#multi-leveled-report/view-by	block	
+analytics/protocol-security/scheduled-report#multi-leveled-report/view-by	text	
 analytics/protocol-security/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/protocol-security/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/report#email-addresses	list	
+analytics/report#smtp-config-override	link	sys/smtp-server
 analytics/sip-dos/report#email-addresses	list	
+analytics/sip-dos/report#smtp-config-override	link	sys/smtp-server
 analytics/sip-dos/scheduled-report#app-service	link	sys/application/service
+analytics/sip-dos/scheduled-report#device-group	link	cm/device-group
 analytics/sip-dos/scheduled-report#email-addresses	list	
 analytics/sip-dos/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/sip-dos/scheduled-report#include-total	closed	enabled disabled
 analytics/sip-dos/scheduled-report#multi-leveled-report	block	
-analytics/sip-dos/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/sip-dos/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/sip-dos/scheduled-report#multi-leveled-report/limit	integer	
-analytics/sip-dos/scheduled-report#multi-leveled-report/measures	block	
+analytics/sip-dos/scheduled-report#multi-leveled-report/measures	list	
 analytics/sip-dos/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/sip-dos/scheduled-report#multi-leveled-report/view-by	block	
+analytics/sip-dos/scheduled-report#multi-leveled-report/view-by	text	
 analytics/sip-dos/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/sip-dos/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/sip/report#email-addresses	list	
+analytics/sip/report#smtp-config-override	link	sys/smtp-server
 analytics/sip/scheduled-report#app-service	link	sys/application/service
+analytics/sip/scheduled-report#device-group	link	cm/device-group
 analytics/sip/scheduled-report#email-addresses	list	
 analytics/sip/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/sip/scheduled-report#include-total	closed	enabled disabled
 analytics/sip/scheduled-report#multi-leveled-report	block	
-analytics/sip/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/sip/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/sip/scheduled-report#multi-leveled-report/limit	integer	
-analytics/sip/scheduled-report#multi-leveled-report/measures	block	
+analytics/sip/scheduled-report#multi-leveled-report/measures	list	
 analytics/sip/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/sip/scheduled-report#multi-leveled-report/view-by	block	
+analytics/sip/scheduled-report#multi-leveled-report/view-by	text	
 analytics/sip/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/sip/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/ssl-orchestrator-service-virtual/scheduled-report#device-group	link	cm/device-group
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report	block	
-analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/limit	integer	
-analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/measures	block	
+analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/measures	list	
 analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/view-by	block	
+analytics/ssl-orchestrator-service-virtual/scheduled-report#multi-leveled-report/view-by	text	
 analytics/ssl-orchestrator/report#email-addresses	list	
+analytics/ssl-orchestrator/report#smtp-config-override	link	sys/smtp-server
 analytics/ssl-orchestrator/scheduled-report#app-service	link	sys/application/service
+analytics/ssl-orchestrator/scheduled-report#device-group	link	cm/device-group
 analytics/ssl-orchestrator/scheduled-report#email-addresses	list	
 analytics/ssl-orchestrator/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/ssl-orchestrator/scheduled-report#include-total	closed	enabled disabled
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report	block	
-analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/limit	integer	
-analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/measures	block	
+analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/measures	list	
 analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by	block	
+analytics/ssl-orchestrator/scheduled-report#multi-leveled-report/view-by	text	
 analytics/ssl-orchestrator/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/ssl-orchestrator/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/swg-blocked/report#email-addresses	list	
+analytics/swg-blocked/report#smtp-config-override	link	sys/smtp-server
 analytics/swg-blocked/scheduled-report#app-service	link	sys/application/service
+analytics/swg-blocked/scheduled-report#device-group	link	cm/device-group
 analytics/swg-blocked/scheduled-report#email-addresses	list	
 analytics/swg-blocked/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/swg-blocked/scheduled-report#include-total	closed	enabled disabled
 analytics/swg-blocked/scheduled-report#multi-leveled-report	block	
-analytics/swg-blocked/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/swg-blocked/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/swg-blocked/scheduled-report#multi-leveled-report/limit	integer	
-analytics/swg-blocked/scheduled-report#multi-leveled-report/measures	block	
+analytics/swg-blocked/scheduled-report#multi-leveled-report/measures	list	
 analytics/swg-blocked/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/swg-blocked/scheduled-report#multi-leveled-report/view-by	block	
+analytics/swg-blocked/scheduled-report#multi-leveled-report/view-by	text	
 analytics/swg-blocked/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/swg-blocked/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/swg/report#email-addresses	list	
+analytics/swg/report#smtp-config-override	link	sys/smtp-server
 analytics/swg/scheduled-report#app-service	link	sys/application/service
+analytics/swg/scheduled-report#device-group	link	cm/device-group
 analytics/swg/scheduled-report#email-addresses	list	
 analytics/swg/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/swg/scheduled-report#include-total	closed	enabled disabled
 analytics/swg/scheduled-report#multi-leveled-report	block	
-analytics/swg/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/swg/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/swg/scheduled-report#multi-leveled-report/limit	integer	
-analytics/swg/scheduled-report#multi-leveled-report/measures	block	
+analytics/swg/scheduled-report#multi-leveled-report/measures	list	
 analytics/swg/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/swg/scheduled-report#multi-leveled-report/view-by	block	
+analytics/swg/scheduled-report#multi-leveled-report/view-by	text	
 analytics/swg/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/swg/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/system-monitor/report#email-addresses	list	
+analytics/system-monitor/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp-analytics/report#email-addresses	list	
+analytics/tcp-analytics/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp-analytics/scheduled-report#app-service	link	sys/application/service
+analytics/tcp-analytics/scheduled-report#device-group	link	cm/device-group
 analytics/tcp-analytics/scheduled-report#email-addresses	list	
 analytics/tcp-analytics/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/tcp-analytics/scheduled-report#include-total	closed	enabled disabled
 analytics/tcp-analytics/scheduled-report#multi-leveled-report	block	
-analytics/tcp-analytics/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/tcp-analytics/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/limit	integer	
-analytics/tcp-analytics/scheduled-report#multi-leveled-report/measures	block	
+analytics/tcp-analytics/scheduled-report#multi-leveled-report/measures	list	
 analytics/tcp-analytics/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by	block	
+analytics/tcp-analytics/scheduled-report#multi-leveled-report/view-by	text	
 analytics/tcp-analytics/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/tcp-analytics/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/tcp/report#email-addresses	list	
+analytics/tcp/report#smtp-config-override	link	sys/smtp-server
 analytics/tcp/scheduled-report#app-service	link	sys/application/service
+analytics/tcp/scheduled-report#device-group	link	cm/device-group
 analytics/tcp/scheduled-report#email-addresses	list	
 analytics/tcp/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/tcp/scheduled-report#include-total	closed	enabled disabled
 analytics/tcp/scheduled-report#multi-leveled-report	block	
-analytics/tcp/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/tcp/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/tcp/scheduled-report#multi-leveled-report/limit	integer	
-analytics/tcp/scheduled-report#multi-leveled-report/measures	block	
+analytics/tcp/scheduled-report#multi-leveled-report/measures	list	
 analytics/tcp/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/tcp/scheduled-report#multi-leveled-report/view-by	block	
+analytics/tcp/scheduled-report#multi-leveled-report/view-by	text	
 analytics/tcp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/tcp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/tmm-dns-zone/report#email-addresses	list	
+analytics/tmm-dns-zone/report#smtp-config-override	link	sys/smtp-server
 analytics/traffic-classification/report#email-addresses	list	
+analytics/traffic-classification/report#smtp-config-override	link	sys/smtp-server
 analytics/traffic-classification/scheduled-report#app-service	link	sys/application/service
+analytics/traffic-classification/scheduled-report#device-group	link	cm/device-group
 analytics/traffic-classification/scheduled-report#email-addresses	list	
 analytics/traffic-classification/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/traffic-classification/scheduled-report#include-total	closed	enabled disabled
 analytics/traffic-classification/scheduled-report#multi-leveled-report	block	
-analytics/traffic-classification/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/traffic-classification/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/traffic-classification/scheduled-report#multi-leveled-report/limit	integer	
-analytics/traffic-classification/scheduled-report#multi-leveled-report/measures	block	
+analytics/traffic-classification/scheduled-report#multi-leveled-report/measures	list	
 analytics/traffic-classification/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/traffic-classification/scheduled-report#multi-leveled-report/view-by	block	
+analytics/traffic-classification/scheduled-report#multi-leveled-report/view-by	text	
 analytics/traffic-classification/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/traffic-classification/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/udp/report#email-addresses	list	
+analytics/udp/report#smtp-config-override	link	sys/smtp-server
 analytics/udp/scheduled-report#app-service	link	sys/application/service
+analytics/udp/scheduled-report#device-group	link	cm/device-group
 analytics/udp/scheduled-report#email-addresses	list	
 analytics/udp/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/udp/scheduled-report#include-total	closed	enabled disabled
 analytics/udp/scheduled-report#multi-leveled-report	block	
-analytics/udp/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/udp/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/udp/scheduled-report#multi-leveled-report/limit	integer	
-analytics/udp/scheduled-report#multi-leveled-report/measures	block	
+analytics/udp/scheduled-report#multi-leveled-report/measures	list	
 analytics/udp/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/udp/scheduled-report#multi-leveled-report/view-by	block	
+analytics/udp/scheduled-report#multi-leveled-report/view-by	text	
 analytics/udp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/udp/scheduled-report#smtp-config	link	sys/smtp-server
-analytics/uri-type#file-extensions	blocks	
 analytics/vcmp/report#email-addresses	list	
+analytics/vcmp/report#smtp-config-override	link	sys/smtp-server
 analytics/vcmp/scheduled-report#app-service	link	sys/application/service
+analytics/vcmp/scheduled-report#device-group	link	cm/device-group
 analytics/vcmp/scheduled-report#email-addresses	list	
 analytics/vcmp/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/vcmp/scheduled-report#include-total	closed	enabled disabled
 analytics/vcmp/scheduled-report#multi-leveled-report	block	
-analytics/vcmp/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/vcmp/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/vcmp/scheduled-report#multi-leveled-report/limit	integer	
-analytics/vcmp/scheduled-report#multi-leveled-report/measures	block	
+analytics/vcmp/scheduled-report#multi-leveled-report/measures	list	
 analytics/vcmp/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/vcmp/scheduled-report#multi-leveled-report/view-by	block	
+analytics/vcmp/scheduled-report#multi-leveled-report/view-by	text	
 analytics/vcmp/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/vcmp/scheduled-report#smtp-config	link	sys/smtp-server
 analytics/virtual/report#email-addresses	list	
+analytics/virtual/report#smtp-config-override	link	sys/smtp-server
 analytics/virtual/scheduled-report#app-service	link	sys/application/service
+analytics/virtual/scheduled-report#device-group	link	cm/device-group
 analytics/virtual/scheduled-report#email-addresses	list	
 analytics/virtual/scheduled-report#frequency	closed	every-6-hours every-12-hours every-24-hours every-week every-month
 analytics/virtual/scheduled-report#include-total	closed	enabled disabled
 analytics/virtual/scheduled-report#multi-leveled-report	block	
-analytics/virtual/scheduled-report#multi-leveled-report/chart-path	block	
+analytics/virtual/scheduled-report#multi-leveled-report/chart-path	list	
 analytics/virtual/scheduled-report#multi-leveled-report/limit	integer	
-analytics/virtual/scheduled-report#multi-leveled-report/measures	block	
+analytics/virtual/scheduled-report#multi-leveled-report/measures	list	
 analytics/virtual/scheduled-report#multi-leveled-report/time-diff	closed	last-hour last-day last-week last-month last-year
-analytics/virtual/scheduled-report#multi-leveled-report/view-by	block	
+analytics/virtual/scheduled-report#multi-leveled-report/view-by	text	
 analytics/virtual/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/virtual/scheduled-report#smtp-config	link	sys/smtp-server
+api-protection/profile/apiprotection#dns-mode	closed	ipv4-only ipv6-only ipv6-prefer
 apm/aaa/endpoint-management-system#localdb	link	apm/aaa/localdb
 apm/aaa/endpoint-management-system#pool	link	ltm/pool
+apm/aaa/http-connector-request#transport	link	apm/aaa/http-connector-transport
+apm/aaa/http-connector-transport#dns-resolver	link	net/dns-resolver
+apm/aaa/http-connector-transport#ssl-profile	link	ltm/profile/server-ssl
 apm/aaa/kerberos#keytab-file-obj	link	apm/aaa/kerberos-keytab-file
 apm/aaa/ldap#serverssl-profile	link	ltm/profile/server-ssl
 apm/aaa/oam#access-server-port	text	
+apm/aaa/oauth-provider#allow-self-signed-jwk-cert	open	true false
 apm/aaa/oauth-provider#auto-jwt-config-name	link	apm/oauth/jwt-config
+apm/aaa/oauth-provider#ignore-expired-cert	open	true false
 apm/aaa/oauth-provider#manual-jwt-config-name	link	apm/oauth/jwt-config
+apm/aaa/oauth-provider#use-auto-jwt-config	open	true false
 apm/aaa/ocsp#sign-key	link	sys/file/ssl-key
 apm/aaa/ocsp#sign-other	link	sys/file/ssl-cert
 apm/aaa/ocsp#signer	link	sys/file/ssl-cert
 apm/aaa/ocsp#va-file	link	sys/file/ssl-cert
 apm/aaa/ocsp#verify-other	link	sys/file/ssl-cert
-apm/aaa/radius#service-type	open	
+apm/aaa/radius#service-type	open	default login framed callback-login callback-framed outbound administrative nas-prompt authenticate-only callback-nas-prompt call-check callback-administrative
 apm/aaa/saml#artifact-resolution-service-name	link	apm/saml/artifact-resolution-service
 apm/aaa/saml#auth-context-class-list	link	apm/saml/auth-context-class-list
 apm/aaa/saml#default-attribute-consuming-service	link	apm/saml/attribute-consuming-service
@@ -513,6 +609,7 @@ apm/aaa/saml#sp-signkey	link	sys/file/ssl-key
 apm/aaa/saml-idp-automation#aaa-saml-server	link	apm/aaa/saml
 apm/aaa/saml-idp-connector#idp-certificate	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#metadata-cert	link	sys/file/ssl-cert
+apm/epsec/epsec-package#device-group	link	cm/device-group
 apm/ntlm/ntlm-auth#machine-account-name	link	apm/ntlm/machine-account
 apm/oauth/jwk-config#auto-generated	open	
 apm/oauth/jwk-config#cert	link	sys/file/ssl-cert
@@ -520,13 +617,19 @@ apm/oauth/jwk-config#cert-chain	link	sys/file/ssl-cert
 apm/oauth/jwk-config#cert-key	link	sys/file/ssl-key
 apm/oauth/jwk-config#include-x5c	open	
 apm/oauth/jwt-config#allowed-signing-algorithms	open	
+apm/oauth/jwt-config#allowed-signing-algorithms	open	HS256 HS384 HS512 RS256 RS384 RS512 ES256 ES384
+apm/oauth/jwt-config#auto-generated	open	true false
 apm/oauth/jwt-config#blocked-signing-algorithms	open	
+apm/oauth/jwt-config#blocked-signing-algorithms	open	HS256 HS384 HS512 RS256 RS384 RS512 ES256 ES384
+apm/oauth/jwt-config#use-jwt-provider-list-settings	open	true false
+apm/oauth/token-details#grant-type	closed	ropc implicit auth-code
 apm/policy/agent/aaa-active-directory#server	link	apm/aaa/active-directory
 apm/policy/agent/aaa-active-directory#type	open	
 apm/policy/agent/aaa-crldp#server	link	apm/aaa/crldp
 apm/policy/agent/aaa-http#server	link	apm/aaa/http
 apm/policy/agent/aaa-ldap#server	link	apm/aaa/ldap
 apm/policy/agent/aaa-localdb#localdb-instance	link	apm/aaa/localdb
+apm/policy/agent/aaa-ocsp#certificate-type	closed	user machine
 apm/policy/agent/aaa-ocsp#ocsp-responder	link	apm/aaa/ocsp
 apm/policy/agent/aaa-radius#server	link	apm/aaa/radius
 apm/policy/agent/aaa-saml#attribute-consuming-service	link	apm/saml/attribute-consuming-service
@@ -564,6 +667,7 @@ apm/policy/psync-history#psync-data-file	link	apm/policy/psync-data-file
 apm/profile/access#exchange-profile	link	apm/profile/exchange
 apm/profile/access#generation-action	open	
 apm/profile/access#ntlm-auth-name	link	apm/ntlm/ntlm-auth
+apm/profile/access#sandboxes	links	apm/resource/sandbox
 apm/profile/access#sso-name	link	apm/sso/*
 apm/profile/access#type	open	
 apm/profile/access#user-identity-method	open	
@@ -578,10 +682,12 @@ apm/profile/exchange#rpc-over-http-sso-config	link	apm/sso/*
 apm/profile/exchange#web-service-sso-config	link	apm/sso/*
 apm/profile/ping-access#pool	link	ltm/pool
 apm/profile/remote-desktop#defaults-from	link	apm/profile/remote-desktop
+apm/profile/remote-desktop#location-specific	closed	true false
 apm/profile/vdi#defaults-from	link	apm/profile/vdi
 apm/profile/vdi#msrdp-ntlm-auth-name	link	apm/ntlm/ntlm-auth
 apm/report/custom-report-field#report-name	link	apm/report/custom-report
 apm/resource/app-tunnel#type	open	
+apm/resource/client-traffic-classifier#location-specific	closed	true false
 apm/resource/client-traffic-classifier/entries#client-rate-class	link	apm/resource/client-rate-class
 apm/resource/network-access#client-traffic-classifier	link	apm/resource/client-traffic-classifier
 apm/resource/network-access#ipv6-leasepool-name	link	apm/resource/ipv6-leasepool
@@ -596,6 +702,7 @@ apm/resource/remote-desktop/vmware-view#sso-saml-resource	link	apm/sso/saml-reso
 apm/resource/webtop-section#customization-group	link	apm/policy/customization-group
 apm/sso/basic#apm-log-config	link	apm/log-setting
 apm/sso/basic#headers/hvalue	text	
+apm/sso/basic#location-specific	closed	true false
 apm/sso/basic#oam-server	link	apm/aaa/oam
 apm/sso/form-based#apm-log-config	link	apm/log-setting
 apm/sso/form-based#headers/hvalue	text	
@@ -622,6 +729,7 @@ apm/sso/saml-resource#sso-config-saml	link	apm/sso/saml
 apm/sso/saml-sp-automation#sso-config-saml	link	apm/sso/saml
 apm/sso/saml-sp-connector#metadata-cert	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-certificate	link	sys/file/ssl-cert
+asm/httpclass-asm#active-policy-name	link	asm/policy
 asm/httpclass-asm#predefined-policy	link	asm/predefined-policy
 auth/apm-auth#app-service	link	sys/application/service
 auth/apm-auth#profile-access	link	apm/profile/access
@@ -679,8 +787,10 @@ auth/tacacs#encryption	closed	disabled enabled
 auth/tacacs#servers	list	
 auth/user#partition-access/name	link	auth/partition
 auth/user#shell	open	bash none tmsh
+cli/admin-partitions#update-partition	link	auth/partition
 cli/global-settings#audit	closed	disabled enabled
 cli/global-settings#idle-timeout	open	disabled
+cli/global-settings#service	closed	number name
 cli/preference#alias-path	links	sys/folder
 cli/preference#confirm-edit	closed	disabled enabled
 cli/preference#editor	closed	nano vi
@@ -692,13 +802,39 @@ cli/preference#pager	closed	disabled enabled
 cli/preference#show-aliases	closed	disabled enabled
 cli/preference#show-imported-versions	open	disabled
 cli/preference#stat-units	closed	default exa gig kil meg peta raw tera yotta zetta
-cli/preference#suppress-warnings	closed	all config-version none
+cli/preference#suppress-warnings	open	all config-version
 cli/preference#tcl-syntax-highlighting	closed	disabled enabled
 cli/preference#video	closed	disabled enabled
 cli/preference#warn	closed	bell disabled visual-bell
 cli/script#app-service	link	sys/application/service
 cli/script#total-signing-status	open	init one-cert-signed
 cli/script#verification-status	open	none signature-verified
+cloud/ltm/pools#auth-partition	link	auth/partition
+cloud/ltm/pools#description	text	
+cloud/ltm/pools#last-update-micros	integer	
+cloud/ltm/pools#object-id	integer	
+cloud/ltm/pools#pool-member-references	links	cloud/ltm/pool-members
+cloud/ltm/pools#stats-context	block	
+cloud/ltm/pools#stats-context/stats	blocks	
+cloud/ltm/pools#stats-context/stats/description	text	
+cloud/ltm/pools#stats-context/stats/last-update-micros	integer	
+cloud/ltm/pools#stats-context/stats/name	text	
+cloud/ltm/pools#stats-context/stats/update-type	open	BASIC
+cloud/ltm/pools#stats-context/stats/value	text	
+cloud/ltm/virtual-servers#address	address	
+cloud/ltm/virtual-servers#auth-partition	link	auth/partition
+cloud/ltm/virtual-servers#description	text	
+cloud/ltm/virtual-servers#last-update-micros	integer	
+cloud/ltm/virtual-servers#object-id	integer	
+cloud/ltm/virtual-servers#pool-reference	link	cloud/ltm/pools
+cloud/ltm/virtual-servers#port	integer	
+cloud/ltm/virtual-servers#stats-context	block	
+cloud/ltm/virtual-servers#stats-context/stats	blocks	
+cloud/ltm/virtual-servers#stats-context/stats/description	text	
+cloud/ltm/virtual-servers#stats-context/stats/last-update-micros	integer	
+cloud/ltm/virtual-servers#stats-context/stats/name	text	
+cloud/ltm/virtual-servers#stats-context/stats/update-type	open	BASIC
+cloud/ltm/virtual-servers#stats-context/stats/value	text	
 cm/cert#app-service	link	sys/application/service
 cm/cert#is-bundle	open	false
 cm/device#app-service	link	sys/application/service
@@ -754,7 +890,6 @@ gtm/listener#last-hop-pool	link	ltm/pool
 gtm/listener#mask	address	
 gtm/listener#persist	links	ltm/persistence/*
 gtm/listener#pool	link	ltm/pool
-gtm/listener#profiles	parts	gtm/listener/profiles
 gtm/listener#source-address-translation/pool	link	ltm/snatpool
 gtm/listener#vlans	links	net/tunnels/tunnel net/vlan net/vlan-group
 gtm/listener-doh-proxy#address	address	
@@ -808,6 +943,7 @@ gtm/monitor/nntp#defaults-from	link	gtm/monitor/nntp
 gtm/monitor/nntp#destination	text	
 gtm/monitor/none#defaults-from	link	gtm/monitor/none
 gtm/monitor/none#destination	text	
+gtm/monitor/none#ignore-down-response	open	enabled disabled
 gtm/monitor/oracle#defaults-from	link	gtm/monitor/oracle
 gtm/monitor/oracle#destination	text	
 gtm/monitor/pop3#defaults-from	link	gtm/monitor/pop3
@@ -874,10 +1010,9 @@ gtm/server#datacenter	link	gtm/datacenter
 gtm/server#link-discovery	open	
 gtm/server#monitor	monitors	gtm/monitor/*
 gtm/server#prober-pool	link	gtm/prober-pool
-gtm/server#virtual-server-discovery	open	
+gtm/server#virtual-server-discovery	open	disabled enabled enabled-no-delete
 gtm/server/devices#addresses/explicit-link-name	link	gtm/link
 gtm/server/devices#addresses/translation	address	
-gtm/server/virtual-servers#depends-on	list	
 gtm/server/virtual-servers#destination	endpoint	
 gtm/server/virtual-servers#destination	open	
 gtm/server/virtual-servers#explicit-link-name	link	gtm/link
@@ -912,6 +1047,9 @@ gtm/wideip/srv#pools-cname	links	gtm/pool/cname
 gtm/wideip/svcb#load-balancing-decision-log-verbosity	open	
 gtm/wideip/svcb#pools	links	gtm/pool/svcb
 gtm/wideip/svcb#rules	links	gtm/rule
+ilx/plugin#from-workspace	link	ilx/workspace
+ilx/workspace#from-plugin	link	ilx/plugin
+ilx/workspace#from-workspace	link	ilx/workspace
 ltm/alg-log-profile#defaults-from	link	ltm/alg-log-profile
 ltm/alg-log-profile#end-control-channel/elements	list	
 ltm/alg-log-profile#end-data-channel/elements	list	
@@ -934,12 +1072,13 @@ ltm/auth/ssl-cc-ldap#valid-roles	list
 ltm/auth/tacacs#servers	list	
 ltm/cipher/group#ordering	open	
 ltm/cipher/rule#signature-algorithms	reviewed	
-ltm/classification/auto-update/status#last-updated-time	text	
 ltm/classification/auto-update/status#last-updated-time	device	
-ltm/classification/auto-update/status#message	text	
+ltm/classification/auto-update/status#last-updated-time	text	
 ltm/classification/auto-update/status#message	device	
-ltm/classification/auto-update/status#progress-status	text	
+ltm/classification/auto-update/status#message	text	
 ltm/classification/auto-update/status#progress-status	device	
+ltm/classification/auto-update/status#progress-status	text	
+ltm/classification/signature-definition#progress-status	open	none success failure
 ltm/classification/urldb-file#ca-file	link	sys/file/ssl-cert
 ltm/clientssl-proxy/cached-certs#clientssl-profile	link	ltm/profile/client-ssl
 ltm/clientssl-proxy/cached-certs#virtual	link	ltm/virtual
@@ -993,7 +1132,6 @@ ltm/message-routing/diameter/profile/session#array-auth-application-id	list:inte
 ltm/message-routing/diameter/profile/session#array-retransmission-result-codes	list:integer	
 ltm/message-routing/diameter/profile/session#defaults-from	link	ltm/message-routing/diameter/profile/session
 ltm/message-routing/diameter/route#peers	links	ltm/message-routing/diameter/peer
-ltm/message-routing/diameter/route#peers/virtual-server	link	ltm/virtual
 ltm/message-routing/diameter/route#virtual-server	link	ltm/virtual
 ltm/message-routing/diameter/transport-config#source-address-translation/pool	link	ltm/snatpool
 ltm/message-routing/generic/peer#pool	link	ltm/pool
@@ -1019,7 +1157,6 @@ ltm/message-routing/sip/profile/router#routes	links	ltm/message-routing/sip/rout
 ltm/message-routing/sip/profile/session#loop-detection-mode	open	
 ltm/message-routing/sip/profile/session#persistence/persist-key	open	
 ltm/message-routing/sip/route#peers	links	ltm/message-routing/sip/peer
-ltm/message-routing/sip/route#peers/virtual-server	link	ltm/virtual
 ltm/message-routing/sip/route#virtual-server	link	ltm/virtual
 ltm/message-routing/sip/transport-config#source-address-translation/pool	link	ltm/snatpool
 ltm/monitor/arp#defaults-from	link	ltm/monitor/arp
@@ -1168,7 +1305,7 @@ ltm/pool#ip-tos-to-client	reviewed
 ltm/pool#ip-tos-to-server	reviewed	
 ltm/pool#link-qos-to-client	reviewed	
 ltm/pool#link-qos-to-server	reviewed	
-ltm/pool#load-balancing-mode	open	
+ltm/pool#load-balancing-mode	open	dynamic-ratio-member dynamic-ratio-node fastest-app-response fastest-node least-connections-member least-connections-node least-sessions observed-member observed-node predictive-member predictive-node ratio-least-connections-member ratio-least-connections-node ratio-member ratio-node ratio-session round-robin weighted-least-connections-member weighted-least-connections-node
 ltm/pool#load-balancing-mode	reviewed	
 ltm/pool#profiles	links	net/tunnels/*
 ltm/pool#profiles	open	
@@ -1243,6 +1380,7 @@ ltm/profile/fasthttp#unclean-shutdown	open
 ltm/profile/fastl4#ip-df-mode	open	
 ltm/profile/fastl4#pva-offload-dynamic-priority	open	
 ltm/profile/fastl4#pva-offload-initial-priority	open	
+ltm/profile/fastl4#tcp-generate-isn	open	enabled disabled
 ltm/profile/fix#defaults-from	link	ltm/profile/fix
 ltm/profile/fix#error-action	open	
 ltm/profile/fix#message-log-publisher	link	sys/log-config/publisher
@@ -1363,6 +1501,7 @@ ltm/profile/splitsessionserver#listen-ip	address
 ltm/profile/splitsessionserver#splitsessionclient	link	ltm/profile/splitsessionclient
 ltm/profile/sse#defaults-from	link	ltm/profile/sse
 ltm/profile/statistics#defaults-from	link	ltm/profile/statistics
+ltm/profile/stream#chunking	open	enabled disabled
 ltm/profile/stream#defaults-from	link	ltm/profile/stream
 ltm/profile/tcp#ip-df-mode	open	
 ltm/profile/tcp-analytics#defaults-from	link	ltm/profile/tcp-analytics
@@ -1401,6 +1540,7 @@ ltm/virtual#ip-intelligence-policy	link	security/ip-intelligence/policy
 ltm/virtual#last-modified-time	device	
 ltm/virtual#last-modified-time	reviewed	
 ltm/virtual#mirror	open	
+ltm/virtual#security-nat-policy/policy	link	security/nat/policy
 ltm/virtual#snatpool	link	ltm/snatpool
 ltm/virtual#source-address-translation/pool	link	ltm/lsn-pool ltm/snatpool
 ltm/virtual-address#address	address	
@@ -1421,6 +1561,11 @@ ltm/virtual/fw-staged-policy-rules#rule-list	link	security/firewall/rule-list
 ltm/virtual/fw-staged-policy-rules#schedule	link	security/firewall/schedule
 ltm/virtual/fw-staged-policy-rules#service-policy	link	net/service-policy
 ltm/virtual/fw-staged-policy-rules#virtual-server	link	ltm/virtual
+net/address-list#address-lists	blocks	
+net/address-list#address-lists/name	link	net/address-list security/firewall/address-list
+net/address-list#addresses	blocks	
+net/address-list#addresses/name	network	
+net/address-list#geo	blocks	
 net/arp#app-service	link	sys/application/service
 net/arp#ip-address	address	
 net/bwc/policy#app-service	link	sys/application/service
@@ -1524,6 +1669,7 @@ net/ipsec/ike-peer#state	closed	enabled disabled
 net/ipsec/ike-peer#traffic-selector	links	net/ipsec/traffic-selector
 net/ipsec/ike-peer#verify-cert	closed	true false
 net/ipsec/ike-peer#version	closed	v1 v2
+net/ipsec/ike-sa#traffic-selector	link	net/ipsec/traffic-selector
 net/ipsec/ipsec-policy#app-service	link	sys/application/service
 net/ipsec/ipsec-policy#ike-phase2-auth-algorithm	closed	aes-gcm128 aes-gcm192 aes-gcm256 aes-gmac128 aes-gmac192 aes-gmac256 sha1 sha256 sha384 sha512
 net/ipsec/ipsec-policy#ike-phase2-encrypt-algorithm	closed	3des aes128 aes192 aes256 null aes-gcm128 aes-gcm192 aes-gcm256 aes-gmac128 aes-gmac192 aes-gmac256
@@ -1534,6 +1680,7 @@ net/ipsec/ipsec-policy#mode	closed	transport tunnel interface
 net/ipsec/ipsec-policy#protocol	open	esp
 net/ipsec/ipsec-policy#tunnel-local-address	address	
 net/ipsec/ipsec-policy#tunnel-remote-address	address	
+net/ipsec/ipsec-sa#traffic-selector	link	net/ipsec/traffic-selector
 net/ipsec/manual-security-association#app-service	link	sys/application/service
 net/ipsec/manual-security-association#destination-address	address	
 net/ipsec/manual-security-association#encrypt-algorithm	closed	3des aes128 aes192 aes256 null
@@ -1556,11 +1703,14 @@ net/packet-filter#vlan	link	net/vlan
 net/packet-filter-trusted#ip-addresses	list:address	
 net/packet-filter-trusted#mac-addresses	closed	add delete replace-all-with
 net/packet-filter-trusted#vlans	links	net/vlan
+net/port-list#port-lists	blocks	
+net/port-list#port-lists/name	link	net/port-list security/firewall/port-list
 net/port-mirror#app-service	link	sys/application/service
 net/rate-shaping/class#app-service	link	sys/application/service
 net/rate-shaping/class#direction	closed	any to-client to-server
 net/rate-shaping/class#drop-policy	open	fred red tail
 net/rate-shaping/class#parent	link	net/rate-shaping/class
+net/rate-shaping/class#shaping-policy	link	net/rate-shaping/shaping-policy
 net/rate-shaping/color-policer#app-service	link	sys/application/service
 net/rate-shaping/drop-policy#app-service	link	sys/application/service
 net/rate-shaping/drop-policy#type	closed	fred red tail
@@ -1571,17 +1721,21 @@ net/rate-shaping/shaping-policy#drop-policy	link	net/rate-shaping/drop-policy
 net/rate-shaping/shaping-policy#queue	link	net/rate-shaping/queue
 net/route#app-service	link	sys/application/service
 net/route#gw	address	
+net/route#interface	link	net/tunnels/tunnel net/vlan net/vlan-group
 net/route#network	network	
 net/route#pool	link	ltm/pool
+net/route#tm-interface	link	net/tunnels/tunnel net/vlan net/vlan-group
 net/route-domain#app-service	link	sys/application/service
 net/route-domain#bwc-policy	link	net/bwc/policy
 net/route-domain#flow-eviction-policy	link	ltm/eviction-policy
 net/route-domain#fw-enforced-policy	link	security/firewall/policy
 net/route-domain#fw-staged-policy	link	security/firewall/policy
+net/route-domain#ip-intelligence-policy	link	security/ip-intelligence/policy
 net/route-domain#parent	link	net/route-domain
 net/route-domain#security-nat-policy	link	security/nat/policy
 net/route-domain#service-policy	link	net/service-policy
 net/route-domain#strict	closed	enabled disabled
+net/route-domain#vlans	links	net/tunnels/tunnel net/vlan
 net/route-domain/fw-active#app-service	link	sys/application/service
 net/route-domain/fw-enforced-policy-rules#app-service	link	sys/application/service
 net/route-domain/fw-staged-policy-rules#app-service	link	sys/application/service
@@ -1592,6 +1746,8 @@ net/router-advertisement/prefixes#app-service	link	sys/application/service
 net/routing/access-list/entries#destination	address	
 net/routing/access-list/entries#exact-match	closed	disabled enabled
 net/routing/access-list/entries#source	address	
+net/routing/as-path/entries#action	open	permit
+net/routing/as-path/entries#regex	text	
 net/routing/bfd/vlan#enabled	closed	true false
 net/routing/bgp#address-family	blocks	
 net/routing/bgp#address-family/aggregate-address	blocks	
@@ -1776,7 +1932,7 @@ net/self#fw-enforced-policy	link	security/firewall/policy
 net/self#fw-staged-policy	link	security/firewall/policy
 net/self#inherited-traffic-group	open	false
 net/self#service-policy	link	net/service-policy
-net/self-allow#defaults	closed	all none
+net/self-allow#defaults	open	all
 net/self/fw-active#app-service	link	sys/application/service
 net/self/fw-enforced-policy-rules#app-service	link	sys/application/service
 net/self/fw-staged-policy-rules#app-service	link	sys/application/service
@@ -1789,6 +1945,7 @@ net/sfc/chain/hops#nexthop-endpoint-ip	address
 net/sfc/chain/hops#nexthop-service	link	net/sfc/sf
 net/sfc/chain/hops#service-index	integer	
 net/sfc/chain/hops#source-interface	link	net/vlan
+net/sfc/sf#virtual-name	link	ltm/virtual
 net/stp#app-service	link	sys/application/service
 net/stp#interfaces/app-service	link	sys/application/service
 net/stp#interfaces/name	link	net/interface
@@ -1904,21 +2061,39 @@ net/wccp/services#protocol	closed	tcp udp
 net/wccp/services#redirection-method	closed	gre l2
 net/wccp/services#return-method	closed	gre l2
 net/wccp/services#traffic-assign	closed	hash mask
+pem/forwarding-endpoint#snat-pool	link	ltm/snatpool
+pem/global-settings/hsl-report#format-version	text	
+pem/global-settings/subscriber-activity-log#publisher	link	sys/log-config/publisher
+pem/listener#profile-spm	link	pem/profile/spm
+pem/listener#profile-subscriber-mgmt	link	pem/profile/subscriber-mgmt
 pem/policy/rules/flow-info-filters#ip-addr-type	text	
+pem/profile/diameter-endpoint#pem-protocol-profile-gx	link	pem/protocol/profile/gx
+pem/profile/spm#fast-vs-name	link	ltm/virtual
+pem/profile/subscriber-mgmt#dhcp-lease-query/vs-name	link	ltm/virtual
 pem/protocol/profile/radius#messages/message-type	open	
+pem/service-chain-endpoint#service-endpoints/to-endpoint	link	pem/forwarding-endpoint
 saas/ap-ai/profile#ivs-ssl	link	ltm/profile/server-ssl
 saas/bd/profile#mobile-shape-protection-pool	link	ltm/pool
 saas/bd/profile#shape-protection-pool	link	ltm/pool
 saas/bd/profile#ssl-profile	link	ltm/profile/server-ssl
+security/anti-fraud/profile#phishing/application-css	open	enabled disabled
+security/anti-fraud/profile#phishing/expiration-checks	open	enabled disabled
 security/anti-fraud/profile#risk-engine-publisher	link	sys/log-config/publisher
+security/anti-fraud/profile#trigger-irule	open	enabled disabled
+security/anti-fraud/profile#urls/include-query-string	open	enabled disabled
+security/anti-fraud/profile#urls/inject-javascript	open	enabled disabled
+security/anti-fraud/profile#urls/mobilesafe-encryption	open	enabled disabled
 security/blacklist-publisher/blacklist-publisher-stats#category-name	link	security/blacklist-publisher/category
 security/blacklist-publisher/blacklist-publisher-stats#profile-name	link	security/blacklist-publisher/profile
 security/bot-defense/profile/micro-services#type	link	security/bot-defense/micro-service
 security/dos/bot-signature#category	link	security/dos/bot-signature-category
 security/dos/bot-signature#risk	open	
+security/dos/device-config#dynamic-signatures/scrubber-enable	open	yes no
 security/dos/device-config#ip-uncommon-protolist	link	security/dos/ip-uncommon-protolist
 security/dos/device-config#log-publisher	link	sys/log-config/publisher
 security/dos/dos-signature#parent-context-type	open	
+security/dos/dos-signature#parent-profile	link	security/dos/device-config security/dos/profile
+security/dos/l4bdos-file-object#context-name	link	ltm/virtual
 security/dos/profile/application#bot-signatures/categories/action	open	
 security/dos/profile/application#stress-based/behavioral/accelerated-signatures	open	
 security/dos/profile/custom-signatures#threshold-mode	open	
@@ -1927,7 +2102,14 @@ security/dos/profile/dos-network#network-attack-vector/threshold-mode	open
 security/dos/profile/protocol-dns#dns-query-vector/threshold-mode	open	
 security/dos/profile/protocol-sip#prot-err-attack-detection	text	
 security/dos/udp-portlist#entries/match-direction	open	
+security/firewall/address-list#address-lists/name	link	net/address-list security/firewall/address-list
+security/firewall/address-list#addresses/name	network	
 security/firewall/config-change-log#log-publisher	link	sys/log-config/publisher
+security/firewall/policy#copy-from	link	security/firewall/policy
+security/firewall/port-list#port-lists/name	link	net/port-list security/firewall/port-list
+security/firewall/schedule#days-of-week	list	
+security/firewall/schedule#days-of-week	open	monday tuesday wednesday thursday friday saturday sunday
+security/flowspec-route-injector/profile#security-log-profile	link	sys/log-config/publisher
 security/http/profile#file-types/values	links	security/http/file-type
 security/ip-intelligence/feed-list#feeds/default-blacklist-category	link	security/ip-intelligence/blacklist-category
 security/ip-intelligence/info#route-domain	link	net/route-domain
@@ -1938,7 +2120,18 @@ security/log/profile/antifraud#encode-fields	links	security/log/antifraud-storag
 security/log/profile/application#remote-storage	open	
 security/nat/source-translation#pcp/profile	link	ltm/profile/pcp
 security/packet-filter/default-rules#policy	link	security/packet-filter/policy
+security/protocol-inspection/auto-update/status#last-updated-time	device	
+security/protocol-inspection/auto-update/status#last-updated-time	text	
+security/protocol-inspection/auto-update/status#message	device	
+security/protocol-inspection/auto-update/status#message	text	
+security/protocol-inspection/auto-update/status#progress-status	device	
+security/protocol-inspection/auto-update/status#progress-status	text	
+security/protocol-inspection/profile#auto-add-new-inspections	open	true false
+security/protocol-inspection/profile#auto-publish-suggestion	open	true false
+security/protocol-inspection/profile#avr-stat-collect	open	true false
 security/protocol-inspection/profile#common-config	link	security/protocol-inspection/common-config
+security/protocol-inspection/profile#compliance-enable	open	true false
+security/protocol-inspection/profile#signature-enable	open	true false
 security/protocol-inspection/signature#protocol	open	
 security/protocol-inspection/signature#service	link	security/protocol-inspection/service
 sys/aom#ipmi	open	disabled
@@ -1962,6 +2155,7 @@ sys/application/service#tables/column-names	list
 sys/application/service#tables/encrypted-columns	list	
 sys/application/service#tables/rows	block	
 sys/application/service#tables/rows/row	list	
+sys/application/service#template	link	sys/application/template
 sys/application/service#traffic-group	link	cm/traffic-group
 sys/application/service#variables	blocks	
 sys/application/template#ignore-verification	open	false
@@ -1977,13 +2171,16 @@ sys/cluster#members/address	address
 sys/cluster#members/alt-address	address	
 sys/cluster#members/priming	closed	disabled enabled
 sys/cluster#min-up-members-enabled	closed	no yes
+sys/crypto/acme-provider#account-key	link	sys/file/ssl-key
+sys/crypto/acme-provider#crl-name	link	sys/file/ssl-crl
 sys/crypto/ca-bundle-manager#app-service	link	sys/application/service
 sys/crypto/ca-bundle-manager#update-now	closed	yes no
 sys/crypto/cert#app-service	link	sys/application/service
-sys/crypto/cert#cert-validation-options	closed	none ocsp
+sys/crypto/cert#cert-validation-options	open	none ocsp
 sys/crypto/cert#consumer	closed	enterprise-manager iquery iquery-big3d ltm webserver
 sys/crypto/cert#issuer-cert	link	sys/file/ssl-cert
 sys/crypto/cert#key	link	sys/file/ssl-key
+sys/crypto/cert-order-manager#internal-proxy	link	sys/internal-proxy
 sys/crypto/cert-validator/ocsp#app-service	link	sys/application/service
 sys/crypto/cert-validator/ocsp#cache-timeout	open	indefinite
 sys/crypto/cert-validator/ocsp#dns-resolver	link	net/dns-resolver
@@ -2008,7 +2205,7 @@ sys/crypto/key#curve-name	open	prime256v1 secp384r1 secp521r1 none
 sys/crypto/key#key-size	closed	512 1024 2048 4096
 sys/crypto/key#key-type	closed	dsa-private ec-private rsa-private
 sys/crypto/key#security-type	open	fips normal nethsm
-sys/crypto/key/cert-order-manager#revoke-reason	open	
+sys/crypto/key/cert-order-manager#revoke-reason	closed	AACompromise affiliationChanged cessationOfOperation removeFromCRL unspecified CACompromise certificateHold keyCompromise privilegeWithdrawn superseded
 sys/crypto/pkcs12#app-service	link	sys/application/service
 sys/crypto/server#addr	address	
 sys/crypto/server#clients	list:network	
@@ -2039,10 +2236,21 @@ sys/diags/ihealth-result#app-service	link	sys/application/service
 sys/disk/logical-disk#mode	open	mixed none
 sys/dns#name-servers	list:address	
 sys/dns#search	list	
+sys/dynad/rpm#arch	device	
+sys/dynad/rpm#arch	text	
+sys/dynad/rpm#description	device	
+sys/dynad/rpm#description	text	
+sys/dynad/rpm#path	device	
+sys/dynad/rpm#path	text	
+sys/dynad/rpm#release	device	
+sys/dynad/rpm#release	text	
+sys/dynad/rpm#version	device	
+sys/dynad/rpm#version	text	
 sys/ecm/cloud-provider#app-service	link	sys/application/service
 sys/ecm/config#dns-resolver	link	net/dns-resolver
 sys/ecm/config#nodes-dyn-disc	open	enabled
 sys/ecm/config#nodes-dyn-disc-upd	open	disabled
+sys/failover#device	link	cm/device
 sys/file/apache-ssl-cert#app-service	link	sys/application/service
 sys/file/browser-capabilities-db#app-service	link	sys/application/service
 sys/file/dashboard-viewset#app-service	link	sys/application/service
@@ -2055,11 +2263,16 @@ sys/file/lwtunneltbl#app-service	link	sys/application/service
 sys/file/ssl-cert#app-service	link	sys/application/service
 sys/file/ssl-cert#cert-validation-options	open	none ocsp
 sys/file/ssl-cert#is-bundle	open	false true
+sys/file/ssl-cert#issuer-cert	link	sys/file/ssl-cert
 sys/file/ssl-cert#key-type	open	ec-public rsa-private rsa-public
 sys/file/ssl-crl#app-service	link	sys/application/service
 sys/file/ssl-csr#app-service	link	sys/application/service
 sys/file/ssl-key#app-service	link	sys/application/service
 sys/file/ssl-key#key-type	open	rsa-private
+sys/file/ssl-key/cert-order-manager#check-status	closed	no yes
+sys/file/ssl-key/cert-order-manager#order-id	text	
+sys/file/ssl-key/cert-order-manager#order-type	closed	cancel new renew revoke
+sys/file/ssl-key/cert-order-manager#revoke-reason	closed	AACompromise affiliationChanged cessationOfOperation removeFromCRL unspecified CACompromise certificateHold keyCompromise privilegeWithdrawn superseded
 sys/file/system-ssl-cert#app-service	link	sys/application/service
 sys/file/system-ssl-key#app-service	link	sys/application/service
 sys/folder#app-service	link	sys/application/service
@@ -2083,7 +2296,6 @@ sys/global-settings#led-locator	open	disabled
 sys/global-settings#mgmt-dhcp	closed	dhcpv4 dhcpv6 disabled enabled
 sys/global-settings#net-reboot	closed	disabled enabled
 sys/global-settings#quiet-boot	closed	disabled enabled
-sys/global-settings#remote-host	block	
 sys/global-settings#remote-host/addr	address	
 sys/global-settings#ssh-root-session-limit	closed	disabled enabled
 sys/global-settings#ssh-session-limit	closed	disabled enabled
@@ -2132,6 +2344,7 @@ sys/icall/handler/triggered/subscriptions#filters/match-algorithm	closed	accept-
 sys/icall/istats-trigger#app-service	link	sys/application/service
 sys/icall/publisher#app-service	link	sys/application/service
 sys/icall/script#app-service	link	sys/application/service
+sys/internal-proxy#proxy-server-pool	link	ltm/pool
 sys/ipfix/element#app-service	link	sys/application/service
 sys/ipfix/element#data-type	open	boolean datetime-microseconds datetime-milliseconds datetime-nanoseconds datetime-seconds float32 float64 ipv4-address ipv6-address macaddress octetarray signed16 signed32 signed64 signed8 unsigned16 unsigned32 unsigned64 unsigned8 string
 sys/log-config/destination/arcsight#app-service	link	sys/application/service
@@ -2169,6 +2382,7 @@ sys/management-dhcp#send-options	closed	add delete modify replace-all-with
 sys/management-dhcp#supersede-options	blocks	
 sys/management-dhcp#supersede-options/value	list	
 sys/management-ip#app-service	link	sys/application/service
+sys/management-ovsdb#bfd-route-domain	link	net/route-domain
 sys/management-ovsdb#ca-cert-file	link	sys/file/ssl-cert
 sys/management-ovsdb#cert-file	link	sys/file/ssl-cert
 sys/management-ovsdb#cert-key-file	link	sys/file/ssl-key
@@ -2231,7 +2445,7 @@ sys/snmp/communities#ipv6	closed	enabled disabled
 sys/snmp/traps#auth-protocol	open	md5 sha none
 sys/snmp/traps#privacy-protocol	open	aes des none
 sys/snmp/traps#security-level	closed	auth-no-privacy auth-privacy no-auth-no-privacy
-sys/snmp/traps#version	open	2c
+sys/snmp/traps#version	open	1 2c 3
 sys/snmp/users#access	closed	ro rw
 sys/snmp/users#auth-protocol	open	md5 sha none
 sys/snmp/users#privacy-protocol	open	aes des none
@@ -2243,6 +2457,7 @@ sys/software/update#auto-check	open	disabled enabled
 sys/software/update#auto-phonehome	open	disabled enabled
 sys/software/update#frequency	open	weekly
 sys/software/update-status#app-service	link	sys/application/service
+sys/software/volume#status	open	complete installing
 sys/sshd#banner	closed	disabled enabled
 sys/sshd#log-level	closed	debug debug1 debug2 debug3 error fatal info quiet verbose
 sys/sshd#login	closed	disabled enabled
@@ -2284,6 +2499,10 @@ sys/url-db/url-category#default-action	open	allow block confirm
 sys/url-db/url-category#is-custom	open	false
 sys/url-db/url-category#is-recategory	open	false
 vcmp/guest#management-network	open	
+vcmp/guest#traffic-profile	link	vcmp/traffic-profile
+wam/application#policy	link	wam/policy
+wam/application#roi-report-smtp-config	link	sys/smtp-server
+wam/policy#copy-from	link	wam/policy
 wam/policy/nodes#assembly-compression	open	
 wam/policy/nodes#assembly-compression-ows	open	
 wam/policy/nodes#assembly-concatenation	open	

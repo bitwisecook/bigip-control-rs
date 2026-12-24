@@ -20,7 +20,7 @@ export type ForwardingEndpointSpec<S extends $.Scope = $.Scope> = {
   /** pool. */
   readonly "pool"?: $.Link<S, "ltm/pool">;
   /** snat-pool. */
-  readonly "snat-pool"?: $.Value<S, string>;
+  readonly "snat-pool"?: $.Link<S, "ltm/snatpool">;
   /** source-port. Default: `preserve`. */
   readonly "source-port"?: $.Value<
     S,
@@ -37,6 +37,7 @@ export type ForwardingEndpointUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
   readonly "pool"?: $.NameOf<S, "ltm/pool">;
+  readonly "snat-pool"?: $.NameOf<S, "ltm/snatpool">;
 };
 
 /** The fields of a component of the kind `pem/global-settings/analytics`. */
@@ -61,6 +62,12 @@ export type GlobalSettingsHslFlowSpec<S extends $.Scope = $.Scope> = {
   readonly "report-on-interim"?: $.Value<S, "disabled" | "enabled">;
   /** report-on-start. */
   readonly "report-on-start"?: $.Value<S, "disabled" | "enabled">;
+};
+
+/** The fields of a component of the kind `pem/global-settings/hsl-report`. */
+export type GlobalSettingsHslReportSpec<S extends $.Scope = $.Scope> = {
+  /** format-version. */
+  readonly "format-version"?: $.Value<S, string>;
 };
 
 /** The fields of a component of the kind `pem/global-settings/insert-content`. */
@@ -106,7 +113,7 @@ export type GlobalSettingsSubscriberActivityLogSpec<
   /** tm-name. */
   readonly "tm-name"?: $.Value<S, string>;
   /** publisher. */
-  readonly "publisher"?: $.Value<S, string>;
+  readonly "publisher"?: $.Link<S, "sys/log-config/publisher">;
   /** static-subscriber-ids. */
   readonly "static-subscriber-ids"?: $.Links<S, "pem/subscriber">;
 };
@@ -115,6 +122,7 @@ export type GlobalSettingsSubscriberActivityLogSpec<
 export type GlobalSettingsSubscriberActivityLogUses<
   S extends $.Scope = $.Scope,
 > = {
+  readonly "publisher"?: $.NameOf<S, "sys/log-config/publisher">;
   readonly "static-subscriber-ids"?: $.Names<S, "pem/subscriber">;
 };
 
@@ -166,9 +174,9 @@ export type ListenerSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** profile-spm. */
-  readonly "profile-spm"?: $.Value<S, string>;
+  readonly "profile-spm"?: $.Link<S, "pem/profile/spm">;
   /** profile-subscriber-mgmt. */
-  readonly "profile-subscriber-mgmt"?: $.Value<S, string>;
+  readonly "profile-subscriber-mgmt"?: $.Link<S, "pem/profile/subscriber-mgmt">;
   /** virtual-servers. */
   readonly "virtual-servers"?: $.Links<S, "gtm/listener">;
 };
@@ -177,6 +185,11 @@ export type ListenerSpec<S extends $.Scope = $.Scope> = {
 export type ListenerUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
+  readonly "profile-spm"?: $.NameOf<S, "pem/profile/spm">;
+  readonly "profile-subscriber-mgmt"?: $.NameOf<
+    S,
+    "pem/profile/subscriber-mgmt"
+  >;
   readonly "virtual-servers"?: $.Names<S, "gtm/listener">;
 };
 
@@ -219,7 +232,7 @@ export type ProfileDiameterEndpointSpec<S extends $.Scope = $.Scope> = {
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** pem-protocol-profile-gx. */
-  readonly "pem-protocol-profile-gx"?: $.Value<S, string>;
+  readonly "pem-protocol-profile-gx"?: $.Link<S, "pem/protocol/profile/gx">;
   /** pem-protocol-profile-gy. */
   readonly "pem-protocol-profile-gy"?: $.Value<S, string>;
   /** product-name. */
@@ -238,6 +251,7 @@ export type ProfileDiameterEndpointSpec<S extends $.Scope = $.Scope> = {
 export type ProfileDiameterEndpointUses<S extends $.Scope = $.Scope> = {
   readonly "defaults-from"?: $.NameOf<S, "pem/profile/diameter-endpoint">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
+  readonly "pem-protocol-profile-gx"?: $.NameOf<S, "pem/protocol/profile/gx">;
 };
 
 /** The fields of a component of the kind `pem/profile/radius-aaa`. */
@@ -278,7 +292,7 @@ export type ProfileSpmSpec<S extends $.Scope = $.Scope> = {
   /** fast-pem. Default: `enabled`. */
   readonly "fast-pem"?: $.Value<S, $.Word<"enable" | "disable">>;
   /** fast-vs-name. */
-  readonly "fast-vs-name"?: $.Value<S, string>;
+  readonly "fast-vs-name"?: $.Link<S, "ltm/virtual">;
   /** tm-partition. */
   readonly "tm-partition"?: $.Link<S, "auth/partition">;
   /** global-policies-high-precedence. */
@@ -293,6 +307,7 @@ export type ProfileSpmSpec<S extends $.Scope = $.Scope> = {
 export type ProfileSpmUses<S extends $.Scope = $.Scope> = {
   readonly "app-service"?: $.NameOf<S, "sys/application/service">;
   readonly "defaults-from"?: $.NameOf<S, "pem/profile/spm">;
+  readonly "fast-vs-name"?: $.NameOf<S, "ltm/virtual">;
   readonly "tm-partition"?: $.NameOf<S, "auth/partition">;
   readonly "global-policies-high-precedence"?: $.Names<S, "pem/policy">;
   readonly "global-policies-low-precedence"?: $.Names<S, "pem/policy">;
@@ -643,6 +658,7 @@ export interface Components<S extends $.Scope> {
   "pem/global-settings/analytics": { spec: GlobalSettingsAnalyticsSpec<S> };
   "pem/global-settings/gx": { spec: GlobalSettingsGxSpec<S> };
   "pem/global-settings/hsl-flow": { spec: GlobalSettingsHslFlowSpec<S> };
+  "pem/global-settings/hsl-report": { spec: GlobalSettingsHslReportSpec<S> };
   "pem/global-settings/insert-content": {
     spec: GlobalSettingsInsertContentSpec<S>;
   };

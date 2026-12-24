@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.pem;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -40,12 +41,25 @@ public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -55,8 +69,8 @@ public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dscpMarkingDownlink() {
-        return readText("dscp-marking-downlink");
+    public OptionalLong dscpMarkingDownlink() {
+        return readInteger("dscp-marking-downlink");
     }
 
     /**
@@ -66,8 +80,8 @@ public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dscpMarkingUplink() {
-        return readText("dscp-marking-uplink");
+    public OptionalLong dscpMarkingUplink() {
+        return readInteger("dscp-marking-uplink");
     }
 
     /**
@@ -77,8 +91,8 @@ public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> gateStatus() {
-        return readText("gate-status");
+    public Optional<Boolean> gateStatus() {
+        return readFlag("gate-status");
     }
 
     /**
@@ -110,8 +124,8 @@ public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> l2MarkingDownlink() {
-        return readText("l2-marking-downlink");
+    public OptionalLong l2MarkingDownlink() {
+        return readInteger("l2-marking-downlink");
     }
 
     /**
@@ -121,8 +135,8 @@ public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> l2MarkingUplink() {
-        return readText("l2-marking-uplink");
+    public OptionalLong l2MarkingUplink() {
+        return readInteger("l2-marking-uplink");
     }
 
     /**
@@ -187,8 +201,8 @@ public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> tcpAnalyticsEnable() {
-        return readText("tcp-analytics-enable");
+    public Optional<Boolean> tcpAnalyticsEnable() {
+        return readFlag("tcp-analytics-enable");
     }
 
     /**

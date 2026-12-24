@@ -50,7 +50,7 @@ public final class SignatureSystemGroups extends TypedObject
     }
 
     /**
-     * display-order.
+     * display-order. Default: <code>0</code>.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the

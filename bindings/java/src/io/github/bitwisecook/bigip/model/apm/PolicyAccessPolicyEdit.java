@@ -130,7 +130,8 @@ public final class PolicyAccessPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyAccessPolicyEdit setAppService(String value) {
+    public PolicyAccessPolicyEdit setAppService(
+            Named<io.github.bitwisecook.bigip.model.sys.ApplicationService> value) {
         change("app-service", value);
         return this;
     }
@@ -151,8 +152,8 @@ public final class PolicyAccessPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyAccessPolicyEdit setMacros(String value) {
-        change("macros", value);
+    public PolicyAccessPolicyEdit setMacros(List<String> value) {
+        changeList("macros", value);
         return this;
     }
 
@@ -193,7 +194,8 @@ public final class PolicyAccessPolicyEdit extends Edit {
      * @param value the value
      * @return this edit
      */
-    public PolicyAccessPolicyEdit setTmPartition(String value) {
+    public PolicyAccessPolicyEdit setTmPartition(
+            Named<io.github.bitwisecook.bigip.model.auth.Partition> value) {
         change("tm-partition", value);
         return this;
     }

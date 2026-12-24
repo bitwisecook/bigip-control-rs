@@ -636,7 +636,10 @@ export type ClassificationSignatureDefinitionSpec<S extends $.Scope = $.Scope> =
     /** tm-partition. */
     readonly "tm-partition"?: $.Link<S, "auth/partition">;
     /** progress-status. Default: `none`. */
-    readonly "progress-status"?: $.Value<S, string>;
+    readonly "progress-status"?: $.Value<
+      S,
+      $.Word<"none" | "success" | "failure">
+    >;
   };
 
 /** The components that a component of the kind `ltm/classification/signature-definition` uses. */
@@ -2246,7 +2249,7 @@ export type MessageRoutingMqttProfileRouterSpec<S extends $.Scope = $.Scope> = {
   /** per-peer-stats. */
   readonly "per-peer-stats"?: $.Value<S, "enabled" | "disabled">;
   /** route. */
-  readonly "route"?: $.Value<S, string>;
+  readonly "route"?: $.Links<S, "ltm/message-routing/mqtt/route">;
   /** traffic-group. */
   readonly "traffic-group"?: $.Link<S, "cm/traffic-group">;
   /** use-local-connection. */
@@ -2260,6 +2263,7 @@ export type MessageRoutingMqttProfileRouterUses<S extends $.Scope = $.Scope> = {
     S,
     "ltm/message-routing/mqtt/profile/router"
   >;
+  readonly "route"?: $.Names<S, "ltm/message-routing/mqtt/route">;
   readonly "traffic-group"?: $.NameOf<S, "cm/traffic-group">;
 };
 
@@ -5529,7 +5533,7 @@ export type PoolSpec<S extends $.Scope = $.Scope> = {
       | "dynamic-ratio-node"
       | "fastest-app-response"
       | "fastest-node"
-      | "least-connections-members"
+      | "least-connections-member"
       | "least-connections-node"
       | "least-sessions"
       | "observed-member"
@@ -6399,7 +6403,7 @@ export type ProfileFastl4Spec<S extends $.Scope = $.Scope> = {
   /** ip-ttl-v6. Default: `64`. */
   readonly "ip-ttl-v6"?: $.Value<S, number>;
   /** keep-alive-interval. Default: `0`. */
-  readonly "keep-alive-interval"?: $.Value<S, string>;
+  readonly "keep-alive-interval"?: $.Value<S, number | "disabled">;
   /** late-binding. Default: `disabled`. */
   readonly "late-binding"?: $.Value<S, "enabled" | "disabled">;
   /** link-qos-to-client. Default: `65535`. */
@@ -6461,7 +6465,7 @@ export type ProfileFastl4Spec<S extends $.Scope = $.Scope> = {
     number | "immediate" | "indefinite"
   >;
   /** tcp-generate-isn. */
-  readonly "tcp-generate-isn"?: $.Value<S, string>;
+  readonly "tcp-generate-isn"?: $.Value<S, $.Word<"enabled" | "disabled">>;
   /** tcp-handshake-timeout. Default: `5`. */
   readonly "tcp-handshake-timeout"?: $.Value<
     S,
@@ -8381,7 +8385,7 @@ export type ProfileStreamSpec<S extends $.Scope = $.Scope> = {
   /** chunk-size. Default: `4096`. */
   readonly "chunk-size"?: $.Value<S, number>;
   /** chunking. Default: `disabled`. */
-  readonly "chunking"?: $.Value<S, string>;
+  readonly "chunking"?: $.Value<S, $.Word<"enabled" | "disabled">>;
   /** defaults-from. */
   readonly "defaults-from"?: $.Link<S, "ltm/profile/stream">;
   /** description. */

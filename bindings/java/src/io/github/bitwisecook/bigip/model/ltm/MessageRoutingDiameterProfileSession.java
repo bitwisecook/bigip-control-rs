@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
 import java.util.Optional;
@@ -49,6 +52,30 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      */
     public OptionalLong acctApplicationId() {
         return readInteger("acct-application-id");
+    }
+
+    /**
+     * app-service.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
@@ -96,14 +123,69 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
     }
 
     /**
+     * defaults-from.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<MessageRoutingDiameterProfileSession> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<MessageRoutingDiameterProfileSession>> defaultsFromLink() {
+        return readLink("defaults-from", MessageRoutingDiameterProfileSession.class);
+    }
+
+    /**
+     * description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> description() {
+        return readText("description");
+    }
+
+    /**
+     * dest-host-rewrite.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> destHostRewrite() {
+        return readText("dest-host-rewrite");
+    }
+
+    /**
+     * dest-realm-rewrite.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> destRealmRewrite() {
+        return readText("dest-realm-rewrite");
+    }
+
+    /**
      * discard-unroutable.
      *
      * @return the value, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> discardUnroutable() {
-        return readText("discard-unroutable");
+    public Optional<Boolean> discardUnroutable() {
+        return readFlag("discard-unroutable");
     }
 
     /**
@@ -113,8 +195,8 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> disconnectPeerAction() {
-        return readText("disconnect-peer-action");
+    public Optional<DisconnectPeerAction> disconnectPeerAction() {
+        return readWord("disconnect-peer-action", DisconnectPeerAction.values());
     }
 
     /**
@@ -124,8 +206,8 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dynamicRouteInsertion() {
-        return readText("dynamic-route-insertion");
+    public Optional<Boolean> dynamicRouteInsertion() {
+        return readFlag("dynamic-route-insertion");
     }
 
     /**
@@ -135,8 +217,8 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> dynamicRouteLookup() {
-        return readText("dynamic-route-lookup");
+    public Optional<Boolean> dynamicRouteLookup() {
+        return readFlag("dynamic-route-lookup");
     }
 
     /**
@@ -201,8 +283,8 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> hostIpAddress() {
-        return readText("host-ip-address");
+    public Optional<ValueOrText<HostIpAddress>> hostIpAddress() {
+        return readOpenWord("host-ip-address", HostIpAddress.values());
     }
 
     /**
@@ -234,8 +316,8 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> loopDetection() {
-        return readText("loop-detection");
+    public Optional<Boolean> loopDetection() {
+        return readFlag("loop-detection");
     }
 
     /**
@@ -269,6 +351,50 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      */
     public OptionalLong maxWatchdogFailures() {
         return readInteger("max-watchdog-failures");
+    }
+
+    /**
+     * origin-host.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> originHost() {
+        return readText("origin-host");
+    }
+
+    /**
+     * origin-host-rewrite.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> originHostRewrite() {
+        return readText("origin-host-rewrite");
+    }
+
+    /**
+     * origin-realm.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> originRealm() {
+        return readText("origin-realm");
+    }
+
+    /**
+     * origin-realm-rewrite.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> originRealmRewrite() {
+        return readText("origin-realm-rewrite");
     }
 
     /**
@@ -333,8 +459,19 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> persistType() {
-        return readText("persist-type");
+    public Optional<PersistType> persistType() {
+        return readWord("persist-type", PersistType.values());
+    }
+
+    /**
+     * product-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> productName() {
+        return readText("product-name");
     }
 
     /**
@@ -344,8 +481,8 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> resetOnTimeout() {
-        return readText("reset-on-timeout");
+    public Optional<Boolean> resetOnTimeout() {
+        return readFlag("reset-on-timeout");
     }
 
     /**
@@ -355,8 +492,8 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> respondUnroutable() {
-        return readText("respond-unroutable");
+    public Optional<Boolean> respondUnroutable() {
+        return readFlag("respond-unroutable");
     }
 
     /**
@@ -366,8 +503,8 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> retransmissionAction() {
-        return readText("retransmission-action");
+    public Optional<RetransmissionAction> retransmissionAction() {
+        return readWord("retransmission-action", RetransmissionAction.values());
     }
 
     /**
@@ -432,8 +569,8 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> routeUnconfiguredPeers() {
-        return readText("route-unconfigured-peers");
+    public Optional<Boolean> routeUnconfiguredPeers() {
+        return readFlag("route-unconfigured-peers");
     }
 
     /**
@@ -489,5 +626,100 @@ public final class MessageRoutingDiameterProfileSession extends TypedObject
      */
     public OptionalLong watchdogTimeout() {
         return readInteger("watchdog-timeout");
+    }
+
+    /** The words of <code>disconnect-peer-action</code>. */
+    public enum DisconnectPeerAction implements Word {
+        /** <code>disable</code>. */
+        DISABLE("disable"),
+        /** <code>force-offline</code>. */
+        FORCE_OFFLINE("force-offline"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DisconnectPeerAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>host-ip-address</code>. */
+    public enum HostIpAddress implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** <code>any6</code>. */
+        ANY6("any6"),
+        ;
+
+        private final String text;
+
+        HostIpAddress(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>persist-type</code>. */
+    public enum PersistType implements Word {
+        /** <code>avp</code>. */
+        AVP("avp"),
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PersistType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>retransmission-action</code>. */
+    public enum RetransmissionAction implements Word {
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>busy</code>. */
+        BUSY("busy"),
+        /** <code>unable</code>. */
+        UNABLE("unable"),
+        /** <code>retransmit</code>. */
+        RETRANSMIT("retransmit"),
+        /** <code>retransmit-alternate</code>. */
+        RETRANSMIT_ALTERNATE("retransmit-alternate"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RetransmissionAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }
