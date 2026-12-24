@@ -248,8 +248,9 @@ client uses. Record the build, role, carrier, receipt and audit log of each step
 6. Remove the test objects and the modules that were added. Expect no open run in
    the journal, no fence on a guest, and the first HA and sync state.
 
-Then use the packages of the hosted `packages` job for this commit, not a build of
-the lab. With each language that the lab host can run, read a pool, change the
+The packages cannot be built from the tag, because the version check of the bundle
+tool stops. When a hosted `packages` job has passed on a commit with the correction,
+use its packages, not a build of the lab. With each language that the lab host can run, read a pool, change the
 ratio of one member, and revert. Record the digest of each package.
 
 ## Hosted results
