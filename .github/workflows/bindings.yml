@@ -43,6 +43,8 @@ jobs:
           python-version: "3.12"
       - name: Check binding coverage accounting
         run: python tools/tests/test_binding_coverage.py
+      - name: Check that the old names stay out
+        run: python tools/tests/test_retired_names.py
       - name: Check Rust builds
         run: |
           cargo fmt --all --check
