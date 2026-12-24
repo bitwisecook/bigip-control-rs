@@ -526,10 +526,21 @@ impl Device {
         let mut state = self.state();
         let profiles = state.virtuals.entry(name.into()).or_default();
         profiles.push("/Common/websecurity".into());
-        let item = json!({"name": policy, "fullPath": policy});
+        let (partition, short) = policy[1..].split_once('/').expect("a full name");
+        let item = json!({"name": short, "partition": partition, "fullPath": policy});
         let policies = json!({"link": "x", "isSubcollection": true, "items": [item]});
         let fields = state.virtual_fields.entry(name.into()).or_default();
         fields.insert("policiesReference".into(), policies);
+    }
+
+    /// Adds an object of one of [`gtm::KINDS`], with the values that the device
+    /// gives to a new one for each field that is left out.
+    pub fn add_object(&self, kind: &str, name: &str, fields: &serde_json::Value) {
+        let mut object = gtm::object(kind, name, 100, fields);
+        plain::defaults(kind, &mut object);
+        let mut state = self.state();
+        let all = state.gtm.entry(kind.into()).or_default();
+        all.insert(name.into(), object);
     }
 
     /// Adds a wide IP of type A with global availability and pools of type

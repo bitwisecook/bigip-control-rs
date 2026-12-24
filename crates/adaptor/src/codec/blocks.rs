@@ -8,6 +8,19 @@ use bigip_object::{Kind, Value};
 use bigip_planner::Change;
 use serde_json::Value as Json;
 
+fn is_ssl(kind: &Kind) -> bool {
+    matches!(
+        kind.path().as_str(),
+        "ltm/profile/client-ssl" | "ltm/profile/server-ssl"
+    )
+}
+
+/// Whether `none` is a value of its own. An SSL profile without options is not a
+/// profile with the options of its parent.
+pub(crate) fn keeps_none(kind: &Kind, name: &str, text: &str) -> bool {
+    text == "none" && name == "options" && is_ssl(kind)
+}
+
 fn is_http(kind: &Kind) -> bool {
     kind.path() == "ltm/profile/http"
 }
@@ -59,13 +72,9 @@ pub(crate) fn tmsh_setting(kind: &Kind, name: &str, change: &Change) -> Option<S
         let names: Vec<_> = names.iter().map(ToString::to_string).collect();
         names.join(" ")
     };
-    let is_ssl = matches!(
-        kind.path().as_str(),
-        "ltm/profile/client-ssl" | "ltm/profile/server-ssl"
-    );
     match (name, value) {
         ("options" | "c3d-cert-extension-includes", Value::List(names))
-            if is_ssl && !names.is_empty() =>
+            if is_ssl(kind) && !names.is_empty() =>
         {
             Some(format!("{name} {{ {} }}", words(names)))
         }
