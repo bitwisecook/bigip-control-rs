@@ -961,7 +961,7 @@ facts = { name = "drilldown" }
 part = "model"
 record = "member"
 id = "analytics/application-security/report#drilldown/entity"
-facts = { form = "text", keywords = ["application", "virtual", "request-type", "severity", "rating", "attack-type", "ip-address-intelligence", "ip", "violation", "country", "method", "protocol", "session-id", "url", "virus", "username", "policy response-code"], closed = true }
+facts = { form = "text", keywords = ["application", "virtual", "request-type", "severity", "rating", "attack-type", "ip-address-intelligence", "ip", "violation", "country", "method", "protocol", "session-id", "url", "virus", "username", "policy", "response-code"], closed = true }
 
 [[record]]
 part = "rest"
@@ -1045,7 +1045,7 @@ facts = { to = ["sys/smtp-server"], form = "link" }
 part = "model"
 record = "field"
 id = "analytics/application-security/report#view-by"
-facts = { keywords = ["application", "virtual", "request-type", "severity", "rating", "attack-type", "ip-address-intelligence", "ip", "violation", "country", "method", "protocol", "session-id", "url", "virus", "username", "policy response-code"], closed = true }
+facts = { keywords = ["application", "virtual", "request-type", "severity", "rating", "attack-type", "ip-address-intelligence", "ip", "violation", "country", "method", "protocol", "session-id", "url", "virus", "username", "policy", "response-code"], closed = true }
 
 [[record]]
 part = "model"

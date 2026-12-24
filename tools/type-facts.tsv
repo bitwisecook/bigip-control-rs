@@ -59,6 +59,8 @@ analytics/application-security-network/scheduled-report#multi-leveled-report/tim
 analytics/application-security-network/scheduled-report#multi-leveled-report/view-by	text	
 analytics/application-security-network/scheduled-report#predefined-report-name	link	analytics/predefined-report
 analytics/application-security-network/scheduled-report#smtp-config	link	sys/smtp-server
+analytics/application-security/report#drilldown/entity	closed	application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code
+analytics/application-security/report#view-by	closed	application virtual request-type severity rating attack-type ip-address-intelligence ip violation country method protocol session-id url virus username policy response-code
 analytics/application-security/report#email-addresses	list	
 analytics/application-security/report#measures	open	requests occurrences
 analytics/application-security/report#order-by/measure	open	requests occurrences
