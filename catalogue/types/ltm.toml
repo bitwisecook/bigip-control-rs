@@ -714,6 +714,12 @@ facts = { name = "urlCategoryId" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/classification/urldb-feed-list#default-url-category"
+facts = { to = ["ltm/classification/url-category", "sys/url-db/url-category"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/classification/urldb-feed-list#poll-interval"
 facts = { form = "integer" }
 

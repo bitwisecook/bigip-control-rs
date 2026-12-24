@@ -7217,9 +7217,39 @@ facts = { keywords = ["general", "citrix-smart-access", "intranet-webtop", "sso-
 
 [[record]]
 part = "model"
-record = "field"
+record = "member"
 id = "apm/policy/agent/variable-assign#variables"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/variable-assign#variables"
+facts = { name = "variables" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/variable-assign#variables/expression"
 facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/variable-assign#variables/expression"
+facts = { name = "expression" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "apm/policy/agent/variable-assign#variables/varname"
+facts = { form = "text" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/variable-assign#variables/varname"
+facts = { name = "varname" }
 
 [[record]]
 part = "model"

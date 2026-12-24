@@ -718,6 +718,13 @@ def main() -> None:
             elif table_form == "blocks":
                 first, page = {}, {"form": "blocks", "key": "name"}
                 entries.setdefault(f"{place}/name", {"form": "text"})
+        if (
+            place in models
+            and (first.get("form"), page.get("form")) == ("list", "blocks")
+            and not words | shapes
+        ):
+            # An empty list says nothing about its entries.
+            first = {}
         facts = joined(first, page, words, shapes)
         if facts.get("form") == "list" and "keywords" not in facts:
             known = stated.get(place, {}).get("keywords", [])
