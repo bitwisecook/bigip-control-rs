@@ -357,9 +357,15 @@ pub enum SshError {
         "the device does not permit the export of a UCS or an SCF without a passphrase; collect a UCS with a passphrase"
     )]
     ExportForbidden,
+    /// The device is in FIPS mode or Common Criteria mode, or its mode is not
+    /// known, so nothing was saved.
+    #[error(
+        "{0}, so the SDK exports no UCS or SCF without encryption; collect a UCS with a passphrase, or set permit_unencrypted_export"
+    )]
+    Unencrypted(String),
     /// The passphrase is not one that BIG-IP can take. Nothing was sent.
     #[error(
-        "the passphrase of a UCS cannot be empty, cannot begin or end with a space, and cannot have a quote, a dollar sign, a backslash, a backtick or a control character"
+        "the passphrase of a UCS has 1 to 256 characters: ASCII letters, digits, spaces and ! # % ( ) * + , - . = ? @ ^ _, with no space at the start or the end"
     )]
     Passphrase,
     /// The caller asked for an SCF with a passphrase. Nothing was sent.
@@ -791,7 +797,7 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::ScfPassphrase => Class::Unsupported,
         SshError::Exists { .. } => Class::Conflict,
         SshError::Password { .. } => Class::Unauthenticated,
-        SshError::ExportForbidden => Class::Denied,
+        SshError::ExportForbidden | SshError::Unencrypted(_) => Class::Denied,
         SshError::Timeout(_) => Class::Deadline,
         _ => Class::Unavailable,
     };

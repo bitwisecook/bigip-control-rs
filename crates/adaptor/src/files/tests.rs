@@ -35,6 +35,8 @@ struct Disk {
     inputs: Mutex<Vec<(String, bool)>>,
     /// The part of a file for one shell command, if not the default.
     part: Option<usize>,
+    /// The db variables of the modes. A version without one refuses its read.
+    db: Mutex<BTreeMap<&'static str, &'static str>>,
     /// The shell commands, and whether each came as a read.
     shell: Mutex<Vec<(String, bool)>>,
 }
@@ -54,6 +56,9 @@ fn quoted(command: &str) -> &str {
 
 impl HttpExchange for Disk {
     fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if let Some(variable) = request.path.strip_prefix("/mgmt/tm/sys/db/") {
+            return Ok(self.db_reply(variable));
+        }
         let header = |name: &str| {
             request
                 .headers
@@ -150,9 +155,49 @@ impl ShellCarrier for Disk {
 }
 
 impl Disk {
+    fn db_text(&self, command: &str) -> TmshReply {
+        let variable = command.split(' ').nth(3).unwrap();
+        let Some(value) = self.db.lock().unwrap().get(variable).copied() else {
+            return TmshReply {
+                stdout: String::new(),
+                stderr: "01020036:3: The requested database variable was not found.".into(),
+                exit: Some(1),
+            };
+        };
+        TmshReply {
+            stdout: format!("sys db {variable} {{\n    value \"{value}\"\n}}\n"),
+            stderr: String::new(),
+            exit: Some(0),
+        }
+    }
+
+    fn db_reply(&self, variable: &str) -> HttpReply {
+        let value = self.db.lock().unwrap().get(variable).copied();
+        let (status, body) = value.map_or_else(
+            || {
+                let message = "01020036:3: The requested database variable was not found.";
+                (404, serde_json::json!({"code": 404, "message": message}))
+            },
+            |value| (200, serde_json::json!({"value": value})),
+        );
+        HttpReply {
+            status,
+            headers: vec![],
+            body: body.to_string().into_bytes(),
+        }
+    }
+
     fn shell_reply(&self, request: &ShellRequest) -> Result<ShellReply, Problem> {
         let command = request.command.as_str();
         let path = quoted(command).to_owned();
+        if let Some(list) = command.strip_prefix("tmsh -q -c '") {
+            let reply = self.db_text(list.trim_end_matches('\''));
+            return Ok(ShellReply {
+                stdout: reply.stdout.into(),
+                stderr: reply.stderr.into(),
+                exit: reply.exit,
+            });
+        }
         let mut files = self.files.lock().unwrap();
         let digest = |bytes: &[u8]| hex::encode(<Sha256 as sha2::Digest>::digest(bytes));
         if command.starts_with("umask 077; : > ") {
@@ -191,9 +236,15 @@ impl Disk {
                 .parse()
                 .unwrap();
             let file = &files[&path];
-            let start = (skip * self.part_size()).min(file.len());
-            let end = (start + self.part_size()).min(file.len());
-            assert!(command.contains(&format!("bs={} ", self.part_size())));
+            // The start of a UCS shows if it is encrypted.
+            let part = if command.contains("bs=4 ") {
+                4
+            } else {
+                self.part_size()
+            };
+            let start = (skip * part).min(file.len());
+            let end = (start + part).min(file.len());
+            assert!(command.contains(&format!("bs={part} ")));
             ok(&base64::engine::general_purpose::STANDARD.encode(&file[start..end]))
         } else if command.starts_with("rm -f -- ") {
             for path in command.split('\'').skip(1).step_by(2) {
@@ -217,12 +268,7 @@ impl Disk {
 impl TmshCarrier for Disk {
     fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let Some(input) = request.input.clone() else {
-            // This version does not have the db variable of the export.
-            return Ok(TmshReply {
-                stdout: String::new(),
-                stderr: "01020036:3: The requested database variable was not found.".into(),
-                exit: Some(1),
-            });
+            return Ok(self.db_text(request.command.as_deref().unwrap()));
         };
         self.inputs
             .lock()
@@ -269,7 +315,9 @@ struct Saver {
 impl TmshCarrier for Saver {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         if let Some(command) = &request.command {
-            assert_eq!(command, "list sys db security.configexport value");
+            if command != "list sys db security.configexport value" {
+                return Ok(self.disk.db_text(command));
+            }
             return Ok(TmshReply {
                 stdout: format!(
                     "sys db security.configexport {{\n    value \"{}\"\n}}\n",
@@ -303,10 +351,7 @@ struct Echo;
 impl TmshCarrier for Echo {
     fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let Some(input) = &request.input else {
-            return Ok(TmshReply {
-                exit: Some(0),
-                ..TmshReply::default()
-            });
+            return Ok(Disk::default().db_text(request.command.as_deref().unwrap()));
         };
         Ok(TmshReply {
             stdout: String::new(),
@@ -447,6 +492,9 @@ fn a_rest_download_rejects_a_changed_total_between_parts() {
 
     impl HttpExchange for Parts {
         fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            if let Some(variable) = request.path.strip_prefix("/mgmt/tm/sys/db/") {
+                return Ok(Disk::default().db_reply(variable));
+            }
             let (range, reply) = self.0.lock().unwrap().pop_front().expect("extra request");
             assert_eq!(request.method, "GET");
             assert_eq!(
@@ -743,9 +791,14 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
 
     // A line break would start a second command, and the device refuses the
     // other characters.
-    for text in ["a\nb", "a'b", "a\"b", "a$b", "a\\b", "a`b", " ab", "ab "] {
+    let long = "a".repeat(257);
+    let others = "'\"$\\`;[]{}<>|&~:/\u{fc}\n"
+        .chars()
+        .map(|c| format!("a{c}b"));
+    let others = others.chain([" ab".into(), "ab ".into(), long]);
+    for text in others {
         let broken = |_: &bigip_call::secret::SecretLookup| {
-            Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(String::from(text))))
+            Ok::<_, bigip_secrets::ResolverError>(Some(SecretValue::from(text.clone())))
         };
         let refused = artefact::make(
             &call,
@@ -758,7 +811,7 @@ fn a_passphrase_goes_only_in_the_input_and_never_shows() {
         )
         .unwrap_err();
         assert_eq!(refused.code, "bigip.artefact.passphrase");
-        assert!(!format!("{refused:?}").contains(text));
+        assert!(!format!("{refused:?}").contains(text.as_str()));
         assert_eq!(disk.inputs.lock().unwrap().len(), sent);
     }
     let shell = ShellRequest::new("tmsh -q").input("dummy pass").secret();
@@ -814,6 +867,145 @@ fn the_shell_reads_a_file_as_reads_in_the_parts_of_the_carrier() {
         [1, 3, 1, 1, 3]
     );
     assert_eq!(commands.len(), 9);
+}
+
+/// The transfers of a device over each kind of connection.
+fn each_carrier(disk: &Arc<Disk>, access: &Access) -> [(&'static str, Transfer); 3] {
+    let new = || Transfer::new(access);
+    [
+        ("rest", new().with_rest(disk.clone(), access)),
+        ("shell", new().with_shell(disk.clone(), access)),
+        (
+            "sftp",
+            new()
+                .with_sftp(disk.clone(), access)
+                .with_shell(disk.clone(), access),
+        ),
+    ]
+}
+
+const FIPS: &str = "security.fips140.compliance";
+
+#[test]
+fn a_device_in_fips_mode_gives_out_only_an_encrypted_archive() {
+    const OPEN: &[u8] = b"\x1f\x8b\x08\x00 open";
+    const ENCRYPTED: &[u8] = b"\x8c\x0d\x04\x08 encrypted";
+    let access = admin_bash();
+    let call = Call::default();
+    for (variable, value, refused) in [
+        (FIPS, "true", true),
+        ("security.commoncriteria", "true", true),
+        (FIPS, "", true),
+        (FIPS, "false", false),
+        ("other", "", false),
+    ] {
+        let disk = Arc::new(Disk::default());
+        disk.db.lock().unwrap().insert(variable, value);
+        for (path, bytes) in [
+            ("/var/local/ucs/open.ucs", OPEN),
+            ("/var/local/ucs/closed.ucs", ENCRYPTED),
+            ("/var/local/scf/open.scf", b"ltm pool"),
+            ("/shared/tmp/open.ucs", OPEN),
+        ] {
+            let mut files = disk.files.lock().unwrap();
+            files.insert(path.into(), bytes.to_vec());
+        }
+        for (carrier, transfer) in each_carrier(&disk, &access) {
+            let get = |transfer: &Transfer, area: &str, name: &str| {
+                let file = transfer.file(&Area::new(area), &FileName::new(name).unwrap());
+                transfer.download(&call, &file.unwrap(), 1024)
+            };
+            let closed = get(&transfer, "ucs", "closed.ucs").unwrap();
+            assert_eq!(closed.bytes, ENCRYPTED);
+            assert!(!closed.unencrypted_export);
+            let mut cases = vec![("ucs", "open.ucs")];
+            if carrier != "rest" {
+                cases.push(("scf", "open.scf"));
+                assert!(get(&transfer, "shared-tmp", "open.ucs").is_ok());
+            }
+            for (area, name) in &cases {
+                let got = get(&transfer, area, name);
+                if refused {
+                    let problem = got.unwrap_err();
+                    assert_eq!(problem.code, "bigip.artefact.unencrypted", "{carrier}");
+                    assert_eq!(problem.class, Class::Denied);
+                    assert!(problem.message.contains("permit_unencrypted_export"));
+                } else {
+                    assert!(!got.unwrap().unencrypted_export);
+                }
+            }
+            disk.shell.lock().unwrap().clear();
+            let transfer = transfer.permit_unencrypted_export();
+            for (area, name) in cases {
+                let got = get(&transfer, area, name).unwrap();
+                assert_eq!(got.unencrypted_export, refused, "{carrier} {name}");
+            }
+            // A permitted file comes through the shell.
+            let shell = disk.shell.lock().unwrap();
+            let parts = format!("bs={SHELL_PART} ");
+            let by_shell = shell.iter().any(|(command, _)| command.contains(&parts));
+            assert_eq!(by_shell, carrier == "shell" || carrier == "sftp" && refused);
+        }
+    }
+}
+
+#[test]
+fn a_mode_that_no_carrier_can_read_counts_as_fips_mode() {
+    let disk = Arc::new(Disk::default());
+    let path = "/var/local/ucs/open.ucs";
+    disk.files.lock().unwrap().insert(path.into(), vec![0x1f]);
+    let access = admin_bash();
+    let transfer = Transfer::new(&access).with_sftp(disk, &access);
+    let file = transfer
+        .file(&Area::new("ucs"), &FileName::new("open.ucs").unwrap())
+        .unwrap();
+    let refused = transfer
+        .download(&Call::default(), &file, 1024)
+        .unwrap_err();
+    assert_eq!(refused.code, "bigip.artefact.unencrypted");
+    assert!(refused.message.starts_with("the SDK cannot read"));
+}
+
+#[test]
+fn an_unencrypted_artefact_in_fips_mode_needs_its_own_permission() {
+    let call = Call::default();
+    let admin = admin_tmsh();
+    let disk = Arc::new(Disk::default());
+    disk.db.lock().unwrap().insert(FIPS, "true");
+    let transfer = every_carrier(&disk, &admin);
+    let name = |name| FileName::new(name).unwrap();
+    for artefact in [
+        Artefact::Ucs {
+            name: name("open.ucs"),
+            passphrase: None,
+        },
+        Artefact::Scf {
+            name: name("open.scf"),
+            passphrase: None,
+        },
+    ] {
+        let run = |permit: Permit| {
+            let tmsh = disk.clone();
+            artefact::make(&call, &artefact, tmsh, &transfer, &admin, None, permit)
+        };
+        let refused = run(true.into()).unwrap_err();
+        assert_eq!(refused.code, "bigip.artefact.unencrypted");
+        assert_eq!(refused.delivery, Delivery::NotSent);
+        assert!(disk.inputs.lock().unwrap().is_empty(), "nothing is saved");
+        let made = run(Permit {
+            save: true,
+            unencrypted_export: true,
+        })
+        .unwrap();
+        disk.inputs.lock().unwrap().clear();
+        assert!(made.unencrypted_export);
+        assert!(made.warnings[0].starts_with("permit_unencrypted_export was used"));
+        // The reference has the permission for its own file only.
+        let fetched = artefact::fetch(&call, &transfer, &made, 1024).unwrap();
+        assert!(fetched.unencrypted_export);
+        let refused = transfer.download(&call, &made.file, 1024).unwrap_err();
+        assert_eq!(refused.code, "bigip.artefact.unencrypted");
+    }
 }
 
 #[test]
