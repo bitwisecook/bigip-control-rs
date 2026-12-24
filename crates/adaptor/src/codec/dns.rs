@@ -149,6 +149,11 @@ pub(crate) fn full_names(input: &mut Input, folder: &str) {
         });
         words.collect::<Vec<_>>().join(" ")
     };
+    // tmsh lists `""` for a wide IP without this pool, and refuses it in a create.
+    if matches!(input.words.get("last-resort-pool"), Some(text) if text.is_empty() || &**text == "\"\"")
+    {
+        input.words.remove("last-resort-pool");
+    }
     for (field, text) in &mut input.words {
         let new = match &**field {
             "datacenter" | "prober-pool" | "explicit-link-name" => full(text),
