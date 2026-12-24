@@ -1836,29 +1836,30 @@ impl State {
         let gtm = self.gtm.clone();
         let contexts = self.contexts.clone();
         self.drafts_written = Some(BTreeMap::new());
-        for (method, path, body) in &commands {
-            if let Err((status, text)) = self.apply(method, path, body) {
-                self.drafts_written = None;
-                (
-                    self.generation,
-                    self.pools,
-                    self.data_groups,
-                    self.monitors,
-                    self.access,
-                    self.applies,
-                    self.access_objects,
-                    self.virtuals,
-                    self.listeners,
-                    self.virtual_fields,
-                ) = saved;
-                self.ltm_policies = ltm_policies;
-                self.gtm = gtm;
-                self.contexts = contexts;
-                self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
-                return error(status, &format!("transaction failed:{text}"));
-            }
-        }
+        let refused = commands
+            .iter()
+            .find_map(|(method, path, body)| self.apply(method, path, body).err())
+            .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)));
         self.drafts_written = None;
+        if let Some((status, text)) = refused {
+            (
+                self.generation,
+                self.pools,
+                self.data_groups,
+                self.monitors,
+                self.access,
+                self.applies,
+                self.access_objects,
+                self.virtuals,
+                self.listeners,
+                self.virtual_fields,
+            ) = saved;
+            self.ltm_policies = ltm_policies;
+            self.gtm = gtm;
+            self.contexts = contexts;
+            self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
+            return error(status, &format!("transaction failed:{text}"));
+        }
         // One generation for every object of the commit.
         let generation = self.generation;
         for (_, path, _) in &commands {
@@ -2567,6 +2568,7 @@ impl Device {
             failure = failure.or(answer(&mut stdout, result, added));
         }
         state.drafts_written = None;
+        failure = failure.or_else(|| policy::settle_waf(&mut state).err());
         if submitted && failure.is_none() {
             state.commits += 1;
         } else {

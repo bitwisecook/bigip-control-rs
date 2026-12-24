@@ -211,6 +211,110 @@ pub(crate) fn check_places(baselines: &BTreeMap<ObjectRef, Observation>, plan: &
     plan.blockers.extend(blockers);
 }
 
+/// A blocker for each LTM policy that enables or disables a WAF policy and that
+/// BIG-IP would not publish: each rule needs an `asm` action, and one rule must
+/// have no conditions.
+pub(crate) fn check_waf_rules(baselines: &BTreeMap<ObjectRef, Observation>, plan: &mut Plan) {
+    use crate::policy_text::{ACTIONS, CONDITIONS, RULE, parse};
+    let changed: BTreeSet<&ObjectRef> = plan
+        .operations
+        .iter()
+        .filter(|op| op.target.kind.path() == RULE)
+        .filter_map(|op| op.target.parent.as_deref())
+        .collect();
+    let mut blockers = Vec::new();
+    for policy in changed {
+        let texts = |field| texts(baselines.get(policy), policy, field, &plan.operations);
+        let (Some(actions), Some(conditions)) = (texts(ACTIONS), texts(CONDITIONS)) else {
+            continue;
+        };
+        let without: Vec<_> = actions
+            .iter()
+            .filter(|(_, text)| {
+                let terms = parse(ACTIONS, text).unwrap_or_default();
+                !terms
+                    .iter()
+                    .any(|term| term.flags().contains(&"asm".into()))
+            })
+            .map(|(rule, _)| rule)
+            .collect();
+        if without.len() == actions.len() {
+            continue;
+        }
+        let mut refuse = |text: String| {
+            blockers.push(blocker(
+                Class::Invalid,
+                "bigip.preview.path",
+                format!(
+                    "{policy} has a rule for a WAF policy, so BIG-IP publishes it only if {text}"
+                ),
+                policy,
+            ));
+        };
+        if let Some(rule) = without.first() {
+            refuse(format!(
+                "each rule has an asm action, and {rule} has none: add `asm disable` or `asm enable`"
+            ));
+        }
+        if !conditions.values().any(|text| text.trim().is_empty()) {
+            refuse("one rule has no conditions".into());
+        }
+    }
+    plan.blockers.extend(blockers);
+}
+
+/// One text field of each rule of a policy after the operations, or `None` if the
+/// read did not show one of them.
+fn texts(
+    policy: Option<&Observation>,
+    key: &ObjectRef,
+    field: &str,
+    operations: &[Operation],
+) -> Option<BTreeMap<ObjectRef, String>> {
+    let text = |value: Option<&Value>| match value {
+        Some(Value::Text(text)) => text.to_string(),
+        _ => String::new(),
+    };
+    let mut out = BTreeMap::new();
+    let parts = policy
+        .filter(|policy| policy.presence == Presence::Present)
+        .into_iter()
+        .flat_map(|policy| policy.parts.values())
+        .filter(|part| part.key.kind.path() == crate::policy_text::RULE);
+    for part in parts {
+        let state = part.field(field);
+        out.insert(
+            part.key.clone(),
+            (!matches!(state, FieldState::Unread(_) | FieldState::Opaque(_)))
+                .then(|| text(state.value())),
+        );
+    }
+    for op in operations.iter().filter(|op| {
+        op.target.parent.as_deref() == Some(key)
+            && op.target.kind.path() == crate::policy_text::RULE
+    }) {
+        let own = op.field.as_deref() == Some(field);
+        match &op.change {
+            Change::Create(fields) => {
+                out.insert(op.target.clone(), Some(text(fields.get(field))));
+            }
+            Change::Delete => {
+                out.remove(&op.target);
+            }
+            Change::Set(value) if own => {
+                out.insert(op.target.clone(), Some(text(Some(value))));
+            }
+            Change::Clear if own => {
+                out.insert(op.target.clone(), Some(String::new()));
+            }
+            _ => {}
+        }
+    }
+    out.into_iter()
+        .map(|(rule, text)| Some((rule, text?)))
+        .collect()
+}
+
 /// The entries of each listed collection that no edit names.
 pub(crate) fn preserved(
     baselines: &BTreeMap<ObjectRef, Observation>,
@@ -469,6 +573,47 @@ pub(crate) fn needed_by_rules(
             _ => false,
         });
     Some(known)
+}
+
+/// Whether a profile of a virtual server is the `ASM_<policy>` that BIG-IP adds for
+/// the WAF policy of an attached LTM policy. It comes back with the LTM policy. Only
+/// a read of that LTM policy proves it, because a user can give a profile this name.
+pub(crate) fn is_waf_profile(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    server: &Observation,
+    part: &Observation,
+) -> bool {
+    use crate::policy_text::{ACTIONS, RULE, parse};
+    let Some((folder, waf)) = (part.key.kind.path() == "ltm/virtual/profiles")
+        .then_some(part.key.name.as_deref())
+        .flatten()
+        .and_then(|name| name.rsplit_once("/ASM_"))
+    else {
+        return false;
+    };
+    let waf = format!("{folder}/{waf}");
+    server
+        .parts
+        .values()
+        .filter(|entry| entry.key.kind.path() == "ltm/virtual/policies")
+        .filter_map(|entry| {
+            let name = entry.key.name.as_deref()?;
+            baselines.get(&ObjectRef::new("ltm/policy", name))
+        })
+        .flat_map(|policy| policy.parts.values())
+        .filter(|rule| rule.key.kind.path() == RULE)
+        .filter_map(|rule| match rule.field(ACTIONS).value() {
+            Some(Value::Text(text)) => parse(ACTIONS, text).ok(),
+            _ => None,
+        })
+        .flatten()
+        .any(|action| {
+            action.flags().contains(&"asm".into())
+                && action
+                    .settings()
+                    .get("policy")
+                    .is_some_and(|names| names.contains(&waf))
+        })
 }
 
 /// Whether BIG-IP made the node or the pool member from the answer of DNS for a
