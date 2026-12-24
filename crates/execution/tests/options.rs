@@ -197,6 +197,13 @@ fn each_option_is_made_changed_and_given_back() {
 }
 
 #[test]
+fn no_monitor_on_a_node_is_set_and_given_back() {
+    let (default, none): (Value, Value) = ("default".into(), "none".into());
+    round("ltm/node", "monitor", &[default.clone(), none.clone()]);
+    round("ltm/node", "monitor", &[none, default]);
+}
+
+#[test]
 fn the_code_of_a_rule_and_of_a_script_is_changed_and_given_back() {
     round(
         "ltm/rule",

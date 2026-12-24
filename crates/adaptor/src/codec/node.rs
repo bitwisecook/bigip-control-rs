@@ -31,7 +31,8 @@ const OPTIONS: [(&str, &str, &str); 5] = [
 const OF_MEMBER: [&str; 2] = ["fqdn", "fqdn-autopopulate"];
 
 /// The node and the pool member of the catalogue with the fields of the domain
-/// name. BIG-IP changes only the two intervals of a node that exists.
+/// name. BIG-IP changes only the two intervals of a node that exists. A monitor
+/// of `none` is a value there: a create without the field takes `default`.
 pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     let field = |at: usize, form| {
         let (name, tmsh, rest) = OPTIONS[at];
@@ -44,7 +45,15 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
             .omitted("disabled")
             .fixed()
     };
-    let known = |path: &str| catalogue.get(&Kind::new(path)).cloned();
+    let known = |path: &str| {
+        let mut kind = catalogue.get(&Kind::new(path)).cloned()?;
+        for field in &mut kind.fields {
+            if *field.name == *"monitor" {
+                field.keywords = vec!["none".into()];
+            }
+        }
+        Some(kind)
+    };
     let node = known(NODE).map(|node| {
         node.field(name())
             .field(

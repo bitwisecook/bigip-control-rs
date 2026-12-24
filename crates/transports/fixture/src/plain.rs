@@ -259,6 +259,16 @@ fn rest_value(choice: &Choice, text: &str) -> Value {
     }
 }
 
+/// The name that REST has for no monitor on a node or a pool member. tmsh has
+/// `none`.
+pub(crate) const NO_MONITOR: &str = "/Common/none";
+
+pub(crate) fn name_no_monitor(object: &mut Map<String, Value>) {
+    if let Some(monitor) = object.get_mut("monitor").filter(|text| **text == "none") {
+        *monitor = json!(NO_MONITOR);
+    }
+}
+
 /// Gives each option that has no value the value of a new object.
 pub(crate) fn defaults(kind: &str, object: &mut Value) {
     let Some(object) = object.as_object_mut() else {
@@ -285,6 +295,9 @@ pub(crate) fn defaults(kind: &str, object: &mut Value) {
         } else if choice.default == "-" && is_none {
             object.remove(&name);
         }
+    }
+    if kind == "ltm/node" {
+        name_no_monitor(object);
     }
     for secret in ["secret", "passphrase", "proxyCaPassphrase"] {
         if object.contains_key(secret) {
@@ -469,6 +482,7 @@ pub(crate) fn list(objects: &Objects, command: &str) -> Option<Result<String, St
                 format!("{text}{unit}")
             }
             Some(Value::String(text)) if choice.tmsh == "options" => text.clone(),
+            Some(Value::String(text)) if text == NO_MONITOR => "none".to_owned(),
             Some(Value::String(text)) => quote(text).into_owned(),
             Some(value) => value.to_string(),
         };
