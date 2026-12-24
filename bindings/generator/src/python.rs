@@ -8,7 +8,9 @@
 
 use std::{collections::BTreeSet, fmt::Write as _, path::PathBuf};
 
-use bigip_control_generator::{Access, Field, Form, Interface, Kind, Language, Module};
+use bigip_control_generator::{
+    Access, Field, Interface, Kind, Language, Module, Shape, constant_name,
+};
 
 use crate::Files;
 
@@ -85,171 +87,277 @@ fn module_file(module: &Module) -> String {
     out
 }
 
-/// The full Python name of the class of a kind.
-fn class_path(kind: &Kind, suffix: &str) -> String {
-    format!(
-        "bigip_control.model.{}.{}{suffix}",
-        bigip_control_generator::module_name(PY, &kind.module),
-        kind.class(PY)
-    )
-}
-
-/// The part kind of a parts field.
+/// The part kind of a field of parts.
 fn part<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Kind> {
     field.to.first().and_then(|id| interface.kind(id))
 }
 
-/// The type of a value that a field reads.
-fn read_type(form: Form) -> &'static str {
-    match form {
-        Form::Integer => "int",
-        Form::Flag => "bool",
-        Form::Address => "addresses.Address",
-        Form::Endpoint => "addresses.Destination",
-        Form::Links => "list[str]",
-        Form::Link
-        | Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => "str",
-    }
+/// The most kinds that the type of a link names one by one. A link to more
+/// kinds, such as the profiles of a virtual server, has the type `Object`.
+const MOST_TARGETS: usize = 4;
+
+/// The stub of one module.
+struct Stub<'i> {
+    interface: &'i Interface,
+    module: &'i Module,
+    imports: BTreeSet<String>,
+    exported: Vec<String>,
+    out: String,
 }
 
-/// The type of a value that an edit sets.
-fn edit_type(form: Form) -> &'static str {
-    match form {
-        Form::Integer => "int",
-        Form::Flag => "bool",
-        Form::Address => "addresses.Address | str",
-        Form::Endpoint => "addresses.Destination | str",
-        Form::Link => "Object | str",
-        Form::Links => "Sequence[Object | str]",
-        Form::Parts
-        | Form::Text
-        | Form::Network
-        | Form::Monitors
-        | Form::Code
-        | Form::Structure => "str",
-    }
-}
-
-/// A reference in the stub to the class of another kind: its bare name in
-/// this module, or its full name, whose module the stub imports.
-fn reference(module: &Module, kind: &Kind, suffix: &str, imports: &mut BTreeSet<String>) -> String {
-    let path = class_path(kind, suffix);
-    if *kind.module == *module.name {
-        format!("{}{suffix}", kind.class(PY))
-    } else {
-        if let Some((module_path, _)) = path.rsplit_once('.') {
-            imports.insert(module_path.to_owned());
+impl Stub<'_> {
+    /// The class of a kind: its bare name in this module, or its full name,
+    /// whose module the stub imports.
+    fn class(&mut self, kind: &Kind, suffix: &str) -> String {
+        let class = kind.class(PY);
+        if kind.module == self.module.name {
+            return format!("{class}{suffix}");
         }
-        path
+        let module = bigip_control_generator::module_name(PY, &kind.module);
+        // The name of a module can be the name of a property, such as `ltm`.
+        self.imports.insert(module.clone());
+        format!("_{module}.{class}{suffix}")
+    }
+
+    /// The type of the target of a link.
+    fn target(&mut self, field: &Field) -> String {
+        let interface = self.interface;
+        let kinds: Vec<_> = field
+            .to
+            .iter()
+            .filter_map(|id| interface.kind(id))
+            .collect();
+        if kinds.is_empty() || kinds.len() != field.to.len() || kinds.len() > MOST_TARGETS {
+            return "Object".into();
+        }
+        let kinds: Vec<_> = kinds.into_iter().map(|kind| self.class(kind, "")).collect();
+        kinds.join(" | ")
+    }
+
+    /// The type of the value of a property.
+    fn read(&mut self, kind: &Kind, field: &Field) -> Option<String> {
+        let interface = self.interface;
+        let value = match field.shape() {
+            Shape::Text => "str".into(),
+            Shape::Integer => "int".into(),
+            Shape::IntegerOrWord => "int | str".into(),
+            Shape::Flag | Shape::Switch(..) => "bool".into(),
+            Shape::Words => self.module.words_class(PY, kind, field)?,
+            Shape::Time => "datetime".into(),
+            Shape::Address => "addresses.Address".into(),
+            Shape::Endpoint => "addresses.Destination".into(),
+            Shape::Network => "addresses.Network".into(),
+            Shape::Monitors => "MonitorRule".into(),
+            Shape::Link => self.target(field),
+            Shape::LinkOrWord => format!("{} | str", self.target(field)),
+            Shape::Links => return Some(format!("Links[{}]", self.target(field))),
+            Shape::List(_) => "tuple[str, ...]".into(),
+            Shape::Attachments => {
+                // The entries are named after the targets of their link.
+                let through = field.through.as_deref();
+                let entry = part(interface, field)?;
+                let link = entry.fields.iter().find(|f| Some(&*f.id) == through);
+                let target = link.map_or_else(|| "Object".into(), |link| self.target(link));
+                return Some(format!("Links[{target}]"));
+            }
+            Shape::Parts => return self.parts(field),
+        };
+        Some(format!("{value} | None"))
+    }
+
+    fn parts(&mut self, field: &Field) -> Option<String> {
+        let part = part(self.interface, field)?;
+        Some(format!("Mapping[str, {}]", self.class(part, "")))
+    }
+
+    /// The type of the value that an assignment takes, and the type of the value
+    /// that the transaction holds.
+    fn write(&mut self, kind: &Kind, field: &Field) -> (String, String) {
+        let same = |name: &str| (name.to_owned(), name.to_owned());
+        match field.shape() {
+            Shape::Integer => same("int"),
+            Shape::IntegerOrWord => same("int | str"),
+            Shape::Flag | Shape::Switch(..) => same("bool"),
+            Shape::Words => {
+                let class = self.module.words_class(PY, kind, field).unwrap_or_default();
+                let words = field.words.known.iter().map(|word| quote(word));
+                let words = words.collect::<Vec<_>>().join(", ");
+                (format!("{class} | Literal[{words}]"), class)
+            }
+            Shape::Time => same("datetime"),
+            Shape::Address => ("addresses.Address | str".into(), "addresses.Address".into()),
+            Shape::Endpoint => (
+                "addresses.Destination | str".into(),
+                "addresses.Destination".into(),
+            ),
+            Shape::Network => ("addresses.Network | str".into(), "addresses.Network".into()),
+            Shape::Link | Shape::LinkOrWord => {
+                let target = self.target(field);
+                (format!("{target} | Key[{target}] | str"), "str".into())
+            }
+            Shape::Links => {
+                let target = self.target(field);
+                (
+                    format!("Iterable[{target} | Key[{target}] | str]"),
+                    "list[str]".into(),
+                )
+            }
+            Shape::List(_) => ("Iterable[str]".into(), "list[str]".into()),
+            Shape::Monitors => (
+                "MonitorRule | Object | Key[Object] | str".into(),
+                "str".into(),
+            ),
+            Shape::Text | Shape::Attachments | Shape::Parts => same("str"),
+        }
+    }
+
+    fn property(&mut self, name: &str, result: &str, doc: &str) {
+        let _ = writeln!(self.out, "    @property\n    def {name}(self) -> {result}:");
+        self.out.push_str(&docstring(doc, "        "));
+    }
+
+    fn words(&mut self, kind: &Kind) {
+        for field in &kind.fields {
+            let Some(class) = self.module.words_class(PY, kind, field) else {
+                continue;
+            };
+            let _ = writeln!(self.out, "\n\nclass {class}(Word):");
+            let name = field.name(PY);
+            let text = format!("The words of ``{}.{name}``.", kind.class(PY));
+            self.out.push_str(&docstring(&text, "    "));
+            self.out.push('\n');
+            for word in &field.words.known {
+                let _ = writeln!(self.out, "    {} = {}", constant_name(word), quote(word));
+            }
+            self.exported.push(class);
+        }
+    }
+
+    fn links(&mut self, kind: &Kind) -> Option<String> {
+        let class = self.module.links_class(PY, kind)?;
+        let _ = writeln!(self.out, "\n\nclass {class}(ObjectLinks):");
+        let text = format!("The state of each link of a ``{}``.", kind.id);
+        self.out.push_str(&docstring(&text, "    "));
+        self.out.push('\n');
+        for field in &kind.fields {
+            let result = match field.shape() {
+                Shape::Link | Shape::LinkOrWord => format!("Link[{}]", self.target(field)),
+                Shape::Links => format!("tuple[Link[{}], ...]", self.target(field)),
+                Shape::Attachments => match self.parts(field) {
+                    Some(parts) => parts,
+                    None => continue,
+                },
+                _ => continue,
+            };
+            self.property(&field.name(PY), &result, &field.doc());
+        }
+        self.exported.push(class.clone());
+        Some(class)
+    }
+
+    fn object(&mut self, kind: &Kind) {
+        self.words(kind);
+        let links = self.links(kind);
+        let class = kind.class(PY);
+        // The comparison of a certificate with a key is not a field.
+        let certificate = &*kind.id == "sys/file/ssl-cert";
+        let base = if certificate { "Certificate" } else { "Object" };
+        let _ = writeln!(self.out, "\n\nclass {class}({base}):");
+        self.out.push_str(&docstring(&kind.doc(), "    "));
+        self.out.push('\n');
+        if let Some(links) = links {
+            let text = "Each link of the object with its state.";
+            self.property("links", &links, text);
+        }
+        if certificate {
+            self.out.push_str(
+                "    def matches(self, key: FileSslKey) -> bool: ...  # type: ignore[override]\n",
+            );
+        }
+        for field in &kind.fields {
+            if let Some(result) = self.read(kind, field) {
+                self.property(&field.name(PY), &result, &field.doc());
+            }
+        }
+        if kind.access == Access::Manage {
+            // It exists only for a type checker, which finds the type of `tx.edit` with it.
+            let _ = writeln!(self.out, "    def _edit(self) -> {class}Edit: ...");
+        }
+        self.exported.push(class);
+    }
+
+    fn edit(&mut self, kind: &Kind) {
+        let class = format!("{}Edit", kind.class(PY));
+        let _ = writeln!(self.out, "\n\nclass {class}(Edit):");
+        let text = format!(
+            "The changes to one ``{}`` in a transaction. Assign a property to set the\n\
+             field, and call its ``clear_`` method to give it its default.",
+            kind.id
+        );
+        self.out.push_str(&docstring(&text, "    "));
+        self.out.push('\n');
+        for field in kind.fields.iter().filter(|f| f.editable()) {
+            let name = field.name(PY);
+            if matches!(field.shape(), Shape::Parts | Shape::Attachments) {
+                let part = part(self.interface, field).filter(|p| p.access == Access::Manage);
+                if let Some(part) = part {
+                    let result = format!("PartsEdit[{}]", self.class(part, "Edit"));
+                    self.property(&name, &result, &field.doc());
+                }
+                continue;
+            }
+            let (value, held) = self.write(kind, field);
+            self.property(&name, &format!("{held} | None"), &field.doc());
+            let _ = writeln!(
+                self.out,
+                "    @{name}.setter\n    def {name}(self, value: {value}) -> None: ...\n    \
+                 def {}(self) -> None: ...",
+                field.clear_name(PY),
+            );
+        }
+        self.exported.push(class);
+    }
+
+    fn finish(mut self) -> String {
+        let mut out = String::from(HEADER);
+        out.push_str(
+            "from collections.abc import Iterable, Mapping\n\
+             from datetime import datetime\n\
+             from typing import Literal\n\n\
+             from bigip_control import Key\n\
+             from bigip_control.model import addresses\n",
+        );
+        for module in &self.imports {
+            let _ = writeln!(out, "from bigip_control.model import {module} as _{module}");
+        }
+        out.push_str(
+            "from bigip_control.model._kinds import (\n    \
+             Certificate, Edit, Link, Links, MonitorRule, Object, ObjectLinks, PartsEdit, Word,\n)\n",
+        );
+        out.push_str(&self.out);
+        self.exported.sort();
+        out.push_str("\n\n__all__ = [\n");
+        for name in &self.exported {
+            let _ = writeln!(out, "    {},", quote(name));
+        }
+        out.push_str("]\n");
+        out
     }
 }
 
 fn stub_file(interface: &Interface, module: &Module) -> String {
-    let mut body = String::new();
-    let mut imports = BTreeSet::new();
-    let mut exported = Vec::new();
+    let mut stub = Stub {
+        interface,
+        module,
+        imports: BTreeSet::new(),
+        exported: Vec::new(),
+        out: String::new(),
+    };
     for kind in &module.kinds {
-        body.push_str("\n\n");
-        read_stub(&mut body, interface, module, kind, &mut imports);
-        exported.push(kind.class(PY));
+        stub.object(kind);
         if kind.access == Access::Manage {
-            body.push_str("\n\n");
-            edit_stub(&mut body, interface, module, kind, &mut imports);
-            exported.push(format!("{}Edit", kind.class(PY)));
+            stub.edit(kind);
         }
     }
-    let mut out = String::from(HEADER);
-    out.push_str("from collections.abc import Mapping, Sequence\n");
-    out.push_str("from typing import ClassVar\n\n");
-    for import in &imports {
-        let _ = writeln!(out, "import {import}");
-    }
-    out.push_str("from bigip_control.model import addresses\n");
-    out.push_str("from bigip_control.model._kinds import Edit, Object, PartsEdit\n");
-    out.push_str(&body);
-    exported.sort();
-    out.push_str("\n\n__all__ = [\n");
-    for name in exported {
-        let _ = writeln!(out, "    {},", quote(&name));
-    }
-    out.push_str("]\n");
-    out
-}
-
-fn read_stub(
-    out: &mut String,
-    interface: &Interface,
-    module: &Module,
-    kind: &Kind,
-    imports: &mut BTreeSet<String>,
-) {
-    let _ = writeln!(out, "class {}(Object):", kind.class(PY));
-    out.push_str(&docstring(&kind.doc(), "    "));
-    out.push_str("\n    KIND: ClassVar[str]\n    ACCESS: ClassVar[str]\n");
-    for field in &kind.fields {
-        let name = field.name(PY);
-        let result = if field.form == Form::Parts {
-            let Some(part) = part(interface, field) else {
-                continue;
-            };
-            format!("Mapping[str, {}]", reference(module, part, "", imports))
-        } else {
-            format!("{} | None", read_type(field.form))
-        };
-        let _ = writeln!(out, "    @property\n    def {name}(self) -> {result}:");
-        out.push_str(&docstring(&field.doc(), "        "));
-    }
-}
-
-fn edit_stub(
-    out: &mut String,
-    interface: &Interface,
-    module: &Module,
-    kind: &Kind,
-    imports: &mut BTreeSet<String>,
-) {
-    let _ = writeln!(out, "class {}Edit(Edit):", kind.class(PY));
-    out.push_str(&docstring(
-        &format!(
-            "The changes to one ``{}`` in a transaction. Assign a field to set it, and call\n\
-             its ``clear_`` method to clear it.",
-            kind.id
-        ),
-        "    ",
-    ));
-    out.push_str("\n    KIND: ClassVar[str]\n");
-    for field in kind.fields.iter().filter(|f| f.editable()) {
-        let name = field.name(PY);
-        if field.form == Form::Parts {
-            let Some(part) = part(interface, field).filter(|p| p.access == Access::Manage) else {
-                continue;
-            };
-            let class = reference(module, part, "Edit", imports);
-            let _ = writeln!(
-                out,
-                "    @property\n    def {name}(self) -> PartsEdit[{class}]:"
-            );
-            out.push_str(&docstring(&field.doc(), "        "));
-            continue;
-        }
-        let _ = writeln!(
-            out,
-            "    @property\n    def {name}(self) -> {} | None: ...\n    \
-             @{name}.setter\n    def {name}(self, value: {}) -> None:",
-            read_type(field.form),
-            edit_type(field.form)
-        );
-        out.push_str(&docstring(&field.doc(), "        "));
-        let _ = writeln!(
-            out,
-            "    def {}(self) -> None:\n        \"\"\"Clears ``{}``.\"\"\"",
-            field.clear_name(PY),
-            field.label
-        );
-    }
+    stub.finish()
 }

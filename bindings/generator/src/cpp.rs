@@ -61,20 +61,7 @@ pub(crate) fn files(interface: &Interface) -> Files {
 /// keyword, as a field does.
 fn namespace(module: &Module) -> String {
     let name = module.name(CPP);
-    let as_field = Field {
-        id: module.name.clone(),
-        label: module.name.clone(),
-        form: Form::Text,
-        to: Vec::new(),
-        default: None,
-        display: None,
-        summary: None,
-        unit: None,
-        device: false,
-        replace_only: false,
-        reviewed: false,
-    }
-    .name(CPP);
+    let as_field = Field::new(&module.name, Form::Text).name(CPP);
     if as_field == format!("{name}_") {
         as_field
     } else {
@@ -89,7 +76,7 @@ fn read_type(form: Form) -> (&'static str, &'static str) {
         Form::Flag => ("bool", "flag_"),
         Form::Address => ("::bigip::AddressText", "address_"),
         Form::Endpoint => ("::bigip::EndpointText", "endpoint_"),
-        Form::Links => ("::std::vector<::std::string>", "links_"),
+        Form::Links | Form::List => ("::std::vector<::std::string>", "links_"),
         Form::Link
         | Form::Parts
         | Form::Text
@@ -105,7 +92,7 @@ fn edit_type(form: Form) -> (&'static str, &'static str) {
     match form {
         Form::Integer => ("::std::int64_t value", "::bigip::Value(value)"),
         Form::Flag => ("bool value", "::bigip::Value(value)"),
-        Form::Links => (
+        Form::Links | Form::List => (
             "const ::std::vector<::std::string_view> &names",
             "::bigip::model::detail::names_value(names)",
         ),

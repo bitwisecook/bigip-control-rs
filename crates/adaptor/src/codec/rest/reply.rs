@@ -83,9 +83,9 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
             // A profile without a value here shows the list of its parent.
             if kind.path().starts_with("ltm/profile/") && *value == Value::Array(vec![]) {
                 texts.push("[]".into());
-            } else if has_keys(value) {
+            } else if has_keys(value) || is_filled_list(value) {
                 // The keys give the values their meaning, such as those of the
-                // `fqdn` of a node.
+                // `fqdn` of a node. A list of words is not one text with lines.
                 texts.push(plain_reply(value).to_string().into());
                 keep_escaped(value, &mut input.unread);
             } else {
@@ -109,6 +109,25 @@ fn read_field(
     let value = fields.get(&*field.rest);
     let is_true = |key: &str| fields.get(key).and_then(Value::as_bool) == Some(true);
     match &field.form {
+        // One word is a list with one entry. A list with a block in it is one
+        // text, which stays opaque.
+        Form::List(_) => {
+            let words = match value {
+                Some(Value::Array(items)) => items.iter().map(word).collect(),
+                Some(Value::String(text)) if text == "none" => Some(vec![]),
+                Some(Value::Null) | None => return Ok(()),
+                Some(value) => word(value).map(|word| vec![word]),
+            };
+            match (words, value) {
+                (Some(words), _) => {
+                    input.lists.insert(name.into(), words);
+                }
+                (None, value) => {
+                    let text = value.map_or_else(String::new, ToString::to_string);
+                    input.words.insert(name.into(), text.into());
+                }
+            }
+        }
         // A list or an object that does not fit the form keeps its JSON form
         // and stays opaque, so it never reads as a field without a value.
         form if value.is_some_and(|value| !fits(form, value))
@@ -177,6 +196,19 @@ fn fits(form: &Form, value: &Value) -> bool {
     }
 }
 
+/// One word of a list.
+fn word(item: &Value) -> Option<Box<str>> {
+    match item {
+        Value::String(text) => Some(unescape(text).into()),
+        Value::Number(_) | Value::Bool(_) => Some(item.to_string().into()),
+        _ => None,
+    }
+}
+
+fn is_filled_list(value: &Value) -> bool {
+    value.as_array().is_some_and(|items| !items.is_empty())
+}
+
 /// The JSON form of a value that does not fit the form of its field.
 pub(crate) fn unfit<'i>(input: &'i Input, name: &str) -> Option<&'i str> {
     match input.lists.get(name)?.as_slice() {
@@ -191,7 +223,8 @@ pub(crate) fn unfit<'i>(input: &'i Input, name: &str) -> Option<&'i str> {
 /// view searches that text for names, and makes no link of the value itself.
 pub(crate) fn unfit_as_text(input: &mut Input, schema: &Schema) {
     let known = schema.get(&input.kind);
-    for field in known.into_iter().flat_map(|known| &known.fields) {
+    let fields = known.into_iter().flat_map(|known| &known.fields);
+    for field in fields.filter(|field| !matches!(field.form, Form::List(_))) {
         if unfit(input, &field.name).is_some() {
             let texts = input.lists.remove(&*field.name);
             input.unread.extend(texts.into_iter().flatten());
@@ -349,7 +382,7 @@ mod tests {
         // An escape would hide the name from a search of the words.
         assert_eq!(input.unread, ["first\n/P/pool".into()]);
         assert_eq!(text("listReference"), "true");
-        assert_eq!(text("words"), "one|two");
+        assert_eq!(text("words"), "[\"one\",\"two\"]");
     }
 
     #[test]
@@ -380,7 +413,7 @@ mod tests {
                         assert_eq!(state, FieldState::Opaque(crate::CLEAR.into()), "{what}");
                         continue;
                     }
-                    let links = matches!(field.form, Form::Links(_));
+                    let links = matches!(field.form, Form::Links(_) | Form::List(_));
                     let text = match state {
                         FieldState::Opaque(text) => text.to_string(),
                         FieldState::Known { value, .. } if links => value.to_string(),
@@ -458,11 +491,11 @@ mod tests {
     #[test]
     fn the_view_makes_no_link_of_a_list_that_does_not_fit() {
         let kind = Kind::new("ltm/policy");
-        let reply = json!({"fullPath": "/P/one", "controls": ["asm"]});
+        let reply = json!({"fullPath": "/P/one", "description": ["asm"]});
         let mut input = read_object(&kind, &reply, crate::schema()).unwrap();
-        assert_eq!(unfit(&input, "controls"), Some("[\"asm\"]"));
+        assert_eq!(unfit(&input, "description"), Some("[\"asm\"]"));
         unfit_as_text(&mut input, crate::schema());
-        assert!(!input.lists.contains_key("controls"));
+        assert!(!input.lists.contains_key("description"));
         assert_eq!(input.unread, ["[\"asm\"]".into()]);
     }
 }

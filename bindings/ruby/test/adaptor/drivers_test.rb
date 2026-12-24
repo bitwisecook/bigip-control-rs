@@ -43,6 +43,7 @@ class DriversTest < AdaptorCase
       { "plain" => BigIP::ArchiveDriver.new(plain, format: :ucs, passphrase: token),
         "file" => BigIP::ArchiveDriver.new(encrypted, format: "ucs", passphrase: token),
         "bytes" => BigIP::ArchiveDriver.new(bytes, passphrase: token),
+        "later" => BigIP::ArchiveDriver.new(encrypted, passphrase: token),
         "wrong" => BigIP::ArchiveDriver.new(encrypted, format: :qkview, passphrase: token) },
       providers: BigIP::Providers.in_memory(secrets: resolver)
     )
@@ -55,9 +56,9 @@ class DriversTest < AdaptorCase
     assert_equal "bigip.archive.format", assert_raises(BigIP::Error) { load.call("wrong") }.code
     assert_empty asked
     %w[file bytes file].each { |authority| assert_equal :present, load.call(authority) }
-    assert_equal [["archive-passphrase", "v1"]] * 3, asked
+    assert_equal [["archive-passphrase", "v1"]] * 2, asked
     deny = true
-    refused = assert_raises(BigIP::Error) { load.call("bytes") }
+    refused = assert_raises(BigIP::Error) { load.call("later") }
     assert_equal "bigip.archive.decrypt", refused.code
     refute_includes refused.message, "private resolver message"
 

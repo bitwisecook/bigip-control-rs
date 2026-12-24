@@ -85,7 +85,7 @@ fn reader(form: Form) -> (&'static str, &'static str) {
     match form {
         Form::Integer => ("integer", "int64_t *"),
         Form::Flag => ("flag", "bool *"),
-        Form::Links => ("links", "bigip_links *"),
+        Form::Links | Form::List => ("links", "bigip_names *"),
         Form::Address
         | Form::Endpoint
         | Form::Link
@@ -103,7 +103,7 @@ fn writer(form: Form) -> (&'static str, &'static str, &'static str) {
     match form {
         Form::Integer => ("integer", "int64_t value", "value"),
         Form::Flag => ("flag", "bool value", "value"),
-        Form::Links => (
+        Form::Links | Form::List => (
             "links",
             "const char *const *names, size_t count",
             "names, count",

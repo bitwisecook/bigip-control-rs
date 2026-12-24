@@ -29,6 +29,14 @@ use bigip_transport::{
 #[derive(Clone)]
 pub struct Connection(Arc<Inner>);
 
+/// What a connection carries, from the most useful driver to the least.
+pub(crate) enum Carries {
+    Rest,
+    Tmsh,
+    Archive,
+    Shell,
+}
+
 #[derive(Clone)]
 struct Inner {
     kind: &'static str,
@@ -485,6 +493,19 @@ impl Connection {
         }
     }
 
+    /// The driver that can use the connection.
+    pub(crate) fn carries(&self) -> Carries {
+        if self.0.http.is_some() {
+            Carries::Rest
+        } else if self.0.tmsh.is_some() {
+            Carries::Tmsh
+        } else if self.0.bytes.is_some() {
+            Carries::Archive
+        } else {
+            Carries::Shell
+        }
+    }
+
     fn refuse(&self, what: &str) -> Problem {
         Problem::new(
             Class::Unsupported,
@@ -589,6 +610,15 @@ impl TmshCarrier for Connection {
 impl ShellCarrier for Connection {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         self.shell_carrier("a device shell")?.run(call, request)
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.shell_carrier("a device shell")?.read(call, request)
+    }
+
+    fn part_size(&self) -> usize {
+        self.shell_carrier("a device shell")
+            .map_or(bigip_transport::SHELL_PART, |shell| shell.part_size())
     }
 }
 

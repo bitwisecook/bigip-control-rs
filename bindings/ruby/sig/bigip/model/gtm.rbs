@@ -2242,15 +2242,30 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> String?
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAMembers]
       end
 
       # gtm/pool/a/members.
       #
-      # Kind <tt>gtm/pool/a/members</tt>. Access: refer.
+      # Kind <tt>gtm/pool/a/members</tt>. Access: read.
       class PoolAMembers < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # member-order.
+        def member_order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # enabled. Default: <tt>true</tt>.
+        def enabled: () -> bool?
+
+        # description.
+        def description: () -> String?
+
+        # monitor. Default: <tt>default</tt>.
+        def monitor: () -> String?
       end
 
       # gtm/pool/aaaa.
@@ -2354,15 +2369,30 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> String?
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolAaaaMembers]
       end
 
       # gtm/pool/aaaa/members.
       #
-      # Kind <tt>gtm/pool/aaaa/members</tt>. Access: refer.
+      # Kind <tt>gtm/pool/aaaa/members</tt>. Access: read.
       class PoolAaaaMembers < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # member-order.
+        def member_order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # enabled. Default: <tt>true</tt>.
+        def enabled: () -> bool?
+
+        # description.
+        def description: () -> String?
+
+        # monitor. Default: <tt>default</tt>.
+        def monitor: () -> String?
       end
 
       # gtm/pool/cname.
@@ -2439,31 +2469,58 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> String?
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolCnameMembers]
       end
 
       # gtm/pool/cname/members.
       #
-      # Kind <tt>gtm/pool/cname/members</tt>. Access: refer.
+      # Kind <tt>gtm/pool/cname/members</tt>. Access: read.
       class PoolCnameMembers < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # member-order.
+        def member_order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # enabled. Default: <tt>true</tt>.
+        def enabled: () -> bool?
+
+        # description.
+        def description: () -> String?
       end
 
       # gtm/pool/https.
       #
-      # Kind <tt>gtm/pool/https</tt>. Access: refer.
+      # Kind <tt>gtm/pool/https</tt>. Access: read.
       class PoolHttps < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # members.
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolHttpsMembers]
       end
 
       # gtm/pool/https/members.
       #
-      # Kind <tt>gtm/pool/https/members</tt>. Access: refer.
+      # Kind <tt>gtm/pool/https/members</tt>. Access: read.
       class PoolHttpsMembers < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # member-order.
+        def member_order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # enabled. Default: <tt>true</tt>.
+        def enabled: () -> bool?
+
+        # description.
+        def description: () -> String?
       end
 
       # gtm/pool/mx.
@@ -2543,15 +2600,27 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> String?
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolMxMembers]
       end
 
       # gtm/pool/mx/members.
       #
-      # Kind <tt>gtm/pool/mx/members</tt>. Access: refer.
+      # Kind <tt>gtm/pool/mx/members</tt>. Access: read.
       class PoolMxMembers < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # member-order.
+        def member_order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # enabled. Default: <tt>true</tt>.
+        def enabled: () -> bool?
+
+        # description.
+        def description: () -> String?
       end
 
       # gtm/pool/naptr.
@@ -2631,15 +2700,27 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> String?
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolNaptrMembers]
       end
 
       # gtm/pool/naptr/members.
       #
-      # Kind <tt>gtm/pool/naptr/members</tt>. Access: refer.
+      # Kind <tt>gtm/pool/naptr/members</tt>. Access: read.
       class PoolNaptrMembers < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # member-order.
+        def member_order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # enabled. Default: <tt>true</tt>.
+        def enabled: () -> bool?
+
+        # description.
+        def description: () -> String?
       end
 
       # gtm/pool/srv.
@@ -2719,31 +2800,58 @@ module BigIP
         def verify_member_availability: () -> String?
 
         # members.
-        def members: () -> String?
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSrvMembers]
       end
 
       # gtm/pool/srv/members.
       #
-      # Kind <tt>gtm/pool/srv/members</tt>. Access: refer.
+      # Kind <tt>gtm/pool/srv/members</tt>. Access: read.
       class PoolSrvMembers < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # member-order.
+        def member_order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # enabled. Default: <tt>true</tt>.
+        def enabled: () -> bool?
+
+        # description.
+        def description: () -> String?
       end
 
       # gtm/pool/svcb.
       #
-      # Kind <tt>gtm/pool/svcb</tt>. Access: refer.
+      # Kind <tt>gtm/pool/svcb</tt>. Access: read.
       class PoolSvcb < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # members.
+        def members: () -> Hash[String, ::BigIP::Model::Gtm::PoolSvcbMembers]
       end
 
       # gtm/pool/svcb/members.
       #
-      # Kind <tt>gtm/pool/svcb/members</tt>. Access: refer.
+      # Kind <tt>gtm/pool/svcb/members</tt>. Access: read.
       class PoolSvcbMembers < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # member-order.
+        def member_order: () -> Integer?
+
+        # ratio. Default: <tt>1</tt>.
+        def ratio: () -> Integer?
+
+        # enabled. Default: <tt>true</tt>.
+        def enabled: () -> bool?
+
+        # description.
+        def description: () -> String?
       end
 
       # gtm/prober-pool.
@@ -2952,18 +3060,24 @@ module BigIP
         def virtual_server_discovery: () -> String?
 
         # devices.
-        def devices: () -> String?
+        def devices: () -> Hash[String, ::BigIP::Model::Gtm::ServerDevices]
 
         # virtual-servers.
-        def virtual_servers: () -> String?
+        def virtual_servers: () -> Hash[String, ::BigIP::Model::Gtm::ServerVirtualServers]
       end
 
       # gtm/server/devices.
       #
-      # Kind <tt>gtm/server/devices</tt>. Access: refer.
+      # Kind <tt>gtm/server/devices</tt>. Access: read.
       class ServerDevices < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # addresses.
+        def addresses: () -> String?
+
+        # description.
+        def description: () -> String?
       end
 
       # gtm/server/virtual-servers.
@@ -3113,6 +3227,23 @@ module BigIP
 
         # rules.
         def rules: () -> Array[String]?
+
+        # pools.
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAPools]
+      end
+
+      # gtm/wideip/a/pools.
+      #
+      # Kind <tt>gtm/wideip/a/pools</tt>. Access: read.
+      class WideipAPools < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio.
+        def ratio: () -> Integer?
       end
 
       # gtm/wideip/aaaa.
@@ -3178,6 +3309,23 @@ module BigIP
 
         # rules.
         def rules: () -> Array[String]?
+
+        # pools.
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipAaaaPools]
+      end
+
+      # gtm/wideip/aaaa/pools.
+      #
+      # Kind <tt>gtm/wideip/aaaa/pools</tt>. Access: read.
+      class WideipAaaaPools < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio.
+        def ratio: () -> Integer?
       end
 
       # gtm/wideip/cname.
@@ -3243,14 +3391,48 @@ module BigIP
 
         # rules.
         def rules: () -> Array[String]?
+
+        # pools.
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipCnamePools]
+      end
+
+      # gtm/wideip/cname/pools.
+      #
+      # Kind <tt>gtm/wideip/cname/pools</tt>. Access: read.
+      class WideipCnamePools < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio.
+        def ratio: () -> Integer?
       end
 
       # gtm/wideip/https.
       #
-      # Kind <tt>gtm/wideip/https</tt>. Access: refer.
+      # Kind <tt>gtm/wideip/https</tt>. Access: read.
       class WideipHttps < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # pools.
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipHttpsPools]
+      end
+
+      # gtm/wideip/https/pools.
+      #
+      # Kind <tt>gtm/wideip/https/pools</tt>. Access: read.
+      class WideipHttpsPools < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio.
+        def ratio: () -> Integer?
       end
 
       # gtm/wideip/mx.
@@ -3316,6 +3498,23 @@ module BigIP
 
         # rules.
         def rules: () -> Array[String]?
+
+        # pools.
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipMxPools]
+      end
+
+      # gtm/wideip/mx/pools.
+      #
+      # Kind <tt>gtm/wideip/mx/pools</tt>. Access: read.
+      class WideipMxPools < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio.
+        def ratio: () -> Integer?
       end
 
       # gtm/wideip/naptr.
@@ -3381,6 +3580,23 @@ module BigIP
 
         # rules.
         def rules: () -> Array[String]?
+
+        # pools.
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipNaptrPools]
+      end
+
+      # gtm/wideip/naptr/pools.
+      #
+      # Kind <tt>gtm/wideip/naptr/pools</tt>. Access: read.
+      class WideipNaptrPools < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio.
+        def ratio: () -> Integer?
       end
 
       # gtm/wideip/srv.
@@ -3446,14 +3662,48 @@ module BigIP
 
         # rules.
         def rules: () -> Array[String]?
+
+        # pools.
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSrvPools]
+      end
+
+      # gtm/wideip/srv/pools.
+      #
+      # Kind <tt>gtm/wideip/srv/pools</tt>. Access: read.
+      class WideipSrvPools < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio.
+        def ratio: () -> Integer?
       end
 
       # gtm/wideip/svcb.
       #
-      # Kind <tt>gtm/wideip/svcb</tt>. Access: refer.
+      # Kind <tt>gtm/wideip/svcb</tt>. Access: read.
       class WideipSvcb < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
+
+        # pools.
+        def pools: () -> Hash[String, ::BigIP::Model::Gtm::WideipSvcbPools]
+      end
+
+      # gtm/wideip/svcb/pools.
+      #
+      # Kind <tt>gtm/wideip/svcb/pools</tt>. Access: read.
+      class WideipSvcbPools < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # order.
+        def order: () -> Integer?
+
+        # ratio.
+        def ratio: () -> Integer?
       end
     end
   end

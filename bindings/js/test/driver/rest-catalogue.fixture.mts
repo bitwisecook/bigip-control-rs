@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-import { Route } from "../../index.mjs";
+import { Route } from "bigip-control";
 
 declare const process: {
   stdin: AsyncIterable<string> & { setEncoding(encoding: "utf8"): void };

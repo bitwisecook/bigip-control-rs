@@ -1,0 +1,139 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! What a field gives a program: its form with its words and its unit. Each
+//! language has one type for each shape.
+
+use bigip_object::Item;
+
+use crate::{Field, Form, Kind, Language, Module, class_name};
+
+/// The unit of a field that holds a point in time.
+const SINCE_1970: &str = "seconds since 1970";
+
+/// The shape of the value of a field.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Shape {
+    /// Text.
+    Text,
+    /// A signed 64-bit integer.
+    Integer,
+    /// An integer, or a word in its place, such as `indefinite`.
+    IntegerOrWord,
+    /// True or false.
+    Flag,
+    /// Two opposite words, for true and for false. A language gives its boolean.
+    Switch(&'static str, &'static str),
+    /// One of some words. A read can give a new word of a later version.
+    Words,
+    /// A point in time, which the device gives as seconds since 1970.
+    Time,
+    /// An IP address with a route domain.
+    Address,
+    /// An address and a port.
+    Endpoint,
+    /// An address and a prefix.
+    Network,
+    /// A link to one object.
+    Link,
+    /// A link to one object, or a word in its place, such as `automap`.
+    LinkOrWord,
+    /// Links to objects.
+    Links,
+    /// A list of words that name no object, with what each word is.
+    List(Item),
+    /// Links to objects, each with settings: the objects, and the entries.
+    Attachments,
+    /// The parts of the object, such as the members of a pool.
+    Parts,
+    /// The monitor rule of a pool, a member or a node.
+    Monitors,
+}
+
+impl Shape {
+    /// The name, for a binding that builds its classes at run time.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Text => "text",
+            Self::Integer => "integer",
+            Self::IntegerOrWord => "integer-or-word",
+            Self::Flag => "flag",
+            Self::Switch(..) => "switch",
+            Self::Words => "words",
+            Self::Time => "time",
+            Self::Address => "address",
+            Self::Endpoint => "endpoint",
+            Self::Network => "network",
+            Self::Link => "link",
+            Self::LinkOrWord => "link-or-word",
+            Self::Links => "links",
+            Self::List(_) => "list",
+            Self::Attachments => "attachments",
+            Self::Parts => "parts",
+            Self::Monitors => "monitors",
+        }
+    }
+}
+
+impl Field {
+    /// The shape of the value.
+    #[must_use]
+    pub fn shape(&self) -> Shape {
+        let words = &self.words;
+        match self.form {
+            Form::Integer if self.unit.as_deref() == Some(SINCE_1970) => Shape::Time,
+            Form::Integer if !words.known.is_empty() => Shape::IntegerOrWord,
+            Form::Integer => Shape::Integer,
+            Form::Flag => Shape::Flag,
+            Form::Address => Shape::Address,
+            Form::Endpoint => Shape::Endpoint,
+            Form::Network => Shape::Network,
+            Form::Monitors => Shape::Monitors,
+            Form::Link if words.known.iter().any(|word| **word != *"none") => Shape::LinkOrWord,
+            Form::Link => Shape::Link,
+            Form::Links => Shape::Links,
+            Form::List => Shape::List(self.items),
+            Form::Parts if self.through.is_some() => Shape::Attachments,
+            Form::Parts => Shape::Parts,
+            Form::Text => match words.switch() {
+                Some((on, off)) => Shape::Switch(on, off),
+                None if words.closed => Shape::Words,
+                None => Shape::Text,
+            },
+            Form::Code | Form::Structure => Shape::Text,
+        }
+    }
+}
+
+impl Module {
+    /// The name of the class of the words of a field, if it has the shape
+    /// [`Shape::Words`].
+    #[must_use]
+    pub fn words_class(&self, language: Language, kind: &Kind, field: &Field) -> Option<String> {
+        if field.shape() != Shape::Words {
+            return None;
+        }
+        let name = class_name(language, &format!("{}/{}", kind.id, field.label));
+        let taken = self.kinds.iter().any(|kind| kind.class(language) == name);
+        Some(if taken { format!("{name}Word") } else { name })
+    }
+
+    /// The name of the class with every link of a kind, or `None` for a kind
+    /// without links.
+    #[must_use]
+    pub fn links_class(&self, language: Language, kind: &Kind) -> Option<String> {
+        let link = |field: &Field| {
+            matches!(
+                field.shape(),
+                Shape::Link | Shape::LinkOrWord | Shape::Links | Shape::Attachments
+            )
+        };
+        if !kind.fields.iter().any(link) {
+            return None;
+        }
+        let name = format!("{}Links", kind.class(language));
+        let taken = self.kinds.iter().any(|kind| kind.class(language) == name);
+        Some(if taken { format!("{name}Set") } else { name })
+    }
+}

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Each option of a client SSL profile, a node, an iRule, a cipher rule, a
+//! Each option of an SSL profile, a node, an iRule, a cipher rule, a
 //! cipher group and a tmsh script, through REST and through tmsh: a create, a
 //! second preview that has nothing to do, a change, and an exact revert.
 
@@ -107,6 +107,7 @@ fn required(kind: &str) -> Vec<(&'static str, Value)> {
 /// Two values that differ and that the field takes.
 fn values(field: &Field) -> [Value; 2] {
     match (&field.form, &field.keywords[..]) {
+        (Form::List(_), _) => [field.form.read("a b"), Value::List(vec!["c".into()])],
         (Form::Integer, _) => [Value::Integer(7), Value::Integer(9)],
         (_, [one, other, ..]) => [Value::from(&**one), Value::from(&**other)],
         (Form::Link(_), [word]) => ["/Common/a".into(), Value::from(&**word)],
@@ -138,7 +139,17 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
             path: FieldPath::new([name]),
             value: value.clone(),
         };
-        for (name, value) in &fields {
+        // An edit can give the words of a list as one text.
+        let list = |items: &Vec<Value>| {
+            let words: Vec<_> = items.iter().map(ToString::to_string).collect();
+            Value::from(&*words.join(" "))
+        };
+        let as_text = match first {
+            Value::List(items) => vec![(name.into(), list(items))],
+            _ => vec![],
+        };
+        for (name, value) in fields.clone().into_iter().chain(as_text) {
+            let (name, value) = (&name, &value);
             let (units, blockers) = plan(codec, set(name, value));
             assert_eq!(blockers, [], "{what}: second preview of {name}");
             assert_eq!(units.len(), 0, "{what}: second preview of {name}");
@@ -188,6 +199,7 @@ fn each_option_is_made_changed_and_given_back() {
     ];
     for kind in [
         "ltm/profile/client-ssl",
+        "ltm/profile/server-ssl",
         "ltm/node",
         "ltm/rule",
         "ltm/cipher/rule",
@@ -256,6 +268,95 @@ fn the_code_of_a_rule_and_of_a_script_is_changed_and_given_back() {
         CODE,
         &[PROC.into(), PROC.replace("one", "two").as_str().into()],
     );
+}
+
+#[test]
+fn a_server_ssl_profile_warns_when_the_name_is_not_checked() {
+    let key = ObjectRef::new("ltm/profile/server-ssl", "/P/tls");
+    let untrusted = "untrusted-cert-response-control";
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let warnings = |edits: &[Edit]| {
+            let preview = plan_all(codec, &key, edits);
+            assert_eq!(preview.blockers, [], "{}", codec.name);
+            preview
+                .warnings
+                .iter()
+                .map(|one| one.code.clone())
+                .collect::<Vec<_>>()
+        };
+        let weak = ["bigip.preview.unchecked-name"];
+        let required = [("peer-cert-mode", "require".into())];
+        let both = [
+            ("peer-cert-mode", "require".into()),
+            (untrusted, "ignore".into()),
+        ];
+        let unused = [
+            ("peer-cert-mode", "ignore".into()),
+            (untrusted, "ignore".into()),
+        ];
+        assert_eq!(warnings(&[add(&key, &required)]), [""; 0]);
+        assert_eq!(warnings(&[add(&key, &unused)]), [""; 0]);
+        assert_eq!(warnings(&[add(&key, &both)]), weak);
+
+        let (units, _) = plan(codec, add(&key, &required));
+        send(codec, &units, "create");
+        let ignore = set_in(&key, untrusted, &"ignore".into());
+        assert_eq!(warnings(std::slice::from_ref(&ignore)), weak);
+        let off = set_in(&key, "peer-cert-mode", &"ignore".into());
+        assert_eq!(warnings(&[ignore.clone(), off]), [""; 0]);
+        let (units, _) = plan(codec, ignore);
+        send(codec, &units, "ignore");
+        let name = set_in(&key, "authenticate-name", &"web.example".into());
+        assert_eq!(warnings(&[name]), weak);
+        assert_eq!(
+            warnings(&[set_in(&key, "description", &"one".into())]),
+            [""; 0]
+        );
+        device.state().gtm.clear();
+    }
+}
+
+/// The create has code of more than one line, so it is a merge. The other writes
+/// are commands in a transaction.
+#[test]
+fn each_write_of_a_script_over_tmsh_has_a_record_for_its_route() {
+    let key = ObjectRef::new("cli/script", "/P/drain");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let [_, tmsh] = &codecs(&device);
+    let records = bigip_adaptor::appliance::capabilities();
+    for (edit, operation, route) in [
+        (
+            add(&key, &[(CODE, PROC.into())]),
+            "create",
+            "route:tmsh-merge:1",
+        ),
+        (
+            set_in(&key, "description", &"one".into()),
+            "set-field",
+            "route:tmsh-transaction:1",
+        ),
+        (
+            Edit::Delete { key: key.clone() },
+            "delete",
+            "route:tmsh-transaction:1",
+        ),
+    ] {
+        let (units, blockers) = plan(tmsh, edit);
+        assert_eq!(blockers, [], "{operation}");
+        let needs: Vec<_> = units.iter().flat_map(|unit| &unit.needs).collect();
+        let [need] = needs[..] else {
+            panic!("{operation}: {needs:?}");
+        };
+        assert_eq!((&*need.operation, &*need.route), (operation, route));
+        assert!(
+            records.iter().any(|record| record.kind == need.kind
+                && record.operation == need.operation
+                && record.route == need.route),
+            "{need:?}"
+        );
+        send(tmsh, &units, operation);
+    }
 }
 
 fn add(key: &ObjectRef, fields: &[(&str, Value)]) -> Edit {

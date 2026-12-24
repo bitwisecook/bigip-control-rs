@@ -1,0 +1,64 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The calls that the package itself uses. A program uses the names of
+# `bigip_control`, whose types are in `__init__.pyi`.
+
+from typing import Any, Literal, NotRequired, TypedDict
+
+from bigip_control import FieldState, Key, Observation
+
+def __getattr__(name: str) -> Any: ...
+
+class Followed:
+    @property
+    def name(self) -> str | None: ...
+    @property
+    def reason(self) -> str | None: ...
+    def node(self) -> Node: ...
+
+class Node:
+    @property
+    def key(self) -> Key[Any]: ...
+    @property
+    def kind(self) -> str: ...
+    @property
+    def name(self) -> str | None: ...
+    @property
+    def parent(self) -> Node | None: ...
+    @property
+    def observation(self) -> Observation | None: ...
+    def value(self, field: str) -> object: ...
+    def state(self, field: str) -> FieldState: ...
+    def link(self, field: str) -> Followed: ...
+    def links(
+        self, field: str, through: str | None = None, kind: str | None = None
+    ) -> list[Followed]: ...
+    def parts(self, kind: str) -> list[tuple[str, Node]]: ...
+    def users(self) -> tuple[list[tuple[Node, str]], bool]: ...
+    def is_pair(self, key: Node) -> bool: ...
+
+Shape = Literal[
+    "text", "integer", "integer-or-word", "flag", "switch", "words", "time", "address", "endpoint",
+    "network", "link", "link-or-word", "links", "attachments", "parts", "monitors",
+]
+
+class InterfaceField(TypedDict):
+    name: str
+    id: str
+    shape: Shape
+    doc: str
+    clear: NotRequired[str]
+    part: NotRequired[str]
+    managed: NotRequired[bool]
+    to: NotRequired[list[str]]
+    through: NotRequired[str]
+    switch: NotRequired[tuple[str, str]]
+    word_class: NotRequired[str]
+    words: NotRequired[list[tuple[str, str]]]
+
+def interface_class(kind: str) -> tuple[str, str] | None: ...
+def interface_module(
+    module: str,
+) -> list[tuple[str, str, str, str, str | None, list[InterfaceField]]]: ...
+def member_name(pool: Key[Any], name: str) -> str: ...

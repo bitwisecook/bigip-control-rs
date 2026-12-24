@@ -173,7 +173,7 @@ module BigIP
   # The archive driver over a connection, such as Connection.file(path): UCS, SCF or QKView. It is
   # read-only. +format:+ is :scf, :ucs or :qkview, and without one the driver infers the format.
   # +passphrase:+ is the SecretToken of an encrypted UCS. The resolver of the Providers gives its
-  # value for each read that needs it.
+  # value when the first read opens the file.
   class ArchiveDriver
     attr_reader :connection, :format, :passphrase
 

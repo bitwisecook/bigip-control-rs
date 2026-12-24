@@ -70,6 +70,7 @@ display = "Delay timeout"
 name = "logging"
 form = "text"
 keywords = ["disabled", "enabled"]
+closed = true
 default = "disabled"
 display = "Log of monitor actions"
 
@@ -99,6 +100,7 @@ id = "ltm/pool"
 name = "allow-nat"
 form = "text"
 keywords = ["yes", "no"]
+closed = true
 default = "yes"
 rest = "allowNat"
 display = "Allow NAT"
@@ -114,6 +116,7 @@ display = "Priority group activation"
 name = "allow-snat"
 form = "text"
 keywords = ["yes", "no"]
+closed = true
 default = "yes"
 rest = "allowSnat"
 display = "Allow SNAT"
@@ -135,6 +138,7 @@ display = "Gateway failsafe device"
 name = "ignore-persisted-weight"
 form = "text"
 keywords = ["enabled", "disabled"]
+closed = true
 default = "disabled"
 rest = "ignorePersistedWeight"
 display = "Ignore persisted weight"
@@ -178,6 +182,7 @@ display = "Minimum up members"
 name = "min-up-members-action"
 form = "text"
 keywords = ["failover", "reboot", "restart-all"]
+closed = true
 default = "failover"
 rest = "minUpMembersAction"
 display = "Minimum up members action"
@@ -186,6 +191,7 @@ display = "Minimum up members action"
 name = "min-up-members-checking"
 form = "text"
 keywords = ["enabled", "disabled"]
+closed = true
 default = "disabled"
 rest = "minUpMembersChecking"
 display = "Minimum up members checking"
@@ -201,6 +207,7 @@ display = "Queue depth limit"
 name = "queue-on-connection-limit"
 form = "text"
 keywords = ["enabled", "disabled"]
+closed = true
 default = "disabled"
 rest = "queueOnConnectionLimit"
 display = "Queue on connection limit"
@@ -223,6 +230,7 @@ display = "Reselect tries"
 name = "service-down-action"
 form = "text"
 keywords = ["none", "drop", "reselect", "reset"]
+closed = true
 default = "none"
 rest = "serviceDownAction"
 display = "Service down action"
@@ -241,6 +249,7 @@ id = "ltm/virtual"
 name = "address-status"
 form = "text"
 keywords = ["yes", "no"]
+closed = true
 default = "yes"
 rest = "addressStatus"
 display = "Address status"
@@ -249,6 +258,7 @@ display = "Address status"
 name = "auto-lasthop"
 form = "text"
 keywords = ["default", "enabled", "disabled"]
+closed = true
 default = "default"
 rest = "autoLasthop"
 display = "Auto last hop"
@@ -257,6 +267,7 @@ display = "Auto last hop"
 name = "cmp-enabled"
 form = "text"
 keywords = ["yes", "no"]
+closed = true
 default = "yes"
 rest = "cmpEnabled"
 display = "CMP enabled"
@@ -272,6 +283,7 @@ display = "Connection limit"
 name = "eviction-protected"
 form = "text"
 keywords = ["enabled", "disabled"]
+closed = true
 default = "disabled"
 rest = "evictionProtected"
 display = "Eviction protected"
@@ -328,6 +340,7 @@ display = "Mask"
 name = "mirror"
 form = "text"
 keywords = ["enabled", "disabled"]
+closed = true
 default = "disabled"
 display = "Connection mirroring"
 
@@ -335,6 +348,7 @@ display = "Connection mirroring"
 name = "nat64"
 form = "text"
 keywords = ["enabled", "disabled"]
+closed = true
 default = "disabled"
 display = "NAT64"
 
@@ -371,6 +385,7 @@ display = "Rate limit destination mask"
 name = "rate-limit-mode"
 form = "text"
 keywords = ["object", "object-source", "object-destination", "object-source-destination", "source", "destination", "source-destination"]
+closed = true
 default = "object"
 rest = "rateLimitMode"
 display = "Rate limit mode"
@@ -386,6 +401,7 @@ display = "Rate limit source mask"
 name = "serverssl-use-sni"
 form = "text"
 keywords = ["enabled", "disabled"]
+closed = true
 default = "disabled"
 rest = "serversslUseSni"
 display = "Server SSL uses SNI"
@@ -394,6 +410,7 @@ display = "Server SSL uses SNI"
 name = "service-down-immediate-action"
 form = "text"
 keywords = ["none", "drop", "reset"]
+closed = true
 default = "none"
 rest = "serviceDownImmediateAction"
 display = "Service down immediate action"
@@ -409,6 +426,7 @@ display = "Service policy"
 name = "source-port"
 form = "text"
 keywords = ["change", "preserve", "preserve-strict"]
+closed = true
 default = "preserve"
 rest = "sourcePort"
 display = "Source port"
@@ -417,6 +435,7 @@ display = "Source port"
 name = "translate-address"
 form = "text"
 keywords = ["enabled", "disabled"]
+closed = true
 rest = "translateAddress"
 display = "Translate address"
 
@@ -424,6 +443,7 @@ display = "Translate address"
 name = "translate-port"
 form = "text"
 keywords = ["enabled", "disabled"]
+closed = true
 rest = "translatePort"
 display = "Translate port"
 
@@ -504,6 +524,7 @@ name = "allow-dynamic-record-sizing"
 form = "text"
 rest = "allowDynamicRecordSizing"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Dynamic record sizing"
 
 [[kind.field]]
@@ -511,6 +532,7 @@ name = "allow-expired-crl"
 form = "text"
 rest = "allowExpiredCrl"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Expired CRL allowed"
 
 [[kind.field]]
@@ -518,12 +540,14 @@ name = "allow-non-ssl"
 form = "text"
 rest = "allowNonSsl"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Non-SSL connections"
 
 [[kind.field]]
 name = "authenticate"
 form = "text"
 keywords = ["always", "once"]
+closed = true
 display = "Frequency of client authentication"
 
 [[kind.field]]
@@ -537,6 +561,7 @@ name = "bypass-on-client-cert-fail"
 form = "text"
 rest = "bypassOnClientCertFail"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Bypass on a client certificate failure"
 
 [[kind.field]]
@@ -544,6 +569,7 @@ name = "bypass-on-handshake-alert"
 form = "text"
 rest = "bypassOnHandshakeAlert"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Bypass on a handshake alert"
 
 [[kind.field]]
@@ -583,6 +609,7 @@ name = "cert-lookup-by-ipaddr-port"
 form = "text"
 rest = "certLookupByIpaddrPort"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Certificate lookup by address and port"
 
 [[kind.field]]
@@ -604,6 +631,7 @@ name = "forward-proxy-bypass-default-action"
 form = "text"
 rest = "forwardProxyBypassDefaultAction"
 keywords = ["bypass", "intercept"]
+closed = true
 display = "Default action of the forward proxy bypass"
 
 [[kind.field]]
@@ -611,6 +639,7 @@ name = "generic-alert"
 form = "text"
 rest = "genericAlert"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Generic alert"
 
 [[kind.field]]
@@ -696,12 +725,14 @@ name = "mod-ssl-methods"
 form = "text"
 rest = "modSslMethods"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "ModSSL methods"
 
 [[kind.field]]
 name = "mode"
 form = "text"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "State"
 
 [[kind.field]]
@@ -709,6 +740,7 @@ name = "notify-cert-status-to-virtual-server"
 form = "text"
 rest = "notifyCertStatusToVirtualServer"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Certificate status goes to the virtual server"
 
 [[kind.field]]
@@ -716,6 +748,7 @@ name = "ocsp-stapling"
 form = "text"
 rest = "ocspStapling"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "OCSP stapling"
 
 [[kind.field]]
@@ -723,6 +756,7 @@ name = "peer-cert-mode"
 form = "text"
 rest = "peerCertMode"
 keywords = ["ignore", "request", "require"]
+closed = true
 display = "Client certificate"
 
 [[kind.field]]
@@ -737,6 +771,7 @@ name = "proxy-ssl"
 form = "text"
 rest = "proxySsl"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Proxy SSL"
 
 [[kind.field]]
@@ -744,6 +779,7 @@ name = "proxy-ssl-passthrough"
 form = "text"
 rest = "proxySslPassthrough"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Proxy SSL passthrough"
 
 [[kind.field]]
@@ -771,6 +807,7 @@ display = "Renegotiation size in megabytes"
 name = "renegotiation"
 form = "text"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Renegotiation"
 
 [[kind.field]]
@@ -778,6 +815,7 @@ name = "retain-certificate"
 form = "text"
 rest = "retainCertificate"
 keywords = ["false", "true"]
+closed = true
 display = "Client certificate stays in the session"
 
 [[kind.field]]
@@ -785,6 +823,7 @@ name = "secure-renegotiation"
 form = "text"
 rest = "secureRenegotiation"
 keywords = ["request", "require", "require-strict"]
+closed = true
 display = "Secure renegotiation"
 
 [[kind.field]]
@@ -799,6 +838,7 @@ name = "session-mirroring"
 form = "text"
 rest = "sessionMirroring"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Session mirroring"
 
 [[kind.field]]
@@ -806,6 +846,7 @@ name = "session-ticket"
 form = "text"
 rest = "sessionTicket"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Session ticket"
 
 [[kind.field]]
@@ -819,6 +860,7 @@ name = "sni-default"
 form = "text"
 rest = "sniDefault"
 keywords = ["false", "true"]
+closed = true
 display = "Default profile for SNI"
 
 [[kind.field]]
@@ -826,6 +868,7 @@ name = "sni-require"
 form = "text"
 rest = "sniRequire"
 keywords = ["false", "true"]
+closed = true
 display = "SNI is required"
 
 [[kind.field]]
@@ -839,6 +882,7 @@ name = "ssl-forward-proxy"
 form = "text"
 rest = "sslForwardProxy"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Forward proxy"
 
 [[kind.field]]
@@ -846,6 +890,7 @@ name = "ssl-forward-proxy-bypass"
 form = "text"
 rest = "sslForwardProxyBypass"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Forward proxy bypass"
 
 [[kind.field]]
@@ -865,6 +910,7 @@ name = "strict-resume"
 form = "text"
 rest = "strictResume"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Strict resume"
 
 [[kind.field]]
@@ -872,6 +918,7 @@ name = "unclean-shutdown"
 form = "text"
 rest = "uncleanShutdown"
 keywords = ["disabled", "enabled"]
+closed = true
 display = "Unclean shutdown"
 
 [[kind]]
@@ -894,6 +941,61 @@ name = "chain"
 form = "link"
 to = ["sys/file/ssl-cert"]
 display = "Chain"
+
+[[kind.field]]
+name = "authenticate"
+form = "text"
+keywords = ["always", "once"]
+display = "Frequency of server authentication"
+
+[[kind.field]]
+name = "authenticate-depth"
+form = "integer"
+rest = "authenticateDepth"
+display = "Certificate chain depth"
+
+[[kind.field]]
+name = "authenticate-name"
+form = "text"
+rest = "authenticateName"
+keywords = ["none"]
+display = "Name in the certificate of the server"
+
+[[kind.field]]
+name = "ca-file"
+form = "link"
+to = ["sys/file/ssl-cert"]
+rest = "caFile"
+keywords = ["none"]
+display = "Trusted certificate authorities"
+
+[[kind.field]]
+name = "expire-cert-response-control"
+form = "text"
+rest = "expireCertResponseControl"
+keywords = ["drop", "ignore", "mask"]
+display = "Expired server certificate"
+
+[[kind.field]]
+name = "peer-cert-mode"
+form = "text"
+rest = "peerCertMode"
+keywords = ["ignore", "require"]
+display = "Server certificate"
+
+[[kind.field]]
+name = "server-name"
+form = "text"
+rest = "serverName"
+keywords = ["none"]
+display = "Server name"
+
+[[kind.field]]
+name = "untrusted-cert-response-control"
+form = "text"
+rest = "untrustedCertResponseControl"
+keywords = ["drop", "ignore", "mask"]
+display = "Untrusted server certificate"
 
 [[kind]]
 id = "ltm/data-group/external"
@@ -974,6 +1076,7 @@ display = "Description"
 name = "ordering"
 form = "text"
 keywords = ["default", "fips", "hardware", "speed", "strength"]
+closed = true
 default = "default"
 display = "Order of the ciphers"
 
@@ -985,6 +1088,7 @@ name = "ignore-verification"
 form = "text"
 rest = "ignoreVerification"
 keywords = ["false", "true"]
+closed = true
 default = "false"
 display = "Signature is not checked"
 
@@ -1001,6 +1105,7 @@ name = "ignore-verification"
 form = "text"
 rest = "ignoreVerification"
 keywords = ["false", "true"]
+closed = true
 default = "false"
 display = "Signature is not checked"
 

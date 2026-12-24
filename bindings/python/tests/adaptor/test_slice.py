@@ -58,7 +58,7 @@ class ArchiveTests(unittest.TestCase):
                     link = View.from_observations(loaded).ltm.virtuals["/Tenant/App/vs"].links.default_pool
                     self.assertIsNone(link.reason)
                     self.assertEqual(link.path, "/Tenant/App/pool")
-                    pool = ltm.Pool(loaded.get(device.key("ltm/pool", "/Tenant/App/pool")))
+                    pool = loaded[device.key(ltm.Pool, "/Tenant/App/pool")]
                     self.assertEqual(len(pool.members), 1)
 
 

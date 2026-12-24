@@ -1,6 +1,6 @@
 # ObjectId
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../adaptor/index.d.mts)
+[TypeScript manual](../../../typescript.md#api-reference) · [Source](../../../adaptor/index.mts)
 
 Key of an object. It is the same for REST and tmsh, which spell paths differently.
 

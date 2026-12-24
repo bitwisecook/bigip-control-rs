@@ -17,14 +17,14 @@ import java.util.OptionalLong;
 /**
  * ltm/profile/udp.
  *
- * <p>Kind <code>ltm/profile/udp</code>. Access: read.
+ * <p>Kind <code>ltm/profile/udp</code>. Access: manage.
  */
 public final class ProfileUdp extends TypedObject {
     /** The kind. */
     public static final String KIND = "ltm/profile/udp";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.

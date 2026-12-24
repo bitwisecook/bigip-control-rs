@@ -3,10 +3,9 @@
 
 //! The base of the generated types: the conversion of each form, the error of
 //! a field that the load did not read, and the edit of one object.
-// Without a module of the model, the public base types remain and the rest
-// has no user.
+// Without every module of the model, some readers have no user.
 #![cfg_attr(
-    not(feature = "model-runtime"),
+    not(feature = "model"),
     allow(dead_code, unused_macros, unused_imports)
 )]
 
@@ -14,9 +13,16 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::marker::PhantomData;
 
-use bigip_call::{Advice, Class, Error, Problem};
-use bigip_object::{Address, Endpoint, FieldState, Kind, ObjectRef, Observation, Value, View};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use bigip_call::{Class, Error, Problem};
+use bigip_object::{
+    Address, Endpoint, FieldState, Kind, Object, ObjectRef, ReadRefusal, UnreadReason, Value, View,
+};
+
+use super::dynamic;
+use super::link::{Links, MonitorRule, OrKeyword, Target, User, broken, users};
+use super::network::Network;
 use crate::blocking::Transaction;
 
 /// What a program can do with the objects of a kind.
@@ -42,16 +48,16 @@ impl Access {
     }
 }
 
-/// The type that reads one kind from an observation.
-pub trait ReadKind<'v>: Sized {
+/// The type that reads one kind from an object of a view.
+pub trait ReadKind<'v>: Copy {
     /// The kind, such as `ltm/pool`.
     const KIND: &'static str;
     /// What a program can do with the objects of the kind.
     const ACCESS: Access;
 
-    /// The object of an observation, without a check of its kind.
+    /// The type over an object, without a check of its kind.
     #[doc(hidden)]
-    fn of(observation: &'v Observation) -> Self;
+    fn of(object: Object<'v>) -> Self;
 }
 
 /// The type that edits one kind, or one part of an object, in a transaction.
@@ -65,7 +71,7 @@ pub trait EditKind<'t>: Sized {
 }
 
 /// True if a kind, held as `ltm pool`, is the catalogue kind `ltm/pool`.
-fn is(kind: &Kind, id: &str) -> bool {
+pub(crate) fn is(kind: &Kind, id: &str) -> bool {
     let held = kind.as_str();
     held.len() == id.len()
         && held
@@ -74,14 +80,38 @@ fn is(kind: &Kind, id: &str) -> bool {
             .all(|(a, b)| a == b || (a == b' ' && b == b'/'))
 }
 
-/// Each object of a kind in a view, by its full path.
-#[must_use]
-pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> BTreeMap<&'v str, T> {
-    view.observations()
-        .iter()
-        .filter(|(key, _)| is(&key.kind, T::KIND))
-        .filter_map(|(key, observation)| Some((key.name.as_deref()?, T::of(observation))))
-        .collect()
+/// Each object of a kind in a view, by its full path. The map is empty only if
+/// the load read the kind and the source has no such object.
+///
+/// # Errors
+/// The problem of the source, if it refused the kind, or
+/// `bigip.view.not-loaded` if the load did not read the kind. The parts of an
+/// object, such as the members of a pool, are on the object.
+pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> Result<BTreeMap<&'v str, T>, Error> {
+    let found = dynamic::objects(view, T::KIND)?.into_iter();
+    Ok(found
+        .filter_map(|object| Some((object.name()?, T::of(object))))
+        .collect())
+}
+
+/// Refuses a kind if a list of its objects in the view would mislead: the
+/// source refused the kind, or the list is empty and the load did not read it.
+pub(crate) fn check_kind(view: &View, kind: &str) -> Result<(), Error> {
+    let known = Kind::new(kind);
+    if let Some(refusal) = view.refusal(&known) {
+        return Err(refused(&known, refusal).into());
+    }
+    if view.has_read(&known) || view.objects().any(|object| *object.kind() == known) {
+        return Ok(());
+    }
+    let why = "the load did not read all of them";
+    Err(not_loaded(kind, "objects", why))
+}
+
+/// The problem of the source for a kind that it refused to read.
+pub(crate) fn refused(kind: &Kind, refusal: &ReadRefusal) -> Problem {
+    let class = Class::parse(&refusal.class);
+    Problem::new(class, &refusal.code, &*refusal.message).target(kind.path())
 }
 
 /// The object of a key in a view, read as its kind.
@@ -90,38 +120,37 @@ pub fn all<'v, T: ReadKind<'v>>(view: &'v View) -> BTreeMap<&'v str, T> {
 /// `bigip.view.not-loaded` when the view does not hold the key, and
 /// `bigip.view.kind` when the key is of another kind.
 pub fn get<'v, T: ReadKind<'v>>(view: &'v View, key: &ObjectRef) -> Result<T, Error> {
-    let observation = view.observation(key).ok_or_else(|| {
+    if !is(&key.kind, T::KIND) {
+        return Err(wrong_kind(T::KIND, &key.kind));
+    }
+    let object = view.get(key).ok_or_else(|| {
         not_loaded(
             T::KIND,
             key.name.as_deref().unwrap_or_default(),
             "the view does not hold it",
         )
     })?;
-    of_kind(observation)
+    Ok(T::of(object))
 }
 
-/// The observation read as a kind, after a check of its kind.
-pub(crate) fn of_kind<'v, T: ReadKind<'v>>(observation: &'v Observation) -> Result<T, Error> {
-    if !is(&observation.key.kind, T::KIND) {
-        let kind = observation.key.kind.path();
-        return Err(Problem::new(
-            Class::Invalid,
-            "bigip.view.kind",
-            format!("the type of {} cannot read {kind}", T::KIND),
-        )
-        .into());
+/// The object read as a kind, after a check of its kind.
+pub(crate) fn to_kind<'v, T: ReadKind<'v>>(object: Object<'v>) -> Result<T, Error> {
+    if is(object.kind(), T::KIND) {
+        Ok(T::of(object))
+    } else {
+        Err(wrong_kind(T::KIND, object.kind()))
     }
-    Ok(T::of(observation))
 }
 
-fn not_loaded(kind: &str, field: &str, why: &str) -> Error {
-    let mut problem = Problem::new(
-        Class::Invalid,
-        "bigip.view.not-loaded",
-        format!("{kind} {field}: {why}; load it with device.load or device.extend"),
-    );
-    problem.retry = Advice::Refresh;
-    problem.into()
+fn wrong_kind(wanted: &str, found: &Kind) -> Error {
+    let found = found.path();
+    let text = format!("the type of {wanted} cannot read {found}");
+    Problem::new(Class::Invalid, "bigip.view.kind", text).into()
+}
+
+pub(crate) fn not_loaded(kind: &str, field: &str, why: &str) -> Error {
+    let text = format!("{kind} {field}: {why}; load it with device.load or device.extend");
+    Problem::new(Class::Invalid, "bigip.view.not-loaded", text).into()
 }
 
 fn not_recognised(kind: &str, field: &str, value: &Value) -> Error {
@@ -136,26 +165,106 @@ fn not_recognised(kind: &str, field: &str, value: &Value) -> Error {
 /// The words that mean true.
 const TRUE: [&str; 4] = ["true", "yes", "enabled", "enable"];
 
-/// The fields of one observation, read by the generated types.
+/// The fields of one object, read by the generated types.
 #[doc(hidden)]
-#[derive(Clone, Copy, Debug)]
-pub struct Fields<'v>(pub(crate) &'v Observation);
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Fields<'v>(pub(crate) Object<'v>);
 
 impl<'v> Fields<'v> {
-    pub fn observation(self) -> &'v Observation {
-        self.0
+    pub(crate) fn known(self, field: &str) -> Result<Option<&'v Value>, Error> {
+        let Some(observation) = self.0.observation() else {
+            let kind = self.0.kind().path();
+            return Err(not_loaded(&kind, field, "the load did not read it"));
+        };
+        Ok(bigip_adaptor::field::value(observation, field)?)
     }
 
-    fn known(self, field: &str) -> Result<Option<&'v Value>, Error> {
-        let kind = || self.0.key.kind.path();
-        match self.0.fields.get(field) {
-            Some(FieldState::Known { value, .. }) => Ok(Some(value)),
-            Some(FieldState::ExplicitNull | FieldState::Unset) => Ok(None),
-            Some(FieldState::Opaque(_)) => Err(not_loaded(&kind(), field, "its value is opaque")),
-            Some(FieldState::Unread(_)) | None => {
-                Err(not_loaded(&kind(), field, "the load did not read it"))
-            }
+    pub fn state(self, field: &str) -> FieldState {
+        let unread = FieldState::Unread(UnreadReason::NotRequested);
+        let observation = self.0.observation();
+        observation.map_or(unread, |found| found.field(field))
+    }
+
+    pub fn users(self) -> Vec<User<'v>> {
+        users(self.0)
+    }
+
+    /// The target of a link, or `None` for a field that is not set or that has
+    /// the word `none`.
+    pub fn link<T: Target<'v>>(self, field: &'static str) -> Result<Option<T>, Error> {
+        Ok(self.link_or(field)?.and_then(OrKeyword::value))
+    }
+
+    /// The target of a link, or a word that BIG-IP takes in its place.
+    pub fn link_or<T: Target<'v>>(
+        self,
+        field: &'static str,
+    ) -> Result<Option<OrKeyword<'v, T>>, Error> {
+        // A name that the source gives without its folder is no link.
+        if self.known(field)?.is_none() {
+            return Ok(None);
         }
+        if let Some(state) = self.0.link_states(field).next() {
+            let object = state.map_err(|error| broken(self.0.view(), &error))?;
+            return T::target(object).map(|object| Some(OrKeyword::Value(object)));
+        }
+        let word = self
+            .text(field)?
+            .filter(|word| !matches!(&**word, "" | "none"));
+        Ok(word.map(OrKeyword::Keyword))
+    }
+
+    pub fn links<T: Target<'v>>(self, field: &'static str) -> Result<Links<'v, T>, Error> {
+        self.known(field)?;
+        Ok(Links::new(self.0, field, None))
+    }
+
+    /// The objects that the parts of a field are named after.
+    pub fn through<T: Target<'v>>(self, field: &'static str, link: &'static str) -> Links<'v, T> {
+        Links::new(self.0, field, Some(link))
+    }
+
+    pub fn monitors(self, field: &'static str) -> Result<Option<MonitorRule<'v>>, Error> {
+        let text = self.known(field)?;
+        Ok(text.map(|text| MonitorRule::new(self.0, field, text)))
+    }
+
+    pub fn integer_or(self, field: &str) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.convert(field, |value| {
+            Some(match value {
+                Value::Integer(number) => OrKeyword::Value(*number),
+                Value::Text(text) => match text.trim().parse() {
+                    Ok(number) => OrKeyword::Value(number),
+                    Err(_) => OrKeyword::Keyword(Cow::Borrowed(text)),
+                },
+                _ => return None,
+            })
+        })
+    }
+
+    /// A choice of the words of the field.
+    pub fn word<T: From<&'v str>>(self, field: &str) -> Result<Option<T>, Error> {
+        self.convert(field, |value| match value {
+            Value::Text(text) => Some(T::from(text)),
+            _ => None,
+        })
+    }
+
+    /// A point in time that the device gives as seconds since 1970.
+    pub fn time(self, field: &str) -> Result<Option<SystemTime>, Error> {
+        self.convert(field, |value| {
+            let seconds: i64 = match value {
+                Value::Integer(number) => *number,
+                Value::Text(text) => text.trim().parse().ok()?,
+                _ => return None,
+            };
+            let length = Duration::from_secs(seconds.unsigned_abs());
+            if seconds < 0 {
+                UNIX_EPOCH.checked_sub(length)
+            } else {
+                UNIX_EPOCH.checked_add(length)
+            }
+        })
     }
 
     fn convert<T>(
@@ -167,8 +276,22 @@ impl<'v> Fields<'v> {
             None => Ok(None),
             Some(value) => convert(value)
                 .map(Some)
-                .ok_or_else(|| not_recognised(&self.0.key.kind.path(), field, value)),
+                .ok_or_else(|| not_recognised(&self.0.kind().path(), field, value)),
         }
+    }
+
+    pub fn list(self, field: &str) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        let word = |value: &'v Value| match value {
+            Value::Text(text) => Cow::Borrowed(&**text),
+            other => Cow::Owned(other.to_string()),
+        };
+        self.convert(field, |value| {
+            Some(match value {
+                Value::List(items) => items.iter().map(word).collect(),
+                Value::Text(text) if matches!(&**text, "" | "none") => Vec::new(),
+                other => vec![word(other)],
+            })
+        })
     }
 
     pub fn text(self, field: &str) -> Result<Option<Cow<'v, str>>, Error> {
@@ -206,6 +329,14 @@ impl<'v> Fields<'v> {
         })
     }
 
+    pub fn network(self, field: &str) -> Result<Option<Network>, Error> {
+        self.convert(field, |value| match value {
+            Value::Address(address) => address.to_string().parse().ok(),
+            Value::Text(text) => text.parse().ok(),
+            _ => None,
+        })
+    }
+
     pub fn endpoint(self, field: &str) -> Result<Option<Endpoint>, Error> {
         self.convert(field, |value| match value {
             Value::Endpoint(endpoint) => Some(*endpoint),
@@ -214,29 +345,10 @@ impl<'v> Fields<'v> {
         })
     }
 
-    pub fn names(self, field: &str) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.convert(field, |value| {
-            Some(match value {
-                Value::List(items) => items
-                    .iter()
-                    .map(|item| match item {
-                        Value::Text(text) => Cow::Borrowed(&**text),
-                        other => Cow::Owned(other.to_string()),
-                    })
-                    .collect(),
-                Value::Text(text) if matches!(&**text, "" | "none") => Vec::new(),
-                Value::Text(text) => vec![Cow::Borrowed(&**text)],
-                other => vec![Cow::Owned(other.to_string())],
-            })
-        })
-    }
-
     pub fn parts<T: ReadKind<'v>>(self) -> BTreeMap<&'v str, T> {
-        self.0
-            .parts
-            .iter()
-            .filter(|(_, part)| is(&part.key.kind, T::KIND))
-            .map(|(name, part)| (&**name, T::of(part)))
+        let parts = self.0.parts().filter(|part| is(part.kind(), T::KIND));
+        parts
+            .filter_map(|part| Some((part.name()?, T::of(part))))
             .collect()
     }
 }
@@ -345,41 +457,35 @@ where
     Value::List(paths.into_iter().map(|p| link(p.as_ref())).collect())
 }
 
+/// The value of an edit of a number that can also be a word.
+pub(crate) fn number_or_word(value: OrKeyword<'_, i64>) -> Value {
+    match value {
+        OrKeyword::Value(number) => Value::Integer(number),
+        OrKeyword::Keyword(word) => Value::Text(word.into()),
+    }
+}
+
 /// Defines the read type of a kind, with the members of every read type.
 macro_rules! read_kind {
     ($(#[$doc:meta])* $name:ident, $kind:literal, $access:ident) => {
         $(#[$doc])*
-        #[derive(Clone, Copy, Debug)]
-        pub struct $name<'v>($crate::model::runtime::Fields<'v>);
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        pub struct $name<'v>(pub(crate) $crate::model::runtime::Fields<'v>);
 
         impl<'v> $crate::model::runtime::ReadKind<'v> for $name<'v> {
             const KIND: &'static str = $kind;
             const ACCESS: $crate::model::Access = $crate::model::Access::$access;
 
-            fn of(observation: &'v ::bigip_object::Observation) -> Self {
-                Self($crate::model::runtime::Fields(observation))
+            fn of(object: ::bigip_object::Object<'v>) -> Self {
+                Self($crate::model::runtime::Fields(object))
             }
         }
 
-        impl<'v> TryFrom<&'v ::bigip_object::Observation> for $name<'v> {
+        impl<'v> TryFrom<::bigip_object::Object<'v>> for $name<'v> {
             type Error = ::bigip_call::Error;
 
-            fn try_from(observation: &'v ::bigip_object::Observation) -> Result<Self, Self::Error> {
-                $crate::model::runtime::of_kind(observation)
-            }
-        }
-
-        impl PartialEq for $name<'_> {
-            fn eq(&self, other: &Self) -> bool {
-                self.0.observation().key == other.0.observation().key
-            }
-        }
-
-        impl Eq for $name<'_> {}
-
-        impl ::std::hash::Hash for $name<'_> {
-            fn hash<H: ::std::hash::Hasher>(&self, state: &mut H) {
-                ::std::hash::Hash::hash(&self.0.observation().key, state);
+            fn try_from(object: ::bigip_object::Object<'v>) -> Result<Self, Self::Error> {
+                $crate::model::runtime::to_kind(object)
             }
         }
 
@@ -389,29 +495,35 @@ macro_rules! read_kind {
             /// What a program can do with the objects of the kind.
             pub const ACCESS: $crate::model::Access = $crate::model::Access::$access;
 
-            /// The key.
+            /// The name of the object with its kind, for a call that takes one.
             #[must_use]
-            pub fn key(&self) -> &'v ::bigip_object::ObjectRef {
-                &self.0.observation().key
+            pub fn object_ref(&self) -> &'v ::bigip_object::ObjectRef {
+                self.0.0.reference()
             }
 
             /// The full path, such as `/Common/web`.
             #[must_use]
             pub fn name(&self) -> Option<&'v str> {
-                self.0.observation().key.name.as_deref()
+                self.0.0.name()
             }
 
-            /// The observation.
+            /// The facts of the load, or `None` if it did not read the object.
             #[must_use]
-            pub fn observation(&self) -> &'v ::bigip_object::Observation {
-                self.0.observation()
+            pub fn observation(&self) -> Option<&'v ::bigip_object::Observation> {
+                self.0.0.observation()
             }
 
             /// The state of a field by its catalogue name, such as
             /// `default-pool`.
             #[must_use]
             pub fn field_state(&self, field: &str) -> ::bigip_object::FieldState {
-                self.0.observation().field(field)
+                self.0.state(field)
+            }
+
+            /// Each object of the view that links to this one.
+            #[must_use]
+            pub fn used_by(&self) -> Vec<$crate::model::User<'v>> {
+                self.0.users()
             }
         }
     };
@@ -456,4 +568,45 @@ macro_rules! edit_kind {
     };
 }
 
-pub(crate) use {edit_kind, read_kind};
+/// Defines the choice of the words of a field. A read can give a word of a later
+/// version, which is `Other`.
+macro_rules! words {
+    ($(#[$doc:meta])* $name:ident { $($variant:ident = $word:literal),+ $(,)? }) => {
+        $(#[$doc])*
+        #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+        #[non_exhaustive]
+        pub enum $name {
+            $(#[doc = concat!("`", $word, "`")] $variant,)+
+            /// A word that this library does not know.
+            Other(Box<str>),
+        }
+
+        impl $name {
+            /// The word that BIG-IP uses.
+            #[must_use]
+            pub fn as_str(&self) -> &str {
+                match self {
+                    $(Self::$variant => $word,)+
+                    Self::Other(word) => word,
+                }
+            }
+        }
+
+        impl From<&str> for $name {
+            fn from(word: &str) -> Self {
+                match word {
+                    $($word => Self::$variant,)+
+                    _ => Self::Other(word.into()),
+                }
+            }
+        }
+
+        impl ::std::fmt::Display for $name {
+            fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                f.write_str(self.as_str())
+            }
+        }
+    };
+}
+
+pub(crate) use {edit_kind, read_kind, words};

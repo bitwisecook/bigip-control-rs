@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Select an archive and its format. The page shows a virtual server and a wide IP from it. The archive stays on your computer. -->
 <label>Archive <input id="snapshot" type="file"></label>
 <label>Format
   <select id="format">
@@ -16,10 +17,11 @@
   input.addEventListener("change", async () => {
     if (!input.files.length) return;
     try {
+      // Read the archive in this page, and show the objects as JSON.
       const fields = await readTopology(input.files[0], format.value);
       result.textContent = JSON.stringify(fields, null, 2);
     } catch (error) {
-      // The module throws the JSON record of its error.
+      // An error of the WebAssembly module is a text with JSON. Show its message.
       result.textContent = error.message ?? JSON.parse(error).message;
     }
   });

@@ -29,12 +29,15 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, PoisonError, RwLock};
 
+use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
     Fetched, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
 use bigip_adaptor::port::{Guarantee, Unit};
-use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Read, Source, View};
+use bigip_adaptor::{
+    Appliance, Bound, DeviceIdentity, ObservationSource, Preview, Read, Source, View,
+};
 use bigip_call::credential::CredentialProvider;
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
@@ -395,6 +398,23 @@ impl Adaptor {
             .any(|entry| entry.place == Place::Caller)
     }
 
+    /// Each device, in the order of the names. No I/O.
+    #[must_use]
+    pub fn devices(&self) -> Vec<Device> {
+        let devices = self
+            .0
+            .devices
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        let names = devices.keys().cloned();
+        names
+            .map(|authority| Device {
+                adaptor: self.clone(),
+                authority,
+            })
+            .collect()
+    }
+
     /// The device of an authority. No I/O.
     ///
     /// # Errors
@@ -450,6 +470,10 @@ impl Adaptor {
     /// Continues each run of the journal that has no final outcome, and
     /// removes what ended runs left on the device: their locks, and their
     /// fences once no late commit can use them.
+    ///
+    /// While the device still works on a commit, it can hold the read of its
+    /// transaction for about 60 seconds, so this call can take a minute or more. If
+    /// the run is then still in doubt, a later call settles it.
     ///
     /// While the device still works on a commit, it can hold the read of its
     /// transaction for about 60 seconds, so this call can take a minute or more. If
@@ -985,6 +1009,27 @@ impl Device {
         Ok(appliance.onboarding()?.task(call, id)?)
     }
 
+    /// The version and the build of the device. It is one small read, so it
+    /// also shows whether the device answers.
+    ///
+    /// # Errors
+    /// `unavailable` for a device that does not answer, and `unsupported` for
+    /// an archive.
+    pub fn identity(&self, call: &Call) -> Result<DeviceIdentity, Error> {
+        Ok(self.adaptor.appliance(&self.authority)?.identity(call)?)
+    }
+
+    /// What the account of the first connection can see and change, or `None`
+    /// for a device without an account, such as an archive. The device is asked
+    /// one time.
+    ///
+    /// # Errors
+    /// The device did not give the roles of the account.
+    pub fn access(&self, call: &Call) -> Result<Option<Access>, Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        Ok(appliance.session_access(call)?.cloned())
+    }
+
     /// Loads objects into an immutable view.
     ///
     /// # Errors
@@ -1484,7 +1529,7 @@ impl Device {
         let review = serde_json::json!(template).to_string();
         let mut tx = self.transaction(request_id);
         tx.set_owner(owner);
-        for edit in bigip_planner::iapps_lx::creation(key, review, inputs) {
+        for edit in bigip_planner::iapps_lx::creation(key, template.id.as_str(), review, inputs) {
             tx.push(edit);
         }
         tx.bind_intent();
@@ -2778,7 +2823,7 @@ impl Transaction {
         let mut units = preview.units_for_execution().iter().flat_map(Unit::each);
         // A read does not show a secret, so only another change is proof.
         let is_missing = units.any(|unit| {
-            unit.guarantee == Guarantee::AtomicFenced
+            unit.guarantee != Guarantee::PerStep
                 && unit
                     .operations
                     .iter()
@@ -3552,7 +3597,7 @@ impl Estate {
         }
     }
 
-    /// The largest number of devices of a stage that prepare at the same time.
+    /// The largest number of devices that a read or a stage uses at the same time.
     /// The default is [`PARALLEL`], and a limit of 0 is 1.
     #[must_use]
     pub fn parallel(mut self, limit: usize) -> Self {

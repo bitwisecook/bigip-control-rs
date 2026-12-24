@@ -35,6 +35,7 @@ name = "enforcement-mode"
 form = "text"
 rest = "enforcementMode"
 keywords = ["blocking", "transparent"]
+closed = true
 display = "Enforcement mode"
 
 [[kind.field]]
@@ -109,6 +110,7 @@ name = "path-parameter-handling"
 form = "text"
 rest = "general/pathParameterHandling"
 keywords = ["as-parameters", "as-url", "ignore"]
+closed = true
 display = "Handling of path parameters"
 
 [[kind.field]]
@@ -159,6 +161,7 @@ name = "database-protection-user-source"
 form = "text"
 rest = "database-protection/userSource"
 keywords = ["apm", "login-pages"]
+closed = true
 display = "Source of the user for database protection"
 
 [[kind.field]]
@@ -241,6 +244,7 @@ name = "data-guard-enforcement-mode"
 form = "text"
 rest = "data-guard/enforcementMode"
 keywords = ["ignore-urls-in-list", "enforce-urls-in-list"]
+closed = true
 display = "Data guard: URLs that it applies to"
 
 [[kind.field]]
@@ -353,6 +357,7 @@ aliases = "asm/policies/urls"
 name = "protocol"
 form = "text"
 keywords = ["http", "https"]
+closed = true
 replace-only = true
 display = "Protocol"
 
@@ -367,6 +372,7 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
 
@@ -430,6 +436,7 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
 
@@ -521,6 +528,7 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
 
@@ -606,6 +614,7 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
 
@@ -615,6 +624,7 @@ form = "text"
 default = "allow"
 rest = "enforcementType"
 keywords = ["allow", "enforce"]
+closed = true
 display = "Enforcement type"
 
 [[kind.field]]
@@ -681,6 +691,7 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
 
@@ -776,6 +787,7 @@ form = "text"
 default = "GET"
 rest = "actAsMethod"
 keywords = ["GET", "POST"]
+closed = true
 display = "Act as method"
 
 [[kind]]

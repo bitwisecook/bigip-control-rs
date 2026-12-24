@@ -606,6 +606,16 @@ fn is_list(kind: &Kind, name: &str) -> bool {
     }
 }
 
+/// Whether the field is a list of the certificate extensions that a made
+/// certificate includes.
+fn is_extension_list(kind: &Kind, name: &str) -> bool {
+    matches!(
+        (kind.path().as_str(), name),
+        ("ltm/profile/client-ssl", "cert-extension-includes")
+            | ("ltm/profile/server-ssl", "c3d-cert-extension-includes")
+    )
+}
+
 /// Whether the state of such a list has the same names as the value. BIG-IP sorts
 /// them. `None` for another field, and for a list that the read did not give.
 pub(crate) fn same_list(kind: &Kind, name: &str, state: &FieldState, want: &Value) -> Option<bool> {
@@ -650,15 +660,9 @@ pub(crate) fn block(kind: &Kind, name: &str, text: &str) -> Option<Value> {
         (path, _) if text == "[]" && path.starts_with("ltm/profile/") => {
             Some(Value::List(Vec::new()))
         }
-        ("ltm/profile/client-ssl", "cert-extension-includes" | "certExtensionIncludes")
-        | (
-            "ltm/profile/client-ssl" | "ltm/profile/server-ssl",
-            "options" | "c3d-cert-extension-includes" | "c3dCertExtensionIncludes",
-        )
-        | (
-            "ltm/profile/http",
-            "encrypt-cookies" | "fallback-status-codes" | "response-headers-permitted",
-        ) => Some(Value::List(names(text))),
+        ("ltm/profile/client-ssl" | "ltm/profile/server-ssl", "options") => {
+            Some(Value::List(names(text)))
+        }
         // Status codes with spaces between them, which tmsh shows in quotes.
         ("ltm/profile/http", "oneconnect-status-reuse" | "oneconnectStatusReuse") => {
             Some(Value::Text(text.trim_matches('"').into()))
@@ -695,11 +699,18 @@ pub(crate) fn is_short_name(key: &ObjectRef, text: &str) -> bool {
 
 /// Whether the option of a profile has a list or a block. A create could need
 /// another form.
-pub(crate) fn is_unknown_list(kind: &Kind, name: &str, text: &str) -> bool {
-    kind.path().starts_with("ltm/profile/")
-        && (text.starts_with("{ ") && text.ends_with('}')
-            // REST gives a list with one name as that name.
-            || name == "helloExtensionIncludes" && text != "none")
+pub(crate) fn is_unknown_list(kind: &Kind, text: &str) -> bool {
+    kind.path().starts_with("ltm/profile/") && text.starts_with("{ ") && text.ends_with('}')
+}
+
+/// Whether the option of a profile is a list with words that no lab run gave to a
+/// create. tmsh takes some lists only with a verb.
+pub(crate) fn is_untested_list(kind: &Kind, name: &str, value: &Value) -> bool {
+    let is_filled = matches!(value, Value::List(words) if !words.is_empty());
+    is_filled
+        && kind.path().starts_with("ltm/profile/")
+        && !is_extension_list(kind, name)
+        && (!is_list(kind, name) || name == "xff-alternative-names")
 }
 
 /// Whether tmsh refuses the property in a create of this kind as read only, or
@@ -764,7 +775,14 @@ pub(crate) fn needed_by_rules(
         | FieldState::Known {
             value: Value::Text(text),
             ..
-        } => text,
+        } => text.to_string(),
+        FieldState::Known {
+            value: Value::List(words),
+            ..
+        } => {
+            let words: Vec<_> = words.iter().map(ToString::to_string).collect();
+            words.join(" ")
+        }
         FieldState::Unset => return Some(true),
         _ => return Some(false),
     };

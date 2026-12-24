@@ -1,0 +1,147 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// The drivers of Adaptor.open: their types, their form for the native module, and the raw operations of a driver.
+
+import { connectionOf } from "../transport/options.mjs";
+import type { ConnectedDriver, TmctlDriver } from "../transport/options.mjs";
+import { specOf } from "../transport/connection.mjs";
+import type { Connection } from "../transport/connection.mjs";
+import type { ArchiveDriver, RestDriver, TmshDriver } from "../transport/transport.mjs";
+import type { SecretSource, SecretValue } from "../secret/index.mjs";
+import { asyncInSync, block, envelope, host, isAsyncFunction, native, openEnvelope, wait } from "./call.mjs";
+import type { Finish, Start } from "./call.mjs";
+import { argumentError, localError } from "./errors.mjs";
+import type { HostFunction, RawConnection, RawDriver } from "./host.mjs";
+import { fixtureHandle } from "./fixture.mjs";
+import type { DriverOptions, SyncOptions } from "./run.mjs";
+
+/** A driver over a `Connection`, for `Adaptor.open`. */
+export type AdaptorDriver = RestDriver | TmshDriver | TmctlDriver | ArchiveDriver;
+
+/**
+ * Drivers keyed by authority: one driver, or a list in order. A read uses the next driver only when the one before it
+ * did not send. A write goes through the first driver that carries the whole change; when none does, it runs as
+ * ordered groups, which need `tx.acceptOrdered()`. A live list may include REST and tmsh drivers and tmctl for
+ * statistics.
+ */
+export type Drivers =
+  | Readonly<Record<string, AdaptorDriver | readonly AdaptorDriver[]>>
+  | ReadonlyMap<string, AdaptorDriver | readonly AdaptorDriver[]>;
+
+/** The password of an account: text, bytes or a `SecretValue`, or null if the function does not have it. */
+export type Credential = string | Uint8Array | SecretValue | null;
+
+/** Gives the password of an account of an authority. */
+export type CredentialsFunction = (authority: string, account: string) => Credential | PromiseLike<Credential>;
+
+/** The functions of the program that a driver asks for a password and for a secret. */
+export interface DriverSettings {
+  /**
+   * Gives the password of an account. The driver calls it at each login, so a rotation needs no new connection. Null
+   * fails the login with `bigip.credentials.failed`.
+   */
+  credentials?: CredentialsFunction | null | undefined;
+  /** Gives the value of each `SecretToken`. The driver calls it just before the send. */
+  secrets?: SecretSource | null | undefined;
+}
+
+/** A connection in the form of the entry. An exchange becomes the function that the native module calls. */
+function nativeConnection(connection: Connection, sync: boolean): RawConnection {
+  const spec = specOf(connection);
+  switch (spec.kind) {
+    case "https": return ["https", spec.authority, spec.account, spec.verifyTls, spec.caFile, spec.caPem];
+    case "ssh": return ["ssh", spec.authority, spec.account, spec.knownHosts];
+    case "shellOverRest": return ["shell", nativeConnection(spec.inner, sync)];
+    case "asmShell": return ["asm", nativeConnection(spec.inner, sync)];
+    case "file": return ["file", spec.path];
+    case "bytes": return ["bytes", spec.name, spec.content];
+    case "fixture": return ["fixture", fixtureHandle(spec.device)];
+    case "account": return ["account", nativeConnection(spec.inner, sync), spec.account];
+    case "exchange":
+      if (sync && isAsyncFunction(spec.send)) throw asyncInSync("exchange");
+      return ["exchange", host().exchange(spec.send, sync), spec.verifiesTls];
+  }
+}
+
+function nativeDriver(driver: ConnectedDriver, sync: boolean): RawDriver {
+  const over = connectionOf(driver);
+  if (over === undefined) throw argumentError("a driver is a RestDriver, TmshDriver, TmctlDriver or ArchiveDriver");
+  if (over.kind === "tmui") throw argumentError("a TmuiDriver is the tmui option of a RestDriver or a TmshDriver");
+  const optional = (connection: Connection | null): RawConnection | null =>
+    (connection === null ? null : nativeConnection(connection, sync));
+  return [over.kind, nativeConnection(over.connection, sync), optional(over.tmui?.connection ?? null),
+    optional(over.asm), optional(over.shell), over.format, over.passphrase?.secret ?? null,
+    over.passphrase?.source ?? null, over.passphrase?.version ?? null];
+}
+
+/** The names of the settings that each call over a driver takes. */
+export const SETTINGS: readonly string[] = ["secrets", "credentials"];
+
+/** The resolver and the credentials function of the settings as the native module calls them, each of them or null. */
+export function nativeSettings(
+  settings: DriverSettings | null | undefined, sync: boolean,
+): [resolver: HostFunction | null, credentials: HostFunction | null] {
+  const secrets = settings?.secrets ?? null;
+  const resolve = secrets === null || typeof secrets === "function" ? secrets : secrets.resolve;
+  if (secrets !== null && typeof resolve !== "function") {
+    throw argumentError("secrets is a resolver with resolve(lookup), or a function");
+  }
+  if (sync && isAsyncFunction(resolve)) throw asyncInSync("resolver");
+  const password = settings?.credentials ?? null;
+  if (password !== null && typeof password !== "function") throw argumentError("credentials is a function");
+  if (sync && isAsyncFunction(password)) throw asyncInSync("credentials function");
+  return [
+    resolve === null ? null : host().resolver(resolve === secrets ? resolve : resolve.bind(secrets), sync),
+    password === null ? null : host().credentials(password, sync),
+  ];
+}
+
+/** Drivers by authority, of either entry. */
+export type DriversBy<D extends ConnectedDriver> =
+  | Readonly<Record<string, D | readonly D[]>> | ReadonlyMap<string, D | readonly D[]>;
+
+/** The drivers of `Adaptor.open`: `[authority, driver]` for each driver, in order. */
+export function nativeDrivers(
+  drivers: DriversBy<ConnectedDriver>, sync: boolean,
+): readonly (readonly [string, RawDriver])[] {
+  const entries: Iterable<[string, ConnectedDriver | readonly ConnectedDriver[]]> =
+    drivers instanceof Map ? drivers : Object.entries(drivers ?? {});
+  return [...entries].flatMap(([authority, value]) => {
+    const list = Array.isArray(value) ? value as readonly ConnectedDriver[] : [value as ConnectedDriver];
+    if (list.length === 0) throw localError("invalid", "bigip.adaptor.drivers", `${authority} has no driver`);
+    return list.map(driver => [String(authority), nativeDriver(driver, sync)] as const);
+  });
+}
+
+/** Starts one raw operation on the connection of a driver. */
+export function overDriver(
+  driver: ConnectedDriver, operation: string, input: unknown, options: DriverSettings | null | undefined,
+): Start<string> {
+  return (sync, call) => native().driverInvoke(sync, call, nativeDriver(driver, sync),
+    ...nativeSettings(options, sync), envelope(operation, input));
+}
+
+/** Starts one operation of a connected estate, with one driver for each authority. */
+export function overDrivers(
+  drivers: DriversBy<ConnectedDriver>, operation: string, input: unknown, options: DriverSettings,
+): Start<string> {
+  return (sync, call) => native().driversInvoke(sync, call, nativeDrivers(drivers, sync),
+    ...nativeSettings(options, sync), envelope(operation, input));
+}
+
+/** Reads the reply of a raw operation. Its error is `maybe-delivered` if the reply does not say how far it came. */
+export const reply = <T, R>(finish: (value: T) => R): Finish<string, R> =>
+  (text, failure) => finish(openEnvelope<T>(text, failure, "maybe-delivered"));
+
+/** One raw operation of a driver, for the main entry. */
+export const waitDriver = async <T, R>(
+  driver: ConnectedDriver, operation: string, input: unknown, options: DriverOptions | undefined,
+  finish: (value: T) => R,
+): Promise<R> => wait(options, overDriver(driver, operation, input, options), reply(finish), SETTINGS);
+
+/** One raw operation of a driver, for the sync entry. */
+export const blockDriver = <T, R>(
+  driver: ConnectedDriver, operation: string, input: unknown, options: (DriverSettings & SyncOptions) | undefined,
+  finish: (value: T) => R,
+): R => block(options, overDriver(driver, operation, input, options), reply(finish), SETTINGS);

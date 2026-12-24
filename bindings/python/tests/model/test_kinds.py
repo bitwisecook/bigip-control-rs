@@ -9,8 +9,9 @@ from pathlib import Path
 
 from bigip_control import Adaptor, Connection, RestDriver, pool
 from bigip_control._native import interface_digest
-from bigip_control.errors import NotLoadedError
-from bigip_control.model import _catalogue, ltm
+from bigip_control.errors import NotFoundError, NotLoadedError
+from bigip_control.model import _catalogue, gtm, ltm
+from bigip_control.model._kinds import Reason
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -27,7 +28,7 @@ class GeneratedClassesTest(unittest.TestCase):
     def test_a_class_reads_typed_fields_of_an_observation(self) -> None:
         _, device = opened()
         view = device.load(keys=[pool(POOL)])
-        checkout = ltm.Pool(view.get(pool(POOL)))
+        checkout = view[pool(POOL)]
         self.assertEqual(checkout.name, POOL)
         self.assertEqual(checkout.load_balancing_mode, "round-robin")
         self.assertIsNone(checkout.description)
@@ -36,12 +37,16 @@ class GeneratedClassesTest(unittest.TestCase):
         self.assertIsInstance(member, ltm.PoolMembers)
         self.assertEqual(member.ratio, 2)
         self.assertEqual(checkout.members[WEB2].ratio, 3)
-        self.assertEqual(member.node, "/P/web1")
-        self.assertEqual(ltm.Pool.all_in(view), {POOL: checkout})
+        self.assertEqual(member.links.node.name, "/P/web1")
+        self.assertEqual(member.links.node.reason, Reason.NOT_LOADED)
+        with self.assertRaises(NotLoadedError):
+            member.node
+        self.assertEqual(view.get(ltm.Pool, POOL), checkout)
+        self.assertEqual(list(view), [checkout])
 
     def test_a_field_that_the_load_did_not_read_is_an_error_not_none(self) -> None:
         _, device = opened()
-        checkout = ltm.Pool(device.load(keys=[pool(POOL)]).get(pool(POOL)))
+        checkout = device.load(keys=[pool(POOL)])[pool(POOL)]
         self.assertEqual(checkout.field_state("traffic-acceleration-status").state, "unread")
         with self.assertRaises(NotLoadedError) as raised:
             checkout.traffic_acceleration_status
@@ -49,7 +54,7 @@ class GeneratedClassesTest(unittest.TestCase):
 
     def test_classes_have_slots_and_no_dynamic_attributes(self) -> None:
         _, device = opened()
-        checkout = ltm.Pool(device.load(keys=[pool(POOL)]).get(pool(POOL)))
+        checkout = device.load(keys=[pool(POOL)])[pool(POOL)]
         with self.assertRaises(AttributeError):
             checkout.load_balancing_mode = "ratio-member"  # type: ignore[misc]
         with self.assertRaises(AttributeError):
@@ -58,11 +63,65 @@ class GeneratedClassesTest(unittest.TestCase):
             self.assertFalse(hasattr(cls, "__getattr__"), cls)
             self.assertNotIn("__dict__", dir(cls), cls)
 
-    def test_a_class_refuses_an_observation_of_another_kind(self) -> None:
+    def test_a_kind_or_an_object_that_was_not_read_is_an_error_and_not_empty(self) -> None:
         _, device = opened()
         view = device.load(keys=[pool(POOL)])
+        with self.assertRaises(NotLoadedError):
+            view.all(ltm.Virtual)
+        with self.assertRaises(NotLoadedError):
+            view.get(ltm.Pool, "/P/other")
+        gone = pool("/P/gone")
+        view = device.load(keys=[pool(POOL), gone])
+        self.assertIsNone(view.get(gone))
+        self.assertNotIn(gone, view)
+        with self.assertRaises(NotFoundError):
+            view[gone]
+
+    def test_a_load_takes_classes_and_the_python_names_of_fields(self) -> None:
+        _, device = opened()
+        view = device.load(ltm.Pool, POOL)
+        checkout = view.get(ltm.Pool, POOL)
+        self.assertEqual(view[device.key(ltm.Pool, POOL)], checkout)
+        archive = Path(__file__).parents[4] / "fixtures" / "archive-objects.scf"
+        device = Adaptor.open({"a": Connection.file(archive)}).device("a")
+        view = device.load([ltm.Virtual, gtm.WideipA], follow=["default_pool"])
+        [wide_ip] = view.all(gtm.WideipA).values()
+        self.assertEqual(list(wide_ip.pools), ["/Tenant/App/dns"])
+        rule = view.get(ltm.Virtual, "/Tenant/App/checkout").default_pool.monitor
+        [monitor] = rule.monitors
+        self.assertIsInstance(monitor, ltm.MonitorTcp)
+        self.assertEqual((str(rule), rule.minimum), (monitor.name, None))
+
+    def test_a_transaction_edits_an_object_and_gives_back_what_it_sets(self) -> None:
+        fixture, device = opened()
+        checkout = device.load(keys=[pool(POOL)])[pool(POOL)]
+        tx = device.transaction()
+        edit = tx.edit(checkout)
+        self.assertIsInstance(edit, ltm.PoolEdit)
+        self.assertIsNone(edit.members["web1:8443"].ratio)
+        edit.members["web1:8443"].ratio = 9
+        self.assertEqual(edit.members[WEB1].ratio, 9)
+        edit.members[WEB1].clear_ratio()
+        self.assertIsNone(edit.members[WEB1].ratio)
+        edit.members[WEB1].ratio = 4
+        self.assertTrue(tx.commit().committed)
+        self.assertEqual(fixture.ratio(POOL, WEB1), 4)
+
+    def test_an_edit_takes_a_known_word_and_a_boolean_for_a_switch(self) -> None:
+        _, device = opened()
+        tx = device.transaction()
+        edit = tx.edit(device.key(ltm.Virtual, "/P/web"))
+        edit.source_port = "preserve-strict"
+        self.assertIs(edit.source_port, ltm.VirtualSourcePort.PRESERVE_STRICT)
+        with self.assertRaisesRegex(ValueError, "change, preserve, preserve-strict"):
+            edit.source_port = "keep"
+        edit.enabled = False
+        self.assertIs(edit.enabled, False)
         with self.assertRaises(TypeError):
-            ltm.Virtual(view.get(pool(POOL)))
+            edit.enabled = "disabled"
+        self.assertFalse(ltm.VirtualSourcePort("random").is_known)
+        with self.assertRaisesRegex(TypeError, "cannot change"):
+            tx.edit(device.key("ltm/profile/mapt", "/P/x"))
 
     def test_a_link_refuses_an_object_of_another_kind(self) -> None:
         fixture, device = opened()
@@ -71,12 +130,12 @@ class GeneratedClassesTest(unittest.TestCase):
         view = device.load(keys=[pool(POOL), web])
         tx = device.transaction()
         edit = ltm.VirtualEdit(tx, web)
-        for wrong in (ltm.Virtual(view.get(web)), web):
+        for wrong in (view[web], web):
             with self.assertRaisesRegex(TypeError, "default-pool takes ltm/pool, not ltm/virtual"):
                 edit.default_pool = wrong  # type: ignore[assignment]
         tx.load()
         self.assertEqual(tx.preview().changes, [])
-        for right in (ltm.Pool(view.get(pool(POOL))), pool(POOL), POOL):
+        for right in (view[pool(POOL)], pool(POOL), POOL):
             tx = device.transaction()
             ltm.VirtualEdit(tx, web).default_pool = right  # type: ignore[assignment]
             tx.load()

@@ -194,4 +194,14 @@ public final class ApplicationTemplate extends TypedObject {
     public Optional<String> actions() {
         return readText("actions");
     }
+
+    /**
+     * state.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> state() {
+        return readText("state");
+    }
 }

@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
         stop("The virtual server has no destination");
     }
     // The iRules are not loaded if the device gave one without its folder.
-    bigip_links rules = {NULL, 0};
+    bigip_names rules = {NULL, 0};
     if (bigip_ltm_virtual_get_rules(virtual, &rules) == BIGIP_GOT_NOT_LOADED) stop("The iRules are not loaded");
     char *error = NULL;
     const bigip_endpoint *listener = bigip_endpoint_parse(destination, &error);

@@ -85,6 +85,7 @@
             template_modified {template-modified text 1 clear_template_modified {} {}}
             template_prerequisite_errors {template-prerequisite-errors text 1 clear_template_prerequisite_errors {} {}}
             traffic_group {traffic-group text 1 clear_traffic_group {} {}}
+            state {state text 1 clear_state {} {}}
         }
     }
     ApplicationTemplate {
@@ -105,6 +106,7 @@
             total_signing_status {total-signing-status text 0 clear_total_signing_status {} {}}
             verification_status {verification-status text 0 clear_verification_status {} {}}
             actions {actions structure 1 clear_actions {} {}}
+            state {state text 1 clear_state {} {}}
         }
     }
     ApplicationTemplateActions {
@@ -701,7 +703,7 @@
             create_time {create-time text 1 clear_create_time {} {}}
             created_by {created-by text 1 clear_created_by {} {}}
             email {email text 1 clear_email {} {}}
-            expiration_date {expiration-date integer 1 clear_expiration_date {} {}}
+            not_after {expiration-date integer 1 clear_not_after {} {}}
             expiration_string {expiration-string text 1 clear_expiration_string {} {}}
             fingerprint {fingerprint text 1 clear_fingerprint {} {}}
             is_bundle {is-bundle text 1 clear_is_bundle {} {}}
@@ -873,7 +875,7 @@
         fields {
             subject {subject text 0 clear_subject {} {}}
             issuer {issuer text 0 clear_issuer {} {}}
-            expiration_date {expiration-date integer 0 clear_expiration_date {} {}}
+            not_after {expiration-date integer 0 clear_not_after {} {}}
             key_type {key-type text 0 clear_key_type {} {}}
             certificate_key_size {certificate-key-size integer 0 clear_certificate_key_size {} {}}
             certificate_key_curve_name {certificate-key-curve-name text 0 clear_certificate_key_curve_name {} {}}
@@ -881,6 +883,10 @@
             cache_path {cache-path text 1 clear_cache_path {} {}}
             system_path {system-path text 0 clear_system_path {} {}}
             bundle_certificates {bundle-certificates parts 0 clear_bundle_certificates ::bigip::model::sys::FileSslCertBundleCertificates ::bigip::model::sys::FileSslCertBundleCertificatesEdit}
+            serial_number {serial-number text 0 clear_serial_number {} {}}
+            subject_alternative_name {subject-alternative-name text 0 clear_subject_alternative_name {} {}}
+            not_before {not-before integer 0 clear_not_before {} {}}
+            public_key {public-key text 0 clear_public_key {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             cert_validation_options {cert-validation-options text 1 clear_cert_validation_options {} {}}
             checksum {checksum text 1 clear_checksum {} {}}
@@ -895,10 +901,8 @@
             mode {mode integer 1 clear_mode {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
             revision {revision integer 1 clear_revision {} {}}
-            serial_number {serial-number text 1 clear_serial_number {} {}}
             size {size integer 1 clear_size {} {}}
             source_path {source-path text 1 clear_source_path {} {}}
-            subject_alternative_name {subject-alternative-name text 1 clear_subject_alternative_name {} {}}
             updated_by {updated-by text 1 clear_updated_by {} {}}
             version {version integer 1 clear_version {} {}}
             cert_validators {cert-validators links 1 clear_cert_validators {} {}}
@@ -909,11 +913,15 @@
         fields {
             subject {subject text 0 clear_subject {} {}}
             issuer {issuer text 0 clear_issuer {} {}}
-            expiration_date {expiration-date integer 0 clear_expiration_date {} {}}
+            not_after {expiration-date integer 0 clear_not_after {} {}}
             key_type {key-type text 0 clear_key_type {} {}}
             certificate_key_size {certificate-key-size integer 0 clear_certificate_key_size {} {}}
             certificate_key_curve_name {certificate-key-curve-name text 0 clear_certificate_key_curve_name {} {}}
             fingerprint {fingerprint text 0 clear_fingerprint {} {}}
+            serial_number {serial-number text 0 clear_serial_number {} {}}
+            subject_alternative_name {subject-alternative-name text 0 clear_subject_alternative_name {} {}}
+            not_before {not-before integer 0 clear_not_before {} {}}
+            public_key {public-key text 0 clear_public_key {} {}}
         }
     }
     FileSslCertCertValidators {
@@ -971,15 +979,17 @@
     FileSslKey {
         kind sys/file/ssl-key access read
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            key_type {key-type text 0 clear_key_type {} {}}
+            key_size {key-size integer 0 clear_key_size {} {}}
+            curve_name {curve-name text 0 clear_curve_name {} {}}
             cache_path {cache-path text 1 clear_cache_path {} {}}
+            system_path {system-path text 0 clear_system_path {} {}}
+            public_key {public-key text 0 clear_public_key {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
             checksum {checksum text 1 clear_checksum {} {}}
             create_time {create-time text 1 clear_create_time {} {}}
             created_by {created-by text 1 clear_created_by {} {}}
-            curve_name {curve-name text 1 clear_curve_name {} {}}
             is_dynamic {is-dynamic text 1 clear_is_dynamic {} {}}
-            key_size {key-size integer 1 clear_key_size {} {}}
-            key_type {key-type text 1 clear_key_type {} {}}
             last_update_time {last-update-time text 1 clear_last_update_time {} {}}
             mode {mode integer 1 clear_mode {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
@@ -988,7 +998,6 @@
             security_type {security-type text 1 clear_security_type {} {}}
             size {size integer 1 clear_size {} {}}
             source_path {source-path text 1 clear_source_path {} {}}
-            system_path {system-path text 1 clear_system_path {} {}}
             updated_by {updated-by text 1 clear_updated_by {} {}}
         }
     }
@@ -1013,7 +1022,7 @@
             create_time {create-time text 1 clear_create_time {} {}}
             created_by {created-by text 1 clear_created_by {} {}}
             email {email text 1 clear_email {} {}}
-            expiration_date {expiration-date integer 1 clear_expiration_date {} {}}
+            not_after {expiration-date integer 1 clear_not_after {} {}}
             expiration_string {expiration-string text 1 clear_expiration_string {} {}}
             fingerprint {fingerprint text 1 clear_fingerprint {} {}}
             is_bundle {is-bundle text 1 clear_is_bundle {} {}}
@@ -1390,7 +1399,6 @@
             app_service {app-service text 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             pool_name {pool-name text 1 clear_pool_name {} {}}
-            null {null text 0 clear_null {} {}}
             protocol_version {protocol-version text 1 clear_protocol_version {} {}}
             serverssl_profile {serverssl-profile text 1 clear_serverssl_profile {} {}}
             template_delete_delay {template-delete-delay integer 1 clear_template_delete_delay {} {}}

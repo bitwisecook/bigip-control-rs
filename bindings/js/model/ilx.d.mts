@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `ilx`. Access: refer.
  */
-export class Ilx extends $kinds.KindObject {
+export class Ilx extends $kinds.KindObject<
+  "ilx"
+> {
   static readonly KIND: "ilx";
   static readonly ACCESS: "refer";
 }
@@ -25,11 +27,13 @@ export class Ilx extends $kinds.KindObject {
  *
  * Kind `ilx/global-settings`. Access: read.
  */
-export class GlobalSettings extends $kinds.KindObject {
+export class GlobalSettings extends $kinds.KindObject<
+  "ilx/global-settings"
+> {
   static readonly KIND: "ilx/global-settings";
   static readonly ACCESS: "read";
   /** debug-port-blacklist. */
-  get debugPortBlacklist(): bigint | null;
+  get debugPortBlacklist(): number | null;
 }
 
 /**
@@ -37,7 +41,9 @@ export class GlobalSettings extends $kinds.KindObject {
  *
  * Kind `ilx/node-version`. Access: refer.
  */
-export class NodeVersion extends $kinds.KindObject {
+export class NodeVersion extends $kinds.KindObject<
+  "ilx/node-version"
+> {
   static readonly KIND: "ilx/node-version";
   static readonly ACCESS: "refer";
 }
@@ -47,7 +53,9 @@ export class NodeVersion extends $kinds.KindObject {
  *
  * Kind `ilx/plugin`. Access: read.
  */
-export class Plugin extends $kinds.KindObject {
+export class Plugin extends $kinds.KindObject<
+  "ilx/plugin"
+> {
   static readonly KIND: "ilx/plugin";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -59,7 +67,7 @@ export class Plugin extends $kinds.KindObject {
   /** disabled. Default: `enabled`. */
   get disabled(): boolean | null;
   /** disk-space. */
-  get diskSpace(): bigint | null;
+  get diskSpace(): number | null;
   /** enabled. Default: `enabled`. */
   get enabled(): boolean | null;
   /** from-workspace. */
@@ -69,9 +77,9 @@ export class Plugin extends $kinds.KindObject {
   /** tm-partition. */
   get tmPartition(): string | null;
   /** plugin-id. Default: `0`. */
-  get pluginId(): bigint | null;
+  get pluginId(): number | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** staged-directory. */
   get stagedDirectory(): string | null;
   /** extensions. */
@@ -83,7 +91,9 @@ export class Plugin extends $kinds.KindObject {
  *
  * Kind `ilx/plugin/extensions`. Access: read.
  */
-export class PluginExtensions extends $kinds.KindObject {
+export class PluginExtensions extends $kinds.KindObject<
+  "ilx/plugin/extensions"
+> {
   static readonly KIND: "ilx/plugin/extensions";
   static readonly ACCESS: "read";
   /** allowed-route-domains. */
@@ -99,27 +109,27 @@ export class PluginExtensions extends $kinds.KindObject {
   /** data-groups. */
   get dataGroups(): string | null;
   /** debug-port-range-high. Default: `65535`. */
-  get debugPortRangeHigh(): bigint | null;
+  get debugPortRangeHigh(): number | null;
   /** debug-port-range-low. Default: `20000`. */
-  get debugPortRangeLow(): bigint | null;
+  get debugPortRangeLow(): number | null;
   /** default-route-domain. Default: `/Common/0`. */
   get defaultRouteDomain(): string | null;
   /** default-route-domain-id. Default: `0`. */
-  get defaultRouteDomainId(): bigint | null;
+  get defaultRouteDomainId(): number | null;
   /** description. */
   get description(): string | null;
   /** ext-cache-path. */
   get extCachePath(): string | null;
   /** heartbeat-interval. Default: `15`. */
-  get heartbeatInterval(): bigint | null;
+  get heartbeatInterval(): number | null;
   /** ilx-logging. Default: `disabled`. */
   get ilxLogging(): string | null;
   /** max-restarts. Default: `5`. */
-  get maxRestarts(): bigint | null;
+  get maxRestarts(): number | null;
   /** restart-interval. Default: `60`. */
-  get restartInterval(): bigint | null;
+  get restartInterval(): number | null;
   /** trace-level. Default: `0`. */
-  get traceLevel(): bigint | null;
+  get traceLevel(): number | null;
 }
 
 /**
@@ -127,7 +137,9 @@ export class PluginExtensions extends $kinds.KindObject {
  *
  * Kind `ilx/workspace`. Access: read.
  */
-export class Workspace extends $kinds.KindObject {
+export class Workspace extends $kinds.KindObject<
+  "ilx/workspace"
+> {
   static readonly KIND: "ilx/workspace";
   static readonly ACCESS: "read";
   /** tm-partition. */

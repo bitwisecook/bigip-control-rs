@@ -6,7 +6,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BigipError, ConflictError, InvalidError, Pending, Prepared } from "../../index.mjs";
+import { BigipError, ConflictError, InvalidError, Pending, Prepared } from "bigip-control";
 import { skip, POOL, WEB1, WEB2, fixture, open, setRatio, rejectsWith } from "./lab.mjs";
 
 test("a transaction commits and reverts", { skip }, async () => {
@@ -131,7 +131,7 @@ test("a prepared transaction switches on commit, or stops", { skip }, async () =
   const tx = device.transaction();
   tx.set(item, ["caption"], "Begin");
   setRatio(tx, pool, WEB1, 7);
-  tx.setHoldLimit(120);
+  tx.setHoldLimitMs(120_000);
   const prepared = await tx.prepare();
   assert.ok(prepared instanceof Prepared);
   assert.ok(Object.isFrozen(prepared));
@@ -163,7 +163,7 @@ test("a prepared transaction switches on commit, or stops", { skip }, async () =
   assert.equal(lab.ratio(POOL, WEB1), 7n);
   assert.equal(lab.locks, 0);
   await held[Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose")]();
-  assert.throws(() => second.setHoldLimit(-1), RangeError);
+  assert.throws(() => second.setHoldLimitMs(-1), RangeError);
   await second.close();
   await adaptor.close();
 });

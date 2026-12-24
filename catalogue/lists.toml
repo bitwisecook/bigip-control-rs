@@ -1,0 +1,486 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The fields that hold a list of words. The public REST property tables give
+# them as text or do not have them. A `record` gives only the form, so a kind
+# that no pack reviews keeps its other captured fields. A list of blocks, and a
+# list of names of other objects, is not here.
+
+[source]
+name = "lists"
+origin = "Lab reads of each kind of 21.1.0.4 over REST and tmsh: REST gives a JSON list of words, and an empty list where tmsh gives none; the public tmsh reference gives the items that are integers or networks"
+scope = "public"
+layer = "reviewed"
+
+# These kinds have reviewed fields, so a list needs a whole field.
+[[kind]]
+id = "ltm/profile/client-ssl"
+
+[[kind.field]]
+name = "cert-extension-includes"
+form = "list"
+rest = "certExtensionIncludes"
+display = "Extensions of a made certificate"
+order = 200
+
+[[kind.field]]
+name = "hello-extension-includes"
+form = "list"
+rest = "helloExtensionIncludes"
+display = "Extensions of the hello message"
+order = 201
+
+[[kind]]
+id = "ltm/profile/server-ssl"
+
+[[kind.field]]
+name = "c3d-cert-extension-includes"
+form = "list"
+rest = "c3dCertExtensionIncludes"
+display = "Extensions of a delegated certificate"
+order = 200
+
+[[kind.field]]
+name = "c3d-cert-extension-custom-oids"
+form = "list"
+rest = "c3dCertExtensionCustomOids"
+display = "Custom extensions of a delegated certificate"
+order = 201
+
+[[record]]
+part = "model"
+record = "field"
+id = "analytics/predefined-report#measures"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/profile/connectivity#compression-codecs"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/address-space#dns"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/resource/address-space#dns"
+facts = { name = "dns" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/address-space#ipv4"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/resource/address-space#ipv4"
+facts = { name = "ipv4" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "apm/resource/address-space#ipv6"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/resource/address-space#ipv6"
+facts = { name = "ipv6" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cli/preference#prompt"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#active-modules"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#optional-modules"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "cm/device#time-limited-modules"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#array-acct-application-id"
+facts = { form = "list", items = "integer" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#array-acct-application-id"
+facts = { name = "arrayAcctApplicationId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#array-auth-application-id"
+facts = { form = "list", items = "integer" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#array-auth-application-id"
+facts = { name = "arrayAuthApplicationId" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#array-retransmission-result-codes"
+facts = { form = "list", items = "integer" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/message-routing/diameter/profile/session#array-retransmission-result-codes"
+facts = { name = "arrayRetransmissionResultCodes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy#controls"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy#requires"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/fix#sender-tag-class"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/georedundancy#prefix"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/georedundancy#prefix"
+facts = { name = "prefix" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/html#content-selection"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http#encrypt-cookies"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http#fallback-status-codes"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http#response-headers-permitted"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http#xff-alternative-names"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http-compression#content-type-exclude"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http-compression#content-type-include"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http-compression#uri-exclude"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http-compression#uri-include"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/http2#activation-modes"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/radius#clients"
+facts = { form = "list", items = "network" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/rewrite#bypass-list"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/rewrite#rewrite-list"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/socks#protocol-versions"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/web-acceleration#cache-uri-exclude"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/web-acceleration#cache-uri-include"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/web-acceleration#cache-uri-include-override"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/web-acceleration#cache-uri-pinned"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/xml#namespace-mappings"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/xml#xpath-queries"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#phase1-encrypt-algorithms"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#phase1-encrypt-algorithms"
+facts = { name = "phase1EncryptAlgorithms" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#phase1-hash-algorithms"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#phase1-hash-algorithms"
+facts = { name = "phase1HashAlgorithms" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#phase1-perfect-forward-secrecies"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#phase1-perfect-forward-secrecies"
+facts = { name = "phase1PerfectForwardSecrecies" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#prfs"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ike-peer#prfs"
+facts = { name = "prfs" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ike-peer#version"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ipsec-policy#ike-phase2-auth-algorithms"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ipsec-policy#ike-phase2-auth-algorithms"
+facts = { name = "ikePhase2AuthAlgorithms" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ipsec-policy#ike-phase2-encrypt-algorithms"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ipsec-policy#ike-phase2-encrypt-algorithms"
+facts = { name = "ikePhase2EncryptAlgorithms" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/ipsec/ipsec-policy#ike-phase2-perfect-forward-secrecies"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/ipsec/ipsec-policy#ike-phase2-perfect-forward-secrecies"
+facts = { name = "ikePhase2PerfectForwardSecrecies" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/self-allow#defaults"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/ip-uncommon-protolist#entries"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/ip-uncommon-protolist#entries"
+facts = { name = "entries" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/dos/ipv6-ext-hdr#frame-types"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/ipv6-ext-hdr#frame-types"
+facts = { name = "frameTypes" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/crypto/ca-bundle-manager#include-url"
+facts = { form = "list" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/ca-bundle-manager#include-url"
+facts = { name = "includeUrl" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/httpd#allow"
+facts = { form = "list", items = "network" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/icontrol-soap#allow"
+facts = { form = "list", items = "network" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/management-dhcp#request-options"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#agent-addresses"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/snmp#allowed-addresses"
+facts = { form = "list", items = "network" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/sshd#allow"
+facts = { form = "list", items = "network" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wom/profile/isession#compression-codecs"
+facts = { form = "list" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/application/template#requires-modules"
+facts = { form = "list" }

@@ -15,14 +15,14 @@ import java.util.Map;
 /**
  * gtm/wideip/svcb.
  *
- * <p>Kind <code>gtm/wideip/svcb</code>. Access: refer.
+ * <p>Kind <code>gtm/wideip/svcb</code>. Access: read.
  */
 public final class WideipSvcb extends TypedObject {
     /** The kind. */
     public static final String KIND = "gtm/wideip/svcb";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind.
@@ -42,5 +42,14 @@ public final class WideipSvcb extends TypedObject {
      */
     public static Map<String, WideipSvcb> allIn(View view) {
         return all(view, KIND, WideipSvcb::new);
+    }
+
+    /**
+     * pools.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, WideipSvcbPools> pools() {
+        return readParts(WideipSvcbPools.KIND, WideipSvcbPools::new);
     }
 }

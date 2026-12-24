@@ -16,14 +16,14 @@ import java.util.Optional;
 /**
  * ltm/virtual/profiles.
  *
- * <p>Kind <code>ltm/virtual/profiles</code>. Access: read.
+ * <p>Kind <code>ltm/virtual/profiles</code>. Access: manage.
  */
 public final class VirtualProfiles extends TypedObject {
     /** The kind. */
     public static final String KIND = "ltm/virtual/profiles";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.
@@ -46,22 +46,22 @@ public final class VirtualProfiles extends TypedObject {
     }
 
     /**
-     * context. Default: <code>all</code>.
+     * Profile.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> profile() {
+        return readText("profile");
+    }
+
+    /**
+     * Side of the connection. Default: <code>all</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
     public Optional<String> context() {
         return readText("context");
-    }
-
-    /**
-     * null. The device sets it.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> null_() {
-        return readText("null");
     }
 }

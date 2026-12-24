@@ -171,11 +171,11 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
                 (
                     Type::List,
                     Some(Type::Dict),
-                    options_of(interface, &part, true)?,
+                    options_of(interface, part, true)?,
                     Some(part.id.clone()),
                 )
             }
-            Form::Links => (Type::List, Some(Type::Str), Vec::new(), None),
+            Form::Links | Form::List => (Type::List, Some(Type::Str), Vec::new(), None),
             Form::Integer => (Type::Int, None, Vec::new(), None),
             Form::Flag => (Type::Bool, None, Vec::new(), None),
             Form::Text

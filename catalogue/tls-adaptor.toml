@@ -1,0 +1,199 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The path from a virtual server through its SSL profile to a certificate and
+# its key, and the facts that show whether the two are a pair.
+
+[source]
+name = "tls-adaptor"
+origin = "The public tmsh and iControl REST references for the profiles of a virtual server and for certificate files, and lab reads of 21.1.0.4 for the reference that REST gives with each profile. The library calculates not-before and public-key from the files"
+scope = "public"
+layer = "reviewed"
+
+# An entry has the name of its profile. No two profiles have one name, so the
+# name alone finds it, in each kind that a virtual server takes.
+[[kind]]
+id = "ltm/virtual/profiles"
+reviewed = "false"
+named-after = "profile"
+
+[[kind.field]]
+name = "profile"
+form = "link"
+to = ["ltm/profile/*", "apm/profile/*", "security/anti-fraud/profile", "security/bot-defense/profile", "security/dos/profile"]
+display = "Profile"
+
+[[kind.field]]
+name = "context"
+form = "text"
+keywords = ["all", "clientside", "serverside"]
+closed = true
+default = "all"
+display = "Side of the connection"
+
+# BIG-IP supplies the base profiles, and a saved configuration leaves them out.
+[[kind]]
+id = "ltm/profile/*"
+supplied = true
+
+[[kind]]
+id = "sys/file/ssl-cert"
+
+[[kind.field]]
+name = "serial-number"
+form = "text"
+device = true
+rest = "serialNumber"
+display = "Serial number"
+order = 100
+
+[[kind.field]]
+name = "subject-alternative-name"
+form = "text"
+device = true
+rest = "subjectAlternativeName"
+display = "Subject alternative names"
+order = 101
+
+[[kind.field]]
+name = "not-before"
+form = "integer"
+device = true
+unit = "seconds since 1970"
+display = "Valid from"
+order = 102
+
+# The SHA-256 digest of the DER public key, in the form of `fingerprint`. A
+# certificate and a key with the same digest are a pair.
+[[kind.field]]
+name = "public-key"
+form = "text"
+device = true
+display = "Digest of the public key"
+order = 103
+
+[[kind]]
+id = "sys/file/ssl-cert/bundle-certificates"
+
+[[kind.field]]
+name = "serial-number"
+form = "text"
+device = true
+rest = "serialNumber"
+display = "Serial number"
+order = 100
+
+[[kind.field]]
+name = "subject-alternative-name"
+form = "text"
+device = true
+rest = "subjectAlternativeName"
+display = "Subject alternative names"
+order = 101
+
+[[kind.field]]
+name = "not-before"
+form = "integer"
+device = true
+unit = "seconds since 1970"
+display = "Valid from"
+order = 102
+
+[[kind.field]]
+name = "public-key"
+form = "text"
+device = true
+display = "Digest of the public key"
+order = 103
+
+[[kind]]
+id = "sys/file/ssl-key"
+reviewed = "false"
+
+[[kind.field]]
+name = "key-type"
+form = "text"
+device = true
+rest = "keyType"
+display = "Key type"
+
+[[kind.field]]
+name = "key-size"
+form = "integer"
+device = true
+rest = "keySize"
+unit = "bits"
+display = "Key size"
+
+[[kind.field]]
+name = "curve-name"
+form = "text"
+device = true
+rest = "curveName"
+keywords = ["none"]
+display = "Curve"
+
+[[kind.field]]
+name = "cache-path"
+form = "text"
+rest = "cachePath"
+display = "Cache path"
+
+[[kind.field]]
+name = "system-path"
+form = "text"
+device = true
+rest = "systemPath"
+display = "System path"
+
+[[kind.field]]
+name = "public-key"
+form = "text"
+device = true
+display = "Digest of the public key"
+
+# The base profiles that a virtual server often has. A source that has only the
+# name of one still gives its kind.
+[[kind]]
+id = "ltm/profile/client-ssl"
+supplied-names = ["/Common/clientssl"]
+
+[[kind]]
+id = "ltm/profile/server-ssl"
+supplied-names = ["/Common/serverssl"]
+
+[[kind]]
+id = "ltm/profile/tcp"
+supplied-names = ["/Common/f5-tcp-lan", "/Common/f5-tcp-mobile", "/Common/f5-tcp-progressive", "/Common/f5-tcp-wan", "/Common/tcp", "/Common/tcp-lan-optimized", "/Common/tcp-mobile-optimized", "/Common/tcp-wan-optimized"]
+
+[[kind]]
+id = "ltm/profile/fastl4"
+supplied-names = ["/Common/fastL4"]
+
+[[kind]]
+id = "ltm/profile/http"
+supplied-names = ["/Common/http"]
+
+[[kind]]
+id = "ltm/profile/http2"
+supplied-names = ["/Common/http2"]
+
+[[kind]]
+id = "ltm/profile/http-compression"
+supplied-names = ["/Common/httpcompression"]
+
+[[kind]]
+id = "ltm/profile/one-connect"
+supplied-names = ["/Common/oneconnect"]
+
+[[kind]]
+id = "ltm/profile/stream"
+supplied-names = ["/Common/stream"]
+
+[[kind]]
+id = "ltm/profile/udp"
+supplied-names = ["/Common/udp"]
+
+[[kind]]
+id = "ltm/profile/web-acceleration"
+supplied-names = ["/Common/webacceleration"]

@@ -74,7 +74,7 @@ fn read(form: Form) -> (&'static str, &'static str) {
         Form::Flag => ("bool", "flag"),
         Form::Address => ("Address", "address"),
         Form::Endpoint => ("Destination", "destination"),
-        Form::Links => ("[]string", "names"),
+        Form::Links | Form::List => ("[]string", "names"),
         Form::Link
         | Form::Parts
         | Form::Text
@@ -94,6 +94,7 @@ fn write(form: Form) -> (&'static str, &'static str) {
         Form::Endpoint => ("value Destination", "native.Endpoint(value.String())"),
         Form::Link => ("path string", "native.Text(path)"),
         Form::Links => ("paths ...string", "kindLinks(paths)"),
+        Form::List => ("words ...string", "kindLinks(words)"),
         Form::Parts
         | Form::Text
         | Form::Network

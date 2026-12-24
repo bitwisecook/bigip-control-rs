@@ -359,10 +359,9 @@ public final class PoolA extends TypedObject {
     /**
      * members.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
      */
-    public Optional<String> members() {
-        return readText("members");
+    public Map<String, PoolAMembers> members() {
+        return readParts(PoolAMembers.KIND, PoolAMembers::new);
     }
 }

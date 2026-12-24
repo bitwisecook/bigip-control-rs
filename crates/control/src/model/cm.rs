@@ -10,12 +10,13 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
+use std::time::SystemTime;
 
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, read_kind};
-use super::{Address, Endpoint, PartsEdit};
+use super::runtime::{edit_kind, link, links, number_or_word, read_kind, words};
+use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
     /// cm.
@@ -35,7 +36,7 @@ impl<'v> AddToTrust<'v> {
     /// ca-device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ca_device(&self) -> Result<Option<bool>, Error> {
         self.0.flag("ca-device")
     }
@@ -43,7 +44,7 @@ impl<'v> AddToTrust<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -51,7 +52,7 @@ impl<'v> AddToTrust<'v> {
     /// device-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-name")
     }
@@ -59,7 +60,7 @@ impl<'v> AddToTrust<'v> {
     /// md5-fingerprint.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn md5_fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("md5-fingerprint")
     }
@@ -67,7 +68,7 @@ impl<'v> AddToTrust<'v> {
     /// non-ca-device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn non_ca_device(&self) -> Result<Option<bool>, Error> {
         self.0.flag("non-ca-device")
     }
@@ -75,7 +76,7 @@ impl<'v> AddToTrust<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -83,7 +84,7 @@ impl<'v> AddToTrust<'v> {
     /// port.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("port")
     }
@@ -91,7 +92,7 @@ impl<'v> AddToTrust<'v> {
     /// serial.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn serial(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("serial")
     }
@@ -99,7 +100,7 @@ impl<'v> AddToTrust<'v> {
     /// sha1-fingerprint.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn sha1_fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("sha1-fingerprint")
     }
@@ -107,7 +108,7 @@ impl<'v> AddToTrust<'v> {
     /// signature.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn signature(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signature")
     }
@@ -115,7 +116,7 @@ impl<'v> AddToTrust<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -132,7 +133,7 @@ impl<'v> Cert<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -140,7 +141,7 @@ impl<'v> Cert<'v> {
     /// cache-path.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cache_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cache-path")
     }
@@ -148,7 +149,7 @@ impl<'v> Cert<'v> {
     /// certificate-key-size.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn certificate_key_size(&self) -> Result<Option<i64>, Error> {
         self.0.integer("certificate-key-size")
     }
@@ -156,7 +157,7 @@ impl<'v> Cert<'v> {
     /// certificate-text.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn certificate_text(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("certificate-text")
     }
@@ -164,7 +165,7 @@ impl<'v> Cert<'v> {
     /// checksum.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn checksum(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("checksum")
     }
@@ -172,7 +173,7 @@ impl<'v> Cert<'v> {
     /// create-time.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn create_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("create-time")
     }
@@ -180,7 +181,7 @@ impl<'v> Cert<'v> {
     /// created-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn created_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("created-by")
     }
@@ -188,7 +189,7 @@ impl<'v> Cert<'v> {
     /// email.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn email(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("email")
     }
@@ -196,7 +197,7 @@ impl<'v> Cert<'v> {
     /// expiration-date.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn expiration_date(&self) -> Result<Option<i64>, Error> {
         self.0.integer("expiration-date")
     }
@@ -204,7 +205,7 @@ impl<'v> Cert<'v> {
     /// expiration-string.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn expiration_string(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("expiration-string")
     }
@@ -212,7 +213,7 @@ impl<'v> Cert<'v> {
     /// fingerprint.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fingerprint")
     }
@@ -220,7 +221,7 @@ impl<'v> Cert<'v> {
     /// is-bundle. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn is_bundle(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("is-bundle")
     }
@@ -228,7 +229,7 @@ impl<'v> Cert<'v> {
     /// is-dynamic. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn is_dynamic(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("is-dynamic")
     }
@@ -236,7 +237,7 @@ impl<'v> Cert<'v> {
     /// issuer.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn issuer(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("issuer")
     }
@@ -244,7 +245,7 @@ impl<'v> Cert<'v> {
     /// key-type. Default: `rsa-private`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn key_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("key-type")
     }
@@ -252,7 +253,7 @@ impl<'v> Cert<'v> {
     /// last-update-time.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_update_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-update-time")
     }
@@ -260,7 +261,7 @@ impl<'v> Cert<'v> {
     /// mode. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mode(&self) -> Result<Option<i64>, Error> {
         self.0.integer("mode")
     }
@@ -268,7 +269,7 @@ impl<'v> Cert<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -276,7 +277,7 @@ impl<'v> Cert<'v> {
     /// revision. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn revision(&self) -> Result<Option<i64>, Error> {
         self.0.integer("revision")
     }
@@ -284,7 +285,7 @@ impl<'v> Cert<'v> {
     /// serial-number.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn serial_number(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("serial-number")
     }
@@ -292,7 +293,7 @@ impl<'v> Cert<'v> {
     /// size.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn size(&self) -> Result<Option<i64>, Error> {
         self.0.integer("size")
     }
@@ -300,7 +301,7 @@ impl<'v> Cert<'v> {
     /// source-path.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn source_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("source-path")
     }
@@ -308,7 +309,7 @@ impl<'v> Cert<'v> {
     /// subject.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn subject(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("subject")
     }
@@ -316,7 +317,7 @@ impl<'v> Cert<'v> {
     /// subject-alternative-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn subject_alternative_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("subject-alternative-name")
     }
@@ -324,7 +325,7 @@ impl<'v> Cert<'v> {
     /// system-path.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn system_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("system-path")
     }
@@ -332,7 +333,7 @@ impl<'v> Cert<'v> {
     /// updated-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn updated_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("updated-by")
     }
@@ -340,7 +341,7 @@ impl<'v> Cert<'v> {
     /// version.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn version(&self) -> Result<Option<i64>, Error> {
         self.0.integer("version")
     }
@@ -364,7 +365,7 @@ impl<'v> DeviceObject<'v> {
     /// active-modules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn active_modules(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("active-modules")
     }
@@ -372,7 +373,7 @@ impl<'v> DeviceObject<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -380,7 +381,7 @@ impl<'v> DeviceObject<'v> {
     /// base-mac.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn base_mac(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("base-mac")
     }
@@ -388,7 +389,7 @@ impl<'v> DeviceObject<'v> {
     /// build.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn build(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("build")
     }
@@ -396,7 +397,7 @@ impl<'v> DeviceObject<'v> {
     /// cert.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cert")
     }
@@ -404,7 +405,7 @@ impl<'v> DeviceObject<'v> {
     /// chassis-id.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn chassis_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("chassis-id")
     }
@@ -412,7 +413,7 @@ impl<'v> DeviceObject<'v> {
     /// chassis-type. Default: `individual`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn chassis_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("chassis-type")
     }
@@ -420,7 +421,7 @@ impl<'v> DeviceObject<'v> {
     /// comment.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn comment(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("comment")
     }
@@ -428,7 +429,7 @@ impl<'v> DeviceObject<'v> {
     /// configsync-ip.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn configsync_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("configsync-ip")
     }
@@ -436,7 +437,7 @@ impl<'v> DeviceObject<'v> {
     /// contact.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn contact(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("contact")
     }
@@ -444,7 +445,7 @@ impl<'v> DeviceObject<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -452,7 +453,7 @@ impl<'v> DeviceObject<'v> {
     /// edition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn edition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("edition")
     }
@@ -460,7 +461,7 @@ impl<'v> DeviceObject<'v> {
     /// failover-state. Default: `unknown`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failover_state(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failover-state")
     }
@@ -468,7 +469,7 @@ impl<'v> DeviceObject<'v> {
     /// ha-capacity. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ha_capacity(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ha-capacity")
     }
@@ -476,7 +477,7 @@ impl<'v> DeviceObject<'v> {
     /// hostname.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn hostname(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("hostname")
     }
@@ -484,7 +485,7 @@ impl<'v> DeviceObject<'v> {
     /// inactive-modules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn inactive_modules(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("inactive-modules")
     }
@@ -492,15 +493,15 @@ impl<'v> DeviceObject<'v> {
     /// key.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn key_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn key(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("key")
     }
 
     /// location.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn location(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("location")
     }
@@ -508,7 +509,7 @@ impl<'v> DeviceObject<'v> {
     /// management-ip.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn management_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("management-ip")
     }
@@ -516,7 +517,7 @@ impl<'v> DeviceObject<'v> {
     /// marketing-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn marketing_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("marketing-name")
     }
@@ -524,7 +525,7 @@ impl<'v> DeviceObject<'v> {
     /// mirror-ip.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mirror_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mirror-ip")
     }
@@ -532,7 +533,7 @@ impl<'v> DeviceObject<'v> {
     /// mirror-secondary-ip.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mirror_secondary_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mirror-secondary-ip")
     }
@@ -540,7 +541,7 @@ impl<'v> DeviceObject<'v> {
     /// multicast-interface.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn multicast_interface(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("multicast-interface")
     }
@@ -548,7 +549,7 @@ impl<'v> DeviceObject<'v> {
     /// multicast-ip.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn multicast_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("multicast-ip")
     }
@@ -556,7 +557,7 @@ impl<'v> DeviceObject<'v> {
     /// multicast-port.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn multicast_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("multicast-port")
     }
@@ -564,7 +565,7 @@ impl<'v> DeviceObject<'v> {
     /// optional-modules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn optional_modules(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("optional-modules")
     }
@@ -572,7 +573,7 @@ impl<'v> DeviceObject<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -580,7 +581,7 @@ impl<'v> DeviceObject<'v> {
     /// platform-id.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn platform_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("platform-id")
     }
@@ -588,7 +589,7 @@ impl<'v> DeviceObject<'v> {
     /// product.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn product(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("product")
     }
@@ -596,7 +597,7 @@ impl<'v> DeviceObject<'v> {
     /// self-device. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn self_device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("self-device")
     }
@@ -604,7 +605,7 @@ impl<'v> DeviceObject<'v> {
     /// time-limited-modules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn time_limited_modules(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("time-limited-modules")
     }
@@ -612,7 +613,7 @@ impl<'v> DeviceObject<'v> {
     /// time-zone.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn time_zone(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("time-zone")
     }
@@ -620,7 +621,7 @@ impl<'v> DeviceObject<'v> {
     /// unicast-address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn unicast_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("unicast-address")
     }
@@ -628,7 +629,7 @@ impl<'v> DeviceObject<'v> {
     /// version.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("version")
     }
@@ -645,7 +646,7 @@ impl<'v> DeviceGroup<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -653,7 +654,7 @@ impl<'v> DeviceGroup<'v> {
     /// asm-sync. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn asm_sync(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("asm-sync")
     }
@@ -661,7 +662,7 @@ impl<'v> DeviceGroup<'v> {
     /// auto-sync. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_sync(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("auto-sync")
     }
@@ -669,7 +670,7 @@ impl<'v> DeviceGroup<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -677,7 +678,7 @@ impl<'v> DeviceGroup<'v> {
     /// full-load-on-sync. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn full_load_on_sync(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("full-load-on-sync")
     }
@@ -685,7 +686,7 @@ impl<'v> DeviceGroup<'v> {
     /// hidden. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn hidden(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("hidden")
     }
@@ -693,7 +694,7 @@ impl<'v> DeviceGroup<'v> {
     /// incremental-config-sync-size-max. Default: `1024`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn incremental_config_sync_size_max(&self) -> Result<Option<i64>, Error> {
         self.0.integer("incremental-config-sync-size-max")
     }
@@ -701,7 +702,7 @@ impl<'v> DeviceGroup<'v> {
     /// network-failover. Default: `enabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn network_failover(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("network-failover")
     }
@@ -709,7 +710,7 @@ impl<'v> DeviceGroup<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -717,7 +718,7 @@ impl<'v> DeviceGroup<'v> {
     /// save-on-auto-sync. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn save_on_auto_sync(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("save-on-auto-sync")
     }
@@ -725,7 +726,7 @@ impl<'v> DeviceGroup<'v> {
     /// type. Default: `sync-only`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -733,7 +734,7 @@ impl<'v> DeviceGroup<'v> {
     /// devices.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn devices(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("devices")
     }
@@ -750,7 +751,7 @@ impl DeviceGroupDevices<'_> {
     /// set-sync-leader. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn set_sync_leader(&self) -> Result<Option<bool>, Error> {
         self.0.flag("set-sync-leader")
     }
@@ -774,7 +775,7 @@ impl<'v> KeyObject<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -782,7 +783,7 @@ impl<'v> KeyObject<'v> {
     /// cache-path.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cache_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cache-path")
     }
@@ -790,7 +791,7 @@ impl<'v> KeyObject<'v> {
     /// certificate-text.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn certificate_text(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("certificate-text")
     }
@@ -798,7 +799,7 @@ impl<'v> KeyObject<'v> {
     /// checksum.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn checksum(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("checksum")
     }
@@ -806,7 +807,7 @@ impl<'v> KeyObject<'v> {
     /// create-time.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn create_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("create-time")
     }
@@ -814,7 +815,7 @@ impl<'v> KeyObject<'v> {
     /// created-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn created_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("created-by")
     }
@@ -822,7 +823,7 @@ impl<'v> KeyObject<'v> {
     /// is-dynamic. Default: `false`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn is_dynamic(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("is-dynamic")
     }
@@ -830,7 +831,7 @@ impl<'v> KeyObject<'v> {
     /// key-size.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn key_size(&self) -> Result<Option<i64>, Error> {
         self.0.integer("key-size")
     }
@@ -838,7 +839,7 @@ impl<'v> KeyObject<'v> {
     /// key-type. Default: `rsa-private`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn key_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("key-type")
     }
@@ -846,7 +847,7 @@ impl<'v> KeyObject<'v> {
     /// last-update-time.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_update_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-update-time")
     }
@@ -854,7 +855,7 @@ impl<'v> KeyObject<'v> {
     /// mode. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mode(&self) -> Result<Option<i64>, Error> {
         self.0.integer("mode")
     }
@@ -862,7 +863,7 @@ impl<'v> KeyObject<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -870,7 +871,7 @@ impl<'v> KeyObject<'v> {
     /// revision. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn revision(&self) -> Result<Option<i64>, Error> {
         self.0.integer("revision")
     }
@@ -878,7 +879,7 @@ impl<'v> KeyObject<'v> {
     /// security-type. Default: `normal`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn security_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("security-type")
     }
@@ -886,7 +887,7 @@ impl<'v> KeyObject<'v> {
     /// size.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn size(&self) -> Result<Option<i64>, Error> {
         self.0.integer("size")
     }
@@ -894,7 +895,7 @@ impl<'v> KeyObject<'v> {
     /// source-path.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn source_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("source-path")
     }
@@ -902,7 +903,7 @@ impl<'v> KeyObject<'v> {
     /// system-path.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn system_path(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("system-path")
     }
@@ -910,7 +911,7 @@ impl<'v> KeyObject<'v> {
     /// updated-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn updated_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("updated-by")
     }
@@ -927,7 +928,7 @@ impl<'v> RemoveFromTrust<'v> {
     /// ca-device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ca_device(&self) -> Result<Option<bool>, Error> {
         self.0.flag("ca-device")
     }
@@ -935,7 +936,7 @@ impl<'v> RemoveFromTrust<'v> {
     /// device-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-name")
     }
@@ -943,7 +944,7 @@ impl<'v> RemoveFromTrust<'v> {
     /// non-ca-device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn non_ca_device(&self) -> Result<Option<bool>, Error> {
         self.0.flag("non-ca-device")
     }
@@ -981,7 +982,7 @@ impl<'v> TrafficGroup<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -989,7 +990,7 @@ impl<'v> TrafficGroup<'v> {
     /// auto-failback-enabled.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_failback_enabled(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("auto-failback-enabled")
     }
@@ -997,7 +998,7 @@ impl<'v> TrafficGroup<'v> {
     /// auto-failback-time. Default: `60`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn auto_failback_time(&self) -> Result<Option<i64>, Error> {
         self.0.integer("auto-failback-time")
     }
@@ -1005,7 +1006,7 @@ impl<'v> TrafficGroup<'v> {
     /// default-device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn default_device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("default-device")
     }
@@ -1013,7 +1014,7 @@ impl<'v> TrafficGroup<'v> {
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -1021,7 +1022,7 @@ impl<'v> TrafficGroup<'v> {
     /// failover-method. Default: `ha-order`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn failover_method(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("failover-method")
     }
@@ -1029,7 +1030,7 @@ impl<'v> TrafficGroup<'v> {
     /// ha-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ha_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ha-group")
     }
@@ -1037,7 +1038,7 @@ impl<'v> TrafficGroup<'v> {
     /// ha-load-factor. Default: `1`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ha_load_factor(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ha-load-factor")
     }
@@ -1045,7 +1046,7 @@ impl<'v> TrafficGroup<'v> {
     /// is-floating. Default: `true`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn is_floating(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("is-floating")
     }
@@ -1053,7 +1054,7 @@ impl<'v> TrafficGroup<'v> {
     /// mac.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn mac(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("mac")
     }
@@ -1061,7 +1062,7 @@ impl<'v> TrafficGroup<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1069,7 +1070,7 @@ impl<'v> TrafficGroup<'v> {
     /// unit-id.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn unit_id(&self) -> Result<Option<i64>, Error> {
         self.0.integer("unit-id")
     }
@@ -1077,9 +1078,9 @@ impl<'v> TrafficGroup<'v> {
     /// ha-order.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn ha_order(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("ha-order")
+    /// The source does not give it, or the load did not read it.
+    pub fn ha_order(&self) -> Result<Links<'v, DeviceObject<'v>>, Error> {
+        self.0.links("ha-order")
     }
 }
 
@@ -1094,7 +1095,7 @@ impl<'v> TrustDomain<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
@@ -1102,7 +1103,7 @@ impl<'v> TrustDomain<'v> {
     /// ca-cert.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ca_cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ca-cert")
     }
@@ -1110,7 +1111,7 @@ impl<'v> TrustDomain<'v> {
     /// ca-cert-bundle.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ca_cert_bundle(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ca-cert-bundle")
     }
@@ -1118,7 +1119,7 @@ impl<'v> TrustDomain<'v> {
     /// ca-devices.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ca_devices(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ca-devices")
     }
@@ -1126,7 +1127,7 @@ impl<'v> TrustDomain<'v> {
     /// ca-key.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ca_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ca-key")
     }
@@ -1134,7 +1135,7 @@ impl<'v> TrustDomain<'v> {
     /// devices.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn devices(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("devices")
     }
@@ -1142,7 +1143,7 @@ impl<'v> TrustDomain<'v> {
     /// guid.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn guid(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("guid")
     }
@@ -1150,7 +1151,7 @@ impl<'v> TrustDomain<'v> {
     /// md5-fingerprint.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn md5_fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("md5-fingerprint")
     }
@@ -1158,7 +1159,7 @@ impl<'v> TrustDomain<'v> {
     /// tm-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-name")
     }
@@ -1166,7 +1167,7 @@ impl<'v> TrustDomain<'v> {
     /// non-ca-devices.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn non_ca_devices(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("non-ca-devices")
     }
@@ -1174,7 +1175,7 @@ impl<'v> TrustDomain<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
@@ -1182,7 +1183,7 @@ impl<'v> TrustDomain<'v> {
     /// password.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("password")
     }
@@ -1190,7 +1191,7 @@ impl<'v> TrustDomain<'v> {
     /// remove-device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn remove_device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("remove-device")
     }
@@ -1198,7 +1199,7 @@ impl<'v> TrustDomain<'v> {
     /// serial.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn serial(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("serial")
     }
@@ -1206,7 +1207,7 @@ impl<'v> TrustDomain<'v> {
     /// sha1-fingerprint.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn sha1_fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("sha1-fingerprint")
     }
@@ -1214,7 +1215,7 @@ impl<'v> TrustDomain<'v> {
     /// signature.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn signature(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("signature")
     }
@@ -1222,7 +1223,7 @@ impl<'v> TrustDomain<'v> {
     /// status. Default: `not-set`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("status")
     }
@@ -1230,7 +1231,7 @@ impl<'v> TrustDomain<'v> {
     /// trust-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn trust_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("trust-group")
     }
@@ -1238,7 +1239,7 @@ impl<'v> TrustDomain<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
