@@ -10,6 +10,8 @@
 use bigip_call::{Class, Problem};
 use bigip_object::{FieldState, Observation, UnreadReason, Value};
 
+use crate::codec::declared;
+
 /// The code of a field that the load did not read.
 pub const NOT_LOADED: &str = "bigip.view.not-loaded";
 /// The code of a field that this source never gives, or that it leaves out at a
@@ -28,10 +30,16 @@ pub const NOT_VISIBLE: &str = "bigip.view.not-visible";
 /// the object as the target and the source of the object.
 pub fn value<'v>(object: &'v Observation, field: &str) -> Result<Option<&'v Value>, Problem> {
     let source = &object.provenance.source;
+    let declared = **source == *declared::SOURCE;
     let load = "load it with device.load or device.extend";
     let (class, code, why) = match object.fields.get(field) {
         Some(FieldState::Known { value, .. }) => return Ok(Some(value)),
         Some(FieldState::ExplicitNull | FieldState::Unset) => return Ok(None),
+        Some(FieldState::Opaque(_)) if declared => (
+            Class::Invalid,
+            NOT_READABLE,
+            "the document gives a secret, a short name or a value of another form".to_owned(),
+        ),
         Some(FieldState::Opaque(_)) => (
             Class::Invalid,
             NOT_LOADED,
@@ -40,7 +48,11 @@ pub fn value<'v>(object: &'v Observation, field: &str) -> Result<Option<&'v Valu
         Some(FieldState::Unread(UnreadReason::Unsupported)) => (
             Class::Unsupported,
             NOT_PROVIDED,
-            format!("the {source} driver does not give it"),
+            if declared {
+                "the document does not give it".to_owned()
+            } else {
+                format!("the {source} driver does not give it")
+            },
         ),
         Some(FieldState::Unread(UnreadReason::Failed(reason))) => {
             (Class::Unsupported, NOT_READABLE, reason.to_string())

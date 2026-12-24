@@ -5088,6 +5088,18 @@ facts = { name = "serverTechnologyName" }
 [[record]]
 part = "model"
 record = "member"
+id = "asm/signature-sets#filter"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signature-sets#filter"
+facts = { name = "filter" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "asm/signature-sets#filter/accuracy-filter"
 facts = { form = "text" }
 
@@ -5768,6 +5780,18 @@ part = "rest"
 record = "field"
 id = "asm/signature-systems#id"
 facts = { name = "id" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "asm/signatures#references"
+facts = { form = "blocks" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "asm/signatures#references"
+facts = { name = "references" }
 
 [[record]]
 part = "model"

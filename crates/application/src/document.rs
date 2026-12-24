@@ -17,10 +17,14 @@ mod check;
 mod links;
 mod outline;
 mod plain;
+pub(crate) mod typed;
+mod values;
 
 pub use check::{Finding, Level, Rule, property};
 pub use links::{Link, Native, Target};
 pub use outline::Block;
+pub use typed::Invalid;
+pub use values::{Address, Hidden, NotAnAddress, Secret};
 
 /// The types of one document, from `catalogue/documents/`.
 #[derive(Clone, Debug, Deserialize)]

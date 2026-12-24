@@ -159,7 +159,7 @@ apm/oauth/oauth-resource-server	6	10
 apm/oauth/oauth-scope	4	6
 apm/oauth/purged-entries	1	1
 apm/oauth/token-details	12	13
-apm/policy/access-policy	6	17
+apm/policy/access-policy	5	17
 apm/policy/agent/aaa-active-directory	7	19
 apm/policy/agent/aaa-client-cert	1	3
 apm/policy/agent/aaa-crldp	1	3
@@ -257,7 +257,7 @@ apm/policy/psync-data-file	8	12
 apm/policy/psync-dynamic-resource	3	4
 apm/policy/psync-history	10	13
 apm/policy/psync-status	8	8
-apm/profile/access	9	45
+apm/profile/access	8	45
 apm/profile/connectivity	8	27
 apm/profile/connectivity/client-policy	8	63
 apm/profile/eca	1	2
@@ -371,11 +371,11 @@ asm/response-codes	1	1
 asm/saved-filters	4	4
 asm/sections	4	7
 asm/server-technologies	6	10
-asm/signature-sets	23	40
+asm/signature-sets	23	41
 asm/signature-statuses	8	23
 asm/signature-system-groups	4	6
 asm/signature-systems	1	1
-asm/signatures	8	14
+asm/signatures	8	15
 asm/sub-violations/evasions	4	6
 asm/sub-violations/http-protocols	4	6
 asm/sub-violations/web-services-securities	4	5
@@ -511,7 +511,7 @@ gtm/pool/svcb/members	3	6
 gtm/prober-pool	1	6
 gtm/prober-pool/members	0	5
 gtm/region	5	14
-gtm/rule	6	9
+gtm/rule	5	9
 gtm/server	10	44
 gtm/server/devices	0	7
 gtm/server/virtual-servers	2	23
@@ -551,9 +551,10 @@ ltm/auth/ssl-crldp	1	8
 ltm/auth/ssl-ocsp	1	4
 ltm/auth/tacacs	4	12
 ltm/cipher/group	2	9
-ltm/cipher/rule	3	5
+ltm/cipher/rule	4	6
 ltm/classification/application	4	9
 ltm/classification/auto-update/settings	0	2
+ltm/classification/auto-update/status	3	3
 ltm/classification/category	3	6
 ltm/classification/ce	1	9
 ltm/classification/signature-definition	9	9
@@ -669,7 +670,7 @@ ltm/monitor/wap	9	20
 ltm/monitor/wmi	11	17
 ltm/nat	3	15
 ltm/nat-stats	3	3
-ltm/node	12	26
+ltm/node	8	26
 ltm/persistence/cookie	5	22
 ltm/persistence/dest-addr	2	13
 ltm/persistence/global-settings	0	4
@@ -688,8 +689,8 @@ ltm/policy-strategy/operands	1	74
 ltm/policy/rules	3	5
 ltm/policy/rules/actions	32	111
 ltm/policy/rules/conditions	4	108
-ltm/pool	11	32
-ltm/pool/members	9	24
+ltm/pool	5	32
+ltm/pool/members	7	24
 ltm/profile/aimcp	0	3
 ltm/profile/analytics	6	45
 ltm/profile/analytics/alerts	0	6
@@ -697,7 +698,7 @@ ltm/profile/analytics/traffic-capture	5	21
 ltm/profile/certificate-authority	3	9
 ltm/profile/classification	3	12
 ltm/profile/client-ldap	1	5
-ltm/profile/client-ssl	18	87
+ltm/profile/client-ssl	10	90
 ltm/profile/connector	0	5
 ltm/profile/dhcpv4	11	45
 ltm/profile/dhcpv6	9	34
@@ -775,7 +776,7 @@ ltm/profile/web-acceleration	1	18
 ltm/profile/web-security	1	2
 ltm/profile/websocket	2	11
 ltm/profile/xml	1	7
-ltm/rule	12	19
+ltm/rule	11	20
 ltm/rule-profiler	1	9
 ltm/snat	4	21
 ltm/snat-translation	3	15
@@ -787,7 +788,7 @@ ltm/tacdb/licenseddb-file	10	14
 ltm/traffic-class	3	11
 ltm/traffic-matching-criteria	3	13
 ltm/urlcat-cloud-cache	1	1
-ltm/virtual	31	97
+ltm/virtual	27	99
 ltm/virtual-address	5	22
 ltm/virtual/fw-active	24	58
 ltm/virtual/fw-enforced-policy-rules	24	58
@@ -1021,7 +1022,7 @@ security/firewall/matching-rule	4	6
 security/firewall/on-demand-compilation	1	1
 security/firewall/on-demand-rule-deploy	1	1
 security/firewall/policy	3	5
-security/firewall/policy/rules	17	73
+security/firewall/policy/rules	14	73
 security/firewall/port-list	3	10
 security/firewall/port-misuse-policy	3	13
 security/firewall/rule-list	3	4

@@ -1055,6 +1055,7 @@ fn check_fields(
         let field = known.fields.iter().find(|field| *field.name == **name);
         let fits = match (field, state.value()) {
             (Some(_), None) => true,
+            (Some(field), Some(Value::Text(word))) if field.keywords.contains(word) => true,
             (Some(field), Some(value)) => fits(&field.form, value),
             (None, value) => {
                 (&**name == bigip_planner::iapps::OWNER

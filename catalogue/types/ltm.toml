@@ -498,6 +498,12 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/auth/radius#servers"
+facts = { to = ["ltm/auth/radius-server"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/auth/radius#service-type"
 facts = { keywords = ["default", "login", "framed", "callback-login", "callback-framed", "outbound", "administrative", "nas-prompt", "authenticate-only", "callback-nas-prompt", "call-check", "callback-administrative"], closed = true }
 
@@ -654,6 +660,18 @@ facts = { to = ["sys/application/service"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/cipher/rule#signature-algorithms"
+facts = { form = "text", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/cipher/rule#signature-algorithms"
+facts = { name = "signatureAlgorithms" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/classification/application#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
 
@@ -686,6 +704,42 @@ part = "rest"
 record = "field"
 id = "ltm/classification/auto-update/settings#enabled"
 facts = { name = "enabled" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/auto-update/status#last-updated-time"
+facts = { form = "text", unstated = "unread", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/classification/auto-update/status#last-updated-time"
+facts = { name = "lastUpdatedTime" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/auto-update/status#message"
+facts = { form = "text", unstated = "unread", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/classification/auto-update/status#message"
+facts = { name = "message" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/classification/auto-update/status#progress-status"
+facts = { form = "text", unstated = "unread", device = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/classification/auto-update/status#progress-status"
+facts = { name = "progressStatus" }
 
 [[record]]
 part = "model"
@@ -3140,6 +3194,12 @@ part = "rest"
 record = "field"
 id = "ltm/lsn-pool#backup-members"
 facts = { name = "backupMembers" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/lsn-pool#egress-interfaces"
+facts = { to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
 
 [[record]]
 part = "model"
@@ -8754,6 +8814,12 @@ facts = { keywords = ["any6"], form = "address" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/nat#vlans"
+facts = { to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/nat-stats#roll-up-level"
 facts = { form = "text" }
 
@@ -8792,6 +8858,18 @@ part = "model"
 record = "field"
 id = "ltm/node#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/node#fqdn"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/node#fqdn"
+facts = { name = "fqdn" }
 
 [[record]]
 part = "model"
@@ -8868,6 +8946,18 @@ facts = { name = "tmName" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/node#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/node#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/node#metadata/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
 
@@ -8912,6 +9002,18 @@ part = "rest"
 record = "member"
 id = "ltm/node#metadata/value"
 facts = { name = "value" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/node#session"
+facts = { keywords = ["user-enabled", "user-disabled"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/node#state"
+facts = { keywords = ["user-down", "user-up"] }
 
 [[record]]
 part = "model"
@@ -9701,6 +9803,48 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "ltm/pool#ip-tos-to-client"
+facts = { keywords = ["pass-through"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/pool#ip-tos-to-server"
+facts = { keywords = ["pass-through"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/pool#link-qos-to-client"
+facts = { keywords = ["pass-through"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/pool#link-qos-to-server"
+facts = { keywords = ["pass-through"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/pool#load-balancing-mode"
+facts = { keywords = ["dynamic-ratio-member", "dynamic-ratio-node", "fastest-app-response", "fastest-node", "least-connections-members", "least-connections-node", "least-sessions", "observed-member", "observed-node", "predictive-member", "predictive-node", "ratio-least-connections-member", "ratio-least-connections-node", "ratio-member", "ratio-node", "ratio-session", "round-robin", "weighted-least-connections-member", "weighted-least-connections-node"] }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/pool#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/pool#metadata"
+facts = { name = "metadata" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "ltm/pool#metadata/app-service"
 facts = { form = "link", to = ["sys/application/service"] }
@@ -9750,8 +9894,26 @@ facts = { name = "value" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/pool#profiles"
+facts = { to = ["net/tunnels/*"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/pool/members#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/pool/members#fqdn"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/pool/members#fqdn"
+facts = { name = "fqdn" }
 
 [[record]]
 part = "model"
@@ -9800,6 +9962,18 @@ part = "rest"
 record = "member"
 id = "ltm/pool/members#metadata/app-service"
 facts = { name = "appService" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/pool/members#profiles"
+facts = { to = ["net/tunnels/*"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/pool/members#session"
+facts = { keywords = ["user-enabled", "user-disabled", "monitor-enabled"] }
 
 [[record]]
 part = "model"
@@ -10559,6 +10733,36 @@ facts = { to = ["sys/application/service"], form = "link" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#c3d-client-fallback-cert"
+facts = { form = "link", to = ["sys/file/ssl-cert"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/client-ssl#c3d-client-fallback-cert"
+facts = { name = "c3dClientFallbackCert" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#c3d-drop-unknown-ocsp-status"
+facts = { keywords = ["drop", "ignore"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#c3d-ocsp"
+facts = { form = "link", to = ["sys/crypto/cert-validator/ocsp"], unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/client-ssl#c3d-ocsp"
+facts = { name = "c3dOcsp" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "ltm/profile/client-ssl#cert-key-chain"
 facts = { form = "blocks", key = "name" }
@@ -10644,8 +10848,26 @@ facts = { name = "usage" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/client-ssl#crl"
+facts = { form = "text", unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/client-ssl#crl"
+facts = { name = "crl" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/client-ssl#crl-file"
 facts = { to = ["sys/file/ssl-crl"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#data-0rtt"
+facts = { keywords = ["disabled", "enabled-with-anti-replay", "enabled-no-anti-replay"], closed = true }
 
 [[record]]
 part = "model"
@@ -10674,6 +10896,30 @@ facts = { to = ["ltm/data-group/external", "ltm/data-group/internal"], form = "l
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/profile/client-ssl#log-ssl-c3d-events"
+facts = { keywords = ["emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#log-ssl-client-authentication-events"
+facts = { keywords = ["emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#log-ssl-forward-proxy-events"
+facts = { keywords = ["emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#log-ssl-handshake-events"
+facts = { keywords = ["emerg", "alert", "crit", "err", "warn", "notice", "info", "debug"] }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/profile/client-ssl#proxy-ca-cert"
 facts = { to = ["sys/file/ssl-cert"], form = "link" }
 
@@ -10694,6 +10940,24 @@ part = "model"
 record = "field"
 id = "ltm/profile/client-ssl#source-ip-whitelist"
 facts = { to = ["ltm/data-group/external", "ltm/data-group/internal"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#ssl-c3d"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#ssl-forward-proxy-verified-handshake"
+facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/client-ssl#ssl-sign-hash"
+facts = { keywords = ["any", "sha1", "sha256", "sha384"], closed = true }
 
 [[record]]
 part = "model"
@@ -12596,6 +12860,12 @@ part = "model"
 record = "field"
 id = "ltm/profile/html#defaults-from"
 facts = { to = ["ltm/profile/html"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/profile/html#rules"
+facts = { to = ["ltm/html-rule/*"] }
 
 [[record]]
 part = "model"
@@ -17358,6 +17628,18 @@ facts = { items = "network" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/rule#api-raw-values"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/rule#api-raw-values"
+facts = { name = "apiRawValues" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/rule#api-raw-values/verification-status"
 facts = { form = "text" }
 
@@ -17372,6 +17654,18 @@ part = "model"
 record = "field"
 id = "ltm/rule#app-service"
 facts = { to = ["sys/application/service"], form = "link" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/rule#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/rule#metadata"
+facts = { name = "metadata" }
 
 [[record]]
 part = "model"
@@ -17648,6 +17942,12 @@ part = "model"
 record = "field"
 id = "ltm/snat#translation"
 facts = { to = ["ltm/snat-translation"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/snat#vlans"
+facts = { to = ["net/tunnels/tunnel", "net/vlan", "net/vlan-group"] }
 
 [[record]]
 part = "model"
@@ -17958,6 +18258,18 @@ facts = { to = ["net/bwc/policy"], form = "link" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual#clone-pools"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual#clone-pools"
+facts = { name = "clonePools" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual#clone-pools/context"
 facts = { form = "text", keywords = ["clientside", "serverside"], closed = true }
 
@@ -17982,8 +18294,44 @@ facts = { name = "name" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/virtual#creation-time"
+facts = { form = "text", unstated = "unread", device = "true", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#creation-time"
+facts = { name = "creationTime" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/virtual#ip-intelligence-policy"
 facts = { to = ["security/ip-intelligence/policy"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual#last-modified-time"
+facts = { form = "text", unstated = "unread", device = "true", reviewed = "true" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#last-modified-time"
+facts = { name = "lastModifiedTime" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual#metadata"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual#metadata"
+facts = { name = "metadata" }
 
 [[record]]
 part = "model"
@@ -18036,6 +18384,18 @@ facts = { name = "value" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual#persist"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual#persist"
+facts = { name = "persist" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual#persist/default"
 facts = { form = "text", keywords = ["no", "yes"], closed = true }
 
@@ -18056,6 +18416,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual#persist/name"
 facts = { name = "name" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual#security-nat-policy"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual#security-nat-policy"
+facts = { name = "securityNatPolicy" }
 
 [[record]]
 part = "model"
@@ -18108,6 +18480,18 @@ facts = { to = ["ltm/snatpool"], form = "link" }
 [[record]]
 part = "model"
 record = "member"
+id = "ltm/virtual#source-address-translation"
+facts = { form = "block" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual#source-address-translation"
+facts = { name = "sourceAddressTranslation" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "ltm/virtual#source-address-translation/pool"
 facts = { form = "link", to = ["ltm/lsn-pool", "ltm/snatpool"] }
 
@@ -18128,6 +18512,18 @@ part = "rest"
 record = "member"
 id = "ltm/virtual#source-address-translation/type"
 facts = { name = "type" }
+
+[[record]]
+part = "model"
+record = "member"
+id = "ltm/virtual#virtual-persist"
+facts = { form = "blocks", key = "name" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "ltm/virtual#virtual-persist"
+facts = { name = "virtualPersist" }
 
 [[record]]
 part = "model"
