@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `auth`. Access: refer.
  */
-export class Auth extends $kinds.KindObject<"auth"> {
+export class Auth extends $kinds.KindObject<
+  "auth"
+> {
   static readonly KIND: "auth";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class Auth extends $kinds.KindObject<"auth"> {
  *
  * Kind `auth/apm-auth`. Access: read.
  */
-export class ApmAuth extends $kinds.KindObject<"auth/apm-auth"> {
+export class ApmAuth extends $kinds.KindObject<
+  "auth/apm-auth"
+> {
   static readonly KIND: "auth/apm-auth";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -45,7 +49,9 @@ export class ApmAuth extends $kinds.KindObject<"auth/apm-auth"> {
  *
  * Kind `auth/cert-ldap`. Access: read.
  */
-export class CertLdap extends $kinds.KindObject<"auth/cert-ldap"> {
+export class CertLdap extends $kinds.KindObject<
+  "auth/cert-ldap"
+> {
   static readonly KIND: "auth/cert-ldap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -119,7 +125,9 @@ export class CertLdap extends $kinds.KindObject<"auth/cert-ldap"> {
  *
  * Kind `auth/ldap`. Access: read.
  */
-export class Ldap extends $kinds.KindObject<"auth/ldap"> {
+export class Ldap extends $kinds.KindObject<
+  "auth/ldap"
+> {
   static readonly KIND: "auth/ldap";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -189,7 +197,9 @@ export class Ldap extends $kinds.KindObject<"auth/ldap"> {
  *
  * Kind `auth/login-failures`. Access: read.
  */
-export class LoginFailures extends $kinds.KindObject<"auth/login-failures"> {
+export class LoginFailures extends $kinds.KindObject<
+  "auth/login-failures"
+> {
   static readonly KIND: "auth/login-failures";
   static readonly ACCESS: "read";
   /** tm-partition. */
@@ -201,7 +211,9 @@ export class LoginFailures extends $kinds.KindObject<"auth/login-failures"> {
  *
  * Kind `auth/partition`. Access: read.
  */
-export class Partition extends $kinds.KindObject<"auth/partition"> {
+export class Partition extends $kinds.KindObject<
+  "auth/partition"
+> {
   static readonly KIND: "auth/partition";
   static readonly ACCESS: "read";
   /** default-route-domain. Default: `0`. */
@@ -215,7 +227,9 @@ export class Partition extends $kinds.KindObject<"auth/partition"> {
  *
  * Kind `auth/password`. Access: read.
  */
-export class Password extends $kinds.KindObject<"auth/password"> {
+export class Password extends $kinds.KindObject<
+  "auth/password"
+> {
   static readonly KIND: "auth/password";
   static readonly ACCESS: "read";
   /** tm-partition. */
@@ -227,7 +241,9 @@ export class Password extends $kinds.KindObject<"auth/password"> {
  *
  * Kind `auth/password-policy`. Access: read.
  */
-export class PasswordPolicy extends $kinds.KindObject<"auth/password-policy"> {
+export class PasswordPolicy extends $kinds.KindObject<
+  "auth/password-policy"
+> {
   static readonly KIND: "auth/password-policy";
   static readonly ACCESS: "read";
   /** description. */
@@ -261,7 +277,9 @@ export class PasswordPolicy extends $kinds.KindObject<"auth/password-policy"> {
  *
  * Kind `auth/radius`. Access: read.
  */
-export class Radius extends $kinds.KindObject<"auth/radius"> {
+export class Radius extends $kinds.KindObject<
+  "auth/radius"
+> {
   static readonly KIND: "auth/radius";
   static readonly ACCESS: "read";
   /** accounting-bug. Default: `disabled`. */
@@ -289,7 +307,9 @@ export class Radius extends $kinds.KindObject<"auth/radius"> {
  *
  * Kind `auth/radius-server`. Access: read.
  */
-export class RadiusServer extends $kinds.KindObject<"auth/radius-server"> {
+export class RadiusServer extends $kinds.KindObject<
+  "auth/radius-server"
+> {
   static readonly KIND: "auth/radius-server";
   static readonly ACCESS: "read";
   /** app-service. */
@@ -317,7 +337,9 @@ export class RadiusServer extends $kinds.KindObject<"auth/radius-server"> {
  *
  * Kind `auth/remote-role`. Access: read.
  */
-export class RemoteRole extends $kinds.KindObject<"auth/remote-role"> {
+export class RemoteRole extends $kinds.KindObject<
+  "auth/remote-role"
+> {
   static readonly KIND: "auth/remote-role";
   static readonly ACCESS: "read";
   /** description. */
@@ -331,8 +353,9 @@ export class RemoteRole extends $kinds.KindObject<"auth/remote-role"> {
  *
  * Kind `auth/remote-role/role-info`. Access: read.
  */
-export class RemoteRoleRoleInfo
-  extends $kinds.KindObject<"auth/remote-role/role-info"> {
+export class RemoteRoleRoleInfo extends $kinds.KindObject<
+  "auth/remote-role/role-info"
+> {
   static readonly KIND: "auth/remote-role/role-info";
   static readonly ACCESS: "read";
   /** attribute. */
@@ -356,7 +379,9 @@ export class RemoteRoleRoleInfo
  *
  * Kind `auth/remote-user`. Access: read.
  */
-export class RemoteUser extends $kinds.KindObject<"auth/remote-user"> {
+export class RemoteUser extends $kinds.KindObject<
+  "auth/remote-user"
+> {
   static readonly KIND: "auth/remote-user";
   static readonly ACCESS: "read";
   /** default-partition. */
@@ -374,7 +399,9 @@ export class RemoteUser extends $kinds.KindObject<"auth/remote-user"> {
  *
  * Kind `auth/source`. Access: read.
  */
-export class Source extends $kinds.KindObject<"auth/source"> {
+export class Source extends $kinds.KindObject<
+  "auth/source"
+> {
   static readonly KIND: "auth/source";
   static readonly ACCESS: "read";
   /** description. */
@@ -390,7 +417,9 @@ export class Source extends $kinds.KindObject<"auth/source"> {
  *
  * Kind `auth/tacacs`. Access: read.
  */
-export class Tacacs extends $kinds.KindObject<"auth/tacacs"> {
+export class Tacacs extends $kinds.KindObject<
+  "auth/tacacs"
+> {
   static readonly KIND: "auth/tacacs";
   static readonly ACCESS: "read";
   /** accounting. Default: `send-to-first-server`. */
@@ -428,7 +457,9 @@ export class Tacacs extends $kinds.KindObject<"auth/tacacs"> {
  *
  * Kind `auth/user`. Access: read.
  */
-export class User extends $kinds.KindObject<"auth/user"> {
+export class User extends $kinds.KindObject<
+  "auth/user"
+> {
   static readonly KIND: "auth/user";
   static readonly ACCESS: "read";
   /** description. */

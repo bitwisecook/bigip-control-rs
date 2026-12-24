@@ -44,6 +44,7 @@ mod network_objects;
 mod services;
 mod software;
 mod software_boot;
+mod traffic_groups;
 mod trust;
 
 /// The route of a fenced `cli transaction`.
@@ -632,7 +633,13 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// The stage of a copy, for a unit of a copy route. A copy of a WAF
     /// policy goes through the WAF service; a copy of an access profile
     /// needs iControl REST.
-    fn stage(&self, call: &Call, unit: &Unit, attempt: &str) -> Option<Outcome> {
+    fn stage(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Option<Outcome> {
         let not_sent = |cause: Problem| Outcome::NotCommitted {
             proof: Proof::NotSent,
             cause,
@@ -644,7 +651,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 "a copy of an access profile goes through iControl REST",
             ))),
             crate::copy::WAF_COPY_ROUTE => Some(match self.asm_or_refuse() {
-                Ok(waf) => waf.stage_copy(call, unit, attempt),
+                Ok(waf) => waf.stage_copy(call, unit, attempt, recorder),
                 Err(cause) => not_sent(cause),
             }),
             _ => None,
@@ -2616,6 +2623,24 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
     }
 
+    fn holder(&self, call: &Call, key: &ObjectRef) -> Result<Option<crate::lock::Holder>, Problem> {
+        let name = format!(
+            "/{}/{}",
+            crate::lock::partition(key),
+            crate::lock::lock_group(key)
+        );
+        match self.driver.list(call, "ltm data-group internal", &name) {
+            Ok(text) => Ok(crate::lock::holder(&records(&text))),
+            Err(problem)
+                if problem.class == Class::NotFound
+                    || problem.native.message_id.as_deref() == Some(crate::MISSING_ID) =>
+            {
+                Ok(None)
+            }
+            Err(problem) => Err(problem),
+        }
+    }
+
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
         let mut steps = Vec::new();
         for (key, token) in held {
@@ -2798,7 +2823,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         {
             return refused;
         }
-        if let Some(staged) = self.stage(call, unit, attempt) {
+        if let Some(staged) = self.stage(call, unit, attempt, recorder) {
             return staged;
         }
         if unit.route == crate::codec::asm::ROUTE {
@@ -2904,7 +2929,12 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == crate::copy::WAF_COPY_ROUTE
             && let Some(waf) = &self.asm
         {
-            return waf.copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt);
+            return waf.resolve_copy(
+                call,
+                unit.key.name.as_deref().unwrap_or_default(),
+                attempt,
+                receipt,
+            );
         }
         if !receipt.is_some_and(Receipt::sent) {
             return crate::audit::audit(

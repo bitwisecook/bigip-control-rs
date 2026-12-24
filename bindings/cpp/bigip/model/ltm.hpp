@@ -1563,7 +1563,7 @@ class DataGroupInternalRecords : public ::bigip::model::Object {
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit DataGroupInternalRecords(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "DataGroupInternalRecords") {}
-    /** data. @throws bigip::not_loaded_error If the load did not read it. */
+    /** data. Default: ``. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> data() const { return text_("data"); }
 };
 

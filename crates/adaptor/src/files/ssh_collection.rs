@@ -46,9 +46,11 @@ impl Save {
 pub struct UcsName(String);
 
 /// A name that is empty, or that has characters other than ASCII letters, digits,
-/// underscores and hyphens.
+/// underscores and hyphens, or that begins with a hyphen.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
-#[error("the name of an archive can have only letters, digits, underscores and hyphens")]
+#[error(
+    "the name of an archive can have only letters, digits, underscores and hyphens, and does not begin with a hyphen"
+)]
 pub struct UcsNameError;
 
 impl FromStr for UcsName {
@@ -57,7 +59,7 @@ impl FromStr for UcsName {
     /// Returns a name that is safe in a path and in a command.
     fn from_str(stem: &str) -> Result<Self, Self::Err> {
         let safe = |byte: u8| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-');
-        if stem.is_empty() || !stem.bytes().all(safe) {
+        if stem.is_empty() || stem.starts_with('-') || !stem.bytes().all(safe) {
             return Err(UcsNameError);
         }
         Ok(Self(stem.to_owned()))
@@ -102,12 +104,12 @@ async fn permits_export(device: &ShellSession) -> Result<(), SshError> {
     Ok(())
 }
 
-/// The command to save a file. A passphrase goes only in the input.
+/// The command to save a file. A passphrase goes only in the input, as the
+/// word of [`bigip_secrets::ucs_passphrase`].
 fn request(command: &str, passphrase: Option<&str>) -> ShellRequest {
-    let Some(passphrase) = passphrase else {
+    let Some(word) = passphrase else {
         return ShellRequest::new(format!("tmsh -q -c '{command}'"));
     };
-    let word = bigip_conf_tree::objects::quote(passphrase);
     ShellRequest::new("tmsh -q")
         .input(format!("{command} passphrase {word}\n"))
         .secret()
@@ -235,9 +237,9 @@ pub fn fetch(
     let passphrase = passphrase
         .map(|value| value.reveal_text().map_err(|_| SshError::Passphrase))
         .transpose()?;
-    if passphrase.is_some_and(|text| !super::is_passphrase(text)) {
-        return Err(SshError::Passphrase);
-    }
+    let word = passphrase
+        .map(|text| bigip_secrets::ucs_passphrase(text).ok_or(SshError::Passphrase))
+        .transpose()?;
     if passphrase.is_some() && collect != Collect::Ucs {
         return Err(SshError::ScfPassphrase);
     }
@@ -246,8 +248,15 @@ pub fn fetch(
         if passphrase.is_none() {
             deadline.apply(permits_export(&device)).await?;
         }
+        let socket = match super::agent_socket(&from.username) {
+            Some(path) if word.is_some() => {
+                let there = deadline.apply(device.existing(&[&path])).await?;
+                there.is_empty().then_some(path)
+            }
+            _ => None,
+        };
         let copy = async |save: Save| {
-            let request = request(&save.command, passphrase);
+            let request = request(&save.command, word.as_ref().map(|word| word.as_str()));
             collect_file(&device, &save, request, deadline).await
         };
         let scf = match collect {
@@ -255,9 +264,16 @@ pub fn fetch(
             Collect::Ucs => None,
         };
         let ucs = match collect {
-            Collect::Ucs | Collect::Both => Some(copy(ucs_save(name)).await?),
+            Collect::Ucs | Collect::Both => Some(copy(ucs_save(name)).await),
             Collect::Scf => None,
         };
+        // The archive is good also if the socket stays.
+        if let Some(path) = &socket {
+            let _ = Deadline::after(DELETE_TIMEOUT)
+                .apply(device.delete(&[path]))
+                .await;
+        }
+        let ucs = ucs.transpose()?;
         device.close().await;
         let text = match (&scf, &ucs) {
             (Some(scf), _) => String::from_utf8_lossy(scf).into_owned(),

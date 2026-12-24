@@ -4046,7 +4046,7 @@ static inline bigip_got bigip_asm_policy_url_get_description(bigip_asm_policy_ur
                                                              const char **value) {
     return bigip_model_text(object.observation, "description", value);
 }
-/** Allowed. Default: `true`. */
+/** Allowed. Default: `true`. Only a replacement of the object changes it. */
 static inline bigip_got bigip_asm_policy_url_get_is_allowed(bigip_asm_policy_url object,
                                                             bool *value) {
     return bigip_model_flag(object.observation, "is-allowed", value);

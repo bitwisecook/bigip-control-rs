@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `transaction`. Access: refer.
  */
-export class TransactionObject extends $kinds.KindObject<"transaction"> {
+export class TransactionObject extends $kinds.KindObject<
+  "transaction"
+> {
   static readonly KIND: "transaction";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +27,9 @@ export class TransactionObject extends $kinds.KindObject<"transaction"> {
  *
  * Kind `transaction/commands`. Access: refer.
  */
-export class Commands extends $kinds.KindObject<"transaction/commands"> {
+export class Commands extends $kinds.KindObject<
+  "transaction/commands"
+> {
   static readonly KIND: "transaction/commands";
   static readonly ACCESS: "refer";
 }

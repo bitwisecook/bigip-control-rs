@@ -608,3 +608,29 @@ fn a_missing_kind_of_part_does_not_make_the_policy_absent() -> Result<(), Error>
     }
     Ok(())
 }
+
+/// The service answers 200 to such a change, and keeps the old value.
+#[test]
+fn a_field_of_the_create_does_not_change_later() {
+    for (carrier, device, adaptor) in carriers() {
+        let url = policy().part("asm/policy/url", "https:/fixed");
+        let handle = adaptor.device("east-a").unwrap();
+        let mut tx = handle.transaction(None);
+        tx.add(&url, [("is-allowed".to_owned(), Value::Flag(false))]);
+        assert!(tx.commit(&Call::new()).unwrap().is_committed(), "{carrier}");
+        let bulk = |(method, path): &&(String, String)| method == "POST" && path.contains("/bulk");
+        let sent = device.state().log.iter().filter(bulk).count();
+        let edits: [&dyn Fn(&mut blocking::Transaction); 2] = [
+            &|tx| tx.set(&url, &["is-allowed"], Value::Flag(true)),
+            &|tx| tx.clear(&url, &["is-allowed"]),
+        ];
+        for edit in edits {
+            let mut tx = handle.transaction(None);
+            edit(&mut tx);
+            let refused = tx.commit(&Call::new()).unwrap_err();
+            assert_eq!(refused.problem().code, "bigip.units.field", "{carrier}");
+            assert!(refused.problem().message.contains("is-allowed"));
+        }
+        assert_eq!(device.state().log.iter().filter(bulk).count(), sent);
+    }
+}

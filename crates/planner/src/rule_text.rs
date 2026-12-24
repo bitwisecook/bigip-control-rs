@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use bigip_conf_tree::objects::port_number;
-use bigip_object::{Address, Endpoint, FieldState, Kind, Value};
+use bigip_object::{Address, Endpoint, Field, FieldState, Kind, Value};
 
 use crate::baseline::network_objects::{canonical_address, canonical_prefix};
 use crate::policy_text;
@@ -112,6 +112,28 @@ pub fn shows(kind: &Kind, field: &str, state: &FieldState, want: &Value) -> bool
             &**word == "none"
                 && *state == FieldState::Unset
                 && (takes_none(kind, field) || crate::parents::takes_none(kind, field))
+        }
+        _ => false,
+    }
+}
+
+/// Whether the state is what a clear of the field leaves. A device can show the
+/// default as an ordinary value, and a field without a default as `none` or as
+/// an empty text.
+#[must_use]
+pub fn is_cleared(field: &Field, state: &FieldState) -> bool {
+    let default = field.omitted.as_deref();
+    let none = default.is_none_or(|text| text == "none");
+    let takes_none = none && field.keywords.iter().any(|word| &**word == "none");
+    match (state, state.value()) {
+        (FieldState::ExplicitNull, _) => takes_none,
+        (FieldState::Opaque(text), _) => default == Some(&**text) || none && text.is_empty(),
+        (_, Some(Value::List(items))) => items.is_empty(),
+        (_, Some(value)) => {
+            let text = value.to_string();
+            default.is_some_and(|default| default == text || field.form.read(default) == *value)
+                || takes_none && text == "none"
+                || none && text.is_empty()
         }
         _ => false,
     }

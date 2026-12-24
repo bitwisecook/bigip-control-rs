@@ -43,6 +43,12 @@ fixture data. A managed driver must get it from the configuration authority.
 
 [Rust example](../../crates/control/docs/stack-examples.md#checked-object-lifecycle)
 
+A client SSL profile with TLS 1.3 needs a cipher group. BIG-IP refuses a clear of
+`cipher-group` while `options` has no `no-tlsv1.3`, and a clear of `options` that
+removes `no-tlsv1.3` from a profile without a cipher group. The run is then
+`refused`, with the message `01b40001:3`, and nothing changes. Set
+`cipher-group` in the same transaction, or keep `no-tlsv1.3`.
+
 ## Fences and before-images
 
 `cooperative_fence()` derives an identity from the object and its
@@ -104,9 +110,21 @@ unit with a policy that has default values, which blocks other requests. Disable
 copy. If the setting cannot be read, the blocker is `bigip.copy.sync-unread`, and
 its message has the reason.
 
+A WAF policy that traffic uses cannot change with the activation `in-place` there
+either, also not in a stage of all units. The blockers are
+`bigip.activation.synchronised` and `bigip.activation.sync-unread`. BIG-IP can load
+the old policy of another unit minutes after a commit that read back right. A revert
+of a change in place also goes in place, and is not refused if `asm-sync` was enabled
+after the change. Read the policy on each unit again after the synchronisation.
+
 `adaptor.recover()` also removes the fences of each ended run, 300 seconds after
 its last unit committed. This includes a run that was refused or stopped after
 some of its units committed. Until then, a fence of the run stays on the device.
+
+A run can end while its request for a device lock has no reply. The lock can then
+still arrive on the device, where it refuses other runs with `bigip.lock.held`.
+`adaptor.recover()` gives such a lock up. Without it, another program takes the lock
+over 300 seconds after its expiry, if the clocks of the two programs agree.
 
 For a run that did not commit or is in doubt, the `cause` of `run.status()` and
 of each status that `adaptor.recover()` gives is the error that says why.
@@ -116,6 +134,24 @@ the device no longer shows an object or an entry that the reverted run made. The
 message names each one. The state is still `committed` or `satisfied`. Another
 writer removed the entry, or BIG-IP keeps it under another name: then remove it
 yourself.
+
+While BIG-IP still works on a commit, it can hold the read of its transaction for
+about 60 seconds, so `adaptor.recover()` can take a minute or more. If the run is
+then still in doubt, call it again later.
+
+If the answer to a change of an iApp service or an iApps LX block is lost, the run
+stays in doubt, and each later change of the device gets `bigip.lock.held`. A person
+can end the run:
+
+```rust,ignore
+let review = run.review(&call)?;
+// Show review.present, and wait until review.close_after.
+run.close(&call, &review.digest, "engineer", "the service is there")?;
+```
+
+`close` changes nothing on the device. If the instance is there, `adopt` gives it an
+owner before the next change. For an iApps LX block, `review.present` has each block
+with the same name and template, and another program can have made one of them.
 
 Keep the original diagnostic, even if compensation also has an error.
 [Commit outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/blocking/struct.CommitOutcome.html) · [Run states](../../crates/execution/src/lib.rs)

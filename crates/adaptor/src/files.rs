@@ -9,15 +9,18 @@
 //! read it, and the areas that each reader of a file accepts. A program never
 //! gives a free path. Each transfer has a digest.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 use base64::Engine as _;
-use bigip_call::{Advice, Call, Class, Delivery, Problem};
+use bigip_call::{Advice, Call, Class, Delivery, Problem, RetryClass};
 use bigip_driver_rest::RestDriver;
+use bigip_driver_tmsh::TmshDriver;
 use bigip_object::catalogue::{Catalogue, Part, Record};
-use bigip_transport::{FileCarrier, HttpExchange, ShellCarrier, ShellRequest, TmshCarrier};
+use bigip_transport::{
+    FileCarrier, HttpExchange, HttpRequest, ShellCarrier, ShellRequest, TmshCarrier, TmshRequest,
+};
 use bigip_transport_shell_over_rest::ShellOverRest;
 use sha2::{Digest as _, Sha256};
 
@@ -144,6 +147,55 @@ impl FileSession {
             permit_save,
         )
     }
+
+    /// Saves the running configuration of the named partitions, once.
+    pub(crate) fn save(
+        &self,
+        call: &Call,
+        access: &Access,
+        partitions: &BTreeSet<Box<str>>,
+    ) -> Result<(), Problem> {
+        if partitions.is_empty() || partitions.contains("Common") {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.save.partitions",
+                "name one partition or more to save, without Common",
+            ));
+        }
+        let grants = &access.grants;
+        let (Some(body), Some(command)) = (
+            grants.rest_save(partitions),
+            grants.save_command(partitions),
+        ) else {
+            let names: Vec<&str> = partitions.iter().map(AsRef::as_ref).collect();
+            return Err(never(Problem::new(
+                Class::Denied,
+                "bigip.access.partition",
+                format!(
+                    "the roles of {} do not permit a save of {}",
+                    access.account.name,
+                    names.join(", ")
+                ),
+            )));
+        };
+        let call = &call.or_within(artefact::LIMIT);
+        if let Some(exchange) = &self.rest {
+            let request = HttpRequest::new("POST", "/mgmt/tm/sys/config").json(&body.to_string());
+            return RestDriver::new(Arc::clone(exchange))
+                .with_classifier(crate::classify)
+                .send_raw(call, &request, RetryClass::Once)
+                .map(|_| ());
+        }
+        let request = TmshRequest {
+            command: Some(command),
+            input: None,
+            secret: false,
+        };
+        TmshDriver::new(Arc::clone(&self.tmsh))
+            .with_classifier(crate::classify)
+            .run(call, &request, RetryClass::Once)
+            .map(|_| ())
+    }
 }
 
 /// The size of a part through REST.
@@ -239,7 +291,7 @@ impl FileName {
     pub fn new(name: &str) -> Result<Self, FileError> {
         let good = !name.is_empty()
             && name.len() <= 128
-            && !name.starts_with('.')
+            && !name.starts_with(['.', '-'])
             && name
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
@@ -249,7 +301,9 @@ impl FileName {
             Err(never(Problem::new(
                 Class::Invalid,
                 "bigip.file.name",
-                format!("{name:?} is not a file name: use letters, digits, '.', '_' and '-'"),
+                format!(
+                    "{name:?} is not a file name: use letters, digits, '.', '_' and '-', and begin with a letter, a digit or '_'"
+                ),
             )))
         }
     }
@@ -603,14 +657,18 @@ impl fmt::Debug for Transfer {
     }
 }
 
-/// Whether tmsh can take the text as the passphrase of a UCS in one line
-/// of input. A line break would start a second command.
-///
-/// BIG-IP 21.1.0.4 refuses the four other characters in the lab, and possibly
-/// more.
-fn is_passphrase(text: &str) -> bool {
-    !text.is_empty()
-        && !text.contains(|c: char| c.is_control() || matches!(c, '\'' | '"' | '$' | '\\'))
+/// The socket that `gpg-agent` leaves in the home folder of an account after
+/// an encrypted save over tmsh. It stops later UCS saves over REST.
+fn agent_socket(account: &str) -> Option<String> {
+    let plain = account.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && account
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
+    let home = match account {
+        "root" => "/root".into(),
+        _ => format!("/home/{account}"),
+    };
+    plain.then(|| format!("{home}/.gnupg/S.gpg-agent"))
 }
 
 fn quote(path: &str) -> String {

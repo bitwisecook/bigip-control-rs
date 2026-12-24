@@ -15,8 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `task/apm/epsec/epsec-package`. Access: refer.
  */
-export class ApmEpsecEpsecPackage
-  extends $kinds.KindObject<"task/apm/epsec/epsec-package"> {
+export class ApmEpsecEpsecPackage extends $kinds.KindObject<
+  "task/apm/epsec/epsec-package"
+> {
   static readonly KIND: "task/apm/epsec/epsec-package";
   static readonly ACCESS: "refer";
 }
@@ -26,7 +27,9 @@ export class ApmEpsecEpsecPackage
  *
  * Kind `task/cli/script`. Access: refer.
  */
-export class CliScript extends $kinds.KindObject<"task/cli/script"> {
+export class CliScript extends $kinds.KindObject<
+  "task/cli/script"
+> {
   static readonly KIND: "task/cli/script";
   static readonly ACCESS: "refer";
 }
@@ -36,7 +39,9 @@ export class CliScript extends $kinds.KindObject<"task/cli/script"> {
  *
  * Kind `task/cm/add-to-trust`. Access: refer.
  */
-export class CmAddToTrust extends $kinds.KindObject<"task/cm/add-to-trust"> {
+export class CmAddToTrust extends $kinds.KindObject<
+  "task/cm/add-to-trust"
+> {
   static readonly KIND: "task/cm/add-to-trust";
   static readonly ACCESS: "refer";
 }
@@ -46,7 +51,9 @@ export class CmAddToTrust extends $kinds.KindObject<"task/cm/add-to-trust"> {
  *
  * Kind `task/cm/config-sync`. Access: refer.
  */
-export class CmConfigSync extends $kinds.KindObject<"task/cm/config-sync"> {
+export class CmConfigSync extends $kinds.KindObject<
+  "task/cm/config-sync"
+> {
   static readonly KIND: "task/cm/config-sync";
   static readonly ACCESS: "refer";
 }
@@ -56,8 +63,9 @@ export class CmConfigSync extends $kinds.KindObject<"task/cm/config-sync"> {
  *
  * Kind `task/cm/remove-from-trust`. Access: refer.
  */
-export class CmRemoveFromTrust
-  extends $kinds.KindObject<"task/cm/remove-from-trust"> {
+export class CmRemoveFromTrust extends $kinds.KindObject<
+  "task/cm/remove-from-trust"
+> {
   static readonly KIND: "task/cm/remove-from-trust";
   static readonly ACCESS: "refer";
 }
@@ -67,7 +75,9 @@ export class CmRemoveFromTrust
  *
  * Kind `task/ilx/plugin`. Access: refer.
  */
-export class IlxPlugin extends $kinds.KindObject<"task/ilx/plugin"> {
+export class IlxPlugin extends $kinds.KindObject<
+  "task/ilx/plugin"
+> {
   static readonly KIND: "task/ilx/plugin";
   static readonly ACCESS: "refer";
 }
@@ -77,8 +87,9 @@ export class IlxPlugin extends $kinds.KindObject<"task/ilx/plugin"> {
  *
  * Kind `task/ltm/classification/signatures`. Access: refer.
  */
-export class LtmClassificationSignatures
-  extends $kinds.KindObject<"task/ltm/classification/signatures"> {
+export class LtmClassificationSignatures extends $kinds.KindObject<
+  "task/ltm/classification/signatures"
+> {
   static readonly KIND: "task/ltm/classification/signatures";
   static readonly ACCESS: "refer";
 }
@@ -88,8 +99,9 @@ export class LtmClassificationSignatures
  *
  * Kind `task/ltm/classification/update-signatures`. Access: refer.
  */
-export class LtmClassificationUpdateSignatures
-  extends $kinds.KindObject<"task/ltm/classification/update-signatures"> {
+export class LtmClassificationUpdateSignatures extends $kinds.KindObject<
+  "task/ltm/classification/update-signatures"
+> {
   static readonly KIND: "task/ltm/classification/update-signatures";
   static readonly ACCESS: "refer";
 }
@@ -99,8 +111,9 @@ export class LtmClassificationUpdateSignatures
  *
  * Kind `task/ltm/classification/urldb-feed-list`. Access: refer.
  */
-export class LtmClassificationUrldbFeedList
-  extends $kinds.KindObject<"task/ltm/classification/urldb-feed-list"> {
+export class LtmClassificationUrldbFeedList extends $kinds.KindObject<
+  "task/ltm/classification/urldb-feed-list"
+> {
   static readonly KIND: "task/ltm/classification/urldb-feed-list";
   static readonly ACCESS: "refer";
 }
@@ -110,8 +123,9 @@ export class LtmClassificationUrldbFeedList
  *
  * Kind `task/ltm/dns/dns-express-db`. Access: refer.
  */
-export class LtmDnsDnsExpressDb
-  extends $kinds.KindObject<"task/ltm/dns/dns-express-db"> {
+export class LtmDnsDnsExpressDb extends $kinds.KindObject<
+  "task/ltm/dns/dns-express-db"
+> {
   static readonly KIND: "task/ltm/dns/dns-express-db";
   static readonly ACCESS: "refer";
 }
@@ -121,8 +135,9 @@ export class LtmDnsDnsExpressDb
  *
  * Kind `task/ltm/rule-profiler`. Access: refer.
  */
-export class LtmRuleProfiler
-  extends $kinds.KindObject<"task/ltm/rule-profiler"> {
+export class LtmRuleProfiler extends $kinds.KindObject<
+  "task/ltm/rule-profiler"
+> {
   static readonly KIND: "task/ltm/rule-profiler";
   static readonly ACCESS: "refer";
 }
@@ -132,8 +147,9 @@ export class LtmRuleProfiler
  *
  * Kind `task/ltm/tacdb/customdb`. Access: refer.
  */
-export class LtmTacdbCustomdb
-  extends $kinds.KindObject<"task/ltm/tacdb/customdb"> {
+export class LtmTacdbCustomdb extends $kinds.KindObject<
+  "task/ltm/tacdb/customdb"
+> {
   static readonly KIND: "task/ltm/tacdb/customdb";
   static readonly ACCESS: "refer";
 }
@@ -143,7 +159,9 @@ export class LtmTacdbCustomdb
  *
  * Kind `task/pem/subscribers`. Access: refer.
  */
-export class PemSubscribers extends $kinds.KindObject<"task/pem/subscribers"> {
+export class PemSubscribers extends $kinds.KindObject<
+  "task/pem/subscribers"
+> {
   static readonly KIND: "task/pem/subscribers";
   static readonly ACCESS: "refer";
 }
@@ -153,8 +171,9 @@ export class PemSubscribers extends $kinds.KindObject<"task/pem/subscribers"> {
  *
  * Kind `task/security/anti-fraud/engine-update`. Access: refer.
  */
-export class SecurityAntiFraudEngineUpdate
-  extends $kinds.KindObject<"task/security/anti-fraud/engine-update"> {
+export class SecurityAntiFraudEngineUpdate extends $kinds.KindObject<
+  "task/security/anti-fraud/engine-update"
+> {
   static readonly KIND: "task/security/anti-fraud/engine-update";
   static readonly ACCESS: "refer";
 }
@@ -164,8 +183,9 @@ export class SecurityAntiFraudEngineUpdate
  *
  * Kind `task/security/anti-fraud/signatures-update`. Access: refer.
  */
-export class SecurityAntiFraudSignaturesUpdate
-  extends $kinds.KindObject<"task/security/anti-fraud/signatures-update"> {
+export class SecurityAntiFraudSignaturesUpdate extends $kinds.KindObject<
+  "task/security/anti-fraud/signatures-update"
+> {
   static readonly KIND: "task/security/anti-fraud/signatures-update";
   static readonly ACCESS: "refer";
 }
@@ -175,8 +195,9 @@ export class SecurityAntiFraudSignaturesUpdate
  *
  * Kind `task/security/firewall/fqdn-entity`. Access: refer.
  */
-export class SecurityFirewallFqdnEntity
-  extends $kinds.KindObject<"task/security/firewall/fqdn-entity"> {
+export class SecurityFirewallFqdnEntity extends $kinds.KindObject<
+  "task/security/firewall/fqdn-entity"
+> {
   static readonly KIND: "task/security/firewall/fqdn-entity";
   static readonly ACCESS: "refer";
 }
@@ -186,8 +207,9 @@ export class SecurityFirewallFqdnEntity
  *
  * Kind `task/security/ip-intelligence/feed-list`. Access: refer.
  */
-export class SecurityIpIntelligenceFeedList
-  extends $kinds.KindObject<"task/security/ip-intelligence/feed-list"> {
+export class SecurityIpIntelligenceFeedList extends $kinds.KindObject<
+  "task/security/ip-intelligence/feed-list"
+> {
   static readonly KIND: "task/security/ip-intelligence/feed-list";
   static readonly ACCESS: "refer";
 }
@@ -197,8 +219,9 @@ export class SecurityIpIntelligenceFeedList
  *
  * Kind `task/sys/classification-signature`. Access: refer.
  */
-export class SysClassificationSignature
-  extends $kinds.KindObject<"task/sys/classification-signature"> {
+export class SysClassificationSignature extends $kinds.KindObject<
+  "task/sys/classification-signature"
+> {
   static readonly KIND: "task/sys/classification-signature";
   static readonly ACCESS: "refer";
 }
@@ -208,7 +231,9 @@ export class SysClassificationSignature
  *
  * Kind `task/sys/config`. Access: refer.
  */
-export class SysConfig extends $kinds.KindObject<"task/sys/config"> {
+export class SysConfig extends $kinds.KindObject<
+  "task/sys/config"
+> {
   static readonly KIND: "task/sys/config";
   static readonly ACCESS: "refer";
 }
@@ -218,7 +243,9 @@ export class SysConfig extends $kinds.KindObject<"task/sys/config"> {
  *
  * Kind `task/sys/failover`. Access: refer.
  */
-export class SysFailover extends $kinds.KindObject<"task/sys/failover"> {
+export class SysFailover extends $kinds.KindObject<
+  "task/sys/failover"
+> {
   static readonly KIND: "task/sys/failover";
   static readonly ACCESS: "refer";
 }
@@ -228,7 +255,9 @@ export class SysFailover extends $kinds.KindObject<"task/sys/failover"> {
  *
  * Kind `task/sys/geoip`. Access: refer.
  */
-export class SysGeoip extends $kinds.KindObject<"task/sys/geoip"> {
+export class SysGeoip extends $kinds.KindObject<
+  "task/sys/geoip"
+> {
   static readonly KIND: "task/sys/geoip";
   static readonly ACCESS: "refer";
 }
@@ -238,7 +267,9 @@ export class SysGeoip extends $kinds.KindObject<"task/sys/geoip"> {
  *
  * Kind `task/sys/rollback`. Access: refer.
  */
-export class SysRollback extends $kinds.KindObject<"task/sys/rollback"> {
+export class SysRollback extends $kinds.KindObject<
+  "task/sys/rollback"
+> {
   static readonly KIND: "task/sys/rollback";
   static readonly ACCESS: "refer";
 }
@@ -248,7 +279,9 @@ export class SysRollback extends $kinds.KindObject<"task/sys/rollback"> {
  *
  * Kind `task/sys/ucs`. Access: refer.
  */
-export class SysUcs extends $kinds.KindObject<"task/sys/ucs"> {
+export class SysUcs extends $kinds.KindObject<
+  "task/sys/ucs"
+> {
   static readonly KIND: "task/sys/ucs";
   static readonly ACCESS: "refer";
 }
@@ -258,7 +291,9 @@ export class SysUcs extends $kinds.KindObject<"task/sys/ucs"> {
  *
  * Kind `task/util/ihealth`. Access: refer.
  */
-export class UtilIhealth extends $kinds.KindObject<"task/util/ihealth"> {
+export class UtilIhealth extends $kinds.KindObject<
+  "task/util/ihealth"
+> {
   static readonly KIND: "task/util/ihealth";
   static readonly ACCESS: "refer";
 }
@@ -268,7 +303,9 @@ export class UtilIhealth extends $kinds.KindObject<"task/util/ihealth"> {
  *
  * Kind `task/util/qkcloud`. Access: refer.
  */
-export class UtilQkcloud extends $kinds.KindObject<"task/util/qkcloud"> {
+export class UtilQkcloud extends $kinds.KindObject<
+  "task/util/qkcloud"
+> {
   static readonly KIND: "task/util/qkcloud";
   static readonly ACCESS: "refer";
 }
@@ -278,7 +315,9 @@ export class UtilQkcloud extends $kinds.KindObject<"task/util/qkcloud"> {
  *
  * Kind `task/vcmp/guest`. Access: refer.
  */
-export class VcmpGuest extends $kinds.KindObject<"task/vcmp/guest"> {
+export class VcmpGuest extends $kinds.KindObject<
+  "task/vcmp/guest"
+> {
   static readonly KIND: "task/vcmp/guest";
   static readonly ACCESS: "refer";
 }
@@ -288,7 +327,9 @@ export class VcmpGuest extends $kinds.KindObject<"task/vcmp/guest"> {
  *
  * Kind `task/wam/policy`. Access: refer.
  */
-export class WamPolicy extends $kinds.KindObject<"task/wam/policy"> {
+export class WamPolicy extends $kinds.KindObject<
+  "task/wam/policy"
+> {
   static readonly KIND: "task/wam/policy";
   static readonly ACCESS: "refer";
 }
@@ -298,8 +339,9 @@ export class WamPolicy extends $kinds.KindObject<"task/wam/policy"> {
  *
  * Kind `task/wom/diagnose-conn`. Access: refer.
  */
-export class WomDiagnoseConn
-  extends $kinds.KindObject<"task/wom/diagnose-conn"> {
+export class WomDiagnoseConn extends $kinds.KindObject<
+  "task/wom/diagnose-conn"
+> {
   static readonly KIND: "task/wom/diagnose-conn";
   static readonly ACCESS: "refer";
 }
@@ -309,8 +351,9 @@ export class WomDiagnoseConn
  *
  * Kind `task/wom/verify-config`. Access: refer.
  */
-export class WomVerifyConfig
-  extends $kinds.KindObject<"task/wom/verify-config"> {
+export class WomVerifyConfig extends $kinds.KindObject<
+  "task/wom/verify-config"
+> {
   static readonly KIND: "task/wom/verify-config";
   static readonly ACCESS: "refer";
 }

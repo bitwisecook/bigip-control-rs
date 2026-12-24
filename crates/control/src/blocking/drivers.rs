@@ -21,6 +21,7 @@ use bigip_driver_archive::{ArchiveDriver, Format};
 use bigip_driver_rest::RestDriver;
 use bigip_driver_tmctl::TmctlDriver;
 use bigip_driver_tmsh::TmshDriver;
+use bigip_transport::HttpExchange;
 
 use super::Providers;
 use crate::connection::{Carries, Connection};
@@ -281,7 +282,9 @@ impl Driver {
                 (Bound::Codec(Arc::new(codec)), Some(writes))
             }
             Route::Tmsh(connection) => {
-                let codec = TmshCodec::new(connection.tmsh_carrier("the tmsh driver")?);
+                connection.tmsh_carrier("the tmsh driver")?;
+                let carrier: Arc<dyn bigip_transport::TmshCarrier> = Arc::new(connection.clone());
+                let codec = TmshCodec::new(carrier);
                 let codec = match &providers.secrets {
                     Some(resolver) => codec.with_secrets(Arc::clone(resolver)),
                     None => codec,
@@ -457,6 +460,14 @@ impl Drivers {
     ) -> Option<bigip_adaptor::baseline::first_contact::Probe> {
         self.0.iter().find_map(|driver| match &driver.route {
             Route::Rest(connection) => bootstrap_probe(connection, authority, providers),
+            _ => None,
+        })
+    }
+
+    /// The exchange of the first REST driver, with its login.
+    pub(super) fn rest(&self) -> Option<Arc<dyn HttpExchange>> {
+        self.0.iter().find_map(|driver| match &driver.route {
+            Route::Rest(connection) => connection.http("statistics").ok(),
             _ => None,
         })
     }

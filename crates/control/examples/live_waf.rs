@@ -149,7 +149,7 @@ fn waf_state(shell: &Shell) -> Json {
         .as_array()
         .into_iter()
         .flatten()
-        .map(|u| json!([u["protocol"], u["name"], u["isAllowed"]]))
+        .map(|u| json!([u["protocol"], u["name"], u["performStaging"]]))
         .collect();
     json!({
         "enforcement_mode": policy["enforcementMode"],
@@ -485,8 +485,8 @@ fn main() {
                 );
                 tx.set(
                     &policy,
-                    &["urls", "http:/a", "is-allowed"],
-                    Value::Flag(false),
+                    &["urls", "http:/a", "perform-staging"],
+                    Value::Flag(true),
                 );
             },
         );

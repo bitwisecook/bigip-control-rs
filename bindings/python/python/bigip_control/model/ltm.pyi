@@ -1277,7 +1277,7 @@ class DataGroupInternalRecords(Object):
 
     @property
     def data(self) -> str | None:
-        """data."""
+        """data. Default: ````."""
 
 class DefaultNodeMonitor(Object):
     """ltm/default-node-monitor.

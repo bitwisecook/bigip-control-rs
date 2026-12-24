@@ -363,6 +363,18 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.activation.sync-unread"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.activation.synchronised"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.adaptor.authority"
 facts = { class = "not-found", advice = "never", template = "" }
 
@@ -1377,6 +1389,12 @@ facts = { class = "integrity", advice = "operator-action", template = "the journ
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.run.closure"
+facts = { class = "invalid", advice = "never", template = "the end of a run in doubt needs an actor and a reason" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.run.failed"
 facts = { class = "any", advice = "never", template = "" }
 
@@ -1391,6 +1409,12 @@ part = "errors"
 record = "code"
 id = "bigip.run.lock"
 facts = { class = "integrity", advice = "operator-action", template = "the record of a lock does not parse" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.not-closable"
+facts = { class = "conflict", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -1421,6 +1445,12 @@ part = "errors"
 record = "code"
 id = "bigip.run.units"
 facts = { class = "invalid", advice = "never", template = "the run has no unit left to submit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.save.partitions"
+facts = { class = "invalid", advice = "never", template = "name one partition or more to save, without Common" }
 
 [[record]]
 part = "errors"

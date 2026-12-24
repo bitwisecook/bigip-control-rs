@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `api-protection`. Access: refer.
  */
-export class ApiProtection extends $kinds.KindObject<"api-protection"> {
+export class ApiProtection extends $kinds.KindObject<
+  "api-protection"
+> {
   static readonly KIND: "api-protection";
   static readonly ACCESS: "refer";
 }
@@ -25,8 +27,9 @@ export class ApiProtection extends $kinds.KindObject<"api-protection"> {
  *
  * Kind `api-protection/profile/apiprotection`. Access: refer.
  */
-export class ProfileApiprotection
-  extends $kinds.KindObject<"api-protection/profile/apiprotection"> {
+export class ProfileApiprotection extends $kinds.KindObject<
+  "api-protection/profile/apiprotection"
+> {
   static readonly KIND: "api-protection/profile/apiprotection";
   static readonly ACCESS: "refer";
 }
@@ -36,10 +39,9 @@ export class ProfileApiprotection
  *
  * Kind `api-protection/profile/apiprotection/black-white-lists`. Access: refer.
  */
-export class ProfileApiprotectionBlackWhiteLists
-  extends $kinds.KindObject<
-    "api-protection/profile/apiprotection/black-white-lists"
-  > {
+export class ProfileApiprotectionBlackWhiteLists extends $kinds.KindObject<
+  "api-protection/profile/apiprotection/black-white-lists"
+> {
   static readonly KIND:
     "api-protection/profile/apiprotection/black-white-lists";
   static readonly ACCESS: "refer";
@@ -50,8 +52,9 @@ export class ProfileApiprotectionBlackWhiteLists
  *
  * Kind `api-protection/profile/apiprotection/paths`. Access: refer.
  */
-export class ProfileApiprotectionPaths
-  extends $kinds.KindObject<"api-protection/profile/apiprotection/paths"> {
+export class ProfileApiprotectionPaths extends $kinds.KindObject<
+  "api-protection/profile/apiprotection/paths"
+> {
   static readonly KIND: "api-protection/profile/apiprotection/paths";
   static readonly ACCESS: "refer";
 }
@@ -61,10 +64,9 @@ export class ProfileApiprotectionPaths
  *
  * Kind `api-protection/profile/apiprotection/rate-limiting-configs`. Access: refer.
  */
-export class ProfileApiprotectionRateLimitingConfigs
-  extends $kinds.KindObject<
-    "api-protection/profile/apiprotection/rate-limiting-configs"
-  > {
+export class ProfileApiprotectionRateLimitingConfigs extends $kinds.KindObject<
+  "api-protection/profile/apiprotection/rate-limiting-configs"
+> {
   static readonly KIND:
     "api-protection/profile/apiprotection/rate-limiting-configs";
   static readonly ACCESS: "refer";
@@ -75,10 +77,9 @@ export class ProfileApiprotectionRateLimitingConfigs
  *
  * Kind `api-protection/profile/apiprotection/rate-limiting-keys`. Access: refer.
  */
-export class ProfileApiprotectionRateLimitingKeys
-  extends $kinds.KindObject<
-    "api-protection/profile/apiprotection/rate-limiting-keys"
-  > {
+export class ProfileApiprotectionRateLimitingKeys extends $kinds.KindObject<
+  "api-protection/profile/apiprotection/rate-limiting-keys"
+> {
   static readonly KIND:
     "api-protection/profile/apiprotection/rate-limiting-keys";
   static readonly ACCESS: "refer";
@@ -89,8 +90,9 @@ export class ProfileApiprotectionRateLimitingKeys
  *
  * Kind `api-protection/profile/apiprotection/responses`. Access: refer.
  */
-export class ProfileApiprotectionResponses
-  extends $kinds.KindObject<"api-protection/profile/apiprotection/responses"> {
+export class ProfileApiprotectionResponses extends $kinds.KindObject<
+  "api-protection/profile/apiprotection/responses"
+> {
   static readonly KIND: "api-protection/profile/apiprotection/responses";
   static readonly ACCESS: "refer";
 }
@@ -100,8 +102,9 @@ export class ProfileApiprotectionResponses
  *
  * Kind `api-protection/profile/apiprotection/servers`. Access: refer.
  */
-export class ProfileApiprotectionServers
-  extends $kinds.KindObject<"api-protection/profile/apiprotection/servers"> {
+export class ProfileApiprotectionServers extends $kinds.KindObject<
+  "api-protection/profile/apiprotection/servers"
+> {
   static readonly KIND: "api-protection/profile/apiprotection/servers";
   static readonly ACCESS: "refer";
 }
@@ -111,8 +114,9 @@ export class ProfileApiprotectionServers
  *
  * Kind `api-protection/rate-limiting-config`. Access: refer.
  */
-export class RateLimitingConfig
-  extends $kinds.KindObject<"api-protection/rate-limiting-config"> {
+export class RateLimitingConfig extends $kinds.KindObject<
+  "api-protection/rate-limiting-config"
+> {
   static readonly KIND: "api-protection/rate-limiting-config";
   static readonly ACCESS: "refer";
 }
@@ -122,8 +126,9 @@ export class RateLimitingConfig
  *
  * Kind `api-protection/rate-limiting-config/keys`. Access: refer.
  */
-export class RateLimitingConfigKeys
-  extends $kinds.KindObject<"api-protection/rate-limiting-config/keys"> {
+export class RateLimitingConfigKeys extends $kinds.KindObject<
+  "api-protection/rate-limiting-config/keys"
+> {
   static readonly KIND: "api-protection/rate-limiting-config/keys";
   static readonly ACCESS: "refer";
 }
@@ -133,8 +138,9 @@ export class RateLimitingConfigKeys
  *
  * Kind `api-protection/rate-limiting-key`. Access: refer.
  */
-export class RateLimitingKey
-  extends $kinds.KindObject<"api-protection/rate-limiting-key"> {
+export class RateLimitingKey extends $kinds.KindObject<
+  "api-protection/rate-limiting-key"
+> {
   static readonly KIND: "api-protection/rate-limiting-key";
   static readonly ACCESS: "refer";
 }
@@ -144,7 +150,9 @@ export class RateLimitingKey
  *
  * Kind `api-protection/response`. Access: refer.
  */
-export class Response extends $kinds.KindObject<"api-protection/response"> {
+export class Response extends $kinds.KindObject<
+  "api-protection/response"
+> {
   static readonly KIND: "api-protection/response";
   static readonly ACCESS: "refer";
 }
@@ -154,8 +162,9 @@ export class Response extends $kinds.KindObject<"api-protection/response"> {
  *
  * Kind `api-protection/response/headers`. Access: refer.
  */
-export class ResponseHeaders
-  extends $kinds.KindObject<"api-protection/response/headers"> {
+export class ResponseHeaders extends $kinds.KindObject<
+  "api-protection/response/headers"
+> {
   static readonly KIND: "api-protection/response/headers";
   static readonly ACCESS: "refer";
 }
@@ -165,7 +174,9 @@ export class ResponseHeaders
  *
  * Kind `api-protection/server`. Access: refer.
  */
-export class Server extends $kinds.KindObject<"api-protection/server"> {
+export class Server extends $kinds.KindObject<
+  "api-protection/server"
+> {
   static readonly KIND: "api-protection/server";
   static readonly ACCESS: "refer";
 }

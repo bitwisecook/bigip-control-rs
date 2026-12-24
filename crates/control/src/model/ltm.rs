@@ -2698,7 +2698,7 @@ read_kind! {
 }
 
 impl<'v> DataGroupInternalRecords<'v> {
-    /// data.
+    /// data. Default: ``.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.

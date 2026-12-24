@@ -97,6 +97,52 @@
     },
     {
       "applied": false,
+      "case": "access-apply/status-400-no-reason",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.commit.lost",
+          "delivery": "not-sent",
+          "kind": "error",
+          "retry": "after-delay",
+          "retry_class": null,
+          "retryable": true
+        },
+        "state": "not-committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.400",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "access-apply/status-400-no-reason-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.400",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": false,
       "case": "access-apply/status-401",
       "result": {
         "class": "refused",
@@ -375,6 +421,19 @@
       "tries": 1
     },
     {
+      "case": "rest-read/status-400-no-reason",
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.400",
+        "delivery": "answered",
+        "kind": "error",
+        "retry": "after-delay",
+        "retry_class": "read",
+        "retryable": true
+      },
+      "tries": 1
+    },
+    {
       "case": "rest-read/status-401",
       "result": {
         "class": "unauthenticated",
@@ -552,6 +611,52 @@
         "retryable": false
       },
       "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "rest-transaction/status-400-no-reason",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.commit.lost",
+          "delivery": "not-sent",
+          "kind": "error",
+          "retry": "after-delay",
+          "retry_class": null,
+          "retryable": true
+        },
+        "state": "not-committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.400",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "rest-transaction/status-400-no-reason-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.400",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
     },
     {
       "applied": false,
@@ -864,6 +969,14 @@
     },
     {
       "applied": true,
+      "case": "tmsh-transaction/status-400-no-reason-after-apply",
+      "result": {
+        "kind": "committed"
+      },
+      "state": "committed"
+    },
+    {
+      "applied": true,
       "case": "tmsh-transaction/status-500-after-apply",
       "result": {
         "kind": "committed"
@@ -971,6 +1084,52 @@
         "retryable": false
       },
       "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk-under-tmsh/status-400-no-reason",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.waf.bulk-unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.400",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "waf-bulk-under-tmsh/status-400-no-reason-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.400",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
     },
     {
       "applied": false,
@@ -1227,6 +1386,52 @@
         "retryable": false
       },
       "state": "refused"
+    },
+    {
+      "applied": false,
+      "case": "waf-bulk/status-400-no-reason",
+      "recovered": {
+        "result": {
+          "class": "unavailable",
+          "code": "bigip.waf.bulk-unknown",
+          "delivery": "maybe-delivered",
+          "kind": "in-doubt",
+          "retry": "inspect-attempt",
+          "retry_class": null,
+          "retryable": false
+        },
+        "state": "in-doubt"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.400",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
+    },
+    {
+      "applied": true,
+      "case": "waf-bulk/status-400-no-reason-after-apply",
+      "recovered": {
+        "result": {
+          "kind": "committed"
+        },
+        "state": "committed"
+      },
+      "result": {
+        "class": "unavailable",
+        "code": "bigip.rest.400",
+        "delivery": "maybe-delivered",
+        "kind": "in-doubt",
+        "retry": "inspect-attempt",
+        "retry_class": null,
+        "retryable": false
+      },
+      "state": "in-doubt"
     },
     {
       "applied": false,

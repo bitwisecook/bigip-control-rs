@@ -355,6 +355,12 @@ fn run_ids(participant: &Participant) -> BTreeSet<String> {
     ids
 }
 
+/// The stage that this run belongs to.
+pub(crate) fn stage_of(store: &dyn Store, run: &str) -> Result<Option<String>, Problem> {
+    let has = |record: &EstateRecord| record.participants.iter().any(|p| run_ids(p).contains(run));
+    Ok(store.estates()?.into_iter().find(has).map(|r| r.id))
+}
+
 /// The stage of this run that a person ended. Such a run settles what it sent,
 /// and sends no more changes.
 pub(crate) fn closed_stage(store: &dyn Store, run: &str) -> Result<Option<String>, Problem> {

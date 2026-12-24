@@ -1262,3 +1262,36 @@ fn a_deleted_virtual_server_comes_back() {
     ];
     goes_and_comes_back("ltm/virtual", &given);
 }
+
+/// A record without data has an empty text on both routes, and `none` is a word.
+#[test]
+fn the_data_of_a_record_is_cleared_and_given_back() {
+    let device = Device::with_pool("/P/pool", &[("/P/a:80", 1)]);
+    let records = [("one", "1"), ("two", "none"), ("three", "")];
+    let records = records.map(|(name, data)| (name.to_owned(), data.to_owned()));
+    device.state().data_groups = [("/P/hosts".to_owned(), (records.into(), 5))].into();
+    let key = ObjectRef::new("ltm/data-group/internal", "/P/hosts");
+    let stored = || device.state().data_groups["/P/hosts"].0.clone();
+    let before = stored();
+    for codec in codecs(&device) {
+        let clear = |record: &str| {
+            let edit = Edit::Clear {
+                key: key.clone(),
+                path: FieldPath::new(["records", record, "data"]),
+            };
+            let (units, blockers) = plan(&codec, edit);
+            assert_eq!(codes(&blockers), <[&str; 0]>::default(), "{}", codec.name);
+            units
+        };
+        assert_eq!(clear("three"), [], "{}", codec.name);
+        for record in ["one", "two"] {
+            let units = clear(record);
+            send(&codec, &units, &format!("{}-{record}", codec.name));
+            assert_eq!(stored()[record], "", "{}", codec.name);
+            assert_eq!(clear(record), [], "{}", codec.name);
+            let back = inverse(&codec, &units, &key);
+            send(&codec, &back, &format!("{}-{record}-back", codec.name));
+            assert_eq!(stored(), before, "{}", codec.name);
+        }
+    }
+}

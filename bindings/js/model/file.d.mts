@@ -15,8 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `file/apm/aaa/kerberos-keytab-file`. Access: refer.
  */
-export class ApmAaaKerberosKeytabFile
-  extends $kinds.KindObject<"file/apm/aaa/kerberos-keytab-file"> {
+export class ApmAaaKerberosKeytabFile extends $kinds.KindObject<
+  "file/apm/aaa/kerberos-keytab-file"
+> {
   static readonly KIND: "file/apm/aaa/kerberos-keytab-file";
   static readonly ACCESS: "refer";
 }
@@ -26,8 +27,9 @@ export class ApmAaaKerberosKeytabFile
  *
  * Kind `file/apm/aaa/ping-access-properties-files`. Access: refer.
  */
-export class ApmAaaPingAccessPropertiesFiles
-  extends $kinds.KindObject<"file/apm/aaa/ping-access-properties-files"> {
+export class ApmAaaPingAccessPropertiesFiles extends $kinds.KindObject<
+  "file/apm/aaa/ping-access-properties-files"
+> {
   static readonly KIND: "file/apm/aaa/ping-access-properties-files";
   static readonly ACCESS: "refer";
 }
@@ -37,8 +39,9 @@ export class ApmAaaPingAccessPropertiesFiles
  *
  * Kind `file/apm/aaa/securid-config-files`. Access: refer.
  */
-export class ApmAaaSecuridConfigFiles
-  extends $kinds.KindObject<"file/apm/aaa/securid-config-files"> {
+export class ApmAaaSecuridConfigFiles extends $kinds.KindObject<
+  "file/apm/aaa/securid-config-files"
+> {
   static readonly KIND: "file/apm/aaa/securid-config-files";
   static readonly ACCESS: "refer";
 }
@@ -48,8 +51,9 @@ export class ApmAaaSecuridConfigFiles
  *
  * Kind `file/apm/epsec/epsec-file-object`. Access: refer.
  */
-export class ApmEpsecEpsecFileObject
-  extends $kinds.KindObject<"file/apm/epsec/epsec-file-object"> {
+export class ApmEpsecEpsecFileObject extends $kinds.KindObject<
+  "file/apm/epsec/epsec-file-object"
+> {
   static readonly KIND: "file/apm/epsec/epsec-file-object";
   static readonly ACCESS: "refer";
 }
@@ -59,8 +63,9 @@ export class ApmEpsecEpsecFileObject
  *
  * Kind `file/apm/policy/customization-group`. Access: refer.
  */
-export class ApmPolicyCustomizationGroup
-  extends $kinds.KindObject<"file/apm/policy/customization-group"> {
+export class ApmPolicyCustomizationGroup extends $kinds.KindObject<
+  "file/apm/policy/customization-group"
+> {
   static readonly KIND: "file/apm/policy/customization-group";
   static readonly ACCESS: "refer";
 }
@@ -70,8 +75,9 @@ export class ApmPolicyCustomizationGroup
  *
  * Kind `file/apm/policy/customization-image-file`. Access: refer.
  */
-export class ApmPolicyCustomizationImageFile
-  extends $kinds.KindObject<"file/apm/policy/customization-image-file"> {
+export class ApmPolicyCustomizationImageFile extends $kinds.KindObject<
+  "file/apm/policy/customization-image-file"
+> {
   static readonly KIND: "file/apm/policy/customization-image-file";
   static readonly ACCESS: "refer";
 }
@@ -81,8 +87,9 @@ export class ApmPolicyCustomizationImageFile
  *
  * Kind `file/apm/policy/customization-template-file`. Access: refer.
  */
-export class ApmPolicyCustomizationTemplateFile
-  extends $kinds.KindObject<"file/apm/policy/customization-template-file"> {
+export class ApmPolicyCustomizationTemplateFile extends $kinds.KindObject<
+  "file/apm/policy/customization-template-file"
+> {
   static readonly KIND: "file/apm/policy/customization-template-file";
   static readonly ACCESS: "refer";
 }
@@ -92,8 +99,9 @@ export class ApmPolicyCustomizationTemplateFile
  *
  * Kind `file/apm/resource/sandbox-file`. Access: refer.
  */
-export class ApmResourceSandboxFile
-  extends $kinds.KindObject<"file/apm/resource/sandbox-file"> {
+export class ApmResourceSandboxFile extends $kinds.KindObject<
+  "file/apm/resource/sandbox-file"
+> {
   static readonly KIND: "file/apm/resource/sandbox-file";
   static readonly ACCESS: "refer";
 }

@@ -15,8 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `live-update/asm-attack-signatures/installations`. Access: refer.
  */
-export class AsmAttackSignaturesInstallations
-  extends $kinds.KindObject<"live-update/asm-attack-signatures/installations"> {
+export class AsmAttackSignaturesInstallations extends $kinds.KindObject<
+  "live-update/asm-attack-signatures/installations"
+> {
   static readonly KIND: "live-update/asm-attack-signatures/installations";
   static readonly ACCESS: "refer";
 }
@@ -26,8 +27,9 @@ export class AsmAttackSignaturesInstallations
  *
  * Kind `live-update/asm-attack-signatures/update-files`. Access: refer.
  */
-export class AsmAttackSignaturesUpdateFiles
-  extends $kinds.KindObject<"live-update/asm-attack-signatures/update-files"> {
+export class AsmAttackSignaturesUpdateFiles extends $kinds.KindObject<
+  "live-update/asm-attack-signatures/update-files"
+> {
   static readonly KIND: "live-update/asm-attack-signatures/update-files";
   static readonly ACCESS: "refer";
 }
@@ -37,8 +39,9 @@ export class AsmAttackSignaturesUpdateFiles
  *
  * Kind `live-update/behavioral-waf/installations`. Access: refer.
  */
-export class BehavioralWafInstallations
-  extends $kinds.KindObject<"live-update/behavioral-waf/installations"> {
+export class BehavioralWafInstallations extends $kinds.KindObject<
+  "live-update/behavioral-waf/installations"
+> {
   static readonly KIND: "live-update/behavioral-waf/installations";
   static readonly ACCESS: "refer";
 }
@@ -48,8 +51,9 @@ export class BehavioralWafInstallations
  *
  * Kind `live-update/behavioral-waf/update-files`. Access: refer.
  */
-export class BehavioralWafUpdateFiles
-  extends $kinds.KindObject<"live-update/behavioral-waf/update-files"> {
+export class BehavioralWafUpdateFiles extends $kinds.KindObject<
+  "live-update/behavioral-waf/update-files"
+> {
   static readonly KIND: "live-update/behavioral-waf/update-files";
   static readonly ACCESS: "refer";
 }
@@ -59,8 +63,9 @@ export class BehavioralWafUpdateFiles
  *
  * Kind `live-update/bot-signatures/installations`. Access: refer.
  */
-export class BotSignaturesInstallations
-  extends $kinds.KindObject<"live-update/bot-signatures/installations"> {
+export class BotSignaturesInstallations extends $kinds.KindObject<
+  "live-update/bot-signatures/installations"
+> {
   static readonly KIND: "live-update/bot-signatures/installations";
   static readonly ACCESS: "refer";
 }
@@ -70,8 +75,9 @@ export class BotSignaturesInstallations
  *
  * Kind `live-update/bot-signatures/update-files`. Access: refer.
  */
-export class BotSignaturesUpdateFiles
-  extends $kinds.KindObject<"live-update/bot-signatures/update-files"> {
+export class BotSignaturesUpdateFiles extends $kinds.KindObject<
+  "live-update/bot-signatures/update-files"
+> {
   static readonly KIND: "live-update/bot-signatures/update-files";
   static readonly ACCESS: "refer";
 }
@@ -81,8 +87,9 @@ export class BotSignaturesUpdateFiles
  *
  * Kind `live-update/browser-challenges/installations`. Access: refer.
  */
-export class BrowserChallengesInstallations
-  extends $kinds.KindObject<"live-update/browser-challenges/installations"> {
+export class BrowserChallengesInstallations extends $kinds.KindObject<
+  "live-update/browser-challenges/installations"
+> {
   static readonly KIND: "live-update/browser-challenges/installations";
   static readonly ACCESS: "refer";
 }
@@ -92,8 +99,9 @@ export class BrowserChallengesInstallations
  *
  * Kind `live-update/browser-challenges/update-files`. Access: refer.
  */
-export class BrowserChallengesUpdateFiles
-  extends $kinds.KindObject<"live-update/browser-challenges/update-files"> {
+export class BrowserChallengesUpdateFiles extends $kinds.KindObject<
+  "live-update/browser-challenges/update-files"
+> {
   static readonly KIND: "live-update/browser-challenges/update-files";
   static readonly ACCESS: "refer";
 }
@@ -103,8 +111,9 @@ export class BrowserChallengesUpdateFiles
  *
  * Kind `live-update/file-transfer/downloads`. Access: refer.
  */
-export class FileTransferDownloads
-  extends $kinds.KindObject<"live-update/file-transfer/downloads"> {
+export class FileTransferDownloads extends $kinds.KindObject<
+  "live-update/file-transfer/downloads"
+> {
   static readonly KIND: "live-update/file-transfer/downloads";
   static readonly ACCESS: "refer";
 }
@@ -114,8 +123,9 @@ export class FileTransferDownloads
  *
  * Kind `live-update/file-transfer/uploads`. Access: refer.
  */
-export class FileTransferUploads
-  extends $kinds.KindObject<"live-update/file-transfer/uploads"> {
+export class FileTransferUploads extends $kinds.KindObject<
+  "live-update/file-transfer/uploads"
+> {
   static readonly KIND: "live-update/file-transfer/uploads";
   static readonly ACCESS: "refer";
 }
@@ -125,8 +135,9 @@ export class FileTransferUploads
  *
  * Kind `live-update/server-technologies/installations`. Access: refer.
  */
-export class ServerTechnologiesInstallations
-  extends $kinds.KindObject<"live-update/server-technologies/installations"> {
+export class ServerTechnologiesInstallations extends $kinds.KindObject<
+  "live-update/server-technologies/installations"
+> {
   static readonly KIND: "live-update/server-technologies/installations";
   static readonly ACCESS: "refer";
 }
@@ -136,8 +147,9 @@ export class ServerTechnologiesInstallations
  *
  * Kind `live-update/server-technologies/update-files`. Access: refer.
  */
-export class ServerTechnologiesUpdateFiles
-  extends $kinds.KindObject<"live-update/server-technologies/update-files"> {
+export class ServerTechnologiesUpdateFiles extends $kinds.KindObject<
+  "live-update/server-technologies/update-files"
+> {
   static readonly KIND: "live-update/server-technologies/update-files";
   static readonly ACCESS: "refer";
 }
@@ -147,8 +159,9 @@ export class ServerTechnologiesUpdateFiles
  *
  * Kind `live-update/threat-campaigns/installations`. Access: refer.
  */
-export class ThreatCampaignsInstallations
-  extends $kinds.KindObject<"live-update/threat-campaigns/installations"> {
+export class ThreatCampaignsInstallations extends $kinds.KindObject<
+  "live-update/threat-campaigns/installations"
+> {
   static readonly KIND: "live-update/threat-campaigns/installations";
   static readonly ACCESS: "refer";
 }
@@ -158,8 +171,9 @@ export class ThreatCampaignsInstallations
  *
  * Kind `live-update/threat-campaigns/update-files`. Access: refer.
  */
-export class ThreatCampaignsUpdateFiles
-  extends $kinds.KindObject<"live-update/threat-campaigns/update-files"> {
+export class ThreatCampaignsUpdateFiles extends $kinds.KindObject<
+  "live-update/threat-campaigns/update-files"
+> {
   static readonly KIND: "live-update/threat-campaigns/update-files";
   static readonly ACCESS: "refer";
 }

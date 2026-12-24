@@ -1574,7 +1574,7 @@ class PolicyUrl(Object):
         """Description."""
     @property
     def is_allowed(self) -> bool | None:
-        """Allowed. Default: ``true``."""
+        """Allowed. Default: ``true``. Only a replacement of the object changes it."""
     @property
     def perform_staging(self) -> bool | None:
         """Staging."""
@@ -1623,7 +1623,7 @@ class PolicyUrlEdit(Edit):
     def clear_description(self) -> None: ...
     @property
     def is_allowed(self) -> bool | None:
-        """Allowed. Default: ``true``."""
+        """Allowed. Default: ``true``. Only a replacement of the object changes it."""
     @is_allowed.setter
     def is_allowed(self, value: bool) -> None: ...
     def clear_is_allowed(self) -> None: ...
