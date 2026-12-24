@@ -1166,14 +1166,16 @@ fn a_cache_over_a_real_codec_gives_the_view_of_the_codec() {
             load(TmshCodec::new(Shell), &FOLLOW, true).unwrap(),
         ),
     ];
-    let call = Call::new().accept_kept(Duration::MAX);
+    let load = |bound: &Bound, read: &Read| {
+        bigip_adaptor::load_kept(&Call::new(), "east", bound, read, Duration::MAX).unwrap()
+    };
     for (name, source, want) in sources {
         let options = CacheOptions::new(Duration::from_secs(600));
         let cache = Cached::new(source, options, &Changes::default());
         let bound = Bound::Codec(Arc::new(cache.clone()));
         for round in 0..2 {
             let misses = cache.status().misses;
-            let view = bigip_adaptor::load(&call, "east", &bound, &request(&FOLLOW, true)).unwrap();
+            let view = load(&bound, &request(&FOLLOW, true));
             assert_eq!(view.observations(), want.observations(), "{name}");
             assert_eq!(cache.status().misses == misses, round == 1, "{name}");
         }
@@ -1181,7 +1183,7 @@ fn a_cache_over_a_real_codec_gives_the_view_of_the_codec() {
         let misses = cache.status().misses;
         let mut keys = want.observations().keys();
         let key = keys.find(|k| k.kind == Kind::new(POOL)).unwrap().clone();
-        let one = bigip_adaptor::load(&call, "east", &bound, &Read::key(key.clone())).unwrap();
+        let one = load(&bound, &Read::key(key.clone()));
         assert_eq!(one.observation(&key), want.observation(&key), "{name}");
         assert_eq!(cache.status().misses, misses, "{name}");
     }

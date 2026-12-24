@@ -208,7 +208,11 @@ fn pool(name: &str) -> ObjectRef {
 
 fn load(call: &Call, source: &Arc<dyn Source>, read: &Read) -> View {
     let bound = Bound::Codec(Arc::clone(source));
-    bigip_adaptor::load(call, "east-a", &bound, read).unwrap()
+    let view = match call.accepts_kept() {
+        Some(age) => bigip_adaptor::load_kept(call, "east-a", &bound, read, age),
+        None => bigip_adaptor::load(call, "east-a", &bound, read),
+    };
+    view.unwrap()
 }
 
 fn description(view: &View, name: &str) -> String {
@@ -512,9 +516,10 @@ fn a_thread_that_waits_obeys_its_deadline() {
     std::thread::scope(|scope| {
         scope.spawn(|| load(&kept(), &source, &Read::kind(POOL)));
         enter.recv().unwrap();
-        let short = Call::within(Duration::from_millis(30)).accept_kept(Duration::MAX);
+        let short = Call::within(Duration::from_millis(30));
         let bound = Bound::Codec(source.clone());
-        let late = bigip_adaptor::load(&short, "east-a", &bound, &Read::kind(POOL));
+        let late =
+            bigip_adaptor::load_kept(&short, "east-a", &bound, &Read::kind(POOL), Duration::MAX);
         leave.send(()).unwrap();
         assert_eq!(late.unwrap_err().class, Class::Deadline);
     });
@@ -612,7 +617,9 @@ fn rest_reads_only_the_names_and_the_appliance_sorts_them() {
     let source = cached(rest, minutes(5), &Changes::default());
     let appliance = Appliance::new("east-a", Bound::Codec(source), None);
     for _ in 0..2 {
-        let names = appliance.names(&kept(), &Kind::new(POOL)).unwrap();
+        let names = appliance
+            .names_kept(&Call::new(), &Kind::new(POOL), Duration::MAX)
+            .unwrap();
         assert_eq!(names, ["/P/a", "/P/b", "/P/c"].map(pool));
     }
     let paths = carrier.0.lock().unwrap();

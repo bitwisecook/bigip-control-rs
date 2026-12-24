@@ -7,8 +7,9 @@
 //! [`Cached`] takes a [`Source`] and is one, so it can stand in front of a list
 //! of drivers, behind one, or in front of another cache. It keeps whole kinds,
 //! single objects and lists of names, in memory. Only a call with
-//! [`Call::accept_kept`] uses it. Every other call goes past it, so an old
-//! answer never protects a write.
+//! [`Call::accept_kept`] uses it, and only [`crate::load_kept`] and
+//! [`Appliance::names_kept`](crate::Appliance::names_kept) make one. Every other
+//! read takes that off the call, so an old answer never protects a write.
 //!
 //! All caches of one device share its [`Changes`]. Each write empties them all,
 //! because BIG-IP also changes objects that a write does not name. While a
@@ -184,8 +185,8 @@ impl State {
 pub struct Changes {
     /// Changes when a write starts or ends on this device or on a peer.
     epoch: Arc<AtomicU64>,
-    /// The writes that run or are in doubt, with the object.
-    writes: Arc<Mutex<BTreeMap<String, Option<ObjectRef>>>>,
+    /// The writes that run or are in doubt.
+    writes: Arc<Mutex<BTreeSet<String>>>,
 }
 
 impl std::fmt::Debug for Changes {
@@ -211,7 +212,9 @@ impl Changes {
     /// Starts a write that does not go through [`Self::watch`]. Until
     /// [`Self::end`] with the same name, no cache gives or keeps an answer.
     pub fn begin(&self, name: impl Into<String>) {
-        self.start(name.into(), None);
+        let mut writes = self.writes();
+        writes.insert(name.into());
+        self.empty();
     }
 
     /// Ends [`Self::begin`].
@@ -245,21 +248,8 @@ impl Changes {
         }
     }
 
-    fn writes(&self) -> MutexGuard<'_, BTreeMap<String, Option<ObjectRef>>> {
+    fn writes(&self) -> MutexGuard<'_, BTreeSet<String>> {
         self.writes.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    fn start(&self, name: String, key: Option<ObjectRef>) {
-        let mut writes = self.writes();
-        writes.insert(name, key);
-        self.empty();
-    }
-
-    /// Ends each write of the object that was in doubt: it can no longer commit.
-    fn settle(&self, key: &ObjectRef) {
-        let mut writes = self.writes();
-        self.empty();
-        writes.retain(|_, held| held.as_ref() != Some(key));
     }
 
     /// The epoch, or `None` while a write runs.
@@ -780,34 +770,21 @@ struct Watched {
 
 impl Watched {
     /// Runs a write that has its result when it returns.
-    fn during<T>(&self, step: &str, key: &ObjectRef, work: impl FnOnce() -> T) -> T {
+    fn during<T>(&self, step: &str, work: impl FnOnce() -> T) -> T {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let next = NEXT.fetch_add(1, Ordering::Relaxed);
         let name = format!("{step} {next}");
-        self.changes.start(name.clone(), Some(key.clone()));
+        self.changes.begin(name.clone());
         let result = work();
         self.changes.end(&name);
         result
     }
 
-    /// Runs the end of an attempt. If it succeeds, no attempt that was in doubt
-    /// can commit.
-    fn after(
-        &self,
-        step: &str,
-        unit: &Unit,
-        work: impl FnOnce() -> Result<(), Problem>,
-    ) -> Result<(), Problem> {
-        let result = self.during(step, &unit.key, work);
-        if result.is_ok() {
-            self.changes.settle(&unit.key);
-        }
-        result
-    }
-
-    fn outcome(&self, attempt: &str, unit: &Unit, outcome: Outcome) -> Outcome {
+    /// Only the outcome of an attempt ends its doubt. The end of another run of
+    /// the same object proves nothing about it.
+    fn outcome(&self, attempt: &str, outcome: Outcome) -> Outcome {
         if matches!(outcome, Outcome::InDoubt { .. }) {
-            self.changes.start(attempt.into(), Some(unit.key.clone()));
+            self.changes.begin(attempt);
         } else {
             self.changes.end(attempt);
         }
@@ -857,13 +834,11 @@ impl Transactions for Watched {
         token: &str,
         expiry: u64,
     ) -> Result<(), Problem> {
-        self.during("lock", key, || {
-            self.inner.lock(call, op, key, token, expiry)
-        })
+        self.during("lock", || self.inner.lock(call, op, key, token, expiry))
     }
 
     fn renew(&self, call: &Call, key: &ObjectRef, token: &str, expiry: u64) -> Result<(), Problem> {
-        self.during("renew", key, || self.inner.renew(call, key, token, expiry))
+        self.during("renew", || self.inner.renew(call, key, token, expiry))
     }
 
     fn steal(
@@ -874,13 +849,11 @@ impl Transactions for Watched {
         token: &str,
         expiry: u64,
     ) -> Result<(), Problem> {
-        self.during("steal", key, || {
-            self.inner.steal(call, key, old, token, expiry)
-        })
+        self.during("steal", || self.inner.steal(call, key, old, token, expiry))
     }
 
     fn unlock(&self, call: &Call, key: &ObjectRef, token: &str) -> Result<(), Problem> {
-        self.during("unlock", key, || self.inner.unlock(call, key, token))
+        self.during("unlock", || self.inner.unlock(call, key, token))
     }
 
     fn holds(&self, call: &Call, key: &ObjectRef, token: &str) -> Result<bool, Problem> {
@@ -900,7 +873,7 @@ impl Transactions for Watched {
     }
 
     fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
-        self.during("stage", &unit.key, || self.inner.stage(call, unit))
+        self.during("stage", || self.inner.stage(call, unit))
     }
 
     fn submit(
@@ -911,9 +884,9 @@ impl Transactions for Watched {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
-        self.changes.start(attempt.into(), Some(unit.key.clone()));
+        self.changes.begin(attempt);
         let outcome = self.inner.submit(call, unit, run, attempt, recorder);
-        self.outcome(attempt, unit, outcome)
+        self.outcome(attempt, outcome)
     }
 
     fn resolve(
@@ -925,19 +898,19 @@ impl Transactions for Watched {
         receipt: Option<&Receipt>,
     ) -> Outcome {
         let outcome = self.inner.resolve(call, unit, run, attempt, receipt);
-        self.outcome(attempt, unit, outcome)
+        self.outcome(attempt, outcome)
     }
 
     fn revoke(&self, call: &Call, unit: &Unit, receipt: Option<&Receipt>) -> Result<(), Problem> {
-        self.after("revoke", unit, || self.inner.revoke(call, unit, receipt))
+        self.during("revoke", || self.inner.revoke(call, unit, receipt))
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
-        self.after("release", unit, || self.inner.release(call, unit))
+        self.during("release", || self.inner.release(call, unit))
     }
 
     fn unstage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
-        self.during("unstage", &unit.key, || self.inner.unstage(call, unit))
+        self.during("unstage", || self.inner.unstage(call, unit))
     }
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {

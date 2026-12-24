@@ -310,10 +310,10 @@ If a write was possibly delivered, never retry it on another route. An alternati
 
 ## Caches
 
-A `Cached` takes a `Source` and is one. It can thus stand in front of the ordered drivers, behind them, or in front of another cache. It is for a program that can use data that is some minutes old, such as a query. The program decides that with each call.
+A `Cached` takes a `Source` and is one. It can thus stand in front of the ordered drivers, behind them, or in front of another cache. It is for a program that can use data that is some minutes old, such as a query. The program decides that for each load.
 
-- Only a call with `Call::accept_kept` gets a kept answer. Every other call goes past each cache. A baseline, a qualification, a readback and a recovery use such a call, so an old answer never protects a write.
-- The time in `accept_kept` limits the age. A cache gives the time that is permitted to the source behind it, so two caches never add their ages. `View::read_at` is the start of the oldest read that the view uses.
+- Only `load_kept` and `names_kept` can give a kept answer. Every other read takes `Call::accept_kept` off its call and goes past each cache, also if the program put it there. A baseline, a qualification, a readback and a recovery are such reads, so an old answer never protects a write.
+- The time in `load_kept` limits the age. A cache gives the time that is permitted to the source behind it, so two caches never add their ages. `View::read_at` is the start of the oldest read that the view uses.
 - All caches of a device share one `Changes`. `Changes::watch` goes around the writes of the device. Each write empties every cache, also after a refusal. While a write runs or is in doubt, the caches give and keep nothing.
 - `Changes::peer` makes the record of a device that can get the changes, such as a peer with automatic ConfigSync.
 - A write that does not go through `Transactions`, such as a file or a ConfigSync push, uses `Changes::begin` and `Changes::end`.

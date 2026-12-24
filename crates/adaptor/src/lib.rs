@@ -213,6 +213,9 @@ pub enum Reach {
 }
 
 /// Reads native data for the adaptor. A codec implements it over a driver.
+///
+/// Each shim over other sources, such as [`Cached`] and [`ordered::Ordered`],
+/// must forward each function. The default body would hide the driver.
 pub trait Source: Send + Sync {
     /// The identity of the device.
     ///
@@ -1163,18 +1166,35 @@ impl std::fmt::Debug for Bound {
 /// `bigip.load.unstable` when the reads never agree; `unsupported` for whole
 /// kinds from a source of the customer, which observes keys only.
 pub fn load(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
+    load_with(&call.fresh(), authority, bound, read)
+}
+
+/// As [`load`], and each cache in the source can give an answer that is less
+/// than `max_age` old. With zero, the device answers and the caches keep the
+/// answer. Never use it for a read that protects a write.
+///
+/// # Errors
+/// As [`load`].
+pub fn load_kept(
+    call: &Call,
+    authority: &str,
+    bound: &Bound,
+    read: &Read,
+    max_age: std::time::Duration,
+) -> Result<View, Problem> {
+    load_with(&call.accept_kept(max_age), authority, bound, read)
+}
+
+fn load_with(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
     match bound {
         Bound::Codec(source) => {
-            // Its own record of the oldest answer: a program can use a call again.
-            let own = call.accepts_kept().map(|limit| call.accept_kept(limit));
-            let call = own.as_ref().unwrap_or(call);
-            let mut view = read_codec(call, authority, source.as_ref(), read)?;
+            let mut view = read_with(call, authority, source.as_ref(), read)?;
             // The copies that traffic uses in the place of a named object.
             let copies = copy::successor::to_read(view.observations(), &read.names);
             if !copies.is_empty() {
                 let mut read = read.clone();
                 read.names.extend(copies);
-                view = read_codec(call, authority, source.as_ref(), &read)?;
+                view = read_with(call, authority, source.as_ref(), &read)?;
             }
             Ok(view)
         }
@@ -1463,6 +1483,16 @@ pub(crate) fn read_codec(
     source: &dyn Source,
     read: &Read,
 ) -> Result<View, Problem> {
+    read_with(&call.fresh(), authority, source, read)
+}
+
+/// As [`read_codec`], and the call says if a cache can answer.
+fn read_with(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    read: &Read,
+) -> Result<View, Problem> {
     let plan = ReadPlan {
         names: read.names.iter().map(source_key).collect(),
         kinds: kinds(read)?,
@@ -1493,6 +1523,7 @@ pub(crate) fn read_once(
     source: &dyn Source,
     read: &Read,
 ) -> Result<View, Problem> {
+    let call = &call.fresh();
     let plan = ReadPlan {
         names: read.names.iter().map(source_key).collect(),
         kinds: kinds(read)?,

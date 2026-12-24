@@ -125,6 +125,15 @@ impl Call {
         }
     }
 
+    /// The call without [`Self::accept_kept`]: the device answers.
+    #[must_use]
+    pub fn fresh(&self) -> Self {
+        Self {
+            kept: None,
+            ..self.clone()
+        }
+    }
+
     /// The limit of [`Self::accept_kept`], or `None` for a call that goes past
     /// each cache.
     #[must_use]
