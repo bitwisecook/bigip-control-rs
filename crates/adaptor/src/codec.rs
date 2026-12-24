@@ -25,6 +25,7 @@ use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
+use bigip_call::{Class, Problem};
 use bigip_object::catalogue::Part;
 use bigip_object::{Field, Form, Input, Kind, Value};
 
@@ -130,6 +131,15 @@ pub(crate) fn is_runtime(kind: &Kind) -> bool {
             .collect()
     });
     kinds.contains(kind)
+}
+
+/// The refusal of a read or a change of such a kind.
+pub(crate) fn no_configuration(kind: &Kind) -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.load.runtime",
+        format!("{kind} has records of the running system, and no configuration"),
+    )
 }
 
 fn in_no_folder(kinds: &[Kind]) -> bool {

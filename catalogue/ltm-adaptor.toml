@@ -923,6 +923,32 @@ part = "model"
 record = "runtime"
 id = "ltm/profile/wa-cache"
 
+# On 21.1.0.4 REST gives statistics for these, and tmsh has no stored setting.
+[[record]]
+part = "model"
+record = "runtime"
+id = "cli/version"
+
+[[record]]
+part = "model"
+record = "runtime"
+id = "sys/clock"
+
+[[record]]
+part = "model"
+record = "runtime"
+id = "sys/connection"
+
+[[record]]
+part = "model"
+record = "runtime"
+id = "sys/disk/directory"
+
+[[record]]
+part = "model"
+record = "runtime"
+id = "sys/fix-connection"
+
 [[kind]]
 id = "ltm/cipher/rule"
 
