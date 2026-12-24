@@ -419,6 +419,7 @@ fn start(
                 task: None,
                 active_before: None,
                 sent: false,
+                at: None,
             };
             let kept = recorder.receipt(attempt, &none);
             return Err(doubt(Some(none), kept.err().unwrap_or(cause)));
@@ -505,6 +506,7 @@ fn receipt(unit: &Unit, phase: Phase, answered: bool) -> Receipt {
         task: Some(format!("{phase}{answered}")),
         active_before: None,
         sent: true,
+        at: None,
     }
 }
 

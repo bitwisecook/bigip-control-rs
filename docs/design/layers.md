@@ -872,11 +872,11 @@ pub struct Unit {
 }
 
 pub enum Receipt {
-    Rest { transaction: u64, queue: Vec<QueueReceipt>, commit_sent: bool },
+    Rest { transaction: u64, queue: Vec<QueueReceipt>, commit_sent: bool, at: Option<u64> },
     Tmsh { submit_sent: bool },
     Declaration { task: String },
     WafBulk { task: String, sent: bool },
-    Apply { owner: ObjectRef, task: Option<String>, active_before: Option<Revision>, sent: bool },
+    Apply { owner: ObjectRef, task: Option<String>, active_before: Option<Revision>, sent: bool, at: Option<u64> },
     Merge { objects: Vec<ObjectRef>, sent: bool },
     Single { step: usize, sent: bool },
 }
@@ -905,11 +905,29 @@ pub trait Transactions {                  // in the adaptor; execution calls it 
 
 - **A unit** is the atomic group of one device, one path and one principal. The planner makes a change set. `units` divides it into units in the order of the links, as [one object across drivers](#one-object-across-drivers) says, and gives each unit its guarantee. The preview shows each unit, its guarantee and its fence.
 - **An attempt** is one try to commit one unit. The [execution journal](execution-contracts.md#delivery-and-recovery) records the attempt before the driver sends anything, and records each receipt immediately.
-- **A receipt** is what the driver knows. For REST, it is the transaction ID and the receipt of each queued step. For tmsh, it is only if the `submit` line was sent.
+- **A receipt** is what the driver knows. For REST, it is the transaction ID, the receipt of each queued step and the time of the commit. For tmsh, it is only if the `submit` line was sent.
 - **One port.** `Transactions` is the one port between execution and the adaptor. Each native step of a lock, a stage, a validation, a commit, a revocation and a release is in a codec, so execution never names a driver. Its wire form, for a remote worker, is the [authority backend](execution-contracts.md#public-ports).
 - **Private.** `Unit`, `CommitPath` and `Receipt` are private to the adaptor, execution and the journal. The public `Outcome` has the same variants, but its `InDoubt` carries the run and an opaque attempt reference, not the receipt.
 - **An outcome** is the result of a submission or of a resolution. `InDoubt` is a normal outcome, not an error. This is the one outcome model: each result of a worker and each wire form maps to it, as the [execution contract](execution-contracts.md#one-outcome) says.
 - **The winner of the same run.** Two attempts of one run with the same fence can both be in the store, as the [execution contract](execution-contracts.md#delivery-and-recovery) permits. When the fence names an earlier attempt of the same run, the outcome is `Committed` with that attempt, and the later attempt is revoked. `LostRace` is only for a winner of a different run.
+
+#### A REST commit without a reply
+
+`recover` reads the transaction by the ID in the journal, and never sends the commit again.
+
+| The transaction | What `recover` does | Outcome |
+|---|---|---|
+| `COMPLETED` | Reads the fence and the objects | `Committed` |
+| `FAILED` | Reads the fence | `Refused`, or `LostRace` |
+| `STARTED`, and its queue has the fence of this attempt | Deletes the transaction, then reads the fence | `NotCommitted` with the proof `revoked`. With the fence, `Committed`. |
+| `STARTED`, with another queue | Deletes nothing | `InDoubt` |
+| `VALIDATING`, `COMMITTING` or another state | Waits | `InDoubt` |
+| Not found | Reads the fence | With the fence, `Committed`. Without it, `InDoubt` until 420 s after the commit was sent, then `NotCommitted` with the proof `revoked`. |
+
+- **The fence is read last.** A commit can end just before the transaction goes. An absent fence is proof only in a partition that the account sees.
+- **Not found needs time.** Another account does not see the transaction, and a restart of the REST service can hide a commit that still runs. The idle limit of 120 s and the execution limit of 300 s together exclude both. A journal without the time of the commit stays in doubt.
+- **The run ends.** After this proof, the run is `not-committed` and removes what its earlier units made before the switch, such as the draft of a policy. It does not make a new attempt. The program can run the change again.
+- **A unit without a fence stays in doubt.** Nothing shows that the open transaction is its own, or that a commit did not end first.
 
 #### Fences
 

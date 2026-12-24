@@ -1811,6 +1811,27 @@ impl State {
         Err((400, format!("unsupported {method} {route}")))
     }
 
+    /// A transaction, or the list of its commands.
+    fn get_transaction(&self, r: &str) -> HttpReply {
+        let r = r.trim_start_matches("/mgmt/tm/transaction/");
+        let (id, commands_only) = match r.strip_suffix("/commands") {
+            Some(id) => (id, true),
+            None => (r, false),
+        };
+        let id: u64 = id.parse().unwrap_or_default();
+        match self.transactions.get(&id) {
+            Some((_, commands)) if commands_only => {
+                let items = commands.iter().map(|(method, path, body)| {
+                    json!({"method": method, "uri": format!("https://localhost{path}"),
+                           "body": body})
+                });
+                reply(200, &json!({"items": items.collect::<Vec<_>>()}))
+            }
+            Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
+            None => error(404, &format!("Transaction {id} not found")),
+        }
+    }
+
     /// Commits a transaction: every command or none.
     fn commit(&mut self, r: &str) -> HttpReply {
         let id: u64 = r
@@ -2119,19 +2140,7 @@ impl State {
                     &json!({"transId": id, "state": "STARTED", "timeoutSeconds": 120}),
                 )
             }
-            ("GET", r) if r.starts_with("/mgmt/tm/transaction/") => {
-                let id: u64 = r
-                    .trim_start_matches("/mgmt/tm/transaction/")
-                    .split('/')
-                    .next()
-                    .unwrap_or_default()
-                    .parse()
-                    .unwrap_or_default();
-                match self.transactions.get(&id) {
-                    Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
-                    None => error(404, &format!("Transaction {id} not found")),
-                }
-            }
+            ("GET", r) if r.starts_with("/mgmt/tm/transaction/") => self.get_transaction(r),
             ("DELETE", r) if r.starts_with("/mgmt/tm/transaction/") => {
                 let id: u64 = r
                     .trim_start_matches("/mgmt/tm/transaction/")

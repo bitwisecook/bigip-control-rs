@@ -158,6 +158,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 task,
                 active_before,
                 sent,
+                at,
                 ..
             }) => (
                 task.as_deref()
@@ -166,6 +167,7 @@ impl<E: HttpExchange> RestCodec<E> {
                         transaction,
                         queue: vec![],
                         commit_sent: *sent,
+                        at: *at,
                     }),
                 *active_before,
             ),
@@ -250,12 +252,19 @@ impl<E: HttpExchange> RestCodec<E> {
                     Some(Receipt::Rest {
                         transaction,
                         commit_sent,
+                        at,
                         ..
                     }),
                 next_check,
                 cause,
             } => Outcome::InDoubt {
-                receipt: Some(apply_receipt(&unit.key, transaction, before, commit_sent)),
+                receipt: Some(apply_receipt(
+                    &unit.key,
+                    transaction,
+                    before,
+                    commit_sent,
+                    at,
+                )),
                 next_check,
                 cause,
             },
@@ -264,12 +273,19 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 }
 
-fn apply_receipt(owner: &ObjectRef, transaction: u64, before: Option<u64>, sent: bool) -> Receipt {
+fn apply_receipt(
+    owner: &ObjectRef,
+    transaction: u64,
+    before: Option<u64>,
+    sent: bool,
+    at: Option<u64>,
+) -> Receipt {
     Receipt::Apply {
         owner: owner.clone(),
         task: Some(transaction.to_string()),
         active_before: before,
         sent,
+        at,
     }
 }
 
@@ -286,10 +302,11 @@ impl Recorder for ApplyRecorder<'_> {
             Receipt::Rest {
                 transaction,
                 commit_sent,
+                at,
                 ..
             } => self.inner.receipt(
                 attempt,
-                &apply_receipt(self.owner, *transaction, self.before, *commit_sent),
+                &apply_receipt(self.owner, *transaction, self.before, *commit_sent, *at),
             ),
             other => self.inner.receipt(attempt, other),
         }
