@@ -591,7 +591,7 @@
         "closed": true
        },
        "field": "auth/ldap#ssl-ciphers",
-       "packed": true
+       "join": ":"
       },
       "userTemplate": {
        "type": "text",
@@ -739,7 +739,8 @@
        "type": "address"
       }
      ],
-     "field": "cm/device#configsync-ip"
+     "field": "cm/device#configsync-ip",
+     "cut": "/"
     }
    },
    "required": [
@@ -2241,7 +2242,8 @@
     },
     "address": {
      "type": "address",
-     "field": "cm/device#unicast-address/ip"
+     "field": "cm/device#unicast-address/ip",
+     "cut": "/"
     },
     "port": {
      "type": "integer",
@@ -2256,7 +2258,8 @@
       "properties": {
        "address": {
         "type": "address",
-        "field": "cm/device#unicast-address/ip"
+        "field": "cm/device#unicast-address/ip",
+        "cut": "/"
        },
        "port": {
         "type": "integer",
@@ -3515,7 +3518,8 @@
      "of": {
       "type": "text"
      },
-     "field": "sys/httpd#ssl-ciphersuite"
+     "field": "sys/httpd#ssl-ciphersuite",
+     "join": ":"
     },
     "sslProtocol": {
      "type": "text",
@@ -6834,6 +6838,7 @@
      "maximum": 128849018820,
      "default": 0,
      "field": "cli/global-settings#idle-timeout",
+     "divide": 60,
      "unit": "seconds"
     },
     "autoPhonehome": {

@@ -485,7 +485,7 @@ def native(items, classes, reviewed):
             if path not in values:
                 raise SystemExit(f"{REVIEWED.name}: the schema has no {path}")
             for value in values[path]:
-                for key in ("field", "flag", "as", "packed"):
+                for key in ("field", "flag", "as", "packed", "join", "divide", "cut"):
                     if key in row:
                         value[key] = row[key]
                 if "none" in row:

@@ -20,18 +20,33 @@ pub struct Deployed {
     pub objects: Vec<DeployedObject>,
     /// Each property with a native field, in the order of the document.
     pub properties: Vec<DeployedProperty>,
+    /// Each property without a native field, in the order of the document.
+    pub unmapped: Vec<Unmapped>,
+}
+
+/// A property of a document that no native field is known for. The engine can
+/// use the value in another way, such as for the folder of an object.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct Unmapped {
+    /// The class of the block that has the property.
+    pub class: String,
+    /// The JSON pointer of the property.
+    pub path: String,
 }
 
 /// A native object that a document sets.
 #[derive(Clone, Debug)]
 pub struct DeployedObject {
-    /// The JSON pointer of the block with the class.
+    /// The JSON pointer of the block with the class. A block whose name is a
+    /// secret has a name such as `hidden-1` in each pointer.
     pub block: String,
     /// The JSON pointer of the part that sets the object. It is the block itself
     /// for the main object of most classes.
     pub path: String,
     pub kind: String,
     pub name: DeployedName,
+    /// The name is a secret, and `name` has another text in its place.
+    pub hidden: bool,
     /// The fields that the document gives, by their native names. A secret and
     /// a packed value are not here.
     pub fields: Map<String, Value>,
@@ -94,6 +109,10 @@ fn below<'f>(place: &str, field: &'f str) -> Option<&'f str> {
         .or_else(|| field.strip_prefix(place)?.strip_prefix('/'))
 }
 
+fn class_of(map: &Map<String, Value>) -> &str {
+    map.get("class").and_then(Value::as_str).unwrap_or_default()
+}
+
 struct Walk<'a> {
     schema: &'a Schema,
     document: &'a Value,
@@ -103,6 +122,8 @@ struct Walk<'a> {
     entries: HashMap<usize, String>,
     /// The number of the names that are secrets.
     hidden: usize,
+    /// The class of the block that the walk is in.
+    class: &'a str,
     found: Deployed,
 }
 
@@ -118,6 +139,7 @@ impl Schema {
             base: if inner.is_object() { inner } else { document },
             entries: HashMap::new(),
             hidden: 0,
+            class: "",
             found: Deployed::default(),
         };
         walk.search(&self.root, document, "", "");
@@ -180,7 +202,10 @@ impl<'a> Walk<'a> {
         }
         let others = blocks.iter().find_map(|block| block.others.as_deref());
         for (name, value) in map {
-            if let Some(shape) = property(&blocks, name).or(others) {
+            if !value.is_object() {
+                self.class = class_of(map);
+                self.unmapped(name, &join(path, name));
+            } else if let Some(shape) = property(&blocks, name).or(others) {
                 self.search(shape, value, &join(path, name), name);
             }
         }
@@ -195,13 +220,18 @@ impl<'a> Walk<'a> {
         key: &str,
     ) {
         let first = self.found.objects.len();
-        let secret_name = blocks.iter().any(|block| block.secret_name);
-        let key = if secret_name {
+        self.class = class_of(map);
+        let hidden = blocks.iter().any(|block| block.secret_name);
+        let (key, path) = if hidden {
             self.hidden += 1;
-            format!("hidden-{}", self.hidden)
+            let key = format!("hidden-{}", self.hidden);
+            let above = path.rsplit_once('/').map_or("", |(above, _)| above);
+            let path = join(above, &key);
+            (key, path)
         } else {
-            key.to_owned()
+            (key.to_owned(), path.to_owned())
         };
+        let path = &*path;
         for fact in facts {
             for (scope, own) in self.scopes(blocks, fact, map, path) {
                 let name = match fact.name {
@@ -229,11 +259,24 @@ impl<'a> Walk<'a> {
                     path: scope,
                     kind: fact.kind.clone(),
                     name,
+                    hidden,
                     fields,
                 });
             }
         }
         self.block(blocks, map, path, first, None);
+    }
+
+    fn unmapped(&mut self, name: &str, path: &str) {
+        // The rest is for the engine, not for the device.
+        let own = self.schema.names.partition.as_deref().unwrap_or_default();
+        let is_inside = path.split('/').any(|step| step == own);
+        if is_inside && !matches!(name, "class" | "label") {
+            self.found.unmapped.push(Unmapped {
+                class: self.class.to_owned(),
+                path: path.to_owned(),
+            });
+        }
     }
 
     /// The parts of a class that set an object, with the block that has its name.
@@ -302,6 +345,14 @@ impl<'a> Walk<'a> {
         place: Option<&Place>,
     ) {
         if shape.field.is_empty() {
+            let is_leaf = match value {
+                Value::Object(_) => false,
+                Value::Array(values) => !values.iter().any(Value::is_object),
+                _ => true,
+            };
+            if is_leaf {
+                self.unmapped(name, path);
+            }
             self.inside(shape, value, path, first, place);
         }
         for field in &shape.field {
@@ -472,8 +523,22 @@ impl<'a> Walk<'a> {
             Value::Object(_) => Value::Object(Map::new()),
             Value::Array(values) => {
                 let values = values.iter().map(|value| self.native(shape, value));
-                Value::Array(values.collect::<Option<_>>()?)
+                let values = values.collect::<Option<Vec<_>>>()?;
+                match &shape.join {
+                    Some(between) => {
+                        let texts = values.iter().filter_map(Value::as_str);
+                        texts.collect::<Vec<_>>().join(between).into()
+                    }
+                    None => Value::Array(values),
+                }
             }
+            Value::Number(number) => match (shape.divide, number.as_u64()) {
+                (Some(by), Some(all)) if all.is_multiple_of(by.into()) => {
+                    (all / u64::from(by)).into()
+                }
+                (Some(by), _) => (number.as_f64()? / f64::from(by)).into(),
+                _ => value.clone(),
+            },
             Value::Bool(on) if shape.flag.len() == 2 => {
                 shape.flag[usize::from(!on)].as_str().into()
             }
@@ -481,7 +546,7 @@ impl<'a> Walk<'a> {
                 if let Some(word) = shape.native_words.get(text) {
                     return Some(word.as_str().into());
                 }
-                match self.base.pointer(text).filter(|_| text.starts_with('/')) {
+                let found = match self.base.pointer(text).filter(|_| text.starts_with('/')) {
                     Some(found) if !found.is_object() && !found.is_array() => {
                         let steps: Vec<_> = text[1..].split('/').collect();
                         let device = self.schema.root_of("Device");
@@ -491,9 +556,14 @@ impl<'a> Walk<'a> {
                         if is_secret {
                             return None;
                         }
-                        found.clone()
+                        found
                     }
-                    _ => value.clone(),
+                    _ => value,
+                };
+                let before = shape.cut.as_deref().zip(found.as_str());
+                match before.and_then(|(cut, text)| text.split_once(cut)) {
+                    Some((before, _)) => before.into(),
+                    None => found.clone(),
                 }
             }
             value => value.clone(),
@@ -557,6 +627,13 @@ mod tests {
         assert_eq!(tagged, (1, "interfaces/0/tagged".into(), Given::Value));
         let tries = place("/Common/limits/maxAuthTries");
         assert_eq!(tries, (2, "include".into(), Given::Packed));
+        let [only] = &found.unmapped[..] else {
+            panic!("{:?}", found.unmapped);
+        };
+        assert_eq!(
+            (&*only.class, &*only.path),
+            ("Route", "/Common/exit/localOnly")
+        );
     }
 
     #[test]
@@ -583,12 +660,12 @@ mod tests {
                 r#"sys/syslog Only {"remote-servers":[{"host":"192.0.2.4","name":"log"}]}"#,
                 r#"auth/user /Common/reader {"partition-access":[{"name":"Common","role":"guest"},{"name":"all-partitions","role":"guest"}]}"#,
                 r#"auth/source Only {"type":"active-directory"}"#,
-                r#"auth/radius /Common/system-auth {}"#,
+                r"auth/radius /Common/system-auth {}",
                 r#"auth/radius-server /Common/system_auth_name1 {"server":"192.0.2.1"}"#,
                 r#"auth/radius-server /Common/system_auth_name2 {"server":"192.0.2.2"}"#,
-                r#"sys/global-settings Only {}"#,
-                r#"cli/global-settings Only {"idle-timeout":60}"#,
-                r#"sys/software/update Only {}"#,
+                r"sys/global-settings Only {}",
+                r#"cli/global-settings Only {"idle-timeout":1}"#,
+                r"sys/software/update Only {}",
                 r#"sys/db /Common/config.auditing {"value":"all"}"#,
                 r#"sys/db /Common/ui.advisory.enabled {"value":true}"#,
             ]
@@ -608,14 +685,17 @@ mod tests {
             let mut all = found.objects.iter();
             &all.find(|one| one.kind == kind).unwrap().fields
         };
-        assert_eq!(fields("cm/device")["configsync-ip"], "192.0.2.5/24");
+        assert_eq!(fields("cm/device")["configsync-ip"], "192.0.2.5");
         assert_eq!(fields("net/self")["vlan"], "/Common/internal");
         assert!(fields("sys/global-settings").is_empty());
-        let community = &shown(&found)[4..5];
-        assert_eq!(
-            community,
-            [r#"sys/snmp/communities /Common/hidden-1 {}"#]
+        assert!(
+            found
+                .properties
+                .iter()
+                .any(|one| one.path == "/Common/hidden-1/name")
         );
+        let community = &shown(&found)[4..5];
+        assert_eq!(community, [r"sys/snmp/communities /Common/hidden-1 {}"]);
         assert!(!format!("{found:?}").contains("fixture-secret"));
     }
 }
