@@ -19,6 +19,8 @@ use bigip_object::Value;
 use bigip_transport_fixture::{Device, Point};
 use serde_json::json;
 
+const POOL: &str = "/P/checkout";
+const WEB1: &str = "/P/web1:8443";
 const WAF: &str = "/P/waf1";
 const PROFILE: &str = "/P/portal";
 const ENTRY: &str = "/P/portal_ent";
@@ -100,7 +102,7 @@ impl HttpExchange for Line {
 }
 
 fn device() -> Device {
-    let device = Device::default();
+    let device = Device::with_pool(POOL, &[(WEB1, 2)]);
     device.add_waf_policy_at(
         "wpid",
         WAF,
@@ -111,6 +113,15 @@ fn device() -> Device {
     device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
     device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
     device
+}
+
+/// A URL with a field that a create cannot give back.
+fn add_url(device: &Device) {
+    let url = json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true,
+        "urlContentProfiles": [{"headerName": "*", "headerValue": "*", "type": "json"}]});
+    let mut state = device.state();
+    let parts = &mut state.waf.by_id.get_mut("wpid").unwrap().parts;
+    parts.insert("urls".into(), vec![url]);
 }
 
 fn lab(event: Event) -> Result<(Arc<Lab>, Estate), Error> {
@@ -351,12 +362,7 @@ fn recovery_goes_on_from_an_abort_whose_undo_is_in_doubt() -> Result<(), Error> 
 #[test]
 fn a_step_without_a_way_back_stops_the_stage_before_any_prepare() -> Result<(), Error> {
     let (lab, estate) = lab(Event::Nothing)?;
-    let url = json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true,
-        "urlContentProfiles": [{"headerName": "*", "headerValue": "*", "type": "json"}]});
-    let mut last = lab.devices[2].state();
-    let parts = &mut last.waf.by_id.get_mut("wpid").unwrap().parts;
-    parts.insert("urls".into(), vec![url]);
-    drop(last);
+    add_url(&lab.devices[2]);
     let stage = Stage {
         name: "all".into(),
         devices: NAMES.map(String::from).into(),
@@ -383,5 +389,54 @@ fn a_step_without_a_way_back_stops_the_stage_before_any_prepare() -> Result<(), 
     assert_eq!(refused.problem().code, "bigip.qualify.irreversible");
     assert_eq!(lab.captions(), ["Start"; 3], "no device changed");
     edit(true)?.stop()?;
+    Ok(())
+}
+
+#[test]
+fn an_abort_names_an_accepted_step_without_a_way_back_and_undoes_the_others() -> Result<(), Error> {
+    let (lab, estate) = lab(Event::Nothing)?;
+    add_url(&lab.devices[2]);
+    let stage = Stage {
+        name: "all".into(),
+        devices: NAMES.map(String::from).into(),
+    };
+    let waf = ObjectRef::new("asm/policy", WAF);
+    let url = waf.clone().part("asm/policy/url", "http:/a");
+    let mut tx = estate.transaction("release", &stage);
+    tx.edit_each(|name, tx| {
+        let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+        tx.set(&item, &["caption"], Value::Text("Begin".into()));
+        if name == "c" {
+            tx.activation(&waf, bigip_control::Activation::InPlace);
+            tx.delete(&url);
+            tx.accept_irreversible();
+        }
+        let pool = ObjectRef::new("ltm/pool", POOL);
+        tx.edit(&pool, |pool| {
+            pool.member(WEB1).set_ratio(7);
+        });
+    })?;
+    let prepared = tx.prepare(&Call::new())?;
+    assert_eq!(lab.captions(), ["Begin"; 3]);
+    let id = prepared.id().to_owned();
+    lab.prepared.store(true, SeqCst);
+    assert_eq!(prepared.stop()?.state, EstateState::Aborted);
+    assert_eq!(lab.captions(), ["Start", "Start", "Begin"]);
+    assert_eq!(*lab.writes.lock().unwrap(), ["b", "a"]);
+    let note = noted(&estate, &id)?.unwrap();
+    assert!(
+        note.starts_with("c keeps the changes from before its switch: "),
+        "{note}"
+    );
+    let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+    for text in [
+        item.to_string(),
+        url.to_string(),
+        "c did not go back: bigip.".into(),
+    ] {
+        assert!(note.contains(&text), "{note}");
+    }
+    let phases = phases(&estate, &id)?;
+    assert_eq!(phases, [Phase::Reverted, Phase::Reverted, Phase::Aborted]);
     Ok(())
 }
