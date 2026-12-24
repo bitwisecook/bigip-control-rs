@@ -2732,7 +2732,7 @@ impl Transaction {
         let mut units = preview.units_for_execution().iter().flat_map(Unit::each);
         // A read does not show a secret, so only another change is proof.
         let is_missing = units.any(|unit| {
-            unit.guarantee == Guarantee::AtomicFenced
+            unit.guarantee != Guarantee::PerStep
                 && unit
                     .operations
                     .iter()
