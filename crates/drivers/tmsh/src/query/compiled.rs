@@ -473,6 +473,12 @@ pub(crate) fn refuses_an_option(message: &str) -> bool {
         || (is_about_command(message) && !message.contains("unexpected argument"))
 }
 
+/// Whether a refusal names `all-properties`. Some components take this word as the
+/// name of an object, such as `sys application template`.
+pub(crate) fn refuses_all_properties(message: &str) -> bool {
+    mentioned(message, &[ALL_PROPERTIES]).is_some()
+}
+
 /// Whether a refusal is about the words of the command, not about the device or
 /// the account.
 pub(crate) fn is_about_command(message: &str) -> bool {

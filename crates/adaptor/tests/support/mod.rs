@@ -46,7 +46,8 @@ impl Case {
             return ("sys folder /P { }\n".into(), String::new(), 0);
         }
         // `cd / ; list ltm pool /P/gone all-properties`
-        let name = command.split_whitespace().nth(5).unwrap_or_default();
+        let words = command.split_whitespace();
+        let name = words.rev().find(|word| *word != "all-properties").unwrap();
         let error = format!("01020036:3: The requested object ({name}) was not found.\n");
         (String::new(), error, 1)
     }

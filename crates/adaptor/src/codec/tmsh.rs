@@ -3172,12 +3172,17 @@ mod write_tests {
                 return self.failure.clone();
             }
             let found = rule.is_some();
+            let command = request.command.as_deref().unwrap_or_default();
+            let name = command
+                .split_whitespace()
+                .find(|word| word.starts_with("/P"));
             Ok(bigip_transport::TmshReply {
                 stdout: rule.clone().unwrap_or_default(),
                 stderr: if found {
                     String::new()
                 } else {
-                    "01020036:3: The requested iRule (/P/redirect) was not found.".into()
+                    let name = name.unwrap();
+                    format!("01020036:3: The requested object ({name}) was not found.")
                 },
                 exit: Some(i32::from(!found)),
             })
