@@ -12,6 +12,9 @@ use bigip_object::{FieldState, Form, ObjectRef, Observation, Origin, Schema, Val
 use crate::parts;
 
 const PARENT: &str = "defaults-from";
+/// A child without a description has none, also when its parent has one. The lab
+/// saw that for each kind that it tried.
+const OWN: &str = "description";
 
 /// The parent of a profile or a monitor, if a read gave its full name.
 #[must_use]
@@ -61,10 +64,9 @@ fn is_left_out(state: &FieldState) -> bool {
 #[must_use]
 pub fn can_inherit(child: &Observation, created: &BTreeMap<Box<str>, Value>) -> bool {
     has_parent(child)
-        && child
-            .fields
-            .iter()
-            .any(|(name, state)| !created.contains_key(name) && is_left_out(state))
+        && child.fields.iter().any(|(name, state)| {
+            &**name != OWN && !created.contains_key(name) && is_left_out(state)
+        })
 }
 
 /// Each field that has another value after a create with these fields, and the
@@ -79,7 +81,7 @@ pub fn inherited(
     let kind = &child.key.kind;
     let known = schema.and_then(|schema| schema.get(kind));
     let is_own = |name: &str, state: &FieldState| {
-        name != PARENT
+        !matches!(name, PARENT | OWN)
             && !name.ends_with("Reference")
             && !created.contains_key(name)
             && !parts::is_reported(kind, name, state)
@@ -125,6 +127,7 @@ mod tests {
             "/P/web",
             &[
                 (PARENT, set("/P/base")),
+                ("description", FieldState::Unset),
                 ("fallback-host", FieldState::Unset),
                 ("header-erase", FieldState::Opaque("none".into())),
                 ("server-agent-name", set("own")),
@@ -136,6 +139,7 @@ mod tests {
             "/P/base",
             &[
                 (PARENT, set("/Common/http")),
+                ("description", set("words")),
                 ("fallback-host", set("http://a.example")),
                 ("header-erase", FieldState::Opaque("X-Old".into())),
                 ("header-insert", FieldState::Opaque("none".into())),

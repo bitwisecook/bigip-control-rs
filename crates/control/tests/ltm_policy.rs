@@ -356,9 +356,12 @@ fn recover_draft(fixture: &Device, adaptor: &blocking::Adaptor, foreign: bool) {
         panic!("one run has something to do");
     };
     assert_ne!(ended.state, "committed");
-    // The status has no cause. The outcome of the run gives it.
-    let cause = adaptor.run(&ended.id).unwrap().outcome(&call).unwrap_err();
-    assert_eq!(cause.to_string().contains("no longer shows"), foreign);
+    let cause = ended.cause.as_ref().expect("the run did not commit");
+    assert_eq!(cause.message.contains("no longer shows"), foreign);
+    let run = adaptor.run(&ended.id).unwrap();
+    assert_eq!(run.status().unwrap().cause.as_ref(), Some(cause));
+    let outcome = run.outcome(&call).unwrap_err().to_string();
+    assert!(outcome.contains(&cause.message), "{outcome}");
     assert_eq!(fixture.state().ltm_policies.contains_key(DRAFT), foreign);
     assert!(adaptor.recover(&call).unwrap().is_empty(), "it is settled");
 }

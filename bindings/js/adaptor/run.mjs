@@ -4,10 +4,14 @@
 // A durable run, its status and its outcome.
 
 import { io, native } from "./call.mjs";
+import { makeError } from "./errors.mjs";
 import { keyBrand } from "./key.mjs";
 
 /** The status of a run, from the journal. */
-export function status(raw) { return Object.freeze({ id: raw.id, state: raw.state, attempts: raw.attempts }); }
+export function status(raw) {
+  const cause = raw.cause === null ? null : makeError(raw.cause);
+  return Object.freeze({ id: raw.id, state: raw.state, attempts: raw.attempts, cause });
+}
 
 /** A durable run. `adaptor.run(id)` finds it from another process. */
 export class Run {
@@ -25,7 +29,8 @@ export class Run {
 
   /** The status. It reads only the journal. */
   status(options) {
-    return io(this.#sync, options, (sync, call) => native().runStatus(sync, call, this.#handle));
+    const result = io(this.#sync, options, (sync, call) => native().runStatus(sync, call, this.#handle));
+    return this.#sync ? status(result) : result.then(status);
   }
 
   /** Continues the run until it has an outcome or is in doubt. An abort or a limit ends the wait only. */

@@ -12,11 +12,14 @@ public struct RunStatus: Sendable, Hashable {
     /// State, such as `admitted`, `committed`, `satisfied` or `in-doubt`.
     public let state: String
     public let attempts: UInt32
+    /// Why the run did not commit or is in doubt.
+    public let cause: BigipError?
 
     init(borrowing status: OpaquePointer) {
         id = text(bigip_run_status_id(status)) ?? ""
         state = text(bigip_run_status_state(status)) ?? ""
         attempts = bigip_run_status_attempts(status)
+        cause = bigip_run_status_cause(status).map { BigipError(ErrorDetail(borrowing: $0)) }
     }
 
     init(taking status: OpaquePointer) {

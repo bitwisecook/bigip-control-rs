@@ -906,13 +906,14 @@ bigip_result bigip_estate_status(const bigip_estate *estate, const char *id, con
  *  Returns statuses as a JSON array. Free with bigip_text_free(). */
 bigip_result bigip_estate_recover(const bigip_estate *estate, const bigip_call *call,
                                   char **json, bigip_error **error);
-/** Ends a decided stage that no recovery can finish, such as one whose revert stopped because
+/** Ends a stage that no recovery can finish, such as one whose revert stopped because
  *  another writer changed the device. The state becomes "partial", and other work can change the
  *  devices again. It changes no value on a device. Call bigip_estate_recover() first, read each
  *  device and decide on its values. The journal keeps the actor and the reason, and the status
- *  gives them with the time in "closed". It refuses with `bigip.lock.held` while a run or a push
- *  of the stage has no known result. A stage that is final stays as it is. Free with
- *  bigip_text_free(). */
+ *  gives them with the time in "closed". It refuses with `bigip.lock.held` while a push of the
+ *  stage has no known result, or a run of a decided stage. A stage without a decision can end while
+ *  a device does not answer: "first_failure" then names that device, and each device that keeps a
+ *  change, with the objects. A stage that is final stays as it is. Free with bigip_text_free(). */
 bigip_result bigip_estate_close(const bigip_estate *estate, const char *id, const char *actor,
                                 const char *reason, const bigip_call *call, char **json,
                                 bigip_error **error);
@@ -975,6 +976,8 @@ const char *bigip_run_status_id(const bigip_run_status *status);
 /** State, such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
 const char *bigip_run_status_state(const bigip_run_status *status);
 uint32_t bigip_run_status_attempts(const bigip_run_status *status);
+/** Why the run did not commit or is in doubt, lent until the status is freed, or NULL. */
+const bigip_error *bigip_run_status_cause(const bigip_run_status *status);
 void bigip_run_status_free(bigip_run_status *status);
 
 void bigip_outcome_free(bigip_outcome *outcome);

@@ -6,11 +6,12 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use bigip_control::Call;
+use bigip_control::Error as CoreError;
 use bigip_control::blocking;
 use pyo3::prelude::*;
 
 use crate::call::wait;
-use crate::error::core;
+use crate::error::{core, raise};
 use crate::value::py_json;
 
 /// The status of a run, from the journal.
@@ -32,6 +33,14 @@ impl PyRunStatus {
     #[getter]
     fn attempts(&self) -> usize {
         self.0.attempts
+    }
+
+    #[getter]
+    fn cause(&self, py: Python<'_>) -> Option<PyErr> {
+        self.0
+            .cause
+            .as_ref()
+            .map(|p| raise(py, &CoreError::from(p.clone())))
     }
 }
 

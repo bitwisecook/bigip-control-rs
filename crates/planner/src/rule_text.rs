@@ -8,8 +8,10 @@
 use std::collections::BTreeSet;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
+use bigip_conf_tree::objects::port_number;
 use bigip_object::{Address, Endpoint, FieldState, Kind, Value};
 
+use crate::baseline::network_objects::{canonical_address, canonical_prefix};
 use crate::policy_text;
 
 /// True when both values are the same text of an iRule or a tmsh script, apart
@@ -49,14 +51,24 @@ pub fn same(kind: &Kind, field: &str, one: &Value, other: &Value) -> bool {
         {
             one == other || addresses(one).is_some_and(|all| Some(all) == addresses(other))
         }
-        (Value::Text(one), Value::Text(other))
-            if field == "destination" && kind.path() == "gtm/server/virtual-servers" =>
-        {
+        // The device writes the service of a destination as its number, and tmsh
+        // prints its name again.
+        (Value::Text(one), Value::Text(other)) if field == "destination" => {
             let endpoint = |text: &str| text.parse::<Endpoint>().ok();
-            one == other || endpoint(one).is_some_and(|it| Some(it) == endpoint(other))
+            let (one, other) = (port_number(one), port_number(other));
+            one == other || endpoint(&one).is_some_and(|it| Some(it) == endpoint(&other))
+        }
+        (Value::Text(one), Value::Text(other))
+            if field == "source" && kind.path() == "ltm/virtual" =>
+        {
+            one == other || prefix(one).is_some_and(|it| Some(it) == prefix(other))
         }
         (Value::List(one), Value::List(other)) if is_set(kind, field) => {
-            let names = |all: &[Value]| all.iter().map(Value::to_string).collect::<BTreeSet<_>>();
+            let names = |all: &[Value]| {
+                all.iter()
+                    .map(|name| short(&name.to_string()))
+                    .collect::<BTreeSet<_>>()
+            };
             names(one) == names(other)
         }
         // The device writes the mask of all addresses as a word.
@@ -123,6 +135,22 @@ pub fn takes_none(kind: &Kind, field: &str) -> bool {
     }
 }
 
+/// An address and its prefix length. Without one, it is the prefix of one address.
+fn prefix(text: &str) -> Option<String> {
+    if text.contains('/') {
+        return canonical_prefix(text);
+    }
+    let address = canonical_address(text)?;
+    let length = if address.contains(':') { 128 } else { 32 };
+    Some(format!("{address}/{length}"))
+}
+
+/// A name whose last word is an address, with the short form of that address.
+fn short(name: &str) -> String {
+    let (folder, leaf) = name.split_at(name.rfind('/').map_or(0, |at| at + 1));
+    canonical_address(leaf).map_or_else(|| name.to_owned(), |leaf| format!("{folder}{leaf}"))
+}
+
 /// Whether the order of a list has no meaning. The device sorts these names.
 /// The order of the rules of a virtual server has a meaning.
 fn is_set(kind: &Kind, field: &str) -> bool {
@@ -141,7 +169,7 @@ fn reads_as(text: &str, typed: &Value) -> bool {
         Value::Text(other) => text == &**other,
         Value::Integer(number) => text.parse() == Ok(*number),
         Value::Address(address) => leaf.parse().as_ref() == Ok(address),
-        Value::Endpoint(endpoint) => text.parse().as_ref() == Ok(endpoint),
+        Value::Endpoint(endpoint) => port_number(text).parse().as_ref() == Ok(endpoint),
         Value::Flag(_) | Value::List(_) => false,
     }
 }
@@ -165,6 +193,44 @@ fn all_of(text: &str) -> Option<BTreeSet<&str>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_destination_and_a_source_compare_by_value() {
+        let server = Kind::new("ltm/virtual");
+        let seen = Value::Endpoint("192.0.2.1:443".parse().unwrap());
+        for (text, equal) in [
+            ("/P/192.0.2.1:https", true),
+            ("192.0.2.1:443", true),
+            ("192.0.2.1:http", false),
+        ] {
+            let found = same(&server, "destination", &text.into(), &seen);
+            assert_eq!(found, equal, "{text}");
+        }
+        let monitor = Kind::new("ltm/monitor/http");
+        for (port, equal) in [("*:80", true), ("*:81", false)] {
+            let found = same(&monitor, "destination", &"*:http".into(), &port.into());
+            assert_eq!(found, equal, "{port}");
+        }
+        for (one, other, equal) in [
+            ("192.0.2.1", "192.0.2.1/32", true),
+            ("2001:0DB8::/32", "2001:db8::/32", true),
+            ("192.0.2.0/24", "192.0.2.0/25", false),
+        ] {
+            let found = same(&server, "source", &one.into(), &other.into());
+            assert_eq!(found, equal, "{one}");
+        }
+    }
+
+    #[test]
+    fn the_form_of_an_address_in_a_snat_pool_has_no_meaning() {
+        let list = |name: &str| Value::List(vec![name.into()]);
+        let eq = |one: &str, other: &str| {
+            let pool = Kind::new("ltm/snatpool");
+            same(&pool, "members", &list(one), &list(other))
+        };
+        assert!(eq("/P/2001:db8::1", "/P/2001:0DB8:0::1"));
+        assert!(!eq("/P/2001:db8::1", "/Q/2001:db8::1"));
+    }
 
     #[test]
     fn the_order_of_required_monitors_has_no_meaning() {
