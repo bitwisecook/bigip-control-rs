@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Each option of a client SSL profile, a node, an iRule, a cipher rule, a
+//! Each option of an SSL profile, a node, an iRule, a cipher rule, a
 //! cipher group and a tmsh script, through REST and through tmsh: a create, a
 //! second preview that has nothing to do, a change, and an exact revert.
 
@@ -188,6 +188,7 @@ fn each_option_is_made_changed_and_given_back() {
     ];
     for kind in [
         "ltm/profile/client-ssl",
+        "ltm/profile/server-ssl",
         "ltm/node",
         "ltm/rule",
         "ltm/cipher/rule",
