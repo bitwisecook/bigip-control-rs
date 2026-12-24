@@ -1034,6 +1034,79 @@ fn a_lost_workload_commit_reply_reserves_then_claims_the_object_after_restart() 
 }
 
 #[test]
+fn a_new_process_finds_the_run_of_the_same_change_only() {
+    let journal =
+        std::env::temp_dir().join(format!("bigip-native-workload-find-{}", std::process::id()));
+    std::fs::create_dir(&journal).unwrap();
+    let (device, fixture) = fixture_with(Providers::journal(&journal).unwrap());
+    let call = Call::new();
+    let draft = |device: &Device, text: &str| {
+        device
+            .workload(&workload(text), Some("find-backend"))
+            .unwrap()
+    };
+    let mut first = draft(&device, POOL_WORKLOAD);
+    assert!(first.find_run().unwrap().is_none());
+    assert!(first.run().is_none());
+    fixture.fault_at(
+        "PATCH",
+        "/mgmt/tm/transaction/",
+        bigip_transport_fixture::Point::AfterApply,
+    );
+    assert!(matches!(
+        first.commit(&call),
+        Err(bigip_control::Error::InDoubt(_))
+    ));
+    drop(first);
+    drop(device);
+
+    let adaptor = Adaptor::open(
+        ["east-a", "west-a"].map(|authority| {
+            let connection = Connection::exchange(fixture.clone());
+            (authority, RestDriver::new(connection))
+        }),
+        Providers::journal(&journal).unwrap(),
+    )
+    .unwrap();
+    let device = adaptor.device("east-a").unwrap();
+    let mut again = draft(&device, POOL_WORKLOAD);
+    let run = again.find_run().unwrap().unwrap();
+    assert!(run.outcome(&call).unwrap().is_committed());
+    // The found run is the run of the draft, so a commit sends nothing.
+    assert!(again.commit(&call).unwrap().is_committed());
+    assert_eq!(fixture.state().commits, 1);
+
+    let reused = |mut tx: bigip_control::blocking::Transaction| {
+        let error = tx.find_run().unwrap_err();
+        assert_eq!(error.problem().code, "bigip.request.reused");
+        assert!(tx.run().is_none());
+    };
+    reused(draft(
+        &device,
+        &POOL_WORKLOAD.replace("ratio-member", "least-connections-member"),
+    ));
+    reused(draft(
+        &device,
+        &POOL_WORKLOAD.replace("owner: payments", "owner: platform"),
+    ));
+    // The same edits without the claims of a workload, then on another device.
+    for (authority, claims) in [("east-a", false), ("west-a", true)] {
+        let mut tx = adaptor
+            .device(authority)
+            .unwrap()
+            .transaction(Some("find-backend"));
+        if claims {
+            tx.set_owner("payments");
+        }
+        for edit in again.edits() {
+            tx.push(edit.clone());
+        }
+        reused(tx);
+    }
+    std::fs::remove_dir_all(&journal).unwrap();
+}
+
+#[test]
 fn converging_an_existing_object_does_not_adopt_it() {
     let (device, fixture) = fixture();
     let call = Call::new();

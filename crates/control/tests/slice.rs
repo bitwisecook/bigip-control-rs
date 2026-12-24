@@ -1254,13 +1254,26 @@ fn a_secret_goes_from_its_token_to_the_device_and_the_journal_records_it() -> Re
 
     // The journal says that this token is there, so the plan writes nothing.
     let commits = device.state().commits;
-    let mut again = adaptor.device("east-a")?.transaction(None);
+    let mut again = adaptor.device("east-a")?.transaction(Some("secret-2"));
     again.secret(&probe, &["password"], token("probe-v1"));
     again.load(&call)?;
     let preview = again.preview().to_json().to_string();
     assert!(preview.contains("\"evidence\":\"recorded\""), "{preview}");
     assert!(!again.commit(&call)?.is_committed());
     assert_eq!(device.state().commits, commits);
+
+    // The evidence in the run does not hide it from the same change, and
+    // another version of the secret is another change.
+    let mut same = adaptor.device("east-a")?.transaction(Some("secret-2"));
+    same.secret(&probe, &["password"], token("probe-v1"));
+    assert_eq!(
+        same.find_run()?.as_ref().map(blocking::Run::id),
+        again.run().map(blocking::Run::id)
+    );
+    let mut other = adaptor.device("east-a")?.transaction(Some("secret-2"));
+    other.secret(&probe, &["password"], token("probe-v2"));
+    let error = other.find_run().expect_err("another secret");
+    assert_eq!(error.problem().code, "bigip.request.reused");
 
     // A new token over a current record can go back to that record.
     let mut next = adaptor.device("east-a")?.transaction(None);

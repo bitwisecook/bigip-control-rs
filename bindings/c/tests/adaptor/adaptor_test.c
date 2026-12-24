@@ -233,6 +233,7 @@ static void a_transaction_commits_and_reverts(void) {
 
     bigip_run *before = NULL;
     assert(!bigip_transaction_run(tx, &before) && before == NULL);
+    assert(bigip_transaction_find_run(tx, NULL, &before, NULL) == BIGIP_SUCCEEDED && before == NULL);
     bigip_outcome *outcome = NULL;
     assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_outcome_committed(outcome) && bigip_outcome_attempt(outcome) != NULL);
@@ -247,6 +248,25 @@ static void a_transaction_commits_and_reverts(void) {
     assert(strcmp(bigip_run_status_state(status), "committed") == 0);
     assert(strcmp(bigip_run_status_id(status), bigip_run_id(run)) == 0);
     assert(bigip_run_status_cause(status) == NULL);
+
+    /* The same change finds its run before a load, and another change does not. */
+    bigip_transaction *again = NULL;
+    assert(bigip_device_transaction(device, "change-1", &again, NULL) == BIGIP_SUCCEEDED);
+    set_ratio(again, pool, WEB1, 5);
+    bigip_run *earlier = NULL;
+    bigip_call *call = bigip_call_new(10000);
+    assert(bigip_transaction_find_run(again, call, &earlier, NULL) == BIGIP_SUCCEEDED);
+    bigip_call_free(call);
+    assert(strcmp(bigip_run_id(earlier), bigip_run_id(run)) == 0);
+    bigip_run_free(earlier);
+    assert(bigip_transaction_run(again, &earlier));
+    bigip_run_free(earlier);
+    bigip_transaction_free(again);
+    assert(bigip_device_transaction(device, "change-1", &again, NULL) == BIGIP_SUCCEEDED);
+    set_ratio(again, pool, WEB1, 6);
+    assert(bigip_transaction_find_run(again, NULL, &earlier, &error) == BIGIP_FAILED && earlier == NULL);
+    expect_code(error, "bigip.request.reused");
+    bigip_transaction_free(again);
 
     bigip_outcome *reverted = NULL;
     assert(bigip_outcome_revert(outcome, NULL, &reverted, NULL) == BIGIP_SUCCEEDED);

@@ -891,21 +891,34 @@ pub fn intent_digest(
     edits: &[Edit],
     claims: Option<&CreationClaims>,
 ) -> String {
-    let edits = edits
-        .iter()
-        .map(|edit| {
-            let mut stored = edit_json(edit);
-            if matches!(edit, Edit::Secret { .. }) {
-                stored["recorded"] = Json::Null;
-            }
-            stored
-        })
-        .collect::<Vec<_>>();
+    let edits = desired(edits.iter().map(edit_json));
     let mut intent = serde_json::json!({"owner": owner, "edits": edits});
     if let Some(claims) = claims {
         intent["creation_claims"] = serde_json::json!(claims);
     }
     bigip_adaptor::stored_digest(&intent)
+}
+
+/// The stored edits without the evidence that a load adds to a secret.
+fn desired(edits: impl IntoIterator<Item = Json>) -> Vec<Json> {
+    edits
+        .into_iter()
+        .map(|mut edit| {
+            if edit["op"] == "secret" {
+                edit["recorded"] = Json::Null;
+            }
+            edit
+        })
+        .collect()
+}
+
+fn request_reused() -> Problem {
+    Problem::new(
+        Class::Conflict,
+        "bigip.request.reused",
+        "the request ID was used for a different preview",
+    )
+    .operation("execution.admit")
 }
 
 /// Refuses changes to a typed plan's edited objects, values, dependencies or owner.
@@ -1573,14 +1586,36 @@ impl<'a> Executor<'a> {
             || existing.owner != record.owner
             || requirements(&existing.edits) != requirements(&record.edits)
         {
-            return Err(Problem::new(
-                Class::Conflict,
-                "bigip.request.reused",
-                "the request ID was used for a different preview",
-            )
-            .operation("execution.admit"));
+            return Err(request_reused());
         }
         Ok(RunRef(id))
+    }
+
+    /// Finds the run that a request ID already has for the same change, or
+    /// none. It compares the authority, the owner, the claims and the edits,
+    /// so it needs no baseline.
+    ///
+    /// # Errors
+    /// `conflict` with `bigip.request.reused` if the run is for another
+    /// change, or the problem of the store.
+    pub fn find(
+        &self,
+        request_id: &str,
+        edits: &[Edit],
+        claims: Option<&CreationClaims>,
+    ) -> Result<Option<RunRef>, Problem> {
+        let Some(record) = self.store.get(&run_id(request_id))? else {
+            return Ok(None);
+        };
+        if record.deferred_estate.is_some()
+            || record.authority != self.appliance.authority()
+            || record.owner.as_deref() != self.owner
+            || record.creation_claims.as_ref() != claims
+            || desired(record.edits) != desired(edits.iter().map(edit_json))
+        {
+            return Err(request_reused());
+        }
+        Ok(Some(RunRef(record.id)))
     }
 
     /// The record of a run.
