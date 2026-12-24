@@ -281,6 +281,8 @@ mod tests {
         for sent in [
             "defaults-from /Common/http",
             "oneconnect-status-reuse \"200 206\"",
+            "fallback-host none",
+            "encrypt-cookies none",
             "hsts { include-subdomains enabled maximum-age 16070400 mode disabled preload disabled }",
         ] {
             assert!(back.iter().any(|one| one == sent), "{sent}: {back:#?}");

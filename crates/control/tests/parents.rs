@@ -186,6 +186,9 @@ fn a_delete_warns_of_each_value_that_the_parent_would_give() {
     base["fallbackHost"] = json!("http://fallback.example.test");
     base["headerInsert"] = json!("X-New: 1");
     base["description"] = json!("only of the parent");
+    // Options that the catalogue does not describe.
+    base["newOption"] = json!("one");
+    base["otherOption"] = json!("two");
     fixture.add_object(kind, "/P/base", &base);
     let one = |name: &str| {
         let text = |field: &str, value: &str| {
@@ -194,10 +197,7 @@ fn a_delete_warns_of_each_value_that_the_parent_would_give() {
                  the value of the parent ltm profile http /P/base: {value}"
             )
         };
-        [
-            text("fallback-host", "http://fallback.example.test"),
-            text("header-insert", "X-New: 1"),
-        ]
+        [text("newOption", "one"), text("otherOption", "two")]
     };
     assert_eq!(warnings(&device, &["/P/web"]), one("/P/web"));
     reads.store(0, SeqCst);
@@ -222,4 +222,30 @@ fn a_delete_warns_of_each_value_that_the_parent_would_give() {
         matches!(&found[..], [one] if one.contains("its parent is not known")),
         "{found:?}"
     );
+}
+
+/// A profile without a value keeps that when its parent has one.
+#[test]
+fn a_revert_sends_none_for_a_field_that_takes_it() {
+    let call = Call::new();
+    let kind = "ltm/profile/http";
+    let key = ObjectRef::new(kind, "/P/web");
+    let fixture = Fixture::with_pool("/P/shop", &[]);
+    let mut fields: serde_json::Value =
+        serde_json::from_str(include_str!("data/http-profile.json")).unwrap();
+    fields["defaultsFrom"] = json!("/P/base");
+    fixture.add_object(kind, "/P/web", &fields);
+    fields["fallbackHost"] = json!("http://fallback.example.test");
+    fixture.add_object(kind, "/P/base", &fields);
+    let device = device(&fixture, "rest");
+    assert_eq!(warnings(&device, &["/P/web"]), [""; 0]);
+    let mut tx = device.transaction(None);
+    tx.delete(&key);
+    let removed = tx.commit(&call).unwrap();
+    // The fixture gives no values of a parent, so what it stores is what came.
+    assert!(removed.revert(&call).unwrap().is_committed());
+    let state = fixture.state();
+    for field in ["fallbackHost", "headerInsert", "viaHostName"] {
+        assert_eq!(state.gtm[kind]["/P/web"][field], "none", "{field}");
+    }
 }
