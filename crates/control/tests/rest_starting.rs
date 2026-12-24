@@ -128,6 +128,8 @@ fn a_path_that_each_device_has_is_not_available() {
         not_available("fences", starting, codec.fence_epoch(&call, &key));
         for (kind, name) in [
             ("ltm/data-group/internal", "/P/group"),
+            ("ltm/pool", "/P/a"),
+            ("net/vlan", "/P/v"),
             ("sys/folder", "/P"),
             ("sys/application/service", "/P/shop.app/shop"),
         ] {
@@ -160,6 +162,22 @@ fn tmsh_over_rest_does_not_read_an_object_as_absent() {
     }
 }
 
+/// A device with LTM and no other module. Its LTM lists are empty.
+struct OnlyLtm(Starting);
+
+impl HttpExchange for OnlyLtm {
+    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        if !request.path.starts_with("/mgmt/tm/ltm/") {
+            return self.0.exchange(call, request);
+        }
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: json!({"items": []}).to_string().into_bytes(),
+        })
+    }
+}
+
 /// The same reply can say that a module is not provisioned. The object is then
 /// not known, and never absent.
 #[test]
@@ -167,15 +185,19 @@ fn a_kind_of_a_module_is_not_known() {
     for (kind, name) in [
         ("apm/policy/policy-item", "/P/item"),
         ("asm/policy", "/P/waf"),
-        ("ltm/pool", "/P/a"),
+        ("gtm/pool/a", "/Common/a"),
     ] {
         let key = ObjectRef::new(kind, name);
-        match load(Starting::Public, false, &key) {
-            Ok(view) => {
-                let found = view.observation(&key).unwrap();
-                assert!(matches!(found.presence, Presence::Unknown(_)), "{found:?}");
+        for starting in [Starting::Public, Starting::Empty] {
+            let codec = Arc::new(RestCodec::new(OnlyLtm(starting)));
+            let appliance = Appliance::new("east-a", Bound::Codec(codec), None);
+            match appliance.load(&call(), std::slice::from_ref(&key)) {
+                Ok(view) => {
+                    let found = view.observation(&key).unwrap();
+                    assert!(matches!(found.presence, Presence::Unknown(_)), "{found:?}");
+                }
+                Err(problem) => assert!(is_no_kind(&problem), "{kind}: {problem:?}"),
             }
-            Err(problem) => assert!(is_no_kind(&problem), "{kind}: {problem:?}"),
         }
     }
 }
