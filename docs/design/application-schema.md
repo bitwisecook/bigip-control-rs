@@ -427,7 +427,7 @@ routing:
 - A word that names an object, such as `pool`, `policy` or `datagroup`, takes a reference to a component or a full path. A component that a rule names goes first.
 - Each rule needs its `ordinal`. BIG-IP takes two rules with the same one and does not say which goes first, so the preview refuses that.
 - A change of a list writes the whole list, because BIG-IP names each item by its place.
-- The change goes into a draft, and the publish is in the same transaction. BIG-IP adds the words of `controls` and `requires` that the rules need. If a rule has an `asm` action, BIG-IP publishes the policy only when each rule has one and one rule has no conditions.
+- The change goes into a draft. `create-draft` of a published policy has a transaction of its own. BIG-IP also refuses a new draft with rules and its publish in one transaction, so a new policy has two steps. Traffic uses the policy only after the publish. If the publish is refused, the run removes the draft. After a lost connection, `recover` finishes the run. A delete of a policy with rules has no revert until a lab record permits to make rules. BIG-IP adds the words of `controls` and `requires` that the rules need. If a rule has an `asm` action, BIG-IP publishes the policy only when each rule has one and one rule has no conditions.
 
 #### Status of a concrete workload
 

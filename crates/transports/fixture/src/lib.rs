@@ -212,7 +212,8 @@ pub enum Point {
     ReplyAfterApply(u16, &'static str),
 }
 
-/// A fault for one exchange, matched by method and a part of the path.
+/// A fault for one exchange, matched by method and a part of the path. The path
+/// `publish` is the publish of a draft.
 #[derive(Clone, Debug)]
 pub struct Fault {
     /// The method.
@@ -297,6 +298,9 @@ pub struct State {
     /// LTM policies and their drafts by full path, in the REST form with
     /// the rules and their actions expanded.
     pub ltm_policies: BTreeMap<String, Value>,
+    /// The LTM policy drafts that the open transaction made. It cannot publish
+    /// one with `true`. `None` outside a transaction.
+    drafts_written: Option<BTreeMap<String, bool>>,
     /// The profiles of each virtual server, by full name.
     pub virtuals: BTreeMap<String, Vec<String>>,
     /// The side of each profile of a virtual server that is not on both sides.
@@ -805,6 +809,13 @@ fn ltm_policy_json(full_path: &str, generation: u64, rules: &Value) -> Value {
     policy
 }
 
+fn no_policy(name: &str) -> (u16, String) {
+    (
+        404,
+        format!("01020036:3: The requested Policy ({name}) was not found."),
+    )
+}
+
 /// The copy of a policy with the settings of the other one.
 fn same_policy(policy: &Value, mut copy: Value) -> Value {
     for field in ["description", "strategy"] {
@@ -852,43 +863,9 @@ impl State {
         generation: u64,
     ) -> Result<Value, (u16, String)> {
         let (route, query) = path.split_once('?').unwrap_or((path, ""));
-        let missing = |name: &str| {
-            (
-                404,
-                format!("01020036:3: The requested Policy ({name}) was not found."),
-            )
-        };
+        let missing = no_policy;
         if method == "POST" && route == "/mgmt/tm/ltm/policy" && body["command"] == "publish" {
-            let draft = body["name"].as_str().unwrap_or_default().to_owned();
-            let policy = self
-                .ltm_policies
-                .remove(&draft)
-                .ok_or_else(|| missing(&draft))?;
-            let published = draft.replacen("/Drafts/", "/", 1);
-            let rules = policy["rulesReference"].clone();
-            // As on the device, the virtual servers of the policy go with
-            // the WAF policy that its actions now name.
-            let names = |policy: Option<&Value>| -> Vec<String> {
-                let rules = policy.map(|p| p["rulesReference"]["items"].clone());
-                rules
-                    .as_ref()
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|r| r["actionsReference"]["items"].as_array().cloned())
-                    .flatten()
-                    .filter_map(|a| a["policy"].as_str().map(str::to_owned))
-                    .collect()
-            };
-            let before = names(self.ltm_policies.get(&published));
-            for (old, new) in before.iter().zip(names(Some(&policy))) {
-                self.waf.move_attachment(old, &new);
-            }
-            let published_policy =
-                same_policy(&policy, ltm_policy_json(&published, generation, &rules));
-            self.ltm_policies.insert(published, published_policy);
-            self.generation = generation;
-            return Ok(json!({"command": "publish", "name": draft}));
+            return self.publish_ltm(body, generation);
         }
         if method == "POST" && route == "/mgmt/tm/ltm/policy" {
             return self.new_ltm_draft(body, generation);
@@ -910,6 +887,9 @@ impl State {
                 let policy = self.ltm_policies.get(&name).ok_or_else(|| missing(&name))?;
                 let copy = ltm_policy_json(&draft, generation, &policy["rulesReference"]);
                 let copy = same_policy(policy, copy);
+                if let Some(all) = &mut self.drafts_written {
+                    all.insert(draft.clone(), true);
+                }
                 self.ltm_policies.insert(draft, copy);
             }
             ("DELETE", "", _) => {
@@ -937,6 +917,13 @@ impl State {
                     .ltm_policies
                     .get_mut(&name)
                     .ok_or_else(|| missing(&name))?;
+                if let Some(new) = self
+                    .drafts_written
+                    .as_mut()
+                    .and_then(|all| all.get_mut(&name))
+                {
+                    *new = true;
+                }
                 let words: Vec<String> = tail.split('/').map(path_name).collect();
                 let words: Vec<&str> = words.iter().map(String::as_str).collect();
                 policy::write(policy, method, &words, body)?;
@@ -945,6 +932,52 @@ impl State {
         }
         self.generation = generation;
         Ok(json!({}))
+    }
+
+    /// The publish of a draft.
+    fn publish_ltm(&mut self, body: &Value, generation: u64) -> Result<Value, (u16, String)> {
+        let draft = body["name"].as_str().unwrap_or_default().to_owned();
+        if self
+            .drafts_written
+            .as_ref()
+            .is_some_and(|all| all.get(&draft) == Some(&true))
+        {
+            return Err((
+                400,
+                format!(
+                    "01070712:3: Values ({draft}) specified for policy rule: foreign key index (policy_FK) do not point at an item that exists in the database."
+                ),
+            ));
+        }
+        let policy = self
+            .ltm_policies
+            .remove(&draft)
+            .ok_or_else(|| no_policy(&draft))?;
+        let published = draft.replacen("/Drafts/", "/", 1);
+        let rules = policy["rulesReference"].clone();
+        // As on the device, the virtual servers of the policy go with
+        // the WAF policy that its actions now name.
+        let names = |policy: Option<&Value>| -> Vec<String> {
+            let rules = policy.map(|p| p["rulesReference"]["items"].clone());
+            rules
+                .as_ref()
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|r| r["actionsReference"]["items"].as_array().cloned())
+                .flatten()
+                .filter_map(|a| a["policy"].as_str().map(str::to_owned))
+                .collect()
+        };
+        let before = names(self.ltm_policies.get(&published));
+        for (old, new) in before.iter().zip(names(Some(&policy))) {
+            self.waf.move_attachment(old, &new);
+        }
+        let published_policy =
+            same_policy(&policy, ltm_policy_json(&published, generation, &rules));
+        self.ltm_policies.insert(published, published_policy);
+        self.generation = generation;
+        Ok(json!({"command": "publish", "name": draft}))
     }
 
     fn new_ltm_draft(&mut self, body: &Value, generation: u64) -> Result<Value, (u16, String)> {
@@ -956,9 +989,22 @@ impl State {
             ));
         }
         let draft = format!("/{}/Drafts/{}", text("partition"), text("name"));
+        if self.ltm_policies.contains_key(&draft) {
+            return Err((
+                409,
+                format!("01020066:3: The requested Policy ({draft}) already exists in partition."),
+            ));
+        }
         let mut made = ltm_policy_json(&draft, generation, &policy::rules(body));
         if let Some(strategy) = body["strategy"].as_str() {
             made["strategy"] = json!(strategy);
+        }
+        if let Some(all) = &mut self.drafts_written
+            && body["rules"]
+                .as_array()
+                .is_some_and(|rules| !rules.is_empty())
+        {
+            all.insert(draft.clone(), true);
         }
         self.ltm_policies.insert(draft, made);
         self.generation = generation;
@@ -1789,10 +1835,12 @@ impl State {
         let ltm_policies = self.ltm_policies.clone();
         let gtm = self.gtm.clone();
         let contexts = self.contexts.clone();
+        self.drafts_written = Some(BTreeMap::new());
         let refused = commands
             .iter()
             .find_map(|(method, path, body)| self.apply(method, path, body).err())
             .or_else(|| policy::settle_waf(self).err().map(|text| (400, text)));
+        self.drafts_written = None;
         if let Some((status, text)) = refused {
             (
                 self.generation,
@@ -2181,10 +2229,13 @@ impl HttpExchange for Device {
         state
             .log
             .push((request.method.clone(), request.path.clone()));
-        let fault = state
-            .faults
-            .iter()
-            .position(|f| f.method == request.method && request.path.contains(&f.path));
+        let fault = state.faults.iter().position(|f| {
+            let publish = || {
+                let body: Value = serde_json::from_slice(&request.body).unwrap_or(Value::Null);
+                f.path == "publish" && body["command"] == "publish"
+            };
+            f.method == request.method && (request.path.contains(&f.path) || publish())
+        });
         let point = fault.map(|index| state.faults.remove(index).point);
         match point {
             Some(Point::BeforeSend) => return Err(not_sent("connection refused")),
@@ -2454,6 +2505,7 @@ impl Device {
             state.listeners.clone(),
             state.virtual_fields.clone(),
         );
+        state.drafts_written = Some(BTreeMap::new());
         let ltm_policies = state.ltm_policies.clone();
         let mut folder = "/Common".to_owned();
         let mut inside = false;
@@ -2515,6 +2567,7 @@ impl Device {
             let added = inside && !line.is_empty() && !line.starts_with("create cli");
             failure = failure.or(answer(&mut stdout, result, added));
         }
+        state.drafts_written = None;
         failure = failure.or_else(|| policy::settle_waf(&mut state).err());
         if submitted && failure.is_none() {
             state.commits += 1;
@@ -2650,6 +2703,12 @@ impl Device {
         }
         if let Some(text) = fixed_answer(&command) {
             return shown(text);
+        }
+        if let Some(name) = command.strip_prefix("delete ltm policy ") {
+            let deleted = self
+                .state()
+                .ltm_policy_line(&["delete", "ltm", "policy", name], name);
+            return shown(deleted.err().unwrap_or_default());
         }
         if let Some((_, rest)) = command.split_once("list ltm policy ") {
             let name = rest.split(' ').next().unwrap_or_default();

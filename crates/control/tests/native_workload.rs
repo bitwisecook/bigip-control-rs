@@ -3515,10 +3515,11 @@ fn a_document_gives_the_rules_of_an_ltm_policy() {
         r#""values":["/v1","/v2"]"#,
         r#""pool":"/P/api""#,
         r#""tmName":"X-Shop","value":"a b""#,
-        r#"{"command":"publish","name":"/P/Drafts/a-routing"}"#,
     ] {
         assert!(native.contains(text), "{text} in {native}");
     }
+    let publish = r#"{"command":"publish","name":"/P/Drafts/a-routing"}"#;
+    assert!(preview.units[3].native.contains(publish));
     let [problem] = &preview.blockers[..] else {
         panic!("{:?}", preview.blockers);
     };

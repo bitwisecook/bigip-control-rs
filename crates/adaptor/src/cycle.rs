@@ -979,7 +979,9 @@ fn exposed_after(units: &mut Vec<Unit>, owner: &ObjectRef, at: usize) {
 
 /// The units of a change to an owner with a draft: a unit that makes the
 /// draft when the owner is published, then the unit that writes the draft
-/// and publishes it, with one fence.
+/// and publishes it, with one fence. BIG-IP refuses a new draft with rules and its
+/// publish in one transaction (LAB-122), so a new policy with rules has its own unit
+/// for the draft.
 fn drafted(
     baselines: &BTreeMap<ObjectRef, Observation>,
     cycle: &Cycle,
@@ -1034,6 +1036,13 @@ fn drafted(
     for step in &mut unit.steps {
         to_draft(step, &owner, &owner_name, &draft_name, &folder);
     }
+    let has_rules = |unit: &Unit| {
+        let mut all = unit.operations.iter();
+        all.any(|op| op.target.kind.path() == bigip_planner::policy_text::RULE)
+    };
+    if !present && has_rules(&unit) {
+        out.push(stored_draft(&mut unit));
+    }
     unit.steps.push(match driver {
         Driver::Rest => Step::Rest {
             method: "POST".into(),
@@ -1053,6 +1062,23 @@ fn drafted(
     unit.needs.dedup();
     out.push(unit);
     Ok(out)
+}
+
+/// Takes the steps that make a draft into a unit with a fence of its own. The
+/// unit that stays keeps the operations and the after-image, because the publish puts
+/// them into effect.
+fn stored_draft(unit: &mut Unit) -> Unit {
+    let digest = format!("store-draft {}", unit.baseline_digest);
+    Unit {
+        fence: fence_name(&unit.key, &digest),
+        guard: vec![],
+        joined: vec![],
+        steps: std::mem::take(&mut unit.steps),
+        expect: vec![],
+        needs: std::mem::take(&mut unit.needs),
+        operations: vec![],
+        ..unit.clone()
+    }
 }
 
 /// The route of a write of an object, which is also that of its draft.

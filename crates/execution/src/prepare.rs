@@ -278,8 +278,9 @@ impl Executor<'_> {
     }
 
     /// Removes what each committed unit of the prepare staged, the last
-    /// first, when the switch has not committed. A removal that fails
-    /// leaves a copy that no traffic uses: the abort goes on.
+    /// first, when the switch has not committed. A run of one apply cycle has no
+    /// switch, and only its drafts go. A removal that fails leaves a copy that no
+    /// traffic uses: the abort goes on.
     fn unstage(
         call: &Call,
         shared: &Mutex<RunRecord>,
@@ -287,13 +288,17 @@ impl Executor<'_> {
     ) -> Result<(), Problem> {
         let units: Vec<Unit> = {
             let record = shared.lock().map_err(store_problem)?;
-            match record.switch {
-                Some(switch) if record.done <= switch => record.units[..record.done]
-                    .iter()
-                    .map(Unit::from_json)
-                    .collect::<Result<_, Problem>>()?,
-                _ => return Ok(()),
+            if record.switch.is_some_and(|switch| record.done > switch) {
+                return Ok(());
             }
+            let mut units = record.units[..record.done]
+                .iter()
+                .map(Unit::from_json)
+                .collect::<Result<Vec<_>, Problem>>()?;
+            if record.switch.is_none() {
+                units.retain(|unit| bigip_adaptor::copy::made_draft(unit).is_some());
+            }
+            units
         };
         for unit in units.iter().rev() {
             for one in unit.each() {

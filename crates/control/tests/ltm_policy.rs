@@ -10,26 +10,32 @@ use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Error, ObjectRef, Read};
 use bigip_object::Value;
-use bigip_transport_fixture::Device;
+use bigip_transport_fixture::{Device, Point};
 use serde_json::Value as Json;
 
 const POLICY: &str = "/P/shop";
 const HOST: &str = "http-host host values { shop.example.com }";
 const FORWARD: &str = "forward select pool /P/a";
 
+fn open(tmsh: bool) -> Result<(Device, blocking::Adaptor), Error> {
+    let fixture = Device::with_pool("/P/a", &[("/P/web1:8443", 1)]).verified();
+    let driver = if tmsh {
+        Driver::from(TmshDriver::new(Connection::tmsh(fixture.clone())))
+    } else {
+        Driver::from(RestDriver::new(Connection::exchange(fixture.clone())))
+    };
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Drivers::from([driver]))],
+        Providers::in_memory(),
+    )?;
+    Ok((fixture, adaptor))
+}
+
 fn devices() -> Result<Vec<(Device, blocking::Device)>, Error> {
-    let rest =
-        |device: &Device| Driver::from(RestDriver::new(Connection::exchange(device.clone())));
-    let tmsh = |device: &Device| Driver::from(TmshDriver::new(Connection::tmsh(device.clone())));
-    let drivers: [&dyn Fn(&Device) -> Driver; 2] = [&rest, &tmsh];
-    drivers
+    [false, true]
         .into_iter()
-        .map(|driver| {
-            let fixture = Device::with_pool("/P/a", &[("/P/web1:8443", 1)]).verified();
-            let adaptor = blocking::Adaptor::open(
-                [("east-a", Drivers::from([driver(&fixture)]))],
-                Providers::in_memory(),
-            )?;
+        .map(|tmsh| {
+            let (fixture, adaptor) = open(tmsh)?;
             Ok((fixture, adaptor.device("east-a")?))
         })
         .collect()
@@ -74,6 +80,10 @@ fn a_rule_needs_a_record_of_its_own() -> Result<(), Error> {
         );
         add(&mut tx, &rule("shop"), [("actions", text(&[FORWARD]))]);
         tx.load(&Call::new())?;
+        assert_eq!(tx.preview().units.len(), 2, "the draft, then the publish");
+        if device_makes_rules() {
+            continue;
+        }
         let [problem] = &tx.preview().blockers[..] else {
             panic!("{:?}", tx.preview().blockers);
         };
@@ -186,6 +196,138 @@ fn two_rules_with_one_ordinal_are_refused() -> Result<(), Error> {
                 .iter()
                 .any(|b| b.message.contains("both have ordinal 0")),
             "{blockers:?}"
+        );
+    }
+    Ok(())
+}
+
+/// Without a record that permits to make a rule, no revert could give the rules
+/// back, so the preview says it. The delete itself has a record over REST.
+#[test]
+fn a_delete_of_a_policy_with_rules_says_that_it_cannot_be_undone() -> Result<(), Error> {
+    if device_makes_rules() {
+        return Ok(());
+    }
+    for (fixture, device) in devices()? {
+        fixture.add_ltm_policy(POLICY, &[("waf", "0", "/P/protection")]);
+        // No condition of the rule needs the word that the fixture gives.
+        fixture.state().ltm_policies.get_mut(POLICY).unwrap()["requires"] = Json::Null;
+        let mut tx = device.transaction(None);
+        tx.delete(&rule("waf"));
+        tx.delete(&policy());
+        tx.load(&Call::new())?;
+        let preview = tx.preview();
+        // Over tmsh the delete of the entry needs a record too.
+        let mut blockers = preview.blockers.iter();
+        assert!(blockers.all(|one| one.message.contains("remove-part of ltm/policy/rules")));
+        let [problem] = &preview.irreversible[..] else {
+            panic!("{:?}", preview.irreversible);
+        };
+        assert!(
+            problem.message.contains("no capability record"),
+            "{problem}"
+        );
+    }
+    Ok(())
+}
+
+fn device_makes_rules() -> bool {
+    bigip_adaptor::appliance::capabilities()
+        .iter()
+        .any(|record| record.kind == "ltm/policy/rules" && record.operation == "add-part")
+}
+
+/// The write of the draft and its publish are two steps, so a run can stop between
+/// them. A refused publish removes the draft. A lost reply leaves it, and the
+/// recovery finishes the run.
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part and remove-part of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]
+fn a_stop_before_the_publish_leaves_no_draft() -> Result<(), Error> {
+    let call = Call::new();
+    for tmsh in [false, true] {
+        for (exists, lost) in [(false, false), (false, true), (true, false), (true, true)] {
+            let (fixture, adaptor) = open(tmsh)?;
+            let device = adaptor.device("east-a")?;
+            if exists {
+                fixture.add_ltm_policy(POLICY, &[("waf", "0", "/P/protection")]);
+            }
+            let before = stored(&fixture);
+            let mut tx = device.transaction(Some("stop"));
+            if !exists {
+                add(
+                    &mut tx,
+                    &policy(),
+                    [("strategy", "/Common/first-match".into())],
+                );
+            }
+            add(
+                &mut tx,
+                &rule("shop"),
+                [
+                    ("ordinal", Value::Integer(5)),
+                    ("actions", text(&["asm disable"])),
+                ],
+            );
+            tx.load(&call)?;
+            assert_eq!(tx.preview().units.len(), 2);
+            let point = if lost {
+                Point::AfterSend
+            } else {
+                Point::Reply(400, "01070712:3: refused")
+            };
+            if tmsh {
+                fixture.fault_at("TMSH", "publish ltm policy", point);
+            } else {
+                fixture.fault_at("POST", "publish", point);
+            }
+            let error = tx.commit(&call).unwrap_err();
+            fixture.clear_faults();
+            let drafted = || {
+                let state = fixture.state();
+                state.ltm_policies.contains_key("/P/Drafts/shop")
+            };
+            if matches!(error, Error::InDoubt(_)) {
+                assert!(lost);
+                adaptor.recover(&call)?;
+            }
+            assert!(
+                !drafted(),
+                "tmsh {tmsh} exists {exists} lost {lost}: {error:?}"
+            );
+            let after = stored(&fixture);
+            let rules = after
+                .as_ref()
+                .map_or(0, |all| all.as_array().unwrap().len());
+            if after != before {
+                assert_eq!(rules, usize::from(exists) + 1);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// A draft that no run of this session made stays, and the next run says so.
+#[test]
+#[ignore = "needs BIGIP_PRIVATE_CATALOGUE with add-part of ltm/policy/rules on route:rest-part:1 and route:tmsh-transaction:1"]
+fn a_draft_of_another_writer_stops_a_new_policy() -> Result<(), Error> {
+    let call = Call::new();
+    for tmsh in [false, true] {
+        let (fixture, adaptor) = open(tmsh)?;
+        fixture.add_ltm_policy("/P/Drafts/shop", &[("waf", "0", "/P/protection")]);
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        add(
+            &mut tx,
+            &policy(),
+            [("strategy", "/Common/first-match".into())],
+        );
+        add(&mut tx, &rule("shop"), [("actions", text(&[FORWARD]))]);
+        let error = tx.commit(&call).unwrap_err();
+        assert!(error.to_string().contains("already exists"), "{error}");
+        let state = fixture.state();
+        assert_eq!(
+            state.ltm_policies.len(),
+            1,
+            "the draft of the other writer stays"
         );
     }
     Ok(())
