@@ -5,8 +5,12 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use bigip_control::application::native::{Document, Placement, Workload, compile};
-use bigip_control::blocking::{Adaptor, Device, Providers};
-use bigip_control::driver::{rest::RestDriver, tmsh::TmshDriver};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
+use bigip_control::driver::{
+    archive::{ArchiveDriver, Format},
+    rest::RestDriver,
+    tmsh::TmshDriver,
+};
 use bigip_control::status::{NoStatus, ObjectStatus, State};
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Problem};
@@ -295,6 +299,25 @@ impl HttpExchange for Configuration {
         }
         self.0.exchange(call, request)
     }
+}
+
+/// An archive has the configuration, and not the state of the running system.
+#[test]
+fn an_archive_shows_an_absent_object_and_no_status() {
+    let text = "ltm pool /P/web {\n    members {\n        /P/web1:80 {\n            address 192.0.2.1\n        }\n    }\n}\n";
+    let driver = ArchiveDriver::new(Connection::bytes("archive", text.as_bytes().to_vec()));
+    let driver = Driver::archive(&driver, Some(Format::Scf), None);
+    let adaptor = Adaptor::open([("east", driver)], Providers::in_memory()).unwrap();
+    let report = adaptor
+        .device("east")
+        .unwrap()
+        .workload_status(&Call::new(), &workload("east"))
+        .unwrap();
+    let state = |name| find(&report, name).state;
+    assert_eq!(state("/P/web"), State::Unknown(NoStatus::Unsupported));
+    assert_eq!(state("/P/web1:80"), State::Unknown(NoStatus::Unsupported));
+    assert_eq!(state("/P/web2:80"), State::Absent);
+    assert_eq!(state("/P/listener"), State::Absent);
 }
 
 #[test]
