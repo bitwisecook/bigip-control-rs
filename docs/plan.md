@@ -188,7 +188,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [ ] **Milestone 2.** Record complete vertical-slice fault and installed-binding evidence.
 - [ ] **Milestone 3.** Complete all operation shapes in the breadth matrix, including overlapping declarations and mixed-driver refusal.
 - [ ] **Milestone 4.** Qualify a mixed-driver policy release and verify the serving population.
-  - [ ] Verify that a failover serves the changed WAF and Access policies. This needs an HA pair in which both guests have LTM, ASM and APM.
+  - [ ] Verify that a failover serves the changed WAF and Access policies. It passes on lab1 and lab2 with `asm-sync` disabled. With `asm-sync` enabled it fails (WB-111).
 - [ ] **Milestone 5.** Prove the customer estate extension with placement, allocation and naming in Rust and one binding.
 - [ ] **Milestone 6.** Complete installed-language qualification and its shared runtime checks.
 - [ ] **Milestone 7.** Prove both boundaries at estate scale, including independent peers, sync, delegated traffic and coordinator recovery.
