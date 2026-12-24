@@ -82,6 +82,12 @@ the absence epochs, the fence retention and the readback after the commit. A
 fence controls only the writers that use it. Native mechanisms that change the
 configuration independently continue to change the observed state.
 
+A committed run and its revert each leave their fence on the device: a data group
+with a name that starts with `bigip_fence_`, in the partition of the change. BIG-IP
+does not delete a partition that has one. To remove the fences, call `recover()`
+with the same journal, 300 seconds or more after the last commit. The fence of a
+run that is in doubt stays, because a late commit is still possible.
+
 Use a projection that is specific to the kind and that can be restored. These
 limits apply:
 

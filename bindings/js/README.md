@@ -650,7 +650,10 @@ for (const status of await device.workloads.status(shop, { placement })) {
   them, also in JavaScript. See the [TypeScript guide](typescript.md#types-of-a-workload).
 - A link takes a component in `uses`, or in `spec` as `{ ref: "name" }`. For an
   object that the document does not make, give its full path in `spec`, such as
-  `rules: ["/Common/_sys_https_redirect"]`.
+  `rules: ["/Common/_sys_https_redirect"]`. The device must have the object. BIG-IP also has rules
+  of its own: this iRule needs an HTTP profile on the virtual server.
+- Each commit leaves a [marker](../../docs/guides/object-lifecycle.md#fences-and-before-images) in
+  the partition. Before you delete the partition, call `adaptor.recover()` 300 seconds after the last commit.
 - `status` changes nothing. A `state` is `available`, `offline`, `absent` or
   `unknown`, and `noStatus` tells why a state is unknown.
 - The parameters of an iApp and the inputs of an iApps LX block are a
