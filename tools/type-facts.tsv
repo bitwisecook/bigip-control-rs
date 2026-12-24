@@ -2975,6 +2975,7 @@ security/dos/bot-signature#category	link	security/dos/bot-signature-category
 security/dos/bot-signature#risk	open	medium high low na
 security/dos/device-config#dos-device-vector/multiplier-mitigation-percentage	integer	
 security/dos/device-config#dos-device-vector/multiplier-mitigation-percentage	open	inherited-default
+security/dos/device-config#dos-device-vector/simulate-auto-threshold	open	disabled
 security/dos/device-config#dynamic-signatures/scrubber-enable	open	yes no
 security/dos/device-config#ip-uncommon-protolist	link	security/dos/ip-uncommon-protolist
 security/dos/device-config#log-publisher	link	sys/log-config/publisher
@@ -3251,7 +3252,6 @@ sys/daemon-log-settings/tmm#ssl-log-level	closed	alert critical debug emergency 
 sys/datastor#disk	closed	disabled enabled
 sys/diags/ihealth#no-ihealth	open	false
 sys/diags/ihealth-request#qkview-filename	text	
-sys/diags/ihealth-request#qkview-user	text	
 sys/diags/ihealth-result#app-service	link	sys/application/service
 sys/disk/logical-disk#mode	open	mixed none
 sys/dns#name-servers	list:address	

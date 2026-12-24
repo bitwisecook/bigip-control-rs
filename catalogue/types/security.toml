@@ -7909,7 +7909,7 @@ facts = { name = "scrubbingDuration" }
 part = "model"
 record = "member"
 id = "security/dos/device-config#dos-device-vector/simulate-auto-threshold"
-facts = { form = "text", keywords = ["enable", "disable"], closed = true }
+facts = { form = "text", keywords = ["disabled"] }
 
 [[record]]
 part = "rest"
