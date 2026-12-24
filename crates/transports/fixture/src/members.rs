@@ -4,11 +4,12 @@
 //! The members of a pool in tmsh, and the members that BIG-IP makes from a
 //! domain name, in the forms that 21.1.0.4 gives.
 
+use std::fmt::Write as _;
 use std::iter::Peekable;
 
 use serde_json::{Map, Value, json};
 
-use crate::{Member, Pool, State, traffic};
+use crate::{Member, Pool, State, plain, traffic};
 
 fn is_made(member: &Member) -> bool {
     member
@@ -86,12 +87,20 @@ pub(crate) fn text(member: &Member) -> String {
     let word = |value: &Value| value.as_str().unwrap_or("none").to_owned();
     // The catalogue does not describe this option.
     let delay = member.other.get("delayTimeout");
-    let delay = delay.map_or_else(String::new, |n| format!("            delay-timeout {n}\n"));
+    let mut own = delay.map_or_else(String::new, |n| format!("            delay-timeout {n}\n"));
+    if let Some(monitor) = member.other.get("monitor").and_then(Value::as_str) {
+        let monitor = if monitor == plain::NO_MONITOR {
+            "none"
+        } else {
+            monitor
+        };
+        let _ = writeln!(own, "            monitor {monitor}");
+    }
     let Some(fqdn) = member.other.get("fqdn").filter(|fqdn| fqdn.is_object()) else {
-        return delay;
+        return own;
     };
     format!(
-        "{delay}            ephemeral {}\n            state {}\n            fqdn {{\n                autopopulate {}\n                name {}\n            }}\n",
+        "{own}            ephemeral {}\n            state {}\n            fqdn {{\n                autopopulate {}\n                name {}\n            }}\n",
         word(&member.other["ephemeral"]),
         word(&member.other["state"]),
         word(&fqdn["autopopulate"]),

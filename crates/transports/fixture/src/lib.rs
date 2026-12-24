@@ -47,9 +47,12 @@ pub struct Member {
 fn other_properties(body: &Value) -> serde_json::Map<String, Value> {
     let own = ["name", "partition", "ratio", "session"];
     let all = body.as_object().into_iter().flatten();
-    all.filter(|(word, _)| !own.contains(&word.as_str()))
+    let mut other = all
+        .filter(|(word, _)| !own.contains(&word.as_str()))
         .map(|(word, value)| (word.clone(), value.clone()))
-        .collect()
+        .collect();
+    plain::name_no_monitor(&mut other);
+    other
 }
 
 /// The address, the state and the connections of a virtual server.
