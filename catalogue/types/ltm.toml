@@ -8323,7 +8323,7 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/monitor/snmp-dca#agent-type"
-facts = { keywords = ["generic", "other", "win2000", "ucd", "UCD"] }
+facts = { keywords = ["generic", "other", "win2000", "UCD"] }
 
 [[record]]
 part = "model"
