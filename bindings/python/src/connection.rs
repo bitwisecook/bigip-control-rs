@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use bigip_control::blocking::{Driver, Drivers, Providers as CoreProviders};
+use bigip_control::blocking::{Driver, Providers as CoreProviders};
 use bigip_control::credential::{CredentialProvider, Password};
 use bigip_control::driver::{archive, rest, tmctl, tmsh};
 use bigip_control::transport::{Connection, https};
@@ -383,7 +383,7 @@ fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
 
 /// The drivers of one authority: one driver, or a list in order. Also says
 /// whether a function of them is async.
-pub(crate) fn drivers_of(value: &Bound<'_, PyAny>) -> PyResult<(Drivers, bool)> {
+pub(crate) fn drivers_of(value: &Bound<'_, PyAny>) -> PyResult<(Driver, bool)> {
     let entries = if value.is_instance_of::<PyList>() || value.is_instance_of::<PyTuple>() {
         value
             .try_iter()?
@@ -394,7 +394,7 @@ pub(crate) fn drivers_of(value: &Bound<'_, PyAny>) -> PyResult<(Drivers, bool)> 
     };
     let slow = entries.iter().any(|e| e.1);
     Ok((
-        Drivers::from(entries.into_iter().map(|e| e.0).collect::<Vec<_>>()),
+        Driver::from(entries.into_iter().map(|e| e.0).collect::<Vec<_>>()),
         slow,
     ))
 }

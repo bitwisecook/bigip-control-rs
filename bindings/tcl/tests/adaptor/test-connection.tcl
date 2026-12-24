@@ -47,8 +47,8 @@ proc ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
         set outcome [$tx commit]
         same [$outcome committed] 1 "ordered commit"
         same [$lab ratio $pool $web1] 5 "web1 after the ordered commit"
-        # REST only read the identity, which each driver gives, to compare.
-        same $calls 1 "requests of the REST driver"
+        # REST only read the version and the base MAC, to prove that both reach one device.
+        same $calls 2 "requests of the REST driver"
         $outcome accept_ordered
     } finally {
         $adaptor destroy

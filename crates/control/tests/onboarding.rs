@@ -6,7 +6,7 @@ mod unproven;
 use std::sync::{Arc, Mutex, atomic::Ordering::SeqCst};
 
 use bigip_control::baseline::onboarding::{Entry, Footprint, History, TaskId, TaskState};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
@@ -47,7 +47,7 @@ impl HttpExchange for Exchange {
 fn fixture(replies: Vec<ScriptedReply>) -> (Device, Exchange) {
     let exchange = Exchange(Arc::new(Mutex::new(replies.into_iter().rev().collect())));
     let rest = RestDriver::new(Connection::exchange(exchange.clone()));
-    let adaptor = Adaptor::open([("edge", Drivers::from(rest))], Providers::in_memory()).unwrap();
+    let adaptor = Adaptor::open([("edge", Driver::from(rest))], Providers::in_memory()).unwrap();
     (adaptor.device("edge").unwrap(), exchange)
 }
 
@@ -678,7 +678,7 @@ fn deploy_fixture(
     let exchange = deployment_exchange(replies, lose_post_reply, document.clone());
     let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
     let adaptor = Adaptor::open(
-        [("edge", Drivers::from(rest))],
+        [("edge", Driver::from(rest))],
         Providers::in_memory().secrets(document_resolver(document)),
     )
     .unwrap();
@@ -751,7 +751,7 @@ fn qualified_deployment_settles_through_the_public_run_api_after_restart() {
     let exchange = deployment_exchange(replies, false, document.clone());
     let open = |providers| {
         let driver = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
-        Adaptor::open([("edge", Drivers::from(driver))], providers).unwrap()
+        Adaptor::open([("edge", Driver::from(driver))], providers).unwrap()
     };
     let adaptor = open(
         Providers::journal(&directory.0)

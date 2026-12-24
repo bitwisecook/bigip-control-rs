@@ -15,7 +15,7 @@ use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Step, Transactions 
 use bigip_control::baseline::file_objects::{
     self, FileKind, FileObject, FileStep, Observed, RecordType,
 };
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers, Transaction};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers, Transaction};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
@@ -361,7 +361,7 @@ impl Lab {
 
     fn device(&self) -> Device {
         let driver = TmshDriver::new(Connection::tmsh(self.fixture.clone()));
-        Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory())
+        Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory())
             .unwrap()
             .device("edge")
             .unwrap()
@@ -530,7 +530,7 @@ fn a_data_group_takes_its_file_only_at_creation() {
     committed(&lab.run(&lab.install(FileKind::DataGroup, "/Common/hosts-2", RECORDS)));
     let sent = lab.sent();
     let rest = RestDriver::new(Connection::exchange(Group));
-    let rest = Adaptor::open([("edge", Drivers::from(rest))], Providers::in_memory()).unwrap();
+    let rest = Adaptor::open([("edge", Driver::from(rest))], Providers::in_memory()).unwrap();
     for device in [lab.device(), rest.device("edge").unwrap()] {
         let mut tx = device.transaction(None);
         tx.set(

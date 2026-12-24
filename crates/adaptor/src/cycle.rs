@@ -772,6 +772,7 @@ fn access_switch(
                 footprint: vec![server.to_string()],
                 baseline: baseline.and_then(|o| o.provenance.revision),
                 route: route.into(),
+                driver: None,
                 guarantee: Guarantee::AtomicFenced,
                 guard: vec![],
                 joined: vec![],
@@ -871,6 +872,7 @@ fn waf_switch(
         let retarget = Unit {
             key: policy.clone(),
             route: route.into(),
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: baseline.and_then(|o| o.provenance.revision),
             fence: fence_name(policy, &digest),
@@ -1149,6 +1151,7 @@ fn create_draft(unit: &Unit, driver: Driver, owner_name: &str) -> Unit {
     Unit {
         key: owner.clone(),
         route: unit.route.clone(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: unit.baseline,
         fence: fence_name(owner, &digest),
@@ -1220,6 +1223,7 @@ fn tmsh_increment(owner: ObjectRef, active: Option<u64>) -> Unit {
             ),
         }],
         route: crate::codec::tmsh::ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: active,
         baseline_digest: digest,

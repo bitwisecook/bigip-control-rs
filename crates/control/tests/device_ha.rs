@@ -16,7 +16,7 @@ use bigip_control::baseline::device_groups::{EnsureGroup, GroupKind, GroupStep};
 use bigip_control::baseline::failover::{FailoverStep, Mode};
 use bigip_control::baseline::traffic_groups::{EnsureTrafficGroup, TrafficGroupStep};
 use bigip_control::baseline::trust::{Authority, RemovePeer};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers, Transaction};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers, Transaction};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
@@ -418,7 +418,7 @@ impl Fixture {
 
 fn device(fixture: &Arc<Fixture>) -> Device {
     let driver = TmshDriver::new(Connection::tmsh(fixture.clone()));
-    Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory())
+    Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory())
         .unwrap()
         .device("edge")
         .unwrap()

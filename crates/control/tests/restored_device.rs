@@ -9,7 +9,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 
-use bigip_control::blocking::{Adaptor, Drivers, Providers, Transaction};
+use bigip_control::blocking::{Adaptor, Driver, Providers, Transaction};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::{
@@ -90,7 +90,7 @@ impl Bench {
             is_cut_at_commit: Arc::default(),
             is_down: Arc::default(),
         };
-        let drivers: Drivers = match carrier {
+        let drivers: Driver = match carrier {
             Carrier::Rest => RestDriver::new(Connection::exchange(line.clone())).into(),
             Carrier::Tmsh => TmshDriver::new(Connection::tmsh(line.clone())).into(),
         };

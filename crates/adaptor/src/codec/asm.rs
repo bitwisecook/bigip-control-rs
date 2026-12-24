@@ -1678,6 +1678,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         out.push(Unit {
             key: owner.clone(),
             route: ROUTE.into(),
+            driver: None,
             guarantee: entities::guarantee(&owner.kind),
             baseline: None,
             fence: fence_name(owner, &digest),
@@ -1742,6 +1743,7 @@ pub fn bulk_unit(policy: ObjectRef, steps: Vec<Step>) -> Unit {
         footprint: vec![policy.to_string()],
         key: policy,
         route: ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::Atomic,
         baseline: None,
         baseline_digest: digest,

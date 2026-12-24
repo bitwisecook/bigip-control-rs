@@ -608,6 +608,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         out.push(Unit {
             key: key.clone(),
             route: ROUTE.into(),
+            driver: None,
             guarantee: Guarantee::Atomic,
             baseline: object.provenance.revision,
             baseline_digest: digest,

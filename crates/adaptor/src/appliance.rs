@@ -12,6 +12,7 @@ use bigip_object::{Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Edit, parents, plan_with};
 
 use crate::access::Access;
+use crate::cache::Changes;
 use crate::files::{
     FileSession, Permit, Transfer,
     artefact::{Artefact, ArtefactRef},
@@ -98,6 +99,7 @@ pub struct Appliance {
     access: Arc<OnceLock<Access>>,
     reader: Option<AccessReader>,
     files: Option<FileSession>,
+    changes: Changes,
     first_contact: Option<crate::baseline::first_contact::Probe>,
 }
 
@@ -141,6 +143,7 @@ impl Appliance {
             access: Arc::new(OnceLock::new()),
             reader: None,
             files: None,
+            changes: Changes::default(),
             first_contact: None,
         }
     }
@@ -272,6 +275,20 @@ impl Appliance {
         self
     }
 
+    /// Sets the record of the writes of the device, which the caches in front of
+    /// its reads use. The file operations of this appliance are in it too.
+    #[must_use]
+    pub fn with_changes(mut self, changes: Changes) -> Self {
+        self.changes = changes;
+        self
+    }
+
+    /// The record of the writes of the device.
+    #[must_use]
+    pub fn changes(&self) -> &Changes {
+        &self.changes
+    }
+
     fn file_session(&self, call: &Call) -> Result<(&FileSession, &Access), Problem> {
         let session = self.files.as_ref().ok_or_else(|| {
             Problem::new(
@@ -296,7 +313,7 @@ impl Appliance {
     /// No file carrier is attached or its roles could not be read.
     pub fn files(&self, call: &Call) -> Result<Transfer, Problem> {
         let (session, access) = self.file_session(call)?;
-        Ok(session.transfer(access))
+        Ok(session.transfer(access).watched_by(&self.changes))
     }
 
     /// Reads statistics for the objects of `kind` in this device's loaded view.
@@ -344,6 +361,7 @@ impl Appliance {
         permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Problem> {
         let (session, access) = self.file_session(call)?;
+        let _writes = self.changes.during("artefact");
         session.make(call, request, access, permit.into())
     }
 

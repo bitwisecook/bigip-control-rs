@@ -11,7 +11,7 @@ use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions as _, Unit};
 use bigip_adaptor::{Appliance, Bound, Writes};
 use bigip_control::baseline::counters::{Counted, CounterReset};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
@@ -177,7 +177,7 @@ impl HttpExchange for Rest {
 
 fn device(fixture: &Arc<Fixture>) -> Device {
     let driver = TmshDriver::new(Connection::tmsh(fixture.clone()));
-    Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory())
+    Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory())
         .unwrap()
         .device("edge")
         .unwrap()
