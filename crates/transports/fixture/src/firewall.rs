@@ -21,6 +21,17 @@ pub struct Rule {
     pub lists: Vec<String>,
 }
 
+/// What the device says about its firewall module.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Module {
+    #[default]
+    Provisioned,
+    /// The module has no resources.
+    Missing,
+    /// The tmsh of the account does not show the compiler.
+    Hidden,
+}
+
 /// The policies, by full path, and the compiler.
 #[derive(Clone, Debug, Default)]
 pub struct Firewall {
@@ -32,6 +43,8 @@ pub struct Firewall {
     pub on_demand: [bool; 2],
     /// The state, once a change was stored.
     pub state: Option<&'static str>,
+    /// Whether the device answers for its compiler.
+    pub module: Module,
     /// The next compile fails.
     pub fails: bool,
     /// Another writer starts the phase just before the next `run`.
@@ -104,6 +117,12 @@ impl Firewall {
     /// The answer to a REST request for the firewall.
     pub(crate) fn rest(&mut self, method: &str, path: &str) -> Option<Result<Value, String>> {
         let route = path.split('?').next()?.strip_prefix(BASE)?;
+        if self.module == Module::Missing {
+            return Some(Err(format!(
+                "One of the following features must be licensed/provisioned for the URI security/firewall{} : afm",
+                route.trim_end_matches("/stats")
+            )));
+        }
         let answer = match (method, route.trim_start_matches('/')) {
             ("GET", "current-state/stats") => json!({"entries": {
                 format!("https://localhost{BASE}/current-state/0/stats"): {"nestedStats": {"entries": {
@@ -169,6 +188,18 @@ impl Firewall {
 
     /// The answer to a tmsh command for the firewall.
     pub(crate) fn tmsh(&mut self, command: &str) -> Option<TmshReply> {
+        if command == "list sys provision afm" {
+            let level = if self.module == Module::Missing {
+                ""
+            } else {
+                "\n    level nominal\n"
+            };
+            return Some(TmshReply {
+                stdout: format!("sys provision afm {{{level} }}\n"),
+                stderr: String::new(),
+                exit: Some(0),
+            });
+        }
         let (verb, rest) = command
             .trim_start_matches("cd / ; ")
             .split_once(" security firewall ")?;
@@ -184,6 +215,12 @@ impl Firewall {
             exit: Some(1),
         };
         Some(match (verb, words.as_slice()) {
+            (_, [first, ..])
+                if self.module == Module::Missing
+                    || (self.module == Module::Hidden && *first == "current-state") =>
+            {
+                refuse(&format!("Syntax Error: \"{first}\" unexpected argument"))
+            }
             ("show", ["current-state", ..]) => reply(format!(
                 "security firewall security {{\n    active-blob pktclass1\n    on-demand-compilation {}\n    on-demand-rule-deploy {}\n    pccd-status {}\n    urule-count 0\n}}\n",
                 self.mode("on-demand-compilation"),
