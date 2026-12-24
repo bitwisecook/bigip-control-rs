@@ -235,3 +235,63 @@ fn timing_rejects_foreign_links_reports_role_denial_and_checks_the_peer() {
         "bigip.device.identity-changed"
     );
 }
+
+#[test]
+fn the_ltm_log_starts_at_a_time_and_a_range_without_a_record_is_empty() {
+    const PATH: &str = "/mgmt/tm/sys/log/ltm/stats?options=range,2024-02-29T23:59:59Z";
+    let since = UNIX_EPOCH + Duration::from_millis(1_709_251_199_900);
+    let log =
+        |text: &str| json!({"kind": "tm:sys:log:logstats", "apiRawValues": {"apiAnonymous": text}});
+    let refusal = |text: &str| json!({"code": 400, "message": text, "apiError": 3});
+    let fixture = Fixture::new([
+        (PATH, 200, log("second\nfirst\n")),
+        (
+            PATH,
+            400,
+            refusal("No log message found that matches query. File may be empty\n"),
+        ),
+        (PATH, 400, refusal("another refusal")),
+        (PATH, 200, json!({"kind": "tm:sys:log:logstats"})),
+    ]);
+    let call = Call::new();
+    let samples = RestSamples::connect(&call, &fixture).unwrap();
+    assert_eq!(samples.ltm_log(&call, since).unwrap(), "second\nfirst\n");
+    assert_eq!(samples.ltm_log(&call, since).unwrap(), "");
+    let refused = samples.ltm_log(&call, since).unwrap_err();
+    assert_eq!(refused.code, "bigip.rest.400");
+    let invalid = samples.ltm_log(&call, since).unwrap_err();
+    assert_eq!(invalid.code, "bigip.rest.reply");
+    let early = samples.ltm_log(&call, UNIX_EPOCH - Duration::from_secs(1));
+    assert_eq!(early.unwrap_err().delivery, Delivery::NotSent);
+    assert!(fixture.replies.lock().unwrap().is_empty());
+}
+
+#[test]
+fn an_empty_log_of_another_member_is_refused() {
+    let path = "/mgmt/tm/sys/log/ltm/stats?options=range,1970-01-01T00:00:00Z";
+    let empty = json!({"code": 400, "message": "No log message found", "apiError": 3});
+    let fixture = Fixture {
+        changes: true,
+        ..Fixture::new([(path, 400, empty)])
+    };
+    let call = Call::new();
+    let samples = RestSamples::connect(&call, &fixture).unwrap();
+    let problem = samples.ltm_log(&call, UNIX_EPOCH).unwrap_err();
+    assert_eq!(problem.code, "bigip.device.identity-changed");
+}
+
+#[test]
+fn the_start_of_a_range_is_a_date_in_utc() {
+    for (seconds, text) in [
+        (0, "1970-01-01T00:00:00Z"),
+        (951_782_400, "2000-02-29T00:00:00Z"),
+        (1_798_761_599, "2026-12-31T23:59:59Z"),
+        (4_107_542_400, "2100-03-01T00:00:00Z"),
+        (253_402_300_799, "9999-12-31T23:59:59Z"),
+    ] {
+        let time = UNIX_EPOCH + Duration::from_secs(seconds);
+        assert_eq!(utc(time).as_deref(), Some(text));
+    }
+    let late = UNIX_EPOCH + Duration::from_secs(253_402_300_799) + Duration::from_secs(1);
+    assert_eq!(utc(late), None);
+}
