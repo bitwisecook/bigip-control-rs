@@ -3332,14 +3332,19 @@ impl CommitOutcome {
         for (key, copy) in copies {
             tx.push(Edit::SwitchBack { key, copy });
         }
-        // The revert of a switch back gives traffic to the copy again.
-        let edits = record.edits.iter().filter(|_| switched);
-        for edit in edits.filter_map(bigip_execution::json_edit) {
-            if let Edit::SwitchBack { key, copy } = edit {
-                tx.push(Edit::SwitchBack {
+        for edit in record.edits.iter().filter_map(bigip_execution::json_edit) {
+            match edit {
+                // The revert of a switch back gives traffic to the copy again.
+                Edit::SwitchBack { key, copy } if switched => tx.push(Edit::SwitchBack {
                     key: copy,
                     copy: key,
-                });
+                }),
+                // A change that went in place goes back in place.
+                Edit::Activation {
+                    mode: crate::Activation::InPlace,
+                    ..
+                } => tx.push(edit),
+                _ => {}
             }
         }
         tx.creation_claims = match record.creation_claims {
