@@ -209,30 +209,48 @@ Ruby and Tcl 8.6 pass. Kotlin, Swift and Tcl 9 did not run there.
 
 ## LAB-28
 
-This is the last lab run. It uses the published release revisions, not a local
-build. Before it starts, the lab items of milestones 3, 4 and 7 must have a
-result, and the hosted workflows must pass on the release candidate.
+This is the last lab run. It uses the tag `bigip-control-v2` (`443981d4`) from a
+clean clone, with the public capability records only. A private record or a local
+patch makes the run invalid for this item.
 
-It needs the pair with ASM and APM, a test client and a test server. Record the
-revision, build, role, carrier, receipt and cleanup of each step.
+It needs lab1 and lab2 with LTM, ASM and APM, a test client and a test server.
+On 2026-12-23 lab2 had LTM only, so save the state of both guests, then provision
+the modules. If the pair cannot have both modules, stop and report it.
 
-1. Release one LTM policy, one WAF policy and one Access profile in one estate
-   transaction on the pair. Send traffic during the release. Record which member
-   served each request, and which policy it met.
-2. Fail over after the commit. Expect that the other member serves the new
-   policies.
-3. Refuse the second participant after the first one switched. Expect that the
-   compensation restores the first one, and that the traffic meets the old
-   policies.
-4. Stop the coordinator before the decision and after it. Recover each run in a
-   new process, with no second commit.
-5. Delete an object, make it again under an adoption with a list of fields, then
-   revert. Expect that the object goes away and that the adoption stays.
-6. Remove all test objects. Expect no open run, no fence and the first sync
-   state.
+Open lab1 and lab2 as two separate authorities, without a group reservation. This
+build has no public record for a deferred switch of a ConfigSync group, and a
+group switch takes one fenced unit only, so it cannot carry a WAF or an Access
+apply. Do not push a ConfigSync during the steps. `Changes Pending` is expected.
 
-Then run the installed package of each language one time against one guest: a
-read, one pool change, and its revert.
+Make the same objects on both guests in a scratch partition: a virtual server with
+an LTM policy, a WAF policy and an Access profile, and a floating address that the
+client uses. Record the build, role, carrier, receipt and audit log of each step.
+
+1. In one stage, change a rule of the LTM policy, one setting of the WAF policy
+   and one item of the Access policy on both guests. Send traffic during the
+   stage, with one open Access session. Record which guest served each request,
+   and which version of each policy it met. By default the WAF policy switches to
+   a copy, and the Access profile changes in place: the open session stays.
+2. Fail over. Expect that the other guest serves the new policies. A new login is
+   permitted, because the session is on the first guest. Fail back.
+3. Repeat step 1 with new values, the release policy `revert` and lab1 first. Let
+   lab2 refuse after lab1 switched, for example with a monitor that another writer
+   deletes after the prepare. Expect that lab1 goes back, that the error names each
+   device that did not, and that traffic on lab1 meets the policies from before
+   the stage.
+4. Stop the coordinator before the decision, then repeat and stop it after the
+   decision. Recover each one in a new process. Expect no change in the first
+   case, all switches in the second case, and no second commit in the audit log.
+5. On one guest, adopt a pool with the list `load-balancing-mode`. Delete the pool
+   with tmsh. Make it again as the same owner with that field only, then revert.
+   Expect that the pool goes away and that `claims` still shows the adoption with
+   its list.
+6. Remove the test objects and the modules that were added. Expect no open run in
+   the journal, no fence on a guest, and the first HA and sync state.
+
+Then use the packages of the hosted `packages` job for this commit, not a build of
+the lab. With each language that the lab host can run, read a pool, change the
+ratio of one member, and revert. Record the digest of each package.
 
 ## Hosted results
 
