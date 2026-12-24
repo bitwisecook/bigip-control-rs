@@ -49,6 +49,116 @@ id = "ltm/data-group/internal/records#data"
 form = "line"
 quotes = "yes"
 
+# The lab wrote quotes and backslashes to each of these over REST and tmsh, and
+# read the same text over both and in the saved file.
+[[record]]
+part = "model"
+record = "content"
+id = "auth/partition#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/pool#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/pool/members#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/virtual#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "net/vlan#description"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/profile/http#header-insert"
+
+[record.facts]
+form = "line"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/profile/http#server-agent-name"
+
+[record.facts]
+form = "line"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "sys/global-settings#gui-security-banner-text"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "sys/snmp#sys-contact"
+
+[record.facts]
+form = "line"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "sys/snmp#sys-location"
+
+[record.facts]
+form = "line"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "sys/sshd#banner-text"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
+[[record]]
+part = "model"
+record = "content"
+id = "sys/syslog#include"
+
+[record.facts]
+form = "text"
+quotes = "yes"
+
 [[record]]
 part = "model"
 record = "content"
