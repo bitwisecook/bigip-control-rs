@@ -893,7 +893,7 @@ fn feed(hash: &mut Sha256, object: &Observation) {
 
 /// Whether a field has the result of a monitor. It changes with no write, so it
 /// is no part of the baseline (LAB-86). Only `user-down` is a setting.
-fn is_monitor_result(kind: &Kind, name: &str, state: &FieldState) -> bool {
+pub(crate) fn is_monitor_result(kind: &Kind, name: &str, state: &FieldState) -> bool {
     name == "state"
         && matches!(kind.path().as_str(), "ltm/pool/members" | "ltm/node")
         && !matches!(state, FieldState::Opaque(text) if **text == *"user-down")

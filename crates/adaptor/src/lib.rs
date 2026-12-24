@@ -86,6 +86,7 @@ pub mod preview;
 #[doc(hidden)]
 pub mod projection;
 mod repeats;
+pub mod reviewed;
 pub mod stats;
 pub mod status;
 mod task;
