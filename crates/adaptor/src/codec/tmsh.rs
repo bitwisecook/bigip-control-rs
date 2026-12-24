@@ -2830,7 +2830,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         }
         if unit.route == crate::codec::asm::ROUTE {
             return match self.asm_or_refuse() {
-                Ok(waf) => waf.submit(call, unit, attempt, recorder),
+                Ok(waf) => waf.submit(call, unit, attempt, recorder, self),
                 Err(cause) => Outcome::NotCommitted {
                     proof: Proof::NotSent,
                     cause,
@@ -2926,7 +2926,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.route == crate::codec::asm::ROUTE
             && let Some(waf) = &self.asm
         {
-            return waf.resolve(call, unit, attempt, receipt);
+            return waf.resolve(call, unit, attempt, receipt, self);
         }
         if unit.route == crate::copy::WAF_COPY_ROUTE
             && let Some(waf) = &self.asm

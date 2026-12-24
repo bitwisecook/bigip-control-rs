@@ -2021,6 +2021,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         unit: &Unit,
         attempt: &str,
         recorder: &dyn Recorder,
+        source: &dyn crate::Source,
     ) -> Outcome {
         let not_committed = |cause: Problem| Outcome::NotCommitted {
             proof: Proof::NotSent,
@@ -2083,19 +2084,18 @@ impl<X: HttpExchange> AsmCodec<X> {
                 .follow(call, &format!("{BULK_PATH}/{id}"), FOLLOW, is_final)
         };
         match task {
-            Ok(task) => {
-                self.settled(call, unit, attempt, &task)
-                    .unwrap_or_else(|| Outcome::InDoubt {
-                        receipt: Some(receipt),
-                        next_check: next_check(),
-                        cause: Problem::new(
-                            Class::Unavailable,
-                            "bigip.waf.bulk-running",
-                            "the bulk task did not end in time",
-                        )
-                        .delivered(Delivery::Answered),
-                    })
-            }
+            Ok(task) => self
+                .settled(call, unit, attempt, &task, source)
+                .unwrap_or_else(|| Outcome::InDoubt {
+                    receipt: Some(receipt),
+                    next_check: next_check(),
+                    cause: Problem::new(
+                        Class::Unavailable,
+                        "bigip.waf.bulk-running",
+                        "the bulk task did not end in time",
+                    )
+                    .delivered(Delivery::Answered),
+                }),
             Err(cause) => Outcome::InDoubt {
                 receipt: Some(receipt),
                 next_check: next_check(),
@@ -2107,9 +2107,16 @@ impl<X: HttpExchange> AsmCodec<X> {
     /// The outcome of a bulk task that ended, or `None` while it runs. A
     /// completed task is read back, and also a failed one without an error: the
     /// service can have kept its change.
-    fn settled(&self, call: &Call, unit: &Unit, attempt: &str, task: &Json) -> Option<Outcome> {
+    fn settled(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        task: &Json,
+        source: &dyn crate::Source,
+    ) -> Option<Outcome> {
         match task["status"].as_str() {
-            Some("COMPLETED") => Some(self.readback(call, unit, attempt)),
+            Some("COMPLETED") => Some(self.readback(call, unit, attempt, source)),
             Some("FAILURE") => {
                 let errors: Vec<&str> = task["errors"]
                     .as_array()
@@ -2119,7 +2126,7 @@ impl<X: HttpExchange> AsmCodec<X> {
                     .collect();
                 let undone = entities::is_undone(&unit.key.kind);
                 if !undone || errors.is_empty() {
-                    match crate::port::verify(self, call, &with_values(unit), attempt) {
+                    match crate::port::verify(source, call, &with_values(unit), attempt) {
                         // The service kept the whole change.
                         done @ Outcome::Committed { .. } if is_exact(&done) => return Some(done),
                         // The cause says why nothing shows what the service kept.
@@ -2158,7 +2165,13 @@ impl<X: HttpExchange> AsmCodec<X> {
 
     /// The readback of a committed task: the fields of the plan, and, after
     /// an apply, no stored change that waits for one.
-    fn readback(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+    fn readback(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        source: &dyn crate::Source,
+    ) -> Outcome {
         let applied = unit
             .steps
             .iter()
@@ -2173,7 +2186,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         // The service clears the marker of an apply just after the task ends.
         let end = Instant::now() + Duration::from_secs(10);
         loop {
-            let outcome = crate::port::verify(self, call, unit, attempt);
+            let outcome = crate::port::verify(source, call, unit, attempt);
             let Outcome::Committed {
                 attempt,
                 mut readback,
@@ -2227,7 +2240,9 @@ impl<X: HttpExchange> AsmCodec<X> {
     }
 
     /// Resolves a bulk task by its ID, or by a unique match for its mark when
-    /// the reply that gave the ID was lost. It never sends the task again.
+    /// the reply that gave the ID was lost. It never sends the task again. The
+    /// source reads the policy back, and its folder, which these routes do not
+    /// have.
     #[must_use]
     pub fn resolve(
         &self,
@@ -2235,6 +2250,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         unit: &Unit,
         attempt: &str,
         receipt: Option<&Receipt>,
+        source: &dyn crate::Source,
     ) -> Outcome {
         let Some(Receipt::WafBulk { task, sent: true }) = receipt else {
             return Outcome::NotCommitted {
@@ -2282,7 +2298,7 @@ impl<X: HttpExchange> AsmCodec<X> {
         };
         match found
             .as_ref()
-            .and_then(|t| self.settled(call, unit, attempt, t))
+            .and_then(|t| self.settled(call, unit, attempt, t, source))
         {
             Some(outcome) => outcome,
             None => in_doubt(
