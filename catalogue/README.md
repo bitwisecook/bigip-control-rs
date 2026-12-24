@@ -142,6 +142,13 @@ python3 tools/collect-document-schema.py f5-declarative-onboarding
 python3 tools/generate-document-classes.py
 ```
 
+A second tool makes the Rust types of DO, AS3 and FAST from these files, one type
+for each class and each block. Run it after a change of a file:
+
+```
+python3 tools/generate-document-classes.py
+```
+
 To check your own documents:
 
 ```
