@@ -295,7 +295,7 @@ impl Names<'_> {
 }
 
 /// The REST name and the kind of each list of parts.
-fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
+pub(crate) fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
     let fields = crate::schema()
         .get(kind)
         .into_iter()
@@ -323,7 +323,7 @@ fn parts(kind: &Kind) -> BTreeMap<String, Kind> {
 }
 
 /// Marks each field that the document does not give.
-fn leave_unread(input: &mut Input, reply: &Json) {
+pub(crate) fn leave_unread(input: &mut Input, reply: &Json) {
     if let Some(known) = crate::schema().get(&input.kind) {
         let given = |name: &str| reply.get(name).is_some();
         let missing = known.fields.iter().filter(|field| {

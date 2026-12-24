@@ -14,6 +14,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
 
 mod check;
+mod deployed;
 mod links;
 mod outline;
 mod plain;
@@ -21,6 +22,7 @@ pub(crate) mod typed;
 mod values;
 
 pub use check::{Finding, Level, Rule, property};
+pub use deployed::{Deployed, DeployedName, DeployedObject, DeployedProperty, Given};
 pub use links::{Link, Native, Target};
 pub use outline::Block;
 pub use typed::Invalid;

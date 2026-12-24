@@ -77,6 +77,7 @@ pub mod codec;
 pub mod content;
 pub mod copy;
 pub mod cycle;
+pub mod document_view;
 pub mod field;
 pub mod files;
 mod full_names;
