@@ -235,7 +235,7 @@ fn block(
                 kind: part.id.clone(),
                 computed,
                 description: hosts::field_text(field),
-                block: block(interface, &part, computed, true, unfit)?,
+                block: block(interface, part, computed, true, unfit)?,
             });
             continue;
         }

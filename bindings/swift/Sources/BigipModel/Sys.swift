@@ -394,6 +394,11 @@ extension Sys {
         public var trafficGroup: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "traffic-group") }
         }
+
+        /// state.
+        public var state: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "state") }
+        }
     }
 
     /// sys/application/template.
@@ -499,6 +504,11 @@ extension Sys {
         /// actions.
         public var actions: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "actions") }
+        }
+
+        /// state.
+        public var state: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "state") }
         }
     }
 
@@ -6596,11 +6606,6 @@ extension Sys {
         /// pool-name.
         public var poolName: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "pool-name") }
-        }
-
-        /// null. The device sets it.
-        public var null: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "null") }
         }
 
         /// protocol-version. Default: `ipfix`.

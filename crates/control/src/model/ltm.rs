@@ -693,14 +693,6 @@ impl<'v> AuthProfile<'v> {
         self.0.text("app-service")
     }
 
-    /// null. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn null(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("null")
-    }
-
     /// configuration.
     ///
     /// # Errors
@@ -2665,6 +2657,29 @@ impl<'v> DataGroupInternal<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
+    }
+
+    /// records.
+    #[must_use]
+    pub fn records(&self) -> BTreeMap<&'v str, DataGroupInternalRecords<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// ltm/data-group/internal/records.
+    ///
+    /// Kind `ltm/data-group/internal/records`. Access: read.
+    DataGroupInternalRecords, "ltm/data-group/internal/records", Read
+}
+
+impl<'v> DataGroupInternalRecords<'v> {
+    /// data.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn data(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data")
     }
 }
 
@@ -10698,6 +10713,46 @@ impl<'v> Node<'v> {
     pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+
+    /// fqdn. Default: `none`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fqdn(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fqdn")
+    }
+
+    /// fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fqdn_address_family(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fqdn-address-family")
+    }
+
+    /// fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fqdn_autopopulate(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fqdn-autopopulate")
+    }
+
+    /// fqdn-down-interval. Default: `5`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fqdn_down_interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("fqdn-down-interval")
+    }
+
+    /// fqdn-interval. Default: `3600`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fqdn_interval(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fqdn-interval")
+    }
 }
 
 edit_kind! {
@@ -10872,6 +10927,76 @@ impl NodeEdit<'_> {
     /// Clears `tm-partition`.
     pub fn clear_tm_partition(&mut self) -> &mut Self {
         self.0.clear("tm-partition");
+        self
+    }
+
+    /// Sets `fqdn`.
+    ///
+    /// fqdn. Default: `none`. Only a replacement of the object changes it.
+    pub fn set_fqdn(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("fqdn", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `fqdn`.
+    pub fn clear_fqdn(&mut self) -> &mut Self {
+        self.0.clear("fqdn");
+        self
+    }
+
+    /// Sets `fqdn-address-family`.
+    ///
+    /// fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it.
+    pub fn set_fqdn_address_family(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("fqdn-address-family", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `fqdn-address-family`.
+    pub fn clear_fqdn_address_family(&mut self) -> &mut Self {
+        self.0.clear("fqdn-address-family");
+        self
+    }
+
+    /// Sets `fqdn-autopopulate`.
+    ///
+    /// fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it.
+    pub fn set_fqdn_autopopulate(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("fqdn-autopopulate", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `fqdn-autopopulate`.
+    pub fn clear_fqdn_autopopulate(&mut self) -> &mut Self {
+        self.0.clear("fqdn-autopopulate");
+        self
+    }
+
+    /// Sets `fqdn-down-interval`.
+    ///
+    /// fqdn-down-interval. Default: `5`.
+    pub fn set_fqdn_down_interval(&mut self, value: i64) -> &mut Self {
+        self.0.set("fqdn-down-interval", Value::Integer(value));
+        self
+    }
+
+    /// Clears `fqdn-down-interval`.
+    pub fn clear_fqdn_down_interval(&mut self) -> &mut Self {
+        self.0.clear("fqdn-down-interval");
+        self
+    }
+
+    /// Sets `fqdn-interval`.
+    ///
+    /// fqdn-interval. Default: `3600`.
+    pub fn set_fqdn_interval(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("fqdn-interval", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `fqdn-interval`.
+    pub fn clear_fqdn_interval(&mut self) -> &mut Self {
+        self.0.clear("fqdn-interval");
         self
     }
 }
@@ -12199,11 +12324,9 @@ impl<'v> Policy<'v> {
     }
 
     /// rules.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("rules")
+    #[must_use]
+    pub fn rules(&self) -> BTreeMap<&'v str, PolicyRules<'v>> {
+        self.0.parts()
     }
 }
 
@@ -15400,6 +15523,22 @@ impl<'v> PoolMembers<'v> {
     pub fn profiles(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.names("profiles")
     }
+
+    /// fqdn. Default: `none`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fqdn(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fqdn")
+    }
+
+    /// fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn fqdn_autopopulate(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("fqdn-autopopulate")
+    }
 }
 
 edit_kind! {
@@ -15631,6 +15770,34 @@ impl PoolMembersEdit<'_> {
     /// Clears `profiles`.
     pub fn clear_profiles(&mut self) -> &mut Self {
         self.0.clear("profiles");
+        self
+    }
+
+    /// Sets `fqdn`.
+    ///
+    /// fqdn. Default: `none`. Only a replacement of the object changes it.
+    pub fn set_fqdn(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("fqdn", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `fqdn`.
+    pub fn clear_fqdn(&mut self) -> &mut Self {
+        self.0.clear("fqdn");
+        self
+    }
+
+    /// Sets `fqdn-autopopulate`.
+    ///
+    /// fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it.
+    pub fn set_fqdn_autopopulate(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("fqdn-autopopulate", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `fqdn-autopopulate`.
+    pub fn clear_fqdn_autopopulate(&mut self) -> &mut Self {
+        self.0.clear("fqdn-autopopulate");
         self
     }
 }
@@ -16819,6 +16986,12 @@ impl<'v> ProfileClientSsl<'v> {
     pub fn source_ip_whitelist(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("source-ip-whitelist")
     }
+
+    /// cert-key-chain.
+    #[must_use]
+    pub fn cert_key_chain(&self) -> BTreeMap<&'v str, ProfileClientSslCertKeyChain<'v>> {
+        self.0.parts()
+    }
 }
 
 edit_kind! {
@@ -17950,6 +18123,138 @@ impl ProfileClientSslEdit<'_> {
     /// Clears `source-ip-whitelist`.
     pub fn clear_source_ip_whitelist(&mut self) -> &mut Self {
         self.0.clear("source-ip-whitelist");
+        self
+    }
+
+    /// cert-key-chain.
+    pub fn cert_key_chain(&mut self) -> PartsEdit<'_, ProfileClientSslCertKeyChainEdit<'_>> {
+        self.0.parts("cert-key-chain")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/client-ssl/cert-key-chain.
+    ///
+    /// Kind `ltm/profile/client-ssl/cert-key-chain`. Access: manage.
+    ProfileClientSslCertKeyChain, "ltm/profile/client-ssl/cert-key-chain", Manage
+}
+
+impl<'v> ProfileClientSslCertKeyChain<'v> {
+    /// cert.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("cert")
+    }
+
+    /// key.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn key_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("key")
+    }
+
+    /// chain. Default: `none`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn chain(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("chain")
+    }
+
+    /// passphrase.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn passphrase(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("passphrase")
+    }
+
+    /// usage. Default: `SERVER`. Only a replacement of the object changes it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn usage(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("usage")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `ltm/profile/client-ssl/cert-key-chain` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    ProfileClientSslCertKeyChainEdit, "ltm/profile/client-ssl/cert-key-chain"
+}
+
+impl ProfileClientSslCertKeyChainEdit<'_> {
+    /// Sets `cert`.
+    ///
+    /// cert.
+    pub fn set_cert(&mut self, path: &str) -> &mut Self {
+        self.0.set("cert", link(path));
+        self
+    }
+
+    /// Clears `cert`.
+    pub fn clear_cert(&mut self) -> &mut Self {
+        self.0.clear("cert");
+        self
+    }
+
+    /// Sets `key`.
+    ///
+    /// key.
+    pub fn set_key(&mut self, path: &str) -> &mut Self {
+        self.0.set("key", link(path));
+        self
+    }
+
+    /// Clears `key`.
+    pub fn clear_key(&mut self) -> &mut Self {
+        self.0.clear("key");
+        self
+    }
+
+    /// Sets `chain`.
+    ///
+    /// chain. Default: `none`.
+    pub fn set_chain(&mut self, path: &str) -> &mut Self {
+        self.0.set("chain", link(path));
+        self
+    }
+
+    /// Clears `chain`.
+    pub fn clear_chain(&mut self) -> &mut Self {
+        self.0.clear("chain");
+        self
+    }
+
+    /// Sets `passphrase`.
+    ///
+    /// passphrase.
+    pub fn set_passphrase(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("passphrase", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `passphrase`.
+    pub fn clear_passphrase(&mut self) -> &mut Self {
+        self.0.clear("passphrase");
+        self
+    }
+
+    /// Sets `usage`.
+    ///
+    /// usage. Default: `SERVER`. Only a replacement of the object changes it.
+    pub fn set_usage(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("usage", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `usage`.
+    pub fn clear_usage(&mut self) -> &mut Self {
+        self.0.clear("usage");
         self
     }
 }
@@ -27345,14 +27650,6 @@ impl<'v> Virtual<'v> {
         self.0.flag("disabled")
     }
 
-    /// null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn null(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("null")
-    }
-
     /// ip-intelligence-policy. Attached IP Intelligence policy.
     ///
     /// # Errors
@@ -27474,19 +27771,15 @@ impl<'v> Virtual<'v> {
     }
 
     /// policies.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn policies(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
-        self.0.names("policies")
+    #[must_use]
+    pub fn policies(&self) -> BTreeMap<&'v str, VirtualPolicies<'v>> {
+        self.0.parts()
     }
 
     /// profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn profiles(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("profiles")
+    #[must_use]
+    pub fn profiles(&self) -> BTreeMap<&'v str, VirtualProfiles<'v>> {
+        self.0.parts()
     }
 
     /// security-nat-rules.
@@ -28382,32 +28675,14 @@ impl VirtualEdit<'_> {
         self
     }
 
-    /// Sets `policies`.
-    ///
     /// policies.
-    pub fn set_policies(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
-        self.0.set("policies", links(paths));
-        self
+    pub fn policies(&mut self) -> PartsEdit<'_, VirtualPoliciesEdit<'_>> {
+        self.0.parts("policies")
     }
 
-    /// Clears `policies`.
-    pub fn clear_policies(&mut self) -> &mut Self {
-        self.0.clear("policies");
-        self
-    }
-
-    /// Sets `profiles`.
-    ///
     /// profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-    pub fn set_profiles(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("profiles", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `profiles`.
-    pub fn clear_profiles(&mut self) -> &mut Self {
-        self.0.clear("profiles");
-        self
+    pub fn profiles(&mut self) -> PartsEdit<'_, VirtualProfilesEdit<'_>> {
+        self.0.parts("profiles")
     }
 
     /// Sets `security-nat-rules`.
@@ -29001,15 +29276,21 @@ impl<'v> VirtualFwStagedPolicyRules<'v> {
 read_kind! {
     /// ltm/virtual/policies.
     ///
-    /// Kind `ltm/virtual/policies`. Access: refer.
-    VirtualPolicies, "ltm/virtual/policies", Refer
+    /// Kind `ltm/virtual/policies`. Access: manage.
+    VirtualPolicies, "ltm/virtual/policies", Manage
+}
+
+edit_kind! {
+    /// The changes to one `ltm/virtual/policies` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    VirtualPoliciesEdit, "ltm/virtual/policies"
 }
 
 read_kind! {
     /// ltm/virtual/profiles.
     ///
-    /// Kind `ltm/virtual/profiles`. Access: read.
-    VirtualProfiles, "ltm/virtual/profiles", Read
+    /// Kind `ltm/virtual/profiles`. Access: manage.
+    VirtualProfiles, "ltm/virtual/profiles", Manage
 }
 
 impl<'v> VirtualProfiles<'v> {
@@ -29028,13 +29309,41 @@ impl<'v> VirtualProfiles<'v> {
     pub fn context(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("context")
     }
+}
 
-    /// null. The device sets it.
+edit_kind! {
+    /// The changes to one `ltm/virtual/profiles` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    VirtualProfilesEdit, "ltm/virtual/profiles"
+}
+
+impl VirtualProfilesEdit<'_> {
+    /// Sets `profile`.
     ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn null(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("null")
+    /// Profile.
+    pub fn set_profile(&mut self, path: &str) -> &mut Self {
+        self.0.set("profile", link(path));
+        self
+    }
+
+    /// Clears `profile`.
+    pub fn clear_profile(&mut self) -> &mut Self {
+        self.0.clear("profile");
+        self
+    }
+
+    /// Sets `context`.
+    ///
+    /// Side of the connection. Default: `all`.
+    pub fn set_context(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("context", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `context`.
+    pub fn clear_context(&mut self) -> &mut Self {
+        self.0.clear("context");
+        self
     }
 }
 

@@ -476,6 +476,8 @@ class ApplicationService : public ::bigip::model::Object {
     }
     /** traffic-group. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> traffic_group() const { return text_("traffic-group"); }
+    /** state. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> state() const { return text_("state"); }
 };
 
 /**
@@ -524,6 +526,8 @@ class ApplicationTemplate : public ::bigip::model::Object {
     ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
     /** actions. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> actions() const { return text_("actions"); }
+    /** state. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> state() const { return text_("state"); }
 };
 
 /**
@@ -3947,8 +3951,6 @@ class LogConfigDestinationIpfix : public ::bigip::model::Object {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** pool-name. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> pool_name() const { return text_("pool-name"); }
-    /** null. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
     /** protocol-version. Default: `ipfix`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> protocol_version() const { return text_("protocol-version"); }
     /** serverssl-profile. @throws bigip::not_loaded_error If the load did not read it. */

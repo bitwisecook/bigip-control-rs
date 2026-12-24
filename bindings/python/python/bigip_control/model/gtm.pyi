@@ -2295,17 +2295,32 @@ class PoolA(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> str | None:
+    def members(self) -> Mapping[str, PoolAMembers]:
         """members."""
 
 class PoolAMembers(Object):
     """gtm/pool/a/members.
 
-    Kind ``gtm/pool/a/members``. Access: refer.
+    Kind ``gtm/pool/a/members``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def member_order(self) -> int | None:
+        """member-order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def monitor(self) -> str | None:
+        """monitor. Default: ``default``."""
 
 class PoolAaaa(Object):
     """gtm/pool/aaaa.
@@ -2409,17 +2424,32 @@ class PoolAaaa(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> str | None:
+    def members(self) -> Mapping[str, PoolAaaaMembers]:
         """members."""
 
 class PoolAaaaMembers(Object):
     """gtm/pool/aaaa/members.
 
-    Kind ``gtm/pool/aaaa/members``. Access: refer.
+    Kind ``gtm/pool/aaaa/members``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def member_order(self) -> int | None:
+        """member-order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def monitor(self) -> str | None:
+        """monitor. Default: ``default``."""
 
 class PoolCname(Object):
     """gtm/pool/cname.
@@ -2496,35 +2526,62 @@ class PoolCname(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> str | None:
+    def members(self) -> Mapping[str, PoolCnameMembers]:
         """members."""
 
 class PoolCnameMembers(Object):
     """gtm/pool/cname/members.
 
-    Kind ``gtm/pool/cname/members``. Access: refer.
+    Kind ``gtm/pool/cname/members``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def member_order(self) -> int | None:
+        """member-order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class PoolHttps(Object):
     """gtm/pool/https.
 
-    Kind ``gtm/pool/https``. Access: refer.
+    Kind ``gtm/pool/https``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def members(self) -> Mapping[str, PoolHttpsMembers]:
+        """members."""
 
 class PoolHttpsMembers(Object):
     """gtm/pool/https/members.
 
-    Kind ``gtm/pool/https/members``. Access: refer.
+    Kind ``gtm/pool/https/members``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def member_order(self) -> int | None:
+        """member-order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class PoolMx(Object):
     """gtm/pool/mx.
@@ -2604,17 +2661,29 @@ class PoolMx(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> str | None:
+    def members(self) -> Mapping[str, PoolMxMembers]:
         """members."""
 
 class PoolMxMembers(Object):
     """gtm/pool/mx/members.
 
-    Kind ``gtm/pool/mx/members``. Access: refer.
+    Kind ``gtm/pool/mx/members``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def member_order(self) -> int | None:
+        """member-order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class PoolNaptr(Object):
     """gtm/pool/naptr.
@@ -2694,17 +2763,29 @@ class PoolNaptr(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> str | None:
+    def members(self) -> Mapping[str, PoolNaptrMembers]:
         """members."""
 
 class PoolNaptrMembers(Object):
     """gtm/pool/naptr/members.
 
-    Kind ``gtm/pool/naptr/members``. Access: refer.
+    Kind ``gtm/pool/naptr/members``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def member_order(self) -> int | None:
+        """member-order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class PoolSrv(Object):
     """gtm/pool/srv.
@@ -2784,35 +2865,62 @@ class PoolSrv(Object):
     def verify_member_availability(self) -> str | None:
         """verify-member-availability. Default: ``enabled``."""
     @property
-    def members(self) -> str | None:
+    def members(self) -> Mapping[str, PoolSrvMembers]:
         """members."""
 
 class PoolSrvMembers(Object):
     """gtm/pool/srv/members.
 
-    Kind ``gtm/pool/srv/members``. Access: refer.
+    Kind ``gtm/pool/srv/members``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def member_order(self) -> int | None:
+        """member-order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class PoolSvcb(Object):
     """gtm/pool/svcb.
 
-    Kind ``gtm/pool/svcb``. Access: refer.
+    Kind ``gtm/pool/svcb``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def members(self) -> Mapping[str, PoolSvcbMembers]:
+        """members."""
 
 class PoolSvcbMembers(Object):
     """gtm/pool/svcb/members.
 
-    Kind ``gtm/pool/svcb/members``. Access: refer.
+    Kind ``gtm/pool/svcb/members``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def member_order(self) -> int | None:
+        """member-order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio. Default: ``1``."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class ProberPool(Object):
     """gtm/prober-pool.
@@ -3036,20 +3144,26 @@ class Server(Object):
     def virtual_server_discovery(self) -> str | None:
         """virtual-server-discovery. Default: ``disabled``."""
     @property
-    def devices(self) -> str | None:
+    def devices(self) -> Mapping[str, ServerDevices]:
         """devices."""
     @property
-    def virtual_servers(self) -> str | None:
+    def virtual_servers(self) -> Mapping[str, ServerVirtualServers]:
         """virtual-servers."""
 
 class ServerDevices(Object):
     """gtm/server/devices.
 
-    Kind ``gtm/server/devices``. Access: refer.
+    Kind ``gtm/server/devices``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def addresses(self) -> str | None:
+        """addresses."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class ServerVirtualServers(Object):
     """gtm/server/virtual-servers.
@@ -3203,6 +3317,24 @@ class WideipA(Object):
     @property
     def rules(self) -> list[str] | None:
         """rules."""
+    @property
+    def pools(self) -> Mapping[str, WideipAPools]:
+        """pools."""
+
+class WideipAPools(Object):
+    """gtm/wideip/a/pools.
+
+    Kind ``gtm/wideip/a/pools``. Access: read.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio."""
 
 class WideipAaaa(Object):
     """gtm/wideip/aaaa.
@@ -3269,6 +3401,24 @@ class WideipAaaa(Object):
     @property
     def rules(self) -> list[str] | None:
         """rules."""
+    @property
+    def pools(self) -> Mapping[str, WideipAaaaPools]:
+        """pools."""
+
+class WideipAaaaPools(Object):
+    """gtm/wideip/aaaa/pools.
+
+    Kind ``gtm/wideip/aaaa/pools``. Access: read.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio."""
 
 class WideipCname(Object):
     """gtm/wideip/cname.
@@ -3335,15 +3485,51 @@ class WideipCname(Object):
     @property
     def rules(self) -> list[str] | None:
         """rules."""
+    @property
+    def pools(self) -> Mapping[str, WideipCnamePools]:
+        """pools."""
 
-class WideipHttps(Object):
-    """gtm/wideip/https.
+class WideipCnamePools(Object):
+    """gtm/wideip/cname/pools.
 
-    Kind ``gtm/wideip/https``. Access: refer.
+    Kind ``gtm/wideip/cname/pools``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio."""
+
+class WideipHttps(Object):
+    """gtm/wideip/https.
+
+    Kind ``gtm/wideip/https``. Access: read.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def pools(self) -> Mapping[str, WideipHttpsPools]:
+        """pools."""
+
+class WideipHttpsPools(Object):
+    """gtm/wideip/https/pools.
+
+    Kind ``gtm/wideip/https/pools``. Access: read.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio."""
 
 class WideipMx(Object):
     """gtm/wideip/mx.
@@ -3410,6 +3596,24 @@ class WideipMx(Object):
     @property
     def rules(self) -> list[str] | None:
         """rules."""
+    @property
+    def pools(self) -> Mapping[str, WideipMxPools]:
+        """pools."""
+
+class WideipMxPools(Object):
+    """gtm/wideip/mx/pools.
+
+    Kind ``gtm/wideip/mx/pools``. Access: read.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio."""
 
 class WideipNaptr(Object):
     """gtm/wideip/naptr.
@@ -3476,6 +3680,24 @@ class WideipNaptr(Object):
     @property
     def rules(self) -> list[str] | None:
         """rules."""
+    @property
+    def pools(self) -> Mapping[str, WideipNaptrPools]:
+        """pools."""
+
+class WideipNaptrPools(Object):
+    """gtm/wideip/naptr/pools.
+
+    Kind ``gtm/wideip/naptr/pools``. Access: read.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio."""
 
 class WideipSrv(Object):
     """gtm/wideip/srv.
@@ -3542,15 +3764,51 @@ class WideipSrv(Object):
     @property
     def rules(self) -> list[str] | None:
         """rules."""
+    @property
+    def pools(self) -> Mapping[str, WideipSrvPools]:
+        """pools."""
 
-class WideipSvcb(Object):
-    """gtm/wideip/svcb.
+class WideipSrvPools(Object):
+    """gtm/wideip/srv/pools.
 
-    Kind ``gtm/wideip/svcb``. Access: refer.
+    Kind ``gtm/wideip/srv/pools``. Access: read.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio."""
+
+class WideipSvcb(Object):
+    """gtm/wideip/svcb.
+
+    Kind ``gtm/wideip/svcb``. Access: read.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def pools(self) -> Mapping[str, WideipSvcbPools]:
+        """pools."""
+
+class WideipSvcbPools(Object):
+    """gtm/wideip/svcb/pools.
+
+    Kind ``gtm/wideip/svcb/pools``. Access: read.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def order(self) -> int | None:
+        """order."""
+    @property
+    def ratio(self) -> int | None:
+        """ratio."""
 
 __all__ = [
     "Datacenter",
@@ -3630,11 +3888,19 @@ __all__ = [
     "Topology",
     "Traffic",
     "WideipA",
+    "WideipAPools",
     "WideipAaaa",
+    "WideipAaaaPools",
     "WideipCname",
+    "WideipCnamePools",
     "WideipHttps",
+    "WideipHttpsPools",
     "WideipMx",
+    "WideipMxPools",
     "WideipNaptr",
+    "WideipNaptrPools",
     "WideipSrv",
+    "WideipSrvPools",
     "WideipSvcb",
+    "WideipSvcbPools",
 ]

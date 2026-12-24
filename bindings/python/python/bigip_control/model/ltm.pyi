@@ -303,9 +303,6 @@ class AuthProfile(Object):
     def app_service(self) -> str | None:
         """app-service."""
     @property
-    def null(self) -> str | None:
-        """null. The device sets it."""
-    @property
     def configuration(self) -> str | None:
         """configuration."""
     @property
@@ -1258,6 +1255,21 @@ class DataGroupInternal(Object):
     @property
     def type_(self) -> str | None:
         """type."""
+    @property
+    def records(self) -> Mapping[str, DataGroupInternalRecords]:
+        """records."""
+
+class DataGroupInternalRecords(Object):
+    """ltm/data-group/internal/records.
+
+    Kind ``ltm/data-group/internal/records``. Access: read.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def data(self) -> str | None:
+        """data."""
 
 class DefaultNodeMonitor(Object):
     """ltm/default-node-monitor.
@@ -4957,6 +4969,21 @@ class Node(Object):
     @property
     def tm_partition(self) -> str | None:
         """tm-partition."""
+    @property
+    def fqdn(self) -> str | None:
+        """fqdn. Default: ``none``. Only a replacement of the object changes it."""
+    @property
+    def fqdn_address_family(self) -> str | None:
+        """fqdn-address-family. Default: ``ipv4``. Only a replacement of the object changes it."""
+    @property
+    def fqdn_autopopulate(self) -> str | None:
+        """fqdn-autopopulate. Default: ``disabled``. Only a replacement of the object changes it."""
+    @property
+    def fqdn_down_interval(self) -> int | None:
+        """fqdn-down-interval. Default: ``5``."""
+    @property
+    def fqdn_interval(self) -> str | None:
+        """fqdn-interval. Default: ``3600``."""
 
 class NodeEdit(Edit):
     """The changes to one ``ltm/node`` in a transaction. Assign a field to set it, and call
@@ -5048,6 +5075,41 @@ class NodeEdit(Edit):
         """tm-partition."""
     def clear_tm_partition(self) -> None:
         """Clears ``tm-partition``."""
+    @property
+    def fqdn(self) -> str | None: ...
+    @fqdn.setter
+    def fqdn(self, value: str) -> None:
+        """fqdn. Default: ``none``. Only a replacement of the object changes it."""
+    def clear_fqdn(self) -> None:
+        """Clears ``fqdn``."""
+    @property
+    def fqdn_address_family(self) -> str | None: ...
+    @fqdn_address_family.setter
+    def fqdn_address_family(self, value: str) -> None:
+        """fqdn-address-family. Default: ``ipv4``. Only a replacement of the object changes it."""
+    def clear_fqdn_address_family(self) -> None:
+        """Clears ``fqdn-address-family``."""
+    @property
+    def fqdn_autopopulate(self) -> str | None: ...
+    @fqdn_autopopulate.setter
+    def fqdn_autopopulate(self, value: str) -> None:
+        """fqdn-autopopulate. Default: ``disabled``. Only a replacement of the object changes it."""
+    def clear_fqdn_autopopulate(self) -> None:
+        """Clears ``fqdn-autopopulate``."""
+    @property
+    def fqdn_down_interval(self) -> int | None: ...
+    @fqdn_down_interval.setter
+    def fqdn_down_interval(self, value: int) -> None:
+        """fqdn-down-interval. Default: ``5``."""
+    def clear_fqdn_down_interval(self) -> None:
+        """Clears ``fqdn-down-interval``."""
+    @property
+    def fqdn_interval(self) -> str | None: ...
+    @fqdn_interval.setter
+    def fqdn_interval(self, value: str) -> None:
+        """fqdn-interval. Default: ``3600``."""
+    def clear_fqdn_interval(self) -> None:
+        """Clears ``fqdn-interval``."""
 
 class PersistenceCookie(Object):
     """ltm/persistence/cookie.
@@ -5619,7 +5681,7 @@ class Policy(Object):
     def strategy(self) -> str | None:
         """strategy."""
     @property
-    def rules(self) -> str | None:
+    def rules(self) -> Mapping[str, PolicyRules]:
         """rules."""
 
 class PolicyStrategy(Object):
@@ -6908,6 +6970,12 @@ class PoolMembers(Object):
     @property
     def profiles(self) -> list[str] | None:
         """profiles."""
+    @property
+    def fqdn(self) -> str | None:
+        """fqdn. Default: ``none``. Only a replacement of the object changes it."""
+    @property
+    def fqdn_autopopulate(self) -> str | None:
+        """fqdn-autopopulate. Default: ``disabled``. Only a replacement of the object changes it."""
 
 class PoolMembersEdit(Edit):
     """The changes to one ``ltm/pool/members`` in a transaction. Assign a field to set it, and call
@@ -7027,6 +7095,20 @@ class PoolMembersEdit(Edit):
         """profiles."""
     def clear_profiles(self) -> None:
         """Clears ``profiles``."""
+    @property
+    def fqdn(self) -> str | None: ...
+    @fqdn.setter
+    def fqdn(self, value: str) -> None:
+        """fqdn. Default: ``none``. Only a replacement of the object changes it."""
+    def clear_fqdn(self) -> None:
+        """Clears ``fqdn``."""
+    @property
+    def fqdn_autopopulate(self) -> str | None: ...
+    @fqdn_autopopulate.setter
+    def fqdn_autopopulate(self, value: str) -> None:
+        """fqdn-autopopulate. Default: ``disabled``. Only a replacement of the object changes it."""
+    def clear_fqdn_autopopulate(self) -> None:
+        """Clears ``fqdn-autopopulate``."""
 
 class ProfileAimcp(Object):
     """ltm/profile/aimcp.
@@ -7519,6 +7601,9 @@ class ProfileClientSsl(Object):
     @property
     def source_ip_whitelist(self) -> str | None:
         """source-ip-whitelist."""
+    @property
+    def cert_key_chain(self) -> Mapping[str, ProfileClientSslCertKeyChain]:
+        """cert-key-chain."""
 
 class ProfileClientSslEdit(Edit):
     """The changes to one ``ltm/profile/client-ssl`` in a transaction. Assign a field to set it, and call
@@ -8065,6 +8150,75 @@ class ProfileClientSslEdit(Edit):
         """source-ip-whitelist."""
     def clear_source_ip_whitelist(self) -> None:
         """Clears ``source-ip-whitelist``."""
+    @property
+    def cert_key_chain(self) -> PartsEdit[ProfileClientSslCertKeyChainEdit]:
+        """cert-key-chain."""
+
+class ProfileClientSslCertKeyChain(Object):
+    """ltm/profile/client-ssl/cert-key-chain.
+
+    Kind ``ltm/profile/client-ssl/cert-key-chain``. Access: manage.
+    """
+
+    KIND: ClassVar[str]
+    ACCESS: ClassVar[str]
+    @property
+    def cert(self) -> str | None:
+        """cert."""
+    @property
+    def key_value(self) -> str | None:
+        """key."""
+    @property
+    def chain(self) -> str | None:
+        """chain. Default: ``none``."""
+    @property
+    def passphrase(self) -> str | None:
+        """passphrase."""
+    @property
+    def usage(self) -> str | None:
+        """usage. Default: ``SERVER``. Only a replacement of the object changes it."""
+
+class ProfileClientSslCertKeyChainEdit(Edit):
+    """The changes to one ``ltm/profile/client-ssl/cert-key-chain`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def cert(self) -> str | None: ...
+    @cert.setter
+    def cert(self, value: Object | str) -> None:
+        """cert."""
+    def clear_cert(self) -> None:
+        """Clears ``cert``."""
+    @property
+    def key_value(self) -> str | None: ...
+    @key_value.setter
+    def key_value(self, value: Object | str) -> None:
+        """key."""
+    def clear_key(self) -> None:
+        """Clears ``key``."""
+    @property
+    def chain(self) -> str | None: ...
+    @chain.setter
+    def chain(self, value: Object | str) -> None:
+        """chain. Default: ``none``."""
+    def clear_chain(self) -> None:
+        """Clears ``chain``."""
+    @property
+    def passphrase(self) -> str | None: ...
+    @passphrase.setter
+    def passphrase(self, value: str) -> None:
+        """passphrase."""
+    def clear_passphrase(self) -> None:
+        """Clears ``passphrase``."""
+    @property
+    def usage(self) -> str | None: ...
+    @usage.setter
+    def usage(self, value: str) -> None:
+        """usage. Default: ``SERVER``. Only a replacement of the object changes it."""
+    def clear_usage(self) -> None:
+        """Clears ``usage``."""
 
 class ProfileConnector(Object):
     """ltm/profile/connector.
@@ -12242,9 +12396,6 @@ class Virtual(Object):
     def disabled(self) -> bool | None:
         """disabled. Stops accepting new connections while allowing existing connections to finish. Default: ``true``."""
     @property
-    def null(self) -> str | None:
-        """null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it."""
-    @property
     def ip_intelligence_policy(self) -> str | None:
         """ip-intelligence-policy. Attached IP Intelligence policy."""
     @property
@@ -12290,10 +12441,10 @@ class Virtual(Object):
     def fw_staged_policy_rules(self) -> str | None:
         """fw-staged-policy-rules."""
     @property
-    def policies(self) -> list[str] | None:
+    def policies(self) -> Mapping[str, VirtualPolicies]:
         """policies."""
     @property
-    def profiles(self) -> str | None:
+    def profiles(self) -> Mapping[str, VirtualProfiles]:
         """profiles. Profiles associated with the virtual. REST can return these as a subcollection reference."""
     @property
     def security_nat_rules(self) -> str | None:
@@ -12738,19 +12889,11 @@ class VirtualEdit(Edit):
     def clear_fw_staged_policy_rules(self) -> None:
         """Clears ``fw-staged-policy-rules``."""
     @property
-    def policies(self) -> list[str] | None: ...
-    @policies.setter
-    def policies(self, value: Sequence[Object | str]) -> None:
+    def policies(self) -> PartsEdit[VirtualPoliciesEdit]:
         """policies."""
-    def clear_policies(self) -> None:
-        """Clears ``policies``."""
     @property
-    def profiles(self) -> str | None: ...
-    @profiles.setter
-    def profiles(self, value: str) -> None:
+    def profiles(self) -> PartsEdit[VirtualProfilesEdit]:
         """profiles. Profiles associated with the virtual. REST can return these as a subcollection reference."""
-    def clear_profiles(self) -> None:
-        """Clears ``profiles``."""
     @property
     def security_nat_rules(self) -> str | None: ...
     @security_nat_rules.setter
@@ -13003,16 +13146,23 @@ class VirtualFwStagedPolicyRules(Object):
 class VirtualPolicies(Object):
     """ltm/virtual/policies.
 
-    Kind ``ltm/virtual/policies``. Access: refer.
+    Kind ``ltm/virtual/policies``. Access: manage.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
 
+class VirtualPoliciesEdit(Edit):
+    """The changes to one ``ltm/virtual/policies`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+
 class VirtualProfiles(Object):
     """ltm/virtual/profiles.
 
-    Kind ``ltm/virtual/profiles``. Access: read.
+    Kind ``ltm/virtual/profiles``. Access: manage.
     """
 
     KIND: ClassVar[str]
@@ -13023,9 +13173,27 @@ class VirtualProfiles(Object):
     @property
     def context(self) -> str | None:
         """Side of the connection. Default: ``all``."""
+
+class VirtualProfilesEdit(Edit):
+    """The changes to one ``ltm/virtual/profiles`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
     @property
-    def null(self) -> str | None:
-        """null. The device sets it."""
+    def profile(self) -> str | None: ...
+    @profile.setter
+    def profile(self, value: Object | str) -> None:
+        """Profile."""
+    def clear_profile(self) -> None:
+        """Clears ``profile``."""
+    @property
+    def context(self) -> str | None: ...
+    @context.setter
+    def context(self, value: str) -> None:
+        """Side of the connection. Default: ``all``."""
+    def clear_context(self) -> None:
+        """Clears ``context``."""
 
 class VirtualSecurityNatRules(Object):
     """ltm/virtual/security-nat-rules.
@@ -13097,6 +13265,7 @@ __all__ = [
     "DataGroupExternal",
     "DataGroupExternalEdit",
     "DataGroupInternal",
+    "DataGroupInternalRecords",
     "DefaultNodeMonitor",
     "DnsAnalyticsGlobalSettings",
     "DnsCacheGlobalSettings",
@@ -13245,6 +13414,8 @@ __all__ = [
     "ProfileClassification",
     "ProfileClientLdap",
     "ProfileClientSsl",
+    "ProfileClientSslCertKeyChain",
+    "ProfileClientSslCertKeyChainEdit",
     "ProfileClientSslEdit",
     "ProfileConnector",
     "ProfileDhcpv4",
@@ -13347,6 +13518,8 @@ __all__ = [
     "VirtualFwEnforcedPolicyRules",
     "VirtualFwStagedPolicyRules",
     "VirtualPolicies",
+    "VirtualPoliciesEdit",
     "VirtualProfiles",
+    "VirtualProfilesEdit",
     "VirtualSecurityNatRules",
 ]

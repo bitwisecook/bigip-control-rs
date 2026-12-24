@@ -47,6 +47,7 @@ import io.github.bitwisecook.bigip.model.ltm.ClientsslProxyCachedCerts
 import io.github.bitwisecook.bigip.model.ltm.DataGroupExternal
 import io.github.bitwisecook.bigip.model.ltm.DataGroupExternalEdit
 import io.github.bitwisecook.bigip.model.ltm.DataGroupInternal
+import io.github.bitwisecook.bigip.model.ltm.DataGroupInternalRecords
 import io.github.bitwisecook.bigip.model.ltm.DefaultNodeMonitor
 import io.github.bitwisecook.bigip.model.ltm.DnsAnalyticsGlobalSettings
 import io.github.bitwisecook.bigip.model.ltm.DnsCacheGlobalSettings
@@ -144,6 +145,8 @@ import io.github.bitwisecook.bigip.model.ltm.ProfileCertificateAuthority
 import io.github.bitwisecook.bigip.model.ltm.ProfileClassification
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientLdap
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientSsl
+import io.github.bitwisecook.bigip.model.ltm.ProfileClientSslCertKeyChain
+import io.github.bitwisecook.bigip.model.ltm.ProfileClientSslCertKeyChainEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileClientSslEdit
 import io.github.bitwisecook.bigip.model.ltm.ProfileDhcpv4
 import io.github.bitwisecook.bigip.model.ltm.ProfileDhcpv6
@@ -219,7 +222,10 @@ import io.github.bitwisecook.bigip.model.ltm.VirtualEdit
 import io.github.bitwisecook.bigip.model.ltm.VirtualFwActive
 import io.github.bitwisecook.bigip.model.ltm.VirtualFwEnforcedPolicyRules
 import io.github.bitwisecook.bigip.model.ltm.VirtualFwStagedPolicyRules
+import io.github.bitwisecook.bigip.model.ltm.VirtualPolicies
+import io.github.bitwisecook.bigip.model.ltm.VirtualPoliciesEdit
 import io.github.bitwisecook.bigip.model.ltm.VirtualProfiles
+import io.github.bitwisecook.bigip.model.ltm.VirtualProfilesEdit
 import io.github.bitwisecook.bigip.model.ltm.VirtualSecurityNatRules
 
 /** app-service. */
@@ -529,10 +535,6 @@ val AuthOcspResponder.verifySig: String?
 /** app-service. */
 val AuthProfile.appService: String?
     get() = appService().orElse(null)
-
-/** null. The device sets it. */
-val AuthProfile.null_: String?
-    get() = null_().orElse(null)
 
 /** configuration. */
 val AuthProfile.configuration: String?
@@ -1352,6 +1354,14 @@ val DataGroupInternal.tmPartition: String?
 /** type. */
 val DataGroupInternal.type: String?
     get() = type().orElse(null)
+
+/** records. */
+val DataGroupInternal.records: Map<String, DataGroupInternalRecords>
+    get() = records()
+
+/** data. */
+val DataGroupInternalRecords.data: String?
+    get() = data().orElse(null)
 
 /** rule. */
 val DefaultNodeMonitor.rule: String?
@@ -4893,6 +4903,26 @@ val Node.appService: String?
 val Node.tmPartition: String?
     get() = tmPartition().orElse(null)
 
+/** fqdn. Default: `none`. Only a replacement of the object changes it. */
+val Node.fqdn: String?
+    get() = fqdn().orElse(null)
+
+/** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
+val Node.fqdnAddressFamily: String?
+    get() = fqdnAddressFamily().orElse(null)
+
+/** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+val Node.fqdnAutopopulate: String?
+    get() = fqdnAutopopulate().orElse(null)
+
+/** fqdn-down-interval. Default: `5`. */
+val Node.fqdnDownInterval: Long?
+    get() = fqdnDownInterval().orNull()
+
+/** fqdn-interval. Default: `3600`. */
+val Node.fqdnInterval: String?
+    get() = fqdnInterval().orElse(null)
+
 /** Returns the edit of a `ltm/node` in this transaction. No I/O. */
 fun Transaction.edit(target: Node): NodeEdit = edit(target.key(), ::NodeEdit)
 
@@ -4955,6 +4985,31 @@ var NodeEdit.appService: String
 var NodeEdit.tmPartition: String
     get() = writeOnly("tm-partition")
     set(value) = setTmPartition(value)
+
+/** fqdn. Default: `none`. Only a replacement of the object changes it. */
+var NodeEdit.fqdn: String
+    get() = writeOnly("fqdn")
+    set(value) = setFqdn(value)
+
+/** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
+var NodeEdit.fqdnAddressFamily: String
+    get() = writeOnly("fqdn-address-family")
+    set(value) = setFqdnAddressFamily(value)
+
+/** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+var NodeEdit.fqdnAutopopulate: String
+    get() = writeOnly("fqdn-autopopulate")
+    set(value) = setFqdnAutopopulate(value)
+
+/** fqdn-down-interval. Default: `5`. */
+var NodeEdit.fqdnDownInterval: Long
+    get() = writeOnly("fqdn-down-interval")
+    set(value) = setFqdnDownInterval(value)
+
+/** fqdn-interval. Default: `3600`. */
+var NodeEdit.fqdnInterval: String
+    get() = writeOnly("fqdn-interval")
+    set(value) = setFqdnInterval(value)
 
 /** always-send. Default: `disabled`. */
 val PersistenceCookie.alwaysSend: String?
@@ -5561,8 +5616,8 @@ val Policy.strategy: String?
     get() = strategy().orElse(null)
 
 /** rules. */
-val Policy.rules: String?
-    get() = rules().orElse(null)
+val Policy.rules: Map<String, PolicyRules>
+    get() = rules()
 
 /** app-service. */
 val PolicyStrategy.appService: String?
@@ -7077,6 +7132,14 @@ val PoolMembers.trafficAccelerationStatus: String?
 val PoolMembers.profiles: List<String>?
     get() = profiles().orElse(null)
 
+/** fqdn. Default: `none`. Only a replacement of the object changes it. */
+val PoolMembers.fqdn: String?
+    get() = fqdn().orElse(null)
+
+/** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+val PoolMembers.fqdnAutopopulate: String?
+    get() = fqdnAutopopulate().orElse(null)
+
 /** Node. */
 var PoolMembersEdit.node: String
     get() = writeOnly("node")
@@ -7156,6 +7219,16 @@ var PoolMembersEdit.trafficAccelerationStatus: String
 var PoolMembersEdit.profiles: List<String>
     get() = writeOnly("profiles")
     set(value) = setProfiles(value)
+
+/** fqdn. Default: `none`. Only a replacement of the object changes it. */
+var PoolMembersEdit.fqdn: String
+    get() = writeOnly("fqdn")
+    set(value) = setFqdn(value)
+
+/** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+var PoolMembersEdit.fqdnAutopopulate: String
+    get() = writeOnly("fqdn-autopopulate")
+    set(value) = setFqdnAutopopulate(value)
 
 /** app-service. */
 val ProfileAnalytics.appService: String?
@@ -7717,6 +7790,10 @@ val ProfileClientSsl.sourceIpBlacklist: String?
 val ProfileClientSsl.sourceIpWhitelist: String?
     get() = sourceIpWhitelist().orElse(null)
 
+/** cert-key-chain. */
+val ProfileClientSsl.certKeyChain: Map<String, ProfileClientSslCertKeyChain>
+    get() = certKeyChain()
+
 /** Returns the edit of a `ltm/profile/client-ssl` in this transaction. No I/O. */
 fun Transaction.edit(target: ProfileClientSsl): ProfileClientSslEdit =
     edit(target.key(), ::ProfileClientSslEdit)
@@ -8105,6 +8182,55 @@ var ProfileClientSslEdit.sourceIpBlacklist: String
 var ProfileClientSslEdit.sourceIpWhitelist: String
     get() = writeOnly("source-ip-whitelist")
     set(value) = setSourceIpWhitelist(value)
+
+/** cert-key-chain. */
+val ProfileClientSslEdit.certKeyChain: PartsEdit<ProfileClientSslCertKeyChainEdit>
+    get() = certKeyChain()
+
+/** cert. */
+val ProfileClientSslCertKeyChain.cert: String?
+    get() = cert().orElse(null)
+
+/** key. */
+val ProfileClientSslCertKeyChain.keyValue: String?
+    get() = keyValue().orElse(null)
+
+/** chain. Default: `none`. */
+val ProfileClientSslCertKeyChain.chain: String?
+    get() = chain().orElse(null)
+
+/** passphrase. */
+val ProfileClientSslCertKeyChain.passphrase: String?
+    get() = passphrase().orElse(null)
+
+/** usage. Default: `SERVER`. Only a replacement of the object changes it. */
+val ProfileClientSslCertKeyChain.usage: String?
+    get() = usage().orElse(null)
+
+/** cert. */
+var ProfileClientSslCertKeyChainEdit.cert: String
+    get() = writeOnly("cert")
+    set(value) = setCert(value)
+
+/** key. */
+var ProfileClientSslCertKeyChainEdit.keyValue: String
+    get() = writeOnly("key")
+    set(value) = setKeyValue(value)
+
+/** chain. Default: `none`. */
+var ProfileClientSslCertKeyChainEdit.chain: String
+    get() = writeOnly("chain")
+    set(value) = setChain(value)
+
+/** passphrase. */
+var ProfileClientSslCertKeyChainEdit.passphrase: String
+    get() = writeOnly("passphrase")
+    set(value) = setPassphrase(value)
+
+/** usage. Default: `SERVER`. Only a replacement of the object changes it. */
+var ProfileClientSslCertKeyChainEdit.usage: String
+    get() = writeOnly("usage")
+    set(value) = setUsage(value)
 
 /** app-service. */
 val ProfileDhcpv4.appService: String?
@@ -12336,13 +12462,6 @@ val Virtual.bwcPolicy: String?
 val Virtual.disabled: Boolean?
     get() = disabled().orElse(null)
 
-/**
- * null. The vendor table lists this label without defining a corresponding selector or behaviour.
- * The device sets it.
- */
-val Virtual.null_: String?
-    get() = null_().orElse(null)
-
 /** ip-intelligence-policy. Attached IP Intelligence policy. */
 val Virtual.ipIntelligencePolicy: String?
     get() = ipIntelligencePolicy().orElse(null)
@@ -12409,15 +12528,15 @@ val Virtual.fwStagedPolicyRules: String?
     get() = fwStagedPolicyRules().orElse(null)
 
 /** policies. */
-val Virtual.policies: List<String>?
-    get() = policies().orElse(null)
+val Virtual.policies: Map<String, VirtualPolicies>
+    get() = policies()
 
 /**
  * profiles. Profiles associated with the virtual. REST can return these as a subcollection
  * reference.
  */
-val Virtual.profiles: String?
-    get() = profiles().orElse(null)
+val Virtual.profiles: Map<String, VirtualProfiles>
+    get() = profiles()
 
 /** security-nat-rules. */
 val Virtual.securityNatRules: String?
@@ -12802,17 +12921,15 @@ var VirtualEdit.fwStagedPolicyRules: String
     set(value) = setFwStagedPolicyRules(value)
 
 /** policies. */
-var VirtualEdit.policies: List<String>
-    get() = writeOnly("policies")
-    set(value) = setPolicies(value)
+val VirtualEdit.policies: PartsEdit<VirtualPoliciesEdit>
+    get() = policies()
 
 /**
  * profiles. Profiles associated with the virtual. REST can return these as a subcollection
  * reference.
  */
-var VirtualEdit.profiles: String
-    get() = writeOnly("profiles")
-    set(value) = setProfiles(value)
+val VirtualEdit.profiles: PartsEdit<VirtualProfilesEdit>
+    get() = profiles()
 
 /** security-nat-rules. */
 var VirtualEdit.securityNatRules: String
@@ -13083,9 +13200,15 @@ val VirtualProfiles.profile: String?
 val VirtualProfiles.context: String?
     get() = context().orElse(null)
 
-/** null. The device sets it. */
-val VirtualProfiles.null_: String?
-    get() = null_().orElse(null)
+/** Profile. */
+var VirtualProfilesEdit.profile: String
+    get() = writeOnly("profile")
+    set(value) = setProfile(value)
+
+/** Side of the connection. Default: `all`. */
+var VirtualProfilesEdit.context: String
+    get() = writeOnly("context")
+    set(value) = setContext(value)
 
 /** app-service. */
 val VirtualSecurityNatRules.appService: String?

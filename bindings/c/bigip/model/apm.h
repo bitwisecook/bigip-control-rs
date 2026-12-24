@@ -8912,11 +8912,6 @@ static inline bigip_got bigip_apm_policy_agent_sso_configuration_select_get_tm_p
     bigip_apm_policy_agent_sso_configuration_select object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
-/** null. The device sets it. */
-static inline bigip_got bigip_apm_policy_agent_sso_configuration_select_get_null(
-    bigip_apm_policy_agent_sso_configuration_select object, const char **value) {
-    return bigip_model_text(object.observation, "null", value);
-}
 /** sso-name. */
 static inline bigip_got bigip_apm_policy_agent_sso_configuration_select_get_sso_name(
     bigip_apm_policy_agent_sso_configuration_select object, const char **value) {
@@ -10000,11 +9995,6 @@ static inline bigip_got bigip_apm_profile_access_get_secure_cookie(bigip_apm_pro
                                                                    const char **value) {
     return bigip_model_text(object.observation, "secure-cookie", value);
 }
-/** null. The device sets it. */
-static inline bigip_got bigip_apm_profile_access_get_null(bigip_apm_profile_access object,
-                                                          const char **value) {
-    return bigip_model_text(object.observation, "null", value);
-}
 /** sso-name. */
 static inline bigip_got bigip_apm_profile_access_get_sso_name(bigip_apm_profile_access object,
                                                               const char **value) {
@@ -10743,11 +10733,6 @@ static inline bigip_got
 bigip_apm_profile_exchange_get_active_sync_sso_config(bigip_apm_profile_exchange object,
                                                       const char **value) {
     return bigip_model_text(object.observation, "active-sync-sso-config", value);
-}
-/** null. The device sets it. */
-static inline bigip_got bigip_apm_profile_exchange_get_null(bigip_apm_profile_exchange object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "null", value);
 }
 /** active-sync-url. */
 static inline bigip_got

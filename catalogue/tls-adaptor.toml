@@ -20,7 +20,7 @@ named-after = "profile"
 [[kind.field]]
 name = "profile"
 form = "link"
-to = ["ltm/profile/*", "apm/profile/*", "security/*"]
+to = ["ltm/profile/*", "apm/profile/*", "security/anti-fraud/profile", "security/bot-defense/profile", "security/dos/profile"]
 display = "Profile"
 
 [[kind.field]]

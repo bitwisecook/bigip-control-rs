@@ -181,6 +181,8 @@ export class ApplicationService extends $kinds.KindObject {
   get templatePrerequisiteErrors(): string | null;
   /** traffic-group. Default: `default`. */
   get trafficGroup(): string | null;
+  /** state. */
+  get state(): string | null;
 }
 
 /**
@@ -221,6 +223,8 @@ export class ApplicationTemplate extends $kinds.KindObject {
   get verificationStatus(): string | null;
   /** actions. */
   get actions(): string | null;
+  /** state. */
+  get state(): string | null;
 }
 
 /**
@@ -2921,8 +2925,6 @@ export class LogConfigDestinationIpfix extends $kinds.KindObject {
   get description(): string | null;
   /** pool-name. */
   get poolName(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
   /** protocol-version. Default: `ipfix`. */
   get protocolVersion(): string | null;
   /** serverssl-profile. */

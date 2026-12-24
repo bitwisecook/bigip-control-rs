@@ -57,6 +57,7 @@ class ClientsslOcspStaplingResponses;
 class DataGroupExternal;
 class DataGroupExternalEdit;
 class DataGroupInternal;
+class DataGroupInternalRecords;
 class DefaultNodeMonitor;
 class DnsAnalyticsGlobalSettings;
 class DnsCacheGlobalSettings;
@@ -205,6 +206,8 @@ class ProfileClassification;
 class ProfileClientLdap;
 class ProfileClientSsl;
 class ProfileClientSslEdit;
+class ProfileClientSslCertKeyChain;
+class ProfileClientSslCertKeyChainEdit;
 class ProfileConnector;
 class ProfileDhcpv4;
 class ProfileDhcpv6;
@@ -306,7 +309,9 @@ class VirtualFwActive;
 class VirtualFwEnforcedPolicyRules;
 class VirtualFwStagedPolicyRules;
 class VirtualPolicies;
+class VirtualPoliciesEdit;
 class VirtualProfiles;
+class VirtualProfilesEdit;
 class VirtualSecurityNatRules;
 
 /**
@@ -570,8 +575,6 @@ class AuthProfile : public ::bigip::model::Object {
     explicit AuthProfile(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AuthProfile") {}
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** null. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
     /** configuration. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> configuration() const { return text_("configuration"); }
     /** cookie-key. Default: `abc123`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -1533,6 +1536,26 @@ class DataGroupInternal : public ::bigip::model::Object {
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** type. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
+    /** records. Each part, by name. */
+    ::std::map<::std::string, DataGroupInternalRecords> records() const;
+};
+
+/**
+ * ltm/data-group/internal/records.
+ *
+ * Kind `ltm/data-group/internal/records`. Access: read.
+ */
+class DataGroupInternalRecords : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/data-group/internal/records";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit DataGroupInternalRecords(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "DataGroupInternalRecords") {}
+    /** data. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> data() const { return text_("data"); }
 };
 
 /**
@@ -5165,6 +5188,19 @@ class Node : public ::bigip::model::Object {
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** fqdn. Default: `none`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load
+     * did not read it. */
+    ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
+    /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fqdn_address_family() const { return text_("fqdn-address-family"); }
+    /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fqdn_autopopulate() const { return text_("fqdn-autopopulate"); }
+    /** fqdn-down-interval. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> fqdn_down_interval() const { return integer_("fqdn-down-interval"); }
+    /** fqdn-interval. Default: `3600`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fqdn_interval() const { return text_("fqdn-interval"); }
 };
 
 /**
@@ -5229,6 +5265,26 @@ class NodeEdit : public ::bigip::model::Edit {
     void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
     /** Gives `tm-partition` back its default. */
     void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `fqdn`. */
+    void fqdn(::std::string_view value) { assign_("fqdn", ::bigip::Value(value)); }
+    /** Gives `fqdn` back its default. */
+    void clear_fqdn() { unset_("fqdn"); }
+    /** Sets `fqdn-address-family`. */
+    void fqdn_address_family(::std::string_view value) { assign_("fqdn-address-family", ::bigip::Value(value)); }
+    /** Gives `fqdn-address-family` back its default. */
+    void clear_fqdn_address_family() { unset_("fqdn-address-family"); }
+    /** Sets `fqdn-autopopulate`. */
+    void fqdn_autopopulate(::std::string_view value) { assign_("fqdn-autopopulate", ::bigip::Value(value)); }
+    /** Gives `fqdn-autopopulate` back its default. */
+    void clear_fqdn_autopopulate() { unset_("fqdn-autopopulate"); }
+    /** Sets `fqdn-down-interval`. */
+    void fqdn_down_interval(::std::int64_t value) { assign_("fqdn-down-interval", ::bigip::Value(value)); }
+    /** Gives `fqdn-down-interval` back its default. */
+    void clear_fqdn_down_interval() { unset_("fqdn-down-interval"); }
+    /** Sets `fqdn-interval`. */
+    void fqdn_interval(::std::string_view value) { assign_("fqdn-interval", ::bigip::Value(value)); }
+    /** Gives `fqdn-interval` back its default. */
+    void clear_fqdn_interval() { unset_("fqdn-interval"); }
 };
 
 /**
@@ -5740,8 +5796,8 @@ class Policy : public ::bigip::model::Object {
     ::std::optional<::std::string> status() const { return text_("status"); }
     /** strategy. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> strategy() const { return text_("strategy"); }
-    /** rules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> rules() const { return text_("rules"); }
+    /** rules. Each part, by name. */
+    ::std::map<::std::string, PolicyRules> rules() const;
 };
 
 /**
@@ -6675,6 +6731,12 @@ class PoolMembers : public ::bigip::model::Object {
     ::std::optional<::std::string> traffic_acceleration_status() const { return text_("traffic-acceleration-status"); }
     /** profiles. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> profiles() const { return links_("profiles"); }
+    /** fqdn. Default: `none`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the load
+     * did not read it. */
+    ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
+    /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. @throws
+     * bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> fqdn_autopopulate() const { return text_("fqdn-autopopulate"); }
 };
 
 /**
@@ -6759,6 +6821,14 @@ class PoolMembersEdit : public ::bigip::model::Edit {
     }
     /** Gives `profiles` back its default. */
     void clear_profiles() { unset_("profiles"); }
+    /** Sets `fqdn`. */
+    void fqdn(::std::string_view value) { assign_("fqdn", ::bigip::Value(value)); }
+    /** Gives `fqdn` back its default. */
+    void clear_fqdn() { unset_("fqdn"); }
+    /** Sets `fqdn-autopopulate`. */
+    void fqdn_autopopulate(::std::string_view value) { assign_("fqdn-autopopulate", ::bigip::Value(value)); }
+    /** Gives `fqdn-autopopulate` back its default. */
+    void clear_fqdn_autopopulate() { unset_("fqdn-autopopulate"); }
 };
 
 /**
@@ -7209,6 +7279,8 @@ class ProfileClientSsl : public ::bigip::model::Object {
     ::std::optional<::std::string> source_ip_blacklist() const { return text_("source-ip-blacklist"); }
     /** source-ip-whitelist. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> source_ip_whitelist() const { return text_("source-ip-whitelist"); }
+    /** cert-key-chain. Each part, by name. */
+    ::std::map<::std::string, ProfileClientSslCertKeyChain> cert_key_chain() const;
 };
 
 /**
@@ -7572,6 +7644,74 @@ class ProfileClientSslEdit : public ::bigip::model::Edit {
     void source_ip_whitelist(::std::string_view value) { assign_("source-ip-whitelist", ::bigip::Value(value)); }
     /** Gives `source-ip-whitelist` back its default. */
     void clear_source_ip_whitelist() { unset_("source-ip-whitelist"); }
+    /** The edits of the parts of `cert-key-chain`, by name. */
+    ::bigip::model::PartsEdit<ProfileClientSslCertKeyChainEdit> cert_key_chain() const {
+        return parts_<ProfileClientSslCertKeyChainEdit>("cert-key-chain");
+    }
+};
+
+/**
+ * ltm/profile/client-ssl/cert-key-chain.
+ *
+ * Kind `ltm/profile/client-ssl/cert-key-chain`. Access: manage.
+ */
+class ProfileClientSslCertKeyChain : public ::bigip::model::Object {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/client-ssl/cert-key-chain";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
+    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
+    explicit ProfileClientSslCertKeyChain(::bigip::Observation observation)
+        : ::bigip::model::Object(observation, kind, "ProfileClientSslCertKeyChain") {}
+    /** cert. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> cert() const { return text_("cert"); }
+    /** key. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> key_value() const { return text_("key"); }
+    /** chain. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> chain() const { return text_("chain"); }
+    /** passphrase. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> passphrase() const { return text_("passphrase"); }
+    /** usage. Default: `SERVER`. Only a replacement of the object changes it. @throws bigip::not_loaded_error If the
+     * load did not read it. */
+    ::std::optional<::std::string> usage() const { return text_("usage"); }
+};
+
+/**
+ * The changes to one `ltm/profile/client-ssl/cert-key-chain` in a transaction. Call a field to set it, and its `clear_`
+ * function to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileClientSslCertKeyChainEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/client-ssl/cert-key-chain";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileClientSslCertKeyChainEdit(::bigip::Transaction &transaction, ::bigip::KeyView key,
+                                     ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileClientSslCertKeyChainEdit", ::std::move(path)) {}
+    /** Sets `cert`. */
+    void cert(::std::string_view value) { assign_("cert", ::bigip::Value(value)); }
+    /** Gives `cert` back its default. */
+    void clear_cert() { unset_("cert"); }
+    /** Sets `key`. */
+    void key_value(::std::string_view value) { assign_("key", ::bigip::Value(value)); }
+    /** Gives `key` back its default. */
+    void clear_key() { unset_("key"); }
+    /** Sets `chain`. */
+    void chain(::std::string_view value) { assign_("chain", ::bigip::Value(value)); }
+    /** Gives `chain` back its default. */
+    void clear_chain() { unset_("chain"); }
+    /** Sets `passphrase`. */
+    void passphrase(::std::string_view value) { assign_("passphrase", ::bigip::Value(value)); }
+    /** Gives `passphrase` back its default. */
+    void clear_passphrase() { unset_("passphrase"); }
+    /** Sets `usage`. */
+    void usage(::std::string_view value) { assign_("usage", ::bigip::Value(value)); }
+    /** Gives `usage` back its default. */
+    void clear_usage() { unset_("usage"); }
 };
 
 /**
@@ -11335,9 +11475,6 @@ class Virtual : public ::bigip::model::Object {
     /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`.
      * @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets
-     * it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
     /** ip-intelligence-policy. Attached IP Intelligence policy. @throws bigip::not_loaded_error If the load did not
      * read it. */
     ::std::optional<::std::string> ip_intelligence_policy() const { return text_("ip-intelligence-policy"); }
@@ -11380,11 +11517,11 @@ class Virtual : public ::bigip::model::Object {
     ::std::optional<::std::string> fw_enforced_policy_rules() const { return text_("fw-enforced-policy-rules"); }
     /** fw-staged-policy-rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> fw_staged_policy_rules() const { return text_("fw-staged-policy-rules"); }
-    /** policies. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> policies() const { return links_("policies"); }
-    /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. @throws
-     * bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> profiles() const { return text_("profiles"); }
+    /** policies. Each part, by name. */
+    ::std::map<::std::string, VirtualPolicies> policies() const;
+    /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. Each part,
+     * by name. */
+    ::std::map<::std::string, VirtualProfiles> profiles() const;
     /** security-nat-rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> security_nat_rules() const { return text_("security-nat-rules"); }
     /** auth. @throws bigip::not_loaded_error If the load did not read it. */
@@ -11677,16 +11814,10 @@ class VirtualEdit : public ::bigip::model::Edit {
     void fw_staged_policy_rules(::std::string_view value) { assign_("fw-staged-policy-rules", ::bigip::Value(value)); }
     /** Gives `fw-staged-policy-rules` back its default. */
     void clear_fw_staged_policy_rules() { unset_("fw-staged-policy-rules"); }
-    /** Sets `policies`. */
-    void policies(const ::std::vector<::std::string_view> &names) {
-        assign_("policies", ::bigip::model::detail::names_value(names));
-    }
-    /** Gives `policies` back its default. */
-    void clear_policies() { unset_("policies"); }
-    /** Sets `profiles`. */
-    void profiles(::std::string_view value) { assign_("profiles", ::bigip::Value(value)); }
-    /** Gives `profiles` back its default. */
-    void clear_profiles() { unset_("profiles"); }
+    /** The edits of the parts of `policies`, by name. */
+    ::bigip::model::PartsEdit<VirtualPoliciesEdit> policies() const { return parts_<VirtualPoliciesEdit>("policies"); }
+    /** The edits of the parts of `profiles`, by name. */
+    ::bigip::model::PartsEdit<VirtualProfilesEdit> profiles() const { return parts_<VirtualProfilesEdit>("profiles"); }
     /** Sets `security-nat-rules`. */
     void security_nat_rules(::std::string_view value) { assign_("security-nat-rules", ::bigip::Value(value)); }
     /** Gives `security-nat-rules` back its default. */
@@ -11902,30 +12033,46 @@ class VirtualFwStagedPolicyRules : public ::bigip::model::Object {
 /**
  * ltm/virtual/policies.
  *
- * Kind `ltm/virtual/policies`. Access: refer.
+ * Kind `ltm/virtual/policies`. Access: manage.
  */
 class VirtualPolicies : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/policies";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit VirtualPolicies(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "VirtualPolicies") {}
 };
 
 /**
+ * The changes to one `ltm/virtual/policies` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class VirtualPoliciesEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/policies";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    VirtualPoliciesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "VirtualPoliciesEdit", ::std::move(path)) {}
+};
+
+/**
  * ltm/virtual/profiles.
  *
- * Kind `ltm/virtual/profiles`. Access: read.
+ * Kind `ltm/virtual/profiles`. Access: manage.
  */
 class VirtualProfiles : public ::bigip::model::Object {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ltm/virtual/profiles";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit VirtualProfiles(::bigip::Observation observation)
         : ::bigip::model::Object(observation, kind, "VirtualProfiles") {}
@@ -11933,8 +12080,30 @@ class VirtualProfiles : public ::bigip::model::Object {
     ::std::optional<::std::string> profile() const { return text_("profile"); }
     /** Side of the connection. Default: `all`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> context() const { return text_("context"); }
-    /** null. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> null() const { return text_("null"); }
+};
+
+/**
+ * The changes to one `ltm/virtual/profiles` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class VirtualProfilesEdit : public ::bigip::model::Edit {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/profiles";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    VirtualProfilesEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "VirtualProfilesEdit", ::std::move(path)) {}
+    /** Sets `profile`. */
+    void profile(::std::string_view value) { assign_("profile", ::bigip::Value(value)); }
+    /** Gives `profile` back its default. */
+    void clear_profile() { unset_("profile"); }
+    /** Sets `context`. */
+    void context(::std::string_view value) { assign_("context", ::bigip::Value(value)); }
+    /** Gives `context` back its default. */
+    void clear_context() { unset_("context"); }
 };
 
 /**
@@ -11967,7 +12136,16 @@ class VirtualSecurityNatRules : public ::bigip::model::Object {
     ::std::optional<::std::string> status() const { return text_("status"); }
 };
 
+inline ::std::map<::std::string, DataGroupInternalRecords> DataGroupInternal::records() const {
+    return parts_<DataGroupInternalRecords>();
+}
+inline ::std::map<::std::string, PolicyRules> Policy::rules() const { return parts_<PolicyRules>(); }
 inline ::std::map<::std::string, PoolMembers> Pool::members() const { return parts_<PoolMembers>(); }
+inline ::std::map<::std::string, ProfileClientSslCertKeyChain> ProfileClientSsl::cert_key_chain() const {
+    return parts_<ProfileClientSslCertKeyChain>();
+}
+inline ::std::map<::std::string, VirtualPolicies> Virtual::policies() const { return parts_<VirtualPolicies>(); }
+inline ::std::map<::std::string, VirtualProfiles> Virtual::profiles() const { return parts_<VirtualProfiles>(); }
 } // namespace bigip::model::ltm
 
 #endif

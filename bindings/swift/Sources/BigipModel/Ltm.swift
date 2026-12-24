@@ -544,11 +544,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
-        /// null. The device sets it.
-        public var null: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "null") }
-        }
-
         /// configuration.
         public var configuration: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "configuration") }
@@ -2233,6 +2228,37 @@ extension Ltm {
         /// type.
         public var type: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
+        }
+
+        /// records.
+        public var records: [Swift.String: BigipModel.Ltm.DataGroupInternalRecords] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Ltm.DataGroupInternalRecords.kind,
+                BigipModel.Ltm.DataGroupInternalRecords.init(unchecked:))
+        }
+    }
+
+    /// ltm/data-group/internal/records.
+    ///
+    /// Kind `ltm/data-group/internal/records`. Access: read.
+    public struct DataGroupInternalRecords: BigipModel.ModelObject {
+        public static let kind = "ltm/data-group/internal/records"
+        public static let access = BigipModel.KindAccess.read
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.DataGroupInternalRecords")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// data.
+        public var data: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "data") }
         }
     }
 
@@ -9109,6 +9135,37 @@ extension Ltm {
         public var tmPartition: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
+
+        /// fqdn. Default: `none`. Only a replacement of the object changes it.
+        public var fqdn: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fqdn") }
+        }
+
+        /// fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it.
+        public var fqdnAddressFamily: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "fqdn-address-family")
+            }
+        }
+
+        /// fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it.
+        public var fqdnAutopopulate: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "fqdn-autopopulate")
+            }
+        }
+
+        /// fqdn-down-interval. Default: `5`.
+        public var fqdnDownInterval: Swift.Int64? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.integer(observation, Self.kind, "fqdn-down-interval")
+            }
+        }
+
+        /// fqdn-interval. Default: `3600`.
+        public var fqdnInterval: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fqdn-interval") }
+        }
     }
 
     /// The changes to one `ltm/node` in a transaction. Each `set` sets a field, and each `clear`
@@ -9209,6 +9266,41 @@ extension Ltm {
         }
         /// Gives `tm-partition` back its default.
         public func clearTmPartition() throws(BigipErrors.BigipError) { try _target.clear("tm-partition") }
+
+        /// Sets `fqdn`.
+        public func set(fqdn value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("fqdn", .text(value))
+        }
+        /// Gives `fqdn` back its default.
+        public func clearFqdn() throws(BigipErrors.BigipError) { try _target.clear("fqdn") }
+
+        /// Sets `fqdn-address-family`.
+        public func set(fqdnAddressFamily value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("fqdn-address-family", .text(value))
+        }
+        /// Gives `fqdn-address-family` back its default.
+        public func clearFqdnAddressFamily() throws(BigipErrors.BigipError) { try _target.clear("fqdn-address-family") }
+
+        /// Sets `fqdn-autopopulate`.
+        public func set(fqdnAutopopulate value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("fqdn-autopopulate", .text(value))
+        }
+        /// Gives `fqdn-autopopulate` back its default.
+        public func clearFqdnAutopopulate() throws(BigipErrors.BigipError) { try _target.clear("fqdn-autopopulate") }
+
+        /// Sets `fqdn-down-interval`.
+        public func set(fqdnDownInterval value: Swift.Int64) throws(BigipErrors.BigipError) {
+            try _target.set("fqdn-down-interval", .integer(value))
+        }
+        /// Gives `fqdn-down-interval` back its default.
+        public func clearFqdnDownInterval() throws(BigipErrors.BigipError) { try _target.clear("fqdn-down-interval") }
+
+        /// Sets `fqdn-interval`.
+        public func set(fqdnInterval value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("fqdn-interval", .text(value))
+        }
+        /// Gives `fqdn-interval` back its default.
+        public func clearFqdnInterval() throws(BigipErrors.BigipError) { try _target.clear("fqdn-interval") }
     }
 
     /// ltm/persistence/cookie.
@@ -10297,8 +10389,9 @@ extension Ltm {
         }
 
         /// rules.
-        public var rules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rules") }
+        public var rules: [Swift.String: BigipModel.Ltm.PolicyRules] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Ltm.PolicyRules.kind, BigipModel.Ltm.PolicyRules.init(unchecked:))
         }
     }
 
@@ -12423,6 +12516,18 @@ extension Ltm {
         public var profiles: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "profiles") }
         }
+
+        /// fqdn. Default: `none`. Only a replacement of the object changes it.
+        public var fqdn: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "fqdn") }
+        }
+
+        /// fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it.
+        public var fqdnAutopopulate: Swift.String? {
+            get throws(BigipErrors.BigipError) {
+                try BigipModel._Read.text(observation, Self.kind, "fqdn-autopopulate")
+            }
+        }
     }
 
     /// The changes to one `ltm/pool/members` in a transaction. Each `set` sets a field, and each `clear`
@@ -12553,6 +12658,20 @@ extension Ltm {
         }
         /// Gives `profiles` back its default.
         public func clearProfiles() throws(BigipErrors.BigipError) { try _target.clear("profiles") }
+
+        /// Sets `fqdn`.
+        public func set(fqdn value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("fqdn", .text(value))
+        }
+        /// Gives `fqdn` back its default.
+        public func clearFqdn() throws(BigipErrors.BigipError) { try _target.clear("fqdn") }
+
+        /// Sets `fqdn-autopopulate`.
+        public func set(fqdnAutopopulate value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("fqdn-autopopulate", .text(value))
+        }
+        /// Gives `fqdn-autopopulate` back its default.
+        public func clearFqdnAutopopulate() throws(BigipErrors.BigipError) { try _target.clear("fqdn-autopopulate") }
     }
 
     /// ltm/profile/aimcp.
@@ -13533,6 +13652,13 @@ extension Ltm {
                 try BigipModel._Read.text(observation, Self.kind, "source-ip-whitelist")
             }
         }
+
+        /// cert-key-chain.
+        public var certKeyChain: [Swift.String: BigipModel.Ltm.ProfileClientSslCertKeyChain] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Ltm.ProfileClientSslCertKeyChain.kind,
+                BigipModel.Ltm.ProfileClientSslCertKeyChain.init(unchecked:))
+        }
     }
 
     /// The changes to one `ltm/profile/client-ssl` in a transaction. Each `set` sets a field, and each `clear`
@@ -14134,6 +14260,107 @@ extension Ltm {
         }
         /// Gives `source-ip-whitelist` back its default.
         public func clearSourceIpWhitelist() throws(BigipErrors.BigipError) { try _target.clear("source-ip-whitelist") }
+
+        /// The edits of the parts of `cert-key-chain`, by name.
+        public var certKeyChain: BigipModel.PartsEdit<BigipModel.Ltm.ProfileClientSslCertKeyChainEdit> {
+            BigipModel.PartsEdit(_target, "cert-key-chain")
+        }
+    }
+
+    /// ltm/profile/client-ssl/cert-key-chain.
+    ///
+    /// Kind `ltm/profile/client-ssl/cert-key-chain`. Access: manage.
+    public struct ProfileClientSslCertKeyChain: BigipModel.ModelObject {
+        public static let kind = "ltm/profile/client-ssl/cert-key-chain"
+        public static let access = BigipModel.KindAccess.manage
+        public let observation: BigipAdaptor.Observation
+
+        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
+        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
+            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Ltm.ProfileClientSslCertKeyChain")
+            self.observation = observation
+        }
+
+        init(unchecked observation: BigipAdaptor.Observation) {
+            self.observation = observation
+        }
+
+        /// cert.
+        public var cert: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "cert") }
+        }
+
+        /// key.
+        public var keyValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "key") }
+        }
+
+        /// chain. Default: `none`.
+        public var chain: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "chain") }
+        }
+
+        /// passphrase.
+        public var passphrase: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "passphrase") }
+        }
+
+        /// usage. Default: `SERVER`. Only a replacement of the object changes it.
+        public var usage: Swift.String? {
+            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "usage") }
+        }
+    }
+
+    /// The changes to one `ltm/profile/client-ssl/cert-key-chain` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct ProfileClientSslCertKeyChainEdit: BigipModel.ModelEdit {
+        public static let kind = "ltm/profile/client-ssl/cert-key-chain"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(
+                transaction, key, Self.kind, "BigipModel.Ltm.ProfileClientSslCertKeyChainEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `cert`.
+        public func set(cert value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("cert", .text(value))
+        }
+        /// Gives `cert` back its default.
+        public func clearCert() throws(BigipErrors.BigipError) { try _target.clear("cert") }
+
+        /// Sets `key`.
+        public func set(keyValue value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("key", .text(value))
+        }
+        /// Gives `key` back its default.
+        public func clearKey() throws(BigipErrors.BigipError) { try _target.clear("key") }
+
+        /// Sets `chain`.
+        public func set(chain value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("chain", .text(value))
+        }
+        /// Gives `chain` back its default.
+        public func clearChain() throws(BigipErrors.BigipError) { try _target.clear("chain") }
+
+        /// Sets `passphrase`.
+        public func set(passphrase value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("passphrase", .text(value))
+        }
+        /// Gives `passphrase` back its default.
+        public func clearPassphrase() throws(BigipErrors.BigipError) { try _target.clear("passphrase") }
+
+        /// Sets `usage`.
+        public func set(usage value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("usage", .text(value))
+        }
+        /// Gives `usage` back its default.
+        public func clearUsage() throws(BigipErrors.BigipError) { try _target.clear("usage") }
     }
 
     /// ltm/profile/connector.
@@ -21775,11 +22002,6 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.flag(observation, Self.kind, "disabled") }
         }
 
-        /// null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it.
-        public var null: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "null") }
-        }
-
         /// ip-intelligence-policy. Attached IP Intelligence policy.
         public var ipIntelligencePolicy: Swift.String? {
             get throws(BigipErrors.BigipError) {
@@ -21872,13 +22094,15 @@ extension Ltm {
         }
 
         /// policies.
-        public var policies: [Swift.String]? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.links(observation, Self.kind, "policies") }
+        public var policies: [Swift.String: BigipModel.Ltm.VirtualPolicies] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Ltm.VirtualPolicies.kind, BigipModel.Ltm.VirtualPolicies.init(unchecked:))
         }
 
         /// profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-        public var profiles: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "profiles") }
+        public var profiles: [Swift.String: BigipModel.Ltm.VirtualProfiles] {
+            BigipModel._Read.parts(
+                observation, BigipModel.Ltm.VirtualProfiles.kind, BigipModel.Ltm.VirtualProfiles.init(unchecked:))
         }
 
         /// security-nat-rules.
@@ -22368,19 +22592,15 @@ extension Ltm {
             try _target.clear("fw-staged-policy-rules")
         }
 
-        /// Sets `policies`.
-        public func set(policies value: [Swift.String]) throws(BigipErrors.BigipError) {
-            try _target.set("policies", .list(value.map { .text($0) }))
+        /// The edits of the parts of `policies`, by name.
+        public var policies: BigipModel.PartsEdit<BigipModel.Ltm.VirtualPoliciesEdit> {
+            BigipModel.PartsEdit(_target, "policies")
         }
-        /// Gives `policies` back its default.
-        public func clearPolicies() throws(BigipErrors.BigipError) { try _target.clear("policies") }
 
-        /// Sets `profiles`.
-        public func set(profiles value: Swift.String) throws(BigipErrors.BigipError) {
-            try _target.set("profiles", .text(value))
+        /// The edits of the parts of `profiles`, by name.
+        public var profiles: BigipModel.PartsEdit<BigipModel.Ltm.VirtualProfilesEdit> {
+            BigipModel.PartsEdit(_target, "profiles")
         }
-        /// Gives `profiles` back its default.
-        public func clearProfiles() throws(BigipErrors.BigipError) { try _target.clear("profiles") }
 
         /// Sets `security-nat-rules`.
         public func set(securityNatRules value: Swift.String) throws(BigipErrors.BigipError) {
@@ -22805,10 +23025,10 @@ extension Ltm {
 
     /// ltm/virtual/policies.
     ///
-    /// Kind `ltm/virtual/policies`. Access: refer.
+    /// Kind `ltm/virtual/policies`. Access: manage.
     public struct VirtualPolicies: BigipModel.ModelObject {
         public static let kind = "ltm/virtual/policies"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -22822,12 +23042,28 @@ extension Ltm {
         }
     }
 
+    /// The changes to one `ltm/virtual/policies` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct VirtualPoliciesEdit: BigipModel.ModelEdit {
+        public static let kind = "ltm/virtual/policies"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Ltm.VirtualPoliciesEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+    }
+
     /// ltm/virtual/profiles.
     ///
-    /// Kind `ltm/virtual/profiles`. Access: read.
+    /// Kind `ltm/virtual/profiles`. Access: manage.
     public struct VirtualProfiles: BigipModel.ModelObject {
         public static let kind = "ltm/virtual/profiles"
-        public static let access = BigipModel.KindAccess.read
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipAdaptor.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -22849,11 +23085,36 @@ extension Ltm {
         public var context: Swift.String? {
             get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "context") }
         }
+    }
 
-        /// null. The device sets it.
-        public var null: Swift.String? {
-            get throws(BigipErrors.BigipError) { try BigipModel._Read.text(observation, Self.kind, "null") }
+    /// The changes to one `ltm/virtual/profiles` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct VirtualProfilesEdit: BigipModel.ModelEdit {
+        public static let kind = "ltm/virtual/profiles"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipAdaptor.Transaction, _ key: BigipAdaptor.Key) throws(BigipErrors.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Ltm.VirtualProfilesEdit")
         }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `profile`.
+        public func set(profile value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("profile", .text(value))
+        }
+        /// Gives `profile` back its default.
+        public func clearProfile() throws(BigipErrors.BigipError) { try _target.clear("profile") }
+
+        /// Sets `context`.
+        public func set(context value: Swift.String) throws(BigipErrors.BigipError) {
+            try _target.set("context", .text(value))
+        }
+        /// Gives `context` back its default.
+        public func clearContext() throws(BigipErrors.BigipError) { try _target.clear("context") }
     }
 
     /// ltm/virtual/security-nat-rules.

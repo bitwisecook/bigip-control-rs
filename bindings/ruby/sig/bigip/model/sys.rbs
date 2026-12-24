@@ -193,6 +193,9 @@ module BigIP
 
         # traffic-group. Default: <tt>default</tt>.
         def traffic_group: () -> String?
+
+        # state.
+        def state: () -> String?
       end
 
       # sys/application/template.
@@ -246,6 +249,9 @@ module BigIP
 
         # actions.
         def actions: () -> String?
+
+        # state.
+        def state: () -> String?
       end
 
       # sys/application/template/actions.
@@ -3366,9 +3372,6 @@ module BigIP
 
         # pool-name.
         def pool_name: () -> String?
-
-        # null. The device sets it.
-        def null: () -> String?
 
         # protocol-version. Default: <tt>ipfix</tt>.
         def protocol_version: () -> String?

@@ -15,10 +15,12 @@ fn every_kind_of_the_catalogue_has_a_class_and_no_name_conflicts() {
     let families = kinds.iter().filter(|k| k.id.ends_with('*')).count() + aliases;
     assert!(interface.kind("ltm/profile/mapt").is_none());
     assert!(interface.kind("ltm/profile/map-t").is_some());
-    assert_eq!(
-        interface.len() + families,
-        bigip_adaptor::catalogue().kinds().len()
-    );
+    // The core has the kinds of a few entries that the catalogue lacks.
+    let known: BTreeSet<&str> = kinds.iter().map(|kind| &*kind.id).collect();
+    let classes = interface.modules.iter().flat_map(|module| &module.kinds);
+    let added = classes.filter(|kind| !known.contains(&*kind.id)).count();
+    assert!(added < 15, "{added} kinds are not in the catalogue");
+    assert_eq!(interface.len() + families, kinds.len() + added);
     assert!(interface.digest.starts_with("sha256:"));
 }
 
@@ -114,5 +116,45 @@ fn a_default_that_follows_the_destination_is_in_no_binding() {
     assert_eq!(
         default("ltm/virtual", "source-port").as_deref(),
         Some("preserve")
+    );
+}
+
+fn field_of(kind: &str, field: &str) -> Field {
+    let interface = Interface::built().expect("no conflicts");
+    let kind = interface.kind(kind).expect("the kind");
+    let found = kind.fields.iter().find(|f| *f.id == *field);
+    found.expect("the field").clone()
+}
+
+#[test]
+fn a_family_of_links_has_each_of_its_kinds() {
+    let profile = field_of("ltm/virtual/profiles", "profile");
+    let has = |kind: &str| profile.to.iter().any(|to| **to == *kind);
+    assert!(has("ltm/profile/client-ssl") && has("ltm/profile/tcp") && has("security/dos/profile"));
+    assert!(profile.to.iter().all(|kind| !kind.ends_with('*')));
+}
+
+#[test]
+fn an_entry_that_only_the_core_knows_is_a_part() {
+    let profiles = field_of("ltm/virtual", "profiles");
+    assert_eq!(profiles.form, Form::Parts);
+    assert_eq!(profiles.to, [Box::from("ltm/virtual/profiles")]);
+    let entries = field_of("ltm/profile/client-ssl", "cert-key-chain");
+    assert_eq!(entries.form, Form::Parts);
+}
+
+#[test]
+fn the_words_of_a_field_tell_a_switch_a_closed_set_and_an_extra_word() {
+    let mirror = field_of("ltm/virtual", "mirror").words;
+    assert_eq!(mirror.switch(), Some(("enabled", "disabled")));
+    let action = field_of("ltm/pool", "service-down-action").words;
+    assert!(action.closed && action.switch().is_none());
+    // `any` is a short form of one of the masks, so a mask is not one of the words.
+    let mask = field_of("ltm/virtual", "mask").words;
+    assert!(!mask.closed && mask.known.contains(&"any".into()));
+    let timeout = field_of("ltm/profile/client-ssl", "handshake-timeout").words;
+    assert_eq!(
+        (timeout.closed, timeout.known),
+        (false, vec!["indefinite".into()])
     );
 }

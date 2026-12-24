@@ -208,6 +208,9 @@ class ApplicationService(Object):
     @property
     def traffic_group(self) -> str | None:
         """traffic-group. Default: ``default``."""
+    @property
+    def state(self) -> str | None:
+        """state."""
 
 class ApplicationTemplate(Object):
     """sys/application/template.
@@ -262,6 +265,9 @@ class ApplicationTemplate(Object):
     @property
     def actions(self) -> str | None:
         """actions."""
+    @property
+    def state(self) -> str | None:
+        """state."""
 
 class ApplicationTemplateActions(Object):
     """sys/application/template/actions.
@@ -3548,9 +3554,6 @@ class LogConfigDestinationIpfix(Object):
     @property
     def pool_name(self) -> str | None:
         """pool-name."""
-    @property
-    def null(self) -> str | None:
-        """null. The device sets it."""
     @property
     def protocol_version(self) -> str | None:
         """protocol-version. Default: ``ipfix``."""

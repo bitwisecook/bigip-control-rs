@@ -364,6 +364,15 @@ typedef struct bigip_ltm_data_group_internal {
 } bigip_ltm_data_group_internal;
 
 /**
+ * ltm/data-group/internal/records.
+ *
+ * Kind `ltm/data-group/internal/records`. Access: read.
+ */
+typedef struct bigip_ltm_data_group_internal_records {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_ltm_data_group_internal_records;
+
+/**
  * ltm/default-node-monitor.
  *
  * Kind `ltm/default-node-monitor`. Access: read.
@@ -1676,6 +1685,19 @@ typedef struct bigip_ltm_profile_client_ssl_edit {
 } bigip_ltm_profile_client_ssl_edit;
 
 /**
+ * ltm/profile/client-ssl/cert-key-chain.
+ *
+ * Kind `ltm/profile/client-ssl/cert-key-chain`. Access: manage.
+ */
+typedef struct bigip_ltm_profile_client_ssl_cert_key_chain {
+    const bigip_observation *observation; /**< The observation, which its view lends. */
+} bigip_ltm_profile_client_ssl_cert_key_chain;
+/** The changes to one `ltm/profile/client-ssl/cert-key-chain` in a transaction. */
+typedef struct bigip_ltm_profile_client_ssl_cert_key_chain_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_profile_client_ssl_cert_key_chain_edit;
+
+/**
  * ltm/profile/connector.
  *
  * Kind `ltm/profile/connector`. Access: refer.
@@ -2563,20 +2585,28 @@ typedef struct bigip_ltm_virtual_fw_staged_policy_rules {
 /**
  * ltm/virtual/policies.
  *
- * Kind `ltm/virtual/policies`. Access: refer.
+ * Kind `ltm/virtual/policies`. Access: manage.
  */
 typedef struct bigip_ltm_virtual_policies {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_virtual_policies;
+/** The changes to one `ltm/virtual/policies` in a transaction. */
+typedef struct bigip_ltm_virtual_policies_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_virtual_policies_edit;
 
 /**
  * ltm/virtual/profiles.
  *
- * Kind `ltm/virtual/profiles`. Access: read.
+ * Kind `ltm/virtual/profiles`. Access: manage.
  */
 typedef struct bigip_ltm_virtual_profiles {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_ltm_virtual_profiles;
+/** The changes to one `ltm/virtual/profiles` in a transaction. */
+typedef struct bigip_ltm_virtual_profiles_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_ltm_virtual_profiles_edit;
 
 /**
  * ltm/virtual/security-nat-rules.
@@ -3082,11 +3112,6 @@ static inline bool bigip_ltm_auth_profile_of(const bigip_observation *observatio
 static inline bigip_got bigip_ltm_auth_profile_get_app_service(bigip_ltm_auth_profile object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "app-service", value);
-}
-/** null. The device sets it. */
-static inline bigip_got bigip_ltm_auth_profile_get_null(bigip_ltm_auth_profile object,
-                                                        const char **value) {
-    return bigip_model_text(object.observation, "null", value);
 }
 /** configuration. */
 static inline bigip_got bigip_ltm_auth_profile_get_configuration(bigip_ltm_auth_profile object,
@@ -4657,6 +4682,40 @@ bigip_ltm_data_group_internal_get_tm_partition(bigip_ltm_data_group_internal obj
 static inline bigip_got bigip_ltm_data_group_internal_get_type(bigip_ltm_data_group_internal object,
                                                                const char **value) {
     return bigip_model_text(object.observation, "type", value);
+}
+/** records. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_data_group_internal_get_records(bigip_ltm_data_group_internal object, const char *name,
+                                          bigip_ltm_data_group_internal_records *part) {
+    return bigip_model_part(object.observation, "ltm/data-group/internal/records", name,
+                            &part->observation);
+}
+/** The next part of `records` from a cursor that starts at 0, or false after the last. */
+static inline bool
+bigip_ltm_data_group_internal_next_records(bigip_ltm_data_group_internal object, size_t *cursor,
+                                           const char **name,
+                                           bigip_ltm_data_group_internal_records *part) {
+    return bigip_model_next_part(object.observation, "ltm/data-group/internal/records", cursor,
+                                 name, &part->observation);
+}
+
+// ltm/data-group/internal/records
+
+/** The kind `ltm/data-group/internal/records`. */
+#define BIGIP_LTM_DATA_GROUP_INTERNAL_RECORDS_KIND "ltm/data-group/internal/records"
+/** The access to `ltm/data-group/internal/records`: `read`. */
+#define BIGIP_LTM_DATA_GROUP_INTERNAL_RECORDS_ACCESS "read"
+/** True, and the object, if the observation has the kind `ltm/data-group/internal/records`. */
+static inline bool
+bigip_ltm_data_group_internal_records_of(const bigip_observation *observation,
+                                         bigip_ltm_data_group_internal_records *object) {
+    return bigip_model_of(observation, "ltm/data-group/internal/records", &object->observation);
+}
+/** data. */
+static inline bigip_got
+bigip_ltm_data_group_internal_records_get_data(bigip_ltm_data_group_internal_records object,
+                                               const char **value) {
+    return bigip_model_text(object.observation, "data", value);
 }
 
 // ltm/default-node-monitor
@@ -10758,6 +10817,30 @@ static inline bigip_got bigip_ltm_node_get_app_service(bigip_ltm_node object, co
 static inline bigip_got bigip_ltm_node_get_tm_partition(bigip_ltm_node object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
+/** fqdn. Default: `none`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_ltm_node_get_fqdn(bigip_ltm_node object, const char **value) {
+    return bigip_model_text(object.observation, "fqdn", value);
+}
+/** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_ltm_node_get_fqdn_address_family(bigip_ltm_node object,
+                                                               const char **value) {
+    return bigip_model_text(object.observation, "fqdn-address-family", value);
+}
+/** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_ltm_node_get_fqdn_autopopulate(bigip_ltm_node object,
+                                                             const char **value) {
+    return bigip_model_text(object.observation, "fqdn-autopopulate", value);
+}
+/** fqdn-down-interval. Default: `5`. */
+static inline bigip_got bigip_ltm_node_get_fqdn_down_interval(bigip_ltm_node object,
+                                                              int64_t *value) {
+    return bigip_model_integer(object.observation, "fqdn-down-interval", value);
+}
+/** fqdn-interval. Default: `3600`. */
+static inline bigip_got bigip_ltm_node_get_fqdn_interval(bigip_ltm_node object,
+                                                         const char **value) {
+    return bigip_model_text(object.observation, "fqdn-interval", value);
+}
 
 /** True, and the edit, if the key has the kind `ltm/node`. The edit borrows the transaction and the
  * key. */
@@ -10884,6 +10967,59 @@ static inline bigip_result bigip_ltm_node_set_tm_partition(bigip_ltm_node_edit e
 static inline bigip_result bigip_ltm_node_clear_tm_partition(bigip_ltm_node_edit edit,
                                                              bigip_error **error) {
     return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `fqdn`. */
+static inline bigip_result bigip_ltm_node_set_fqdn(bigip_ltm_node_edit edit, const char *value,
+                                                   bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "fqdn", value, error);
+}
+/** Gives `fqdn` back its default. */
+static inline bigip_result bigip_ltm_node_clear_fqdn(bigip_ltm_node_edit edit,
+                                                     bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fqdn", error);
+}
+/** Sets `fqdn-address-family`. */
+static inline bigip_result bigip_ltm_node_set_fqdn_address_family(bigip_ltm_node_edit edit,
+                                                                  const char *value,
+                                                                  bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "fqdn-address-family", value, error);
+}
+/** Gives `fqdn-address-family` back its default. */
+static inline bigip_result bigip_ltm_node_clear_fqdn_address_family(bigip_ltm_node_edit edit,
+                                                                    bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fqdn-address-family", error);
+}
+/** Sets `fqdn-autopopulate`. */
+static inline bigip_result bigip_ltm_node_set_fqdn_autopopulate(bigip_ltm_node_edit edit,
+                                                                const char *value,
+                                                                bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "fqdn-autopopulate", value, error);
+}
+/** Gives `fqdn-autopopulate` back its default. */
+static inline bigip_result bigip_ltm_node_clear_fqdn_autopopulate(bigip_ltm_node_edit edit,
+                                                                  bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fqdn-autopopulate", error);
+}
+/** Sets `fqdn-down-interval`. */
+static inline bigip_result bigip_ltm_node_set_fqdn_down_interval(bigip_ltm_node_edit edit,
+                                                                 int64_t value,
+                                                                 bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "fqdn-down-interval", value, error);
+}
+/** Gives `fqdn-down-interval` back its default. */
+static inline bigip_result bigip_ltm_node_clear_fqdn_down_interval(bigip_ltm_node_edit edit,
+                                                                   bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fqdn-down-interval", error);
+}
+/** Sets `fqdn-interval`. */
+static inline bigip_result
+bigip_ltm_node_set_fqdn_interval(bigip_ltm_node_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "fqdn-interval", value, error);
+}
+/** Gives `fqdn-interval` back its default. */
+static inline bigip_result bigip_ltm_node_clear_fqdn_interval(bigip_ltm_node_edit edit,
+                                                              bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fqdn-interval", error);
 }
 
 // ltm/persistence/cookie
@@ -11880,9 +12016,16 @@ static inline bigip_got bigip_ltm_policy_get_status(bigip_ltm_policy object, con
 static inline bigip_got bigip_ltm_policy_get_strategy(bigip_ltm_policy object, const char **value) {
     return bigip_model_text(object.observation, "strategy", value);
 }
-/** rules. */
-static inline bigip_got bigip_ltm_policy_get_rules(bigip_ltm_policy object, const char **value) {
-    return bigip_model_text(object.observation, "rules", value);
+/** rules. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_policy_get_rules(bigip_ltm_policy object, const char *name,
+                                                   bigip_ltm_policy_rules *part) {
+    return bigip_model_part(object.observation, "ltm/policy/rules", name, &part->observation);
+}
+/** The next part of `rules` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_ltm_policy_next_rules(bigip_ltm_policy object, size_t *cursor,
+                                               const char **name, bigip_ltm_policy_rules *part) {
+    return bigip_model_next_part(object.observation, "ltm/policy/rules", cursor, name,
+                                 &part->observation);
 }
 
 // ltm/policy-strategy
@@ -14173,6 +14316,16 @@ static inline bigip_got bigip_ltm_pool_members_get_profiles(bigip_ltm_pool_membe
                                                             bigip_links *value) {
     return bigip_model_links(object.observation, "profiles", value);
 }
+/** fqdn. Default: `none`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_ltm_pool_members_get_fqdn(bigip_ltm_pool_members object,
+                                                        const char **value) {
+    return bigip_model_text(object.observation, "fqdn", value);
+}
+/** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_ltm_pool_members_get_fqdn_autopopulate(bigip_ltm_pool_members object,
+                                                                     const char **value) {
+    return bigip_model_text(object.observation, "fqdn-autopopulate", value);
+}
 
 /** True, and the edit, if the key has the kind `ltm/pool/members`. The edit borrows the transaction
  * and the key. */
@@ -14357,6 +14510,28 @@ static inline bigip_result bigip_ltm_pool_members_set_profiles(bigip_ltm_pool_me
 static inline bigip_result bigip_ltm_pool_members_clear_profiles(bigip_ltm_pool_members_edit edit,
                                                                  bigip_error **error) {
     return bigip_model_clear(&edit.edit, "profiles", error);
+}
+/** Sets `fqdn`. */
+static inline bigip_result bigip_ltm_pool_members_set_fqdn(bigip_ltm_pool_members_edit edit,
+                                                           const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "fqdn", value, error);
+}
+/** Gives `fqdn` back its default. */
+static inline bigip_result bigip_ltm_pool_members_clear_fqdn(bigip_ltm_pool_members_edit edit,
+                                                             bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fqdn", error);
+}
+/** Sets `fqdn-autopopulate`. */
+static inline bigip_result
+bigip_ltm_pool_members_set_fqdn_autopopulate(bigip_ltm_pool_members_edit edit, const char *value,
+                                             bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "fqdn-autopopulate", value, error);
+}
+/** Gives `fqdn-autopopulate` back its default. */
+static inline bigip_result
+bigip_ltm_pool_members_clear_fqdn_autopopulate(bigip_ltm_pool_members_edit edit,
+                                               bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "fqdn-autopopulate", error);
 }
 
 // ltm/profile/aimcp
@@ -15270,6 +15445,21 @@ bigip_ltm_profile_client_ssl_get_source_ip_whitelist(bigip_ltm_profile_client_ss
                                                      const char **value) {
     return bigip_model_text(object.observation, "source-ip-whitelist", value);
 }
+/** cert-key-chain. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_profile_client_ssl_get_cert_key_chain(bigip_ltm_profile_client_ssl object,
+                                                const char *name,
+                                                bigip_ltm_profile_client_ssl_cert_key_chain *part) {
+    return bigip_model_part(object.observation, "ltm/profile/client-ssl/cert-key-chain", name,
+                            &part->observation);
+}
+/** The next part of `cert-key-chain` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_ltm_profile_client_ssl_next_cert_key_chain(
+    bigip_ltm_profile_client_ssl object, size_t *cursor, const char **name,
+    bigip_ltm_profile_client_ssl_cert_key_chain *part) {
+    return bigip_model_next_part(object.observation, "ltm/profile/client-ssl/cert-key-chain",
+                                 cursor, name, &part->observation);
+}
 
 /** True, and the edit, if the key has the kind `ltm/profile/client-ssl`. The edit borrows the
  * transaction and the key. */
@@ -16176,6 +16366,111 @@ static inline bigip_result
 bigip_ltm_profile_client_ssl_clear_source_ip_whitelist(bigip_ltm_profile_client_ssl_edit edit,
                                                        bigip_error **error) {
     return bigip_model_clear(&edit.edit, "source-ip-whitelist", error);
+}
+/** The edit of the part of a name in `cert-key-chain`. The edit borrows the name. */
+static inline bigip_ltm_profile_client_ssl_cert_key_chain_edit
+bigip_ltm_profile_client_ssl_edit_cert_key_chain(bigip_ltm_profile_client_ssl_edit edit,
+                                                 const char *name) {
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "cert-key-chain", name);
+    return part;
+}
+
+// ltm/profile/client-ssl/cert-key-chain
+
+/** The kind `ltm/profile/client-ssl/cert-key-chain`. */
+#define BIGIP_LTM_PROFILE_CLIENT_SSL_CERT_KEY_CHAIN_KIND "ltm/profile/client-ssl/cert-key-chain"
+/** The access to `ltm/profile/client-ssl/cert-key-chain`: `manage`. */
+#define BIGIP_LTM_PROFILE_CLIENT_SSL_CERT_KEY_CHAIN_ACCESS "manage"
+/** True, and the object, if the observation has the kind `ltm/profile/client-ssl/cert-key-chain`.
+ */
+static inline bool bigip_ltm_profile_client_ssl_cert_key_chain_of(
+    const bigip_observation *observation, bigip_ltm_profile_client_ssl_cert_key_chain *object) {
+    return bigip_model_of(observation, "ltm/profile/client-ssl/cert-key-chain",
+                          &object->observation);
+}
+/** cert. */
+static inline bigip_got bigip_ltm_profile_client_ssl_cert_key_chain_get_cert(
+    bigip_ltm_profile_client_ssl_cert_key_chain object, const char **value) {
+    return bigip_model_text(object.observation, "cert", value);
+}
+/** key. */
+static inline bigip_got bigip_ltm_profile_client_ssl_cert_key_chain_get_key_value(
+    bigip_ltm_profile_client_ssl_cert_key_chain object, const char **value) {
+    return bigip_model_text(object.observation, "key", value);
+}
+/** chain. Default: `none`. */
+static inline bigip_got bigip_ltm_profile_client_ssl_cert_key_chain_get_chain(
+    bigip_ltm_profile_client_ssl_cert_key_chain object, const char **value) {
+    return bigip_model_text(object.observation, "chain", value);
+}
+/** passphrase. */
+static inline bigip_got bigip_ltm_profile_client_ssl_cert_key_chain_get_passphrase(
+    bigip_ltm_profile_client_ssl_cert_key_chain object, const char **value) {
+    return bigip_model_text(object.observation, "passphrase", value);
+}
+/** usage. Default: `SERVER`. Only a replacement of the object changes it. */
+static inline bigip_got bigip_ltm_profile_client_ssl_cert_key_chain_get_usage(
+    bigip_ltm_profile_client_ssl_cert_key_chain object, const char **value) {
+    return bigip_model_text(object.observation, "usage", value);
+}
+
+/** True, and the edit, if the key has the kind `ltm/profile/client-ssl/cert-key-chain`. The edit
+ * borrows the transaction and the key. */
+static inline bool bigip_ltm_profile_client_ssl_cert_key_chain_edit_of(
+    bigip_transaction *transaction, const bigip_key *key,
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/profile/client-ssl/cert-key-chain", &edit->edit);
+}
+/** Sets `cert`. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_set_cert(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "cert", value, error);
+}
+/** Gives `cert` back its default. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_clear_cert(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "cert", error);
+}
+/** Sets `key`. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_set_key_value(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "key", value, error);
+}
+/** Gives `key` back its default. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_clear_key(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "key", error);
+}
+/** Sets `chain`. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_set_chain(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "chain", value, error);
+}
+/** Gives `chain` back its default. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_clear_chain(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "chain", error);
+}
+/** Sets `passphrase`. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_set_passphrase(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "passphrase", value, error);
+}
+/** Gives `passphrase` back its default. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_clear_passphrase(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "passphrase", error);
+}
+/** Sets `usage`. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_set_usage(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "usage", value, error);
+}
+/** Gives `usage` back its default. */
+static inline bigip_result bigip_ltm_profile_client_ssl_cert_key_chain_clear_usage(
+    bigip_ltm_profile_client_ssl_cert_key_chain_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "usage", error);
 }
 
 // ltm/profile/connector
@@ -23132,11 +23427,6 @@ static inline bigip_got bigip_ltm_virtual_get_bwc_policy(bigip_ltm_virtual objec
 static inline bigip_got bigip_ltm_virtual_get_disabled(bigip_ltm_virtual object, bool *value) {
     return bigip_model_flag(object.observation, "disabled", value);
 }
-/** null. The vendor table lists this label without defining a corresponding selector or behaviour.
- * The device sets it. */
-static inline bigip_got bigip_ltm_virtual_get_null(bigip_ltm_virtual object, const char **value) {
-    return bigip_model_text(object.observation, "null", value);
-}
 /** ip-intelligence-policy. Attached IP Intelligence policy. */
 static inline bigip_got bigip_ltm_virtual_get_ip_intelligence_policy(bigip_ltm_virtual object,
                                                                      const char **value) {
@@ -23211,16 +23501,30 @@ static inline bigip_got bigip_ltm_virtual_get_fw_staged_policy_rules(bigip_ltm_v
                                                                      const char **value) {
     return bigip_model_text(object.observation, "fw-staged-policy-rules", value);
 }
-/** policies. */
-static inline bigip_got bigip_ltm_virtual_get_policies(bigip_ltm_virtual object,
-                                                       bigip_links *value) {
-    return bigip_model_links(object.observation, "policies", value);
+/** policies. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_get_policies(bigip_ltm_virtual object, const char *name,
+                                                       bigip_ltm_virtual_policies *part) {
+    return bigip_model_part(object.observation, "ltm/virtual/policies", name, &part->observation);
+}
+/** The next part of `policies` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_ltm_virtual_next_policies(bigip_ltm_virtual object, size_t *cursor,
+                                                   const char **name,
+                                                   bigip_ltm_virtual_policies *part) {
+    return bigip_model_next_part(object.observation, "ltm/virtual/policies", cursor, name,
+                                 &part->observation);
 }
 /** profiles. Profiles associated with the virtual. REST can return these as a subcollection
- * reference. */
-static inline bigip_got bigip_ltm_virtual_get_profiles(bigip_ltm_virtual object,
-                                                       const char **value) {
-    return bigip_model_text(object.observation, "profiles", value);
+ * reference. The part of a name: BIGIP_GOT_VALUE, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_get_profiles(bigip_ltm_virtual object, const char *name,
+                                                       bigip_ltm_virtual_profiles *part) {
+    return bigip_model_part(object.observation, "ltm/virtual/profiles", name, &part->observation);
+}
+/** The next part of `profiles` from a cursor that starts at 0, or false after the last. */
+static inline bool bigip_ltm_virtual_next_profiles(bigip_ltm_virtual object, size_t *cursor,
+                                                   const char **name,
+                                                   bigip_ltm_virtual_profiles *part) {
+    return bigip_model_next_part(object.observation, "ltm/virtual/profiles", cursor, name,
+                                 &part->observation);
 }
 /** security-nat-rules. */
 static inline bigip_got bigip_ltm_virtual_get_security_nat_rules(bigip_ltm_virtual object,
@@ -23899,26 +24203,19 @@ static inline bigip_result
 bigip_ltm_virtual_clear_fw_staged_policy_rules(bigip_ltm_virtual_edit edit, bigip_error **error) {
     return bigip_model_clear(&edit.edit, "fw-staged-policy-rules", error);
 }
-/** Sets `policies`. */
-static inline bigip_result bigip_ltm_virtual_set_policies(bigip_ltm_virtual_edit edit,
-                                                          const char *const *names, size_t count,
-                                                          bigip_error **error) {
-    return bigip_model_set_links(&edit.edit, "policies", names, count, error);
+/** The edit of the part of a name in `policies`. The edit borrows the name. */
+static inline bigip_ltm_virtual_policies_edit
+bigip_ltm_virtual_edit_policies(bigip_ltm_virtual_edit edit, const char *name) {
+    bigip_ltm_virtual_policies_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "policies", name);
+    return part;
 }
-/** Gives `policies` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_policies(bigip_ltm_virtual_edit edit,
-                                                            bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "policies", error);
-}
-/** Sets `profiles`. */
-static inline bigip_result bigip_ltm_virtual_set_profiles(bigip_ltm_virtual_edit edit,
-                                                          const char *value, bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "profiles", value, error);
-}
-/** Gives `profiles` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_profiles(bigip_ltm_virtual_edit edit,
-                                                            bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "profiles", error);
+/** The edit of the part of a name in `profiles`. The edit borrows the name. */
+static inline bigip_ltm_virtual_profiles_edit
+bigip_ltm_virtual_edit_profiles(bigip_ltm_virtual_edit edit, const char *name) {
+    bigip_ltm_virtual_profiles_edit part;
+    part.edit = bigip_model_edit_part(edit.edit, "profiles", name);
+    return part;
 }
 /** Sets `security-nat-rules`. */
 static inline bigip_result bigip_ltm_virtual_set_security_nat_rules(bigip_ltm_virtual_edit edit,
@@ -24342,20 +24639,28 @@ static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rules_get_virtual_ser
 
 /** The kind `ltm/virtual/policies`. */
 #define BIGIP_LTM_VIRTUAL_POLICIES_KIND "ltm/virtual/policies"
-/** The access to `ltm/virtual/policies`: `refer`. */
-#define BIGIP_LTM_VIRTUAL_POLICIES_ACCESS "refer"
+/** The access to `ltm/virtual/policies`: `manage`. */
+#define BIGIP_LTM_VIRTUAL_POLICIES_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/virtual/policies`. */
 static inline bool bigip_ltm_virtual_policies_of(const bigip_observation *observation,
                                                  bigip_ltm_virtual_policies *object) {
     return bigip_model_of(observation, "ltm/virtual/policies", &object->observation);
 }
 
+/** True, and the edit, if the key has the kind `ltm/virtual/policies`. The edit borrows the
+ * transaction and the key. */
+static inline bool bigip_ltm_virtual_policies_edit_of(bigip_transaction *transaction,
+                                                      const bigip_key *key,
+                                                      bigip_ltm_virtual_policies_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/virtual/policies", &edit->edit);
+}
+
 // ltm/virtual/profiles
 
 /** The kind `ltm/virtual/profiles`. */
 #define BIGIP_LTM_VIRTUAL_PROFILES_KIND "ltm/virtual/profiles"
-/** The access to `ltm/virtual/profiles`: `read`. */
-#define BIGIP_LTM_VIRTUAL_PROFILES_ACCESS "read"
+/** The access to `ltm/virtual/profiles`: `manage`. */
+#define BIGIP_LTM_VIRTUAL_PROFILES_ACCESS "manage"
 /** True, and the object, if the observation has the kind `ltm/virtual/profiles`. */
 static inline bool bigip_ltm_virtual_profiles_of(const bigip_observation *observation,
                                                  bigip_ltm_virtual_profiles *object) {
@@ -24371,10 +24676,37 @@ static inline bigip_got bigip_ltm_virtual_profiles_get_context(bigip_ltm_virtual
                                                                const char **value) {
     return bigip_model_text(object.observation, "context", value);
 }
-/** null. The device sets it. */
-static inline bigip_got bigip_ltm_virtual_profiles_get_null(bigip_ltm_virtual_profiles object,
-                                                            const char **value) {
-    return bigip_model_text(object.observation, "null", value);
+
+/** True, and the edit, if the key has the kind `ltm/virtual/profiles`. The edit borrows the
+ * transaction and the key. */
+static inline bool bigip_ltm_virtual_profiles_edit_of(bigip_transaction *transaction,
+                                                      const bigip_key *key,
+                                                      bigip_ltm_virtual_profiles_edit *edit) {
+    return bigip_model_edit(transaction, key, "ltm/virtual/profiles", &edit->edit);
+}
+/** Sets `profile`. */
+static inline bigip_result
+bigip_ltm_virtual_profiles_set_profile(bigip_ltm_virtual_profiles_edit edit, const char *value,
+                                       bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "profile", value, error);
+}
+/** Gives `profile` back its default. */
+static inline bigip_result
+bigip_ltm_virtual_profiles_clear_profile(bigip_ltm_virtual_profiles_edit edit,
+                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "profile", error);
+}
+/** Sets `context`. */
+static inline bigip_result
+bigip_ltm_virtual_profiles_set_context(bigip_ltm_virtual_profiles_edit edit, const char *value,
+                                       bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "context", value, error);
+}
+/** Gives `context` back its default. */
+static inline bigip_result
+bigip_ltm_virtual_profiles_clear_context(bigip_ltm_virtual_profiles_edit edit,
+                                         bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "context", error);
 }
 
 // ltm/virtual/security-nat-rules

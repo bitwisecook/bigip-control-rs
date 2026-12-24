@@ -84,4 +84,13 @@ public final class DataGroupInternal extends TypedObject {
     public Optional<String> type() {
         return readText("type");
     }
+
+    /**
+     * records.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, DataGroupInternalRecords> records() {
+        return readParts(DataGroupInternalRecords.KIND, DataGroupInternalRecords::new);
+    }
 }

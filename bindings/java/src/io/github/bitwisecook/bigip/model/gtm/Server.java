@@ -309,20 +309,18 @@ public final class Server extends TypedObject {
     /**
      * devices.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
      */
-    public Optional<String> devices() {
-        return readText("devices");
+    public Map<String, ServerDevices> devices() {
+        return readParts(ServerDevices.KIND, ServerDevices::new);
     }
 
     /**
      * virtual-servers.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
      */
-    public Optional<String> virtualServers() {
-        return readText("virtual-servers");
+    public Map<String, ServerVirtualServers> virtualServers() {
+        return readParts(ServerVirtualServers.KIND, ServerVirtualServers::new);
     }
 }

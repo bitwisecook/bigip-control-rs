@@ -5332,19 +5332,59 @@ impl<'v> PoolA<'v> {
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolAMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/a/members.
     ///
-    /// Kind `gtm/pool/a/members`. Access: refer.
-    PoolAMembers, "gtm/pool/a/members", Refer
+    /// Kind `gtm/pool/a/members`. Access: read.
+    PoolAMembers, "gtm/pool/a/members", Read
+}
+
+impl<'v> PoolAMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// monitor. Default: `default`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("monitor")
+    }
 }
 
 read_kind! {
@@ -5604,19 +5644,59 @@ impl<'v> PoolAaaa<'v> {
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolAaaaMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/aaaa/members.
     ///
-    /// Kind `gtm/pool/aaaa/members`. Access: refer.
-    PoolAaaaMembers, "gtm/pool/aaaa/members", Refer
+    /// Kind `gtm/pool/aaaa/members`. Access: read.
+    PoolAaaaMembers, "gtm/pool/aaaa/members", Read
+}
+
+impl<'v> PoolAaaaMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// monitor. Default: `default`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("monitor")
+    }
 }
 
 read_kind! {
@@ -5804,33 +5884,107 @@ impl<'v> PoolCname<'v> {
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolCnameMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/cname/members.
     ///
-    /// Kind `gtm/pool/cname/members`. Access: refer.
-    PoolCnameMembers, "gtm/pool/cname/members", Refer
+    /// Kind `gtm/pool/cname/members`. Access: read.
+    PoolCnameMembers, "gtm/pool/cname/members", Read
+}
+
+impl<'v> PoolCnameMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
     /// gtm/pool/https.
     ///
-    /// Kind `gtm/pool/https`. Access: refer.
-    PoolHttps, "gtm/pool/https", Refer
+    /// Kind `gtm/pool/https`. Access: read.
+    PoolHttps, "gtm/pool/https", Read
+}
+
+impl<'v> PoolHttps<'v> {
+    /// members.
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolHttpsMembers<'v>> {
+        self.0.parts()
+    }
 }
 
 read_kind! {
     /// gtm/pool/https/members.
     ///
-    /// Kind `gtm/pool/https/members`. Access: refer.
-    PoolHttpsMembers, "gtm/pool/https/members", Refer
+    /// Kind `gtm/pool/https/members`. Access: read.
+    PoolHttpsMembers, "gtm/pool/https/members", Read
+}
+
+impl<'v> PoolHttpsMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -6026,19 +6180,51 @@ impl<'v> PoolMx<'v> {
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolMxMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/mx/members.
     ///
-    /// Kind `gtm/pool/mx/members`. Access: refer.
-    PoolMxMembers, "gtm/pool/mx/members", Refer
+    /// Kind `gtm/pool/mx/members`. Access: read.
+    PoolMxMembers, "gtm/pool/mx/members", Read
+}
+
+impl<'v> PoolMxMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -6234,19 +6420,51 @@ impl<'v> PoolNaptr<'v> {
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolNaptrMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/naptr/members.
     ///
-    /// Kind `gtm/pool/naptr/members`. Access: refer.
-    PoolNaptrMembers, "gtm/pool/naptr/members", Refer
+    /// Kind `gtm/pool/naptr/members`. Access: read.
+    PoolNaptrMembers, "gtm/pool/naptr/members", Read
+}
+
+impl<'v> PoolNaptrMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -6442,33 +6660,107 @@ impl<'v> PoolSrv<'v> {
     }
 
     /// members.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn members(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("members")
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolSrvMembers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/pool/srv/members.
     ///
-    /// Kind `gtm/pool/srv/members`. Access: refer.
-    PoolSrvMembers, "gtm/pool/srv/members", Refer
+    /// Kind `gtm/pool/srv/members`. Access: read.
+    PoolSrvMembers, "gtm/pool/srv/members", Read
+}
+
+impl<'v> PoolSrvMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
     /// gtm/pool/svcb.
     ///
-    /// Kind `gtm/pool/svcb`. Access: refer.
-    PoolSvcb, "gtm/pool/svcb", Refer
+    /// Kind `gtm/pool/svcb`. Access: read.
+    PoolSvcb, "gtm/pool/svcb", Read
+}
+
+impl<'v> PoolSvcb<'v> {
+    /// members.
+    #[must_use]
+    pub fn members(&self) -> BTreeMap<&'v str, PoolSvcbMembers<'v>> {
+        self.0.parts()
+    }
 }
 
 read_kind! {
     /// gtm/pool/svcb/members.
     ///
-    /// Kind `gtm/pool/svcb/members`. Access: refer.
-    PoolSvcbMembers, "gtm/pool/svcb/members", Refer
+    /// Kind `gtm/pool/svcb/members`. Access: read.
+    PoolSvcbMembers, "gtm/pool/svcb/members", Read
+}
+
+impl<'v> PoolSvcbMembers<'v> {
+    /// member-order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn member_order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("member-order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -6954,27 +7246,41 @@ impl<'v> Server<'v> {
     }
 
     /// devices.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn devices(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("devices")
+    #[must_use]
+    pub fn devices(&self) -> BTreeMap<&'v str, ServerDevices<'v>> {
+        self.0.parts()
     }
 
     /// virtual-servers.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn virtual_servers(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("virtual-servers")
+    #[must_use]
+    pub fn virtual_servers(&self) -> BTreeMap<&'v str, ServerVirtualServers<'v>> {
+        self.0.parts()
     }
 }
 
 read_kind! {
     /// gtm/server/devices.
     ///
-    /// Kind `gtm/server/devices`. Access: refer.
-    ServerDevices, "gtm/server/devices", Refer
+    /// Kind `gtm/server/devices`. Access: read.
+    ServerDevices, "gtm/server/devices", Read
+}
+
+impl<'v> ServerDevices<'v> {
+    /// addresses.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("addresses")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -7321,6 +7627,37 @@ impl<'v> WideipA<'v> {
     pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.names("rules")
     }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipAPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/a/pools.
+    ///
+    /// Kind `gtm/wideip/a/pools`. Access: read.
+    WideipAPools, "gtm/wideip/a/pools", Read
+}
+
+impl WideipAPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
 }
 
 read_kind! {
@@ -7481,6 +7818,37 @@ impl<'v> WideipAaaa<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.names("rules")
+    }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipAaaaPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/aaaa/pools.
+    ///
+    /// Kind `gtm/wideip/aaaa/pools`. Access: read.
+    WideipAaaaPools, "gtm/wideip/aaaa/pools", Read
+}
+
+impl WideipAaaaPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
     }
 }
 
@@ -7643,13 +8011,77 @@ impl<'v> WideipCname<'v> {
     pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.names("rules")
     }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipCnamePools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/cname/pools.
+    ///
+    /// Kind `gtm/wideip/cname/pools`. Access: read.
+    WideipCnamePools, "gtm/wideip/cname/pools", Read
+}
+
+impl WideipCnamePools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
 }
 
 read_kind! {
     /// gtm/wideip/https.
     ///
-    /// Kind `gtm/wideip/https`. Access: refer.
-    WideipHttps, "gtm/wideip/https", Refer
+    /// Kind `gtm/wideip/https`. Access: read.
+    WideipHttps, "gtm/wideip/https", Read
+}
+
+impl<'v> WideipHttps<'v> {
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipHttpsPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/https/pools.
+    ///
+    /// Kind `gtm/wideip/https/pools`. Access: read.
+    WideipHttpsPools, "gtm/wideip/https/pools", Read
+}
+
+impl WideipHttpsPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
 }
 
 read_kind! {
@@ -7810,6 +8242,37 @@ impl<'v> WideipMx<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.names("rules")
+    }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipMxPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/mx/pools.
+    ///
+    /// Kind `gtm/wideip/mx/pools`. Access: read.
+    WideipMxPools, "gtm/wideip/mx/pools", Read
+}
+
+impl WideipMxPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
     }
 }
 
@@ -7972,6 +8435,37 @@ impl<'v> WideipNaptr<'v> {
     pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.names("rules")
     }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipNaptrPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/naptr/pools.
+    ///
+    /// Kind `gtm/wideip/naptr/pools`. Access: read.
+    WideipNaptrPools, "gtm/wideip/naptr/pools", Read
+}
+
+impl WideipNaptrPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
 }
 
 read_kind! {
@@ -8133,11 +8627,75 @@ impl<'v> WideipSrv<'v> {
     pub fn rules(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.names("rules")
     }
+
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipSrvPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/srv/pools.
+    ///
+    /// Kind `gtm/wideip/srv/pools`. Access: read.
+    WideipSrvPools, "gtm/wideip/srv/pools", Read
+}
+
+impl WideipSrvPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
 }
 
 read_kind! {
     /// gtm/wideip/svcb.
     ///
-    /// Kind `gtm/wideip/svcb`. Access: refer.
-    WideipSvcb, "gtm/wideip/svcb", Refer
+    /// Kind `gtm/wideip/svcb`. Access: read.
+    WideipSvcb, "gtm/wideip/svcb", Read
+}
+
+impl<'v> WideipSvcb<'v> {
+    /// pools.
+    #[must_use]
+    pub fn pools(&self) -> BTreeMap<&'v str, WideipSvcbPools<'v>> {
+        self.0.parts()
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/svcb/pools.
+    ///
+    /// Kind `gtm/wideip/svcb/pools`. Access: read.
+    WideipSvcbPools, "gtm/wideip/svcb/pools", Read
+}
+
+impl WideipSvcbPools<'_> {
+    /// order.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
 }

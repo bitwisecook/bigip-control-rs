@@ -232,8 +232,6 @@ export class AuthProfile extends $kinds.KindObject {
   static readonly ACCESS: "read";
   /** app-service. */
   get appService(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
   /** configuration. */
   get configuration(): string | null;
   /** cookie-key. Default: `abc123`. */
@@ -1005,6 +1003,20 @@ export class DataGroupInternal extends $kinds.KindObject {
   get tmPartition(): string | null;
   /** type. */
   get type(): string | null;
+  /** records. */
+  get records(): $kinds.Parts<DataGroupInternalRecords>;
+}
+
+/**
+ * ltm/data-group/internal/records.
+ *
+ * Kind `ltm/data-group/internal/records`. Access: read.
+ */
+export class DataGroupInternalRecords extends $kinds.KindObject {
+  static readonly KIND: "ltm/data-group/internal/records";
+  static readonly ACCESS: "read";
+  /** data. */
+  get data(): string | null;
 }
 
 /**
@@ -3940,6 +3952,16 @@ export class Node extends $kinds.KindObject {
   get appService(): string | null;
   /** tm-partition. */
   get tmPartition(): string | null;
+  /** fqdn. Default: `none`. Only a replacement of the object changes it. */
+  get fqdn(): string | null;
+  /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
+  get fqdnAddressFamily(): string | null;
+  /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+  get fqdnAutopopulate(): string | null;
+  /** fqdn-down-interval. Default: `5`. */
+  get fqdnDownInterval(): bigint | null;
+  /** fqdn-interval. Default: `3600`. */
+  get fqdnInterval(): string | null;
 }
 
 /**
@@ -4008,6 +4030,31 @@ export class NodeEdit extends $kinds.KindEdit {
   set tmPartition(value: string);
   /** Clears `tm-partition`. */
   clearTmPartition(): void;
+  /** fqdn. Default: `none`. Only a replacement of the object changes it. */
+  get fqdn(): never;
+  set fqdn(value: string);
+  /** Clears `fqdn`. */
+  clearFqdn(): void;
+  /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
+  get fqdnAddressFamily(): never;
+  set fqdnAddressFamily(value: string);
+  /** Clears `fqdn-address-family`. */
+  clearFqdnAddressFamily(): void;
+  /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+  get fqdnAutopopulate(): never;
+  set fqdnAutopopulate(value: string);
+  /** Clears `fqdn-autopopulate`. */
+  clearFqdnAutopopulate(): void;
+  /** fqdn-down-interval. Default: `5`. */
+  get fqdnDownInterval(): never;
+  set fqdnDownInterval(value: bigint | number);
+  /** Clears `fqdn-down-interval`. */
+  clearFqdnDownInterval(): void;
+  /** fqdn-interval. Default: `3600`. */
+  get fqdnInterval(): never;
+  set fqdnInterval(value: string);
+  /** Clears `fqdn-interval`. */
+  clearFqdnInterval(): void;
 }
 
 /**
@@ -4441,7 +4488,7 @@ export class Policy extends $kinds.KindObject {
   /** strategy. */
   get strategy(): string | null;
   /** rules. */
-  get rules(): string | null;
+  get rules(): $kinds.Parts<PolicyRules>;
 }
 
 /**
@@ -5340,6 +5387,10 @@ export class PoolMembers extends $kinds.KindObject {
   get trafficAccelerationStatus(): string | null;
   /** profiles. */
   get profiles(): $kinds.Links | null;
+  /** fqdn. Default: `none`. Only a replacement of the object changes it. */
+  get fqdn(): string | null;
+  /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+  get fqdnAutopopulate(): string | null;
 }
 
 /**
@@ -5428,6 +5479,16 @@ export class PoolMembersEdit extends $kinds.KindEdit {
   set profiles(value: readonly $kinds.LinkInput[]);
   /** Clears `profiles`. */
   clearProfiles(): void;
+  /** fqdn. Default: `none`. Only a replacement of the object changes it. */
+  get fqdn(): never;
+  set fqdn(value: string);
+  /** Clears `fqdn`. */
+  clearFqdn(): void;
+  /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
+  get fqdnAutopopulate(): never;
+  set fqdnAutopopulate(value: string);
+  /** Clears `fqdn-autopopulate`. */
+  clearFqdnAutopopulate(): void;
 }
 
 /**
@@ -5788,6 +5849,8 @@ export class ProfileClientSsl extends $kinds.KindObject {
   get sourceIpBlacklist(): string | null;
   /** source-ip-whitelist. */
   get sourceIpWhitelist(): string | null;
+  /** cert-key-chain. */
+  get certKeyChain(): $kinds.Parts<ProfileClientSslCertKeyChain>;
 }
 
 /**
@@ -6181,6 +6244,61 @@ export class ProfileClientSslEdit extends $kinds.KindEdit {
   set sourceIpWhitelist(value: string);
   /** Clears `source-ip-whitelist`. */
   clearSourceIpWhitelist(): void;
+  /** cert-key-chain. */
+  get certKeyChain(): $kinds.PartsEdit<ProfileClientSslCertKeyChainEdit>;
+}
+
+/**
+ * ltm/profile/client-ssl/cert-key-chain.
+ *
+ * Kind `ltm/profile/client-ssl/cert-key-chain`. Access: manage.
+ */
+export class ProfileClientSslCertKeyChain extends $kinds.KindObject {
+  static readonly KIND: "ltm/profile/client-ssl/cert-key-chain";
+  static readonly ACCESS: "manage";
+  /** cert. */
+  get cert(): string | null;
+  /** key. */
+  get keyValue(): string | null;
+  /** chain. Default: `none`. */
+  get chain(): string | null;
+  /** passphrase. */
+  get passphrase(): string | null;
+  /** usage. Default: `SERVER`. Only a replacement of the object changes it. */
+  get usage(): string | null;
+}
+
+/**
+ * The changes to one `ltm/profile/client-ssl/cert-key-chain` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileClientSslCertKeyChainEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/profile/client-ssl/cert-key-chain";
+  /** cert. */
+  get cert(): never;
+  set cert(value: $kinds.LinkInput);
+  /** Clears `cert`. */
+  clearCert(): void;
+  /** key. */
+  get keyValue(): never;
+  set keyValue(value: $kinds.LinkInput);
+  /** Clears `key`. */
+  clearKey(): void;
+  /** chain. Default: `none`. */
+  get chain(): never;
+  set chain(value: $kinds.LinkInput);
+  /** Clears `chain`. */
+  clearChain(): void;
+  /** passphrase. */
+  get passphrase(): never;
+  set passphrase(value: string);
+  /** Clears `passphrase`. */
+  clearPassphrase(): void;
+  /** usage. Default: `SERVER`. Only a replacement of the object changes it. */
+  get usage(): never;
+  set usage(value: string);
+  /** Clears `usage`. */
+  clearUsage(): void;
 }
 
 /**
@@ -9364,8 +9482,6 @@ export class Virtual extends $kinds.KindObject {
   get bwcPolicy(): string | null;
   /** disabled. Stops accepting new connections while allowing existing connections to finish. Default: `true`. */
   get disabled(): boolean | null;
-  /** null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it. */
-  get null(): string | null;
   /** ip-intelligence-policy. Attached IP Intelligence policy. */
   get ipIntelligencePolicy(): string | null;
   /** mobile-app-tunnel. Deprecated since version 13.1. Default: `disabled`. */
@@ -9397,9 +9513,9 @@ export class Virtual extends $kinds.KindObject {
   /** fw-staged-policy-rules. */
   get fwStagedPolicyRules(): string | null;
   /** policies. */
-  get policies(): $kinds.Links | null;
+  get policies(): $kinds.Parts<VirtualPolicies>;
   /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. */
-  get profiles(): string | null;
+  get profiles(): $kinds.Parts<VirtualProfiles>;
   /** security-nat-rules. */
   get securityNatRules(): string | null;
   /** auth. */
@@ -9719,15 +9835,9 @@ export class VirtualEdit extends $kinds.KindEdit {
   /** Clears `fw-staged-policy-rules`. */
   clearFwStagedPolicyRules(): void;
   /** policies. */
-  get policies(): never;
-  set policies(value: readonly $kinds.LinkInput[]);
-  /** Clears `policies`. */
-  clearPolicies(): void;
+  get policies(): $kinds.PartsEdit<VirtualPoliciesEdit>;
   /** profiles. Profiles associated with the virtual. REST can return these as a subcollection reference. */
-  get profiles(): never;
-  set profiles(value: string);
-  /** Clears `profiles`. */
-  clearProfiles(): void;
+  get profiles(): $kinds.PartsEdit<VirtualProfilesEdit>;
   /** security-nat-rules. */
   get securityNatRules(): never;
   set securityNatRules(value: string);
@@ -9916,27 +10026,51 @@ export class VirtualFwStagedPolicyRules extends $kinds.KindObject {
 /**
  * ltm/virtual/policies.
  *
- * Kind `ltm/virtual/policies`. Access: refer.
+ * Kind `ltm/virtual/policies`. Access: manage.
  */
 export class VirtualPolicies extends $kinds.KindObject {
   static readonly KIND: "ltm/virtual/policies";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "manage";
+}
+
+/**
+ * The changes to one `ltm/virtual/policies` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class VirtualPoliciesEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/virtual/policies";
 }
 
 /**
  * ltm/virtual/profiles.
  *
- * Kind `ltm/virtual/profiles`. Access: read.
+ * Kind `ltm/virtual/profiles`. Access: manage.
  */
 export class VirtualProfiles extends $kinds.KindObject {
   static readonly KIND: "ltm/virtual/profiles";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
   /** Profile. */
   get profile(): string | null;
   /** Side of the connection. Default: `all`. */
   get context(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
+}
+
+/**
+ * The changes to one `ltm/virtual/profiles` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class VirtualProfilesEdit extends $kinds.KindEdit {
+  static readonly KIND: "ltm/virtual/profiles";
+  /** Profile. */
+  get profile(): never;
+  set profile(value: $kinds.LinkInput);
+  /** Clears `profile`. */
+  clearProfile(): void;
+  /** Side of the connection. Default: `all`. */
+  get context(): never;
+  set context(value: string);
+  /** Clears `context`. */
+  clearContext(): void;
 }
 
 /**

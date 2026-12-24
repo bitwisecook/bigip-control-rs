@@ -300,6 +300,10 @@ val ApplicationService.templatePrerequisiteErrors: String?
 val ApplicationService.trafficGroup: String?
     get() = trafficGroup().orElse(null)
 
+/** state. */
+val ApplicationService.state: String?
+    get() = state().orElse(null)
+
 /** description. */
 val ApplicationTemplate.description: String?
     get() = description().orElse(null)
@@ -359,6 +363,10 @@ val ApplicationTemplate.verificationStatus: String?
 /** actions. */
 val ApplicationTemplate.actions: String?
     get() = actions().orElse(null)
+
+/** state. */
+val ApplicationTemplate.state: String?
+    get() = state().orElse(null)
 
 /** autoscale-group-id. */
 val AutoscaleGroup.autoscaleGroupId: String?
@@ -3150,10 +3158,6 @@ val LogConfigDestinationIpfix.description: String?
 /** pool-name. */
 val LogConfigDestinationIpfix.poolName: String?
     get() = poolName().orElse(null)
-
-/** null. The device sets it. */
-val LogConfigDestinationIpfix.null_: String?
-    get() = null_().orElse(null)
 
 /** protocol-version. Default: `ipfix`. */
 val LogConfigDestinationIpfix.protocolVersion: String?

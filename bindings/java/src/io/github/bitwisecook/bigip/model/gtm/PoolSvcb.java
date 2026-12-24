@@ -15,14 +15,14 @@ import java.util.Map;
 /**
  * gtm/pool/svcb.
  *
- * <p>Kind <code>gtm/pool/svcb</code>. Access: refer.
+ * <p>Kind <code>gtm/pool/svcb</code>. Access: read.
  */
 public final class PoolSvcb extends TypedObject {
     /** The kind. */
     public static final String KIND = "gtm/pool/svcb";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
      * Reads an observation of an object of this kind.
@@ -42,5 +42,14 @@ public final class PoolSvcb extends TypedObject {
      */
     public static Map<String, PoolSvcb> allIn(View view) {
         return all(view, KIND, PoolSvcb::new);
+    }
+
+    /**
+     * members.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, PoolSvcbMembers> members() {
+        return readParts(PoolSvcbMembers.KIND, PoolSvcbMembers::new);
     }
 }

@@ -394,6 +394,14 @@ impl<'v> ApplicationService<'v> {
     pub fn traffic_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-group")
     }
+
+    /// state.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn state(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("state")
+    }
 }
 
 read_kind! {
@@ -522,6 +530,14 @@ impl<'v> ApplicationTemplate<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn actions(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("actions")
+    }
+
+    /// state.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn state(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("state")
     }
 }
 
@@ -7212,14 +7228,6 @@ impl<'v> LogConfigDestinationIpfix<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("pool-name")
-    }
-
-    /// null. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn null(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("null")
     }
 
     /// protocol-version. Default: `ipfix`.

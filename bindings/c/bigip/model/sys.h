@@ -2367,6 +2367,11 @@ bigip_sys_application_service_get_traffic_group(bigip_sys_application_service ob
                                                 const char **value) {
     return bigip_model_text(object.observation, "traffic-group", value);
 }
+/** state. */
+static inline bigip_got
+bigip_sys_application_service_get_state(bigip_sys_application_service object, const char **value) {
+    return bigip_model_text(object.observation, "state", value);
+}
 
 // sys/application/template
 
@@ -2468,6 +2473,12 @@ static inline bigip_got
 bigip_sys_application_template_get_actions(bigip_sys_application_template object,
                                            const char **value) {
     return bigip_model_text(object.observation, "actions", value);
+}
+/** state. */
+static inline bigip_got
+bigip_sys_application_template_get_state(bigip_sys_application_template object,
+                                         const char **value) {
+    return bigip_model_text(object.observation, "state", value);
 }
 
 // sys/application/template/actions
@@ -7808,12 +7819,6 @@ static inline bigip_got
 bigip_sys_log_config_destination_ipfix_get_pool_name(bigip_sys_log_config_destination_ipfix object,
                                                      const char **value) {
     return bigip_model_text(object.observation, "pool-name", value);
-}
-/** null. The device sets it. */
-static inline bigip_got
-bigip_sys_log_config_destination_ipfix_get_null(bigip_sys_log_config_destination_ipfix object,
-                                                const char **value) {
-    return bigip_model_text(object.observation, "null", value);
 }
 /** protocol-version. Default: `ipfix`. */
 static inline bigip_got bigip_sys_log_config_destination_ipfix_get_protocol_version(

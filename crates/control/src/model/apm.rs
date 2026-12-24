@@ -8050,14 +8050,6 @@ impl<'v> PolicyAgentSsoConfigurationSelect<'v> {
         self.0.text("tm-partition")
     }
 
-    /// null. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn null(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("null")
-    }
-
     /// sso-name.
     ///
     /// # Errors
@@ -9409,14 +9401,6 @@ impl<'v> ProfileAccess<'v> {
         self.0.text("secure-cookie")
     }
 
-    /// null. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn null(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("null")
-    }
-
     /// sso-name.
     ///
     /// # Errors
@@ -10298,14 +10282,6 @@ impl<'v> ProfileExchange<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn active_sync_sso_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("active-sync-sso-config")
-    }
-
-    /// null. The device sets it.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn null(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("null")
     }
 
     /// active-sync-url.

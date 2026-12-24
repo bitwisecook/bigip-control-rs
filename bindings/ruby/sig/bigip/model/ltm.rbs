@@ -293,9 +293,6 @@ module BigIP
         # app-service.
         def app_service: () -> String?
 
-        # null. The device sets it.
-        def null: () -> String?
-
         # configuration.
         def configuration: () -> String?
 
@@ -1181,6 +1178,20 @@ module BigIP
 
         # type.
         def `type`: () -> String?
+
+        # records.
+        def records: () -> Hash[String, ::BigIP::Model::Ltm::DataGroupInternalRecords]
+      end
+
+      # ltm/data-group/internal/records.
+      #
+      # Kind <tt>ltm/data-group/internal/records</tt>. Access: read.
+      class DataGroupInternalRecords < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # data.
+        def data: () -> String?
       end
 
       # ltm/default-node-monitor.
@@ -4764,6 +4775,21 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> String?
+
+        # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
+        def fqdn: () -> String?
+
+        # fqdn-address-family. Default: <tt>ipv4</tt>. Only a replacement of the object changes it.
+        def fqdn_address_family: () -> String?
+
+        # fqdn-autopopulate. Default: <tt>disabled</tt>. Only a replacement of the object changes it.
+        def fqdn_autopopulate: () -> String?
+
+        # fqdn-down-interval. Default: <tt>5</tt>.
+        def fqdn_down_interval: () -> Integer?
+
+        # fqdn-interval. Default: <tt>3600</tt>.
+        def fqdn_interval: () -> String?
       end
 
       # The changes to one <tt>ltm/node</tt> in a transaction. Assign a field to set it, and call its
@@ -4830,6 +4856,31 @@ module BigIP
         def tm_partition=: (String value) -> String
         # Clears <tt>tm-partition</tt>.
         def clear_tm_partition: () -> self
+
+        # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
+        def fqdn=: (String value) -> String
+        # Clears <tt>fqdn</tt>.
+        def clear_fqdn: () -> self
+
+        # fqdn-address-family. Default: <tt>ipv4</tt>. Only a replacement of the object changes it.
+        def fqdn_address_family=: (String value) -> String
+        # Clears <tt>fqdn-address-family</tt>.
+        def clear_fqdn_address_family: () -> self
+
+        # fqdn-autopopulate. Default: <tt>disabled</tt>. Only a replacement of the object changes it.
+        def fqdn_autopopulate=: (String value) -> String
+        # Clears <tt>fqdn-autopopulate</tt>.
+        def clear_fqdn_autopopulate: () -> self
+
+        # fqdn-down-interval. Default: <tt>5</tt>.
+        def fqdn_down_interval=: (Integer value) -> Integer
+        # Clears <tt>fqdn-down-interval</tt>.
+        def clear_fqdn_down_interval: () -> self
+
+        # fqdn-interval. Default: <tt>3600</tt>.
+        def fqdn_interval=: (String value) -> String
+        # Clears <tt>fqdn-interval</tt>.
+        def clear_fqdn_interval: () -> self
       end
 
       # ltm/persistence/cookie.
@@ -5389,7 +5440,7 @@ module BigIP
         def strategy: () -> String?
 
         # rules.
-        def rules: () -> String?
+        def rules: () -> Hash[String, ::BigIP::Model::Ltm::PolicyRules]
       end
 
       # ltm/policy-strategy.
@@ -6617,6 +6668,12 @@ module BigIP
 
         # profiles.
         def profiles: () -> Array[String]?
+
+        # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
+        def fqdn: () -> String?
+
+        # fqdn-autopopulate. Default: <tt>disabled</tt>. Only a replacement of the object changes it.
+        def fqdn_autopopulate: () -> String?
       end
 
       # The changes to one <tt>ltm/pool/members</tt> in a transaction. Assign a field to set it, and call its
@@ -6703,6 +6760,16 @@ module BigIP
         def profiles=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
         # Clears <tt>profiles</tt>.
         def clear_profiles: () -> self
+
+        # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
+        def fqdn=: (String value) -> String
+        # Clears <tt>fqdn</tt>.
+        def clear_fqdn: () -> self
+
+        # fqdn-autopopulate. Default: <tt>disabled</tt>. Only a replacement of the object changes it.
+        def fqdn_autopopulate=: (String value) -> String
+        # Clears <tt>fqdn-autopopulate</tt>.
+        def clear_fqdn_autopopulate: () -> self
       end
 
       # ltm/profile/aimcp.
@@ -7187,6 +7254,9 @@ module BigIP
 
         # source-ip-whitelist.
         def source_ip_whitelist: () -> String?
+
+        # cert-key-chain.
+        def cert_key_chain: () -> Hash[String, ::BigIP::Model::Ltm::ProfileClientSslCertKeyChain]
       end
 
       # The changes to one <tt>ltm/profile/client-ssl</tt> in a transaction. Assign a field to set it, and call its
@@ -7578,6 +7648,63 @@ module BigIP
         def source_ip_whitelist=: (String value) -> String
         # Clears <tt>source-ip-whitelist</tt>.
         def clear_source_ip_whitelist: () -> self
+
+        # cert-key-chain.
+        def cert_key_chain: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::ProfileClientSslCertKeyChainEdit]
+      end
+
+      # ltm/profile/client-ssl/cert-key-chain.
+      #
+      # Kind <tt>ltm/profile/client-ssl/cert-key-chain</tt>. Access: manage.
+      class ProfileClientSslCertKeyChain < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # cert.
+        def cert: () -> String?
+
+        # key.
+        def key_value: () -> String?
+
+        # chain. Default: <tt>none</tt>.
+        def chain: () -> String?
+
+        # passphrase.
+        def passphrase: () -> String?
+
+        # usage. Default: <tt>SERVER</tt>. Only a replacement of the object changes it.
+        def usage: () -> String?
+      end
+
+      # The changes to one <tt>ltm/profile/client-ssl/cert-key-chain</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class ProfileClientSslCertKeyChainEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # cert.
+        def cert=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>cert</tt>.
+        def clear_cert: () -> self
+
+        # key.
+        def key_value=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>key</tt>.
+        def clear_key: () -> self
+
+        # chain. Default: <tt>none</tt>.
+        def chain=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>chain</tt>.
+        def clear_chain: () -> self
+
+        # passphrase.
+        def passphrase=: (String value) -> String
+        # Clears <tt>passphrase</tt>.
+        def clear_passphrase: () -> self
+
+        # usage. Default: <tt>SERVER</tt>. Only a replacement of the object changes it.
+        def usage=: (String value) -> String
+        # Clears <tt>usage</tt>.
+        def clear_usage: () -> self
       end
 
       # ltm/profile/connector.
@@ -11538,9 +11665,6 @@ module BigIP
         # disabled. Stops accepting new connections while allowing existing connections to finish. Default: <tt>true</tt>.
         def disabled: () -> bool?
 
-        # null. The vendor table lists this label without defining a corresponding selector or behaviour. The device sets it.
-        def null: () -> String?
-
         # ip-intelligence-policy. Attached IP Intelligence policy.
         def ip_intelligence_policy: () -> String?
 
@@ -11587,10 +11711,10 @@ module BigIP
         def fw_staged_policy_rules: () -> String?
 
         # policies.
-        def policies: () -> Array[String]?
+        def policies: () -> Hash[String, ::BigIP::Model::Ltm::VirtualPolicies]
 
         # profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-        def profiles: () -> String?
+        def profiles: () -> Hash[String, ::BigIP::Model::Ltm::VirtualProfiles]
 
         # security-nat-rules.
         def security_nat_rules: () -> String?
@@ -11914,14 +12038,10 @@ module BigIP
         def clear_fw_staged_policy_rules: () -> self
 
         # policies.
-        def policies=: (Array[::BigIP::Model::KindObject | String] value) -> Array[::BigIP::Model::KindObject | String]
-        # Clears <tt>policies</tt>.
-        def clear_policies: () -> self
+        def policies: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualPoliciesEdit]
 
         # profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
-        def profiles=: (String value) -> String
-        # Clears <tt>profiles</tt>.
-        def clear_profiles: () -> self
+        def profiles: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualProfilesEdit]
 
         # security-nat-rules.
         def security_nat_rules=: (String value) -> String
@@ -12160,15 +12280,21 @@ module BigIP
 
       # ltm/virtual/policies.
       #
-      # Kind <tt>ltm/virtual/policies</tt>. Access: refer.
+      # Kind <tt>ltm/virtual/policies</tt>. Access: manage.
       class VirtualPolicies < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
       end
 
+      # The changes to one <tt>ltm/virtual/policies</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class VirtualPoliciesEdit < ::BigIP::Model::KindEdit
+        KIND: String
+      end
+
       # ltm/virtual/profiles.
       #
-      # Kind <tt>ltm/virtual/profiles</tt>. Access: read.
+      # Kind <tt>ltm/virtual/profiles</tt>. Access: manage.
       class VirtualProfiles < ::BigIP::Model::KindObject
         KIND: String
         ACCESS: String
@@ -12178,9 +12304,22 @@ module BigIP
 
         # Side of the connection. Default: <tt>all</tt>.
         def context: () -> String?
+      end
 
-        # null. The device sets it.
-        def null: () -> String?
+      # The changes to one <tt>ltm/virtual/profiles</tt> in a transaction. Assign a field to set it, and call its
+      # <tt>clear_</tt> method to clear it.
+      class VirtualProfilesEdit < ::BigIP::Model::KindEdit
+        KIND: String
+
+        # Profile.
+        def profile=: ((::BigIP::Model::KindObject | String) value) -> (::BigIP::Model::KindObject | String)
+        # Clears <tt>profile</tt>.
+        def clear_profile: () -> self
+
+        # Side of the connection. Default: <tt>all</tt>.
+        def context=: (String value) -> String
+        # Clears <tt>context</tt>.
+        def clear_context: () -> self
       end
 
       # ltm/virtual/security-nat-rules.

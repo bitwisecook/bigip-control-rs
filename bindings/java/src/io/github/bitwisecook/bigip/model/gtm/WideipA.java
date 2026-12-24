@@ -236,4 +236,13 @@ public final class WideipA extends TypedObject {
     public Optional<List<String>> rules() {
         return readNames("rules");
     }
+
+    /**
+     * pools.
+     *
+     * @return each part by its name, in order
+     */
+    public Map<String, WideipAPools> pools() {
+        return readParts(WideipAPools.KIND, WideipAPools::new);
+    }
 }

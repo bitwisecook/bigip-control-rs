@@ -85,6 +85,7 @@
             template_modified {template-modified text 1 clear_template_modified {} {}}
             template_prerequisite_errors {template-prerequisite-errors text 1 clear_template_prerequisite_errors {} {}}
             traffic_group {traffic-group text 1 clear_traffic_group {} {}}
+            state {state text 1 clear_state {} {}}
         }
     }
     ApplicationTemplate {
@@ -105,6 +106,7 @@
             total_signing_status {total-signing-status text 0 clear_total_signing_status {} {}}
             verification_status {verification-status text 0 clear_verification_status {} {}}
             actions {actions structure 1 clear_actions {} {}}
+            state {state text 1 clear_state {} {}}
         }
     }
     ApplicationTemplateActions {
@@ -1397,7 +1399,6 @@
             app_service {app-service text 1 clear_app_service {} {}}
             description {description text 1 clear_description {} {}}
             pool_name {pool-name text 1 clear_pool_name {} {}}
-            null {null text 0 clear_null {} {}}
             protocol_version {protocol-version text 1 clear_protocol_version {} {}}
             serverssl_profile {serverssl-profile text 1 clear_serverssl_profile {} {}}
             template_delete_delay {template-delete-delay integer 1 clear_template_delete_delay {} {}}
